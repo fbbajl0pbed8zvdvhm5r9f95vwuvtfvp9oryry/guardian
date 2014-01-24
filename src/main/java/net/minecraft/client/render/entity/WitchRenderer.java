@@ -3,7 +3,7 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.client.render.block.BlockRenderer;
+import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.model.entity.WitchModel;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.mob.monster.WitchEntity;
@@ -46,7 +46,7 @@ public class WitchRenderer extends MobRenderer {
 
             this.model.nose.transform(0.0625F);
             GL11.glTranslatef(-0.0625F, 0.53125F, 0.21875F);
-            if (var3.getItem() instanceof BlockItem && BlockRenderer.isItem3d(Block.byItem(var3.getItem()).getRenderType())) {
+            if (var3.getItem() instanceof BlockItem && BlockRenderDispatcher.isItem3d(Block.byItem(var3.getItem()).getRenderType())) {
                 float var8 = 0.5F;
                 GL11.glTranslatef(0.0F, 0.1875F, -0.3125F);
                 var8 *= 0.75F;

@@ -3,7 +3,7 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
-import net.minecraft.client.render.block.BlockRenderer;
+import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.PrimedTntEntity;
@@ -11,8 +11,6 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class PrimedTntRenderer extends EntityRenderer {
-    private BlockRenderer blockRenderer = new BlockRenderer();
-
     public PrimedTntRenderer() {
         this.shadowSize = 0.5F;
     }
@@ -38,14 +36,14 @@ public class PrimedTntRenderer extends EntityRenderer {
 
         float var14 = (1.0F - (var1.fuseTimer - var9 + 1.0F) / 100.0F) * 0.8F;
         this.bindTexture(var1);
-        this.blockRenderer.renderAsItem(Blocks.TNT, 0, var1.getBrightness(var9));
+        BlockRenderDispatcher.INSTANCE.renderAsItem(Blocks.TNT, 0, var1.getBrightness(var9));
         if (var1.fuseTimer / 5 % 2 == 0) {
             GL11.glDisable(3553);
             GL11.glDisable(2896);
             GL11.glEnable(3042);
             GL11.glBlendFunc(770, 772);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, var14);
-            this.blockRenderer.renderAsItem(Blocks.TNT, 0, 1.0F);
+            BlockRenderDispatcher.INSTANCE.renderAsItem(Blocks.TNT, 0, 1.0F);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             GL11.glDisable(3042);
             GL11.glEnable(2896);

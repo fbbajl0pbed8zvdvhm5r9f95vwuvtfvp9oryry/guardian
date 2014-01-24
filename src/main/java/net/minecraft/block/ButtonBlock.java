@@ -48,80 +48,38 @@ public abstract class ButtonBlock extends Block {
 
     @Override
     public boolean canBePlaced(World var1, BlockPos var2, Direction var3) {
-        if (var3 == Direction.NORTH && var1.getBlock(var2.south()).isSolid()) {
-            return true;
-        } else if (var3 == Direction.SOUTH && var1.getBlock(var2.north()).isSolid()) {
-            return true;
-        } else {
-            return var3 == Direction.WEST && var1.getBlock(var2.east()).isSolid() ? true : var3 == Direction.EAST && var1.getBlock(var2.west()).isSolid();
-        }
+        return var1.getBlock(var2.offset(var3.getOpposite())).isSolid();
     }
 
     @Override
     public boolean canBePlaced(World var1, BlockPos var2) {
-        if (var1.getBlock(var2.west()).isSolid()) {
-            return true;
-        } else if (var1.getBlock(var2.east()).isSolid()) {
-            return true;
-        } else {
-            return var1.getBlock(var2.north()).isSolid() ? true : var1.getBlock(var2.south()).isSolid();
+        for (Direction var6 : Direction.values()) {
+            if (var1.getBlock(var2.offset(var6)).isSolid()) {
+                return true;
+            }
         }
+
+        return false;
     }
 
     @Override
     public int getPlacementMetadata(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7) {
         int var8 = var1.getBlockMetadata(var2);
         int var9 = var8 & 8;
-        var8 &= 7;
-        if (var3 == Direction.NORTH && var1.getBlock(var2.south()).isSolid()) {
-            var8 = 4;
-        } else if (var3 == Direction.SOUTH && var1.getBlock(var2.north()).isSolid()) {
-            var8 = 3;
-        } else if (var3 == Direction.WEST && var1.getBlock(var2.east()).isSolid()) {
-            var8 = 2;
-        } else if (var3 == Direction.EAST && var1.getBlock(var2.west()).isSolid()) {
-            var8 = 1;
+        if (var1.getBlock(var2.offset(var3.getOpposite())).isSolid()) {
+            var8 = getMetadataFromFacing(var3);
         } else {
-            var8 = this.getPlacementDirection(var1, var2);
+            var8 = getMetadataFromFacing(Direction.DOWN);
         }
 
-        return var8 + var9;
-    }
-
-    private int getPlacementDirection(World var1, BlockPos var2) {
-        if (var1.getBlock(var2.west()).isSolid()) {
-            return 1;
-        } else if (var1.getBlock(var2.east()).isSolid()) {
-            return 2;
-        } else if (var1.getBlock(var2.north()).isSolid()) {
-            return 3;
-        } else {
-            return var1.getBlock(var2.south()).isSolid() ? 4 : 1;
-        }
+        return var8 | var9;
     }
 
     @Override
     public void neighborChanged(World var1, BlockPos var2, Block var3) {
         if (this.canSurviveOrBreak(var1, var2)) {
-            int var4 = var1.getBlockMetadata(var2) & 7;
-            boolean var5 = false;
-            if (!var1.getBlock(var2.west()).isSolid() && var4 == 1) {
-                var5 = true;
-            }
-
-            if (!var1.getBlock(var2.east()).isSolid() && var4 == 2) {
-                var5 = true;
-            }
-
-            if (!var1.getBlock(var2.north()).isSolid() && var4 == 3) {
-                var5 = true;
-            }
-
-            if (!var1.getBlock(var2.south()).isSolid() && var4 == 4) {
-                var5 = true;
-            }
-
-            if (var5) {
+            Direction var4 = getFacingFromMetadata(var1.getBlockMetadata(var2));
+            if (!var1.getBlock(var2.offset(var4.getOpposite())).isSolid()) {
                 this.dropItems(var1, var2, var1.getBlockMetadata(var2), 0);
                 var1.removeBlock(var2);
             }
@@ -145,24 +103,31 @@ public abstract class ButtonBlock extends Block {
     }
 
     private void updateShape(int var1) {
-        int var2 = var1 & 7;
+        Direction var2 = getFacingFromMetadata(var1);
         boolean var3 = (var1 & 8) > 0;
-        float var4 = 0.375F;
-        float var5 = 0.625F;
-        float var6 = 0.1875F;
+        float var4 = 0.25F;
+        float var5 = 0.375F;
+        float var6 = (var3 ? 1 : 2) / 16.0F;
         float var7 = 0.125F;
-        if (var3) {
-            var7 = 0.0625F;
-        }
-
-        if (var2 == 1) {
-            this.setShape(0.0F, var4, 0.5F - var6, var7, var5, 0.5F + var6);
-        } else if (var2 == 2) {
-            this.setShape(1.0F - var7, var4, 0.5F - var6, 1.0F, var5, 0.5F + var6);
-        } else if (var2 == 3) {
-            this.setShape(0.5F - var6, var4, 0.0F, 0.5F + var6, var5, var7);
-        } else if (var2 == 4) {
-            this.setShape(0.5F - var6, var4, 1.0F - var7, 0.5F + var6, var5, 1.0F);
+        float var8 = 0.1875F;
+        switch (var2) {
+            case EAST:
+                this.setShape(0.0F, 0.375F, 0.3125F, var6, 0.625F, 0.6875F);
+                break;
+            case WEST:
+                this.setShape(1.0F - var6, 0.375F, 0.3125F, 1.0F, 0.625F, 0.6875F);
+                break;
+            case SOUTH:
+                this.setShape(0.3125F, 0.375F, 0.0F, 0.6875F, 0.625F, var6);
+                break;
+            case NORTH:
+                this.setShape(0.3125F, 0.375F, 1.0F - var6, 0.6875F, 0.625F, 1.0F);
+                break;
+            case UP:
+                this.setShape(0.3125F, 0.0F, 0.375F, 0.6875F, 0.0F + var6, 0.625F);
+                break;
+            case DOWN:
+                this.setShape(0.3125F, 1.0F - var6, 0.375F, 0.6875F, 1.0F, 0.625F);
         }
     }
 
@@ -208,18 +173,7 @@ public abstract class ButtonBlock extends Block {
         if ((var4 & 8) == 0) {
             return 0;
         } else {
-            int var5 = var4 & 7;
-            if (var5 == 5 && var3 == Direction.UP) {
-                return 15;
-            } else if (var5 == 4 && var3 == Direction.NORTH) {
-                return 15;
-            } else if (var5 == 3 && var3 == Direction.SOUTH) {
-                return 15;
-            } else if (var5 == 2 && var3 == Direction.WEST) {
-                return 15;
-            } else {
-                return var5 == 1 && var3 == Direction.EAST ? 15 : 0;
-            }
+            return getFacingFromMetadata(var4) == var3 ? 15 : 0;
         }
     }
 
@@ -303,22 +257,51 @@ public abstract class ButtonBlock extends Block {
 
     private void updateNeighbors(World var1, BlockPos var2, int var3) {
         var1.updateNeighbors(var2, this);
-        if (var3 == 1) {
-            var1.updateNeighbors(var2.west(), this);
-        } else if (var3 == 2) {
-            var1.updateNeighbors(var2.east(), this);
-        } else if (var3 == 3) {
-            var1.updateNeighbors(var2.north(), this);
-        } else if (var3 == 4) {
-            var1.updateNeighbors(var2.south(), this);
-        } else {
-            var1.updateNeighbors(var2.down(), this);
-        }
+        var1.updateNeighbors(var2.offset(getFacingFromMetadata(var3).getOpposite()), this);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
+    }
+
+    public static Direction getFacingFromMetadata(int var0) {
+        var0 &= 7;
+        switch (var0) {
+            case 0:
+                return Direction.DOWN;
+            case 1:
+                return Direction.EAST;
+            case 2:
+                return Direction.WEST;
+            case 3:
+                return Direction.SOUTH;
+            case 4:
+                return Direction.NORTH;
+            case 5:
+                return Direction.UP;
+            default:
+                return Direction.UP;
+        }
+    }
+
+    public static int getMetadataFromFacing(Direction var0) {
+        switch (var0) {
+            case EAST:
+                return 1;
+            case WEST:
+                return 2;
+            case SOUTH:
+                return 3;
+            case NORTH:
+                return 4;
+            case UP:
+                return 5;
+            case DOWN:
+                return 0;
+            default:
+                return 5;
+        }
     }
 }
 

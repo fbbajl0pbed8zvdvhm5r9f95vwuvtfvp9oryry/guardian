@@ -1,22 +1,93 @@
 package net.minecraft.server.network.handler;
 
 import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket__Status;
+import net.minecraft.network.packet.c2s.play.PlayerHandActionC2SPacket__Action;
+import net.minecraft.network.packet.c2s.play.PlayerMovementActionC2SPacket__Action;
 
 // $VF: synthetic class
 class ServerPlayNetworkHandler__2730187 {
     static {
         try {
             f_8795992[ClientStatusC2SPacket__Status.PERFORM_RESPAWN.ordinal()] = 1;
-        } catch (NoSuchFieldError var3) {
+        } catch (NoSuchFieldError var16) {
         }
 
         try {
             f_8795992[ClientStatusC2SPacket__Status.REQUEST_STATS.ordinal()] = 2;
-        } catch (NoSuchFieldError var2) {
+        } catch (NoSuchFieldError var15) {
         }
 
         try {
             f_8795992[ClientStatusC2SPacket__Status.OPEN_INVENTORY_ACHIEVEMENT.ordinal()] = 3;
+        } catch (NoSuchFieldError var14) {
+        }
+
+        f_1881393 = new int[PlayerMovementActionC2SPacket__Action.values().length];
+
+        try {
+            f_1881393[PlayerMovementActionC2SPacket__Action.START_SNEAKING.ordinal()] = 1;
+        } catch (NoSuchFieldError var13) {
+        }
+
+        try {
+            f_1881393[PlayerMovementActionC2SPacket__Action.STOP_SNEAKING.ordinal()] = 2;
+        } catch (NoSuchFieldError var12) {
+        }
+
+        try {
+            f_1881393[PlayerMovementActionC2SPacket__Action.START_SPRINTING.ordinal()] = 3;
+        } catch (NoSuchFieldError var11) {
+        }
+
+        try {
+            f_1881393[PlayerMovementActionC2SPacket__Action.STOP_SPRINTING.ordinal()] = 4;
+        } catch (NoSuchFieldError var10) {
+        }
+
+        try {
+            f_1881393[PlayerMovementActionC2SPacket__Action.STOP_SLEEPING.ordinal()] = 5;
+        } catch (NoSuchFieldError var9) {
+        }
+
+        try {
+            f_1881393[PlayerMovementActionC2SPacket__Action.RIDING_JUMP.ordinal()] = 6;
+        } catch (NoSuchFieldError var8) {
+        }
+
+        try {
+            f_1881393[PlayerMovementActionC2SPacket__Action.OPEN_HORSE_INVENTORY.ordinal()] = 7;
+        } catch (NoSuchFieldError var7) {
+        }
+
+        f_3088352 = new int[PlayerHandActionC2SPacket__Action.values().length];
+
+        try {
+            f_3088352[PlayerHandActionC2SPacket__Action.DROP_ITEM.ordinal()] = 1;
+        } catch (NoSuchFieldError var6) {
+        }
+
+        try {
+            f_3088352[PlayerHandActionC2SPacket__Action.DROP_ALL_ITEMS.ordinal()] = 2;
+        } catch (NoSuchFieldError var5) {
+        }
+
+        try {
+            f_3088352[PlayerHandActionC2SPacket__Action.RELEASE_USE_ITEM.ordinal()] = 3;
+        } catch (NoSuchFieldError var4) {
+        }
+
+        try {
+            f_3088352[PlayerHandActionC2SPacket__Action.START_DESTROY_BLOCK.ordinal()] = 4;
+        } catch (NoSuchFieldError var3) {
+        }
+
+        try {
+            f_3088352[PlayerHandActionC2SPacket__Action.ABORT_DESTROY_BLOCK.ordinal()] = 5;
+        } catch (NoSuchFieldError var2) {
+        }
+
+        try {
+            f_3088352[PlayerHandActionC2SPacket__Action.STOP_DESTROY_BLOCK.ordinal()] = 6;
         } catch (NoSuchFieldError var1) {
         }
     }

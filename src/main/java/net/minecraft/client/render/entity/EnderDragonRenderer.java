@@ -178,7 +178,7 @@ public class EnderDragonRenderer extends MobRenderer {
         }
 
         if (var2 != 0) {
-            return -1;
+            return 0;
         }
 
         this.bindTexture(DRAGON_EYES_LOCATION);

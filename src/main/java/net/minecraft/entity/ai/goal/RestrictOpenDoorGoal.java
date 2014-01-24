@@ -31,7 +31,7 @@ public class RestrictOpenDoorGoal extends Goal {
 
     @Override
     public boolean shouldContinue() {
-        return this.entity.world.isSunny() ? false : !this.door.isOutsideVillage && this.door.isIndoors(new BlockPos(this.entity));
+        return this.entity.world.isSunny() ? false : !this.door.isOutsideVillage() && this.door.isIndoors(new BlockPos(this.entity));
     }
 
     @Override

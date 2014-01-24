@@ -26,12 +26,12 @@ public class EntityMoveS2CPacket extends Packet {
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.id = var1.readInt();
+        this.id = var1.readVarInt();
     }
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeInt(this.id);
+        var1.writeVarInt(this.id);
     }
 
     public void handle(ClientPlayPacketHandler var1) {

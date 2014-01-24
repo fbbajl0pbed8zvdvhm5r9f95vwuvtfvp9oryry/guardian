@@ -9,6 +9,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
@@ -19,37 +20,37 @@ public class PaintingEntity extends DecorationEntity {
         super(var1);
     }
 
-    public PaintingEntity(World var1, int var2, int var3, int var4, int var5) {
-        super(var1, var2, var3, var4);
-        ArrayList var6 = Lists.newArrayList();
+    public PaintingEntity(World var1, BlockPos var2, Direction var3) {
+        super(var1, var2);
+        ArrayList var4 = Lists.newArrayList();
 
-        for (PaintingEntity__Motive var10 : PaintingEntity__Motive.values()) {
-            this.motive = var10;
-            this.setDirection(Direction.byIdHorizontal(var5));
+        for (PaintingEntity__Motive var8 : PaintingEntity__Motive.values()) {
+            this.motive = var8;
+            this.setDirection(var3);
             if (this.canSurvive()) {
-                var6.add(var10);
+                var4.add(var8);
             }
         }
 
-        if (!var6.isEmpty()) {
-            this.motive = (PaintingEntity__Motive)var6.get(this.random.nextInt(var6.size()));
+        if (!var4.isEmpty()) {
+            this.motive = (PaintingEntity__Motive)var4.get(this.random.nextInt(var4.size()));
         }
 
-        this.setDirection(Direction.byIdHorizontal(var5));
+        this.setDirection(var3);
     }
 
     @Environment(EnvType.CLIENT)
-    public PaintingEntity(World var1, int var2, int var3, int var4, int var5, String var6) {
-        this(var1, var2, var3, var4, var5);
+    public PaintingEntity(World var1, BlockPos var2, Direction var3, String var4) {
+        this(var1, var2, var3);
 
-        for (PaintingEntity__Motive var10 : PaintingEntity__Motive.values()) {
-            if (var10.name.equals(var6)) {
-                this.motive = var10;
+        for (PaintingEntity__Motive var8 : PaintingEntity__Motive.values()) {
+            if (var8.name.equals(var4)) {
+                this.motive = var8;
                 break;
             }
         }
 
-        this.setDirection(Direction.byIdHorizontal(var5));
+        this.setDirection(var3);
     }
 
     @Override

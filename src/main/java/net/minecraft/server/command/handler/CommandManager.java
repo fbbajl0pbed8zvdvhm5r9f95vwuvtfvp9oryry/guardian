@@ -19,6 +19,7 @@ import net.minecraft.server.command.GiveCommand;
 import net.minecraft.server.command.HelpCommand;
 import net.minecraft.server.command.KillCommand;
 import net.minecraft.server.command.MeCommand;
+import net.minecraft.server.command.ParticleCommand;
 import net.minecraft.server.command.PlaySoundCommand;
 import net.minecraft.server.command.SayCommand;
 import net.minecraft.server.command.ScoreboardCommand;
@@ -72,6 +73,7 @@ public class CommandManager extends CommandRegistry implements CommandListener {
         this.register(new GiveCommand());
         this.register(new EffectCommand());
         this.register(new EnchantCommand());
+        this.register(new ParticleCommand());
         this.register(new MeCommand());
         this.register(new SeedCommand());
         this.register(new HelpCommand());

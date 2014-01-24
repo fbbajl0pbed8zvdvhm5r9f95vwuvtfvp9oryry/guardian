@@ -286,7 +286,7 @@ public class ZombieEntity extends MonsterEntity {
     }
 
     @Override
-    protected void dropRareItem(int var1) {
+    protected void dropRareItem() {
         switch (this.random.nextInt(3)) {
             case 0:
                 this.dropItem(Items.IRON_INGOT, 1);

@@ -62,7 +62,7 @@ public class TeamS2CPacket extends Packet {
         }
 
         if (this.action == 0 || this.action == 3 || this.action == 4) {
-            short var2 = var1.readShort();
+            int var2 = var1.readVarInt();
 
             for (int var3 = 0; var3 < var2; var3++) {
                 this.members.add(var1.readString(16));
@@ -82,7 +82,7 @@ public class TeamS2CPacket extends Packet {
         }
 
         if (this.action == 0 || this.action == 3 || this.action == 4) {
-            var1.writeShort(this.members.size());
+            var1.writeVarInt(this.members.size());
 
             for (String var3 : this.members) {
                 var1.writeString(var3);

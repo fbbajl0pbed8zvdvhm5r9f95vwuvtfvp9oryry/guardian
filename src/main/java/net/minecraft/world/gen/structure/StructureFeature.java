@@ -70,9 +70,9 @@ public abstract class StructureFeature extends Generator {
 
     protected StructureStart findStructure(BlockPos var1) {
         for (StructureStart var3 : this.structures.values()) {
-            if (var3.isValid() && var3.getBounds().intersects(var1.getX(), var1.getZ(), var1.getX(), var1.getZ())) {
+            if (var3.isValid() && var3.getBounds().contains(var1)) {
                 for (StructurePiece var5 : var3.getPieces()) {
-                    if (var5.getBounds().contains(var1.getX(), var1.getY(), var1.getZ())) {
+                    if (var5.getBounds().contains(var1)) {
                         return var3;
                     }
                 }
@@ -87,7 +87,7 @@ public abstract class StructureFeature extends Generator {
 
         for (StructureStart var3 : this.structures.values()) {
             if (var3.isValid()) {
-                return var3.getBounds().intersects(var1.getX(), var1.getZ(), var1.getX(), var1.getZ());
+                return var3.getBounds().contains(var1);
             }
         }
 

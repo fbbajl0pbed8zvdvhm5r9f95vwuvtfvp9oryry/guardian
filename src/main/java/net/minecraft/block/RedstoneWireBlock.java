@@ -16,6 +16,7 @@ import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -91,36 +92,19 @@ public class RedstoneWireBlock extends Block {
 
         int var7 = 0;
 
-        for (int var8 = 0; var8 < 4; var8++) {
-            int var9 = var2.getX();
-            int var10 = var2.getZ();
-            if (var8 == 0) {
-                var9--;
+        for (Direction var11 : Direction__Plane.HORIZONTAL.get()) {
+            BlockPos var12 = var2.offset(var11);
+            boolean var13 = var12.getX() != var3.getX() || var12.getZ() != var3.getZ();
+            if (var13) {
+                var7 = this.getHighestWirePower(var1, var12, var7);
             }
 
-            if (var8 == 1) {
-                var9++;
-            }
-
-            if (var8 == 2) {
-                var10--;
-            }
-
-            if (var8 == 3) {
-                var10++;
-            }
-
-            BlockPos var11 = new BlockPos(var9, var2.getY(), var10);
-            if (var9 != var3.getX() || var10 != var3.getZ()) {
-                var7 = this.getHighestWirePower(var1, var11, var7);
-            }
-
-            if (var1.getBlock(var11).isSolid() && !var1.getBlock(var2.up()).isSolid()) {
-                if ((var9 != var3.getX() || var10 != var3.getZ()) && var2.getY() >= var3.getY()) {
-                    var7 = this.getHighestWirePower(var1, var11.up(), var7);
+            if (var1.getBlock(var12).isSolid() && !var1.getBlock(var2.up()).isSolid()) {
+                if (var13 && var2.getY() >= var3.getY()) {
+                    var7 = this.getHighestWirePower(var1, var12.up(), var7);
                 }
-            } else if (!var1.getBlock(var11).isSolid() && (var9 != var3.getX() || var10 != var3.getY()) && var2.getY() <= var3.getY()) {
-                var7 = this.getHighestWirePower(var1, var11.down(), var7);
+            } else if (!var1.getBlock(var12).isSolid() && var13 && var2.getY() <= var3.getY()) {
+                var7 = this.getHighestWirePower(var1, var12.down(), var7);
             }
         }
 
@@ -139,24 +123,20 @@ public class RedstoneWireBlock extends Block {
         if (var4 != var5) {
             var1.setBlockMetadata(var2, var5, 2);
             this.neighborsToUpdate.add(var2);
-            this.neighborsToUpdate.add(var2.west());
-            this.neighborsToUpdate.add(var2.east());
-            this.neighborsToUpdate.add(var2.down());
-            this.neighborsToUpdate.add(var2.up());
-            this.neighborsToUpdate.add(var2.north());
-            this.neighborsToUpdate.add(var2.south());
+
+            for (Direction var19 : Direction.values()) {
+                this.neighborsToUpdate.add(var2.offset(var19));
+            }
         }
     }
 
     private void updateNeighborsOfWire(World var1, BlockPos var2) {
         if (var1.getBlock(var2) == this) {
             var1.updateNeighbors(var2, this);
-            var1.updateNeighbors(var2.west(), this);
-            var1.updateNeighbors(var2.east(), this);
-            var1.updateNeighbors(var2.north(), this);
-            var1.updateNeighbors(var2.south(), this);
-            var1.updateNeighbors(var2.down(), this);
-            var1.updateNeighbors(var2.up(), this);
+
+            for (Direction var6 : Direction.values()) {
+                var1.updateNeighbors(var2.offset(var6), this);
+            }
         }
     }
 
@@ -165,34 +145,22 @@ public class RedstoneWireBlock extends Block {
         super.onAdded(var1, var2);
         if (!var1.isClient) {
             this.updatePower(var1, var2);
-            var1.updateNeighbors(var2.up(), this);
-            var1.updateNeighbors(var2.down(), this);
-            this.updateNeighborsOfWire(var1, var2.west());
-            this.updateNeighborsOfWire(var1, var2.east());
-            this.updateNeighborsOfWire(var1, var2.north());
-            this.updateNeighborsOfWire(var1, var2.south());
-            if (var1.getBlock(var2.west()).isSolid()) {
-                this.updateNeighborsOfWire(var1, var2.west().up());
-            } else {
-                this.updateNeighborsOfWire(var1, var2.west().down());
+
+            for (Direction var6 : Direction__Plane.VERTICAL.get()) {
+                var1.updateNeighbors(var2.offset(var6), this);
             }
 
-            if (var1.getBlock(var2.east()).isSolid()) {
-                this.updateNeighborsOfWire(var1, var2.east().up());
-            } else {
-                this.updateNeighborsOfWire(var1, var2.east().down());
+            for (Direction var14 : Direction__Plane.HORIZONTAL.get()) {
+                this.updateNeighborsOfWire(var1, var2.offset(var14));
             }
 
-            if (var1.getBlock(var2.north()).isSolid()) {
-                this.updateNeighborsOfWire(var1, var2.north().up());
-            } else {
-                this.updateNeighborsOfWire(var1, var2.north().down());
-            }
-
-            if (var1.getBlock(var2.south()).isSolid()) {
-                this.updateNeighborsOfWire(var1, var2.south().up());
-            } else {
-                this.updateNeighborsOfWire(var1, var2.south().down());
+            for (Direction var15 : Direction__Plane.HORIZONTAL.get()) {
+                BlockPos var7 = var2.offset(var15);
+                if (var1.getBlock(var7).isSolid()) {
+                    this.updateNeighborsOfWire(var1, var7.up());
+                } else {
+                    this.updateNeighborsOfWire(var1, var7.down());
+                }
             }
         }
     }
@@ -201,39 +169,23 @@ public class RedstoneWireBlock extends Block {
     public void onRemoved(World var1, BlockPos var2, Block var3, int var4) {
         super.onRemoved(var1, var2, var3, var4);
         if (!var1.isClient) {
-            var1.updateNeighbors(var2.up(), this);
-            var1.updateNeighbors(var2.down(), this);
-            var1.updateNeighbors(var2.east(), this);
-            var1.updateNeighbors(var2.west(), this);
-            var1.updateNeighbors(var2.south(), this);
-            var1.updateNeighbors(var2.north(), this);
+            for (Direction var8 : Direction.values()) {
+                var1.updateNeighbors(var2.offset(var8), this);
+            }
+
             this.updatePower(var1, var2);
-            this.updateNeighborsOfWire(var1, var2.west());
-            this.updateNeighborsOfWire(var1, var2.east());
-            this.updateNeighborsOfWire(var1, var2.north());
-            this.updateNeighborsOfWire(var1, var2.south());
-            if (var1.getBlock(var2.west()).isSolid()) {
-                this.updateNeighborsOfWire(var1, var2.west().up());
-            } else {
-                this.updateNeighborsOfWire(var1, var2.west().down());
+
+            for (Direction var16 : Direction__Plane.HORIZONTAL.get()) {
+                this.updateNeighborsOfWire(var1, var2.offset(var16));
             }
 
-            if (var1.getBlock(var2.east()).isSolid()) {
-                this.updateNeighborsOfWire(var1, var2.east().up());
-            } else {
-                this.updateNeighborsOfWire(var1, var2.east().down());
-            }
-
-            if (var1.getBlock(var2.north()).isSolid()) {
-                this.updateNeighborsOfWire(var1, var2.north().up());
-            } else {
-                this.updateNeighborsOfWire(var1, var2.north().down());
-            }
-
-            if (var1.getBlock(var2.south()).isSolid()) {
-                this.updateNeighborsOfWire(var1, var2.south().up());
-            } else {
-                this.updateNeighborsOfWire(var1, var2.south().down());
+            for (Direction var17 : Direction__Plane.HORIZONTAL.get()) {
+                BlockPos var9 = var2.offset(var17);
+                if (var1.getBlock(var9).isSolid()) {
+                    this.updateNeighborsOfWire(var1, var9.up());
+                } else {
+                    this.updateNeighborsOfWire(var1, var9.down());
+                }
             }
         }
     }

@@ -44,7 +44,7 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
 
     @Override
     public boolean takeDamage(DamageSource var1, float var2) {
-        if (this.isInvulnerable()) {
+        if (this.isInvulnerable(var1)) {
             return false;
         } else if ("fireball".equals(var1.getName()) && var1.getAttacker() instanceof PlayerEntity) {
             super.takeDamage(var1, 1000.0F);

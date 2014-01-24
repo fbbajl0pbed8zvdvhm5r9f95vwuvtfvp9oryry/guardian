@@ -1,6 +1,5 @@
 package net.minecraft.entity.decoration;
 
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
@@ -19,9 +18,9 @@ public class LeadKnotEntity extends DecorationEntity {
         super(var1);
     }
 
-    public LeadKnotEntity(World var1, int var2, int var3, int var4) {
-        super(var1, var2, var3, var4);
-        this.setPosition(var2 + 0.5, var3 + 0.5, var4 + 0.5);
+    public LeadKnotEntity(World var1, BlockPos var2) {
+        super(var1, var2);
+        this.setPosition(var2.getX() + 0.5, var2.getY() + 0.5, var2.getZ() + 0.5);
     }
 
     @Override
@@ -72,14 +71,12 @@ public class LeadKnotEntity extends DecorationEntity {
         boolean var3 = false;
         if (var2 != null && var2.getItem() == Items.LEAD && !this.world.isClient) {
             double var4 = 7.0;
-            List var6 = this.world
-                .getEntitiesOfType(MobEntity.class, new Box(this.x - var4, this.y - var4, this.z - var4, this.x + var4, this.y + var4, this.z + var4));
-            if (var6 != null) {
-                for (MobEntity var8 : var6) {
-                    if (var8.isLeashed() && var8.getLeashHolder() == var1) {
-                        var8.attachLeash(this, true);
-                        var3 = true;
-                    }
+
+            for (MobEntity var8 : this.world
+                .getEntitiesOfType(MobEntity.class, new Box(this.x - var4, this.y - var4, this.z - var4, this.x + var4, this.y + var4, this.z + var4))) {
+                if (var8.isLeashed() && var8.getLeashHolder() == var1) {
+                    var8.attachLeash(this, true);
+                    var3 = true;
                 }
             }
         }
@@ -88,13 +85,11 @@ public class LeadKnotEntity extends DecorationEntity {
             this.remove();
             if (var1.abilities.creativeMode) {
                 double var9 = 7.0;
-                List var10 = this.world
-                    .getEntitiesOfType(MobEntity.class, new Box(this.x - var9, this.y - var9, this.z - var9, this.x + var9, this.y + var9, this.z + var9));
-                if (var10 != null) {
-                    for (MobEntity var12 : var10) {
-                        if (var12.isLeashed() && var12.getLeashHolder() == this) {
-                            var12.detachLeash(true, false);
-                        }
+
+                for (MobEntity var12 : this.world
+                    .getEntitiesOfType(MobEntity.class, new Box(this.x - var9, this.y - var9, this.z - var9, this.x + var9, this.y + var9, this.z + var9))) {
+                    if (var12.isLeashed() && var12.getLeashHolder() == this) {
+                        var12.detachLeash(true, false);
                     }
                 }
             }
@@ -105,23 +100,24 @@ public class LeadKnotEntity extends DecorationEntity {
 
     @Override
     public boolean canSurvive() {
-        return this.world.getBlock(new BlockPos(this.blockX, this.blockY, this.blockZ)).getRenderType() == 11;
+        return this.world.getBlock(this.pos).getRenderType() == 11;
     }
 
-    public static LeadKnotEntity attatch(World var0, int var1, int var2, int var3) {
-        LeadKnotEntity var4 = new LeadKnotEntity(var0, var1, var2, var3);
-        var4.teleporting = true;
-        var0.addEntity(var4);
-        return var4;
+    public static LeadKnotEntity attatch(World var0, BlockPos var1) {
+        LeadKnotEntity var2 = new LeadKnotEntity(var0, var1);
+        var2.teleporting = true;
+        var0.addEntity(var2);
+        return var2;
     }
 
-    public static LeadKnotEntity getOrCreate(World var0, int var1, int var2, int var3) {
-        List var4 = var0.getEntitiesOfType(LeadKnotEntity.class, new Box(var1 - 1.0, var2 - 1.0, var3 - 1.0, var1 + 1.0, var2 + 1.0, var3 + 1.0));
-        if (var4 != null) {
-            for (LeadKnotEntity var6 : var4) {
-                if (var6.blockX == var1 && var6.blockY == var2 && var6.blockZ == var3) {
-                    return var6;
-                }
+    public static LeadKnotEntity getOrCreate(World var0, BlockPos var1) {
+        int var2 = var1.getX();
+        int var3 = var1.getY();
+        int var4 = var1.getZ();
+
+        for (LeadKnotEntity var7 : var0.getEntitiesOfType(LeadKnotEntity.class, new Box(var2 - 1.0, var3 - 1.0, var4 - 1.0, var2 + 1.0, var3 + 1.0, var4 + 1.0))) {
+            if (var7.getBlockPos().equals(var1)) {
+                return var7;
             }
         }
 

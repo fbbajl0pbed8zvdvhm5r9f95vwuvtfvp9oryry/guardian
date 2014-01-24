@@ -51,13 +51,6 @@ public class InfestedBlock extends Block {
 
     @Override
     public void onBroken(World var1, BlockPos var2, int var3) {
-        if (!var1.isClient) {
-            SilverfishEntity var4 = new SilverfishEntity(var1);
-            var4.setPositionAndAngles(var2.getX() + 0.5, var2.getY(), var2.getZ() + 0.5, 0.0F, 0.0F);
-            var1.addEntity(var4);
-            var4.animateSpawn();
-        }
-
         super.onBroken(var1, var2, var3);
     }
 
@@ -66,8 +59,9 @@ public class InfestedBlock extends Block {
         return 0;
     }
 
-    public static boolean canBeInfested(Block var0) {
-        return var0 == Blocks.STONE || var0 == Blocks.COBBLESTONE || var0 == Blocks.STONE_BRICKS;
+    public static boolean canBeInfested(Block var0, int var1) {
+        boolean var2 = var0 == Blocks.STONE ? var1 == 0 : false;
+        return var2 || var0 == Blocks.COBBLESTONE || var0 == Blocks.STONE_BRICKS;
     }
 
     public static int getVariant(Block var0, int var1) {

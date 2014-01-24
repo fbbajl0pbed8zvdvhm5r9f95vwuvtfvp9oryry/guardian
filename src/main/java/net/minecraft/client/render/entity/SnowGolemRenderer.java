@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.client.render.block.BlockRenderer;
+import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.model.entity.SnowGolemModel;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.mob.SnowGolemEntity;
@@ -28,11 +28,11 @@ public class SnowGolemRenderer extends MobRenderer {
         if (var3.getItem() instanceof BlockItem) {
             GL11.glPushMatrix();
             this.model.head.transform(0.0625F);
-            if (BlockRenderer.isItem3d(Block.byItem(var3.getItem()).getRenderType())) {
+            if (BlockRenderDispatcher.isItem3d(Block.byItem(var3.getItem()).getRenderType())) {
                 float var4 = 0.625F;
                 GL11.glTranslatef(0.0F, -0.34375F, 0.0F);
                 GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
-                GL11.glScalef(var4, -var4, var4);
+                GL11.glScalef(var4, -var4, -var4);
             }
 
             this.dispatcher.itemInHandRenderer.render(var1, var3, 0);

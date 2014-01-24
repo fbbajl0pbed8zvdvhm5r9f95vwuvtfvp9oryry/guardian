@@ -78,7 +78,7 @@ public class VillageSiege {
 
     private boolean initSiege() {
         for (PlayerEntity var3 : this.world.players) {
-            this.village = this.world.getVillages().getNearestVillage(new BlockPos((int)var3.x, (int)var3.y, (int)var3.z), 1);
+            this.village = this.world.getVillages().getNearestVillage(new BlockPos(var3), 1);
             if (this.village != null && this.village.getDoorCount() >= 10 && this.village.getTicksSinceUpdate() >= 20 && this.village.getPopulationSize() >= 20
                 )
              {

@@ -1,6 +1,5 @@
 package net.minecraft.item;
 
-import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.entity.decoration.LeadKnotEntity;
 import net.minecraft.entity.living.mob.MobEntity;
@@ -31,22 +30,21 @@ public class LeadItem extends Item {
     }
 
     public static boolean attachLead(PlayerEntity var0, World var1, BlockPos var2) {
-        LeadKnotEntity var3 = LeadKnotEntity.getOrCreate(var1, var2.getX(), var2.getY(), var2.getZ());
+        LeadKnotEntity var3 = LeadKnotEntity.getOrCreate(var1, var2);
         boolean var4 = false;
         double var5 = 7.0;
-        List var7 = var1.getEntitiesOfType(
-            MobEntity.class, new Box(var2.getX() - var5, var2.getY() - var5, var2.getZ() - var5, var2.getX() + var5, var2.getY() + var5, var2.getZ() + var5)
-        );
-        if (var7 != null) {
-            for (MobEntity var9 : var7) {
-                if (var9.isLeashed() && var9.getLeashHolder() == var0) {
-                    if (var3 == null) {
-                        var3 = LeadKnotEntity.attatch(var1, var2.getX(), var2.getY(), var2.getZ());
-                    }
+        int var7 = var2.getX();
+        int var8 = var2.getY();
+        int var9 = var2.getZ();
 
-                    var9.attachLeash(var3, true);
-                    var4 = true;
+        for (MobEntity var12 : var1.getEntitiesOfType(MobEntity.class, new Box(var7 - var5, var8 - var5, var9 - var5, var7 + var5, var8 + var5, var9 + var5))) {
+            if (var12.isLeashed() && var12.getLeashHolder() == var0) {
+                if (var3 == null) {
+                    var3 = LeadKnotEntity.attatch(var1, var2);
                 }
+
+                var12.attachLeash(var3, true);
+                var4 = true;
             }
         }
 

@@ -40,10 +40,6 @@ public class TellCommand extends AbstractCommand {
         }
 
         ServerPlayerEntity var3 = parsePlayer(var1, var2[0]);
-        if (var3 == null) {
-            throw new PlayerNotFoundException();
-        }
-
         if (var3 == var1) {
             throw new PlayerNotFoundException("commands.message.sameTarget");
         }

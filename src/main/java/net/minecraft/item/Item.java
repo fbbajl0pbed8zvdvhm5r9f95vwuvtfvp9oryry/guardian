@@ -209,7 +209,7 @@ public class Item {
                 .setSpriteName("glowstone_dust")
         );
         REGISTRY.register(349, "fish", new FishItem(false).setKey("fish").setSpriteName("fish_raw").setHasCustomData(true));
-        REGISTRY.register(350, "cooked_fished", new FishItem(true).setKey("fish").setSpriteName("fish_cooked").setHasCustomData(true));
+        REGISTRY.register(350, "cooked_fish", new FishItem(true).setKey("fish").setSpriteName("fish_cooked").setHasCustomData(true));
         REGISTRY.register(351, "dye", new DyeItem().setKey("dyePowder").setSpriteName("dye_powder"));
         REGISTRY.register(352, "bone", new Item().setKey("bone").setHandheld().setCreativeModeTab(CreativeModeTab.MISC).setSpriteName("bone"));
         REGISTRY.register(

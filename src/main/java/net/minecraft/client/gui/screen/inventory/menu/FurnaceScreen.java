@@ -45,7 +45,9 @@ public class FurnaceScreen extends InventoryMenuScreen {
     }
 
     private int getArrowWidth(int var1) {
-        return this.inventory.getData(2) * var1 / 200;
+        int var2 = this.inventory.getData(2);
+        int var3 = this.inventory.getData(3);
+        return var3 != 0 && var2 != 0 ? var2 * var1 / var3 : 0;
     }
 
     private int getFireHeight(int var1) {

@@ -38,9 +38,11 @@ public class BushFeature extends TreeFeature {
 
                     for (int var11 = var3.getZ() - var8; var11 <= var3.getZ() + var8; var11++) {
                         int var12 = var11 - var3.getZ();
-                        if ((Math.abs(var10) != var8 || Math.abs(var12) != var8 || var2.nextInt(2) != 0)
-                            && !var1.getBlock(new BlockPos(var9, var6, var11)).isOpaque()) {
-                            this.setBlockWithMetadata(var1, new BlockPos(var9, var6, var11), Blocks.LEAVES, this.leavesVariant);
+                        if (Math.abs(var10) != var8 || Math.abs(var12) != var8 || var2.nextInt(2) != 0) {
+                            BlockPos var13 = new BlockPos(var9, var6, var11);
+                            if (!var1.getBlock(var13).isOpaque()) {
+                                this.setBlockWithMetadata(var1, var13, Blocks.LEAVES, this.leavesVariant);
+                            }
                         }
                     }
                 }

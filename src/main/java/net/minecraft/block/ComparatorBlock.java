@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -7,10 +8,12 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityProvider;
 import net.minecraft.block.entity.ComparatorBlockEntity;
 import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -113,10 +116,24 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
             var7 = var1.getBlock(var6);
             if (var7.isAnalogSignalSource()) {
                 var4 = var7.getAnalogSignal(var1, var6, var5.getOpposite().getIdHorizontal());
+            } else if (var7 == Blocks.AIR) {
+                ItemFrameEntity var8 = this.getItemFrame(var1, var5, var6);
+                if (var8 != null) {
+                    var4 = var8.getAnalogSignal();
+                }
             }
         }
 
         return var4;
+    }
+
+    private ItemFrameEntity getItemFrame(World var1, Direction var2, BlockPos var3) {
+        List var4 = var1.getEntitiesOfType(
+            ItemFrameEntity.class,
+            new Box(var3.getX(), var3.getY(), var3.getZ(), var3.getX() + 1, var3.getY() + 1, var3.getZ() + 1),
+            new ComparatorBlock__7771090(this, var2)
+        );
+        return var4.size() == 1 ? (ItemFrameEntity)var4.get(0) : null;
     }
 
     public ComparatorBlockEntity getComparatorBlockEntity(WorldView var1, BlockPos var2) {

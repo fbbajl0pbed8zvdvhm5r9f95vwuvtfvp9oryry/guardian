@@ -32,5 +32,7 @@ public interface Inventory extends Nameable {
     void setData(int i, int j);
 
     int getDataSize();
+
+    void clear();
 }
 

@@ -38,17 +38,18 @@ public class FenceGateBlock extends HorizontalFacingBlock {
         int var3 = var1.getBlockMetadata(var2);
         if (isOpen(var3)) {
             return null;
-        } else {
-            return Direction.byIdHorizontal(var3) != Direction.NORTH && Direction.byIdHorizontal(var3) != Direction.SOUTH
-                ? new Box(var2.getX() + 0.375F, var2.getY(), var2.getZ(), var2.getX() + 0.625F, var2.getY() + 1.5F, var2.getZ() + 1)
-                : new Box(var2.getX(), var2.getY(), var2.getZ() + 0.375F, var2.getX() + 1, var2.getY() + 1.5F, var2.getZ() + 0.625F);
         }
+
+        Direction var4 = getFacing(var3);
+        return var4 != Direction.NORTH && var4 != Direction.SOUTH
+            ? new Box(var2.getX() + 0.375F, var2.getY(), var2.getZ(), var2.getX() + 0.625F, var2.getY() + 1.5F, var2.getZ() + 1)
+            : new Box(var2.getX(), var2.getY(), var2.getZ() + 0.375F, var2.getX() + 1, var2.getY() + 1.5F, var2.getZ() + 0.625F);
     }
 
     @Override
     public void updateShape(WorldView var1, BlockPos var2) {
-        int var3 = getFacing(var1.getBlockMetadata(var2)).getIdHorizontal();
-        if (Direction.byIdHorizontal(var3) != Direction.NORTH && Direction.byIdHorizontal(var3) != Direction.SOUTH) {
+        Direction var3 = getFacing(var1.getBlockMetadata(var2));
+        if (var3 != Direction.NORTH && var3 != Direction.SOUTH) {
             this.setShape(0.375F, 0.0F, 0.0F, 0.625F, 1.0F, 1.0F);
         } else {
             this.setShape(0.0F, 0.0F, 0.375F, 1.0F, 1.0F, 0.625F);
@@ -106,12 +107,14 @@ public class FenceGateBlock extends HorizontalFacingBlock {
             int var4 = var1.getBlockMetadata(var2);
             boolean var5 = var1.hasNeighborSignal(var2);
             if (var5 || var3.isSignalSource()) {
-                if (var5 && !isOpen(var4)) {
-                    var1.setBlockMetadata(var2, var4 | 4, 2);
+                if (var5 && !isOpen(var4) && !isPowered(var4)) {
+                    var1.setBlockMetadata(var2, var4 | 12, 2);
                     var1.doEvent(null, 1003, var2, 0);
-                } else if (!var5 && isOpen(var4)) {
-                    var1.setBlockMetadata(var2, var4 & -5, 2);
+                } else if (!var5 && isOpen(var4) && isPowered(var4)) {
+                    var1.setBlockMetadata(var2, var4 & -13, 2);
                     var1.doEvent(null, 1003, var2, 0);
+                } else if (var5 && isOpen(var4) && !isPowered(var4)) {
+                    var1.setBlockMetadata(var2, var4 | 12, 2);
                 }
             }
         }
@@ -119,6 +122,10 @@ public class FenceGateBlock extends HorizontalFacingBlock {
 
     public static boolean isOpen(int var0) {
         return (var0 & 4) != 0;
+    }
+
+    public static boolean isPowered(int var0) {
+        return (var0 & 8) != 0;
     }
 
     @Environment(EnvType.CLIENT)

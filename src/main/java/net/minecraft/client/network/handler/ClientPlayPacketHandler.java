@@ -44,6 +44,7 @@ import net.minecraft.network.packet.s2c.play.OpenInventoryMenuS2CPacket;
 import net.minecraft.network.packet.s2c.play.OpenSignEditorS2CPacket;
 import net.minecraft.network.packet.s2c.play.ParticleS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerAbilitiesS2CPacket;
+import net.minecraft.network.packet.s2c.play.PlayerCombatS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerHealthS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerInfoS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerMoveS2CPacket;
@@ -189,6 +190,8 @@ public interface ClientPlayPacketHandler extends PacketHandler {
     void handleEntityAttributes(EntityAttributesS2CPacket entityAttributesS2CPacket);
 
     void handleEntityStatusEffect(EntityStatusEffectS2CPacket entityStatusEffectS2CPacket);
+
+    void handlePlayerCombat(PlayerCombatS2CPacket playerCombatS2CPacket);
 
     void handleDifficulty(DifficultyS2CPacket difficultyS2CPacket);
 }

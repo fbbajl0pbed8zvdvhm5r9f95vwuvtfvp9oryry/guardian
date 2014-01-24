@@ -1,7 +1,10 @@
 package net.minecraft.client.render.texture;
 
 import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
 import java.util.concurrent.atomic.AtomicInteger;
+import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.Identifier;
@@ -13,16 +16,18 @@ import org.apache.logging.log4j.Logger;
 public class HttpTexture extends SimpleTexture {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final AtomicInteger threadIdCounter = new AtomicInteger(0);
+    private final File fle;
     private final String url;
     private final HttpImageProcessor processor;
     private BufferedImage image;
     private Thread downloader;
     private boolean uploaded;
 
-    public HttpTexture(String var1, Identifier var2, HttpImageProcessor var3) {
-        super(var2);
-        this.url = var1;
-        this.processor = var3;
+    public HttpTexture(File var1, String var2, Identifier var3, HttpImageProcessor var4) {
+        super(var3);
+        this.fle = var1;
+        this.url = var2;
+        this.processor = var4;
     }
 
     private void upload() {
@@ -55,11 +60,25 @@ public class HttpTexture extends SimpleTexture {
         }
 
         if (this.downloader == null) {
-            this.downloader = new HttpTexture__5628108(this, "Texture Downloader #" + threadIdCounter.incrementAndGet());
-            this.downloader.setDaemon(true);
-            this.downloader.setName("Skin downloader: " + this.url);
-            this.downloader.start();
+            if (this.fle != null && this.fle.isFile()) {
+                LOGGER.debug("Loading http texture from local cache ({})", new Object[]{this.fle});
+
+                try {
+                    this.image = ImageIO.read(this.fle);
+                } catch (IOException var3) {
+                    LOGGER.error("Couldn't load skin " + this.fle, var3);
+                    this.download();
+                }
+            } else {
+                this.download();
+            }
         }
+    }
+
+    protected void download() {
+        this.downloader = new HttpTexture__5628108(this, "Texture Downloader #" + threadIdCounter.incrementAndGet());
+        this.downloader.setDaemon(true);
+        this.downloader.start();
     }
 
     public boolean isUploaded() {

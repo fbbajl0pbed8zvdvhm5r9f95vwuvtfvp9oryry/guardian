@@ -82,11 +82,11 @@ public class WitherRenderer extends MobRenderer {
             }
         }
 
-        return -1;
+        return 0;
     }
 
     protected int bindDecorationTexture(WitherEntity var1, int var2, float var3) {
-        return -1;
+        return 0;
     }
 }
 

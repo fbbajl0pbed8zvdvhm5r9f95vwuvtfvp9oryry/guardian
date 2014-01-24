@@ -22,6 +22,8 @@ public interface TwitchStream {
 
     void sendActionMetadata(StreamMetadata streamMetadata, long l);
 
+    void sendSpanMetadata(StreamMetadata streamMetadata, long l, long m);
+
     boolean isPaused();
 
     void runCommercial();

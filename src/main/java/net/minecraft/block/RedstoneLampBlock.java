@@ -24,7 +24,7 @@ public class RedstoneLampBlock extends Block {
     public void onAdded(World var1, BlockPos var2) {
         if (!var1.isClient) {
             if (this.lit && !var1.hasNeighborSignal(var2)) {
-                var1.scheduleTick(var2, this, 4);
+                var1.setBlockWithMetadata(var2, Blocks.REDSTONE_LAMP, 0, 2);
             } else if (!this.lit && var1.hasNeighborSignal(var2)) {
                 var1.setBlockWithMetadata(var2, Blocks.LIT_REDSTONE_LAMP, 0, 2);
             }

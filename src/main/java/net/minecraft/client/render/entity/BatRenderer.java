@@ -35,10 +35,6 @@ public class BatRenderer extends MobRenderer {
         GL11.glScalef(0.35F, 0.35F, 0.35F);
     }
 
-    protected void applyTranslation(BatEntity var1, double var2, double var4, double var6) {
-        super.applyTranslation(var1, var2, var4, var6);
-    }
-
     protected void applyRotation(BatEntity var1, float var2, float var3, float var4) {
         if (!var1.isRoosting()) {
             GL11.glTranslatef(0.0F, MathHelper.cos(var2 * 0.3F) * 0.1F, 0.0F);

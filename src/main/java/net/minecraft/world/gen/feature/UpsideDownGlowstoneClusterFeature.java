@@ -1,10 +1,10 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class UpsideDownGlowstoneClusterFeature extends Feature {
@@ -21,45 +21,22 @@ public class UpsideDownGlowstoneClusterFeature extends Feature {
         var1.setBlockWithMetadata(var3, Blocks.GLOWSTONE, 0, 2);
 
         for (int var4 = 0; var4 < 1500; var4++) {
-            int var5 = var3.getX() + var2.nextInt(8) - var2.nextInt(8);
-            int var6 = var3.getY() - var2.nextInt(12);
-            int var7 = var3.getZ() + var2.nextInt(8) - var2.nextInt(8);
-            if (var1.getBlock(new BlockPos(var5, var6, var7)).getMaterial() == Material.AIR) {
-                int var8 = 0;
+            BlockPos var5 = var3.add(var2.nextInt(8) - var2.nextInt(8), var2.nextInt(12), var2.nextInt(8) - var2.nextInt(8));
+            if (var1.getBlock(var5).getMaterial() == Material.AIR) {
+                int var6 = 0;
 
-                for (int var9 = 0; var9 < 6; var9++) {
-                    Block var10 = null;
-                    if (var9 == 0) {
-                        var10 = var1.getBlock(new BlockPos(var5 - 1, var6, var7));
+                for (Direction var10 : Direction.values()) {
+                    if (var1.getBlock(var5.offset(var10)) == Blocks.GLOWSTONE) {
+                        var6++;
                     }
 
-                    if (var9 == 1) {
-                        var10 = var1.getBlock(new BlockPos(var5 + 1, var6, var7));
-                    }
-
-                    if (var9 == 2) {
-                        var10 = var1.getBlock(new BlockPos(var5, var6 - 1, var7));
-                    }
-
-                    if (var9 == 3) {
-                        var10 = var1.getBlock(new BlockPos(var5, var6 + 1, var7));
-                    }
-
-                    if (var9 == 4) {
-                        var10 = var1.getBlock(new BlockPos(var5, var6, var7 - 1));
-                    }
-
-                    if (var9 == 5) {
-                        var10 = var1.getBlock(new BlockPos(var5, var6, var7 + 1));
-                    }
-
-                    if (var10 == Blocks.GLOWSTONE) {
-                        var8++;
+                    if (var6 > 1) {
+                        break;
                     }
                 }
 
-                if (var8 == 1) {
-                    var1.setBlockWithMetadata(new BlockPos(var5, var6, var7), Blocks.GLOWSTONE, 0, 2);
+                if (var6 == 1) {
+                    var1.setBlockWithMetadata(var5, Blocks.GLOWSTONE, 0, 2);
                 }
             }
         }

@@ -12,7 +12,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.block.BlockLayer;
-import net.minecraft.client.render.block.BlockRenderer;
+import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.vertex.Tesselator;
@@ -115,8 +115,8 @@ public class RenderChunk {
                 this.empty[var4] = true;
             }
 
-            HashSet var25 = Sets.newHashSet();
-            var25.addAll(this.renderableBlockEntities);
+            HashSet var24 = Sets.newHashSet();
+            var24.addAll(this.renderableBlockEntities);
             this.renderableBlockEntities.clear();
             Minecraft var5 = Minecraft.getInstance();
             LivingEntity var6 = var5.camera;
@@ -127,75 +127,70 @@ public class RenderChunk {
             WorldRegion var11 = new WorldRegion(this.world, var2.add(-var10, -var10, -var10), var3.add(var10, var10, var10), var10);
             if (!var11.isEmpty()) {
                 updateCounter++;
-                BlockRenderer var12 = new BlockRenderer(var11);
+                BlockRenderDispatcher.INSTANCE.pushWorld(var11);
                 this.drawIndex = 0;
                 this.transparencyState = null;
-                BlockLayer[] var13 = BlockLayer.values();
+                BlockLayer[] var12 = BlockLayer.values();
 
-                for (int var14 = 0; var14 < BlockLayer.values().length; var14++) {
-                    BlockLayer var15 = var13[var14];
+                for (int var13 = 0; var13 < BlockLayer.values().length; var13++) {
+                    BlockLayer var14 = var12[var13];
+                    boolean var15 = false;
                     boolean var16 = false;
                     boolean var17 = false;
-                    boolean var18 = false;
 
-                    for (int var19 = var2.getY(); var19 < var3.getY(); var19++) {
-                        for (int var20 = var2.getZ(); var20 < var3.getZ(); var20++) {
-                            for (int var21 = var2.getX(); var21 < var3.getX(); var21++) {
-                                BlockPos var22 = new BlockPos(var21, var19, var20);
-                                Block var23 = var11.getBlock(var22);
-                                if (var23.getMaterial() != Material.AIR) {
-                                    if (!var18) {
-                                        var18 = true;
-                                        this.beginLayer(var15);
+                    for (int var18 = var2.getY(); var18 < var3.getY(); var18++) {
+                        for (int var19 = var2.getZ(); var19 < var3.getZ(); var19++) {
+                            for (int var20 = var2.getX(); var20 < var3.getX(); var20++) {
+                                BlockPos var21 = new BlockPos(var20, var18, var19);
+                                Block var22 = var11.getBlock(var21);
+                                if (var22.getMaterial() != Material.AIR) {
+                                    if (!var17) {
+                                        var17 = true;
+                                        this.beginLayer(var14);
                                     }
 
-                                    if (var14 == 0 && var23.hasBlockEntity()) {
-                                        BlockEntity var24 = var11.getBlockEntity(var22);
-                                        if (BlockEntityRenderDispatcher.INSTANCE.hasRenderer(var24)) {
-                                            this.renderableBlockEntities.add(var24);
+                                    if (var13 == 0 && var22.hasBlockEntity()) {
+                                        BlockEntity var23 = var11.getBlockEntity(var21);
+                                        if (BlockEntityRenderDispatcher.INSTANCE.hasRenderer(var23)) {
+                                            this.renderableBlockEntities.add(var23);
                                         }
                                     }
 
-                                    BlockLayer var28 = var23.getRenderLayer();
-                                    if (var28.ordinal() > var15.ordinal()) {
-                                        var16 = true;
-                                    } else if (var28 == var15) {
-                                        var17 |= var12.tesselateInWorld(var23, var22);
-                                        if (var23.getRenderType() == 0 && var21 == var7 && var19 == var8 && var20 == var9) {
-                                            var12.setFlipDepth(true);
-                                            var12.setRenderFaceAlways(true);
-                                            var12.tesselateInWorld(var23, var22);
-                                            var12.setFlipDepth(false);
-                                            var12.setRenderFaceAlways(false);
-                                        }
+                                    BlockLayer var27 = var22.getRenderLayer();
+                                    if (var27.ordinal() > var14.ordinal()) {
+                                        var15 = true;
+                                    } else if (var27 == var14) {
+                                        var16 |= BlockRenderDispatcher.INSTANCE.render(var22, var21);
                                     }
                                 }
                             }
                         }
                     }
 
+                    if (var16) {
+                        this.empty[var14.ordinal()] = false;
+                    }
+
                     if (var17) {
-                        this.empty[var15.ordinal()] = false;
-                    }
-
-                    if (var18) {
-                        this.endLayer(var15, var1);
+                        this.endLayer(var14, var1);
                     } else {
-                        var17 = false;
+                        var16 = false;
                     }
 
-                    if (!var16) {
+                    if (!var15) {
                         break;
                     }
                 }
+
+                BlockRenderDispatcher.INSTANCE.popWorld();
             }
 
-            HashSet var26 = Sets.newHashSet();
-            var26.addAll(this.renderableBlockEntities);
-            var26.removeAll(var25);
-            this.blockEntitiesToBeRendered.addAll(var26);
-            var25.removeAll(this.renderableBlockEntities);
-            this.blockEntitiesToBeRendered.removeAll(var25);
+            HashSet var25 = Sets.newHashSet();
+            var25.addAll(this.renderableBlockEntities);
+            var25.removeAll(var24);
+            this.blockEntitiesToBeRendered.addAll(var25);
+            var24.removeAll(this.renderableBlockEntities);
+            this.blockEntitiesToBeRendered.removeAll(var24);
             this.compiled = true;
         }
     }

@@ -22,7 +22,7 @@ public class VillagerRenderer extends MobRenderer {
     }
 
     protected int bindTexture(VillagerEntity var1, int var2, float var3) {
-        return -1;
+        return 0;
     }
 
     public void render(VillagerEntity var1, double var2, double var4, double var6, float var8, float var9) {
@@ -44,10 +44,6 @@ public class VillagerRenderer extends MobRenderer {
             default:
                 return VILLAGER_LOCATION;
         }
-    }
-
-    protected void renderMore(VillagerEntity var1, float var2) {
-        super.renderMore(var1, var2);
     }
 
     protected void applyScale(VillagerEntity var1, float var2) {

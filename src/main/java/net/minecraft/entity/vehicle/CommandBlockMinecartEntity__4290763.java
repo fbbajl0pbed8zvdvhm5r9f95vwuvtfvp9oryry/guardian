@@ -3,6 +3,7 @@ package net.minecraft.entity.vehicle;
 import io.netty.buffer.ByteBuf;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.Entity;
 import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.text.Text__Serializer;
 import net.minecraft.util.math.BlockPos;
@@ -39,6 +40,11 @@ class CommandBlockMinecartEntity__4290763 extends CommandExecutor {
     @Override
     public World getCommandSourceWorld() {
         return this.minecart.world;
+    }
+
+    @Override
+    public Entity asEntity() {
+        return this.minecart;
     }
 }
 

@@ -595,7 +595,7 @@ public abstract class LivingEntity extends Entity {
 
     @Override
     public boolean takeDamage(DamageSource var1, float var2) {
-        if (this.isInvulnerable()) {
+        if (this.isInvulnerable(var1)) {
             return false;
         }
 
@@ -730,11 +730,8 @@ public abstract class LivingEntity extends Entity {
             if (this.isGrownUp() && this.world.getGameRules().getBoolean("doMobLoot")) {
                 this.dropItems(this.playerHitTimer > 0, var4);
                 this.dropEquipment(this.playerHitTimer > 0, var4);
-                if (this.playerHitTimer > 0) {
-                    int var5 = this.random.nextInt(200) - var4;
-                    if (var5 < 5) {
-                        this.dropRareItem(var5 <= 0 ? 1 : 0);
-                    }
+                if (this.playerHitTimer > 0 && this.random.nextFloat() < 0.025F + var4 * 0.01F) {
+                    this.dropRareItem();
                 }
             }
         }
@@ -770,7 +767,7 @@ public abstract class LivingEntity extends Entity {
         return "game.neutral.die";
     }
 
-    protected void dropRareItem(int var1) {
+    protected void dropRareItem() {
     }
 
     protected void dropItems(boolean var1, int var2) {
@@ -882,7 +879,7 @@ public abstract class LivingEntity extends Entity {
     }
 
     protected void applyDamage(DamageSource var1, float var2) {
-        if (!this.isInvulnerable()) {
+        if (!this.isInvulnerable(var1)) {
             var2 = this.getDamageAfterArmor(var1, var2);
             var2 = this.getDamageAfterEffectsAndEnchantments(var1, var2);
             float var3 = var2;

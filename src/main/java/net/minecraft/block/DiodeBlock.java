@@ -90,32 +90,21 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
         if (!this.isPowered(var4)) {
             return 0;
         } else {
-            int var5 = getFacing(var4).getIdHorizontal();
-            if (Direction.byIdHorizontal(var5) == Direction.SOUTH && var3 == Direction.SOUTH) {
-                return this.getOutputSignal(var1, var2, var4);
-            } else if (Direction.byIdHorizontal(var5) == Direction.WEST && var3 == Direction.WEST) {
-                return this.getOutputSignal(var1, var2, var4);
-            } else if (Direction.byIdHorizontal(var5) == Direction.NORTH && var3 == Direction.NORTH) {
-                return this.getOutputSignal(var1, var2, var4);
-            } else {
-                return Direction.byIdHorizontal(var5) == Direction.EAST && var3 == Direction.EAST ? this.getOutputSignal(var1, var2, var4) : 0;
-            }
+            return getFacing(var4) == var3 ? this.getOutputSignal(var1, var2, var4) : 0;
         }
     }
 
     @Override
     public void neighborChanged(World var1, BlockPos var2, Block var3) {
-        if (!this.canSurvive(var1, var2)) {
+        if (this.canSurvive(var1, var2)) {
+            this.checkOutputState(var1, var2, var3);
+        } else {
             this.dropItems(var1, var2, var1.getBlockMetadata(var2), 0);
             var1.removeBlock(var2);
-            var1.updateNeighbors(var2.east(), this);
-            var1.updateNeighbors(var2.west(), this);
-            var1.updateNeighbors(var2.south(), this);
-            var1.updateNeighbors(var2.north(), this);
-            var1.updateNeighbors(var2.down(), this);
-            var1.updateNeighbors(var2.up(), this);
-        } else {
-            this.checkOutputState(var1, var2, var3);
+
+            for (Direction var7 : Direction.values()) {
+                var1.updateNeighbors(var2.offset(var7), this);
+            }
         }
     }
 
@@ -205,12 +194,9 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
     @Override
     public void onBroken(World var1, BlockPos var2, int var3) {
         if (this.powered) {
-            var1.updateNeighbors(var2.east(), this);
-            var1.updateNeighbors(var2.west(), this);
-            var1.updateNeighbors(var2.south(), this);
-            var1.updateNeighbors(var2.north(), this);
-            var1.updateNeighbors(var2.down(), this);
-            var1.updateNeighbors(var2.up(), this);
+            for (Direction var7 : Direction.values()) {
+                var1.updateNeighbors(var2.offset(var7), this);
+            }
         }
 
         super.onBroken(var1, var2, var3);

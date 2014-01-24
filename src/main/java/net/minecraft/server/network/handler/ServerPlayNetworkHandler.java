@@ -53,6 +53,7 @@ import net.minecraft.network.packet.c2s.play.KeepAliveC2SPacket;
 import net.minecraft.network.packet.c2s.play.MenuClickButtonC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerAbilitiesC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerHandActionC2SPacket;
+import net.minecraft.network.packet.c2s.play.PlayerHandActionC2SPacket__Action;
 import net.minecraft.network.packet.c2s.play.PlayerInputC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInteractEntityC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInteractEntityC2SPacket__Action;
@@ -360,62 +361,54 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
     @Override
     public void handlePlayerHandAction(PlayerHandActionC2SPacket var1) {
         ServerWorld var2 = this.server.getWorld(this.player.dimension);
+        BlockPos var3 = var1.getPos();
         this.player.updateLastActionTime();
-        if (var1.getAction() == 4) {
-            this.player.dropItem(false);
-        } else if (var1.getAction() == 3) {
-            this.player.dropItem(true);
-        } else if (var1.getAction() == 5) {
-            this.player.stopUsingItem();
-        } else {
-            boolean var3 = false;
-            if (var1.getAction() == 0) {
-                var3 = true;
-            }
-
-            if (var1.getAction() == 1) {
-                var3 = true;
-            }
-
-            if (var1.getAction() == 2) {
-                var3 = true;
-            }
-
-            BlockPos var4 = var1.getPos();
-            if (var3) {
-                double var5 = this.player.x - (var4.getX() + 0.5);
-                double var7 = this.player.y - (var4.getY() + 0.5) + 1.5;
-                double var9 = this.player.z - (var4.getZ() + 0.5);
-                double var11 = var5 * var5 + var7 * var7 + var9 * var9;
-                if (var11 > 36.0) {
+        switch (var1.getAction()) {
+            case DROP_ITEM:
+                this.player.dropItem(false);
+                return;
+            case DROP_ALL_ITEMS:
+                this.player.dropItem(true);
+                return;
+            case RELEASE_USE_ITEM:
+                this.player.stopUsingItem();
+                return;
+            case START_DESTROY_BLOCK:
+            case ABORT_DESTROY_BLOCK:
+            case STOP_DESTROY_BLOCK:
+                double var4 = this.player.x - (var3.getX() + 0.5);
+                double var6 = this.player.y - (var3.getY() + 0.5) + 1.5;
+                double var8 = this.player.z - (var3.getZ() + 0.5);
+                double var10 = var4 * var4 + var6 * var6 + var8 * var8;
+                if (var10 > 36.0) {
                     return;
-                }
-
-                if (var4.getY() >= this.server.getWorldHeight()) {
-                    return;
-                }
-            }
-
-            if (var1.getAction() == 0) {
-                if (!this.server.isSpawnProtected(var2, var4, this.player)) {
-                    this.player.interactionManager.startMiningBlock(var4, var1.getFace());
                 } else {
-                    this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(var2, var4));
-                }
-            } else {
-                boolean var13 = var2.getBlock(var4).getMaterial() != Material.AIR;
-                if (var1.getAction() == 2) {
-                    this.player.interactionManager.finishMiningBlock(var4);
-                    if (var13) {
-                        this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(var2, var4));
+                    if (var3.getY() >= this.server.getWorldHeight()) {
+                        return;
                     }
-                } else if (var1.getAction() == 1) {
-                    this.player.interactionManager.stopMiningBlock();
-                    if (var13) {
-                        this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(var2, var4));
+
+                    if (var1.getAction() == PlayerHandActionC2SPacket__Action.START_DESTROY_BLOCK) {
+                        if (!this.server.isSpawnProtected(var2, var3, this.player)) {
+                            this.player.interactionManager.startMiningBlock(var3, var1.getFace());
+                        } else {
+                            this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(var2, var3));
+                        }
+                    } else {
+                        if (var1.getAction() == PlayerHandActionC2SPacket__Action.STOP_DESTROY_BLOCK) {
+                            this.player.interactionManager.finishMiningBlock(var3);
+                        } else if (var1.getAction() == PlayerHandActionC2SPacket__Action.ABORT_DESTROY_BLOCK) {
+                            this.player.interactionManager.stopMiningBlock();
+                        }
+
+                        if (var2.getBlock(var3).getMaterial() != Material.AIR) {
+                            this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(var2, var3));
+                        }
                     }
+
+                    return;
                 }
-            }
+            default:
+                throw new IllegalArgumentException("Invalid player action");
         }
     }
 
@@ -558,31 +551,41 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
     @Override
     public void handleArmSwing(ArmSwingC2SPacket var1) {
         this.player.updateLastActionTime();
-        if (var1.getType() == 1) {
-            this.player.swingArm();
-        }
+        this.player.swingArm();
     }
 
     @Override
     public void handlePlayerMovementAction(PlayerMovementActionC2SPacket var1) {
         this.player.updateLastActionTime();
-        if (var1.getAction() == 1) {
-            this.player.setSneaking(true);
-        } else if (var1.getAction() == 2) {
-            this.player.setSneaking(false);
-        } else if (var1.getAction() == 4) {
-            this.player.setSprinting(true);
-        } else if (var1.getAction() == 5) {
-            this.player.setSprinting(false);
-        } else if (var1.getAction() == 3) {
-            this.player.wakeUp(false, true, true);
-            this.teleported = false;
-        } else if (var1.getAction() == 6) {
-            if (this.player.vehicle != null && this.player.vehicle instanceof HorseBaseEntity) {
-                ((HorseBaseEntity)this.player.vehicle).setJumpStrength(var1.getData());
-            }
-        } else if (var1.getAction() == 7 && this.player.vehicle != null && this.player.vehicle instanceof HorseBaseEntity) {
-            ((HorseBaseEntity)this.player.vehicle).openInventory(this.player);
+        switch (var1.getAction()) {
+            case START_SNEAKING:
+                this.player.setSneaking(true);
+                break;
+            case STOP_SNEAKING:
+                this.player.setSneaking(false);
+                break;
+            case START_SPRINTING:
+                this.player.setSprinting(true);
+                break;
+            case STOP_SPRINTING:
+                this.player.setSprinting(false);
+                break;
+            case STOP_SLEEPING:
+                this.player.wakeUp(false, true, true);
+                this.teleported = false;
+                break;
+            case RIDING_JUMP:
+                if (this.player.vehicle != null && this.player.vehicle instanceof HorseBaseEntity) {
+                    ((HorseBaseEntity)this.player.vehicle).setJumpStrength(var1.getData());
+                }
+                break;
+            case OPEN_HORSE_INVENTORY:
+                if (this.player.vehicle != null && this.player.vehicle instanceof HorseBaseEntity) {
+                    ((HorseBaseEntity)this.player.vehicle).openInventory(this.player);
+                }
+                break;
+            default:
+                throw new IllegalArgumentException("Invalid client command!");
         }
     }
 

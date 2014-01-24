@@ -62,14 +62,14 @@ public class IceSpikeFeature extends Feature {
 
         for (int var16 = -var15; var16 <= var15; var16++) {
             for (int var17 = -var15; var17 <= var15; var17++) {
-                int var18 = var3.getY() - 1;
+                BlockPos var18 = new BlockPos(var3.getX() + var16, -1, var3.getZ() + var17);
                 int var19 = 50;
                 if (Math.abs(var16) == 1 && Math.abs(var17) == 1) {
                     var19 = var2.nextInt(5);
                 }
 
-                while (var18 > 50) {
-                    Block var20 = var1.getBlock(new BlockPos(var3.getX() + var16, var18, var3.getZ() + var17));
+                while (var18.getY() > 50) {
+                    Block var20 = var1.getBlock(var18);
                     if (var20.getMaterial() != Material.AIR
                         && var20 != Blocks.DIRT
                         && var20 != Blocks.SNOW
@@ -78,10 +78,10 @@ public class IceSpikeFeature extends Feature {
                         break;
                     }
 
-                    this.setBlock(var1, new BlockPos(var3.getX() + var16, var18, var3.getZ() + var17), Blocks.PACKED_ICE);
-                    var18--;
+                    this.setBlock(var1, var18, Blocks.PACKED_ICE);
+                    var18 = var18.down();
                     if (--var19 <= 0) {
-                        var18 -= var2.nextInt(5) + 1;
+                        var18 = var18.down(var2.nextInt(5) + 1);
                         var19 = var2.nextInt(5);
                     }
                 }

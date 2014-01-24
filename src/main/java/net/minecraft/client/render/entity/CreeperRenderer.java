@@ -52,10 +52,7 @@ public class CreeperRenderer extends MobRenderer {
             var5 = 255;
         }
 
-        short var6 = 255;
-        short var7 = 255;
-        short var8 = 255;
-        return var5 << 24 | var6 << 16 | var7 << 8 | var8;
+        return var5 << 24 | 16777215;
     }
 
     protected int bindTexture(CreeperEntity var1, int var2, float var3) {
@@ -93,11 +90,11 @@ public class CreeperRenderer extends MobRenderer {
             }
         }
 
-        return -1;
+        return 0;
     }
 
     protected int bindDecorationTexture(CreeperEntity var1, int var2, float var3) {
-        return -1;
+        return 0;
     }
 
     protected Identifier getTextureLocation(CreeperEntity var1) {

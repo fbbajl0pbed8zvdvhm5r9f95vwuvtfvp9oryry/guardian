@@ -238,25 +238,22 @@ public class EndermanEntity extends MonsterEntity {
         this.y = var3;
         this.z = var5;
         boolean var13 = false;
-        int var14 = MathHelper.floor(this.x);
-        int var15 = MathHelper.floor(this.y);
-        int var16 = MathHelper.floor(this.z);
-        BlockPos var17 = new BlockPos(var14, var15, var16);
-        if (this.world.isChunkLoaded(var17)) {
-            boolean var18 = false;
+        BlockPos var14 = new BlockPos(this.x, this.y, this.z);
+        if (this.world.isChunkLoaded(var14)) {
+            boolean var15 = false;
 
-            while (!var18 && var15 > 0) {
-                BlockPos var19 = var17.down();
-                Block var20 = this.world.getBlock(var19);
-                if (var20.getMaterial().blocksMovement()) {
-                    var18 = true;
+            while (!var15 && var14.getY() > 0) {
+                BlockPos var16 = var14.down();
+                Block var17 = this.world.getBlock(var16);
+                if (var17.getMaterial().blocksMovement()) {
+                    var15 = true;
                 } else {
                     this.y--;
-                    var17 = var19;
+                    var14 = var16;
                 }
             }
 
-            if (var18) {
+            if (var15) {
                 this.setPosition(this.x, this.y, this.z);
                 if (this.world.getCollisions(this, this.shape).isEmpty() && !this.world.containsLiquid(this.shape)) {
                     var13 = true;
@@ -269,17 +266,17 @@ public class EndermanEntity extends MonsterEntity {
             return false;
         }
 
-        short var31 = 128;
+        short var28 = 128;
 
-        for (int var32 = 0; var32 < var31; var32++) {
-            double var33 = var32 / (var31 - 1.0);
-            float var22 = (this.random.nextFloat() - 0.5F) * 0.2F;
-            float var23 = (this.random.nextFloat() - 0.5F) * 0.2F;
-            float var24 = (this.random.nextFloat() - 0.5F) * 0.2F;
-            double var25 = var7 + (this.x - var7) * var33 + (this.random.nextDouble() - 0.5) * this.width * 2.0;
-            double var27 = var9 + (this.y - var9) * var33 + this.random.nextDouble() * this.height;
-            double var29 = var11 + (this.z - var11) * var33 + (this.random.nextDouble() - 0.5) * this.width * 2.0;
-            this.world.addParticle("portal", var25, var27, var29, var22, var23, var24);
+        for (int var29 = 0; var29 < var28; var29++) {
+            double var30 = var29 / (var28 - 1.0);
+            float var19 = (this.random.nextFloat() - 0.5F) * 0.2F;
+            float var20 = (this.random.nextFloat() - 0.5F) * 0.2F;
+            float var21 = (this.random.nextFloat() - 0.5F) * 0.2F;
+            double var22 = var7 + (this.x - var7) * var30 + (this.random.nextDouble() - 0.5) * this.width * 2.0;
+            double var24 = var9 + (this.y - var9) * var30 + this.random.nextDouble() * this.height;
+            double var26 = var11 + (this.z - var11) * var30 + (this.random.nextDouble() - 0.5) * this.width * 2.0;
+            this.world.addParticle("portal", var22, var24, var26, var19, var20, var21);
         }
 
         this.world.playSound(var7, var9, var11, "mob.endermen.portal", 1.0F, 1.0F);
@@ -337,7 +334,7 @@ public class EndermanEntity extends MonsterEntity {
 
     @Override
     public boolean takeDamage(DamageSource var1, float var2) {
-        if (this.isInvulnerable()) {
+        if (this.isInvulnerable(var1)) {
             return false;
         }
 

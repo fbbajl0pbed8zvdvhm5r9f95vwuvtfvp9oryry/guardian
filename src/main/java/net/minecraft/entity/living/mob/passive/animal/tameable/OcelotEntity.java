@@ -42,7 +42,7 @@ public class OcelotEntity extends TameableEntity {
         this.goalSelector.addGoal(3, this.temptGoal = new TemptGoal(this, 0.6, Items.FISH, true));
         this.goalSelector.addGoal(4, new FleeEntityGoal(this, PlayerEntity.class, 16.0F, 0.8, 1.33));
         this.goalSelector.addGoal(5, new FollowOwnerGoal(this, 1.0, 10.0F, 5.0F));
-        this.goalSelector.addGoal(6, new OcelotSitOnBlockGoal(this, 1.33));
+        this.goalSelector.addGoal(6, new OcelotSitOnBlockGoal(this, 0.8));
         this.goalSelector.addGoal(7, new PounceAtTargetGoal(this, 0.3F));
         this.goalSelector.addGoal(8, new AttackGoal(this));
         this.goalSelector.addGoal(9, new AnimalBreedGoal(this, 0.8));
@@ -150,7 +150,7 @@ public class OcelotEntity extends TameableEntity {
 
     @Override
     public boolean takeDamage(DamageSource var1, float var2) {
-        if (this.isInvulnerable()) {
+        if (this.isInvulnerable(var1)) {
             return false;
         }
 

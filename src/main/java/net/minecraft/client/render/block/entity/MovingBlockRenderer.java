@@ -8,17 +8,19 @@ import net.minecraft.block.PistonBaseBlock;
 import net.minecraft.block.entity.MovingBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.block.BlockRenderer;
+import net.minecraft.client.render.block.BlockRenderDispatcher;
+import net.minecraft.client.render.block.PistonBaseRenderer;
+import net.minecraft.client.render.block.PistonHeadRenderer;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class MovingBlockRenderer extends BlockEntityRenderer {
-    private BlockRenderer blockRenderer;
+    private PistonHeadRenderer headRenderer = (PistonHeadRenderer)BlockRenderDispatcher.INSTANCE.getRenderer(Blocks.PISTON_HEAD);
+    private PistonBaseRenderer baseRenderer = (PistonBaseRenderer)BlockRenderDispatcher.INSTANCE.getRenderer(Blocks.PISTON);
 
     public void render(MovingBlockEntity var1, double var2, double var4, double var6, float var8) {
         Block var9 = var1.getMovedBlock();
@@ -44,26 +46,21 @@ public class MovingBlockRenderer extends BlockEntityRenderer {
             );
             var10.color(1.0F, 1.0F, 1.0F);
             if (var9 == Blocks.PISTON_HEAD && var1.getProgress(var8) < 0.5F) {
-                this.blockRenderer.renderPistonHead(var9, var11, false);
+                this.headRenderer.renderPistonHead(var9, var11, false);
             } else if (var1.isSource() && !var1.isExtending()) {
                 Blocks.PISTON_HEAD.setForcedSprite(((PistonBaseBlock)var9).getTopSprite());
-                this.blockRenderer.renderPistonHead(Blocks.PISTON_HEAD, var11, var1.getProgress(var8) < 0.5F);
+                this.headRenderer.renderPistonHead(Blocks.PISTON_HEAD, var11, var1.getProgress(var8) < 0.5F);
                 Blocks.PISTON_HEAD.clearForcedSprite();
                 var10.offset((float)var2 - var11.getX(), (float)var4 - var11.getY(), (float)var6 - var11.getZ());
-                this.blockRenderer.renderExtendedPistonBase(var9, var11);
+                this.baseRenderer.renderExtendedPistonBase(var9, var11);
             } else {
-                this.blockRenderer.renderMovingBlock(var9, var11);
+                BlockRenderDispatcher.INSTANCE.renderMovingBlock(var9, var11);
             }
 
             var10.offset(0.0, 0.0, 0.0);
             var10.end();
             Lighting.turnOn();
         }
-    }
-
-    @Override
-    public void setWorld(World var1) {
-        this.blockRenderer = new BlockRenderer(var1);
     }
 }
 

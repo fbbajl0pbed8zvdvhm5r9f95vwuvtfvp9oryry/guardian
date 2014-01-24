@@ -21,7 +21,7 @@ public class StayIndoorsGoal extends Goal {
     @Override
     public boolean canStart() {
         BlockPos var1 = new BlockPos(this.entity);
-        if ((!this.entity.world.isSunny() || this.entity.world.isRaining() || !this.entity.world.getBiome(var1).isRainy())
+        if ((!this.entity.world.isSunny() || this.entity.world.isRaining() && !this.entity.world.getBiome(var1).isRainy())
             && !this.entity.world.dimension.hasNoSky()) {
             if (this.entity.getRandom().nextInt(50) != 0) {
                 return false;
@@ -51,23 +51,24 @@ public class StayIndoorsGoal extends Goal {
     @Override
     public void start() {
         this.x = -1;
-        int var1 = this.door.getIndoorsX();
-        int var2 = this.door.getIndoorsY();
-        int var3 = this.door.getIndoorsZ();
-        if (this.entity.squaredDistanceTo(var1, this.door.pos.getY(), var3) > 256.0) {
-            Vec3d var4 = TargetFinder.getTargetAwayFromPosition(this.entity, 14, 3, new Vec3d(var1 + 0.5, var2, var3 + 0.5));
-            if (var4 != null) {
-                this.entity.getNavigation().moveTo(var4.x, var4.y, var4.z, 1.0);
+        BlockPos var1 = this.door.getIndoorsPos();
+        int var2 = var1.getX();
+        int var3 = var1.getY();
+        int var4 = var1.getZ();
+        if (this.entity.getSquaredDistanceTo(var1) > 256.0) {
+            Vec3d var5 = TargetFinder.getTargetAwayFromPosition(this.entity, 14, 3, new Vec3d(var2 + 0.5, var3, var4 + 0.5));
+            if (var5 != null) {
+                this.entity.getNavigation().moveTo(var5.x, var5.y, var5.z, 1.0);
             }
         } else {
-            this.entity.getNavigation().moveTo(var1 + 0.5, var2, var3 + 0.5, 1.0);
+            this.entity.getNavigation().moveTo(var2 + 0.5, var3, var4 + 0.5, 1.0);
         }
     }
 
     @Override
     public void stop() {
-        this.x = this.door.getIndoorsX();
-        this.y = this.door.getIndoorsZ();
+        this.x = this.door.getIndoorsPos().getX();
+        this.y = this.door.getIndoorsPos().getZ();
         this.door = null;
     }
 }

@@ -36,6 +36,7 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.network.packet.s2c.play.AttachEntityS2CPacket;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.stat.achievement.Achievements;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
@@ -261,10 +262,10 @@ public abstract class MobEntity extends LivingEntity {
                 var8.putLong("UUIDMost", this.leashHolder.getUuid().getMostSignificantBits());
                 var8.putLong("UUIDLeast", this.leashHolder.getUuid().getLeastSignificantBits());
             } else if (this.leashHolder instanceof DecorationEntity) {
-                DecorationEntity var5 = (DecorationEntity)this.leashHolder;
-                var8.putInt("X", var5.blockX);
-                var8.putInt("Y", var5.blockY);
-                var8.putInt("Z", var5.blockZ);
+                BlockPos var5 = ((DecorationEntity)this.leashHolder).getBlockPos();
+                var8.putInt("X", var5.getX());
+                var8.putInt("Y", var5.getY());
+                var8.putInt("Z", var5.getZ());
             }
 
             var1.put("Leash", var8);
@@ -319,68 +320,72 @@ public abstract class MobEntity extends LivingEntity {
         this.world.profiler.push("looting");
         if (!this.world.isClient && this.canPickupLoot() && !this.dead && this.world.getGameRules().getBoolean("mobGriefing")) {
             for (ItemEntity var3 : this.world.getEntitiesOfType(ItemEntity.class, this.shape.grown(1.0, 0.0, 1.0))) {
-                if (!var3.removed && var3.getItem() != null) {
-                    ItemStack var4 = var3.getItem();
-                    int var5 = getEquipmentSlot(var4);
-                    if (var5 > -1) {
-                        boolean var6 = true;
-                        ItemStack var7 = this.getEquipment(var5);
-                        if (var7 != null) {
-                            if (var5 == 0) {
-                                if (var4.getItem() instanceof SwordItem && !(var7.getItem() instanceof SwordItem)) {
-                                    var6 = true;
-                                } else if (var4.getItem() instanceof SwordItem && var7.getItem() instanceof SwordItem) {
-                                    SwordItem var8 = (SwordItem)var4.getItem();
-                                    SwordItem var9 = (SwordItem)var7.getItem();
-                                    if (var8.getAttackDamage() == var9.getAttackDamage()) {
-                                        var6 = var4.getMetadata() > var7.getMetadata() || var4.hasNbt() && !var7.hasNbt();
-                                    } else {
-                                        var6 = var8.getAttackDamage() > var9.getAttackDamage();
-                                    }
-                                } else if (var4.getItem() instanceof BowItem && var7.getItem() instanceof BowItem) {
-                                    var6 = var4.hasNbt() && !var7.hasNbt();
-                                } else {
-                                    var6 = false;
-                                }
-                            } else if (var4.getItem() instanceof ArmorItem && !(var7.getItem() instanceof ArmorItem)) {
-                                var6 = true;
-                            } else if (var4.getItem() instanceof ArmorItem && var7.getItem() instanceof ArmorItem) {
-                                ArmorItem var10 = (ArmorItem)var4.getItem();
-                                ArmorItem var12 = (ArmorItem)var7.getItem();
-                                if (var10.protection == var12.protection) {
-                                    var6 = var4.getMetadata() > var7.getMetadata() || var4.hasNbt() && !var7.hasNbt();
-                                } else {
-                                    var6 = var10.protection > var12.protection;
-                                }
-                            } else {
-                                var6 = false;
-                            }
-                        }
-
-                        if (var6 && this.canHoldItem(var4)) {
-                            if (var7 != null && this.random.nextFloat() - 0.1F < this.inventoryDropChances[var5]) {
-                                this.dropItem(var7, 0.0F);
-                            }
-
-                            if (var4.getItem() == Items.DIAMOND && var3.getThrower() != null) {
-                                PlayerEntity var11 = this.world.getPlayer(var3.getThrower());
-                                if (var11 != null) {
-                                    var11.incrementStat(Achievements.GIVE_DIAMOND);
-                                }
-                            }
-
-                            this.setEquipment(var5, var4);
-                            this.inventoryDropChances[var5] = 2.0F;
-                            this.persistent = true;
-                            this.sendPickup(var3, 1);
-                            var3.remove();
-                        }
-                    }
+                if (!var3.removed && var3.getItem() != null && !var3.hasPickUpDelay()) {
+                    this.updateInventory(var3);
                 }
             }
         }
 
         this.world.profiler.pop();
+    }
+
+    protected void updateInventory(ItemEntity var1) {
+        ItemStack var2 = var1.getItem();
+        int var3 = getEquipmentSlot(var2);
+        if (var3 > -1) {
+            boolean var4 = true;
+            ItemStack var5 = this.getEquipment(var3);
+            if (var5 != null) {
+                if (var3 == 0) {
+                    if (var2.getItem() instanceof SwordItem && !(var5.getItem() instanceof SwordItem)) {
+                        var4 = true;
+                    } else if (var2.getItem() instanceof SwordItem && var5.getItem() instanceof SwordItem) {
+                        SwordItem var8 = (SwordItem)var2.getItem();
+                        SwordItem var10 = (SwordItem)var5.getItem();
+                        if (var8.getAttackDamage() != var10.getAttackDamage()) {
+                            var4 = var8.getAttackDamage() > var10.getAttackDamage();
+                        } else {
+                            var4 = var2.getMetadata() > var5.getMetadata() || var2.hasNbt() && !var5.hasNbt();
+                        }
+                    } else if (var2.getItem() instanceof BowItem && var5.getItem() instanceof BowItem) {
+                        var4 = var2.hasNbt() && !var5.hasNbt();
+                    } else {
+                        var4 = false;
+                    }
+                } else if (var2.getItem() instanceof ArmorItem && !(var5.getItem() instanceof ArmorItem)) {
+                    var4 = true;
+                } else if (var2.getItem() instanceof ArmorItem && var5.getItem() instanceof ArmorItem) {
+                    ArmorItem var6 = (ArmorItem)var2.getItem();
+                    ArmorItem var7 = (ArmorItem)var5.getItem();
+                    if (var6.protection != var7.protection) {
+                        var4 = var6.protection > var7.protection;
+                    } else {
+                        var4 = var2.getMetadata() > var5.getMetadata() || var2.hasNbt() && !var5.hasNbt();
+                    }
+                } else {
+                    var4 = false;
+                }
+            }
+
+            if (var4 && this.canHoldItem(var2)) {
+                if (var5 != null && this.random.nextFloat() - 0.1F < this.inventoryDropChances[var3]) {
+                    this.dropItem(var5, 0.0F);
+                }
+
+                if (var2.getItem() == Items.DIAMOND && var1.getThrower() != null) {
+                    PlayerEntity var9 = this.world.getPlayer(var1.getThrower());
+                    if (var9 != null) {
+                        var9.incrementStat(Achievements.GIVE_DIAMOND);
+                    }
+                }
+
+                this.setEquipment(var3, var2);
+                this.inventoryDropChances[var3] = 2.0F;
+                this.persistent = true;
+                this.sendPickup(var1, 1);
+                var1.remove();
+            }
+        }
     }
 
     protected boolean canHoldItem(ItemStack var1) {
@@ -863,22 +868,20 @@ public abstract class MobEntity extends LivingEntity {
             if (this.leashNbt.contains("UUIDMost", 4) && this.leashNbt.contains("UUIDLeast", 4)) {
                 UUID var5 = new UUID(this.leashNbt.getLong("UUIDMost"), this.leashNbt.getLong("UUIDLeast"));
 
-                for (LivingEntity var8 : this.world.getEntitiesOfType(LivingEntity.class, this.shape.grown(10.0, 10.0, 10.0))) {
-                    if (var8.getUuid().equals(var5)) {
-                        this.leashHolder = var8;
+                for (LivingEntity var4 : this.world.getEntitiesOfType(LivingEntity.class, this.shape.grown(10.0, 10.0, 10.0))) {
+                    if (var4.getUuid().equals(var5)) {
+                        this.leashHolder = var4;
                         break;
                     }
                 }
             } else if (this.leashNbt.contains("X", 99) && this.leashNbt.contains("Y", 99) && this.leashNbt.contains("Z", 99)) {
-                int var1 = this.leashNbt.getInt("X");
-                int var2 = this.leashNbt.getInt("Y");
-                int var3 = this.leashNbt.getInt("Z");
-                LeadKnotEntity var4 = LeadKnotEntity.getOrCreate(this.world, var1, var2, var3);
-                if (var4 == null) {
-                    var4 = LeadKnotEntity.attatch(this.world, var1, var2, var3);
+                BlockPos var1 = new BlockPos(this.leashNbt.getInt("X"), this.leashNbt.getInt("Y"), this.leashNbt.getInt("Z"));
+                LeadKnotEntity var2 = LeadKnotEntity.getOrCreate(this.world, var1);
+                if (var2 == null) {
+                    var2 = LeadKnotEntity.attatch(this.world, var1);
                 }
 
-                this.leashHolder = var4;
+                this.leashHolder = var2;
             } else {
                 this.detachLeash(false, true);
             }

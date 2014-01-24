@@ -144,7 +144,7 @@ public class ExperienceOrbEntity extends Entity {
 
     @Override
     public boolean takeDamage(DamageSource var1, float var2) {
-        if (this.isInvulnerable()) {
+        if (this.isInvulnerable(var1)) {
             return false;
         }
 

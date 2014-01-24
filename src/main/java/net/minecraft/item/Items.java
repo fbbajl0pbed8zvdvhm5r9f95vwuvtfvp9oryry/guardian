@@ -274,7 +274,7 @@ public class Items {
         CLOCK = (Item)Item.REGISTRY.get("clock");
         GLOWSTONE_DUST = (Item)Item.REGISTRY.get("glowstone_dust");
         FISH = (Item)Item.REGISTRY.get("fish");
-        COOKED_FISH = (Item)Item.REGISTRY.get("cooked_fished");
+        COOKED_FISH = (Item)Item.REGISTRY.get("cooked_fish");
         DYE = (Item)Item.REGISTRY.get("dye");
         BONE = (Item)Item.REGISTRY.get("bone");
         SUGAR = (Item)Item.REGISTRY.get("sugar");

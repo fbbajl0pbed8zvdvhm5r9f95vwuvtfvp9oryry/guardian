@@ -250,5 +250,12 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
     public InventoryLock getLock() {
         return InventoryLock.NONE;
     }
+
+    @Override
+    public void clear() {
+        for (int var1 = 0; var1 < this.items.length; var1++) {
+            this.items[var1] = null;
+        }
+    }
 }
 

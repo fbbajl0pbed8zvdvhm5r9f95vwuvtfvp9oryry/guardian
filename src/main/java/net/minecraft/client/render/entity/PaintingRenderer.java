@@ -19,7 +19,7 @@ public class PaintingRenderer extends EntityRenderer {
     public void render(PaintingEntity var1, double var2, double var4, double var6, float var8, float var9) {
         GL11.glPushMatrix();
         GL11.glTranslated(var2, var4, var6);
-        GL11.glRotatef(var8, 0.0F, 1.0F, 0.0F);
+        GL11.glRotatef(180.0F - var8, 0.0F, 1.0F, 0.0F);
         GL11.glEnable(32826);
         this.bindTexture(var1);
         PaintingEntity__Motive var10 = var1.motive;

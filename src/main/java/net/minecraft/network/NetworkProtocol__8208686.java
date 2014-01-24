@@ -70,6 +70,7 @@ import net.minecraft.network.packet.s2c.play.OpenInventoryMenuS2CPacket;
 import net.minecraft.network.packet.s2c.play.OpenSignEditorS2CPacket;
 import net.minecraft.network.packet.s2c.play.ParticleS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerAbilitiesS2CPacket;
+import net.minecraft.network.packet.s2c.play.PlayerCombatS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerHealthS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerInfoS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerMoveS2CPacket;
@@ -159,6 +160,7 @@ enum NetworkProtocol__8208686 {
         this.registerS2C(63, CustomPayloadS2CPacket.class);
         this.registerS2C(64, DisconnectS2CPacket.class);
         this.registerS2C(65, DifficultyS2CPacket.class);
+        this.registerS2C(66, PlayerCombatS2CPacket.class);
         this.registerC2S(0, KeepAliveC2SPacket.class);
         this.registerC2S(1, ChatMessageC2SPacket.class);
         this.registerC2S(2, PlayerInteractEntityC2SPacket.class);

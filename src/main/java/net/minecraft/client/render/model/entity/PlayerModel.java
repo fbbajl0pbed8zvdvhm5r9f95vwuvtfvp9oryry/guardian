@@ -31,19 +31,19 @@ public class PlayerModel extends HumanoidModel {
         this.leftLeg.addBox(-2.0F, 0.0F, -2.0F, 4, 12, 4, var1);
         this.leftLeg.setPos(1.9F, 12.0F, 0.0F);
         this.leftSleeve = new ModelPart(this, 48, 48);
-        this.leftSleeve.addBox(-1.0F, -2.0F, -2.0F, 4, 12, 4, var1 + 0.5F);
+        this.leftSleeve.addBox(-1.0F, -2.0F, -2.0F, 4, 12, 4, var1 + 0.25F);
         this.leftSleeve.setPos(5.0F, 2.0F, 0.0F);
         this.rightSleeve = new ModelPart(this, 40, 32);
-        this.rightSleeve.addBox(-3.0F, -2.0F, -2.0F, 4, 12, 4, var1 + 0.5F);
+        this.rightSleeve.addBox(-3.0F, -2.0F, -2.0F, 4, 12, 4, var1 + 0.25F);
         this.rightSleeve.setPos(-5.0F, 2.0F, 0.0F);
         this.leftPants = new ModelPart(this, 0, 48);
-        this.leftPants.addBox(-2.0F, 0.0F, -2.0F, 4, 12, 4, var1 + 0.5F);
+        this.leftPants.addBox(-2.0F, 0.0F, -2.0F, 4, 12, 4, var1 + 0.25F);
         this.leftPants.setPos(1.9F, 12.0F, 0.0F);
         this.rightPants = new ModelPart(this, 0, 32);
-        this.rightPants.addBox(-2.0F, 0.0F, -2.0F, 4, 12, 4, var1 + 0.5F);
+        this.rightPants.addBox(-2.0F, 0.0F, -2.0F, 4, 12, 4, var1 + 0.25F);
         this.rightPants.setPos(-1.9F, 12.0F, 0.0F);
         this.jacket = new ModelPart(this, 16, 32);
-        this.jacket.addBox(-4.0F, 0.0F, -2.0F, 8, 12, 4, var1 + 0.5F);
+        this.jacket.addBox(-4.0F, 0.0F, -2.0F, 8, 12, 4, var1 + 0.25F);
         this.jacket.setPos(0.0F, 0.0F, 0.0F);
     }
 
@@ -96,6 +96,11 @@ public class PlayerModel extends HumanoidModel {
         copyRotation(this.leftArm, this.leftSleeve);
         copyRotation(this.rightArm, this.rightSleeve);
         copyRotation(this.body, this.jacket);
+    }
+
+    public void renderRightArm() {
+        this.rightArm.render(0.0625F);
+        this.rightSleeve.render(0.0625F);
     }
 }
 

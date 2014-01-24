@@ -192,7 +192,7 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
     }
 
     @Override
-    protected void dropRareItem(int var1) {
+    protected void dropRareItem() {
         if (this.getType() == 1) {
             this.dropItem(new ItemStack(Items.SKULL, 1, 1), 0.0F);
         }

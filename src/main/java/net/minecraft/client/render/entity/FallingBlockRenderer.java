@@ -4,8 +4,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.AnvilBlock;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.DragonEggBlock;
-import net.minecraft.client.render.block.BlockRenderer;
+import net.minecraft.client.render.block.AnvilRenderer;
+import net.minecraft.client.render.block.BlockRenderDispatcher;
+import net.minecraft.client.render.block.DragonEggRenderer;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
@@ -16,8 +19,6 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class FallingBlockRenderer extends EntityRenderer {
-    private final BlockRenderer blockRenderer = new BlockRenderer();
-
     public FallingBlockRenderer() {
         this.shadowSize = 0.5F;
     }
@@ -35,24 +36,28 @@ public class FallingBlockRenderer extends EntityRenderer {
             this.bindTexture(var1);
             GL11.glDisable(2896);
             if (var11 instanceof AnvilBlock) {
-                this.blockRenderer.world = var10;
-                Tesselator var16 = Tesselator.INSTANCE;
-                var16.begin();
-                var16.offset(-var13 - 0.5F, -var14 - 0.5F, -var15 - 0.5F);
-                this.blockRenderer.tesselateAnvil((AnvilBlock)var11, var12, var1.metadata);
-                var16.offset(0.0, 0.0, 0.0);
-                var16.end();
-            } else if (var11 instanceof DragonEggBlock) {
-                this.blockRenderer.world = var10;
+                BlockRenderDispatcher.INSTANCE.pushWorld(var10);
+                AnvilRenderer var16 = (AnvilRenderer)BlockRenderDispatcher.INSTANCE.getRenderer(Blocks.ANVIL);
                 Tesselator var17 = Tesselator.INSTANCE;
                 var17.begin();
                 var17.offset(-var13 - 0.5F, -var14 - 0.5F, -var15 - 0.5F);
-                this.blockRenderer.tesselateDragonEgg((DragonEggBlock)var11, var12);
+                var16.tesselateAnvil((AnvilBlock)var11, var12, var1.metadata);
                 var17.offset(0.0, 0.0, 0.0);
                 var17.end();
+                BlockRenderDispatcher.INSTANCE.popWorld();
+            } else if (var11 instanceof DragonEggBlock) {
+                BlockRenderDispatcher.INSTANCE.pushWorld(var10);
+                DragonEggRenderer var18 = (DragonEggRenderer)BlockRenderDispatcher.INSTANCE.getRenderer(Blocks.DRAGON_EGG);
+                Tesselator var19 = Tesselator.INSTANCE;
+                var19.begin();
+                var19.offset(-var13 - 0.5F, -var14 - 0.5F, -var15 - 0.5F);
+                var18.tesselateDragonEgg((DragonEggBlock)var11, var12);
+                var19.offset(0.0, 0.0, 0.0);
+                var19.end();
+                BlockRenderDispatcher.INSTANCE.popWorld();
             } else {
-                this.blockRenderer.prepare(var11);
-                this.blockRenderer.tesselateFallingBlock(var11, var10, var12, var1.metadata);
+                BlockRenderDispatcher.INSTANCE.getRenderer(var11).prepare(var11);
+                BlockRenderDispatcher.INSTANCE.getRenderer(var11).tesselateFallingBlock(var11, var10, var12, var1.metadata);
             }
 
             GL11.glEnable(2896);

@@ -23,14 +23,14 @@ public class PlayerHealthS2CPacket extends Packet {
     @Override
     public void read(PacketByteBuf var1) {
         this.health = var1.readFloat();
-        this.hunger = var1.readShort();
+        this.hunger = var1.readVarInt();
         this.saturation = var1.readFloat();
     }
 
     @Override
     public void write(PacketByteBuf var1) {
         var1.writeFloat(this.health);
-        var1.writeShort(this.hunger);
+        var1.writeVarInt(this.hunger);
         var1.writeFloat(this.saturation);
     }
 

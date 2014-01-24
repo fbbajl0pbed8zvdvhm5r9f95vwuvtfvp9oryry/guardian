@@ -4,10 +4,8 @@ import com.mojang.authlib.exceptions.AuthenticationException;
 import com.mojang.authlib.exceptions.AuthenticationUnavailableException;
 import com.mojang.authlib.exceptions.InvalidCredentialsException;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
-import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import java.math.BigInteger;
 import java.security.PublicKey;
-import java.util.UUID;
 import javax.crypto.SecretKey;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -64,7 +62,7 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketHandler {
     }
 
     private MinecraftSessionService getSessionService() {
-        return new YggdrasilAuthenticationService(this.minecraft.getNetworkProxy(), UUID.randomUUID().toString()).createMinecraftSessionService();
+        return this.minecraft.getSessionService();
     }
 
     @Override

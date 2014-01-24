@@ -129,7 +129,7 @@ public class TextFieldWidget extends GuiElement {
     }
 
     public int getWordSkipPosition(int var1, int var2) {
-        return this.getWordSkipPosition(var1, this.getCursor(), true);
+        return this.getWordSkipPosition(var1, var2, true);
     }
 
     public int getWordSkipPosition(int var1, int var2, boolean var3) {

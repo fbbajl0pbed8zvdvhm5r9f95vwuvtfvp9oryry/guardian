@@ -67,7 +67,7 @@ public class AnvilMenu extends InventoryMenu {
         boolean var2 = true;
         boolean var3 = true;
         boolean var4 = true;
-        boolean var5 = true;
+        byte var5 = 2;
         boolean var6 = true;
         boolean var7 = true;
         ItemStack var8 = this.repairInventory.getItem(0);
@@ -123,7 +123,7 @@ public class AnvilMenu extends InventoryMenu {
 
                         if (var20 < var12.getMetadata()) {
                             var12.setDamage(var20);
-                            var9++;
+                            var9 += 2;
                         }
                     }
 
@@ -217,7 +217,8 @@ public class AnvilMenu extends InventoryMenu {
                     var29 = var13.getRepairCost();
                 }
 
-                var12.setRepairCost(++var29);
+                var29 = var29 * 2 + 1;
+                var12.setRepairCost(var29);
                 EnchantmentHelper.setEnchantments(var14, var12);
             }
 

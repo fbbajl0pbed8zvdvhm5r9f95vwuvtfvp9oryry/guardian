@@ -205,6 +205,23 @@ public class Twitch implements BroadcastController__Listener, TwitchChat__Listen
     }
 
     @Override
+    public void sendSpanMetadata(StreamMetadata var1, long var2, long var4) {
+        if (this.isBroadcasting() && this.sendMetadata) {
+            long var6 = this.broadcastController.getStreamTime();
+            String var8 = var1.getDescription();
+            String var9 = var1.serialize();
+            long var10 = this.broadcastController.sendStartSpanMetadata(var1.getName(), var6 + var2, var8, var9);
+            if (var10 < 0L) {
+                LOGGER.warn(MARKER, "Could not send stream metadata sequence from {} to {}: {}", var6 + var2, var6 + var4, var1);
+            } else if (this.broadcastController.sendEndSpanMetadata(var1.getName(), var6 + var4, var10, var8, var9)) {
+                LOGGER.debug(MARKER, "Sent stream metadata sequence from {} to {}: {}", var6 + var2, var6 + var4, var1);
+            } else {
+                LOGGER.warn(MARKER, "Half-sent stream metadata sequence from {} to {}: {}", var6 + var2, var6 + var4, var1);
+            }
+        }
+    }
+
+    @Override
     public boolean isPaused() {
         return this.broadcastController.isPaused();
     }

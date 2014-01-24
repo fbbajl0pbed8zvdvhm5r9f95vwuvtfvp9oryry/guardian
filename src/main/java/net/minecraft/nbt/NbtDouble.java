@@ -20,7 +20,8 @@ public class NbtDouble extends NbtElement__Number {
     }
 
     @Override
-    void read(DataInput var1, int var2) {
+    void read(DataInput var1, int var2, NbtReadLimiter var3) {
+        var3.read(64);
         this.value = var1.readDouble();
     }
 

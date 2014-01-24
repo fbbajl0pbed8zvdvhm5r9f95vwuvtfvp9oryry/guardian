@@ -68,6 +68,38 @@ public class SimpleInventory implements Inventory {
         }
     }
 
+    public ItemStack addItem(ItemStack var1) {
+        ItemStack var2 = var1.copy();
+
+        for (int var3 = 0; var3 < this.size; var3++) {
+            ItemStack var4 = this.getItem(var3);
+            if (var4 == null) {
+                this.setItem(var3, var2);
+                this.markDirty();
+                return null;
+            }
+
+            if (ItemStack.matchesItem(var4, var2)) {
+                int var5 = Math.min(this.getMaxStackSize(), var4.getMaxSize());
+                int var6 = Math.min(var2.size, var5 - var4.size);
+                if (var6 > 0) {
+                    var4.size += var6;
+                    var2.size -= var6;
+                    if (var2.size <= 0) {
+                        this.markDirty();
+                        return null;
+                    }
+                }
+            }
+        }
+
+        if (var2.size != var1.size) {
+            this.markDirty();
+        }
+
+        return var2;
+    }
+
     @Override
     public ItemStack removeItemQuietly(int var1) {
         if (this.items[var1] != null) {
@@ -158,6 +190,13 @@ public class SimpleInventory implements Inventory {
     @Override
     public int getDataSize() {
         return 0;
+    }
+
+    @Override
+    public void clear() {
+        for (int var1 = 0; var1 < this.items.length; var1++) {
+            this.items[var1] = null;
+        }
     }
 }
 

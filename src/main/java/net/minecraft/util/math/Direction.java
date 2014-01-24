@@ -36,6 +36,10 @@ public enum Direction {
         return this.idHorizontal;
     }
 
+    public Direction__AxisDirection getAxisDirection() {
+        return this.axisDir;
+    }
+
     public Direction getOpposite() {
         return byId(this.opposite);
     }
@@ -92,6 +96,10 @@ public enum Direction {
 
     public static Direction byIdHorizontal(int var0) {
         return BY_ID_HORIZONTAL[MathHelper.abs(var0 % BY_ID_HORIZONTAL.length)];
+    }
+
+    public static Direction byRotation(double var0) {
+        return byIdHorizontal(MathHelper.floor(var0 / 90.0 + 0.5) & 3);
     }
 
     public static Direction pick(Random var0) {

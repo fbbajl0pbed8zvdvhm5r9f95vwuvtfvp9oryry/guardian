@@ -168,7 +168,7 @@ public abstract class InventoryMenu {
             this.dropClickDragging();
         } else if ((var3 == 0 || var3 == 1) && (var2 == 0 || var2 == 1)) {
             if (var1 == -999) {
-                if (var6.getCursorItem() != null && var1 == -999) {
+                if (var6.getCursorItem() != null) {
                     if (var2 == 0) {
                         var4.dropItem(var6.getCursorItem(), true);
                         var6.setCursorItem(null);

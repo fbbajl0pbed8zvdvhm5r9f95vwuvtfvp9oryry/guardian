@@ -15,6 +15,7 @@ import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -141,13 +142,12 @@ public class VineBlock extends Block {
         int var3 = var1.getBlockMetadata(var2);
         int var4 = var3;
         if (var4 > 0) {
-            for (int var5 = 0; var5 <= 3; var5++) {
-                Direction var6 = Direction.byIdHorizontal(var5);
-                int var7 = getMetadataForConnection(var6);
-                if ((var3 & var7) != 0 && !this.canGrowOn(var1.getBlock(var2.offset(var6)))) {
-                    BlockPos var8 = var2.up();
-                    if (var1.getBlock(var8) != this || (var1.getBlockMetadata(var8) & var7) == 0) {
-                        var4 &= ~var7;
+            for (Direction var8 : Direction__Plane.HORIZONTAL.get()) {
+                int var9 = getMetadataForConnection(var8);
+                if ((var3 & var9) != 0 && !this.canGrowOn(var1.getBlock(var2.offset(var8)))) {
+                    BlockPos var10 = var2.up();
+                    if (var1.getBlock(var10) != this || (var1.getBlockMetadata(var10) & var9) == 0) {
+                        var4 &= ~var9;
                     }
                 }
             }
@@ -218,10 +218,9 @@ public class VineBlock extends Block {
 
                 int var22 = var1.random.nextInt(16) & var18;
                 if (var22 > 0) {
-                    for (int var25 = 0; var25 <= 3; var25++) {
-                        Direction var27 = Direction.byIdHorizontal(var25);
-                        if (!this.canGrowOn(var1.getBlock(var2.offset(var27).up()))) {
-                            var22 &= ~getMetadataForConnection(var27);
+                    for (Direction var29 : Direction__Plane.HORIZONTAL.get()) {
+                        if (!this.canGrowOn(var1.getBlock(var2.offset(var29).up()))) {
+                            var22 &= ~getMetadataForConnection(var29);
                         }
                     }
 

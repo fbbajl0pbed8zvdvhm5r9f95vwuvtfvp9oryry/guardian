@@ -70,48 +70,48 @@ public class StrongholdPieces__EndPortalRoom extends StrongholdPieces__Stronghol
             this.fillWithOutline(var1, var3, 10, 3, var5, 10, 4, var5, Blocks.IRON_BARS, Blocks.IRON_BARS, false);
         }
 
-        for (byte var14 = 2; var14 < 9; var14 += 2) {
-            this.fillWithOutline(var1, var3, var14, 3, 15, var14, 4, 15, Blocks.IRON_BARS, Blocks.IRON_BARS, false);
+        for (byte var13 = 2; var13 < 9; var13 += 2) {
+            this.fillWithOutline(var1, var3, var13, 3, 15, var13, 4, 15, Blocks.IRON_BARS, Blocks.IRON_BARS, false);
         }
 
-        int var15 = this.postProcessBlockMetadata(Blocks.STONE_BRICK_STAIRS, 3);
+        int var14 = this.postProcessBlockMetadata(Blocks.STONE_BRICK_STAIRS, 3);
         this.fill(var1, var3, 4, 1, 5, 6, 1, 7, false, var2, StrongholdPieces.m_3541065());
         this.fill(var1, var3, 4, 2, 6, 6, 2, 7, false, var2, StrongholdPieces.m_3541065());
         this.fill(var1, var3, 4, 3, 7, 6, 3, 7, false, var2, StrongholdPieces.m_3541065());
 
         for (int var6 = 4; var6 <= 6; var6++) {
-            this.setBlockWithMetadata(var1, Blocks.STONE_BRICK_STAIRS, var15, var6, 1, 4, var3);
-            this.setBlockWithMetadata(var1, Blocks.STONE_BRICK_STAIRS, var15, var6, 2, 5, var3);
-            this.setBlockWithMetadata(var1, Blocks.STONE_BRICK_STAIRS, var15, var6, 3, 6, var3);
+            this.setBlockWithMetadata(var1, Blocks.STONE_BRICK_STAIRS, var14, var6, 1, 4, var3);
+            this.setBlockWithMetadata(var1, Blocks.STONE_BRICK_STAIRS, var14, var6, 2, 5, var3);
+            this.setBlockWithMetadata(var1, Blocks.STONE_BRICK_STAIRS, var14, var6, 3, 6, var3);
         }
 
-        int var16 = Direction.NORTH.getIdHorizontal();
+        int var15 = Direction.NORTH.getIdHorizontal();
         int var7 = Direction.SOUTH.getIdHorizontal();
         int var8 = Direction.EAST.getIdHorizontal();
         int var9 = Direction.WEST.getIdHorizontal();
         if (this.facing != null) {
             switch (this.facing) {
                 case SOUTH:
-                    var16 = Direction.SOUTH.getIdHorizontal();
+                    var15 = Direction.SOUTH.getIdHorizontal();
                     var7 = Direction.NORTH.getIdHorizontal();
                     break;
                 case WEST:
-                    var16 = Direction.WEST.getIdHorizontal();
+                    var15 = Direction.WEST.getIdHorizontal();
                     var7 = Direction.EAST.getIdHorizontal();
                     var8 = Direction.SOUTH.getIdHorizontal();
                     var9 = Direction.NORTH.getIdHorizontal();
                     break;
                 case EAST:
-                    var16 = Direction.EAST.getIdHorizontal();
+                    var15 = Direction.EAST.getIdHorizontal();
                     var7 = Direction.WEST.getIdHorizontal();
                     var8 = Direction.SOUTH.getIdHorizontal();
                     var9 = Direction.NORTH.getIdHorizontal();
             }
         }
 
-        this.setBlockWithMetadata(var1, Blocks.END_PORTAL_FRAME, var16 + (var2.nextFloat() > 0.9F ? 4 : 0), 4, 3, 8, var3);
-        this.setBlockWithMetadata(var1, Blocks.END_PORTAL_FRAME, var16 + (var2.nextFloat() > 0.9F ? 4 : 0), 5, 3, 8, var3);
-        this.setBlockWithMetadata(var1, Blocks.END_PORTAL_FRAME, var16 + (var2.nextFloat() > 0.9F ? 4 : 0), 6, 3, 8, var3);
+        this.setBlockWithMetadata(var1, Blocks.END_PORTAL_FRAME, var15 + (var2.nextFloat() > 0.9F ? 4 : 0), 4, 3, 8, var3);
+        this.setBlockWithMetadata(var1, Blocks.END_PORTAL_FRAME, var15 + (var2.nextFloat() > 0.9F ? 4 : 0), 5, 3, 8, var3);
+        this.setBlockWithMetadata(var1, Blocks.END_PORTAL_FRAME, var15 + (var2.nextFloat() > 0.9F ? 4 : 0), 6, 3, 8, var3);
         this.setBlockWithMetadata(var1, Blocks.END_PORTAL_FRAME, var7 + (var2.nextFloat() > 0.9F ? 4 : 0), 4, 3, 12, var3);
         this.setBlockWithMetadata(var1, Blocks.END_PORTAL_FRAME, var7 + (var2.nextFloat() > 0.9F ? 4 : 0), 5, 3, 12, var3);
         this.setBlockWithMetadata(var1, Blocks.END_PORTAL_FRAME, var7 + (var2.nextFloat() > 0.9F ? 4 : 0), 6, 3, 12, var3);
@@ -123,14 +123,13 @@ public class StrongholdPieces__EndPortalRoom extends StrongholdPieces__Stronghol
         this.setBlockWithMetadata(var1, Blocks.END_PORTAL_FRAME, var9 + (var2.nextFloat() > 0.9F ? 4 : 0), 7, 3, 11, var3);
         if (!this.hasSpawner) {
             var4 = this.transformY(3);
-            int var10 = this.transformX(5, 6);
-            int var11 = this.transformZ(5, 6);
-            if (var3.contains(var10, var4, var11)) {
+            BlockPos var10 = new BlockPos(this.transformX(5, 6), var4, this.transformZ(5, 6));
+            if (var3.contains(var10)) {
                 this.hasSpawner = true;
-                var1.setBlockWithMetadata(new BlockPos(var10, var4, var11), Blocks.MOB_SPAWNER, 0, 2);
-                MobSpawnerBlockEntity var12 = (MobSpawnerBlockEntity)var1.getBlockEntity(new BlockPos(var10, var4, var11));
-                if (var12 != null) {
-                    var12.getSpawner().setType("Silverfish");
+                var1.setBlockWithMetadata(var10, Blocks.MOB_SPAWNER, 0, 2);
+                MobSpawnerBlockEntity var11 = (MobSpawnerBlockEntity)var1.getBlockEntity(var10);
+                if (var11 != null) {
+                    var11.getSpawner().setType("Silverfish");
                 }
             }
         }

@@ -86,7 +86,7 @@ public class BoatEntity extends Entity {
 
     @Override
     public boolean takeDamage(DamageSource var1, float var2) {
-        if (this.isInvulnerable()) {
+        if (this.isInvulnerable(var1)) {
             return false;
         }
 
@@ -154,7 +154,7 @@ public class BoatEntity extends Entity {
         }
 
         double var19 = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-        if (var19 > 0.26249999999999996) {
+        if (var19 > 0.2975) {
             double var6 = Math.cos(this.yaw * Math.PI / 180.0);
             double var8 = Math.sin(this.yaw * Math.PI / 180.0);
 

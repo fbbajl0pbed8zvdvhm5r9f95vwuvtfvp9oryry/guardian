@@ -5,6 +5,7 @@ import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
@@ -84,14 +85,9 @@ public class StrongholdPieces__ChestCorridor extends StrongholdPieces__Stronghol
             this.setBlockWithMetadata(var1, Blocks.STONE_SLAB, 5, 2, 1, var4, var3);
         }
 
-        if (!this.hasChest) {
-            int var7 = this.transformY(2);
-            int var5 = this.transformX(3, 3);
-            int var6 = this.transformZ(3, 3);
-            if (var3.contains(var5, var7, var6)) {
-                this.hasChest = true;
-                this.placeChestWithLoot(var1, var3, var2, 3, 2, 3, LootEntry.addAll(LOOT_ENTRIES, Items.ENCHANTED_BOOK.createLoot(var2)), 2 + var2.nextInt(2));
-            }
+        if (!this.hasChest && var3.contains(new BlockPos(this.transformX(3, 3), this.transformY(2), this.transformZ(3, 3)))) {
+            this.hasChest = true;
+            this.placeChestWithLoot(var1, var3, var2, 3, 2, 3, LootEntry.addAll(LOOT_ENTRIES, Items.ENCHANTED_BOOK.createLoot(var2)), 2 + var2.nextInt(2));
         }
 
         return true;

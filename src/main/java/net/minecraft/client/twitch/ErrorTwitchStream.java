@@ -46,6 +46,10 @@ public class ErrorTwitchStream implements TwitchStream {
     }
 
     @Override
+    public void sendSpanMetadata(StreamMetadata var1, long var2, long var4) {
+    }
+
+    @Override
     public boolean isPaused() {
         return false;
     }

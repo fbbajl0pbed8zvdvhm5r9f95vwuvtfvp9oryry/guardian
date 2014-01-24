@@ -7,6 +7,7 @@ import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import org.apache.commons.io.FileUtils;
 
 @Environment(EnvType.CLIENT)
 class HttpTexture__5628108 extends Thread {
@@ -18,6 +19,7 @@ class HttpTexture__5628108 extends Thread {
     @Override
     public void run() {
         HttpURLConnection var1 = null;
+        HttpTexture.getLogger().debug("Downloading http texture from {} to {}", HttpTexture.getUrl(this.f_7124740), HttpTexture.m_2511538(this.f_7124740));
 
         try {
             var1 = (HttpURLConnection)new URL(HttpTexture.getUrl(this.f_7124740)).openConnection(Minecraft.getInstance().getNetworkProxy());
@@ -25,7 +27,14 @@ class HttpTexture__5628108 extends Thread {
             var1.setDoOutput(false);
             var1.connect();
             if (var1.getResponseCode() / 100 == 2) {
-                BufferedImage var2 = ImageIO.read(var1.getInputStream());
+                BufferedImage var2;
+                if (HttpTexture.m_2511538(this.f_7124740) != null) {
+                    FileUtils.copyInputStreamToFile(var1.getInputStream(), HttpTexture.m_2511538(this.f_7124740));
+                    var2 = ImageIO.read(HttpTexture.m_2511538(this.f_7124740));
+                } else {
+                    var2 = ImageIO.read(var1.getInputStream());
+                }
+
                 if (HttpTexture.getSkinProvider(this.f_7124740) != null) {
                     var2 = HttpTexture.getSkinProvider(this.f_7124740).process(var2);
                 }

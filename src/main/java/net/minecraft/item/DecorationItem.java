@@ -26,12 +26,12 @@ public class DecorationItem extends Item {
             return false;
         }
 
-        int var9 = var5.getIdHorizontal();
-        DecorationEntity var10 = this.place(var3, var4, var9);
-        if (!var2.canUseItemOn(var4, var5, var1)) {
+        BlockPos var9 = var4.offset(var5);
+        if (!var2.canUseItemOn(var9, var5, var1)) {
             return false;
         }
 
+        DecorationEntity var10 = this.place(var3, var9, var5);
         if (var10 != null && var10.canSurvive()) {
             if (!var3.isClient) {
                 var3.addEntity(var10);
@@ -43,11 +43,11 @@ public class DecorationItem extends Item {
         return true;
     }
 
-    private DecorationEntity place(World var1, BlockPos var2, int var3) {
+    private DecorationEntity place(World var1, BlockPos var2, Direction var3) {
         if (this.type == PaintingEntity.class) {
-            return new PaintingEntity(var1, var2.getX(), var2.getY(), var2.getZ(), var3);
+            return new PaintingEntity(var1, var2, var3);
         } else {
-            return this.type == ItemFrameEntity.class ? new ItemFrameEntity(var1, var2.getX(), var2.getY(), var2.getZ(), var3) : null;
+            return this.type == ItemFrameEntity.class ? new ItemFrameEntity(var1, var2, var3) : null;
         }
     }
 }

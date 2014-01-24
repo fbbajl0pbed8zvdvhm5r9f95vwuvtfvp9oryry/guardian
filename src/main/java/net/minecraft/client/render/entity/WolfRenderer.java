@@ -36,7 +36,7 @@ public class WolfRenderer extends MobRenderer {
             GL11.glColor3f(SheepEntity.DYE_COLORS[var4][0], SheepEntity.DYE_COLORS[var4][1], SheepEntity.DYE_COLORS[var4][2]);
             return 1;
         } else {
-            return -1;
+            return 0;
         }
     }
 

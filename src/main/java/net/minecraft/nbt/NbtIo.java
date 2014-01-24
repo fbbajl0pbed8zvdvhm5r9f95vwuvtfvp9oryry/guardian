@@ -26,7 +26,7 @@ public class NbtIo {
         DataInputStream var1 = new DataInputStream(new BufferedInputStream(new GZIPInputStream(var0)));
 
         try {
-            return read(var1);
+            return read(var1, NbtReadLimiter.UNLIMITED);
         } finally {
             var1.close();
         }
@@ -42,13 +42,13 @@ public class NbtIo {
         }
     }
 
-    public static NbtCompound read(byte[] var0) {
-        DataInputStream var1 = new DataInputStream(new BufferedInputStream(new GZIPInputStream(new ByteArrayInputStream(var0))));
+    public static NbtCompound read(byte[] var0, NbtReadLimiter var1) {
+        DataInputStream var2 = new DataInputStream(new BufferedInputStream(new GZIPInputStream(new ByteArrayInputStream(var0))));
 
         try {
-            return read(var1);
+            return read(var2, var1);
         } finally {
-            var1.close();
+            var2.close();
         }
     }
 
@@ -104,16 +104,20 @@ public class NbtIo {
         DataInputStream var1 = new DataInputStream(new FileInputStream(var0));
 
         try {
-            return read(var1);
+            return read(var1, NbtReadLimiter.UNLIMITED);
         } finally {
             var1.close();
         }
     }
 
-    public static NbtCompound read(DataInput var0) {
-        NbtElement var1 = read(var0, 0);
-        if (var1 instanceof NbtCompound) {
-            return (NbtCompound)var1;
+    public static NbtCompound read(DataInputStream var0) {
+        return read(var0, NbtReadLimiter.UNLIMITED);
+    }
+
+    public static NbtCompound read(DataInput var0, NbtReadLimiter var1) {
+        NbtElement var2 = read(var0, 0, var1);
+        if (var2 instanceof NbtCompound) {
+            return (NbtCompound)var2;
         } else {
             throw new IOException("Root tag must be a named compound tag");
         }
@@ -131,24 +135,24 @@ public class NbtIo {
         }
     }
 
-    private static NbtElement read(DataInput var0, int var1) {
-        byte var2 = var0.readByte();
-        if (var2 == 0) {
+    private static NbtElement read(DataInput var0, int var1, NbtReadLimiter var2) {
+        byte var3 = var0.readByte();
+        if (var3 == 0) {
             return new NbtEnd();
         }
 
         var0.readUTF();
-        NbtElement var3 = NbtElement.create(var2);
+        NbtElement var4 = NbtElement.create(var3);
 
         try {
-            var3.read(var0, var1);
-            return var3;
-        } catch (IOException var7) {
-            CrashReport var5 = CrashReport.of(var7, "Loading NBT data");
-            CrashReportCategory var6 = var5.addCategory("NBT Tag");
-            var6.add("Tag name", "[UNNAMED TAG]");
-            var6.add("Tag type", var2);
-            throw new CrashException(var5);
+            var4.read(var0, var1, var2);
+            return var4;
+        } catch (IOException var8) {
+            CrashReport var6 = CrashReport.of(var8, "Loading NBT data");
+            CrashReportCategory var7 = var6.addCategory("NBT Tag");
+            var7.add("Tag name", "[UNNAMED TAG]");
+            var7.add("Tag type", var3);
+            throw new CrashException(var6);
         }
     }
 }

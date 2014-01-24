@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.world.World;
 
 public class FortressPieces__BridgeCrossing extends FortressPieces__FortressPiece {
@@ -20,7 +21,7 @@ public class FortressPieces__BridgeCrossing extends FortressPieces__FortressPiec
     // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
     protected FortressPieces__BridgeCrossing(Random var1, int var2, int var3) {
         super(0);
-        this.facing = Direction.byIdHorizontal(var1.nextInt(4));
+        this.facing = Direction__Plane.HORIZONTAL.pick(var1);
         switch (this.facing) {
             case NORTH:
             case SOUTH:

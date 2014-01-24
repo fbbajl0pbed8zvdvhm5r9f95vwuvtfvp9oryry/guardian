@@ -398,11 +398,11 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
 
     @Override
     public boolean takeDamage(DamageSource var1, float var2) {
-        if (this.isInvulnerable()) {
+        if (this.isInvulnerable(var1)) {
             return false;
         }
 
-        if (var1 == DamageSource.DROWN) {
+        if (var1 == DamageSource.DROWN || var1.getAttacker() instanceof WitherEntity) {
             return false;
         }
 

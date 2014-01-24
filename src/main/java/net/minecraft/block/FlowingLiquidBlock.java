@@ -124,10 +124,12 @@ public class FlowingLiquidBlock extends LiquidBlock {
     private void spreadTo(World var1, BlockPos var2, int var3) {
         if (this.canSpreadTo(var1, var2)) {
             Block var4 = var1.getBlock(var2);
-            if (this.material == Material.LAVA) {
-                this.fizz(var1, var2);
-            } else {
-                var4.dropItems(var1, var2, var1.getBlockMetadata(var2), 0);
+            if (var4 != Blocks.AIR) {
+                if (this.material == Material.LAVA) {
+                    this.fizz(var1, var2);
+                } else {
+                    var4.dropItems(var1, var2, var1.getBlockMetadata(var2), 0);
+                }
             }
 
             var1.setBlockWithMetadata(var2, this, var3, 3);

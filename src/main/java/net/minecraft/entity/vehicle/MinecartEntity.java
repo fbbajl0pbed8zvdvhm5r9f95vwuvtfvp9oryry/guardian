@@ -132,7 +132,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
             return true;
         }
 
-        if (this.isInvulnerable()) {
+        if (this.isInvulnerable(var1)) {
             return false;
         }
 

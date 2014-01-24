@@ -573,7 +573,7 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         }
 
         ItemEntity var4 = new ItemEntity(this.world, this.x, this.y - 0.3F + this.getEyeHeight(), this.z, var1);
-        var4.pickUpDelay = 40;
+        var4.setPickUpDelay(40);
         if (var3) {
             var4.setThrower(this.getName());
         }
@@ -716,7 +716,7 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
 
     @Override
     public boolean takeDamage(DamageSource var1, float var2) {
-        if (this.isInvulnerable()) {
+        if (this.isInvulnerable(var1)) {
             return false;
         }
 
@@ -794,7 +794,7 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
 
     @Override
     protected void applyDamage(DamageSource var1, float var2) {
-        if (!this.isInvulnerable()) {
+        if (!this.isInvulnerable(var1)) {
             if (!var1.bypassesArmor() && this.isSwordBlocking() && var2 > 0.0F) {
                 var2 = (1.0F + var2) * 0.5F;
             }
@@ -1425,9 +1425,9 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
 
     public int getNextLevelExperience() {
         if (this.xpLevel >= 30) {
-            return 97 + (this.xpLevel - 30) * 7;
+            return 112 + (this.xpLevel - 30) * 9;
         } else {
-            return this.xpLevel >= 15 ? 37 + (this.xpLevel - 15) * 4 : 7 + this.xpLevel * 2;
+            return this.xpLevel >= 15 ? 37 + (this.xpLevel - 15) * 5 : 7 + this.xpLevel * 2;
         }
     }
 
@@ -1537,6 +1537,11 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         return this.world;
     }
 
+    @Override
+    public Entity asEntity() {
+        return this;
+    }
+
     public EnderChestInventory getEnderChestInventory() {
         return this.enderchest;
     }
@@ -1556,11 +1561,6 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         this.inventory.armor[var1] = var2;
     }
 
-    @Override
-    public ItemStack[] getEquipment() {
-        return this.inventory.armor;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public boolean isInvisibleTo(PlayerEntity var1) {
@@ -1570,6 +1570,11 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
 
         AbstractTeam var2 = this.getScoreboardTeam();
         return var2 == null || var1 == null || var1.getScoreboardTeam() != var2 || !var2.showFriendlyInvisibles();
+    }
+
+    @Override
+    public ItemStack[] getEquipment() {
+        return this.inventory.armor;
     }
 
     @Override

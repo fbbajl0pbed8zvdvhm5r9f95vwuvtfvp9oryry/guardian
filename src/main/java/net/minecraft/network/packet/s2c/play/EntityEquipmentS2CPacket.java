@@ -23,14 +23,14 @@ public class EntityEquipmentS2CPacket extends Packet {
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.id = var1.readInt();
+        this.id = var1.readVarInt();
         this.slot = var1.readShort();
         this.item = var1.readItem();
     }
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeInt(this.id);
+        var1.writeVarInt(this.id);
         var1.writeShort(this.slot);
         var1.writeItem(this.item);
     }

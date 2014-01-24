@@ -603,6 +603,31 @@ public class BroadcastController implements IStatCallbacks, IStreamCallbacks {
         }
     }
 
+    public long sendStartSpanMetadata(String var1, long var2, String var4, String var5) {
+        long var6 = this.stream.sendStartSpanMetaData(this.token, var1, var2, var4, var5);
+        if (var6 == -1L) {
+            this.error(String.format("Error in SendStartSpanMetaData\n"));
+        }
+
+        return var6;
+    }
+
+    public boolean sendEndSpanMetadata(String var1, long var2, long var4, String var6, String var7) {
+        if (var4 == -1L) {
+            this.error(String.format("Invalid sequence id: %d\n", var4));
+            return false;
+        } else {
+            ErrorCode var8 = this.stream.sendEndSpanMetaData(this.token, var1, var2, var4, var6, var7);
+            if (ErrorCode.failed(var8)) {
+                String var9 = ErrorCode.getString(var8);
+                this.error(String.format("Error in SendStopSpanMetaData: %s\n", var9));
+                return false;
+            } else {
+                return true;
+            }
+        }
+    }
+
     protected void setStatus(BroadcastController__State var1) {
         if (var1 != this.status) {
             this.status = var1;

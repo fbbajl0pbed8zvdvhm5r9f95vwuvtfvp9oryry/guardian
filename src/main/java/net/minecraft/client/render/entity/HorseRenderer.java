@@ -5,7 +5,7 @@ import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.model.Model;
+import net.minecraft.client.render.model.entity.HorseModel;
 import net.minecraft.client.render.texture.LayeredTexture;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
@@ -20,7 +20,7 @@ public class HorseRenderer extends MobRenderer {
     private static final Identifier ZOMBIE_HORSE_LOCATION = new Identifier("textures/entity/horse/horse_zombie.png");
     private static final Identifier SKELETON_HORSE_LOCATION = new Identifier("textures/entity/horse/horse_skeleton.png");
 
-    public HorseRenderer(Model var1, float var2) {
+    public HorseRenderer(HorseModel var1, float var2) {
         super(var1, var2);
     }
 
@@ -35,15 +35,6 @@ public class HorseRenderer extends MobRenderer {
 
         GL11.glScalef(var3, var3, var3);
         super.applyScale(var1, var2);
-    }
-
-    protected void renderModel(HorseBaseEntity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        if (var1.isInvisible()) {
-            this.model.setupAnimation(var2, var3, var4, var5, var6, var7, var1);
-        } else {
-            this.bindTexture(var1);
-            this.model.render(var1, var2, var3, var4, var5, var6, var7);
-        }
     }
 
     protected Identifier getTextureLocation(HorseBaseEntity var1) {

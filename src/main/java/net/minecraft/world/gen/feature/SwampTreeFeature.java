@@ -55,57 +55,64 @@ public class SwampTreeFeature extends AbstractTreeFeature {
                 return false;
             }
 
-            Block var14 = var1.getBlock(var3.down());
-            if ((var14 == Blocks.GRASS || var14 == Blocks.DIRT) && var3.getY() < 256 - var4 - 1) {
+            Block var17 = var1.getBlock(var3.down());
+            if ((var17 == Blocks.GRASS || var17 == Blocks.DIRT) && var3.getY() < 256 - var4 - 1) {
                 this.setBlock(var1, var3.down(), Blocks.DIRT);
 
-                for (int var15 = var3.getY() - 3 + var4; var15 <= var3.getY() + var4; var15++) {
-                    int var18 = var15 - (var3.getY() + var4);
-                    int var21 = 2 - var18 / 2;
+                for (int var18 = var3.getY() - 3 + var4; var18 <= var3.getY() + var4; var18++) {
+                    int var21 = var18 - (var3.getY() + var4);
+                    int var24 = 2 - var21 / 2;
 
-                    for (int var23 = var3.getX() - var21; var23 <= var3.getX() + var21; var23++) {
-                        int var11 = var23 - var3.getX();
+                    for (int var26 = var3.getX() - var24; var26 <= var3.getX() + var24; var26++) {
+                        int var11 = var26 - var3.getX();
 
-                        for (int var12 = var3.getZ() - var21; var12 <= var3.getZ() + var21; var12++) {
+                        for (int var12 = var3.getZ() - var24; var12 <= var3.getZ() + var24; var12++) {
                             int var13 = var12 - var3.getZ();
-                            if ((Math.abs(var11) != var21 || Math.abs(var13) != var21 || var2.nextInt(2) != 0 && var18 != 0)
-                                && !var1.getBlock(new BlockPos(var23, var15, var12)).isOpaque()) {
-                                this.setBlock(var1, new BlockPos(var23, var15, var12), Blocks.LEAVES);
+                            if (Math.abs(var11) != var24 || Math.abs(var13) != var24 || var2.nextInt(2) != 0 && var21 != 0) {
+                                BlockPos var14 = new BlockPos(var26, var18, var12);
+                                if (!var1.getBlock(var14).isOpaque()) {
+                                    this.setBlock(var1, var14, Blocks.LEAVES);
+                                }
                             }
                         }
                     }
                 }
 
-                for (int var16 = 0; var16 < var4; var16++) {
-                    Block var19 = var1.getBlock(var3.up(var16));
-                    if (var19.getMaterial() == Material.AIR || var19.getMaterial() == Material.LEAVES || var19 == Blocks.FLOWING_WATER || var19 == Blocks.WATER
+                for (int var19 = 0; var19 < var4; var19++) {
+                    Block var22 = var1.getBlock(var3.up(var19));
+                    if (var22.getMaterial() == Material.AIR || var22.getMaterial() == Material.LEAVES || var22 == Blocks.FLOWING_WATER || var22 == Blocks.WATER
                         )
                      {
-                        this.setBlock(var1, var3.up(var16), Blocks.LOG);
+                        this.setBlock(var1, var3.up(var19), Blocks.LOG);
                     }
                 }
 
-                for (int var17 = var3.getY() - 3 + var4; var17 <= var3.getY() + var4; var17++) {
-                    int var20 = var17 - (var3.getY() + var4);
-                    int var22 = 2 - var20 / 2;
+                for (int var20 = var3.getY() - 3 + var4; var20 <= var3.getY() + var4; var20++) {
+                    int var23 = var20 - (var3.getY() + var4);
+                    int var25 = 2 - var23 / 2;
 
-                    for (int var24 = var3.getX() - var22; var24 <= var3.getX() + var22; var24++) {
-                        for (int var25 = var3.getZ() - var22; var25 <= var3.getZ() + var22; var25++) {
-                            if (var1.getBlock(new BlockPos(var24, var17, var25)).getMaterial() == Material.LEAVES) {
-                                if (var2.nextInt(4) == 0 && var1.getBlock(new BlockPos(var24 - 1, var17, var25)).getMaterial() == Material.AIR) {
-                                    this.placeVines(var1, var24 - 1, var17, var25, VineBlock.EAST_METADATA);
+                    for (int var27 = var3.getX() - var25; var27 <= var3.getX() + var25; var27++) {
+                        for (int var28 = var3.getZ() - var25; var28 <= var3.getZ() + var25; var28++) {
+                            BlockPos var29 = new BlockPos(var27, var20, var28);
+                            if (var1.getBlock(var29).getMaterial() == Material.LEAVES) {
+                                BlockPos var30 = var29.west();
+                                BlockPos var31 = var29.east();
+                                BlockPos var15 = var29.north();
+                                BlockPos var16 = var29.south();
+                                if (var2.nextInt(4) == 0 && var1.getBlock(var30).getMaterial() == Material.AIR) {
+                                    this.placeVines(var1, var30, VineBlock.EAST_METADATA);
                                 }
 
-                                if (var2.nextInt(4) == 0 && var1.getBlock(new BlockPos(var24 + 1, var17, var25)).getMaterial() == Material.AIR) {
-                                    this.placeVines(var1, var24 + 1, var17, var25, VineBlock.WEST_METADATA);
+                                if (var2.nextInt(4) == 0 && var1.getBlock(var31).getMaterial() == Material.AIR) {
+                                    this.placeVines(var1, var31, VineBlock.WEST_METADATA);
                                 }
 
-                                if (var2.nextInt(4) == 0 && var1.getBlock(new BlockPos(var24, var17, var25 - 1)).getMaterial() == Material.AIR) {
-                                    this.placeVines(var1, var24, var17, var25 - 1, VineBlock.SOUTH_METADATA);
+                                if (var2.nextInt(4) == 0 && var1.getBlock(var15).getMaterial() == Material.AIR) {
+                                    this.placeVines(var1, var15, VineBlock.SOUTH_METADATA);
                                 }
 
-                                if (var2.nextInt(4) == 0 && var1.getBlock(new BlockPos(var24, var17, var25 + 1)).getMaterial() == Material.AIR) {
-                                    this.placeVines(var1, var24, var17, var25 + 1, VineBlock.NORTH_METADATA);
+                                if (var2.nextInt(4) == 0 && var1.getBlock(var16).getMaterial() == Material.AIR) {
+                                    this.placeVines(var1, var16, VineBlock.NORTH_METADATA);
                                 }
                             }
                         }
@@ -121,11 +128,13 @@ public class SwampTreeFeature extends AbstractTreeFeature {
         }
     }
 
-    private void placeVines(World var1, int var2, int var3, int var4, int var5) {
-        this.setBlockWithMetadata(var1, new BlockPos(var2, var3, var4), Blocks.VINE, var5);
+    private void placeVines(World var1, BlockPos var2, int var3) {
+        this.setBlockWithMetadata(var1, var2, Blocks.VINE, var3);
+        int var4 = 4;
 
-        for (int var6 = 4; var1.getBlock(new BlockPos(var2, --var3, var4)).getMaterial() == Material.AIR && var6 > 0; var6--) {
-            this.setBlockWithMetadata(var1, new BlockPos(var2, var3, var4), Blocks.VINE, var5);
+        for (BlockPos var5 = var2.down(); var1.getBlock(var5).getMaterial() == Material.AIR && var4 > 0; var4--) {
+            this.setBlockWithMetadata(var1, var5, Blocks.VINE, var3);
+            var5 = var5.down();
         }
     }
 }

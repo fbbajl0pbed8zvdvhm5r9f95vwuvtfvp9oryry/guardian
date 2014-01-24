@@ -24,14 +24,14 @@ public class PlayerInfoS2CPacket extends Packet {
     public void read(PacketByteBuf var1) {
         this.playerName = var1.readString(16);
         this.online = var1.readBoolean();
-        this.ping = var1.readShort();
+        this.ping = var1.readVarInt();
     }
 
     @Override
     public void write(PacketByteBuf var1) {
         var1.writeString(this.playerName);
         var1.writeBoolean(this.online);
-        var1.writeShort(this.ping);
+        var1.writeVarInt(this.ping);
     }
 
     public void handle(ClientPlayPacketHandler var1) {

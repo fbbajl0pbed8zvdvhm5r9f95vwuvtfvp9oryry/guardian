@@ -19,6 +19,7 @@ import net.minecraft.network.packet.c2s.play.CreativeMenuSlotC2SPacket;
 import net.minecraft.network.packet.c2s.play.InventoryMenuClickSlotC2SPacket;
 import net.minecraft.network.packet.c2s.play.MenuClickButtonC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerHandActionC2SPacket;
+import net.minecraft.network.packet.c2s.play.PlayerHandActionC2SPacket__Action;
 import net.minecraft.network.packet.c2s.play.PlayerInteractEntityC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInteractEntityC2SPacket__Action;
 import net.minecraft.network.packet.c2s.play.PlayerUseC2SPacket;
@@ -138,15 +139,15 @@ public class ClientPlayerInteractionManager {
         }
 
         if (this.gameMode.isCreative()) {
-            this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(0, var1, var2));
+            this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(PlayerHandActionC2SPacket__Action.START_DESTROY_BLOCK, var1, var2));
             instaMineBlock(this.minecraft, this, var1, var2);
             this.miningCooldown = 5;
         } else if (!this.isMiningBlock || !this.isMiningBlock(var1)) {
             if (this.isMiningBlock) {
-                this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(1, this.target, var2));
+                this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(PlayerHandActionC2SPacket__Action.ABORT_DESTROY_BLOCK, this.target, var2));
             }
 
-            this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(0, var1, var2));
+            this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(PlayerHandActionC2SPacket__Action.START_DESTROY_BLOCK, var1, var2));
             Block var6 = this.minecraft.world.getBlock(var1);
             boolean var7 = var6.getMaterial() != Material.AIR;
             if (var7 && this.miningProgress == 0.0F) {
@@ -170,7 +171,7 @@ public class ClientPlayerInteractionManager {
 
     public void stopMiningBlock() {
         if (this.isMiningBlock) {
-            this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(1, this.target, Direction.DOWN));
+            this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(PlayerHandActionC2SPacket__Action.ABORT_DESTROY_BLOCK, this.target, Direction.DOWN));
         }
 
         this.isMiningBlock = false;
@@ -187,7 +188,7 @@ public class ClientPlayerInteractionManager {
 
         if (this.gameMode.isCreative()) {
             this.miningCooldown = 5;
-            this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(0, var1, var2));
+            this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(PlayerHandActionC2SPacket__Action.START_DESTROY_BLOCK, var1, var2));
             instaMineBlock(this.minecraft, this, var1, var2);
             return true;
         }
@@ -218,7 +219,7 @@ public class ClientPlayerInteractionManager {
             this.miningSoundTimer++;
             if (this.miningProgress >= 1.0F) {
                 this.isMiningBlock = false;
-                this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(2, var1, var2));
+                this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(PlayerHandActionC2SPacket__Action.STOP_DESTROY_BLOCK, var1, var2));
                 this.finishMiningBlock(var1, var2);
                 this.miningProgress = 0.0F;
                 this.miningSoundTimer = 0.0F;
@@ -359,7 +360,7 @@ public class ClientPlayerInteractionManager {
 
     public void stopUsingHand(PlayerEntity var1) {
         this.updateSelectedHotbarSlot();
-        this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(5, BlockPos.ORIGIN, Direction.DOWN));
+        this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(PlayerHandActionC2SPacket__Action.RELEASE_USE_ITEM, BlockPos.ORIGIN, Direction.DOWN));
         var1.stopUsingItem();
     }
 

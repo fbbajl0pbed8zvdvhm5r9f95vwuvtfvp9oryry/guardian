@@ -292,5 +292,10 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Inventory
     public int getDataSize() {
         return 3;
     }
+
+    @Override
+    public void clear() {
+        this.inventory = null;
+    }
 }
 

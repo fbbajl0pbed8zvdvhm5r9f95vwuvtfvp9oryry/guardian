@@ -21,11 +21,9 @@ public class DeadBushFeature extends Feature {
         }
 
         for (int var5 = 0; var5 < 4; var5++) {
-            int var6 = var3.getX() + var2.nextInt(8) - var2.nextInt(8);
-            int var7 = var3.getY() + var2.nextInt(4) - var2.nextInt(4);
-            int var8 = var3.getZ() + var2.nextInt(8) - var2.nextInt(8);
-            if (var1.isAir(new BlockPos(var6, var7, var8)) && this.deadBush.canSurvive(var1, new BlockPos(var6, var7, var8))) {
-                var1.setBlockWithMetadata(new BlockPos(var6, var7, var8), this.deadBush, 0, 2);
+            BlockPos var6 = new BlockPos(var2.nextInt(8) - var2.nextInt(8), var2.nextInt(4) - var2.nextInt(4), var2.nextInt(8) - var2.nextInt(8));
+            if (var1.isAir(var6) && this.deadBush.canSurvive(var1, var6)) {
+                var1.setBlockWithMetadata(var6, this.deadBush, 0, 2);
             }
         }
 

@@ -59,7 +59,7 @@ public class SilverfishEntity extends MonsterEntity {
 
     @Override
     public boolean takeDamage(DamageSource var1, float var2) {
-        if (this.isInvulnerable()) {
+        if (this.isInvulnerable(var1)) {
             return false;
         }
 
@@ -133,7 +133,7 @@ public class SilverfishEntity extends MonsterEntity {
                 BlockPos var9 = new BlockPos(this.x, this.y + 0.5, this.z).offset(Direction.pick(this.random));
                 Block var10 = this.world.getBlock(var9);
                 int var11 = this.world.getBlockMetadata(var9);
-                if (InfestedBlock.canBeInfested(var10)) {
+                if (InfestedBlock.canBeInfested(var10, var11)) {
                     this.world.setBlockWithMetadata(var9, Blocks.MONSTER_EGG, InfestedBlock.getVariant(var10, var11), 3);
                     this.animateSpawn();
                     this.remove();

@@ -19,7 +19,7 @@ import org.apache.logging.log4j.Logger;
 public class ItemEntity extends Entity {
     private static final Logger LOGGER = LogManager.getLogger();
     public int age;
-    public int pickUpDelay;
+    private int pickUpDelay;
     private int health = 5;
     private String thrower;
     private String owner;
@@ -176,7 +176,7 @@ public class ItemEntity extends Entity {
 
     @Override
     public boolean takeDamage(DamageSource var1, float var2) {
-        if (this.isInvulnerable()) {
+        if (this.isInvulnerable(var1)) {
             return false;
         }
 
@@ -321,6 +321,22 @@ public class ItemEntity extends Entity {
 
     public void setThrower(String var1) {
         this.thrower = var1;
+    }
+
+    public void setDefaultPickUpDelay() {
+        this.pickUpDelay = 10;
+    }
+
+    public void setNoPickUpDelay() {
+        this.pickUpDelay = 0;
+    }
+
+    public void setPickUpDelay(int var1) {
+        this.pickUpDelay = var1;
+    }
+
+    public boolean hasPickUpDelay() {
+        return this.pickUpDelay > 0;
     }
 }
 

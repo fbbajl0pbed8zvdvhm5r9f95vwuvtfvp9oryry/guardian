@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.world.World;
 
 public class VillagePieces__Well extends VillagePieces__VillagePiece {
@@ -14,7 +15,7 @@ public class VillagePieces__Well extends VillagePieces__VillagePiece {
     // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
     public VillagePieces__Well(VillagePieces__Start var1, int var2, Random var3, int var4, int var5) {
         super(var1, var2);
-        this.facing = Direction.byIdHorizontal(var3.nextInt(4));
+        this.facing = Direction__Plane.HORIZONTAL.pick(var3);
         switch (this.facing) {
             case NORTH:
             case SOUTH:

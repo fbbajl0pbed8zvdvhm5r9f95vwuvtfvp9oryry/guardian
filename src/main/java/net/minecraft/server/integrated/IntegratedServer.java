@@ -93,7 +93,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean init() {
-        LOGGER.info("Starting integrated minecraft server version 14w03b");
+        LOGGER.info("Starting integrated minecraft server version 14w04b");
         this.setOnlineMode(false);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
@@ -185,6 +185,14 @@ public class IntegratedServer extends MinecraftServer {
         var1.getSystemDetails().add("Type", new IntegratedServer__2058493(this));
         var1.getSystemDetails().add("Is Modded", new IntegratedServer__9629216(this));
         return var1;
+    }
+
+    @Override
+    public void setDifficulty(Difficulty var1) {
+        super.setDifficulty(var1);
+        if (this.minecraft.world != null) {
+            this.minecraft.world.getData().setDifficulty(var1);
+        }
     }
 
     @Override

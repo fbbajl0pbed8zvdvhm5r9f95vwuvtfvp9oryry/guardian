@@ -11,7 +11,7 @@ public class HumanoidSkullModel extends SkullModel {
 
     public HumanoidSkullModel() {
         super(0, 0, 64, 64);
-        this.hat.addBox(-4.0F, -8.0F, -4.0F, 8, 8, 8, 0.5F);
+        this.hat.addBox(-4.0F, -8.0F, -4.0F, 8, 8, 8, 0.25F);
         this.hat.setPos(0.0F, 0.0F, 0.0F);
     }
 

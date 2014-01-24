@@ -20,7 +20,8 @@ public class NbtFloat extends NbtElement__Number {
     }
 
     @Override
-    void read(DataInput var1, int var2) {
+    void read(DataInput var1, int var2, NbtReadLimiter var3) {
+        var3.read(32);
         this.value = var1.readFloat();
     }
 

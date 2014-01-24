@@ -34,6 +34,12 @@ public class GrassBlock extends Block implements Fertilizable {
 
     @Environment(EnvType.CLIENT)
     @Override
+    public boolean hasColor(Direction var1) {
+        return var1 == Direction.UP;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
     public Sprite getSprite(Direction var1, int var2) {
         if (var1 == Direction.UP) {
             return this.topSprite;
@@ -125,8 +131,14 @@ public class GrassBlock extends Block implements Fertilizable {
     }
 
     @Environment(EnvType.CLIENT)
-    public static Sprite getSideOverlaySprite() {
-        return Blocks.GRASS.sideOverlaySprite;
+    @Override
+    public Sprite getModelSprite(WorldView var1, BlockPos var2, Direction var3) {
+        if (var3.getAxis().isVertical()) {
+            return null;
+        }
+
+        Material var4 = var1.getBlock(var2.up()).getMaterial();
+        return var4 != Material.SNOW_LAYER && var4 != Material.SNOW ? this.sideOverlaySprite : null;
     }
 
     @Override
@@ -173,7 +185,7 @@ public class GrassBlock extends Block implements Fertilizable {
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
-        return BlockLayer.CUTOUT;
+        return BlockLayer.CUTOUT_MIPPED;
     }
 }
 

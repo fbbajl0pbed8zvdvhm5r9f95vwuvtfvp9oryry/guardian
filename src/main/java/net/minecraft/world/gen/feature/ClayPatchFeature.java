@@ -30,9 +30,10 @@ public class ClayPatchFeature extends Feature {
                 int var9 = var7 - var3.getZ();
                 if (var8 * var8 + var9 * var9 <= var4 * var4) {
                     for (int var10 = var3.getY() - var5; var10 <= var3.getY() + var5; var10++) {
-                        Block var11 = var1.getBlock(new BlockPos(var6, var10, var7));
-                        if (var11 == Blocks.DIRT || var11 == Blocks.CLAY) {
-                            var1.setBlockWithMetadata(new BlockPos(var6, var10, var7), this.clay, 0, 2);
+                        BlockPos var11 = new BlockPos(var6, var10, var7);
+                        Block var12 = var1.getBlock(var11);
+                        if (var12 == Blocks.DIRT || var12 == Blocks.CLAY) {
+                            var1.setBlockWithMetadata(var11, this.clay, 0, 2);
                         }
                     }
                 }

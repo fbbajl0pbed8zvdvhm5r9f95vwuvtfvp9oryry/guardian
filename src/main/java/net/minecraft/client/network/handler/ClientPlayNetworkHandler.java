@@ -46,6 +46,8 @@ import net.minecraft.client.network.PlayerInfo;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.twitch.AchievementMetadata;
+import net.minecraft.client.twitch.PlayerCombatMetadata;
+import net.minecraft.client.twitch.PlayerDeathMetadata;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.client.world.villager.trade.ClientTrader;
 import net.minecraft.entity.EnderCrystalEntity;
@@ -145,6 +147,8 @@ import net.minecraft.network.packet.s2c.play.OpenInventoryMenuS2CPacket;
 import net.minecraft.network.packet.s2c.play.OpenSignEditorS2CPacket;
 import net.minecraft.network.packet.s2c.play.ParticleS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerAbilitiesS2CPacket;
+import net.minecraft.network.packet.s2c.play.PlayerCombatS2CPacket;
+import net.minecraft.network.packet.s2c.play.PlayerCombatS2CPacket__Event;
 import net.minecraft.network.packet.s2c.play.PlayerHealthS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerInfoS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerMoveS2CPacket;
@@ -178,6 +182,7 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.WorldSettings__GameMode;
@@ -259,10 +264,12 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         } else if (var1.getType() == 61) {
             var8 = new SnowballEntity(this.world, var2, var4, var6);
         } else if (var1.getType() == 71) {
-            var8 = new ItemFrameEntity(this.world, (int)var2, (int)var4, (int)var6, var1.getData());
+            var8 = new ItemFrameEntity(
+                this.world, new BlockPos(MathHelper.floor(var2), MathHelper.floor(var4), MathHelper.floor(var6)), Direction.byIdHorizontal(var1.getData())
+            );
             var1.setData(0);
         } else if (var1.getType() == 77) {
-            var8 = new LeadKnotEntity(this.world, (int)var2, (int)var4, (int)var6);
+            var8 = new LeadKnotEntity(this.world, new BlockPos(MathHelper.floor(var2), MathHelper.floor(var4), MathHelper.floor(var6)));
             var1.setData(0);
         } else if (var1.getType() == 65) {
             var8 = new EnderPearlEntity(this.world, var2, var4, var6);
@@ -322,9 +329,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             if (var1.getData() > 0) {
                 if (var1.getType() == 60) {
                     Entity var13 = this.world.getEntity(var1.getData());
-                    if (var13 instanceof LivingEntity) {
-                        ArrowEntity var14 = (ArrowEntity)var8;
-                        var14.shooter = var13;
+                    if (var13 instanceof LivingEntity && var8 instanceof ArrowEntity) {
+                        ((ArrowEntity)var8).shooter = var13;
                     }
                 }
 
@@ -368,7 +374,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleAddPainting(AddPaintingS2CPacket var1) {
-        PaintingEntity var2 = new PaintingEntity(this.world, var1.getX(), var1.getY(), var1.getZ(), var1.getFacing(), var1.getMotive());
+        PaintingEntity var2 = new PaintingEntity(this.world, var1.getPos(), var1.getFacing(), var1.getMotive());
         this.world.forceEntity(var1.getId(), var2);
     }
 
@@ -1060,6 +1066,24 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     }
 
     @Override
+    public void handlePlayerCombat(PlayerCombatS2CPacket var1) {
+        Entity var2 = this.world.getEntity(var1.killerId);
+        LivingEntity var3 = var2 instanceof LivingEntity ? (LivingEntity)var2 : null;
+        if (var1.event == PlayerCombatS2CPacket__Event.END_COMBAT) {
+            long var4 = 1000 * var1.duration / 20;
+            PlayerCombatMetadata var6 = new PlayerCombatMetadata(this.minecraft.player, var3);
+            this.minecraft.getTwitchStream().sendSpanMetadata(var6, 0L - var4, 0L);
+        } else if (var1.event == PlayerCombatS2CPacket__Event.ENTITY_DIED) {
+            Entity var7 = this.world.getEntity(var1.playerId);
+            if (var7 instanceof PlayerEntity) {
+                PlayerDeathMetadata var5 = new PlayerDeathMetadata((PlayerEntity)var7, var3);
+                var5.setDescription(var1.message);
+                this.minecraft.getTwitchStream().sendActionMetadata(var5, 0L);
+            }
+        }
+    }
+
+    @Override
     public void handleDifficulty(DifficultyS2CPacket var1) {
         this.minecraft.world.getData().setDifficulty(var1.getDifficulty());
         this.minecraft.world.getData().setDifficultyLocked(var1.getLocked());
@@ -1246,16 +1270,27 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             double var2 = var1.getVelocityScale() * var1.getVelocityX();
             double var4 = var1.getVelocityScale() * var1.getVelocityY();
             double var6 = var1.getVelocityScale() * var1.getVelocityZ();
-            this.world.addParticle(var1.getType(), var1.getX(), var1.getY(), var1.getZ(), var2, var4, var6);
+
+            try {
+                this.world.addParticle(var1.getType(), var1.getX(), var1.getY(), var1.getZ(), var2, var4, var6);
+            } catch (Throwable var17) {
+                LOGGER.warn("Could not spawn particle effect " + var1.getType());
+            }
         } else {
-            for (int var15 = 0; var15 < var1.getCount(); var15++) {
+            for (int var18 = 0; var18 < var1.getCount(); var18++) {
                 double var3 = this.random.nextGaussian() * var1.getVelocityX();
                 double var5 = this.random.nextGaussian() * var1.getVelocityY();
                 double var7 = this.random.nextGaussian() * var1.getVelocityZ();
                 double var9 = this.random.nextGaussian() * var1.getVelocityScale();
                 double var11 = this.random.nextGaussian() * var1.getVelocityScale();
                 double var13 = this.random.nextGaussian() * var1.getVelocityScale();
-                this.world.addParticle(var1.getType(), var1.getX() + var3, var1.getY() + var5, var1.getZ() + var7, var9, var11, var13);
+
+                try {
+                    this.world.addParticle(var1.getType(), var1.getX() + var3, var1.getY() + var5, var1.getZ() + var7, var9, var11, var13);
+                } catch (Throwable var16) {
+                    LOGGER.warn("Could not spawn particle effect " + var1.getType());
+                    return;
+                }
             }
         }
     }

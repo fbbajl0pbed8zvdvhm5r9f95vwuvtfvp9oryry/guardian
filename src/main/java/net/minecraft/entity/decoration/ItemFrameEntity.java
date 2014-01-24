@@ -2,6 +2,7 @@ package net.minecraft.entity.decoration;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -9,6 +10,7 @@ import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.map.SavedMapData;
@@ -20,9 +22,9 @@ public class ItemFrameEntity extends DecorationEntity {
         super(var1);
     }
 
-    public ItemFrameEntity(World var1, int var2, int var3, int var4, int var5) {
-        super(var1, var2, var3, var4);
-        this.setDirection(Direction.byIdHorizontal(var5));
+    public ItemFrameEntity(World var1, BlockPos var2, Direction var3) {
+        super(var1, var2);
+        this.setDirection(var3);
     }
 
     @Override
@@ -33,7 +35,7 @@ public class ItemFrameEntity extends DecorationEntity {
 
     @Override
     public boolean takeDamage(DamageSource var1, float var2) {
-        if (this.isInvulnerable()) {
+        if (this.isInvulnerable(var1)) {
             return false;
         }
 
@@ -117,6 +119,9 @@ public class ItemFrameEntity extends DecorationEntity {
 
         this.getSyncedData().update(2, var1);
         this.getSyncedData().markDirty(2);
+        if (this.pos != null) {
+            this.world.updateNeighborComparators(this.pos, Blocks.AIR);
+        }
     }
 
     public int rotation() {
@@ -124,7 +129,10 @@ public class ItemFrameEntity extends DecorationEntity {
     }
 
     public void setItemRotation(int var1) {
-        this.getSyncedData().update(3, (byte)(var1 % 4));
+        this.getSyncedData().update(3, (byte)(var1 % 8));
+        if (this.pos != null) {
+            this.world.updateNeighborComparators(this.pos, Blocks.AIR);
+        }
     }
 
     @Override
@@ -167,6 +175,10 @@ public class ItemFrameEntity extends DecorationEntity {
         }
 
         return true;
+    }
+
+    public int getAnalogSignal() {
+        return this.getDisplayItem() == null ? 0 : this.rotation() % 8 + 1;
     }
 }
 

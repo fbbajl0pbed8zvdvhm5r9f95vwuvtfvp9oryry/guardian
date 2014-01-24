@@ -54,6 +54,7 @@ import net.minecraft.entity.living.mob.monster.SlimeEntity;
 import net.minecraft.entity.living.mob.monster.SpiderEntity;
 import net.minecraft.entity.living.mob.monster.WitchEntity;
 import net.minecraft.entity.living.mob.monster.ZombieEntity;
+import net.minecraft.entity.living.mob.monster.ZombiePigmanEntity;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.entity.living.mob.monster.boss.WitherEntity;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
@@ -127,6 +128,7 @@ public class EntityRenderDispatcher {
         this.renderers.put(SkeletonEntity.class, new SkeletonRenderer());
         this.renderers.put(WitchEntity.class, new WitchRenderer());
         this.renderers.put(BlazeEntity.class, new BlazeRenderer());
+        this.renderers.put(ZombiePigmanEntity.class, new ZombiePigmanRenderer());
         this.renderers.put(ZombieEntity.class, new ZombieRenderer());
         this.renderers.put(SlimeEntity.class, new SlimeRenderer(new SlimeModel(16), new SlimeModel(0), 0.25F));
         this.renderers.put(MagmaCubeEntity.class, new MagmaCubeRenderer());

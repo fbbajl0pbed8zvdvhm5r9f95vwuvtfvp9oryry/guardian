@@ -140,7 +140,7 @@ public class CommandRegistry implements CommandHandler {
         } else {
             if (var3.length > 1) {
                 Command var5 = (Command)this.commandsByName.get(var4);
-                if (var5 != null) {
+                if (var5 != null && var5.canUse(var1)) {
                     return var5.getSuggestions(var1, getCommandArgs(var3));
                 }
             }

@@ -44,12 +44,27 @@ public class TargetFinder {
             int var19 = var4.nextInt(2 * var2 + 1) - var2;
             int var14 = var4.nextInt(2 * var1 + 1) - var1;
             if (var3 == null || !(var12 * var3.x + var14 * var3.z < 0.0)) {
+                if (var0.inVillage() && var1 > 1) {
+                    BlockPos var15 = var0.getPos();
+                    if (var0.x > var15.getX()) {
+                        var12 -= var4.nextInt(var1 / 2);
+                    } else {
+                        var12 += var4.nextInt(var1 / 2);
+                    }
+
+                    if (var0.z > var15.getZ()) {
+                        var14 -= var4.nextInt(var1 / 2);
+                    } else {
+                        var14 += var4.nextInt(var1 / 2);
+                    }
+                }
+
                 var12 += MathHelper.floor(var0.x);
                 var19 += MathHelper.floor(var0.y);
                 var14 += MathHelper.floor(var0.z);
-                BlockPos var15 = new BlockPos(var12, var19, var14);
-                if (!var10 || var0.isValidGoalTarget(var15)) {
-                    float var16 = var0.getPathfindingFavor(var15);
+                BlockPos var22 = new BlockPos(var12, var19, var14);
+                if (!var10 || var0.isValidGoalTarget(var22)) {
+                    float var16 = var0.getPathfindingFavor(var22);
                     if (var16 > var9) {
                         var9 = var16;
                         var6 = var12;

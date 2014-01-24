@@ -6,10 +6,12 @@ import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.saveddata.SavedData;
 
@@ -100,21 +102,16 @@ public class SavedMapData extends SavedData {
         }
 
         if (var2.isInItemFrame()) {
-            this.addDecoration(
-                1,
-                var1.world,
-                "frame-" + var2.getItemFrame().getNetworkId(),
-                var2.getItemFrame().blockX,
-                var2.getItemFrame().blockZ,
-                var2.getItemFrame().dir.getIdHorizontal() * 90
-            );
+            ItemFrameEntity var7 = var2.getItemFrame();
+            BlockPos var9 = var7.getBlockPos();
+            this.addDecoration(1, var1.world, "frame-" + var7.getNetworkId(), var9.getX(), var9.getZ(), var7.dir.getIdHorizontal() * 90);
         }
 
         if (var2.hasNbt() && var2.getNbt().contains("Decorations", 9)) {
-            NbtList var7 = var2.getNbt().getList("Decorations", 10);
+            NbtList var8 = var2.getNbt().getList("Decorations", 10);
 
-            for (int var8 = 0; var8 < var7.size(); var8++) {
-                NbtCompound var5 = var7.getCompound(var8);
+            for (int var10 = 0; var10 < var8.size(); var10++) {
+                NbtCompound var5 = var8.getCompound(var10);
                 if (!this.decorations.containsKey(var5.getString("id"))) {
                     this.addDecoration(var5.getByte("type"), var1.world, var5.getString("id"), var5.getDouble("x"), var5.getDouble("z"), var5.getDouble("rot"));
                 }

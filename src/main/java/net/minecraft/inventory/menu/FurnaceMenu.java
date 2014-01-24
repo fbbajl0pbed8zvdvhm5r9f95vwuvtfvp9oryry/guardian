@@ -12,8 +12,9 @@ import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
 
 public class FurnaceMenu extends InventoryMenu {
-    private Inventory inventory;
+    private final Inventory inventory;
     private int cookTime;
+    private int totalCookTime;
     private int fuelTime;
     private int totalFuelTime;
 
@@ -57,11 +58,16 @@ public class FurnaceMenu extends InventoryMenu {
             if (this.totalFuelTime != this.inventory.getData(1)) {
                 var2.onDataChanged(this, 1, this.inventory.getData(1));
             }
+
+            if (this.totalCookTime != this.inventory.getData(3)) {
+                var2.onDataChanged(this, 3, this.inventory.getData(3));
+            }
         }
 
         this.cookTime = this.inventory.getData(2);
         this.fuelTime = this.inventory.getData(0);
         this.totalFuelTime = this.inventory.getData(1);
+        this.totalCookTime = this.inventory.getData(3);
     }
 
     @Environment(EnvType.CLIENT)

@@ -37,8 +37,7 @@ public class BirchTreeFeature extends AbstractTreeFeature {
                 for (int var8 = var3.getX() - var7; var8 <= var3.getX() + var7 && var5; var8++) {
                     for (int var9 = var3.getZ() - var7; var9 <= var3.getZ() + var7 && var5; var9++) {
                         if (var6 >= 0 && var6 < 256) {
-                            Block var10 = var1.getBlock(new BlockPos(var8, var6, var9));
-                            if (!this.canReplace(var10)) {
+                            if (!this.canReplace(var1.getBlock(new BlockPos(var8, var6, var9)))) {
                                 var5 = false;
                             }
                         } else {
@@ -52,33 +51,34 @@ public class BirchTreeFeature extends AbstractTreeFeature {
                 return false;
             }
 
-            Block var15 = var1.getBlock(var3.down());
-            if ((var15 == Blocks.GRASS || var15 == Blocks.DIRT || var15 == Blocks.FARMLAND) && var3.getY() < 256 - var4 - 1) {
+            Block var16 = var1.getBlock(var3.down());
+            if ((var16 == Blocks.GRASS || var16 == Blocks.DIRT || var16 == Blocks.FARMLAND) && var3.getY() < 256 - var4 - 1) {
                 this.setBlock(var1, var3.down(), Blocks.DIRT);
 
-                for (int var16 = var3.getY() - 3 + var4; var16 <= var3.getY() + var4; var16++) {
-                    int var18 = var16 - (var3.getY() + var4);
-                    int var20 = 1 - var18 / 2;
+                for (int var17 = var3.getY() - 3 + var4; var17 <= var3.getY() + var4; var17++) {
+                    int var19 = var17 - (var3.getY() + var4);
+                    int var21 = 1 - var19 / 2;
 
-                    for (int var21 = var3.getX() - var20; var21 <= var3.getX() + var20; var21++) {
-                        int var11 = var21 - var3.getX();
+                    for (int var10 = var3.getX() - var21; var10 <= var3.getX() + var21; var10++) {
+                        int var11 = var10 - var3.getX();
 
-                        for (int var12 = var3.getZ() - var20; var12 <= var3.getZ() + var20; var12++) {
+                        for (int var12 = var3.getZ() - var21; var12 <= var3.getZ() + var21; var12++) {
                             int var13 = var12 - var3.getZ();
-                            if (Math.abs(var11) != var20 || Math.abs(var13) != var20 || var2.nextInt(2) != 0 && var18 != 0) {
-                                Block var14 = var1.getBlock(new BlockPos(var21, var16, var12));
-                                if (var14.getMaterial() == Material.AIR || var14.getMaterial() == Material.LEAVES) {
-                                    this.setBlockWithMetadata(var1, new BlockPos(var21, var16, var12), Blocks.LEAVES, 2);
+                            if (Math.abs(var11) != var21 || Math.abs(var13) != var21 || var2.nextInt(2) != 0 && var19 != 0) {
+                                BlockPos var14 = new BlockPos(var10, var17, var12);
+                                Block var15 = var1.getBlock(var14);
+                                if (var15.getMaterial() == Material.AIR || var15.getMaterial() == Material.LEAVES) {
+                                    this.setBlockWithMetadata(var1, var14, Blocks.LEAVES, 2);
                                 }
                             }
                         }
                     }
                 }
 
-                for (int var17 = 0; var17 < var4; var17++) {
-                    Block var19 = var1.getBlock(var3.up(var17));
-                    if (var19.getMaterial() == Material.AIR || var19.getMaterial() == Material.LEAVES) {
-                        this.setBlockWithMetadata(var1, var3.up(var17), Blocks.LOG, 2);
+                for (int var18 = 0; var18 < var4; var18++) {
+                    Block var20 = var1.getBlock(var3.up(var18));
+                    if (var20.getMaterial() == Material.AIR || var20.getMaterial() == Material.LEAVES) {
+                        this.setBlockWithMetadata(var1, var3.up(var18), Blocks.LOG, 2);
                     }
                 }
 

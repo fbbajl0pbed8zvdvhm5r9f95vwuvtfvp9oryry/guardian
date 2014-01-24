@@ -19,7 +19,8 @@ public class NbtShort extends NbtElement__Number {
     }
 
     @Override
-    void read(DataInput var1, int var2) {
+    void read(DataInput var1, int var2, NbtReadLimiter var3) {
+        var3.read(16);
         this.value = var1.readShort();
     }
 

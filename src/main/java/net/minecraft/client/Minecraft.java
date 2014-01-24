@@ -4,6 +4,8 @@ import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Multimap;
 import com.google.common.collect.Sets;
+import com.mojang.authlib.minecraft.MinecraftSessionService;
+import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
@@ -19,6 +21,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
+import java.util.UUID;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -86,6 +89,7 @@ import net.minecraft.client.resource.metadata.serializer.TextureMetadataSerializ
 import net.minecraft.client.resource.pack.BuiltInResourcePack;
 import net.minecraft.client.resource.pack.ResourcePacks;
 import net.minecraft.client.resource.pack.ResourcePacks__Entry;
+import net.minecraft.client.resource.skin.SkinManager;
 import net.minecraft.client.sound.MusicManager;
 import net.minecraft.client.sound.MusicManager__Music;
 import net.minecraft.client.sound.system.SoundManager;
@@ -228,6 +232,8 @@ public class Minecraft implements SnooperPopulator {
     private SoundManager soundManager;
     private MusicManager musicManager;
     private Identifier logoLocation;
+    private MinecraftSessionService sessionService;
+    private SkinManager skinManager;
     volatile boolean running = true;
     public String fpsDebugInfo = "";
     long timeAtLastSecond = getTime();
@@ -245,8 +251,9 @@ public class Minecraft implements SnooperPopulator {
         this.gameVersion = var10;
         this.userProperties = var11;
         this.defaultResourcePack = new BuiltInResourcePack(new AssetIndex(var7, var12).getIndex());
-        this.addDefaultResourcePacks();
         this.proxy = var9 == null ? Proxy.NO_PROXY : var9;
+        this.sessionService = new YggdrasilAuthenticationService(var9, UUID.randomUUID().toString()).createMinecraftSessionService();
+        this.addDefaultResourcePacks();
         this.initTimerHackThread();
         this.session = var1;
         LOGGER.info("Setting user: " + var1.getUsername());
@@ -334,7 +341,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 14w03b");
+        Display.setTitle("Minecraft 14w04b");
         LOGGER.info("LWJGL Version: " + Sys.getVersion());
         Utils__OS var1 = Utils.getOS();
         if (var1 != Utils__OS.MACOS) {
@@ -397,6 +404,7 @@ public class Minecraft implements SnooperPopulator {
         this.reloadResources();
         this.textureManager = new TextureManager(this.resourceManager);
         this.resourceManager.addListener(this.textureManager);
+        this.skinManager = new SkinManager(this.textureManager, new File(this.assetsDir, "skins"), this.sessionService);
         this.renderLoadingScreen();
         this.soundManager = new SoundManager(this.resourceManager, this.options);
         this.resourceManager.addListener(this.soundManager);
@@ -1566,7 +1574,7 @@ public class Minecraft implements SnooperPopulator {
         SocketAddress var11 = this.server.getConnection().bindLocal();
         Connection var12 = Connection.connectLocal(var11);
         var12.setListener(new ClientLoginNetworkHandler(var12, this, null));
-        var12.send(new HandshakeC2SPacket(6, var11.toString(), 0, NetworkProtocol.LOGIN));
+        var12.send(new HandshakeC2SPacket(8, var11.toString(), 0, NetworkProtocol.LOGIN));
         var12.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = var12;
     }
@@ -1666,7 +1674,9 @@ public class Minecraft implements SnooperPopulator {
         }
 
         this.camera = null;
+        LocalClientPlayerEntity var4 = this.player;
         this.player = this.interactionManager.createPlayer(this.world, this.player == null ? new PlayerStats() : this.player.getStats());
+        this.player.getSyncedData().update(var4.getSyncedData().getAll());
         this.player.dimension = var1;
         this.camera = this.player;
         this.player.resetPos();
@@ -2104,6 +2114,14 @@ public class Minecraft implements SnooperPopulator {
                 }
             }
         }
+    }
+
+    public MinecraftSessionService getSessionService() {
+        return this.sessionService;
+    }
+
+    public SkinManager getSkinManager() {
+        return this.skinManager;
     }
 }
 

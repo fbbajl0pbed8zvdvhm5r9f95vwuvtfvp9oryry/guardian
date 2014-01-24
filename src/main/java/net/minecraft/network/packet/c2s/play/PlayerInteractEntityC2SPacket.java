@@ -23,13 +23,13 @@ public class PlayerInteractEntityC2SPacket extends Packet {
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.targetId = var1.readInt();
-        this.action = PlayerInteractEntityC2SPacket__Action.m_0725080()[var1.readByte() % PlayerInteractEntityC2SPacket__Action.m_0725080().length];
+        this.targetId = var1.readVarInt();
+        this.action = PlayerInteractEntityC2SPacket__Action.m_0725080()[var1.readUnsignedByte() % PlayerInteractEntityC2SPacket__Action.m_0725080().length];
     }
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeInt(this.targetId);
+        var1.writeVarInt(this.targetId);
         var1.writeByte(PlayerInteractEntityC2SPacket__Action.m_3945907(this.action));
     }
 

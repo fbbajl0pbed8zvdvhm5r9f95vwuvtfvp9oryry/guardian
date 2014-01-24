@@ -180,15 +180,13 @@ public class MineshaftPieces__Corridor extends StructurePiece {
 
     @Override
     protected boolean placeChestWithLoot(World var1, StructureBox var2, Random var3, int var4, int var5, int var6, LootEntry[] var7, int var8) {
-        int var9 = this.transformX(var4, var6);
-        int var10 = this.transformY(var5);
-        int var11 = this.transformZ(var4, var6);
-        if (var2.contains(var9, var10, var11) && var1.getBlock(new BlockPos(var9, var10, var11)).getMaterial() == Material.AIR) {
-            int var12 = var3.nextBoolean() ? 1 : 0;
-            var1.setBlockWithMetadata(new BlockPos(var9, var10, var11), Blocks.RAIL, this.postProcessBlockMetadata(Blocks.RAIL, var12), 2);
-            ChestMinecartEntity var13 = new ChestMinecartEntity(var1, var9 + 0.5F, var10 + 0.5F, var11 + 0.5F);
-            LootEntry.addLoot(var3, var7, var13, var8);
-            var1.addEntity(var13);
+        BlockPos var9 = new BlockPos(this.transformX(var4, var6), this.transformY(var5), this.transformZ(var4, var6));
+        if (var2.contains(var9) && var1.getBlock(var9).getMaterial() == Material.AIR) {
+            int var10 = var3.nextBoolean() ? 1 : 0;
+            var1.setBlockWithMetadata(var9, Blocks.RAIL, this.postProcessBlockMetadata(Blocks.RAIL, var10), 2);
+            ChestMinecartEntity var11 = new ChestMinecartEntity(var1, var9.getX() + 0.5F, var9.getY() + 0.5F, var9.getZ() + 0.5F);
+            LootEntry.addLoot(var3, var7, var11, var8);
+            var1.addEntity(var11);
             return true;
         } else {
             return false;
@@ -264,33 +262,34 @@ public class MineshaftPieces__Corridor extends StructurePiece {
                 int var12 = var10 - 1 + var2.nextInt(3);
                 int var13 = this.transformX(1, var12);
                 var12 = this.transformZ(1, var12);
-                if (var3.contains(var13, var11, var12)) {
+                BlockPos var14 = new BlockPos(var13, var11, var12);
+                if (var3.contains(var14)) {
                     this.hasSpiderSpawner = true;
-                    var1.setBlockWithMetadata(new BlockPos(var13, var11, var12), Blocks.MOB_SPAWNER, 0, 2);
-                    MobSpawnerBlockEntity var14 = (MobSpawnerBlockEntity)var1.getBlockEntity(new BlockPos(var13, var11, var12));
-                    if (var14 != null) {
-                        var14.getSpawner().setType("CaveSpider");
+                    var1.setBlockWithMetadata(var14, Blocks.MOB_SPAWNER, 0, 2);
+                    MobSpawnerBlockEntity var15 = (MobSpawnerBlockEntity)var1.getBlockEntity(var14);
+                    if (var15 != null) {
+                        var15.getSpawner().setType("CaveSpider");
                     }
                 }
             }
         }
 
-        for (int var15 = 0; var15 <= 2; var15++) {
-            for (int var17 = 0; var17 <= var8; var17++) {
-                byte var19 = -1;
-                Block var21 = this.getBlock(var1, var15, var19, var17, var3);
-                if (var21.getMaterial() == Material.AIR) {
-                    byte var22 = -1;
-                    this.setBlockWithMetadata(var1, Blocks.PLANKS, 0, var15, var22, var17, var3);
+        for (int var16 = 0; var16 <= 2; var16++) {
+            for (int var18 = 0; var18 <= var8; var18++) {
+                byte var20 = -1;
+                Block var22 = this.getBlock(var1, var16, var20, var18, var3);
+                if (var22.getMaterial() == Material.AIR) {
+                    byte var23 = -1;
+                    this.setBlockWithMetadata(var1, Blocks.PLANKS, 0, var16, var23, var18, var3);
                 }
             }
         }
 
         if (this.hasRails) {
-            for (int var16 = 0; var16 <= var8; var16++) {
-                Block var18 = this.getBlock(var1, 1, -1, var16, var3);
-                if (var18.getMaterial() != Material.AIR && var18.isOpaque()) {
-                    this.setBlockWithThreshold(var1, var3, var2, 0.7F, 1, 0, var16, Blocks.RAIL, this.postProcessBlockMetadata(Blocks.RAIL, 0));
+            for (int var17 = 0; var17 <= var8; var17++) {
+                Block var19 = this.getBlock(var1, 1, -1, var17, var3);
+                if (var19.getMaterial() != Material.AIR && var19.isOpaque()) {
+                    this.setBlockWithThreshold(var1, var3, var2, 0.7F, 1, 0, var17, Blocks.RAIL, this.postProcessBlockMetadata(Blocks.RAIL, 0));
                 }
             }
         }

@@ -2,20 +2,23 @@ package net.minecraft.util.math;
 
 import net.minecraft.entity.Entity;
 
-public class BlockPos implements Comparable {
+public class BlockPos extends Vec3i {
     public static final BlockPos ORIGIN = new BlockPos(0, 0, 0);
-    private final int x;
-    private final int y;
-    private final int z;
+    private static final int OFFSET_X = 1 + MathHelper.log2(MathHelper.smallestEncompassingPowerOfTwo(30000000));
+    private static final int OFFSET_Z = OFFSET_X;
+    private static final int OFFSET_Y = 64 - OFFSET_X - OFFSET_Z;
+    private static final int SIZE_Y = 0 + OFFSET_Z;
+    private static final int SIZE_X = SIZE_Y + OFFSET_Y;
+    private static final long MASK_X = (1L << OFFSET_X) - 1L;
+    private static final long MASK_Y = (1L << OFFSET_Y) - 1L;
+    private static final long MASK_Z = (1L << OFFSET_Z) - 1L;
 
     public BlockPos(int var1, int var2, int var3) {
-        this.x = var1;
-        this.y = var2;
-        this.z = var3;
+        super(var1, var2, var3);
     }
 
     public BlockPos(double var1, double var3, double var5) {
-        this(MathHelper.floor(var1), MathHelper.floor(var3), MathHelper.floor(var5));
+        super(var1, var3, var5);
     }
 
     public BlockPos(Entity var1) {
@@ -26,39 +29,8 @@ public class BlockPos implements Comparable {
         this(var1.x, var1.y, var1.z);
     }
 
-    @Override
-    public boolean equals(Object var1) {
-        if (!(var1 instanceof BlockPos)) {
-            return false;
-        }
-
-        BlockPos var2 = (BlockPos)var1;
-        return this.x == var2.x && this.y == var2.y && this.z == var2.z;
-    }
-
-    @Override
-    public int hashCode() {
-        return (this.y + this.z * 31) * 31 + this.x;
-    }
-
-    public int compareTo(BlockPos var1) {
-        if (this.y == var1.y) {
-            return this.z == var1.z ? this.x - var1.x : this.z - var1.z;
-        } else {
-            return this.y - var1.y;
-        }
-    }
-
-    public int getX() {
-        return this.x;
-    }
-
-    public int getY() {
-        return this.y;
-    }
-
-    public int getZ() {
-        return this.z;
+    public BlockPos(Vec3i var1) {
+        this(var1.getX(), var1.getY(), var1.getZ());
     }
 
     public BlockPos add(double var1, double var3, double var5) {
@@ -69,8 +41,8 @@ public class BlockPos implements Comparable {
         return new BlockPos(this.x + var1, this.y + var2, this.z + var3);
     }
 
-    public BlockPos add(BlockPos var1) {
-        return new BlockPos(this.x + var1.x, this.y + var1.y, this.z + var1.z);
+    public BlockPos add(Vec3i var1) {
+        return new BlockPos(this.x + var1.getX(), this.y + var1.getY(), this.z + var1.getZ());
     }
 
     public BlockPos scale(int var1) {
@@ -130,30 +102,25 @@ public class BlockPos implements Comparable {
     }
 
     public BlockPos offset(Direction var1, int var2) {
-        return new BlockPos(this.x + var1.getOffsetX() * var2, this.y + var1.getOffsetY() * var2, this.z + var1.getOffsetZ() * var2);
+        return new BlockPos(this.getX() + var1.getOffsetX() * var2, this.getY() + var1.getOffsetY() * var2, this.getZ() + var1.getOffsetZ() * var2);
     }
 
-    public double squaredDistanceTo(double var1, double var3, double var5) {
-        double var7 = this.x - var1;
-        double var9 = this.y - var3;
-        double var11 = this.z - var5;
-        return var7 * var7 + var9 * var9 + var11 * var11;
+    public BlockPos offset(Direction__Axis var1, int var2) {
+        int var3 = var1 == Direction__Axis.X ? var2 : 0;
+        int var4 = var1 == Direction__Axis.Y ? var2 : 0;
+        int var5 = var1 == Direction__Axis.Z ? var2 : 0;
+        return new BlockPos(this.getX() + var3, this.getY() + var4, this.getZ() + var5);
     }
 
-    public double squaredDistanceToCenter(double var1, double var3, double var5) {
-        double var7 = this.x + 0.5 - var1;
-        double var9 = this.y + 0.5 - var3;
-        double var11 = this.z + 0.5 - var5;
-        return var7 * var7 + var9 * var9 + var11 * var11;
+    public long toLong() {
+        return (this.x & MASK_X) << SIZE_X | (this.y & MASK_Y) << SIZE_Y | (this.z & MASK_Z) << 0;
     }
 
-    public double squaredDistanceTo(BlockPos var1) {
-        return this.squaredDistanceTo(var1.x, var1.y, var1.z);
-    }
-
-    @Override
-    public String toString() {
-        return "Pos{x=" + this.x + ", y=" + this.y + ", z=" + this.z + '}';
+    public static BlockPos fromLong(long var0) {
+        int var2 = (int)(var0 << 64 - SIZE_X - OFFSET_X >> 64 - OFFSET_X);
+        int var3 = (int)(var0 << 64 - SIZE_Y - OFFSET_Y >> 64 - OFFSET_Y);
+        int var4 = (int)(var0 << 64 - OFFSET_Z >> 64 - OFFSET_Z);
+        return new BlockPos(var2, var3, var4);
     }
 }
 

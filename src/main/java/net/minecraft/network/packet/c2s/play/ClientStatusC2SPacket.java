@@ -16,7 +16,7 @@ public class ClientStatusC2SPacket extends Packet {
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.status = ClientStatusC2SPacket__Status.m_3496254()[var1.readByte() % ClientStatusC2SPacket__Status.m_3496254().length];
+        this.status = ClientStatusC2SPacket__Status.m_3496254()[var1.readUnsignedByte() % ClientStatusC2SPacket__Status.m_3496254().length];
     }
 
     @Override

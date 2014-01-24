@@ -39,7 +39,7 @@ public class PathFinder {
         this.heap.clear();
         this.nodes.clear();
         boolean var9 = this.canFloat;
-        int var10 = MathHelper.floor(var1.shape.minY + 0.5);
+        int var10;
         if (this.canSwim && var1.isInWater()) {
             var10 = (int)var1.shape.minY;
             Block var11 = this.world.getBlock(new BlockPos(MathHelper.floor(var1.x), var10, MathHelper.floor(var1.z)));
@@ -54,10 +54,10 @@ public class PathFinder {
             var10 = MathHelper.floor(var1.shape.minY + 0.5);
         }
 
-        PathNode var16 = this.getOrAddNode(MathHelper.floor(var1.shape.minX), var10, MathHelper.floor(var1.shape.minZ));
+        PathNode var15 = this.getOrAddNode(MathHelper.floor(var1.shape.minX), var10, MathHelper.floor(var1.shape.minZ));
         PathNode var12 = this.getOrAddNode(MathHelper.floor(var2 - var1.width / 2.0F), MathHelper.floor(var4), MathHelper.floor(var6 - var1.width / 2.0F));
         PathNode var13 = new PathNode(MathHelper.floor(var1.width + 1.0F), MathHelper.floor(var1.height + 1.0F), MathHelper.floor(var1.width + 1.0F));
-        Path var14 = this.buildPath(var1, var16, var12, var13, var8);
+        Path var14 = this.buildPath(var1, var15, var12, var13, var8);
         this.canFloat = var9;
         return var14;
     }
@@ -180,7 +180,7 @@ public class PathFinder {
         return var7;
     }
 
-    private final PathNode getOrAddNode(int var1, int var2, int var3) {
+    private PathNode getOrAddNode(int var1, int var2, int var3) {
         int var4 = PathNode.hash(var1, var2, var3);
         PathNode var5 = (PathNode)this.nodes.get(var4);
         if (var5 == null) {
@@ -197,16 +197,18 @@ public class PathFinder {
 
     public static int getBlockingType(Entity var0, int var1, int var2, int var3, PathNode var4, boolean var5, boolean var6, boolean var7) {
         boolean var8 = false;
+        BlockPos var9 = new BlockPos(var0);
 
-        for (int var9 = var1; var9 < var1 + var4.x; var9++) {
-            for (int var10 = var2; var10 < var2 + var4.y; var10++) {
-                for (int var11 = var3; var11 < var3 + var4.z; var11++) {
-                    Block var12 = var0.world.getBlock(new BlockPos(var9, var10, var11));
-                    if (var12.getMaterial() != Material.AIR) {
-                        if (var12 == Blocks.TRAPDOOR) {
+        for (int var10 = var1; var10 < var1 + var4.x; var10++) {
+            for (int var11 = var2; var11 < var2 + var4.y; var11++) {
+                for (int var12 = var3; var12 < var3 + var4.z; var12++) {
+                    BlockPos var13 = new BlockPos(var10, var11, var12);
+                    Block var14 = var0.world.getBlock(var13);
+                    if (var14.getMaterial() != Material.AIR) {
+                        if (var14 == Blocks.TRAPDOOR) {
                             var8 = true;
-                        } else if (var12 != Blocks.FLOWING_WATER && var12 != Blocks.WATER) {
-                            if (!var7 && var12 == Blocks.WOODEN_DOOR) {
+                        } else if (var14 != Blocks.FLOWING_WATER && var14 != Blocks.WATER) {
+                            if (!var7 && var14 == Blocks.WOODEN_DOOR) {
                                 return 0;
                             }
                         } else {
@@ -217,26 +219,22 @@ public class PathFinder {
                             var8 = true;
                         }
 
-                        int var13 = var12.getRenderType();
-                        if (var0.world.getBlock(new BlockPos(var9, var10, var11)).getRenderType() == 9) {
-                            int var14 = MathHelper.floor(var0.x);
-                            int var15 = MathHelper.floor(var0.y);
-                            int var16 = MathHelper.floor(var0.z);
-                            if (var0.world.getBlock(new BlockPos(var14, var15, var16)).getRenderType() != 9
-                                && var0.world.getBlock(new BlockPos(var14, var15 - 1, var16)).getRenderType() != 9) {
+                        int var15 = var14.getRenderType();
+                        if (var0.world.getBlock(var13).getRenderType() == 9) {
+                            if (var0.world.getBlock(var9).getRenderType() != 9 && var0.world.getBlock(var9.down()).getRenderType() != 9) {
                                 return -3;
                             }
-                        } else if (!var12.canWalkThrough(var0.world, new BlockPos(var9, var10, var11)) && (!var6 || var12 != Blocks.WOODEN_DOOR)) {
-                            if (var13 == 11 || var12 == Blocks.FENCE_GATE || var13 == 32) {
+                        } else if (!var14.canWalkThrough(var0.world, var13) && (!var6 || var14 != Blocks.WOODEN_DOOR)) {
+                            if (var15 == 11 || var14 == Blocks.FENCE_GATE || var15 == 32) {
                                 return -3;
                             }
 
-                            if (var12 == Blocks.TRAPDOOR) {
+                            if (var14 == Blocks.TRAPDOOR) {
                                 return -4;
                             }
 
-                            Material var17 = var12.getMaterial();
-                            if (var17 != Material.LAVA) {
+                            Material var16 = var14.getMaterial();
+                            if (var16 != Material.LAVA) {
                                 return 0;
                             }
 

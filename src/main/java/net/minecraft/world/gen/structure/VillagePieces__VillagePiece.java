@@ -99,8 +99,9 @@ abstract class VillagePieces__VillagePiece extends StructurePiece {
 
         for (int var5 = this.bounds.minZ; var5 <= this.bounds.maxZ; var5++) {
             for (int var6 = this.bounds.minX; var6 <= this.bounds.maxX; var6++) {
-                if (var2.contains(var6, 64, var5)) {
-                    var3 += Math.max(var1.getSurfaceHeight(new BlockPos(var6, 0, var5)).getY(), var1.dimension.getMinSpawnY());
+                BlockPos var7 = new BlockPos(var6, 64, var5);
+                if (var2.contains(var7)) {
+                    var3 += Math.max(var1.getSurfaceHeight(var7).getY(), var1.dimension.getMinSpawnY());
                     var4++;
                 }
             }
@@ -119,20 +120,22 @@ abstract class VillagePieces__VillagePiece extends StructurePiece {
                 int var8 = this.transformX(var3 + var7, var5);
                 int var9 = this.transformY(var4);
                 int var10 = this.transformZ(var3 + var7, var5);
-                if (!var2.contains(var8, var9, var10)) {
+                if (!var2.contains(new BlockPos(var8, var9, var10))) {
                     break;
                 }
 
                 this.villageCount++;
-                VillagerEntity var11 = new VillagerEntity(var1, this.getVillagerProfession(var7));
+                VillagerEntity var11 = new VillagerEntity(var1);
                 var11.setPositionAndAngles(var8 + 0.5, var9, var10 + 0.5, 0.0F, 0.0F);
+                var11.initialize(null);
+                var11.setProfession(this.getVillagerProfession(var7, var11.getProfession()));
                 var1.addEntity(var11);
             }
         }
     }
 
-    protected int getVillagerProfession(int var1) {
-        return 0;
+    protected int getVillagerProfession(int var1, int var2) {
+        return var2;
     }
 
     protected Block getBlockForVariant(Block var1, int var2) {

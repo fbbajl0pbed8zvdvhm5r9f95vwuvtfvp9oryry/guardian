@@ -4,6 +4,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.model.entity.EndermanModel;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.texture.TextureAtlas;
@@ -57,7 +58,7 @@ public class EndermanRenderer extends MobRenderer {
             GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var5 / 1.0F, var6 / 1.0F);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
-            this.blockRenderer.renderAsItem(var1.getCarriedBlock(), var1.getCarriedBlockMetadata(), 1.0F);
+            BlockRenderDispatcher.INSTANCE.renderAsItem(var1.getCarriedBlock(), var1.getCarriedBlockMetadata(), 1.0F);
             GL11.glPopMatrix();
             GL11.glDisable(32826);
         }
@@ -65,7 +66,7 @@ public class EndermanRenderer extends MobRenderer {
 
     protected int bindTexture(EndermanEntity var1, int var2, float var3) {
         if (var2 != 0) {
-            return -1;
+            return 0;
         }
 
         this.bindTexture(ENDERMAN_EYES_LOCATION);

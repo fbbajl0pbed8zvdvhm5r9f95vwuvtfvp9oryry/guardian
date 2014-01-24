@@ -2,6 +2,7 @@ package net.minecraft.server;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.Entity;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
@@ -49,6 +50,11 @@ public class Console implements CommandSource {
     @Override
     public World getCommandSourceWorld() {
         return MinecraftServer.getInstance().getCommandSourceWorld();
+    }
+
+    @Override
+    public Entity asEntity() {
+        return null;
     }
 }
 

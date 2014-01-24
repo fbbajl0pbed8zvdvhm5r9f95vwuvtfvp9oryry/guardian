@@ -18,19 +18,19 @@ public class RemoveEntitiesS2CPacket extends Packet {
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.ids = new int[var1.readByte()];
+        this.ids = new int[var1.readVarInt()];
 
         for (int var2 = 0; var2 < this.ids.length; var2++) {
-            this.ids[var2] = var1.readInt();
+            this.ids[var2] = var1.readVarInt();
         }
     }
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeByte(this.ids.length);
+        var1.writeVarInt(this.ids.length);
 
         for (int var2 = 0; var2 < this.ids.length; var2++) {
-            var1.writeInt(this.ids[var2]);
+            var1.writeVarInt(this.ids[var2]);
         }
     }
 

@@ -5,7 +5,7 @@ import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.client.render.block.BlockRenderer;
+import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.block.entity.SkullRenderer;
 import net.minecraft.client.render.model.entity.HumanoidModel;
 import net.minecraft.client.resource.Identifier;
@@ -23,8 +23,8 @@ import org.lwjgl.opengl.GL11;
 public class UndeadMobRenderer extends MobRenderer {
     protected HumanoidModel model;
     protected float size;
-    protected HumanoidModel model1;
-    protected HumanoidModel model2;
+    protected HumanoidModel model1 = new HumanoidModel(1.0F);
+    protected HumanoidModel model2 = new HumanoidModel(0.5F);
     private static final Map TEXTURE_LOCATIONS = Maps.newHashMap();
     private static final String[] MATERIALS = new String[]{"leather", "chainmail", "iron", "diamond", "gold"};
 
@@ -36,12 +36,6 @@ public class UndeadMobRenderer extends MobRenderer {
         super(var1, var2);
         this.model = var1;
         this.size = var3;
-        this.initModels();
-    }
-
-    protected void initModels() {
-        this.model1 = new HumanoidModel(1.0F);
-        this.model2 = new HumanoidModel(0.5F);
     }
 
     public static Identifier getTextureLocation(ArmorItem var0, int var1) {
@@ -63,9 +57,13 @@ public class UndeadMobRenderer extends MobRenderer {
 
     protected int bindTexture(MobEntity var1, int var2, float var3) {
         ItemStack var4 = var1.getArmor(3 - var2);
-        if (var4 != null) {
+        if (var4 == null) {
+            return 0;
+        } else {
             Item var5 = var4.getItem();
-            if (var5 instanceof ArmorItem) {
+            if (!(var5 instanceof ArmorItem)) {
+                return 0;
+            } else {
                 ArmorItem var6 = (ArmorItem)var5;
                 this.bindTexture(getTextureLocation(var6, var2));
                 HumanoidModel var7 = var2 == 2 ? this.model2 : this.model1;
@@ -86,23 +84,13 @@ public class UndeadMobRenderer extends MobRenderer {
                     float var10 = (var8 >> 8 & 0xFF) / 255.0F;
                     float var11 = (var8 & 0xFF) / 255.0F;
                     GL11.glColor3f(var9, var10, var11);
-                    if (var4.hasEnchantments()) {
-                        return 31;
-                    }
-
-                    return 16;
+                    return var4.hasEnchantments() ? 31 : 16;
+                } else {
+                    GL11.glColor3f(1.0F, 1.0F, 1.0F);
+                    return var4.hasEnchantments() ? 15 : 1;
                 }
-
-                GL11.glColor3f(1.0F, 1.0F, 1.0F);
-                if (var4.hasEnchantments()) {
-                    return 15;
-                }
-
-                return 1;
             }
         }
-
-        return -1;
     }
 
     protected void renderArmorPiece(MobEntity var1, int var2, float var3) {
@@ -152,7 +140,7 @@ public class UndeadMobRenderer extends MobRenderer {
             this.model.head.transform(0.0625F);
             Item var5 = var4.getItem();
             if (var5 instanceof BlockItem) {
-                if (BlockRenderer.isItem3d(Block.byItem(var5).getRenderType())) {
+                if (BlockRenderDispatcher.isItem3d(Block.byItem(var5).getRenderType())) {
                     float var6 = 0.625F;
                     GL11.glTranslatef(0.0F, -0.25F, 0.0F);
                     GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
@@ -188,7 +176,7 @@ public class UndeadMobRenderer extends MobRenderer {
 
             this.model.rightArm.transform(0.0625F);
             GL11.glTranslatef(-0.0625F, 0.4375F, 0.0625F);
-            if (var11 instanceof BlockItem && BlockRenderer.isItem3d(Block.byItem(var11).getRenderType())) {
+            if (var11 instanceof BlockItem && BlockRenderDispatcher.isItem3d(Block.byItem(var11).getRenderType())) {
                 float var17 = 0.5F;
                 GL11.glTranslatef(0.0F, 0.1875F, -0.3125F);
                 var17 *= 0.75F;

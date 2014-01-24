@@ -23,15 +23,15 @@ public class PlayerXpS2CPacket extends Packet {
     @Override
     public void read(PacketByteBuf var1) {
         this.levelProgress = var1.readFloat();
-        this.level = var1.readShort();
-        this.xp = var1.readShort();
+        this.level = var1.readVarInt();
+        this.xp = var1.readVarInt();
     }
 
     @Override
     public void write(PacketByteBuf var1) {
         var1.writeFloat(this.levelProgress);
-        var1.writeShort(this.level);
-        var1.writeShort(this.xp);
+        var1.writeVarInt(this.level);
+        var1.writeVarInt(this.xp);
     }
 
     public void handle(ClientPlayPacketHandler var1) {

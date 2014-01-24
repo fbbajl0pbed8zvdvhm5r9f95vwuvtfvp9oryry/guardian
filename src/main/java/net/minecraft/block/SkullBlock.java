@@ -20,6 +20,8 @@ import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Direction__Axis;
+import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
@@ -121,14 +123,16 @@ public class SkullBlock extends BlockWithBlockEntity {
     public void onRemoved(World var1, BlockPos var2, Block var3, int var4) {
         if (!var1.isClient) {
             if ((var4 & 8) == 0) {
-                ItemStack var5 = new ItemStack(Items.SKULL, 1, this.getPickItemMetadata(var1, var2));
-                SkullBlockEntity var6 = (SkullBlockEntity)var1.getBlockEntity(var2);
-                if (var6.getType() == 3 && var6.getExtraType() != null && var6.getExtraType().length() > 0) {
-                    var5.setNbt(new NbtCompound());
-                    var5.getNbt().putString("SkullOwner", var6.getExtraType());
-                }
+                SkullBlockEntity var5 = (SkullBlockEntity)var1.getBlockEntity(var2);
+                if (var5 != null) {
+                    ItemStack var6 = new ItemStack(Items.SKULL, 1, this.getPickItemMetadata(var1, var2));
+                    if (var5.getType() == 3 && var5.getExtraType() != null && var5.getExtraType().length() > 0) {
+                        var6.setNbt(new NbtCompound());
+                        var6.getNbt().putString("SkullOwner", var5.getExtraType());
+                    }
 
-                this.dropItem(var1, var2, var5);
+                    this.dropItem(var1, var2, var6);
+                }
             }
 
             super.onRemoved(var1, var2, var3, var4);
@@ -140,116 +144,90 @@ public class SkullBlock extends BlockWithBlockEntity {
         return Items.SKULL;
     }
 
-    public void trySpawn(World var1, BlockPos var2, SkullBlockEntity var3) {
-        if (var3.getType() == 1 && var2.getY() >= 2 && var1.getDifficulty() != Difficulty.PEACEFUL && !var1.isClient) {
-            for (int var4 = -2; var4 <= 0; var4++) {
-                BlockPos var5 = var2.south(var4);
-                if (var1.getBlock(var5.down()) == Blocks.SOUL_SAND
-                    && var1.getBlock(var5.south().down()) == Blocks.SOUL_SAND
-                    && var1.getBlock(var5.south().down(2)) == Blocks.SOUL_SAND
-                    && var1.getBlock(var5.south(2).down()) == Blocks.SOUL_SAND
-                    && this.isSkull(var1, var5, 1)
-                    && this.isSkull(var1, var5.south(), 1)
-                    && this.isSkull(var1, var5.south(2), 1)) {
-                    var1.setBlockMetadata(var5, 8, 2);
-                    var1.setBlockMetadata(var5.south(), 8, 2);
-                    var1.setBlockMetadata(var5.south(2), 8, 2);
-                    var1.setBlockWithMetadata(var5, byId(0), 0, 2);
-                    var1.setBlockWithMetadata(var5.south(), byId(0), 0, 2);
-                    var1.setBlockWithMetadata(var5.south(2), byId(0), 0, 2);
-                    var1.setBlockWithMetadata(var5.down(), byId(0), 0, 2);
-                    var1.setBlockWithMetadata(var5.south().down(), byId(0), 0, 2);
-                    var1.setBlockWithMetadata(var5.south(2).down(), byId(0), 0, 2);
-                    var1.setBlockWithMetadata(var5.south().down(2), byId(0), 0, 2);
-                    if (!var1.isClient) {
-                        WitherEntity var6 = new WitherEntity(var1);
-                        var6.setPositionAndAngles(var2.getX() + 0.5, var2.getY() - 1.45, var2.getZ() + var4 + 1.5, 90.0F, 0.0F);
-                        var6.bodyYaw = 90.0F;
-                        var6.onSummoned();
-                        if (!var1.isClient) {
-                            for (PlayerEntity var8 : var1.getEntitiesOfType(PlayerEntity.class, var6.shape.grown(50.0, 50.0, 50.0))) {
-                                var8.incrementStat(Achievements.SUMMON_WITHER);
-                            }
-                        }
-
-                        var1.addEntity(var6);
+    public boolean canSpawn(World var1, BlockPos var2, ItemStack var3) {
+        if (var3.getMetadata() == 1 && var2.getY() >= 2 && var1.getDifficulty() != Difficulty.PEACEFUL && !var1.isClient) {
+            for (Direction__Axis var7 : Direction__Plane.HORIZONTAL.getAxes()) {
+                for (int var8 = -1; var8 < 2; var8++) {
+                    BlockPos var9 = var2.offset(var7, var8);
+                    BlockPos var10 = var9.offset(var7, 1);
+                    BlockPos var11 = var9.offset(var7, -1);
+                    BlockPos var12 = var10.down();
+                    BlockPos var13 = var9.down();
+                    BlockPos var14 = var11.down();
+                    BlockPos var15 = var13.down();
+                    if (var1.getBlock(var12) == Blocks.SOUL_SAND
+                        && var1.getBlock(var13) == Blocks.SOUL_SAND
+                        && var1.getBlock(var15) == Blocks.SOUL_SAND
+                        && var1.getBlock(var14) == Blocks.SOUL_SAND) {
+                        return true;
                     }
-
-                    for (int var11 = 0; var11 < 120; var11++) {
-                        var1.addParticle(
-                            "snowballpoof",
-                            var2.getX() + var1.random.nextDouble(),
-                            var2.getY() - 2 + var1.random.nextDouble() * 3.9,
-                            var2.getZ() + var4 + 1 + var1.random.nextDouble(),
-                            0.0,
-                            0.0,
-                            0.0
-                        );
-                    }
-
-                    var1.onBlockChanged(var5, byId(0));
-                    var1.onBlockChanged(var5.south(), byId(0));
-                    var1.onBlockChanged(var5.south(2), byId(0));
-                    var1.onBlockChanged(var5.down(), byId(0));
-                    var1.onBlockChanged(var5.south().down(), byId(0));
-                    var1.onBlockChanged(var5.south(2).down(), byId(0));
-                    var1.onBlockChanged(var5.south().down(2), byId(0));
-                    return;
                 }
             }
+        }
 
-            for (int var9 = -2; var9 <= 0; var9++) {
-                BlockPos var10 = var2.east(var9);
-                if (var1.getBlock(var10.down()) == Blocks.SOUL_SAND
-                    && var1.getBlock(var10.east().down()) == Blocks.SOUL_SAND
-                    && var1.getBlock(var10.east().down(2)) == Blocks.SOUL_SAND
-                    && var1.getBlock(var10.east(2).down()) == Blocks.SOUL_SAND
-                    && this.isSkull(var1, var10, 1)
-                    && this.isSkull(var1, var10.east(), 1)
-                    && this.isSkull(var1, var10.east(2), 1)) {
-                    var1.setBlockMetadata(var10, 8, 2);
-                    var1.setBlockMetadata(var10.east(), 8, 2);
-                    var1.setBlockMetadata(var10.east(2), 8, 2);
-                    var1.setBlockWithMetadata(var10, byId(0), 0, 2);
-                    var1.setBlockWithMetadata(var10.east(), byId(0), 0, 2);
-                    var1.setBlockWithMetadata(var10.east(2), byId(0), 0, 2);
-                    var1.setBlockWithMetadata(var10.down(), byId(0), 0, 2);
-                    var1.setBlockWithMetadata(var10.east().down(), byId(0), 0, 2);
-                    var1.setBlockWithMetadata(var10.east(2).down(), byId(0), 0, 2);
-                    var1.setBlockWithMetadata(var10.east().down(2), byId(0), 0, 2);
-                    if (!var1.isClient) {
-                        WitherEntity var12 = new WitherEntity(var1);
-                        var12.setPositionAndAngles(var2.getX() + var9 + 1.5, var2.getY() - 1.45, var2.getZ() + 0.5, 0.0F, 0.0F);
-                        var12.onSummoned();
-                        if (!var1.isClient) {
-                            for (PlayerEntity var15 : var1.getEntitiesOfType(PlayerEntity.class, var12.shape.grown(50.0, 50.0, 50.0))) {
-                                var15.incrementStat(Achievements.SUMMON_WITHER);
-                            }
+        return false;
+    }
+
+    public void trySpawn(World var1, BlockPos var2, SkullBlockEntity var3) {
+        if (var3.getType() == 1 && var2.getY() >= 2 && var1.getDifficulty() != Difficulty.PEACEFUL && !var1.isClient) {
+            for (Direction__Axis var7 : Direction__Plane.HORIZONTAL.getAxes()) {
+                for (int var8 = -1; var8 < 2; var8++) {
+                    BlockPos var9 = var2.offset(var7, var8);
+                    BlockPos var10 = var9.offset(var7, 1);
+                    BlockPos var11 = var9.offset(var7, -1);
+                    BlockPos var12 = var10.down();
+                    BlockPos var13 = var9.down();
+                    BlockPos var14 = var11.down();
+                    BlockPos var15 = var13.down();
+                    if (var1.getBlock(var12) == Blocks.SOUL_SAND
+                        && var1.getBlock(var13) == Blocks.SOUL_SAND
+                        && var1.getBlock(var15) == Blocks.SOUL_SAND
+                        && var1.getBlock(var14) == Blocks.SOUL_SAND
+                        && this.isSkull(var1, var10, 1)
+                        && this.isSkull(var1, var9, 1)
+                        && this.isSkull(var1, var11, 1)) {
+                        var1.setBlockMetadata(var10, 8, 2);
+                        var1.setBlockMetadata(var9, 8, 2);
+                        var1.setBlockMetadata(var11, 8, 2);
+                        var1.setBlockWithMetadata(var10, Blocks.AIR, 0, 2);
+                        var1.setBlockWithMetadata(var9, Blocks.AIR, 0, 2);
+                        var1.setBlockWithMetadata(var11, Blocks.AIR, 0, 2);
+                        var1.setBlockWithMetadata(var12, Blocks.AIR, 0, 2);
+                        var1.setBlockWithMetadata(var13, Blocks.AIR, 0, 2);
+                        var1.setBlockWithMetadata(var14, Blocks.AIR, 0, 2);
+                        var1.setBlockWithMetadata(var15, Blocks.AIR, 0, 2);
+                        WitherEntity var16 = new WitherEntity(var1);
+                        var16.setPositionAndAngles(var9.getX() + 0.5, var9.getY() - 1.45, var9.getZ() + 0.5, var7 == Direction__Axis.X ? 0.0F : 90.0F, 0.0F);
+                        var16.bodyYaw = var7 == Direction__Axis.X ? 0.0F : 90.0F;
+                        var16.onSummoned();
+
+                        for (PlayerEntity var18 : var1.getEntitiesOfType(PlayerEntity.class, var16.shape.grown(50.0, 50.0, 50.0))) {
+                            var18.incrementStat(Achievements.SUMMON_WITHER);
                         }
 
-                        var1.addEntity(var12);
-                    }
+                        var1.addEntity(var16);
 
-                    for (int var13 = 0; var13 < 120; var13++) {
-                        var1.addParticle(
-                            "snowballpoof",
-                            var2.getX() + var9 + 1 + var1.random.nextDouble(),
-                            var2.getY() - 2 + var1.random.nextDouble() * 3.9,
-                            var2.getZ() + var1.random.nextDouble(),
-                            0.0,
-                            0.0,
-                            0.0
-                        );
-                    }
+                        for (int var19 = 0; var19 < 120; var19++) {
+                            var1.addParticle(
+                                "snowballpoof",
+                                var9.getX() + var1.random.nextDouble(),
+                                var9.getY() - 2 + var1.random.nextDouble() * 3.9,
+                                var9.getZ() + var1.random.nextDouble(),
+                                0.0,
+                                0.0,
+                                0.0
+                            );
+                        }
 
-                    var1.onBlockChanged(var10, byId(0));
-                    var1.onBlockChanged(var10.east(), byId(0));
-                    var1.onBlockChanged(var10.east(2), byId(0));
-                    var1.onBlockChanged(var10.down(), byId(0));
-                    var1.onBlockChanged(var10.east().down(), byId(0));
-                    var1.onBlockChanged(var10.east(2).down(), byId(0));
-                    var1.onBlockChanged(var10.east().down(2), byId(0));
-                    return;
+                        var1.onBlockChanged(var10, Blocks.AIR);
+                        var1.onBlockChanged(var9, Blocks.AIR);
+                        var1.onBlockChanged(var11, Blocks.AIR);
+                        var1.onBlockChanged(var12, Blocks.AIR);
+                        var1.onBlockChanged(var13, Blocks.AIR);
+                        var1.onBlockChanged(var14, Blocks.AIR);
+                        var1.onBlockChanged(var15, Blocks.AIR);
+                        return;
+                    }
                 }
             }
         }

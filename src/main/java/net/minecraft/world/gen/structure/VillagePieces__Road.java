@@ -180,8 +180,9 @@ public class VillagePieces__Road extends VillagePieces__RoadPiece {
 
         for (int var6 = this.bounds.minX; var6 <= this.bounds.maxX; var6++) {
             for (int var7 = this.bounds.minZ; var7 <= this.bounds.maxZ; var7++) {
-                if (var3.contains(var6, 64, var7)) {
-                    BlockPos var8 = var1.getSurfaceHeight(new BlockPos(var6, 0, var7)).down();
+                BlockPos var8 = new BlockPos(var6, 64, var7);
+                if (var3.contains(var8)) {
+                    var8 = var1.getSurfaceHeight(var8).down();
                     var1.setBlockWithMetadata(var8, var4, 0, 2);
                     var1.setBlockWithMetadata(var8.down(), var5, 0, 2);
                 }

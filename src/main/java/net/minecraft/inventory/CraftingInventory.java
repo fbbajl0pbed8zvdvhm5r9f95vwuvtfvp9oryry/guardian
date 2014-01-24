@@ -132,5 +132,12 @@ public class CraftingInventory implements Inventory {
     public int getDataSize() {
         return 0;
     }
+
+    @Override
+    public void clear() {
+        for (int var1 = 0; var1 < this.items.length; var1++) {
+            this.items[var1] = null;
+        }
+    }
 }
 

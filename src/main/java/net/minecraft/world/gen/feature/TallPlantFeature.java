@@ -23,11 +23,9 @@ public class TallPlantFeature extends Feature {
         }
 
         for (int var5 = 0; var5 < 128; var5++) {
-            int var6 = var3.getX() + var2.nextInt(8) - var2.nextInt(8);
-            int var7 = var3.getY() + var2.nextInt(4) - var2.nextInt(4);
-            int var8 = var3.getZ() + var2.nextInt(8) - var2.nextInt(8);
-            if (var1.isAir(new BlockPos(var6, var7, var8)) && this.plant.canSurvive(var1, new BlockPos(var6, var7, var8))) {
-                var1.setBlockWithMetadata(new BlockPos(var6, var7, var8), this.plant, this.variant, 2);
+            BlockPos var6 = var3.add(var2.nextInt(8) - var2.nextInt(8), var2.nextInt(4) - var2.nextInt(4), var2.nextInt(8) - var2.nextInt(8));
+            if (var1.isAir(var6) && this.plant.canSurvive(var1, var6)) {
+                var1.setBlockWithMetadata(var6, this.plant, this.variant, 2);
             }
         }
 

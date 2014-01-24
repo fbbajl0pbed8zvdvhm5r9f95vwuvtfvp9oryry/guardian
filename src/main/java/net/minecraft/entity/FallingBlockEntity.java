@@ -211,7 +211,7 @@ public class FallingBlockEntity extends Entity {
             this.nbt = var1.getCompound("TileEntityData");
         }
 
-        if (this.block.getMaterial() == Material.AIR) {
+        if (this.block == null || this.block.getMaterial() == Material.AIR) {
             this.block = Blocks.SAND;
         }
     }

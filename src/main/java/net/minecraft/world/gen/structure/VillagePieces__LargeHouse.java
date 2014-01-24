@@ -120,7 +120,7 @@ public class VillagePieces__LargeHouse extends VillagePieces__VillagePiece {
         this.setBlockWithMetadata(var1, Blocks.AIR, 0, 2, 1, 0, var3);
         this.setBlockWithMetadata(var1, Blocks.AIR, 0, 2, 2, 0, var3);
         this.setBlockWithMetadata(var1, Blocks.TORCH, 0, 2, 3, 1, var3);
-        this.placeWoodenDoor(var1, var3, var2, 2, 1, 0, this.postProcessBlockMetadata(Blocks.WOODEN_DOOR, 1));
+        this.placeWoodenDoor(var1, var3, var2, 2, 1, 0, Direction.byIdHorizontal(this.postProcessBlockMetadata(Blocks.WOODEN_DOOR, 1)));
         this.fillWithOutline(var1, var3, 1, 0, -1, 3, 2, -1, Blocks.AIR, Blocks.AIR, false);
         if (this.getBlock(var1, 2, 0, -1, var3).getMaterial() == Material.AIR && this.getBlock(var1, 2, -1, -1, var3).getMaterial() != Material.AIR) {
             this.setBlockWithMetadata(var1, Blocks.STONE_STAIRS, this.postProcessBlockMetadata(Blocks.STONE_STAIRS, 3), 2, 0, -1, var3);

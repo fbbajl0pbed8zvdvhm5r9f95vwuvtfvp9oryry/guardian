@@ -11,13 +11,13 @@ import net.minecraft.util.math.Direction;
 public class PlayerHandActionC2SPacket extends Packet {
     private BlockPos pos;
     private Direction face;
-    private int action;
+    private PlayerHandActionC2SPacket__Action action;
 
     public PlayerHandActionC2SPacket() {
     }
 
     @Environment(EnvType.CLIENT)
-    public PlayerHandActionC2SPacket(int var1, BlockPos var2, Direction var3) {
+    public PlayerHandActionC2SPacket(PlayerHandActionC2SPacket__Action var1, BlockPos var2, Direction var3) {
         this.action = var1;
         this.pos = var2;
         this.face = var3;
@@ -25,14 +25,14 @@ public class PlayerHandActionC2SPacket extends Packet {
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.action = var1.readUnsignedByte();
+        this.action = PlayerHandActionC2SPacket__Action.byId(var1.readUnsignedByte());
         this.pos = var1.readBlockPos();
         this.face = Direction.byId(var1.readUnsignedByte());
     }
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeByte(this.action);
+        var1.writeByte(PlayerHandActionC2SPacket__Action.m_4568632(this.action));
         var1.writeBlockPos(this.pos);
         var1.writeByte(this.face.getId());
     }
@@ -49,7 +49,7 @@ public class PlayerHandActionC2SPacket extends Packet {
         return this.face;
     }
 
-    public int getAction() {
+    public PlayerHandActionC2SPacket__Action getAction() {
         return this.action;
     }
 }

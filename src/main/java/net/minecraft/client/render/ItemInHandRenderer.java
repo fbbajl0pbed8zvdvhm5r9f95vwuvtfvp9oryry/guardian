@@ -6,10 +6,9 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.entity.living.player.InputClientPlayerEntity;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.render.block.BlockLayer;
-import net.minecraft.client.render.block.BlockRenderer;
+import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.client.render.entity.PlayerRenderer;
@@ -43,7 +42,6 @@ public class ItemInHandRenderer {
     private ItemStack itemInHand;
     private float handHeight;
     private float lastHandHeight;
-    private BlockRenderer blockRenderer = new BlockRenderer();
     private int selectedSlot = -1;
 
     public ItemInHandRenderer(Minecraft var1) {
@@ -61,16 +59,16 @@ public class ItemInHandRenderer {
             GLX.blendFuncSeparate(770, 771, 1, 0);
         }
 
-        if (var2.getAtlasType() == 0 && var5 instanceof BlockItem && BlockRenderer.isItem3d(var6.getRenderType())) {
+        if (var2 != null && var2.getAtlasType() == 0 && var5 instanceof BlockItem && var6 != null && BlockRenderDispatcher.isItem3d(var6.getRenderType())) {
             var4.bind(var4.getAtlas(0));
-            if (var2 != null && var6 != null && var6.getRenderLayer() == BlockLayer.TRANSLUCENT) {
+            if (var6.getRenderLayer() == BlockLayer.TRANSLUCENT) {
                 GL11.glDepthMask(false);
-                this.blockRenderer.renderAsItem(var6, var2.getMetadata(), 1.0F);
+                BlockRenderDispatcher.INSTANCE.renderAsItem(var6, var2.getMetadata(), 1.0F);
                 GL11.glDepthMask(true);
             } else {
-                this.blockRenderer.renderAsItem(var6, var2.getMetadata(), 1.0F);
+                BlockRenderDispatcher.INSTANCE.renderAsItem(var6, var2.getMetadata(), 1.0F);
             }
-        } else {
+        } else if (var2 != null) {
             Sprite var7 = var1.getItemSprite(var2, var3);
             if (var7 == null) {
                 GL11.glPopMatrix();
@@ -129,7 +127,7 @@ public class ItemInHandRenderer {
             TextureUtil.resetTextureFilter();
         }
 
-        if (var2 != null && var6 != null && var6.getRenderLayer() == BlockLayer.TRANSLUCENT) {
+        if (var6 != null && var6.getRenderLayer() == BlockLayer.TRANSLUCENT) {
             GL11.glDisable(3042);
         }
 
@@ -138,18 +136,18 @@ public class ItemInHandRenderer {
 
     public static void draw(Tesselator var0, float var1, float var2, float var3, float var4, int var5, int var6, float var7) {
         var0.begin();
-        var0.normal(0.0F, 0.0F, 1.0F);
-        var0.vertex(0.0, 0.0, 0.0, var1, var4);
-        var0.vertex(1.0, 0.0, 0.0, var3, var4);
-        var0.vertex(1.0, 1.0, 0.0, var3, var2);
-        var0.vertex(0.0, 1.0, 0.0, var1, var2);
-        var0.end();
-        var0.begin();
         var0.normal(0.0F, 0.0F, -1.0F);
         var0.vertex(0.0, 1.0, 0.0F - var7, var1, var2);
         var0.vertex(1.0, 1.0, 0.0F - var7, var3, var2);
         var0.vertex(1.0, 0.0, 0.0F - var7, var3, var4);
         var0.vertex(0.0, 0.0, 0.0F - var7, var1, var4);
+        var0.end();
+        var0.begin();
+        var0.normal(0.0F, 0.0F, 1.0F);
+        var0.vertex(0.0, 0.0, 0.0, var1, var4);
+        var0.vertex(1.0, 0.0, 0.0, var3, var4);
+        var0.vertex(1.0, 1.0, 0.0, var3, var2);
+        var0.vertex(0.0, 1.0, 0.0, var1, var2);
         var0.end();
         float var8 = 0.5F * (var1 - var3) / var5;
         float var9 = 0.5F * (var4 - var2) / var6;
@@ -220,7 +218,7 @@ public class ItemInHandRenderer {
         GL11.glRotatef(var3.lastYaw + (var3.yaw - var3.lastYaw) * var1, 0.0F, 1.0F, 0.0F);
         Lighting.turnOn();
         GL11.glPopMatrix();
-        InputClientPlayerEntity var5 = var3;
+        LocalClientPlayerEntity var5 = var3;
         float var6 = var5.lastEasedPitch + (var5.easedPitch - var5.lastEasedPitch) * var1;
         float var7 = var5.lastEasedYaw + (var5.easedYaw - var5.lastEasedYaw) * var1;
         GL11.glRotatef((var3.pitch - var6) * 0.1F, 1.0F, 0.0F, 0.0F);

@@ -1,6 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
 import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.ProfileProperty;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -45,6 +46,15 @@ public class AddPlayerS2CPacket extends Packet {
     public void read(PacketByteBuf var1) {
         this.id = var1.readVarInt();
         this.profile = new GameProfile(var1.readString(36), var1.readString(16));
+        int var2 = var1.readVarInt();
+
+        for (int var3 = 0; var3 < var2; var3++) {
+            String var4 = var1.readString(32767);
+            String var5 = var1.readString(32767);
+            String var6 = var1.readString(32767);
+            this.profile.getProperties().put(var4, new ProfileProperty(var4, var5, var6));
+        }
+
         this.x = var1.readInt();
         this.y = var1.readInt();
         this.z = var1.readInt();
@@ -59,6 +69,14 @@ public class AddPlayerS2CPacket extends Packet {
         var1.writeVarInt(this.id);
         var1.writeString(this.profile.getId());
         var1.writeString(this.profile.getName());
+        var1.writeVarInt(this.profile.getProperties().size());
+
+        for (ProfileProperty var3 : this.profile.getProperties().values()) {
+            var1.writeString(var3.getName());
+            var1.writeString(var3.getValue());
+            var1.writeString(var3.getSignature());
+        }
+
         var1.writeInt(this.x);
         var1.writeInt(this.y);
         var1.writeInt(this.z);

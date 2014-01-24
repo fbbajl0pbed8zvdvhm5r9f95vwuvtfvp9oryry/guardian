@@ -64,9 +64,9 @@ public class FortressPieces__CastleEntrance extends FortressPieces__FortressPiec
         this.setBlockWithMetadata(var1, Blocks.NETHER_BRICK_FENCE, 0, 0, 13, 0, var3);
         this.setBlockWithMetadata(var1, Blocks.NETHER_BRICK_FENCE, 0, 12, 13, 0, var3);
 
-        for (byte var7 = 3; var7 <= 9; var7 += 2) {
-            this.fillWithOutline(var1, var3, 1, 7, var7, 1, 8, var7, Blocks.NETHER_BRICK_FENCE, Blocks.NETHER_BRICK_FENCE, false);
-            this.fillWithOutline(var1, var3, 11, 7, var7, 11, 8, var7, Blocks.NETHER_BRICK_FENCE, Blocks.NETHER_BRICK_FENCE, false);
+        for (byte var6 = 3; var6 <= 9; var6 += 2) {
+            this.fillWithOutline(var1, var3, 1, 7, var6, 1, 8, var6, Blocks.NETHER_BRICK_FENCE, Blocks.NETHER_BRICK_FENCE, false);
+            this.fillWithOutline(var1, var3, 11, 7, var6, 11, 8, var6, Blocks.NETHER_BRICK_FENCE, Blocks.NETHER_BRICK_FENCE, false);
         }
 
         this.fillWithOutline(var1, var3, 4, 2, 0, 8, 2, 12, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
@@ -76,17 +76,17 @@ public class FortressPieces__CastleEntrance extends FortressPieces__FortressPiec
         this.fillWithOutline(var1, var3, 0, 0, 4, 3, 1, 8, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
         this.fillWithOutline(var1, var3, 9, 0, 4, 12, 1, 8, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
 
-        for (int var8 = 4; var8 <= 8; var8++) {
+        for (int var7 = 4; var7 <= 8; var7++) {
             for (int var5 = 0; var5 <= 2; var5++) {
-                this.fillColumnDown(var1, Blocks.NETHER_BRICKS, 0, var8, -1, var5, var3);
-                this.fillColumnDown(var1, Blocks.NETHER_BRICKS, 0, var8, -1, 12 - var5, var3);
+                this.fillColumnDown(var1, Blocks.NETHER_BRICKS, 0, var7, -1, var5, var3);
+                this.fillColumnDown(var1, Blocks.NETHER_BRICKS, 0, var7, -1, 12 - var5, var3);
             }
         }
 
-        for (int var9 = 0; var9 <= 2; var9++) {
-            for (int var11 = 4; var11 <= 8; var11++) {
-                this.fillColumnDown(var1, Blocks.NETHER_BRICKS, 0, var9, -1, var11, var3);
-                this.fillColumnDown(var1, Blocks.NETHER_BRICKS, 0, 12 - var9, -1, var11, var3);
+        for (int var8 = 0; var8 <= 2; var8++) {
+            for (int var10 = 4; var10 <= 8; var10++) {
+                this.fillColumnDown(var1, Blocks.NETHER_BRICKS, 0, var8, -1, var10, var3);
+                this.fillColumnDown(var1, Blocks.NETHER_BRICKS, 0, 12 - var8, -1, var10, var3);
             }
         }
 
@@ -94,11 +94,9 @@ public class FortressPieces__CastleEntrance extends FortressPieces__FortressPiec
         this.fillWithOutline(var1, var3, 6, 1, 6, 6, 4, 6, Blocks.AIR, Blocks.AIR, false);
         this.setBlockWithMetadata(var1, Blocks.NETHER_BRICKS, 0, 6, 0, 6, var3);
         this.setBlockWithMetadata(var1, Blocks.FLOWING_LAVA, 0, 6, 5, 6, var3);
-        int var10 = this.transformX(6, 6);
-        int var12 = this.transformY(5);
-        int var6 = this.transformZ(6, 6);
-        if (var3.contains(var10, var12, var6)) {
-            var1.tickBlockNow(Blocks.FLOWING_LAVA, new BlockPos(var10, var12, var6), var2);
+        BlockPos var9 = new BlockPos(this.transformX(6, 6), this.transformY(5), this.transformZ(6, 6));
+        if (var3.contains(var9)) {
+            var1.tickBlockNow(Blocks.FLOWING_LAVA, var9, var2);
         }
 
         return true;

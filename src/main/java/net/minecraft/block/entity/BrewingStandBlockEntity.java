@@ -302,5 +302,12 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Sid
     public int getDataSize() {
         return 1;
     }
+
+    @Override
+    public void clear() {
+        for (int var1 = 0; var1 < this.inventory.length; var1++) {
+            this.inventory[var1] = null;
+        }
+    }
 }
 

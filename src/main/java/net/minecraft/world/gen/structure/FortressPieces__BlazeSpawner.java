@@ -59,22 +59,20 @@ public class FortressPieces__BlazeSpawner extends FortressPieces__FortressPiece 
         this.fillWithOutline(var1, var3, 1, 6, 8, 5, 7, 8, Blocks.NETHER_BRICK_FENCE, Blocks.NETHER_BRICK_FENCE, false);
         this.fillWithOutline(var1, var3, 2, 8, 8, 4, 8, 8, Blocks.NETHER_BRICK_FENCE, Blocks.NETHER_BRICK_FENCE, false);
         if (!this.shouldGenerateMobSpawner) {
-            int var4 = this.transformY(5);
-            int var5 = this.transformX(3, 5);
-            int var6 = this.transformZ(3, 5);
-            if (var3.contains(var5, var4, var6)) {
+            BlockPos var4 = new BlockPos(this.transformX(3, 5), this.transformY(5), this.transformZ(3, 5));
+            if (var3.contains(var4)) {
                 this.shouldGenerateMobSpawner = true;
-                var1.setBlockWithMetadata(new BlockPos(var5, var4, var6), Blocks.MOB_SPAWNER, 0, 2);
-                MobSpawnerBlockEntity var7 = (MobSpawnerBlockEntity)var1.getBlockEntity(new BlockPos(var5, var4, var6));
-                if (var7 != null) {
-                    var7.getSpawner().setType("Blaze");
+                var1.setBlockWithMetadata(var4, Blocks.MOB_SPAWNER, 0, 2);
+                MobSpawnerBlockEntity var5 = (MobSpawnerBlockEntity)var1.getBlockEntity(var4);
+                if (var5 != null) {
+                    var5.getSpawner().setType("Blaze");
                 }
             }
         }
 
-        for (int var8 = 0; var8 <= 6; var8++) {
-            for (int var9 = 0; var9 <= 6; var9++) {
-                this.fillColumnDown(var1, Blocks.NETHER_BRICKS, 0, var8, -1, var9, var3);
+        for (int var6 = 0; var6 <= 6; var6++) {
+            for (int var7 = 0; var7 <= 6; var7++) {
+                this.fillColumnDown(var1, Blocks.NETHER_BRICKS, 0, var6, -1, var7, var3);
             }
         }
 

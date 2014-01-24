@@ -38,6 +38,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.profiler.Profiler;
@@ -2626,17 +2627,18 @@ public abstract class World implements WorldView {
     }
 
     public void updateNeighborComparators(BlockPos var1, Block var2) {
-        for (int var3 = 0; var3 < 4; var3++) {
-            Direction var4 = Direction.byIdHorizontal(var3);
-            BlockPos var5 = var1.offset(var4);
-            Block var6 = this.getBlock(var5);
-            if (Blocks.COMPARATOR.isSameDiode(var6)) {
-                var6.neighborChanged(this, var5, var2);
-            } else if (var6.isSolid()) {
-                var5 = var5.offset(var4);
-                Block var7 = this.getBlock(var5);
-                if (Blocks.COMPARATOR.isSameDiode(var7)) {
-                    var7.neighborChanged(this, var5, var2);
+        for (Direction var6 : Direction__Plane.HORIZONTAL.get()) {
+            BlockPos var7 = var1.offset(var6);
+            if (this.isChunkLoaded(var7)) {
+                Block var8 = this.getBlock(var7);
+                if (Blocks.COMPARATOR.isSameDiode(var8)) {
+                    var8.neighborChanged(this, var7, var2);
+                } else if (var8.isSolid()) {
+                    var7 = var7.offset(var6);
+                    Block var9 = this.getBlock(var7);
+                    if (Blocks.COMPARATOR.isSameDiode(var9)) {
+                        var9.neighborChanged(this, var7, var2);
+                    }
                 }
             }
         }

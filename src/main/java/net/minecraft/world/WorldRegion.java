@@ -128,37 +128,29 @@ public class WorldRegion implements WorldView {
             return var1.defaultValue;
         }
 
-        if (var2.getX() < -30000000 || var2.getZ() < -30000000 || var2.getX() >= 30000000 || var2.getZ() > 30000000) {
-            return var1.defaultValue;
-        }
+        if (var2.getX() >= -30000000 && var2.getZ() >= -30000000 && var2.getX() < 30000000 && var2.getZ() <= 30000000) {
+            if (this.getBlock(var2).usesNeighborLight()) {
+                int var9 = 0;
 
-        if (this.getBlock(var2).usesNeighborLight()) {
-            int var8 = this.getLight(var1, var2.up());
-            int var9 = this.getLight(var1, var2.east());
-            int var5 = this.getLight(var1, var2.west());
-            int var6 = this.getLight(var1, var2.south());
-            int var7 = this.getLight(var1, var2.north());
-            if (var9 > var8) {
-                var8 = var9;
+                for (Direction var7 : Direction.values()) {
+                    int var8 = this.getLight(var1, var2.offset(var7)) - 1;
+                    if (var8 > var9) {
+                        var9 = var8;
+                    }
+
+                    if (var9 >= 14) {
+                        return var9;
+                    }
+                }
+
+                return var9;
+            } else {
+                int var3 = (var2.getX() >> 4) - this.chunkX;
+                int var4 = (var2.getZ() >> 4) - this.chunkZ;
+                return this.chunks[var3][var4].getLight(var1, var2);
             }
-
-            if (var5 > var8) {
-                var8 = var5;
-            }
-
-            if (var6 > var8) {
-                var8 = var6;
-            }
-
-            if (var7 > var8) {
-                var8 = var7;
-            }
-
-            return var8;
         } else {
-            int var3 = (var2.getX() >> 4) - this.chunkX;
-            int var4 = (var2.getZ() >> 4) - this.chunkZ;
-            return this.chunks[var3][var4].getLight(var1, var2);
+            return var1.defaultValue;
         }
     }
 

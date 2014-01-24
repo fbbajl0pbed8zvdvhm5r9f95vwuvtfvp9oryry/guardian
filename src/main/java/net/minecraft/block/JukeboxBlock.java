@@ -67,7 +67,7 @@ public class JukeboxBlock extends BlockWithBlockEntity {
                     double var10 = var1.random.nextFloat() * var5 + (1.0F - var5) * 0.5;
                     ItemStack var12 = var4.copy();
                     ItemEntity var13 = new ItemEntity(var1, var2.getX() + var6, var2.getY() + var8, var2.getZ() + var10, var12);
-                    var13.pickUpDelay = 10;
+                    var13.setDefaultPickUpDelay();
                     var1.addEntity(var13);
                 }
             }

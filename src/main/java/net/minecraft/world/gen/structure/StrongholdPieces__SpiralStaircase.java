@@ -5,6 +5,7 @@ import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.world.World;
 
 public class StrongholdPieces__SpiralStaircase extends StrongholdPieces__StrongholdPiece {
@@ -18,7 +19,7 @@ public class StrongholdPieces__SpiralStaircase extends StrongholdPieces__Strongh
     public StrongholdPieces__SpiralStaircase(int var1, Random var2, int var3, int var4) {
         super(var1);
         this.isSource = true;
-        this.facing = Direction.byIdHorizontal(var2.nextInt(4));
+        this.facing = Direction__Plane.HORIZONTAL.pick(var2);
         this.entranceType = StrongholdPieces__StrongholdPiece__EntranceType.OPENING;
         switch (this.facing) {
             case NORTH:

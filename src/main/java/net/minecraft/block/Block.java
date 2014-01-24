@@ -841,6 +841,16 @@ public class Block {
     }
 
     @Environment(EnvType.CLIENT)
+    public Sprite getModelSprite(WorldView var1, BlockPos var2, Direction var3) {
+        return null;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean hasColor(Direction var1) {
+        return true;
+    }
+
+    @Environment(EnvType.CLIENT)
     public Sprite getSprite(WorldView var1, BlockPos var2, Direction var3) {
         return this.getSprite(var3, var1.getBlockMetadata(var2));
     }
@@ -956,7 +966,7 @@ public class Block {
             double var7 = var1.random.nextFloat() * var4 + (1.0F - var4) * 0.5;
             double var9 = var1.random.nextFloat() * var4 + (1.0F - var4) * 0.5;
             ItemEntity var11 = new ItemEntity(var1, var2.getX() + var5, var2.getY() + var7, var2.getZ() + var9, var3);
-            var11.pickUpDelay = 10;
+            var11.setDefaultPickUpDelay();
             var1.addEntity(var11);
         }
     }

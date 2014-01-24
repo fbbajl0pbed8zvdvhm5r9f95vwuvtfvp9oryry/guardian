@@ -86,7 +86,7 @@ public class ZombiePigmanEntity extends ZombieEntity {
 
     @Override
     public boolean takeDamage(DamageSource var1, float var2) {
-        if (this.isInvulnerable()) {
+        if (this.isInvulnerable(var1)) {
             return false;
         }
 
@@ -137,12 +137,10 @@ public class ZombiePigmanEntity extends ZombieEntity {
             this.dropItem(Items.ROTTEN_FLESH, 1);
         }
 
-        if (var1) {
-            var3 = this.random.nextInt(2 + var2);
+        var3 = this.random.nextInt(2 + var2);
 
-            for (int var6 = 0; var6 < var3; var6++) {
-                this.dropItem(Items.GOLD_NUGGET, 1);
-            }
+        for (int var6 = 0; var6 < var3; var6++) {
+            this.dropItem(Items.GOLD_NUGGET, 1);
         }
     }
 
@@ -152,7 +150,7 @@ public class ZombiePigmanEntity extends ZombieEntity {
     }
 
     @Override
-    protected void dropRareItem(int var1) {
+    protected void dropRareItem() {
         this.dropItem(Items.GOLD_INGOT, 1);
     }
 

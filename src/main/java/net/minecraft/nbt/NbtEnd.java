@@ -8,7 +8,7 @@ public class NbtEnd extends NbtElement {
     }
 
     @Override
-    void read(DataInput var1, int var2) {
+    void read(DataInput var1, int var2, NbtReadLimiter var3) {
     }
 
     @Override

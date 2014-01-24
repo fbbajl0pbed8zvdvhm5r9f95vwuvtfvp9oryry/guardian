@@ -66,7 +66,7 @@ public class GiveCommand extends AbstractCommand {
         }
 
         ItemEntity var11 = var3.dropItem(var7, false);
-        var11.pickUpDelay = 0;
+        var11.setNoPickUpDelay();
         var11.setOwner(var3.getName());
         sendSuccess(var1, "commands.give.success", var7.getDisplayName(), var5, var3.getName());
     }

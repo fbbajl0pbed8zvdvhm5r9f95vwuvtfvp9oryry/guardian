@@ -1,7 +1,10 @@
 package net.minecraft.world.gen.structure;
 
+import com.google.common.base.Objects;
 import net.minecraft.nbt.NbtIntArray;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3i;
 
 public class StructureBox {
     public int minX;
@@ -62,6 +65,15 @@ public class StructureBox {
         this.maxZ = var6;
     }
 
+    public StructureBox(Vec3i var1, Vec3i var2) {
+        this.minX = Math.min(var1.getX(), var2.getX());
+        this.minY = Math.min(var1.getY(), var2.getY());
+        this.minZ = Math.min(var1.getZ(), var2.getZ());
+        this.maxX = Math.max(var1.getX(), var2.getX());
+        this.maxY = Math.max(var1.getY(), var2.getY());
+        this.maxZ = Math.max(var1.getZ(), var2.getZ());
+    }
+
     public StructureBox(int var1, int var2, int var3, int var4) {
         this.minX = var1;
         this.minZ = var2;
@@ -102,20 +114,17 @@ public class StructureBox {
         this.maxZ += var3;
     }
 
-    public boolean contains(int var1, int var2, int var3) {
-        return var1 >= this.minX && var1 <= this.maxX && var3 >= this.minZ && var3 <= this.maxZ && var2 >= this.minY && var2 <= this.maxY;
+    public boolean contains(Vec3i var1) {
+        return var1.getX() >= this.minX
+            && var1.getX() <= this.maxX
+            && var1.getZ() >= this.minZ
+            && var1.getZ() <= this.maxZ
+            && var1.getY() >= this.minY
+            && var1.getY() <= this.maxY;
     }
 
-    public int getSizeX() {
-        return this.maxX - this.minX;
-    }
-
-    public int getSizeY() {
-        return this.maxY - this.minY;
-    }
-
-    public int getSizeZ() {
-        return this.maxZ - this.minZ;
+    public Vec3i getDiagonal() {
+        return new Vec3i(this.maxX - this.minX, this.maxY - this.minY, this.maxZ - this.minZ);
     }
 
     public int getSpanX() {
@@ -130,21 +139,22 @@ public class StructureBox {
         return this.maxZ - this.minZ + 1;
     }
 
-    public int getCenterX() {
-        return this.minX + (this.maxX - this.minX + 1) / 2;
-    }
-
-    public int getCenterY() {
-        return this.minY + (this.maxY - this.minY + 1) / 2;
-    }
-
-    public int getCenterZ() {
-        return this.minZ + (this.maxZ - this.minZ + 1) / 2;
+    public Vec3i getCenter() {
+        return new BlockPos(
+            this.minX + (this.maxX - this.minX + 1) / 2, this.minY + (this.maxY - this.minY + 1) / 2, this.minZ + (this.maxZ - this.minZ + 1) / 2
+        );
     }
 
     @Override
     public String toString() {
-        return "(" + this.minX + ", " + this.minY + ", " + this.minZ + "; " + this.maxX + ", " + this.maxY + ", " + this.maxZ + ")";
+        return Objects.toStringHelper(this)
+            .add("x0", this.minX)
+            .add("y0", this.minY)
+            .add("z0", this.minZ)
+            .add("x1", this.maxX)
+            .add("y1", this.maxY)
+            .add("z1", this.maxZ)
+            .toString();
     }
 
     public NbtIntArray toNbt() {

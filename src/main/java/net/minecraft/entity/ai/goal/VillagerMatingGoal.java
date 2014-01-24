@@ -34,17 +34,17 @@ public class VillagerMatingGoal extends Goal {
             return false;
         }
 
-        if (!this.checkVillageValidity()) {
+        if (this.checkVillageValidity() && this.villager.consumeAvailableFood(true)) {
+            Entity var1 = this.world.getNearestEntity(VillagerEntity.class, this.villager.shape.grown(8.0, 3.0, 8.0), this.villager);
+            if (var1 == null) {
+                return false;
+            }
+
+            this.mate = (VillagerEntity)var1;
+            return this.mate.getBreedingAge() == 0 && this.mate.consumeAvailableFood(true);
+        } else {
             return false;
         }
-
-        Entity var1 = this.world.getNearestEntity(VillagerEntity.class, this.villager.shape.grown(8.0, 3.0, 8.0), this.villager);
-        if (var1 == null) {
-            return false;
-        }
-
-        this.mate = (VillagerEntity)var1;
-        return this.mate.getBreedingAge() == 0;
     }
 
     @Override
@@ -62,7 +62,7 @@ public class VillagerMatingGoal extends Goal {
 
     @Override
     public boolean shouldContinue() {
-        return this.breedTimer >= 0 && this.checkVillageValidity() && this.villager.getBreedingAge() == 0 && this.villager.m_8000987();
+        return this.breedTimer >= 0 && this.checkVillageValidity() && this.villager.getBreedingAge() == 0 && this.villager.consumeAvailableFood(false);
     }
 
     @Override

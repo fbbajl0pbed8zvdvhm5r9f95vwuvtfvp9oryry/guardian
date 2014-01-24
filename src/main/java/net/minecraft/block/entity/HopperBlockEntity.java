@@ -519,5 +519,12 @@ public class HopperBlockEntity extends InventoryBlockEntity implements Hopper {
     public int getDataSize() {
         return 0;
     }
+
+    @Override
+    public void clear() {
+        for (int var1 = 0; var1 < this.inventory.length; var1++) {
+            this.inventory[var1] = null;
+        }
+    }
 }
 

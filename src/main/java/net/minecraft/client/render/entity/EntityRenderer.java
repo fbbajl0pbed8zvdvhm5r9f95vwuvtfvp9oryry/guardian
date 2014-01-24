@@ -6,7 +6,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.TextRenderer;
-import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
@@ -25,7 +24,6 @@ import org.lwjgl.opengl.GL11;
 public abstract class EntityRenderer {
     private static final Identifier SHADOW_LOCATION = new Identifier("textures/misc/shadow.png");
     protected EntityRenderDispatcher dispatcher;
-    protected BlockRenderer blockRenderer = new BlockRenderer();
     protected float shadowSize;
     protected float shadowDarkness = 1.0F;
     private boolean isStatic = false;

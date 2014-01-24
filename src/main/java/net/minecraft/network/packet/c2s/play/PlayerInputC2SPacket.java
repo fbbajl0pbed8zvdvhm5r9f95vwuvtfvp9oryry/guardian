@@ -27,16 +27,25 @@ public class PlayerInputC2SPacket extends Packet {
     public void read(PacketByteBuf var1) {
         this.sidewaysSpeed = var1.readFloat();
         this.forwardSpeed = var1.readFloat();
-        this.jumping = var1.readBoolean();
-        this.sneaking = var1.readBoolean();
+        byte var2 = var1.readByte();
+        this.jumping = (var2 & 1) > 0;
+        this.sneaking = (var2 & 2) > 0;
     }
 
     @Override
     public void write(PacketByteBuf var1) {
         var1.writeFloat(this.sidewaysSpeed);
         var1.writeFloat(this.forwardSpeed);
-        var1.writeBoolean(this.jumping);
-        var1.writeBoolean(this.sneaking);
+        byte var2 = 0;
+        if (this.jumping) {
+            var2 = (byte)(var2 | 1);
+        }
+
+        if (this.sneaking) {
+            var2 = (byte)(var2 | 2);
+        }
+
+        var1.writeByte(var2);
     }
 
     public void handle(ServerPlayPacketHandler var1) {

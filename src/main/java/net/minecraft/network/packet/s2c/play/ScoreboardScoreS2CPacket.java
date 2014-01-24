@@ -36,7 +36,7 @@ public class ScoreboardScoreS2CPacket extends Packet {
         this.updateMode = var1.readByte();
         if (this.updateMode != 1) {
             this.objective = var1.readString(16);
-            this.score = var1.readInt();
+            this.score = var1.readVarInt();
         }
     }
 
@@ -46,7 +46,7 @@ public class ScoreboardScoreS2CPacket extends Packet {
         var1.writeByte(this.updateMode);
         if (this.updateMode != 1) {
             var1.writeString(this.objective);
-            var1.writeInt(this.score);
+            var1.writeVarInt(this.score);
         }
     }
 

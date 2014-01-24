@@ -1000,7 +1000,7 @@ public abstract class Entity {
     }
 
     public boolean takeDamage(DamageSource var1, float var2) {
-        if (this.isInvulnerable()) {
+        if (this.isInvulnerable(var1)) {
             return false;
         }
 
@@ -1189,7 +1189,7 @@ public abstract class Entity {
     public ItemEntity dropItem(ItemStack var1, float var2) {
         if (var1.size != 0 && var1.getItem() != null) {
             ItemEntity var3 = new ItemEntity(this.world, this.x, this.y + var2, this.z, var1);
-            var3.pickUpDelay = 10;
+            var3.setDefaultPickUpDelay();
             this.world.addEntity(var3);
             return var3;
         } else {
@@ -1584,8 +1584,8 @@ public abstract class Entity {
         );
     }
 
-    public boolean isInvulnerable() {
-        return this.invulnerable;
+    public boolean isInvulnerable(DamageSource var1) {
+        return this.invulnerable && var1 != DamageSource.OUT_OF_WORLD;
     }
 
     public void copyPositionAndRotationFrom(Entity var1) {

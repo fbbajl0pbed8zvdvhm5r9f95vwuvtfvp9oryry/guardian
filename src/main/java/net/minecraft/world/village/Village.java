@@ -203,7 +203,7 @@ public class Village {
         }
 
         for (VillageDoor var3 : this.doors) {
-            if (var3.pos.getX() == var1.getX() && var3.pos.getZ() == var1.getZ() && Math.abs(var3.pos.getY() - var1.getY()) <= 1) {
+            if (var3.getPos().getX() == var1.getX() && var3.getPos().getZ() == var1.getZ() && Math.abs(var3.getPos().getY() - var1.getY()) <= 1) {
                 return var3;
             }
         }
@@ -213,9 +213,9 @@ public class Village {
 
     public void addDoor(VillageDoor var1) {
         this.doors.add(var1);
-        this.combinedDoorPositions = this.combinedDoorPositions.add(var1.pos);
+        this.combinedDoorPositions = this.combinedDoorPositions.add(var1.getPos());
         this.updateCenterAndRadius();
-        this.lastUpdateTick = var1.lastUpdateTick;
+        this.lastUpdateTick = var1.getLastUpdateTick();
     }
 
     public boolean isEmpty() {
@@ -291,10 +291,10 @@ public class Village {
                 var4.resetRestrictedTicks();
             }
 
-            if (!this.isWoodenDoor(var4.pos) || Math.abs(this.ticks - var4.lastUpdateTick) > 1200) {
-                this.combinedDoorPositions = this.combinedDoorPositions.add(var4.pos.scale(-1));
+            if (!this.isWoodenDoor(var4.getPos()) || Math.abs(this.ticks - var4.getLastUpdateTick()) > 1200) {
+                this.combinedDoorPositions = this.combinedDoorPositions.add(var4.getPos().scale(-1));
                 var1 = true;
-                var4.isOutsideVillage = true;
+                var4.setOutSideVillage(true);
                 var3.remove();
             }
         }
@@ -387,12 +387,12 @@ public class Village {
 
         for (VillageDoor var4 : this.doors) {
             NbtCompound var5 = new NbtCompound();
-            var5.putInt("X", var4.pos.getX());
-            var5.putInt("Y", var4.pos.getY());
-            var5.putInt("Z", var4.pos.getZ());
-            var5.putInt("IDX", var4.indoorsOffsetX);
-            var5.putInt("IDZ", var4.indoorsOffsetZ);
-            var5.putInt("TS", var4.lastUpdateTick);
+            var5.putInt("X", var4.getPos().getX());
+            var5.putInt("Y", var4.getPos().getY());
+            var5.putInt("Z", var4.getPos().getZ());
+            var5.putInt("IDX", var4.getIndoorsOffsetX());
+            var5.putInt("IDZ", var4.getIndoorsOffsetZ());
+            var5.putInt("TS", var4.getLastUpdateTick());
             var2.addElement(var5);
         }
 

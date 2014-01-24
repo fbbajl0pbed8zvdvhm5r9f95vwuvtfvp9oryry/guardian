@@ -49,7 +49,7 @@ import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.OpenGlCapabilities;
 import net.minecraft.client.render.block.BlockLayer;
-import net.minecraft.client.render.block.BlockRenderer;
+import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.platform.GLX;
@@ -105,7 +105,6 @@ public class WorldRenderer implements WorldEventListener {
     private int chunkCountZ;
     private int chunksGlList;
     private Minecraft minecraft;
-    private BlockRenderer blockRenderer;
     private IntBuffer occlusionBuffer;
     private boolean occlusion;
     private int ticks;
@@ -274,8 +273,8 @@ public class WorldRenderer implements WorldEventListener {
         this.prevCameraChunkY = -9999;
         this.prevCameraChunkZ = -9999;
         EntityRenderDispatcher.INSTANCE.setWorld(var1);
+        BlockRenderDispatcher.INSTANCE.setWorld(var1);
         this.world = var1;
-        this.blockRenderer = new BlockRenderer(var1);
         if (var1 != null) {
             var1.addEventListener(this);
             this.reload();
@@ -1446,7 +1445,7 @@ public class WorldRenderer implements WorldEventListener {
                 } else {
                     Block var19 = this.world.getBlock(var12);
                     if (var19.getMaterial() != Material.AIR) {
-                        this.blockRenderer.renderMiningProgress(var19, var12, this.miningProgressSprites[var11.getProgress()]);
+                        BlockRenderDispatcher.INSTANCE.renderMiningProgress(var19, var12, this.miningProgressSprites[var11.getProgress()]);
                     }
                 }
             }

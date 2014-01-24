@@ -75,7 +75,7 @@ public abstract class StructurePiece {
     }
 
     public BlockPos getCenterPos() {
-        return new BlockPos(this.bounds.getCenterX(), this.bounds.getCenterY(), this.bounds.getCenterZ());
+        return new BlockPos(this.bounds.getCenter());
     }
 
     protected boolean bordersOnLiquids(World var1, StructureBox var2) {
@@ -405,11 +405,9 @@ public abstract class StructurePiece {
     }
 
     protected void setBlockWithMetadata(World var1, Block var2, int var3, int var4, int var5, int var6, StructureBox var7) {
-        int var8 = this.transformX(var4, var6);
-        int var9 = this.transformY(var5);
-        int var10 = this.transformZ(var4, var6);
-        if (var7.contains(var8, var9, var10)) {
-            var1.setBlockWithMetadata(new BlockPos(var8, var9, var10), var2, var3, 2);
+        BlockPos var8 = new BlockPos(this.transformX(var4, var6), this.transformY(var5), this.transformZ(var4, var6));
+        if (var7.contains(var8)) {
+            var1.setBlockWithMetadata(var8, var2, var3, 2);
         }
     }
 
@@ -417,7 +415,7 @@ public abstract class StructurePiece {
         int var6 = this.transformX(var2, var4);
         int var7 = this.transformY(var3);
         int var8 = this.transformZ(var2, var4);
-        return !var5.contains(var6, var7, var8) ? Blocks.AIR : var1.getBlock(new BlockPos(var6, var7, var8));
+        return !var5.contains(new BlockPos(var6, var7, var8)) ? Blocks.AIR : var1.getBlock(new BlockPos(var6, var7, var8));
     }
 
     protected void fillAir(World var1, StructureBox var2, int var3, int var4, int var5, int var6, int var7, int var8) {
@@ -556,13 +554,11 @@ public abstract class StructurePiece {
     }
 
     protected void fillAirColumnUp(World var1, int var2, int var3, int var4, StructureBox var5) {
-        int var6 = this.transformX(var2, var4);
-        int var7 = this.transformY(var3);
-        int var8 = this.transformZ(var2, var4);
-        if (var5.contains(var6, var7, var8)) {
-            while (!var1.isAir(new BlockPos(var6, var7, var8)) && var7 < 255) {
-                var1.setBlockWithMetadata(new BlockPos(var6, var7, var8), Blocks.AIR, 0, 2);
-                var7++;
+        BlockPos var6 = new BlockPos(this.transformX(var2, var4), this.transformY(var3), this.transformZ(var2, var4));
+        if (var5.contains(var6)) {
+            while (!var1.isAir(var6) && var6.getY() < 255) {
+                var1.setBlockWithMetadata(var6, Blocks.AIR, 0, 2);
+                var6 = var6.up();
             }
         }
     }
@@ -571,7 +567,7 @@ public abstract class StructurePiece {
         int var8 = this.transformX(var4, var6);
         int var9 = this.transformY(var5);
         int var10 = this.transformZ(var4, var6);
-        if (var7.contains(var8, var9, var10)) {
+        if (var7.contains(new BlockPos(var8, var9, var10))) {
             while ((var1.isAir(new BlockPos(var8, var9, var10)) || var1.getBlock(new BlockPos(var8, var9, var10)).getMaterial().isLiquid()) && var9 > 1) {
                 var1.setBlockWithMetadata(new BlockPos(var8, var9, var10), var2, var3, 2);
                 var9--;
@@ -580,14 +576,12 @@ public abstract class StructurePiece {
     }
 
     protected boolean placeChestWithLoot(World var1, StructureBox var2, Random var3, int var4, int var5, int var6, LootEntry[] var7, int var8) {
-        int var9 = this.transformX(var4, var6);
-        int var10 = this.transformY(var5);
-        int var11 = this.transformZ(var4, var6);
-        if (var2.contains(var9, var10, var11) && var1.getBlock(new BlockPos(var9, var10, var11)) != Blocks.CHEST) {
-            var1.setBlockWithMetadata(new BlockPos(var9, var10, var11), Blocks.CHEST, 0, 2);
-            ChestBlockEntity var12 = (ChestBlockEntity)var1.getBlockEntity(new BlockPos(var9, var10, var11));
-            if (var12 != null) {
-                LootEntry.addLoot(var3, var7, var12, var8);
+        BlockPos var9 = new BlockPos(this.transformX(var4, var6), this.transformY(var5), this.transformZ(var4, var6));
+        if (var2.contains(var9) && var1.getBlock(var9) != Blocks.CHEST) {
+            var1.setBlockWithMetadata(var9, Blocks.CHEST, 0, 2);
+            ChestBlockEntity var10 = (ChestBlockEntity)var1.getBlockEntity(var9);
+            if (var10 != null) {
+                LootEntry.addLoot(var3, var7, var10, var8);
             }
 
             return true;
@@ -597,14 +591,12 @@ public abstract class StructurePiece {
     }
 
     protected boolean placeDispenserWithLoot(World var1, StructureBox var2, Random var3, int var4, int var5, int var6, int var7, LootEntry[] var8, int var9) {
-        int var10 = this.transformX(var4, var6);
-        int var11 = this.transformY(var5);
-        int var12 = this.transformZ(var4, var6);
-        if (var2.contains(var10, var11, var12) && var1.getBlock(new BlockPos(var10, var11, var12)) != Blocks.DISPENSER) {
-            var1.setBlockWithMetadata(new BlockPos(var10, var11, var12), Blocks.DISPENSER, this.postProcessBlockMetadata(Blocks.DISPENSER, var7), 2);
-            DispenserBlockEntity var13 = (DispenserBlockEntity)var1.getBlockEntity(new BlockPos(var10, var11, var12));
-            if (var13 != null) {
-                LootEntry.addLoot(var3, var8, var13, var9);
+        BlockPos var10 = new BlockPos(this.transformX(var4, var6), this.transformY(var5), this.transformZ(var4, var6));
+        if (var2.contains(var10) && var1.getBlock(var10) != Blocks.DISPENSER) {
+            var1.setBlockWithMetadata(var10, Blocks.DISPENSER, this.postProcessBlockMetadata(Blocks.DISPENSER, var7), 2);
+            DispenserBlockEntity var11 = (DispenserBlockEntity)var1.getBlockEntity(var10);
+            if (var11 != null) {
+                LootEntry.addLoot(var3, var8, var11, var9);
             }
 
             return true;
@@ -613,12 +605,10 @@ public abstract class StructurePiece {
         }
     }
 
-    protected void placeWoodenDoor(World var1, StructureBox var2, Random var3, int var4, int var5, int var6, int var7) {
-        int var8 = this.transformX(var4, var6);
-        int var9 = this.transformY(var5);
-        int var10 = this.transformZ(var4, var6);
-        if (var2.contains(var8, var9, var10)) {
-            DoorItem.place(var1, new BlockPos(var8, var9, var10), var7, Blocks.WOODEN_DOOR);
+    protected void placeWoodenDoor(World var1, StructureBox var2, Random var3, int var4, int var5, int var6, Direction var7) {
+        BlockPos var8 = new BlockPos(this.transformX(var4, var6), this.transformY(var5), this.transformZ(var4, var6));
+        if (var2.contains(var8)) {
+            DoorItem.place(var1, var8, var7.counterClockwiseY(), Blocks.WOODEN_DOOR);
         }
     }
 }

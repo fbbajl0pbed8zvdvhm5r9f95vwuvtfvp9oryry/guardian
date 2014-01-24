@@ -6,6 +6,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.ExperienceOrbEntity;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.ai.goal.FleeEntityGoal;
 import net.minecraft.entity.ai.goal.FollowGolemGoal;
 import net.minecraft.entity.ai.goal.FormCaravanGoal;
@@ -17,6 +18,8 @@ import net.minecraft.entity.ai.goal.RestrictOpenDoorGoal;
 import net.minecraft.entity.ai.goal.StayIndoorsGoal;
 import net.minecraft.entity.ai.goal.StopFollowingCustomerGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
+import net.minecraft.entity.ai.goal.TradeWithVillagerGoal;
+import net.minecraft.entity.ai.goal.VillagerFarmGoal;
 import net.minecraft.entity.ai.goal.VillagerMatingGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.ai.goal.WanderThroughVillageGoal;
@@ -31,10 +34,12 @@ import net.minecraft.entity.living.mob.monster.Monster;
 import net.minecraft.entity.living.mob.monster.WitchEntity;
 import net.minecraft.entity.living.mob.monster.ZombieEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -60,6 +65,8 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
     private int career;
     private int careerLevel;
     private boolean convertedZombie;
+    private boolean hasAgeDependentGoals;
+    private SimpleInventory inventory = new SimpleInventory("Items", false, 8);
     private static final VillagerEntity__TradeSource[][][][] TRADE_SOURCES = new VillagerEntity__TradeSource[][][][]{
         {
                 {
@@ -292,11 +299,31 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
         this.goalSelector.addGoal(5, new WanderThroughVillageGoal(this, 0.6));
         this.goalSelector.addGoal(6, new VillagerMatingGoal(this));
         this.goalSelector.addGoal(7, new FollowGolemGoal(this));
-        this.goalSelector.addGoal(8, new FormCaravanGoal(this, 0.32));
         this.goalSelector.addGoal(9, new GoToEntityGoal(this, PlayerEntity.class, 3.0F, 1.0F));
-        this.goalSelector.addGoal(9, new GoToEntityGoal(this, VillagerEntity.class, 5.0F, 0.02F));
+        this.goalSelector.addGoal(9, new TradeWithVillagerGoal(this));
         this.goalSelector.addGoal(9, new WanderAroundGoal(this, 0.6));
         this.goalSelector.addGoal(10, new LookAtEntityGoal(this, MobEntity.class, 8.0F));
+        this.setCanPickupLoot(true);
+    }
+
+    private void registerAgeDependentGoals() {
+        if (!this.hasAgeDependentGoals) {
+            this.hasAgeDependentGoals = true;
+            if (this.isBaby()) {
+                this.goalSelector.addGoal(8, new FormCaravanGoal(this, 0.32));
+            } else if (this.getProfession() == 0) {
+                this.goalSelector.addGoal(6, new VillagerFarmGoal(this, 0.6));
+            }
+        }
+    }
+
+    @Override
+    protected void onGrowUp() {
+        if (this.getProfession() == 0) {
+            this.goalSelector.addGoal(8, new VillagerFarmGoal(this, 0.6));
+        }
+
+        super.onGrowUp();
     }
 
     @Override
@@ -321,7 +348,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
                 this.resetVillageRadius();
             } else {
                 BlockPos var2 = this.village.getCenter();
-                this.setVillagePosAndRadius(var2, (int)(this.village.getRadius() * 0.6F));
+                this.setVillagePosAndRadius(var2, (int)(this.village.getRadius() * 1.0F));
                 if (this.convertedZombie) {
                     this.convertedZombie = false;
                     this.village.updateAllReputations(5);
@@ -387,6 +414,17 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
         if (this.traderOffers != null) {
             var1.put("Offers", this.traderOffers.toNbt());
         }
+
+        NbtList var2 = new NbtList();
+
+        for (int var3 = 0; var3 < this.inventory.getSize(); var3++) {
+            ItemStack var4 = this.inventory.getItem(var3);
+            if (var4 != null) {
+                var2.addElement(var4.writeNbt(new NbtCompound()));
+            }
+        }
+
+        var1.put("Inventory", var2);
     }
 
     @Override
@@ -401,6 +439,17 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
             NbtCompound var2 = var1.getCompound("Offers");
             this.traderOffers = new TradeOffers(var2);
         }
+
+        NbtList var5 = var1.getList("Inventory", 10);
+
+        for (int var3 = 0; var3 < var5.size(); var3++) {
+            ItemStack var4 = ItemStack.fromNbt(var5.getCompound(var3));
+            if (var4 != null) {
+                this.inventory.addItem(var4);
+            }
+        }
+
+        this.registerAgeDependentGoals();
     }
 
     @Override
@@ -501,7 +550,31 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
         return this.customer != null;
     }
 
-    public boolean m_8000987() {
+    public boolean consumeAvailableFood(boolean var1) {
+        if (!this.willing && var1 && this.hasExcessFood()) {
+            boolean var2 = false;
+
+            for (int var3 = 0; var3 < this.inventory.getSize(); var3++) {
+                ItemStack var4 = this.inventory.getItem(var3);
+                if (var4 != null) {
+                    if (var4.getItem() == Items.BREAD && var4.size >= 3) {
+                        var2 = true;
+                        this.inventory.removeItem(var3, 3);
+                    } else if ((var4.getItem() == Items.POTATO || var4.getItem() == Items.CARROT) && var4.size >= 12) {
+                        var2 = true;
+                        this.inventory.removeItem(var3, 12);
+                    }
+                }
+
+                if (var2) {
+                    this.world.doEntityEvent(this, (byte)18);
+                    this.willing = true;
+                    System.out.println("consumed food in order to expand village");
+                    break;
+                }
+            }
+        }
+
         return this.willing;
     }
 
@@ -647,6 +720,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
     public EntityData initialize(EntityData var1) {
         var1 = super.initialize(var1);
         this.setProfession(this.world.random.nextInt(5));
+        this.registerAgeDependentGoals();
         return var1;
     }
 
@@ -707,6 +781,73 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
             this.world.addEntity(var2);
             this.remove();
         }
+    }
+
+    public SimpleInventory getVillagerInventory() {
+        return this.inventory;
+    }
+
+    @Override
+    protected void updateInventory(ItemEntity var1) {
+        ItemStack var2 = var1.getItem();
+        Item var3 = var2.getItem();
+        if (this.isFood(var3)) {
+            ItemStack var4 = this.inventory.addItem(var2);
+            if (var4 == null) {
+                var1.remove();
+            } else {
+                var2.size = var4.size;
+            }
+        }
+    }
+
+    private boolean isFood(Item var1) {
+        return var1 == Items.BREAD || var1 == Items.POTATO || var1 == Items.CARROT || var1 == Items.WHEAT || var1 == Items.WHEAT_SEEDS;
+    }
+
+    public boolean hasExcessFood() {
+        return this.hasFoodPoints(1);
+    }
+
+    public boolean wantsMoreFood() {
+        return this.hasFoodPoints(2);
+    }
+
+    public boolean hasRoomForHarvest() {
+        boolean var1 = this.getProfession() == 0;
+        return var1 ? !this.hasFoodPoints(5) : !this.hasFoodPoints(1);
+    }
+
+    private boolean hasFoodPoints(int var1) {
+        boolean var2 = this.getProfession() == 0;
+
+        for (int var3 = 0; var3 < this.inventory.getSize(); var3++) {
+            ItemStack var4 = this.inventory.getItem(var3);
+            if (var4 != null) {
+                if (var4.getItem() == Items.BREAD && var4.size >= 3 * var1
+                    || var4.getItem() == Items.POTATO && var4.size >= 12 * var1
+                    || var4.getItem() == Items.CARROT && var4.size >= 12 * var1) {
+                    return true;
+                }
+
+                if (var2 && var4.getItem() == Items.WHEAT && var4.size >= 9 * var1) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    public boolean hasPlantableItems() {
+        for (int var1 = 0; var1 < this.inventory.getSize(); var1++) {
+            ItemStack var2 = this.inventory.getItem(var1);
+            if (var2 != null && (var2.getItem() == Items.WHEAT_SEEDS || var2.getItem() == Items.POTATO || var2.getItem() == Items.CARROT)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
 

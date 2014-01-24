@@ -58,8 +58,8 @@ public class ServerListEntryWidget implements EntryListWidget__Entry {
             EXECUTOR.submit(new ServerListEntryWidget__4934812(this));
         }
 
-        boolean var10 = this.entry.protocol > 6;
-        boolean var11 = this.entry.protocol < 6;
+        boolean var10 = this.entry.protocol > 8;
+        boolean var11 = this.entry.protocol < 8;
         boolean var12 = var10 || var11;
         this.minecraft.textRenderer.draw(this.entry.name, var2 + 32 + 3, var3 + 1, 16777215);
         List var13 = this.minecraft.textRenderer.split(this.entry.motd, var4 - 32 - 2);
@@ -121,7 +121,9 @@ public class ServerListEntryWidget implements EntryListWidget__Entry {
 
         if (this.iconTexture != null) {
             this.minecraft.getTextureManager().bind(this.iconIdentifier);
+            GL11.glEnable(3042);
             GuiElement.drawTexture(var2, var3, 0.0F, 0.0F, 32, 32, 32.0F, 32.0F);
+            GL11.glDisable(3042);
         }
 
         int var20 = var7 - var2;

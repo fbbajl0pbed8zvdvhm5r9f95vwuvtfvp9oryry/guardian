@@ -11,7 +11,7 @@ public class EntityStatusEffectS2CPacket extends Packet {
     private int id;
     private byte effect;
     private byte amplifier;
-    private short duration;
+    private int duration;
 
     public EntityStatusEffectS2CPacket() {
     }
@@ -23,24 +23,24 @@ public class EntityStatusEffectS2CPacket extends Packet {
         if (var2.getDuration() > 32767) {
             this.duration = 32767;
         } else {
-            this.duration = (short)var2.getDuration();
+            this.duration = var2.getDuration();
         }
     }
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.id = var1.readInt();
+        this.id = var1.readVarInt();
         this.effect = var1.readByte();
         this.amplifier = var1.readByte();
-        this.duration = var1.readShort();
+        this.duration = var1.readVarInt();
     }
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeInt(this.id);
+        var1.writeVarInt(this.id);
         var1.writeByte(this.effect);
         var1.writeByte(this.amplifier);
-        var1.writeShort(this.duration);
+        var1.writeVarInt(this.duration);
     }
 
     @Environment(EnvType.CLIENT)
@@ -68,7 +68,7 @@ public class EntityStatusEffectS2CPacket extends Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public short getDuration() {
+    public int getDuration() {
         return this.duration;
     }
 }

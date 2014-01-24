@@ -8,6 +8,7 @@ import net.minecraft.block.DoorBlock;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.dimension.Dimension;
 import net.minecraft.world.saveddata.SavedData;
@@ -103,24 +104,14 @@ public class SavedVillageData extends SavedData {
     private void addPendingDoors() {
         for (int var1 = 0; var1 < this.pendingDoors.size(); var1++) {
             VillageDoor var2 = (VillageDoor)this.pendingDoors.get(var1);
-            boolean var3 = false;
-
-            for (Village var5 : this.villages) {
-                int var6 = (int)var5.getCenter().squaredDistanceTo(var2.pos);
-                int var7 = 32 + var5.getRadius();
-                if (var6 <= var7 * var7) {
-                    var5.addDoor(var2);
-                    var3 = true;
-                    break;
-                }
-            }
-
-            if (!var3) {
-                Village var8 = new Village(this.world);
-                var8.addDoor(var2);
-                this.villages.add(var8);
+            Village var3 = this.getNearestVillage(var2.getPos(), 32);
+            if (var3 == null) {
+                var3 = new Village(this.world);
+                this.villages.add(var3);
                 this.markDirty();
             }
+
+            var3.addDoor(var2);
         }
 
         this.pendingDoors.clear();
@@ -134,14 +125,13 @@ public class SavedVillageData extends SavedData {
         for (int var5 = -var2; var5 < var2; var5++) {
             for (int var6 = -var3; var6 < var3; var6++) {
                 for (int var7 = -var4; var7 < var4; var7++) {
-                    BlockPos var8 = new BlockPos(var5, var6, var7);
-                    BlockPos var9 = var1.add(var8);
-                    if (this.isWoodenDoor(var9)) {
-                        VillageDoor var10 = this.getDoor(var8);
-                        if (var10 == null) {
-                            this.addDoor(var9);
+                    BlockPos var8 = var1.add(var5, var6, var7);
+                    if (this.isWoodenDoor(var8)) {
+                        VillageDoor var9 = this.getDoor(var8);
+                        if (var9 == null) {
+                            this.addDoor(var8);
                         } else {
-                            var10.lastUpdateTick = this.ticks;
+                            var9.setLastUpdateTick(this.ticks);
                         }
                     }
                 }
@@ -151,7 +141,7 @@ public class SavedVillageData extends SavedData {
 
     private VillageDoor getDoor(BlockPos var1) {
         for (VillageDoor var3 : this.pendingDoors) {
-            if (var3.pos.getX() == var1.getX() && var3.pos.getZ() == var1.getZ() && Math.abs(var3.pos.getY() - var1.getY()) <= 1) {
+            if (var3.getPos().getX() == var1.getX() && var3.getPos().getZ() == var1.getZ() && Math.abs(var3.getPos().getY() - var1.getY()) <= 1) {
                 return var3;
             }
         }
@@ -167,44 +157,25 @@ public class SavedVillageData extends SavedData {
     }
 
     private void addDoor(BlockPos var1) {
-        int var2 = ((DoorBlock)Blocks.WOODEN_DOOR).getFacing(this.world, var1);
-        if (var2 != 0 && var2 != 2) {
-            int var5 = 0;
+        Direction var2 = DoorBlock.getFacing(DoorBlock.getFacing(this.world, var1));
+        Direction var3 = var2.getOpposite();
+        int var4 = this.getDistanceToSkyAccess(var1, var2, 5);
+        int var5 = this.getDistanceToSkyAccess(var1, var3, var4 + 1);
+        if (var4 != var5) {
+            this.pendingDoors.add(new VillageDoor(var1, var4 < var5 ? var2 : var3, this.ticks));
+        }
+    }
 
-            for (int var7 = 1; var7 <= 5; var7++) {
-                if (this.world.hasSkyAccess(var1.north(var7))) {
-                    var5--;
-                }
-            }
+    private int getDistanceToSkyAccess(BlockPos var1, Direction var2, int var3) {
+        int var4 = 0;
 
-            for (int var8 = 1; var8 <= 5; var8++) {
-                if (this.world.hasSkyAccess(var1.south(var8))) {
-                    var5++;
-                }
-            }
-
-            if (var5 != 0) {
-                this.pendingDoors.add(new VillageDoor(var1, 0, var5 > 0 ? -2 : 2, this.ticks));
-            }
-        } else {
-            int var3 = 0;
-
-            for (int var4 = 1; var4 <= 5; var4++) {
-                if (this.world.hasSkyAccess(var1.west(var4))) {
-                    var3--;
-                }
-            }
-
-            for (int var6 = 1; var6 <= 5; var6++) {
-                if (this.world.hasSkyAccess(var1.east(var6))) {
-                    var3++;
-                }
-            }
-
-            if (var3 != 0) {
-                this.pendingDoors.add(new VillageDoor(var1, var3 > 0 ? -2 : 2, 0, this.ticks));
+        for (int var5 = 1; var5 <= 5; var5++) {
+            if (this.world.hasSkyAccess(var1.offset(var2, var5)) && ++var4 >= var3) {
+                return var4;
             }
         }
+
+        return var4;
     }
 
     private boolean isMarkedForUpdate(BlockPos var1) {

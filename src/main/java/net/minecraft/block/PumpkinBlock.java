@@ -12,6 +12,8 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Direction__Axis;
+import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -50,20 +52,45 @@ public class PumpkinBlock extends HorizontalFacingBlock {
     @Override
     public void onAdded(World var1, BlockPos var2) {
         super.onAdded(var1, var2);
-        if (var1.getBlock(var2.down()) == Blocks.SNOW && var1.getBlock(var2.down(2)) == Blocks.SNOW) {
-            if (!var1.isClient) {
-                var1.setBlockWithMetadata(var2, byId(0), 0, 2);
-                var1.setBlockWithMetadata(var2.down(), byId(0), 0, 2);
-                var1.setBlockWithMetadata(var2.down(2), byId(0), 0, 2);
-                SnowGolemEntity var7 = new SnowGolemEntity(var1);
-                var7.setPositionAndAngles(var2.getX() + 0.5, var2.getY() - 1.95, var2.getZ() + 0.5, 0.0F, 0.0F);
-                var1.addEntity(var7);
-                var1.onBlockChanged(var2, byId(0));
-                var1.onBlockChanged(var2.down(), byId(0));
-                var1.onBlockChanged(var2.down(2), byId(0));
-            }
+        this.trySpawnGolem(var1, var2);
+    }
 
-            for (int var8 = 0; var8 < 120; var8++) {
+    public boolean canSpawnGolem(World var1, BlockPos var2) {
+        BlockPos var3 = var2.down();
+        BlockPos var4 = var3.down();
+        Block var5 = var1.getBlock(var3);
+        Block var6 = var1.getBlock(var4);
+        if (var5 == Blocks.SNOW && var6 == Blocks.SNOW) {
+            return true;
+        }
+
+        if (var5 == Blocks.IRON_BLOCK && var6 == Blocks.IRON_BLOCK) {
+            for (Direction__Axis var10 : Direction__Plane.HORIZONTAL.getAxes()) {
+                BlockPos var11 = var3.offset(var10, -1);
+                BlockPos var12 = var3.offset(var10, 1);
+                if (var1.getBlock(var11) == Blocks.IRON_BLOCK && var1.getBlock(var12) == Blocks.IRON_BLOCK) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private void trySpawnGolem(World var1, BlockPos var2) {
+        BlockPos var3 = var2.down();
+        BlockPos var4 = var3.down();
+        Block var5 = var1.getBlock(var3);
+        Block var6 = var1.getBlock(var4);
+        if (var5 == Blocks.SNOW && var6 == Blocks.SNOW) {
+            var1.setBlockWithMetadata(var2, Blocks.AIR, 0, 2);
+            var1.setBlockWithMetadata(var3, Blocks.AIR, 0, 2);
+            var1.setBlockWithMetadata(var4, Blocks.AIR, 0, 2);
+            SnowGolemEntity var15 = new SnowGolemEntity(var1);
+            var15.setPositionAndAngles(var2.getX() + 0.5, var2.getY() - 1.95, var2.getZ() + 0.5, 0.0F, 0.0F);
+            var1.addEntity(var15);
+
+            for (int var16 = 0; var16 < 120; var16++) {
                 var1.addParticle(
                     "snowshovel",
                     var2.getX() + var1.random.nextDouble(),
@@ -74,47 +101,43 @@ public class PumpkinBlock extends HorizontalFacingBlock {
                     0.0
                 );
             }
-        } else if (var1.getBlock(var2.down()) == Blocks.IRON_BLOCK && var1.getBlock(var2.down(2)) == Blocks.IRON_BLOCK) {
-            boolean var3 = var1.getBlock(var2.west().down()) == Blocks.IRON_BLOCK && var1.getBlock(var2.east().down()) == Blocks.IRON_BLOCK;
-            boolean var4 = var1.getBlock(var2.north().down()) == Blocks.IRON_BLOCK && var1.getBlock(var2.south().down()) == Blocks.IRON_BLOCK;
-            if (var3 || var4) {
-                var1.setBlockWithMetadata(var2, byId(0), 0, 2);
-                var1.setBlockWithMetadata(var2.down(), byId(0), 0, 2);
-                var1.setBlockWithMetadata(var2.down(2), byId(0), 0, 2);
-                if (var3) {
-                    var1.setBlockWithMetadata(var2.west().down(), byId(0), 0, 2);
-                    var1.setBlockWithMetadata(var2.east().down(), byId(0), 0, 2);
-                } else {
-                    var1.setBlockWithMetadata(var2.north().down(), byId(0), 0, 2);
-                    var1.setBlockWithMetadata(var2.south().down(), byId(0), 0, 2);
-                }
 
-                IronGolemEntity var5 = new IronGolemEntity(var1);
-                var5.setPlayerCreated(true);
-                var5.setPositionAndAngles(var2.getX() + 0.5, var2.getY() - 1.95, var2.getZ() + 0.5, 0.0F, 0.0F);
-                var1.addEntity(var5);
+            var1.onBlockChanged(var2, Blocks.AIR);
+            var1.onBlockChanged(var3, Blocks.AIR);
+            var1.onBlockChanged(var4, Blocks.AIR);
+        } else if (var5 == Blocks.IRON_BLOCK && var6 == Blocks.IRON_BLOCK) {
+            for (Direction__Axis var10 : Direction__Plane.HORIZONTAL.getAxes()) {
+                BlockPos var11 = var3.offset(var10, -1);
+                BlockPos var12 = var3.offset(var10, 1);
+                if (var1.getBlock(var11) == Blocks.IRON_BLOCK && var1.getBlock(var12) == Blocks.IRON_BLOCK) {
+                    var1.setBlockWithMetadata(var2, Blocks.AIR, 0, 2);
+                    var1.setBlockWithMetadata(var3, Blocks.AIR, 0, 2);
+                    var1.setBlockWithMetadata(var4, Blocks.AIR, 0, 2);
+                    var1.setBlockWithMetadata(var11, Blocks.AIR, 0, 2);
+                    var1.setBlockWithMetadata(var12, Blocks.AIR, 0, 2);
+                    IronGolemEntity var13 = new IronGolemEntity(var1);
+                    var13.setPlayerCreated(true);
+                    var13.setPositionAndAngles(var2.getX() + 0.5, var2.getY() - 1.95, var2.getZ() + 0.5, 0.0F, 0.0F);
+                    var1.addEntity(var13);
 
-                for (int var6 = 0; var6 < 120; var6++) {
-                    var1.addParticle(
-                        "snowballpoof",
-                        var2.getX() + var1.random.nextDouble(),
-                        var2.getY() - 2 + var1.random.nextDouble() * 3.9,
-                        var2.getZ() + var1.random.nextDouble(),
-                        0.0,
-                        0.0,
-                        0.0
-                    );
-                }
+                    for (int var14 = 0; var14 < 120; var14++) {
+                        var1.addParticle(
+                            "snowballpoof",
+                            var2.getX() + var1.random.nextDouble(),
+                            var2.getY() - 2 + var1.random.nextDouble() * 3.9,
+                            var2.getZ() + var1.random.nextDouble(),
+                            0.0,
+                            0.0,
+                            0.0
+                        );
+                    }
 
-                var1.onBlockChanged(var2, byId(0));
-                var1.onBlockChanged(var2.down(), byId(0));
-                var1.onBlockChanged(var2.down(2), byId(0));
-                if (var3) {
-                    var1.onBlockChanged(var2.west().down(), byId(0));
-                    var1.onBlockChanged(var2.east().down(), byId(0));
-                } else {
-                    var1.onBlockChanged(var2.north().down(), byId(0));
-                    var1.onBlockChanged(var2.south().down(), byId(0));
+                    var1.onBlockChanged(var2, Blocks.AIR);
+                    var1.onBlockChanged(var3, Blocks.AIR);
+                    var1.onBlockChanged(var4, Blocks.AIR);
+                    var1.onBlockChanged(var11, Blocks.AIR);
+                    var1.onBlockChanged(var12, Blocks.AIR);
+                    return;
                 }
             }
         }

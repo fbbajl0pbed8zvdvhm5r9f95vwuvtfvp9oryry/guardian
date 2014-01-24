@@ -89,7 +89,7 @@ public class VillagePieces__ButcherHouse extends VillagePieces__VillagePiece {
         this.setBlockWithMetadata(var1, Blocks.AIR, 0, 2, 1, 0, var3);
         this.setBlockWithMetadata(var1, Blocks.AIR, 0, 2, 2, 0, var3);
         this.setBlockWithMetadata(var1, Blocks.TORCH, 0, 2, 3, 1, var3);
-        this.placeWoodenDoor(var1, var3, var2, 2, 1, 0, this.postProcessBlockMetadata(Blocks.WOODEN_DOOR, 1));
+        this.placeWoodenDoor(var1, var3, var2, 2, 1, 0, Direction.byIdHorizontal(this.postProcessBlockMetadata(Blocks.WOODEN_DOOR, 1)));
         if (this.getBlock(var1, 2, 0, -1, var3).getMaterial() == Material.AIR && this.getBlock(var1, 2, -1, -1, var3).getMaterial() != Material.AIR) {
             this.setBlockWithMetadata(var1, Blocks.STONE_STAIRS, this.postProcessBlockMetadata(Blocks.STONE_STAIRS, 3), 2, 0, -1, var3);
         }
@@ -97,7 +97,7 @@ public class VillagePieces__ButcherHouse extends VillagePieces__VillagePiece {
         this.setBlockWithMetadata(var1, Blocks.AIR, 0, 6, 1, 5, var3);
         this.setBlockWithMetadata(var1, Blocks.AIR, 0, 6, 2, 5, var3);
         this.setBlockWithMetadata(var1, Blocks.TORCH, 0, 6, 3, 4, var3);
-        this.placeWoodenDoor(var1, var3, var2, 6, 1, 5, this.postProcessBlockMetadata(Blocks.WOODEN_DOOR, 1));
+        this.placeWoodenDoor(var1, var3, var2, 6, 1, 5, Direction.byIdHorizontal(this.postProcessBlockMetadata(Blocks.WOODEN_DOOR, 1)));
 
         for (int var8 = 0; var8 < 5; var8++) {
             for (int var9 = 0; var9 < 9; var9++) {
@@ -111,8 +111,8 @@ public class VillagePieces__ButcherHouse extends VillagePieces__VillagePiece {
     }
 
     @Override
-    protected int getVillagerProfession(int var1) {
-        return var1 == 0 ? 4 : 0;
+    protected int getVillagerProfession(int var1, int var2) {
+        return var1 == 0 ? 4 : super.getVillagerProfession(var1, var2);
     }
 }
 

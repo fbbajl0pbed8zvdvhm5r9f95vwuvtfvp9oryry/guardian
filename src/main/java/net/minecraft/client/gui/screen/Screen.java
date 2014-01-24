@@ -51,7 +51,9 @@ public class Screen extends GuiElement {
     protected void keyPressed(char var1, int var2) {
         if (var2 == 1) {
             this.minecraft.openScreen(null);
-            this.minecraft.lockMouse();
+            if (this.minecraft.screen == null) {
+                this.minecraft.lockMouse();
+            }
         }
     }
 

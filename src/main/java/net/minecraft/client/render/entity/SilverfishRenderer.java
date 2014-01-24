@@ -27,7 +27,7 @@ public class SilverfishRenderer extends MobRenderer {
     }
 
     protected int bindTexture(SilverfishEntity var1, int var2, float var3) {
-        return -1;
+        return 0;
     }
 }
 

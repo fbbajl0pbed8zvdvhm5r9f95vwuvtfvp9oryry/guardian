@@ -3,6 +3,7 @@ package net.minecraft.block.entity;
 import io.netty.buffer.ByteBuf;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.Entity;
 import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -45,6 +46,11 @@ class CommandBlockBlockEntity__5773788 extends CommandExecutor {
         var1.writeInt(this.f_6355719.pos.getX());
         var1.writeInt(this.f_6355719.pos.getY());
         var1.writeInt(this.f_6355719.pos.getZ());
+    }
+
+    @Override
+    public Entity asEntity() {
+        return null;
     }
 }
 

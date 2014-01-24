@@ -94,14 +94,15 @@ public class LakeFeature extends Feature {
         for (int var34 = 0; var34 < 16; var34++) {
             for (int var39 = 0; var39 < 16; var39++) {
                 for (int var43 = 4; var43 < 8; var43++) {
-                    if (var4[(var34 * 16 + var39) * 8 + var43]
-                        && var1.getBlock(new BlockPos(var3.getX() + var34, var3.getY() + var43 - 1, var3.getZ() + var39)) == Blocks.DIRT
-                        && var1.getLight(LightType.SKY, var3.add(var34, var43, var39)) > 0) {
-                        Biome var47 = var1.getBiome(new BlockPos(var3.getX() + var34, 0, var3.getZ() + var39));
-                        if (var47.surfaceBlock == Blocks.MYCELIUM) {
-                            var1.setBlockWithMetadata(new BlockPos(var3.getX() + var34, var3.getY() + var43 - 1, var3.getZ() + var39), Blocks.MYCELIUM, 0, 2);
-                        } else {
-                            var1.setBlockWithMetadata(new BlockPos(var3.getX() + var34, var3.getY() + var43 - 1, var3.getZ() + var39), Blocks.GRASS, 0, 2);
+                    if (var4[(var34 * 16 + var39) * 8 + var43]) {
+                        BlockPos var47 = var3.add(var34, var43 - 1, var39);
+                        if (var1.getBlock(var47) == Blocks.DIRT && var1.getLight(LightType.SKY, var3.add(var34, var43, var39)) > 0) {
+                            Biome var49 = var1.getBiome(var47);
+                            if (var49.surfaceBlock == Blocks.MYCELIUM) {
+                                var1.setBlockWithMetadata(var47, Blocks.MYCELIUM, 0, 2);
+                            } else {
+                                var1.setBlockWithMetadata(var47, Blocks.GRASS, 0, 2);
+                            }
                         }
                     }
                 }

@@ -23,7 +23,6 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributeContainer;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.mob.MobEntity;
-import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.projectile.EggEntity;
@@ -386,7 +385,7 @@ public class TrackedEntity {
             return new AddEntityS2CPacket(this.entity, 1);
         }
 
-        if (this.entity instanceof SpawnableEntity || this.entity instanceof EnderDragonEntity) {
+        if (this.entity instanceof SpawnableEntity) {
             this.lastHeadYaw = MathHelper.floor(this.entity.getHeadYaw() * 256.0F / 360.0F);
             return new AddMobS2CPacket((LivingEntity)this.entity);
         }
@@ -428,17 +427,17 @@ public class TrackedEntity {
         if (this.entity instanceof ProjectileEntity) {
             ProjectileEntity var6 = (ProjectileEntity)this.entity;
             AddEntityS2CPacket var11 = null;
-            byte var3 = 63;
+            byte var14 = 63;
             if (this.entity instanceof SmallFireballEntity) {
-                var3 = 64;
+                var14 = 64;
             } else if (this.entity instanceof WitherSkullEntity) {
-                var3 = 66;
+                var14 = 66;
             }
 
             if (var6.shooter != null) {
-                var11 = new AddEntityS2CPacket(this.entity, var3, ((ProjectileEntity)this.entity).shooter.getNetworkId());
+                var11 = new AddEntityS2CPacket(this.entity, var14, ((ProjectileEntity)this.entity).shooter.getNetworkId());
             } else {
-                var11 = new AddEntityS2CPacket(this.entity, var3, 0);
+                var11 = new AddEntityS2CPacket(this.entity, var14, 0);
             }
 
             var11.setVelocityX((int)(var6.accelerationX * 8000.0));
@@ -459,16 +458,18 @@ public class TrackedEntity {
         } else if (this.entity instanceof ItemFrameEntity) {
             ItemFrameEntity var4 = (ItemFrameEntity)this.entity;
             AddEntityS2CPacket var10 = new AddEntityS2CPacket(this.entity, 71, var4.dir.getIdHorizontal());
-            var10.setX(MathHelper.floor(var4.blockX * 32));
-            var10.setY(MathHelper.floor(var4.blockY * 32));
-            var10.setZ(MathHelper.floor(var4.blockZ * 32));
+            BlockPos var13 = var4.getBlockPos();
+            var10.setX(MathHelper.floor(var13.getX() * 32));
+            var10.setY(MathHelper.floor(var13.getY() * 32));
+            var10.setZ(MathHelper.floor(var13.getZ() * 32));
             return var10;
         } else if (this.entity instanceof LeadKnotEntity) {
             LeadKnotEntity var1 = (LeadKnotEntity)this.entity;
             AddEntityS2CPacket var2 = new AddEntityS2CPacket(this.entity, 77);
-            var2.setX(MathHelper.floor(var1.blockX * 32));
-            var2.setY(MathHelper.floor(var1.blockY * 32));
-            var2.setZ(MathHelper.floor(var1.blockZ * 32));
+            BlockPos var3 = var1.getBlockPos();
+            var2.setX(MathHelper.floor(var3.getX() * 32));
+            var2.setY(MathHelper.floor(var3.getY() * 32));
+            var2.setZ(MathHelper.floor(var3.getZ() * 32));
             return var2;
         } else if (this.entity instanceof ExperienceOrbEntity) {
             return new AddExperienceOrbS2CPacket((ExperienceOrbEntity)this.entity);

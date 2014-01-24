@@ -68,6 +68,9 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
         var3 += var1 * 20;
         if (var3 > 0) {
             var3 = 0;
+            if (var4 < 0) {
+                this.onGrowUp();
+            }
         }
 
         int var5 = var3 - var4;
@@ -133,10 +136,16 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
             int var1 = this.getBreedingAge();
             if (var1 < 0) {
                 this.setBreedingAge(++var1);
+                if (var1 == 0) {
+                    this.onGrowUp();
+                }
             } else if (var1 > 0) {
                 this.setBreedingAge(--var1);
             }
         }
+    }
+
+    protected void onGrowUp() {
     }
 
     @Override

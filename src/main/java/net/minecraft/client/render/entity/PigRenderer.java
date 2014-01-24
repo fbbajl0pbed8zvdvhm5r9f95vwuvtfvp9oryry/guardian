@@ -21,7 +21,7 @@ public class PigRenderer extends MobRenderer {
             this.bindTexture(PIG_SADDLE_LOCATION);
             return 1;
         } else {
-            return -1;
+            return 0;
         }
     }
 

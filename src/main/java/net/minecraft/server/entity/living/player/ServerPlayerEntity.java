@@ -57,6 +57,8 @@ import net.minecraft.network.packet.s2c.play.InventoryMenuSlotContentS2CPacket;
 import net.minecraft.network.packet.s2c.play.OpenInventoryMenuS2CPacket;
 import net.minecraft.network.packet.s2c.play.OpenSignEditorS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerAbilitiesS2CPacket;
+import net.minecraft.network.packet.s2c.play.PlayerCombatS2CPacket;
+import net.minecraft.network.packet.s2c.play.PlayerCombatS2CPacket__Event;
 import net.minecraft.network.packet.s2c.play.PlayerHealthS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerSleepS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerXpS2CPacket;
@@ -184,6 +186,18 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
+    public void enterCombat() {
+        super.enterCombat();
+        this.networkHandler.sendPacket(new PlayerCombatS2CPacket(this.getDamageTracker(), PlayerCombatS2CPacket__Event.ENTER_COMBAT));
+    }
+
+    @Override
+    public void endCombat() {
+        super.endCombat();
+        this.networkHandler.sendPacket(new PlayerCombatS2CPacket(this.getDamageTracker(), PlayerCombatS2CPacket__Event.END_COMBAT));
+    }
+
+    @Override
     public void tick() {
         this.interactionManager.tick();
         this.spawnProtectionTicks--;
@@ -198,7 +212,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         }
 
         while (!this.removedEntities.isEmpty()) {
-            int var1 = Math.min(this.removedEntities.size(), 127);
+            int var1 = Math.min(this.removedEntities.size(), Integer.MAX_VALUE);
             int[] var2 = new int[var1];
             Iterator var3 = this.removedEntities.iterator();
             int var4 = 0;
@@ -364,7 +378,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     @Override
     public boolean takeDamage(DamageSource var1, float var2) {
-        if (this.isInvulnerable()) {
+        if (this.isInvulnerable(var1)) {
             return false;
         }
 

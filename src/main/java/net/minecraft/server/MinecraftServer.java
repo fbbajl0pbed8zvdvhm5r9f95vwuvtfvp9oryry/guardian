@@ -325,7 +325,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
                 long var1 = getTimeMillis();
                 long var51 = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus__Version("14w03b", 6));
+                this.status.setVersion(new ServerStatus__Version("14w04b", 8));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -660,7 +660,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     public String getGameVersion() {
-        return "14w03b";
+        return "14w04b";
     }
 
     public int getPlayerCount() {
@@ -1041,6 +1041,11 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     @Override
     public World getCommandSourceWorld() {
         return this.worlds[0];
+    }
+
+    @Override
+    public Entity asEntity() {
+        return null;
     }
 
     public int getSpawnProtectionRadius() {

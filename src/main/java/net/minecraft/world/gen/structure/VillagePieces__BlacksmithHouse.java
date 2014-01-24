@@ -7,6 +7,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
@@ -106,26 +107,21 @@ public class VillagePieces__BlacksmithHouse extends VillagePieces__VillagePiece 
         this.setBlockWithMetadata(var1, Blocks.PLANKS, 0, 1, 1, 5, var3);
         this.setBlockWithMetadata(var1, Blocks.OAK_STAIRS, this.postProcessBlockMetadata(Blocks.OAK_STAIRS, 3), 2, 1, 5, var3);
         this.setBlockWithMetadata(var1, Blocks.OAK_STAIRS, this.postProcessBlockMetadata(Blocks.OAK_STAIRS, 1), 1, 1, 4, var3);
-        if (!this.hasChest) {
-            int var4 = this.transformY(1);
-            int var5 = this.transformX(5, 5);
-            int var6 = this.transformZ(5, 5);
-            if (var3.contains(var5, var4, var6)) {
-                this.hasChest = true;
-                this.placeChestWithLoot(var1, var3, var2, 5, 1, 5, LOOT_ENTRIES, 3 + var2.nextInt(6));
+        if (!this.hasChest && var3.contains(new BlockPos(this.transformX(5, 5), this.transformY(1), this.transformZ(5, 5)))) {
+            this.hasChest = true;
+            this.placeChestWithLoot(var1, var3, var2, 5, 1, 5, LOOT_ENTRIES, 3 + var2.nextInt(6));
+        }
+
+        for (int var4 = 6; var4 <= 8; var4++) {
+            if (this.getBlock(var1, var4, 0, -1, var3).getMaterial() == Material.AIR && this.getBlock(var1, var4, -1, -1, var3).getMaterial() != Material.AIR) {
+                this.setBlockWithMetadata(var1, Blocks.STONE_STAIRS, this.postProcessBlockMetadata(Blocks.STONE_STAIRS, 3), var4, 0, -1, var3);
             }
         }
 
-        for (int var7 = 6; var7 <= 8; var7++) {
-            if (this.getBlock(var1, var7, 0, -1, var3).getMaterial() == Material.AIR && this.getBlock(var1, var7, -1, -1, var3).getMaterial() != Material.AIR) {
-                this.setBlockWithMetadata(var1, Blocks.STONE_STAIRS, this.postProcessBlockMetadata(Blocks.STONE_STAIRS, 3), var7, 0, -1, var3);
-            }
-        }
-
-        for (int var8 = 0; var8 < 7; var8++) {
-            for (int var9 = 0; var9 < 10; var9++) {
-                this.fillAirColumnUp(var1, var9, 6, var8, var3);
-                this.fillColumnDown(var1, Blocks.COBBLESTONE, 0, var9, -1, var8, var3);
+        for (int var6 = 0; var6 < 7; var6++) {
+            for (int var5 = 0; var5 < 10; var5++) {
+                this.fillAirColumnUp(var1, var5, 6, var6, var3);
+                this.fillColumnDown(var1, Blocks.COBBLESTONE, 0, var5, -1, var6, var3);
             }
         }
 
@@ -134,7 +130,7 @@ public class VillagePieces__BlacksmithHouse extends VillagePieces__VillagePiece 
     }
 
     @Override
-    protected int getVillagerProfession(int var1) {
+    protected int getVillagerProfession(int var1, int var2) {
         return 3;
     }
 }

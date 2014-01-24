@@ -4,6 +4,7 @@ import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtException;
@@ -90,8 +91,24 @@ public class FillCommand extends AbstractCommand {
                             if (!var2[8].equals("outline") && !var2[8].equals("hollow")) {
                                 if (var2[8].equals("destroy")) {
                                     var10.breakBlock(var16, true);
-                                } else if (var2[8].equals("keep") && !var10.isAir(var16)) {
-                                    continue;
+                                } else if (var2[8].equals("keep")) {
+                                    if (!var10.isAir(var16)) {
+                                        continue;
+                                    }
+                                } else if (var2[8].equals("replace") && !var5.hasBlockEntity()) {
+                                    if (var2.length > 9) {
+                                        Block var17 = AbstractCommand.parseBlock(var1, var2[9]);
+                                        if (var10.getBlock(var16) != var17) {
+                                            continue;
+                                        }
+                                    }
+
+                                    if (var2.length > 10) {
+                                        int var29 = AbstractCommand.parseInt(var2[10]);
+                                        if (var10.getBlockMetadata(var16) != var29) {
+                                            continue;
+                                        }
+                                    }
                                 }
                             } else if (var15 != var7.getX()
                                 && var15 != var8.getX()
@@ -106,9 +123,13 @@ public class FillCommand extends AbstractCommand {
                             }
                         }
 
-                        BlockEntity var17 = var10.getBlockEntity(var16);
-                        if (var17 != null) {
-                            var10.removeBlockEntity(var16);
+                        BlockEntity var30 = var10.getBlockEntity(var16);
+                        if (var30 != null) {
+                            if (var30 instanceof Inventory) {
+                                ((Inventory)var30).clear();
+                            }
+
+                            var10.setBlockWithMetadata(var16, Blocks.AIR, 0, 4);
                         }
 
                         if (var10.setBlockWithMetadata(var16, var5, var6, 2)) {
@@ -137,8 +158,8 @@ public class FillCommand extends AbstractCommand {
                             || var24 == var7.getZ()
                             || var24 == var8.getZ()) {
                             BlockPos var28 = new BlockPos(var27, var26, var24);
-                            Block var29 = var10.getBlock(var28);
-                            var10.onBlockChanged(var28, var29);
+                            Block var31 = var10.getBlock(var28);
+                            var10.onBlockChanged(var28, var31);
                         }
                     }
                 }

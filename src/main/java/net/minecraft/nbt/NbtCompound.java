@@ -27,18 +27,19 @@ public class NbtCompound extends NbtElement {
     }
 
     @Override
-    void read(DataInput var1, int var2) {
+    void read(DataInput var1, int var2, NbtReadLimiter var3) {
         if (var2 > 512) {
             throw new RuntimeException("Tried to read NBT tag with too high complexity, depth > 512");
         }
 
         this.elements.clear();
 
-        byte var3;
-        while ((var3 = readByte(var1)) != 0) {
-            String var4 = readString(var1);
-            NbtElement var5 = createElement(var3, var4, var1, var2 + 1);
-            this.elements.put(var4, var5);
+        byte var4;
+        while ((var4 = readByte(var1, var3)) != 0) {
+            String var5 = readString(var1, var3);
+            var3.read(16 * var5.length());
+            NbtElement var6 = createElement(var4, var5, var1, var2 + 1, var3);
+            this.elements.put(var5, var6);
         }
     }
 
@@ -283,26 +284,26 @@ public class NbtCompound extends NbtElement {
         }
     }
 
-    private static byte readByte(DataInput var0) {
+    private static byte readByte(DataInput var0, NbtReadLimiter var1) {
         return var0.readByte();
     }
 
-    private static String readString(DataInput var0) {
+    private static String readString(DataInput var0, NbtReadLimiter var1) {
         return var0.readUTF();
     }
 
-    static NbtElement createElement(byte var0, String var1, DataInput var2, int var3) {
-        NbtElement var4 = NbtElement.create(var0);
+    static NbtElement createElement(byte var0, String var1, DataInput var2, int var3, NbtReadLimiter var4) {
+        NbtElement var5 = NbtElement.create(var0);
 
         try {
-            var4.read(var2, var3);
-            return var4;
-        } catch (IOException var8) {
-            CrashReport var6 = CrashReport.of(var8, "Loading NBT data");
-            CrashReportCategory var7 = var6.addCategory("NBT Tag");
-            var7.add("Tag name", var1);
-            var7.add("Tag type", var0);
-            throw new CrashException(var6);
+            var5.read(var2, var3, var4);
+            return var5;
+        } catch (IOException var9) {
+            CrashReport var7 = CrashReport.of(var9, "Loading NBT data");
+            CrashReportCategory var8 = var7.addCategory("NBT Tag");
+            var8.add("Tag name", var1);
+            var8.add("Tag type", var0);
+            throw new CrashException(var7);
         }
     }
 

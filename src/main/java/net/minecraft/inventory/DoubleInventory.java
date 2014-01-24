@@ -160,5 +160,11 @@ public class DoubleInventory implements LockableMenuProvider {
     public InventoryMenu createMenu(PlayerInventory var1) {
         return new ChestMenu(var1, this);
     }
+
+    @Override
+    public void clear() {
+        this.inventory1.clear();
+        this.inventory2.clear();
+    }
 }
 

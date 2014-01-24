@@ -56,11 +56,17 @@ public class BatModel extends Model {
 
     @Override
     public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        BatEntity var8 = (BatEntity)var1;
-        if (var8.isRoosting()) {
-            float var9 = 180.0F / (float)Math.PI;
-            this.head.rotationX = var6 / (180.0F / (float)Math.PI);
-            this.head.rotationY = (float) Math.PI - var5 / (180.0F / (float)Math.PI);
+        this.setupAnimation(var2, var3, var4, var5, var6, var7, var1);
+        this.head.render(var7);
+        this.body.render(var7);
+    }
+
+    @Override
+    public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
+        if (((BatEntity)var7).isRoosting()) {
+            float var8 = 180.0F / (float)Math.PI;
+            this.head.rotationX = var5 / (180.0F / (float)Math.PI);
+            this.head.rotationY = (float) Math.PI - var4 / (180.0F / (float)Math.PI);
             this.head.rotationZ = (float) Math.PI;
             this.head.setPos(0.0F, -2.0F, 0.0F);
             this.rightWing.setPos(-3.0F, 0.0F, 3.0F);
@@ -73,23 +79,20 @@ public class BatModel extends Model {
             this.leftWing.rotationY = -this.rightWing.rotationY;
             this.leftWingTip.rotationY = -this.rightWingTip.rotationY;
         } else {
-            float var10 = 180.0F / (float)Math.PI;
-            this.head.rotationX = var6 / (180.0F / (float)Math.PI);
-            this.head.rotationY = var5 / (180.0F / (float)Math.PI);
+            float var9 = 180.0F / (float)Math.PI;
+            this.head.rotationX = var5 / (180.0F / (float)Math.PI);
+            this.head.rotationY = var4 / (180.0F / (float)Math.PI);
             this.head.rotationZ = 0.0F;
             this.head.setPos(0.0F, 0.0F, 0.0F);
             this.rightWing.setPos(0.0F, 0.0F, 0.0F);
             this.leftWing.setPos(0.0F, 0.0F, 0.0F);
-            this.body.rotationX = (float) (Math.PI / 4) + MathHelper.cos(var4 * 0.1F) * 0.15F;
+            this.body.rotationX = (float) (Math.PI / 4) + MathHelper.cos(var3 * 0.1F) * 0.15F;
             this.body.rotationY = 0.0F;
-            this.rightWing.rotationY = MathHelper.cos(var4 * 1.3F) * (float) Math.PI * 0.25F;
+            this.rightWing.rotationY = MathHelper.cos(var3 * 1.3F) * (float) Math.PI * 0.25F;
             this.leftWing.rotationY = -this.rightWing.rotationY;
             this.rightWingTip.rotationY = this.rightWing.rotationY * 0.5F;
             this.leftWingTip.rotationY = -this.rightWing.rotationY * 0.5F;
         }
-
-        this.head.render(var7);
-        this.body.render(var7);
     }
 }
 

@@ -126,7 +126,7 @@ public class CreateWorldScreen extends Screen {
     }
 
     private void updateSettingsLabels() {
-        this.gameMode.message = I18n.translate("selectWorld.gameMode") + " " + I18n.translate("selectWorld.gameMode." + this.gameModeName);
+        this.gameMode.message = I18n.translate("selectWorld.gameMode") + ": " + I18n.translate("selectWorld.gameMode." + this.gameModeName);
         this.firstGameModeDescriptionLine = I18n.translate("selectWorld.gameMode." + this.gameModeName + ".line1");
         this.secondGameModeDescriptionLine = I18n.translate("selectWorld.gameMode." + this.gameModeName + ".line2");
         this.generateStructures.message = I18n.translate("selectWorld.mapFeatures") + " ";

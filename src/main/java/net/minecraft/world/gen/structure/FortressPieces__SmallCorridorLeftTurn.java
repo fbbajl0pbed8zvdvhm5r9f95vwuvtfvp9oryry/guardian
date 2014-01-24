@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
@@ -55,21 +56,16 @@ public class FortressPieces__SmallCorridorLeftTurn extends FortressPieces__Fortr
         this.fillWithOutline(var1, var3, 0, 2, 4, 3, 5, 4, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
         this.fillWithOutline(var1, var3, 1, 3, 4, 1, 4, 4, Blocks.NETHER_BRICK_FENCE, Blocks.NETHER_BRICKS, false);
         this.fillWithOutline(var1, var3, 3, 3, 4, 3, 4, 4, Blocks.NETHER_BRICK_FENCE, Blocks.NETHER_BRICKS, false);
-        if (this.hasChest) {
-            int var4 = this.transformY(2);
-            int var5 = this.transformX(3, 3);
-            int var6 = this.transformZ(3, 3);
-            if (var3.contains(var5, var4, var6)) {
-                this.hasChest = false;
-                this.placeChestWithLoot(var1, var3, var2, 3, 2, 3, LOOT_ENTRIES, 2 + var2.nextInt(4));
-            }
+        if (this.hasChest && var3.contains(new BlockPos(this.transformX(3, 3), this.transformY(2), this.transformZ(3, 3)))) {
+            this.hasChest = false;
+            this.placeChestWithLoot(var1, var3, var2, 3, 2, 3, LOOT_ENTRIES, 2 + var2.nextInt(4));
         }
 
         this.fillWithOutline(var1, var3, 0, 6, 0, 4, 6, 4, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
 
-        for (int var7 = 0; var7 <= 4; var7++) {
-            for (int var8 = 0; var8 <= 4; var8++) {
-                this.fillColumnDown(var1, Blocks.NETHER_BRICKS, 0, var7, -1, var8, var3);
+        for (int var4 = 0; var4 <= 4; var4++) {
+            for (int var5 = 0; var5 <= 4; var5++) {
+                this.fillColumnDown(var1, Blocks.NETHER_BRICKS, 0, var4, -1, var5, var3);
             }
         }
 

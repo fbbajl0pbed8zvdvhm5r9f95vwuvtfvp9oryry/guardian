@@ -17,13 +17,9 @@ public class DoublePlantFeature extends Feature {
         boolean var4 = false;
 
         for (int var5 = 0; var5 < 64; var5++) {
-            int var6 = var3.getX() + var2.nextInt(8) - var2.nextInt(8);
-            int var7 = var3.getY() + var2.nextInt(4) - var2.nextInt(4);
-            int var8 = var3.getZ() + var2.nextInt(8) - var2.nextInt(8);
-            if (var1.isAir(new BlockPos(var6, var7, var8))
-                && (!var1.dimension.hasNoSky() || var7 < 254)
-                && Blocks.DOUBLE_PLANT.canBePlaced(var1, new BlockPos(var6, var7, var8))) {
-                Blocks.DOUBLE_PLANT.place(var1, new BlockPos(var6, var7, var8), this.variant, 2);
+            BlockPos var6 = new BlockPos(var2.nextInt(8) - var2.nextInt(8), var2.nextInt(4) - var2.nextInt(4), var2.nextInt(8) - var2.nextInt(8));
+            if (var1.isAir(var6) && (!var1.dimension.hasNoSky() || var6.getY() < 254) && Blocks.DOUBLE_PLANT.canBePlaced(var1, var6)) {
+                Blocks.DOUBLE_PLANT.place(var1, var6, this.variant, 2);
                 var4 = true;
             }
         }

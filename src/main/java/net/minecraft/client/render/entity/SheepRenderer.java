@@ -38,7 +38,7 @@ public class SheepRenderer extends MobRenderer {
 
             return 1;
         } else {
-            return -1;
+            return 0;
         }
     }
 

@@ -216,17 +216,6 @@ public class MathHelper {
         return var5;
     }
 
-    static {
-        for (int var0 = 0; var0 < 65536; var0++) {
-            SINE_TABLE[var0] = (float)Math.sin(var0 * Math.PI * 2.0 / 65536.0);
-        }
-
-        MULTIPLY_DE_BRUIJN_BIT_POSITION = new int[]{
-            0, 1, 28, 2, 29, 14, 24, 3, 30, 22, 20, 15, 25, 17, 4, 8, 31, 27, 13, 23, 21, 19, 16, 7, 26, 12, 18, 6, 11, 5, 10, 9
-        };
-    }
-
-    @Environment(EnvType.CLIENT)
     public static int smallestEncompassingPowerOfTwo(int var0) {
         int var1 = var0 - 1;
         var1 |= var1 >> 1;
@@ -237,20 +226,27 @@ public class MathHelper {
         return var1 + 1;
     }
 
-    @Environment(EnvType.CLIENT)
     private static boolean isPowerOfTwo(int var0) {
         return var0 != 0 && (var0 & var0 - 1) == 0;
     }
 
-    @Environment(EnvType.CLIENT)
     private static int log2DeBruijn(int var0) {
         var0 = isPowerOfTwo(var0) ? var0 : smallestEncompassingPowerOfTwo(var0);
         return MULTIPLY_DE_BRUIJN_BIT_POSITION[(int)(var0 * 125613361L >> 27) & 31];
     }
 
-    @Environment(EnvType.CLIENT)
     public static int log2(int var0) {
         return log2DeBruijn(var0) - (isPowerOfTwo(var0) ? 0 : 1);
+    }
+
+    static {
+        for (int var0 = 0; var0 < 65536; var0++) {
+            SINE_TABLE[var0] = (float)Math.sin(var0 * Math.PI * 2.0 / 65536.0);
+        }
+
+        MULTIPLY_DE_BRUIJN_BIT_POSITION = new int[]{
+            0, 1, 28, 2, 29, 14, 24, 3, 30, 22, 20, 15, 25, 17, 4, 8, 31, 27, 13, 23, 21, 19, 16, 7, 26, 12, 18, 6, 11, 5, 10, 9
+        };
     }
 }
 

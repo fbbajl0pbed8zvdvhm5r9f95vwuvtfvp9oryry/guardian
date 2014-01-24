@@ -12,10 +12,12 @@ import java.nio.ByteOrder;
 import java.nio.channels.GatheringByteChannel;
 import java.nio.channels.ScatteringByteChannel;
 import java.nio.charset.Charset;
+import java.util.UUID;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtReadLimiter;
 import net.minecraft.util.math.BlockPos;
 
 public class PacketByteBuf extends ByteBuf {
@@ -38,13 +40,11 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     public BlockPos readBlockPos() {
-        return new BlockPos(this.readInt(), this.readUnsignedByte(), this.readInt());
+        return BlockPos.fromLong(this.readLong());
     }
 
     public void writeBlockPos(BlockPos var1) {
-        this.writeInt(var1.getX());
-        this.writeByte(var1.getY());
-        this.writeInt(var1.getZ());
+        this.writeLong(var1.toLong());
     }
 
     public int readVarInt() {
@@ -61,6 +61,15 @@ public class PacketByteBuf extends ByteBuf {
         } while ((var3 & 128) == 128);
 
         return var1;
+    }
+
+    public void writeUuid(UUID var1) {
+        this.writeLong(var1.getMostSignificantBits());
+        this.writeLong(var1.getLeastSignificantBits());
+    }
+
+    public UUID readUuid() {
+        return new UUID(this.readLong(), this.readLong());
     }
 
     public void writeVarInt(int var1) {
@@ -90,7 +99,7 @@ public class PacketByteBuf extends ByteBuf {
 
         byte[] var2 = new byte[var1];
         this.readBytes(var2);
-        return NbtIo.read(var2);
+        return NbtIo.read(var2, new NbtReadLimiter(2097152));
     }
 
     public void writeItem(ItemStack var1) {

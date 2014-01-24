@@ -30,17 +30,17 @@ public class EntityAttributesS2CPacket extends Packet {
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.id = var1.readInt();
+        this.id = var1.readVarInt();
         int var2 = var1.readInt();
 
         for (int var3 = 0; var3 < var2; var3++) {
             String var4 = var1.readString(64);
             double var5 = var1.readDouble();
             ArrayList var7 = Lists.newArrayList();
-            short var8 = var1.readShort();
+            int var8 = var1.readVarInt();
 
             for (int var9 = 0; var9 < var8; var9++) {
-                UUID var10 = new UUID(var1.readLong(), var1.readLong());
+                UUID var10 = var1.readUuid();
                 var7.add(new AttributeModifier(var10, "Unknown synced attribute modifier", var1.readDouble(), var1.readByte()));
             }
 
@@ -50,17 +50,16 @@ public class EntityAttributesS2CPacket extends Packet {
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeInt(this.id);
+        var1.writeVarInt(this.id);
         var1.writeInt(this.entries.size());
 
         for (EntityAttributesS2CPacket__Entry var3 : this.entries) {
             var1.writeString(var3.getId());
             var1.writeDouble(var3.getBaseValue());
-            var1.writeShort(var3.getModifiers().size());
+            var1.writeVarInt(var3.getModifiers().size());
 
             for (AttributeModifier var5 : var3.getModifiers()) {
-                var1.writeLong(var5.getId().getMostSignificantBits());
-                var1.writeLong(var5.getId().getLeastSignificantBits());
+                var1.writeUuid(var5.getId());
                 var1.writeDouble(var5.get());
                 var1.writeByte(var5.getOperation());
             }

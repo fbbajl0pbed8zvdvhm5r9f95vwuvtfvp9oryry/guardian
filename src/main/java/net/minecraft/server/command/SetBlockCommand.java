@@ -2,7 +2,9 @@ package net.minecraft.server.command;
 
 import java.util.List;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtException;
@@ -65,6 +67,10 @@ public class SetBlockCommand extends AbstractCommand {
             if (var2.length >= 6) {
                 if (var2[5].equals("destroy")) {
                     var6.breakBlock(var3, true);
+                    if (var4 == Blocks.AIR) {
+                        sendSuccess(var1, "commands.setblock.success");
+                        return;
+                    }
                 } else if (var2[5].equals("keep") && !var6.isAir(var3)) {
                     throw new CommandException("commands.setblock.noChange");
                 }
@@ -72,7 +78,11 @@ public class SetBlockCommand extends AbstractCommand {
 
             BlockEntity var12 = var6.getBlockEntity(var3);
             if (var12 != null) {
-                var6.removeBlockEntity(var3);
+                if (var12 instanceof Inventory) {
+                    ((Inventory)var12).clear();
+                }
+
+                var6.setBlockWithMetadata(var3, Blocks.AIR, 0, 4);
             }
 
             if (!var6.setBlockWithMetadata(var3, var4, var5, 3)) {

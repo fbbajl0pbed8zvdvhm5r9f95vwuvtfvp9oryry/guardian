@@ -24,7 +24,7 @@ public class SpiderRenderer extends MobRenderer {
 
     protected int bindTexture(SpiderEntity var1, int var2, float var3) {
         if (var2 != 0) {
-            return -1;
+            return 0;
         }
 
         this.bindTexture(SPIDER_EYES_LOCATION);

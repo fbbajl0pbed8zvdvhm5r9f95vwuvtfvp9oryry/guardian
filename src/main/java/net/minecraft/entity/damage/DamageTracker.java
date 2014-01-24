@@ -152,6 +152,10 @@ public class DamageTracker {
         return var1.getFallLocation() == null ? "generic" : var1.getFallLocation();
     }
 
+    public int getDuration() {
+        return this.inCombatWithMob ? this.entity.ticks - this.ageOfLastDamage : this.lastStatusChangeAge - this.ageOfLastDamage;
+    }
+
     private void clearFallLocation() {
         this.nextFallLocation = null;
     }
@@ -169,6 +173,10 @@ public class DamageTracker {
 
             this.records.clear();
         }
+    }
+
+    public LivingEntity getPlayer() {
+        return this.entity;
     }
 }
 

@@ -53,101 +53,102 @@ public class HugeMushroomFeature extends Feature {
                 return false;
             }
 
-            Block var14 = var1.getBlock(var3.down());
-            if (var14 != Blocks.DIRT && var14 != Blocks.GRASS && var14 != Blocks.MYCELIUM) {
+            Block var15 = var1.getBlock(var3.down());
+            if (var15 != Blocks.DIRT && var15 != Blocks.GRASS && var15 != Blocks.MYCELIUM) {
                 return false;
             }
 
-            int var15 = var3.getY() + var5;
+            int var16 = var3.getY() + var5;
             if (var4 == 1) {
-                var15 = var3.getY() + var5 - 3;
+                var16 = var3.getY() + var5 - 3;
             }
 
-            for (int var16 = var15; var16 <= var3.getY() + var5; var16++) {
-                int var18 = 1;
-                if (var16 < var3.getY() + var5) {
-                    var18++;
+            for (int var17 = var16; var17 <= var3.getY() + var5; var17++) {
+                int var19 = 1;
+                if (var17 < var3.getY() + var5) {
+                    var19++;
                 }
 
                 if (var4 == 0) {
-                    var18 = 3;
+                    var19 = 3;
                 }
 
-                for (int var20 = var3.getX() - var18; var20 <= var3.getX() + var18; var20++) {
-                    for (int var12 = var3.getZ() - var18; var12 <= var3.getZ() + var18; var12++) {
+                for (int var21 = var3.getX() - var19; var21 <= var3.getX() + var19; var21++) {
+                    for (int var12 = var3.getZ() - var19; var12 <= var3.getZ() + var19; var12++) {
                         int var13 = 5;
-                        if (var20 == var3.getX() - var18) {
+                        if (var21 == var3.getX() - var19) {
                             var13--;
                         }
 
-                        if (var20 == var3.getX() + var18) {
+                        if (var21 == var3.getX() + var19) {
                             var13++;
                         }
 
-                        if (var12 == var3.getZ() - var18) {
+                        if (var12 == var3.getZ() - var19) {
                             var13 -= 3;
                         }
 
-                        if (var12 == var3.getZ() + var18) {
+                        if (var12 == var3.getZ() + var19) {
                             var13 += 3;
                         }
 
-                        if (var4 == 0 || var16 < var3.getY() + var5) {
-                            if ((var20 == var3.getX() - var18 || var20 == var3.getX() + var18)
-                                && (var12 == var3.getZ() - var18 || var12 == var3.getZ() + var18)) {
+                        if (var4 == 0 || var17 < var3.getY() + var5) {
+                            if ((var21 == var3.getX() - var19 || var21 == var3.getX() + var19)
+                                && (var12 == var3.getZ() - var19 || var12 == var3.getZ() + var19)) {
                                 continue;
                             }
 
-                            if (var20 == var3.getX() - (var18 - 1) && var12 == var3.getZ() - var18) {
+                            if (var21 == var3.getX() - (var19 - 1) && var12 == var3.getZ() - var19) {
                                 var13 = 1;
                             }
 
-                            if (var20 == var3.getX() - var18 && var12 == var3.getZ() - (var18 - 1)) {
+                            if (var21 == var3.getX() - var19 && var12 == var3.getZ() - (var19 - 1)) {
                                 var13 = 1;
                             }
 
-                            if (var20 == var3.getX() + (var18 - 1) && var12 == var3.getZ() - var18) {
+                            if (var21 == var3.getX() + (var19 - 1) && var12 == var3.getZ() - var19) {
                                 var13 = 3;
                             }
 
-                            if (var20 == var3.getX() + var18 && var12 == var3.getZ() - (var18 - 1)) {
+                            if (var21 == var3.getX() + var19 && var12 == var3.getZ() - (var19 - 1)) {
                                 var13 = 3;
                             }
 
-                            if (var20 == var3.getX() - (var18 - 1) && var12 == var3.getZ() + var18) {
+                            if (var21 == var3.getX() - (var19 - 1) && var12 == var3.getZ() + var19) {
                                 var13 = 7;
                             }
 
-                            if (var20 == var3.getX() - var18 && var12 == var3.getZ() + (var18 - 1)) {
+                            if (var21 == var3.getX() - var19 && var12 == var3.getZ() + (var19 - 1)) {
                                 var13 = 7;
                             }
 
-                            if (var20 == var3.getX() + (var18 - 1) && var12 == var3.getZ() + var18) {
+                            if (var21 == var3.getX() + (var19 - 1) && var12 == var3.getZ() + var19) {
                                 var13 = 9;
                             }
 
-                            if (var20 == var3.getX() + var18 && var12 == var3.getZ() + (var18 - 1)) {
+                            if (var21 == var3.getX() + var19 && var12 == var3.getZ() + (var19 - 1)) {
                                 var13 = 9;
                             }
                         }
 
-                        if (var13 == 5 && var16 < var3.getY() + var5) {
+                        if (var13 == 5 && var17 < var3.getY() + var5) {
                             var13 = 0;
                         }
 
-                        if ((var13 != 0 || var3.getY() >= var3.getY() + var5 - 1) && !var1.getBlock(new BlockPos(var20, var16, var12)).isOpaque()) {
-                            this.setBlockWithMetadata(
-                                var1, new BlockPos(var20, var16, var12), Block.byId(Block.getId(Blocks.BROWN_MUSHROOM_BLOCK) + var4), var13
-                            );
+                        if (var13 != 0 || var3.getY() >= var3.getY() + var5 - 1) {
+                            BlockPos var14 = new BlockPos(var21, var17, var12);
+                            if (!var1.getBlock(var14).isOpaque()) {
+                                this.setBlockWithMetadata(var1, var14, Block.byId(Block.getId(Blocks.BROWN_MUSHROOM_BLOCK) + var4), var13);
+                            }
                         }
                     }
                 }
             }
 
-            for (int var17 = 0; var17 < var5; var17++) {
-                Block var19 = var1.getBlock(var3.up(var17));
-                if (!var19.isOpaque()) {
-                    this.setBlockWithMetadata(var1, var3.up(var17), Block.byId(Block.getId(Blocks.BROWN_MUSHROOM_BLOCK) + var4), 10);
+            for (int var18 = 0; var18 < var5; var18++) {
+                Block var20 = var1.getBlock(var3.up(var18));
+                if (!var20.isOpaque()) {
+                    this.setBlockWithMetadata(var1, var3.up(var18), Block.byId(Block.getId(Blocks.BROWN_MUSHROOM_BLOCK) + var4), 10);
                 }
             }
 

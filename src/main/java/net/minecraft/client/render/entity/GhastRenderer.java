@@ -21,16 +21,15 @@ public class GhastRenderer extends MobRenderer {
     }
 
     protected void applyScale(GhastEntity var1, float var2) {
-        GhastEntity var3 = var1;
-        float var4 = (var3.lastChargeTicks + (var3.chargeTicks - var3.lastChargeTicks) * var2) / 20.0F;
-        if (var4 < 0.0F) {
-            var4 = 0.0F;
+        float var3 = (var1.lastChargeTicks + (var1.chargeTicks - var1.lastChargeTicks) * var2) / 20.0F;
+        if (var3 < 0.0F) {
+            var3 = 0.0F;
         }
 
-        var4 = 1.0F / (var4 * var4 * var4 * var4 * var4 * 2.0F + 1.0F);
-        float var5 = (8.0F + var4) / 2.0F;
-        float var6 = (8.0F + 1.0F / var4) / 2.0F;
-        GL11.glScalef(var6, var5, var6);
+        var3 = 1.0F / (var3 * var3 * var3 * var3 * var3 * 2.0F + 1.0F);
+        float var4 = (8.0F + var3) / 2.0F;
+        float var5 = (8.0F + 1.0F / var3) / 2.0F;
+        GL11.glScalef(var5, var4, var5);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
     }
 }

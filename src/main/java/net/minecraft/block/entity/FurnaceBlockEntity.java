@@ -23,6 +23,7 @@ import net.minecraft.item.ToolItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 
 public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInventory {
     private static final int[] INVENTORY_SLOTS_TOP = new int[]{0};
@@ -32,6 +33,7 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInv
     private int fuelTime;
     private int totalFuelTime;
     private int cookTime;
+    private int totalCookTime;
     private String customName;
 
     @Override
@@ -81,6 +83,12 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInv
         if (var2 != null && var2.size > this.getMaxStackSize()) {
             var2.size = this.getMaxStackSize();
         }
+
+        if (var1 == 0) {
+            this.totalCookTime = this.getTotalCookTime(var2);
+            this.cookTime = 0;
+            this.markDirty();
+        }
     }
 
     @Override
@@ -113,6 +121,7 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInv
 
         this.fuelTime = var1.getShort("BurnTime");
         this.cookTime = var1.getShort("CookTime");
+        this.totalCookTime = var1.getShort("CookTimeTotal");
         this.totalFuelTime = getFuelTime(this.inventory[1]);
         if (var1.contains("CustomName", 8)) {
             this.customName = var1.getString("CustomName");
@@ -124,6 +133,7 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInv
         super.writeNbt(var1);
         var1.putShort("BurnTime", (short)this.fuelTime);
         var1.putShort("CookTime", (short)this.cookTime);
+        var1.putShort("CookTimeTotal", (short)this.totalCookTime);
         NbtList var2 = new NbtList();
 
         for (int var3 = 0; var3 < this.inventory.length; var3++) {
@@ -157,17 +167,17 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInv
 
     @Override
     public void tick() {
-        boolean var1 = this.fuelTime > 0;
+        boolean var1 = this.hasFuel();
         boolean var2 = false;
-        if (this.fuelTime > 0) {
+        if (this.hasFuel()) {
             this.fuelTime--;
         }
 
         if (!this.world.isClient) {
-            if (this.fuelTime != 0 || this.inventory[1] != null && this.inventory[0] != null) {
-                if (this.fuelTime == 0 && this.canCook()) {
+            if (this.hasFuel() || this.inventory[1] != null && this.inventory[0] != null) {
+                if (!this.hasFuel() && this.canCook()) {
                     this.totalFuelTime = this.fuelTime = getFuelTime(this.inventory[1]);
-                    if (this.fuelTime > 0) {
+                    if (this.hasFuel()) {
                         var2 = true;
                         if (this.inventory[1] != null) {
                             this.inventory[1].size--;
@@ -181,25 +191,32 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInv
 
                 if (this.hasFuel() && this.canCook()) {
                     this.cookTime++;
-                    if (this.cookTime == 200) {
+                    if (this.cookTime == this.totalCookTime) {
                         this.cookTime = 0;
+                        this.totalCookTime = this.getTotalCookTime(this.inventory[0]);
                         this.finishCooking();
                         var2 = true;
                     }
                 } else {
                     this.cookTime = 0;
                 }
+            } else if (!this.hasFuel() && this.cookTime > 0) {
+                this.cookTime = MathHelper.clamp(this.cookTime - 2, 0, this.totalCookTime);
             }
 
-            if (var1 != this.fuelTime > 0) {
+            if (var1 != this.hasFuel()) {
                 var2 = true;
-                FurnaceBlock.updateLitState(this.fuelTime > 0, this.world, this.pos);
+                FurnaceBlock.updateLitState(this.hasFuel(), this.world, this.pos);
             }
         }
 
         if (var2) {
             this.markDirty();
         }
+    }
+
+    public int getTotalCookTime(ItemStack var1) {
+        return 200;
     }
 
     private boolean canCook() {
@@ -343,6 +360,8 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInv
                 return this.totalFuelTime;
             case 2:
                 return this.cookTime;
+            case 3:
+                return this.totalCookTime;
             default:
                 return 0;
         }
@@ -359,12 +378,22 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInv
                 break;
             case 2:
                 this.cookTime = var2;
+                break;
+            case 3:
+                this.totalCookTime = var2;
         }
     }
 
     @Override
     public int getDataSize() {
-        return 3;
+        return 4;
+    }
+
+    @Override
+    public void clear() {
+        for (int var1 = 0; var1 < this.inventory.length; var1++) {
+            this.inventory[var1] = null;
+        }
     }
 }
 

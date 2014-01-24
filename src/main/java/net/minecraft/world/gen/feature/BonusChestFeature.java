@@ -32,30 +32,32 @@ public class BonusChestFeature extends Feature {
         var3 = var3.up();
 
         for (int var5 = 0; var5 < 4; var5++) {
-            int var6 = var3.getX() + var2.nextInt(4) - var2.nextInt(4);
-            int var7 = var3.getY() + var2.nextInt(3) - var2.nextInt(3);
-            int var8 = var3.getZ() + var2.nextInt(4) - var2.nextInt(4);
-            if (var1.isAir(new BlockPos(var6, var7, var8)) && World.hasSolidTop(var1, new BlockPos(var6, var7 - 1, var8))) {
-                var1.setBlockWithMetadata(new BlockPos(var6, var7, var8), Blocks.CHEST, 0, 2);
-                ChestBlockEntity var9 = (ChestBlockEntity)var1.getBlockEntity(new BlockPos(var6, var7, var8));
-                if (var9 != null) {
-                    LootEntry.addLoot(var2, this.lootEntries, var9, this.amountOfLoot);
+            BlockPos var6 = var3.add(var2.nextInt(4) - var2.nextInt(4), var2.nextInt(3) - var2.nextInt(3), var2.nextInt(4) - var2.nextInt(4));
+            if (var1.isAir(var6) && World.hasSolidTop(var1, var6.down())) {
+                var1.setBlockWithMetadata(var6, Blocks.CHEST, 0, 2);
+                ChestBlockEntity var7 = (ChestBlockEntity)var1.getBlockEntity(var6);
+                BlockPos var8 = var6.east();
+                BlockPos var9 = var6.west();
+                BlockPos var10 = var6.north();
+                BlockPos var11 = var6.south();
+                if (var7 != null) {
+                    LootEntry.addLoot(var2, this.lootEntries, var7, this.amountOfLoot);
                 }
 
-                if (var1.isAir(new BlockPos(var6 - 1, var7, var8)) && World.hasSolidTop(var1, new BlockPos(var6 - 1, var7 - 1, var8))) {
-                    var1.setBlockWithMetadata(new BlockPos(var6 - 1, var7, var8), Blocks.TORCH, 0, 2);
+                if (var1.isAir(var9) && World.hasSolidTop(var1, var9.down())) {
+                    var1.setBlockWithMetadata(var9, Blocks.TORCH, 0, 2);
                 }
 
-                if (var1.isAir(new BlockPos(var6 + 1, var7, var8)) && World.hasSolidTop(var1, new BlockPos(var6 - 1, var7 - 1, var8))) {
-                    var1.setBlockWithMetadata(new BlockPos(var6 + 1, var7, var8), Blocks.TORCH, 0, 2);
+                if (var1.isAir(var8) && World.hasSolidTop(var1, var8.down())) {
+                    var1.setBlockWithMetadata(var8, Blocks.TORCH, 0, 2);
                 }
 
-                if (var1.isAir(new BlockPos(var6, var7, var8 - 1)) && World.hasSolidTop(var1, new BlockPos(var6 - 1, var7 - 1, var8))) {
-                    var1.setBlockWithMetadata(new BlockPos(var6, var7, var8 - 1), Blocks.TORCH, 0, 2);
+                if (var1.isAir(var10) && World.hasSolidTop(var1, var10.down())) {
+                    var1.setBlockWithMetadata(var10, Blocks.TORCH, 0, 2);
                 }
 
-                if (var1.isAir(new BlockPos(var6, var7, var8 + 1)) && World.hasSolidTop(var1, new BlockPos(var6 - 1, var7 - 1, var8))) {
-                    var1.setBlockWithMetadata(new BlockPos(var6, var7, var8 + 1), Blocks.TORCH, 0, 2);
+                if (var1.isAir(var11) && World.hasSolidTop(var1, var11.down())) {
+                    var1.setBlockWithMetadata(var11, Blocks.TORCH, 0, 2);
                 }
 
                 return true;

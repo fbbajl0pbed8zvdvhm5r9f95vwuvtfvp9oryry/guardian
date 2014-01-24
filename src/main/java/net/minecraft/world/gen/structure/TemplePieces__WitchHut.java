@@ -4,6 +4,7 @@ import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.living.mob.monster.WitchEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class TemplePieces__WitchHut extends TemplePieces__ScatteredStructurePiece {
@@ -74,7 +75,7 @@ public class TemplePieces__WitchHut extends TemplePieces__ScatteredStructurePiec
             int var12 = this.transformX(2, 5);
             int var13 = this.transformY(2);
             int var10 = this.transformZ(2, 5);
-            if (var3.contains(var12, var13, var10)) {
+            if (var3.contains(new BlockPos(var12, var13, var10))) {
                 this.hasWitch = true;
                 WitchEntity var11 = new WitchEntity(var1);
                 var11.setPositionAndAngles(var12 + 0.5, var13, var10 + 0.5, 0.0F, 0.0F);

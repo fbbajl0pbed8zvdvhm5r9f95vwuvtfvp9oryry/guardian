@@ -6,6 +6,7 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.packet.c2s.play.PlayerMovementActionC2SPacket;
+import net.minecraft.network.packet.c2s.play.PlayerMovementActionC2SPacket__Action;
 
 @Environment(EnvType.CLIENT)
 public class SleepingChatScreen extends ChatScreen {
@@ -43,7 +44,7 @@ public class SleepingChatScreen extends ChatScreen {
 
     private void stopSleeping() {
         ClientPlayNetworkHandler var1 = this.minecraft.player.networkHandler;
-        var1.sendPacket(new PlayerMovementActionC2SPacket(this.minecraft.player, 3));
+        var1.sendPacket(new PlayerMovementActionC2SPacket(this.minecraft.player, PlayerMovementActionC2SPacket__Action.STOP_SLEEPING));
     }
 }
 

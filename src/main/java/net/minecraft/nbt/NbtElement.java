@@ -10,7 +10,7 @@ public abstract class NbtElement {
 
     abstract void write(DataOutput dataOutput);
 
-    abstract void read(DataInput dataInput, int i);
+    abstract void read(DataInput dataInput, int i, NbtReadLimiter nbtReadLimiter);
 
     @Override
     public abstract String toString();

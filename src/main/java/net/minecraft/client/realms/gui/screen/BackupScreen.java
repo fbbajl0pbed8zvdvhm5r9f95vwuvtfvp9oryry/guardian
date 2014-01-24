@@ -29,13 +29,17 @@ public class BackupScreen extends Screen {
     private static final Logger LOGGER = LogManager.getLogger();
     private final ConfigureRealmsWorldScreen parent;
     private final long worldId;
+    private final boolean f_5873846;
     private List backupList = Collections.emptyList();
     private BackupScreen__InviteList backupScreen;
     private int inviteId = -1;
+    private ButtonWidget f_4031164;
+    private ButtonWidget f_3109301;
 
-    public BackupScreen(ConfigureRealmsWorldScreen var1, long var2) {
+    public BackupScreen(ConfigureRealmsWorldScreen var1, long var2, boolean var4) {
         this.parent = var1;
         this.worldId = var2;
+        this.f_5873846 = var4;
     }
 
     @Override
@@ -48,9 +52,10 @@ public class BackupScreen extends Screen {
     }
 
     private void initButtons() {
-        this.buttons.add(new ButtonWidget(2, this.width / 2 + 6, this.height - 52, 153, 20, I18n.translate("mco.backup.button.download")));
-        this.buttons.add(new ButtonWidget(1, this.width / 2 - 154, this.height - 52, 153, 20, I18n.translate("mco.backup.button.restore")));
+        this.buttons.add(this.f_4031164 = new ButtonWidget(2, this.width / 2 + 6, this.height - 52, 153, 20, I18n.translate("mco.backup.button.download")));
+        this.buttons.add(this.f_3109301 = new ButtonWidget(1, this.width / 2 - 154, this.height - 52, 153, 20, I18n.translate("mco.backup.button.restore")));
         this.buttons.add(new ButtonWidget(0, this.width / 2 - 74, this.height - 52 + 25, 153, 20, I18n.translate("gui.back")));
+        this.f_3109301.active = !this.f_5873846;
     }
 
     @Override
@@ -92,7 +97,7 @@ public class BackupScreen extends Screen {
 
     private void downloadWorld() {
         Session var1 = this.minecraft.getSession();
-        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "14w03b", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "14w04b", Minecraft.getInstance().getNetworkProxy());
 
         try {
             String var3 = var2.executeBackupDownload(this.worldId);

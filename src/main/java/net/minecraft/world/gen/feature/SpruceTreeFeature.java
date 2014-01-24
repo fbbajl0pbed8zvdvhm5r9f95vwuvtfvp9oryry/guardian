@@ -46,45 +46,47 @@ public class SpruceTreeFeature extends AbstractTreeFeature {
                 return false;
             }
 
-            Block var19 = var1.getBlock(var3.down());
-            if ((var19 == Blocks.GRASS || var19 == Blocks.DIRT || var19 == Blocks.FARMLAND) && var3.getY() < 256 - var4 - 1) {
+            Block var20 = var1.getBlock(var3.down());
+            if ((var20 == Blocks.GRASS || var20 == Blocks.DIRT || var20 == Blocks.FARMLAND) && var3.getY() < 256 - var4 - 1) {
                 this.setBlock(var1, var3.down(), Blocks.DIRT);
-                int var21 = var2.nextInt(2);
-                int var22 = 1;
-                byte var23 = 0;
+                int var22 = var2.nextInt(2);
+                int var23 = 1;
+                byte var24 = 0;
 
-                for (int var24 = 0; var24 <= var6; var24++) {
-                    int var14 = var3.getY() + var4 - var24;
+                for (int var25 = 0; var25 <= var6; var25++) {
+                    int var14 = var3.getY() + var4 - var25;
 
-                    for (int var15 = var3.getX() - var21; var15 <= var3.getX() + var21; var15++) {
+                    for (int var15 = var3.getX() - var22; var15 <= var3.getX() + var22; var15++) {
                         int var16 = var15 - var3.getX();
 
-                        for (int var17 = var3.getZ() - var21; var17 <= var3.getZ() + var21; var17++) {
+                        for (int var17 = var3.getZ() - var22; var17 <= var3.getZ() + var22; var17++) {
                             int var18 = var17 - var3.getZ();
-                            if ((Math.abs(var16) != var21 || Math.abs(var18) != var21 || var21 <= 0)
-                                && !var1.getBlock(new BlockPos(var15, var14, var17)).isOpaque()) {
-                                this.setBlockWithMetadata(var1, new BlockPos(var15, var14, var17), Blocks.LEAVES, 1);
+                            if (Math.abs(var16) != var22 || Math.abs(var18) != var22 || var22 <= 0) {
+                                BlockPos var19 = new BlockPos(var15, var14, var17);
+                                if (!var1.getBlock(var19).isOpaque()) {
+                                    this.setBlockWithMetadata(var1, var19, Blocks.LEAVES, 1);
+                                }
                             }
                         }
                     }
 
-                    if (var21 >= var22) {
-                        var21 = var23;
-                        var23 = 1;
-                        if (++var22 > var7) {
-                            var22 = var7;
+                    if (var22 >= var23) {
+                        var22 = var24;
+                        var24 = 1;
+                        if (++var23 > var7) {
+                            var23 = var7;
                         }
                     } else {
-                        var21++;
+                        var22++;
                     }
                 }
 
-                int var25 = var2.nextInt(3);
+                int var26 = var2.nextInt(3);
 
-                for (int var26 = 0; var26 < var4 - var25; var26++) {
-                    Block var27 = var1.getBlock(var3.up(var26));
-                    if (var27.getMaterial() == Material.AIR || var27.getMaterial() == Material.LEAVES) {
-                        this.setBlockWithMetadata(var1, var3.up(var26), Blocks.LOG, 1);
+                for (int var27 = 0; var27 < var4 - var26; var27++) {
+                    Block var28 = var1.getBlock(var3.up(var27));
+                    if (var28.getMaterial() == Material.AIR || var28.getMaterial() == Material.LEAVES) {
+                        this.setBlockWithMetadata(var1, var3.up(var27), Blocks.LOG, 1);
                     }
                 }
 

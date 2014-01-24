@@ -23,8 +23,9 @@ public class NbtString extends NbtElement {
     }
 
     @Override
-    void read(DataInput var1, int var2) {
+    void read(DataInput var1, int var2, NbtReadLimiter var3) {
         this.value = var1.readUTF();
+        var3.read(16 * this.value.length());
     }
 
     @Override

@@ -7,13 +7,13 @@ import net.minecraft.entity.decoration.PaintingEntity;
 import net.minecraft.entity.decoration.PaintingEntity__Motive;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 
 public class AddPaintingS2CPacket extends Packet {
     private int id;
-    private int x;
-    private int y;
-    private int z;
-    private int facing;
+    private BlockPos pos;
+    private Direction facing;
     private String motive;
 
     public AddPaintingS2CPacket() {
@@ -21,10 +21,8 @@ public class AddPaintingS2CPacket extends Packet {
 
     public AddPaintingS2CPacket(PaintingEntity var1) {
         this.id = var1.getNetworkId();
-        this.x = var1.blockX;
-        this.y = var1.blockY;
-        this.z = var1.blockZ;
-        this.facing = var1.dir.getIdHorizontal();
+        this.pos = var1.getBlockPos();
+        this.facing = var1.dir;
         this.motive = var1.motive.name;
     }
 
@@ -32,20 +30,16 @@ public class AddPaintingS2CPacket extends Packet {
     public void read(PacketByteBuf var1) {
         this.id = var1.readVarInt();
         this.motive = var1.readString(PaintingEntity__Motive.SKULL_AND_ROSES_LENGTH);
-        this.x = var1.readInt();
-        this.y = var1.readInt();
-        this.z = var1.readInt();
-        this.facing = var1.readInt();
+        this.pos = var1.readBlockPos();
+        this.facing = Direction.byIdHorizontal(var1.readUnsignedByte());
     }
 
     @Override
     public void write(PacketByteBuf var1) {
         var1.writeVarInt(this.id);
         var1.writeString(this.motive);
-        var1.writeInt(this.x);
-        var1.writeInt(this.y);
-        var1.writeInt(this.z);
-        var1.writeInt(this.facing);
+        var1.writeBlockPos(this.pos);
+        var1.writeByte(this.facing.getIdHorizontal());
     }
 
     public void handle(ClientPlayPacketHandler var1) {
@@ -54,7 +48,9 @@ public class AddPaintingS2CPacket extends Packet {
 
     @Override
     public String asString() {
-        return String.format("id=%d, type=%s, x=%d, y=%d, z=%d", this.id, this.motive, this.x, this.y, this.z);
+        return String.format(
+            "id=%d, type=%s, x=%d, y=%d, z=%d, facing=%s", this.id, this.motive, this.pos.getX(), this.pos.getY(), this.pos.getZ(), this.facing
+        );
     }
 
     @Environment(EnvType.CLIENT)
@@ -63,22 +59,12 @@ public class AddPaintingS2CPacket extends Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public int getX() {
-        return this.x;
+    public BlockPos getPos() {
+        return this.pos;
     }
 
     @Environment(EnvType.CLIENT)
-    public int getY() {
-        return this.y;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getZ() {
-        return this.z;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getFacing() {
+    public Direction getFacing() {
         return this.facing;
     }
 

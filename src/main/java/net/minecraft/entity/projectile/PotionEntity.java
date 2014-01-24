@@ -78,7 +78,7 @@ public class PotionEntity extends ThrownEntity {
             if (var2 != null && !var2.isEmpty()) {
                 Box var3 = this.shape.grown(4.0, 2.0, 4.0);
                 List var4 = this.world.getEntitiesOfType(LivingEntity.class, var3);
-                if (var4 != null && !var4.isEmpty()) {
+                if (!var4.isEmpty()) {
                     for (LivingEntity var6 : var4) {
                         double var7 = this.squaredDistanceTo(var6);
                         if (var7 < 16.0) {

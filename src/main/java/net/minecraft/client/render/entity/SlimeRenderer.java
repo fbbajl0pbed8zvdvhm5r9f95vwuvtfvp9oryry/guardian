@@ -35,7 +35,7 @@ public class SlimeRenderer extends MobRenderer {
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         }
 
-        return -1;
+        return 0;
     }
 
     protected void applyScale(SlimeEntity var1, float var2) {

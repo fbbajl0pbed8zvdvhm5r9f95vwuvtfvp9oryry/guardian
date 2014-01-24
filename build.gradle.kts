@@ -46,20 +46,21 @@ dependencies {
     implementation("com.google.guava:guava:15.0")
     implementation("org.apache.commons:commons-lang3:3.1")
     implementation("commons-io:commons-io:2.4")
+    implementation("commons-codec:commons-codec:1.9")
     implementation("net.java.jinput:jinput:2.0.5")
     implementation("net.java.jutils:jutils:1.0.0")
     implementation("com.google.code.gson:gson:2.2.4")
-    implementation("com.mojang:authlib:1.2")
+    implementation("com.mojang:authlib:1.4.2")
     implementation("org.apache.logging.log4j:log4j-api:2.0-beta9")
     implementation("org.apache.logging.log4j:log4j-core:2.0-beta9")
     implementation("org.lwjgl.lwjgl:lwjgl:2.9.1")
     implementation("org.lwjgl.lwjgl:lwjgl_util:2.9.1")
     implementation("org.lwjgl.lwjgl:lwjgl-platform:2.9.1")
     implementation("net.java.jinput:jinput-platform:2.0.5")
-    implementation("tv.twitch:twitch:5.12")
+    implementation("tv.twitch:twitch:5.16")
 
     if (os_name != "linux") {
-        implementation("tv.twitch:twitch-platform:5.12")
+        implementation("tv.twitch:twitch-platform:5.16")
     }
 
     if (os_name == "windows") {

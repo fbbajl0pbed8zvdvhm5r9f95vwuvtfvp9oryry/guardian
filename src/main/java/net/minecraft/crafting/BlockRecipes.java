@@ -19,6 +19,7 @@ public class BlockRecipes {
         var1.registerShaped(new ItemStack(Blocks.STONE_BRICKS, 4), "##", "##", '#', new ItemStack(Blocks.STONE, 1, 0));
         var1.registerShaped(new ItemStack(Blocks.STONE_BRICKS, 1, 3), "#", "#", '#', new ItemStack(Blocks.STONE_SLAB, 1, 5));
         var1.registerShapeless(new ItemStack(Blocks.STONE_BRICKS, 1, 1), Blocks.STONE_BRICKS, Blocks.VINE);
+        var1.registerShapeless(new ItemStack(Blocks.MOSSY_COBBLESTONE, 1), Blocks.COBBLESTONE, Blocks.VINE);
         var1.registerShaped(new ItemStack(Blocks.IRON_BARS, 16), "###", "###", '#', Items.IRON_INGOT);
         var1.registerShaped(new ItemStack(Blocks.GLASS_PANE, 16), "###", "###", '#', Blocks.GLASS);
         var1.registerShaped(new ItemStack(Blocks.REDSTONE_LAMP, 1), " R ", "RGR", " R ", 'R', Items.REDSTONE, 'G', Blocks.GLOWSTONE);

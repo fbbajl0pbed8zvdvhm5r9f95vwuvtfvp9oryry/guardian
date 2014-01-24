@@ -88,5 +88,10 @@ public class HelpCommand extends AbstractCommand {
     protected Map getCommands() {
         return MinecraftServer.getInstance().getCommandHandler().getCommands();
     }
+
+    @Override
+    public List getSuggestions(CommandSource var1, String[] var2) {
+        return var2.length == 1 ? suggestMatching(var2, this.getCommands().keySet().toArray(new String[0])) : null;
+    }
 }
 

@@ -13,7 +13,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleManager;
-import net.minecraft.client.entity.living.player.InputClientPlayerEntity;
+import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.entity.particle.RainSplashParticle;
 import net.minecraft.client.entity.particle.SmokeParticle;
 import net.minecraft.client.gui.BossBar;
@@ -354,7 +354,7 @@ public class GameRenderer implements ResourceReloadListener {
     }
 
     private void tickFov() {
-        InputClientPlayerEntity var1 = (InputClientPlayerEntity)this.minecraft.camera;
+        LocalClientPlayerEntity var1 = (LocalClientPlayerEntity)this.minecraft.camera;
         this.fov = var1.getAdjustedMovementSpeed();
         this.lastFov = this.movementFovMultiplier;
         this.movementFovMultiplier = this.movementFovMultiplier + (this.fov - this.movementFovMultiplier) * 0.5F;
@@ -1108,6 +1108,24 @@ public class GameRenderer implements ResourceReloadListener {
             if (this.zoom == 1.0) {
                 GL11.glClear(256);
                 this.renderItemInHand(var1, var18);
+                if (this.minecraft.options.debugEnabled && !this.minecraft.options.hideGui) {
+                    GL11.glEnable(3042);
+                    GLX.blendFuncSeparate(770, 771, 1, 0);
+                    GL11.glLineWidth(1.0F);
+                    GL11.glDisable(3553);
+                    GL11.glDepthMask(false);
+                    GL11.glPushMatrix();
+                    GL11.glMatrixMode(5888);
+                    GL11.glLoadIdentity();
+                    this.transformCamera(var1);
+                    WorldRenderer.renderOutline(new Box(0.0, 0.0, 0.0, 0.005, 1.0E-4, 1.0E-4), -65536);
+                    WorldRenderer.renderOutline(new Box(0.0, 0.0, 0.0, 1.0E-4, 0.0033, 1.0E-4), -16711936);
+                    WorldRenderer.renderOutline(new Box(0.0, 0.0, 0.0, 1.0E-4, 1.0E-4, 0.005), -16776961);
+                    GL11.glPopMatrix();
+                    GL11.glDepthMask(true);
+                    GL11.glEnable(3553);
+                    GL11.glDisable(3042);
+                }
             }
 
             if (!this.minecraft.options.anaglyph) {
