@@ -1,0 +1,102 @@
+package net.minecraft.world.gen.feature;
+
+import java.util.Random;
+import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
+
+public class SpruceTreeFeature extends AbstractTreeFeature {
+    public SpruceTreeFeature(boolean var1) {
+        super(var1);
+    }
+
+    @Override
+    public boolean place(World var1, Random var2, BlockPos var3) {
+        int var4 = var2.nextInt(4) + 6;
+        int var5 = 1 + var2.nextInt(2);
+        int var6 = var4 - var5;
+        int var7 = 2 + var2.nextInt(2);
+        boolean var8 = true;
+        if (var3.getY() >= 1 && var3.getY() + var4 + 1 <= 256) {
+            for (int var9 = var3.getY(); var9 <= var3.getY() + 1 + var4 && var8; var9++) {
+                int var10 = 1;
+                if (var9 - var3.getY() < var5) {
+                    var10 = 0;
+                } else {
+                    var10 = var7;
+                }
+
+                for (int var11 = var3.getX() - var10; var11 <= var3.getX() + var10 && var8; var11++) {
+                    for (int var12 = var3.getZ() - var10; var12 <= var3.getZ() + var10 && var8; var12++) {
+                        if (var9 >= 0 && var9 < 256) {
+                            Block var13 = var1.getBlock(new BlockPos(var11, var9, var12));
+                            if (var13.getMaterial() != Material.AIR && var13.getMaterial() != Material.LEAVES) {
+                                var8 = false;
+                            }
+                        } else {
+                            var8 = false;
+                        }
+                    }
+                }
+            }
+
+            if (!var8) {
+                return false;
+            }
+
+            Block var20 = var1.getBlock(var3.down());
+            if ((var20 == Blocks.GRASS || var20 == Blocks.DIRT || var20 == Blocks.FARMLAND) && var3.getY() < 256 - var4 - 1) {
+                this.setBlock(var1, var3.down(), Blocks.DIRT);
+                int var22 = var2.nextInt(2);
+                int var23 = 1;
+                byte var24 = 0;
+
+                for (int var25 = 0; var25 <= var6; var25++) {
+                    int var14 = var3.getY() + var4 - var25;
+
+                    for (int var15 = var3.getX() - var22; var15 <= var3.getX() + var22; var15++) {
+                        int var16 = var15 - var3.getX();
+
+                        for (int var17 = var3.getZ() - var22; var17 <= var3.getZ() + var22; var17++) {
+                            int var18 = var17 - var3.getZ();
+                            if (Math.abs(var16) != var22 || Math.abs(var18) != var22 || var22 <= 0) {
+                                BlockPos var19 = new BlockPos(var15, var14, var17);
+                                if (!var1.getBlock(var19).isOpaque()) {
+                                    this.setBlockWithMetadata(var1, var19, Blocks.LEAVES, 1);
+                                }
+                            }
+                        }
+                    }
+
+                    if (var22 >= var23) {
+                        var22 = var24;
+                        var24 = 1;
+                        if (++var23 > var7) {
+                            var23 = var7;
+                        }
+                    } else {
+                        var22++;
+                    }
+                }
+
+                int var26 = var2.nextInt(3);
+
+                for (int var27 = 0; var27 < var4 - var26; var27++) {
+                    Block var28 = var1.getBlock(var3.up(var27));
+                    if (var28.getMaterial() == Material.AIR || var28.getMaterial() == Material.LEAVES) {
+                        this.setBlockWithMetadata(var1, var3.up(var27), Blocks.LOG, 1);
+                    }
+                }
+
+                return true;
+            } else {
+                return false;
+            }
+        } else {
+            return false;
+        }
+    }
+}
+

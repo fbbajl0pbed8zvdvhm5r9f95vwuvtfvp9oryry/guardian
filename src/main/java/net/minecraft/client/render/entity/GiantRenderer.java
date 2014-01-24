@@ -1,0 +1,28 @@
+package net.minecraft.client.render.entity;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.render.model.Model;
+import net.minecraft.client.resource.Identifier;
+import net.minecraft.entity.living.mob.monster.GiantEntity;
+import org.lwjgl.opengl.GL11;
+
+@Environment(EnvType.CLIENT)
+public class GiantRenderer extends MobRenderer {
+    private static final Identifier ZOMBIE_LOCATION = new Identifier("textures/entity/zombie/zombie.png");
+    private float scale;
+
+    public GiantRenderer(Model var1, float var2, float var3) {
+        super(var1, var2 * var3);
+        this.scale = var3;
+    }
+
+    protected void applyScale(GiantEntity var1, float var2) {
+        GL11.glScalef(this.scale, this.scale, this.scale);
+    }
+
+    protected Identifier getTextureLocation(GiantEntity var1) {
+        return ZOMBIE_LOCATION;
+    }
+}
+

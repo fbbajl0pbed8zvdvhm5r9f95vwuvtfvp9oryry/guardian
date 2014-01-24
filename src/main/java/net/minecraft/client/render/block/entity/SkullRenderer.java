@@ -1,0 +1,101 @@
+package net.minecraft.client.render.block.entity;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.entity.SkullBlockEntity;
+import net.minecraft.client.entity.living.player.ClientPlayerEntity;
+import net.minecraft.client.render.model.block.entity.HumanoidSkullModel;
+import net.minecraft.client.render.model.block.entity.SkullModel;
+import net.minecraft.client.resource.Identifier;
+import net.minecraft.util.math.Direction;
+import org.lwjgl.opengl.GL11;
+
+@Environment(EnvType.CLIENT)
+public class SkullRenderer extends BlockEntityRenderer {
+    private static final Identifier SKELETON_LOCATION = new Identifier("textures/entity/skeleton/skeleton.png");
+    private static final Identifier WITHER_SKELETON_LOCATION = new Identifier("textures/entity/skeleton/wither_skeleton.png");
+    private static final Identifier ZOMBIE_LOCATION = new Identifier("textures/entity/zombie/zombie.png");
+    private static final Identifier CREEPER_LOCATION = new Identifier("textures/entity/creeper/creeper.png");
+    public static SkullRenderer INSTANCE;
+    private final SkullModel model = new SkullModel(0, 0, 64, 32);
+    private final SkullModel humanoidModel = new HumanoidSkullModel();
+
+    public void render(SkullBlockEntity var1, double var2, double var4, double var6, float var8) {
+        this.render(
+            (float)var2,
+            (float)var4,
+            (float)var6,
+            Direction.byId(var1.getBlockMetadata() & 7),
+            var1.getRotation() * 360 / 16.0F,
+            var1.getType(),
+            var1.getExtraType()
+        );
+    }
+
+    @Override
+    public void init(BlockEntityRenderDispatcher var1) {
+        super.init(var1);
+        INSTANCE = this;
+    }
+
+    public void render(float var1, float var2, float var3, Direction var4, float var5, int var6, String var7) {
+        SkullModel var8 = this.model;
+        switch (var6) {
+            case 0:
+            default:
+                this.bindTexture(SKELETON_LOCATION);
+                break;
+            case 1:
+                this.bindTexture(WITHER_SKELETON_LOCATION);
+                break;
+            case 2:
+                this.bindTexture(ZOMBIE_LOCATION);
+                var8 = this.humanoidModel;
+                break;
+            case 3:
+                var8 = this.humanoidModel;
+                Identifier var9 = ClientPlayerEntity.STEVE_LOCATION;
+                if (var7 != null && var7.length() > 0) {
+                    var9 = ClientPlayerEntity.getHeadTextureLocation(var7);
+                    ClientPlayerEntity.loadSkinTexture(var9, var7);
+                }
+
+                this.bindTexture(var9);
+                break;
+            case 4:
+                this.bindTexture(CREEPER_LOCATION);
+        }
+
+        GL11.glPushMatrix();
+        GL11.glDisable(2884);
+        if (var4 != Direction.UP) {
+            switch (var4) {
+                case NORTH:
+                    GL11.glTranslatef(var1 + 0.5F, var2 + 0.25F, var3 + 0.74F);
+                    break;
+                case SOUTH:
+                    GL11.glTranslatef(var1 + 0.5F, var2 + 0.25F, var3 + 0.26F);
+                    var5 = 180.0F;
+                    break;
+                case WEST:
+                    GL11.glTranslatef(var1 + 0.74F, var2 + 0.25F, var3 + 0.5F);
+                    var5 = 270.0F;
+                    break;
+                case EAST:
+                default:
+                    GL11.glTranslatef(var1 + 0.26F, var2 + 0.25F, var3 + 0.5F);
+                    var5 = 90.0F;
+            }
+        } else {
+            GL11.glTranslatef(var1 + 0.5F, var2, var3 + 0.5F);
+        }
+
+        float var10 = 0.0625F;
+        GL11.glEnable(32826);
+        GL11.glScalef(-1.0F, -1.0F, 1.0F);
+        GL11.glEnable(3008);
+        var8.render(null, 0.0F, 0.0F, 0.0F, var5, 0.0F, var10);
+        GL11.glPopMatrix();
+    }
+}
+

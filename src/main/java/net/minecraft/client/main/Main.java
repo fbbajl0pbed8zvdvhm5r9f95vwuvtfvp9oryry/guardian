@@ -16,10 +16,13 @@ import joptsimple.OptionParser;
 import joptsimple.OptionSet;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Session;
+import net.minecraft.unmapped.C_15498949;
 
 @Environment(EnvType.CLIENT)
 public class Main {
-    private static final Type a = new bki();
+    private static final Type f_12427561 = new C_15498949();
 
     public static void main(String[] var0) {
         System.setProperty("java.net.preferIPv4Stack", "true");
@@ -36,7 +39,7 @@ public class Main {
         ArgumentAcceptingOptionSpec var8 = var1.accepts("proxyPort").withRequiredArg().defaultsTo("8080").ofType(Integer.class);
         ArgumentAcceptingOptionSpec var9 = var1.accepts("proxyUser").withRequiredArg();
         ArgumentAcceptingOptionSpec var10 = var1.accepts("proxyPass").withRequiredArg();
-        ArgumentAcceptingOptionSpec var11 = var1.accepts("username").withRequiredArg().defaultsTo("Player" + bby.K() % 1000L);
+        ArgumentAcceptingOptionSpec var11 = var1.accepts("username").withRequiredArg().defaultsTo("Player" + Minecraft.getTime() % 1000L);
         ArgumentAcceptingOptionSpec var12 = var1.accepts("uuid").withRequiredArg();
         ArgumentAcceptingOptionSpec var13 = var1.accepts("accessToken").withRequiredArg().required();
         ArgumentAcceptingOptionSpec var14 = var1.accepts("version").withRequiredArg().required();
@@ -59,8 +62,8 @@ public class Main {
 
         String var25 = var21.valueOf(var9);
         String var26 = var21.valueOf(var10);
-        if (!var24.equals(Proxy.NO_PROXY) && a(var25) && a(var26)) {
-            Authenticator.setDefault(new bkk(var25, var26));
+        if (!var24.equals(Proxy.NO_PROXY) && isNotNullOrEmpty(var25) && isNotNullOrEmpty(var26)) {
+            Authenticator.setDefault(new Main__91666580(var25, var26));
         }
 
         int var27 = var21.valueOf(var15);
@@ -70,7 +73,7 @@ public class Main {
         String var31 = var21.valueOf(var14);
         HashMultimap var32 = HashMultimap.create();
 
-        for (Entry var34 : new Gson().<Map>fromJson(var21.valueOf(var17), a).entrySet()) {
+        for (Entry var34 : new Gson().<Map>fromJson(var21.valueOf(var17), f_12427561).entrySet()) {
             var32.putAll(var34.getKey(), (Iterable)var34.getValue());
         }
 
@@ -79,23 +82,23 @@ public class Main {
         File var35 = var21.has(var6) ? var21.valueOf(var6) : new File(var42, "resourcepacks/");
         String var36 = var21.has(var12) ? (String)var12.value(var21) : (String)var11.value(var21);
         String var37 = var21.has(var18) ? (String)var18.value(var21) : null;
-        bda var38 = new bda((String)var11.value(var21), var36, (String)var13.value(var21), (String)var19.value(var21));
-        bby var39 = new bby(var38, var27, var28, var29, var30, var42, var43, var35, var24, var31, var32, var37);
+        Session var38 = new Session((String)var11.value(var21), var36, (String)var13.value(var21), (String)var19.value(var21));
+        Minecraft var39 = new Minecraft(var38, var27, var28, var29, var30, var42, var43, var35, var24, var31, var32, var37);
         String var40 = var21.valueOf(var2);
         if (var40 != null) {
-            var39.a(var40, var21.valueOf(var3));
+            var39.setStartupServer(var40, var21.valueOf(var3));
         }
 
-        Runtime.getRuntime().addShutdownHook(new bkl("Client Shutdown Thread"));
+        Runtime.getRuntime().addShutdownHook(new Main__57888779("Client Shutdown Thread"));
         if (!var22.isEmpty()) {
             System.out.println("Completely ignored arguments: " + var22);
         }
 
         Thread.currentThread().setName("Client thread");
-        var39.f();
+        var39.run();
     }
 
-    private static boolean a(String var0) {
+    private static boolean isNotNullOrEmpty(String var0) {
         return var0 != null && !var0.isEmpty();
     }
 }

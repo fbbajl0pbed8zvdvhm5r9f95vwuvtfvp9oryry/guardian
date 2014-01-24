@@ -1,0 +1,142 @@
+package net.minecraft.client.render.block;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.AnvilBlock;
+import net.minecraft.block.Block;
+import net.minecraft.client.render.GameRenderer;
+import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import org.lwjgl.opengl.GL11;
+
+@Environment(EnvType.CLIENT)
+public class AnvilRenderer extends BlockRenderer {
+    @Override
+    public boolean tesselateInWorld(Block var1, BlockPos var2) {
+        var1.updateShape(this.world, var2);
+        this.prepare(var1);
+        return this.tesselateAnvil((AnvilBlock)var1, var2, this.world.getBlockMetadata(var2));
+    }
+
+    public boolean tesselateAnvil(AnvilBlock var1, BlockPos var2, int var3) {
+        Tesselator var4 = Tesselator.INSTANCE;
+        var4.brightness(var1.getLightColor(this.world, var2));
+        int var5 = var1.getColor(this.world, var2);
+        float var6 = (var5 >> 16 & 0xFF) / 255.0F;
+        float var7 = (var5 >> 8 & 0xFF) / 255.0F;
+        float var8 = (var5 & 0xFF) / 255.0F;
+        if (GameRenderer.anaglyphEnabled) {
+            float var9 = (var6 * 30.0F + var7 * 59.0F + var8 * 11.0F) / 100.0F;
+            float var10 = (var6 * 30.0F + var7 * 70.0F) / 100.0F;
+            float var11 = (var6 * 30.0F + var8 * 70.0F) / 100.0F;
+            var6 = var9;
+            var7 = var10;
+            var8 = var11;
+        }
+
+        var4.color(var6, var7, var8);
+        return this.tesselateAnvil(var1, var2, var3, false);
+    }
+
+    private boolean tesselateAnvil(AnvilBlock var1, BlockPos var2, int var3, boolean var4) {
+        int var5 = var4 ? 0 : var3 & 3;
+        Direction var6 = Direction.byIdHorizontal(var5);
+        boolean var7 = false;
+        float var8 = 0.0F;
+        switch (var6) {
+            case NORTH:
+                this.westFaceRotation = 1;
+                this.eastFaceRotation = 2;
+                break;
+            case SOUTH:
+                this.westFaceRotation = 2;
+                this.eastFaceRotation = 1;
+                this.topFaceRotation = 3;
+                this.bottomFaceRotation = 3;
+                break;
+            case WEST:
+                this.northFaceRotation = 1;
+                this.southFaceRotation = 2;
+                this.topFaceRotation = 2;
+                this.bottomFaceRotation = 1;
+                var7 = true;
+                break;
+            case EAST:
+                this.northFaceRotation = 2;
+                this.southFaceRotation = 1;
+                this.topFaceRotation = 1;
+                this.bottomFaceRotation = 2;
+                var7 = true;
+        }
+
+        var8 = this.tesselateAnvilPart(var1, var2, 0, var8, 0.75F, 0.25F, 0.75F, var7, var4, var3);
+        var8 = this.tesselateAnvilPart(var1, var2, 1, var8, 0.5F, 0.0625F, 0.625F, var7, var4, var3);
+        var8 = this.tesselateAnvilPart(var1, var2, 2, var8, 0.25F, 0.3125F, 0.5F, var7, var4, var3);
+        var8 = this.tesselateAnvilPart(var1, var2, 3, var8, 0.625F, 0.375F, 1.0F, var7, var4, var3);
+        this.prepare(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
+        this.northFaceRotation = 0;
+        this.southFaceRotation = 0;
+        this.westFaceRotation = 0;
+        this.eastFaceRotation = 0;
+        this.topFaceRotation = 0;
+        this.bottomFaceRotation = 0;
+        return true;
+    }
+
+    private float tesselateAnvilPart(
+        AnvilBlock var1, BlockPos var2, int var3, float var4, float var5, float var6, float var7, boolean var8, boolean var9, int var10
+    ) {
+        if (var8) {
+            float var11 = var5;
+            var5 = var7;
+            var7 = var11;
+        }
+
+        var5 /= 2.0F;
+        var7 /= 2.0F;
+        var1.currentRenderPart = var3;
+        this.prepare(0.5F - var5, var4, 0.5F - var7, 0.5F + var5, var4 + var6, 0.5F + var7);
+        if (var9) {
+            Tesselator var14 = Tesselator.INSTANCE;
+            var14.begin();
+            var14.normal(0.0F, -1.0F, 0.0F);
+            this.tesselateBottomFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, Direction.DOWN, var10));
+            var14.end();
+            var14.begin();
+            var14.normal(0.0F, 1.0F, 0.0F);
+            this.tesselateTopFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, Direction.UP, var10));
+            var14.end();
+            var14.begin();
+            var14.normal(0.0F, 0.0F, -1.0F);
+            this.tesselateNorthFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, Direction.NORTH, var10));
+            var14.end();
+            var14.begin();
+            var14.normal(0.0F, 0.0F, 1.0F);
+            this.tesselateSouthFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, Direction.SOUTH, var10));
+            var14.end();
+            var14.begin();
+            var14.normal(-1.0F, 0.0F, 0.0F);
+            this.tesselateWestFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, Direction.WEST, var10));
+            var14.end();
+            var14.begin();
+            var14.normal(1.0F, 0.0F, 0.0F);
+            this.tesselateEastFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, Direction.EAST, var10));
+            var14.end();
+        } else {
+            this.tesselateBlock(var1, var2);
+        }
+
+        return var4 + var6;
+    }
+
+    @Override
+    public void tesselateAsItem(Block var1, int var2, float var3) {
+        this.glColor(var1, var2, var3);
+        this.prepare(var1);
+        GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
+        this.tesselateAnvil((AnvilBlock)var1, BlockPos.ORIGIN, var2 << 2, true);
+        GL11.glTranslatef(0.5F, 0.5F, 0.5F);
+    }
+}
+

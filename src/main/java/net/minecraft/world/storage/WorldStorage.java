@@ -1,0 +1,30 @@
+package net.minecraft.world.storage;
+
+import java.io.File;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.world.WorldData;
+import net.minecraft.world.chunk.storage.ChunkStorage;
+import net.minecraft.world.dimension.Dimension;
+
+public interface WorldStorage {
+    WorldData loadData();
+
+    void checkSessionLock();
+
+    ChunkStorage getChunkStorage(Dimension dimension);
+
+    void saveData(WorldData worldData, NbtCompound nbtCompound);
+
+    void saveData(WorldData worldData);
+
+    PlayerDataStorage getPlayerDataStorage();
+
+    void forceSave();
+
+    File getDirectory();
+
+    File getDataFile(String string);
+
+    String getName();
+}
+

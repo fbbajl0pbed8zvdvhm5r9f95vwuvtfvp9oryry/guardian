@@ -1,0 +1,106 @@
+package net.minecraft.client.render.model.entity;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.render.model.ModelPart;
+import net.minecraft.client.render.model.PlayerModelPart;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.player.PlayerEntity;
+import org.lwjgl.opengl.GL11;
+
+@Environment(EnvType.CLIENT)
+public class PlayerModel extends HumanoidModel {
+    private ModelPart leftSleeve;
+    private ModelPart rightSleeve;
+    private ModelPart leftPants;
+    private ModelPart rightPants;
+    private ModelPart jacket;
+    private ModelPart cape;
+    private ModelPart ears = new ModelPart(this, 24, 0);
+
+    public PlayerModel(float var1) {
+        super(var1, 0.0F, 64, 64);
+        this.ears.addBox(-3.0F, -6.0F, -1.0F, 6, 6, 1, var1);
+        this.cape = new ModelPart(this, 0, 0);
+        this.cape.setTextureSize(64, 32);
+        this.cape.addBox(-5.0F, 0.0F, -1.0F, 10, 16, 1, var1);
+        this.leftArm = new ModelPart(this, 32, 48);
+        this.leftArm.addBox(-1.0F, -2.0F, -2.0F, 4, 12, 4, var1);
+        this.leftArm.setPos(5.0F, 2.0F, 0.0F);
+        this.leftLeg = new ModelPart(this, 16, 48);
+        this.leftLeg.addBox(-2.0F, 0.0F, -2.0F, 4, 12, 4, var1);
+        this.leftLeg.setPos(1.9F, 12.0F, 0.0F);
+        this.leftSleeve = new ModelPart(this, 48, 48);
+        this.leftSleeve.addBox(-1.0F, -2.0F, -2.0F, 4, 12, 4, var1 + 0.25F);
+        this.leftSleeve.setPos(5.0F, 2.0F, 0.0F);
+        this.rightSleeve = new ModelPart(this, 40, 32);
+        this.rightSleeve.addBox(-3.0F, -2.0F, -2.0F, 4, 12, 4, var1 + 0.25F);
+        this.rightSleeve.setPos(-5.0F, 2.0F, 0.0F);
+        this.leftPants = new ModelPart(this, 0, 48);
+        this.leftPants.addBox(-2.0F, 0.0F, -2.0F, 4, 12, 4, var1 + 0.25F);
+        this.leftPants.setPos(1.9F, 12.0F, 0.0F);
+        this.rightPants = new ModelPart(this, 0, 32);
+        this.rightPants.addBox(-2.0F, 0.0F, -2.0F, 4, 12, 4, var1 + 0.25F);
+        this.rightPants.setPos(-1.9F, 12.0F, 0.0F);
+        this.jacket = new ModelPart(this, 16, 32);
+        this.jacket.addBox(-4.0F, 0.0F, -2.0F, 8, 12, 4, var1 + 0.25F);
+        this.jacket.setPos(0.0F, 0.0F, 0.0F);
+    }
+
+    @Override
+    public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
+        super.render(var1, var2, var3, var4, var5, var6, var7);
+        if (this.isBaby) {
+            float var8 = 2.0F;
+            GL11.glPushMatrix();
+            GL11.glScalef(1.0F / var8, 1.0F / var8, 1.0F / var8);
+            GL11.glTranslatef(0.0F, 24.0F * var7, 0.0F);
+            this.leftPants.render(var7);
+            this.rightPants.render(var7);
+            this.leftSleeve.render(var7);
+            this.rightSleeve.render(var7);
+            this.jacket.render(var7);
+            GL11.glPopMatrix();
+        } else {
+            this.leftPants.render(var7);
+            this.rightPants.render(var7);
+            this.leftSleeve.render(var7);
+            this.rightSleeve.render(var7);
+            this.jacket.render(var7);
+        }
+    }
+
+    public void renderEars(float var1) {
+        copyRotation(this.head, this.ears);
+        this.ears.x = 0.0F;
+        this.ears.y = 0.0F;
+        this.ears.render(var1);
+    }
+
+    public void renderCape(float var1) {
+        this.cape.render(var1);
+    }
+
+    @Override
+    public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
+        super.setupAnimation(var1, var2, var3, var4, var5, var6, var7);
+        PlayerEntity var8 = (PlayerEntity)var7;
+        this.hat.visible = var8.isModelPartVisible(PlayerModelPart.HAT);
+        this.jacket.visible = var8.isModelPartVisible(PlayerModelPart.JACKET);
+        this.leftPants.visible = var8.isModelPartVisible(PlayerModelPart.LEFT_PANTS_LEG);
+        this.rightPants.visible = var8.isModelPartVisible(PlayerModelPart.RIGHT_PANTS_LEG);
+        this.leftSleeve.visible = var8.isModelPartVisible(PlayerModelPart.LEFT_SLEEVE);
+        this.rightSleeve.visible = var8.isModelPartVisible(PlayerModelPart.RIGHT_SLEEVE);
+        copyRotation(this.leftLeg, this.leftPants);
+        copyRotation(this.rightLeg, this.rightPants);
+        copyRotation(this.leftArm, this.leftSleeve);
+        copyRotation(this.rightArm, this.rightSleeve);
+        copyRotation(this.body, this.jacket);
+    }
+
+    public void renderRightArm() {
+        this.rightArm.render(0.0625F);
+        this.rightSleeve.render(0.0625F);
+    }
+}
+

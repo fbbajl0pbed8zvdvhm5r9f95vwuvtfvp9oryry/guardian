@@ -1,0 +1,47 @@
+package net.minecraft.world.gen.feature;
+
+import java.util.Random;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.world.World;
+
+public class UpsideDownGlowstoneClusterFeature extends Feature {
+    @Override
+    public boolean place(World var1, Random var2, BlockPos var3) {
+        if (!var1.isAir(var3)) {
+            return false;
+        }
+
+        if (var1.getBlock(var3.up()) != Blocks.NETHERRACK) {
+            return false;
+        }
+
+        var1.setBlockWithMetadata(var3, Blocks.GLOWSTONE, 0, 2);
+
+        for (int var4 = 0; var4 < 1500; var4++) {
+            BlockPos var5 = var3.add(var2.nextInt(8) - var2.nextInt(8), var2.nextInt(12), var2.nextInt(8) - var2.nextInt(8));
+            if (var1.getBlock(var5).getMaterial() == Material.AIR) {
+                int var6 = 0;
+
+                for (Direction var10 : Direction.values()) {
+                    if (var1.getBlock(var5.offset(var10)) == Blocks.GLOWSTONE) {
+                        var6++;
+                    }
+
+                    if (var6 > 1) {
+                        break;
+                    }
+                }
+
+                if (var6 == 1) {
+                    var1.setBlockWithMetadata(var5, Blocks.GLOWSTONE, 0, 2);
+                }
+            }
+        }
+
+        return true;
+    }
+}
+
