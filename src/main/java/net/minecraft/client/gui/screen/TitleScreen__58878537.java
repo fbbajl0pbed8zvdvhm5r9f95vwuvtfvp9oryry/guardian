@@ -19,7 +19,7 @@ class TitleScreen__58878537 extends Thread {
     @Override
     public void run() {
         Session var1 = this.f_82811544.minecraft.getSession();
-        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "14w04b", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "14w05a", Minecraft.getInstance().getNetworkProxy());
         boolean var3 = false;
 
         for (int var4 = 0; var4 < 3; var4++) {
@@ -33,7 +33,7 @@ class TitleScreen__58878537 extends Thread {
             } catch (RetryOperationException var7) {
                 var3 = true;
             } catch (RealmsException var8) {
-                TitleScreen.getLogger().error("Couldn't connect to Realms");
+                TitleScreen.getLogger().error("Couldn't connect to Realms", var8);
             } catch (IOException var9) {
                 TitleScreen.getLogger().error("Couldn't parse response connecting to Realms");
             }

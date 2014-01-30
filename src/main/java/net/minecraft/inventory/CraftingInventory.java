@@ -8,15 +8,17 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 
 public class CraftingInventory implements Inventory {
-    private ItemStack[] items;
-    private int size;
-    private InventoryMenu menu;
+    private final ItemStack[] items;
+    private final int size;
+    private final int height;
+    private final InventoryMenu menu;
 
     public CraftingInventory(InventoryMenu var1, int var2, int var3) {
         int var4 = var2 * var3;
         this.items = new ItemStack[var4];
         this.menu = var1;
         this.size = var2;
+        this.height = var3;
     }
 
     @Override
@@ -30,12 +32,7 @@ public class CraftingInventory implements Inventory {
     }
 
     public ItemStack getItem(int var1, int var2) {
-        if (var1 >= 0 && var1 < this.size) {
-            int var3 = var1 + var2 * this.size;
-            return this.getItem(var3);
-        } else {
-            return null;
-        }
+        return var1 >= 0 && var1 < this.size && var2 >= 0 && var2 <= this.height ? this.getItem(var1 + var2 * this.size) : null;
     }
 
     @Override
@@ -107,11 +104,11 @@ public class CraftingInventory implements Inventory {
     }
 
     @Override
-    public void onOpen() {
+    public void onOpen(PlayerEntity var1) {
     }
 
     @Override
-    public void onClose() {
+    public void onClose(PlayerEntity var1) {
     }
 
     @Override
@@ -138,6 +135,14 @@ public class CraftingInventory implements Inventory {
         for (int var1 = 0; var1 < this.items.length; var1++) {
             this.items[var1] = null;
         }
+    }
+
+    public int getHeight() {
+        return this.height;
+    }
+
+    public int getWidth() {
+        return this.size;
     }
 }
 

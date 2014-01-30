@@ -20,8 +20,8 @@ public class HorseRenderer extends MobRenderer {
     private static final Identifier ZOMBIE_HORSE_LOCATION = new Identifier("textures/entity/horse/horse_zombie.png");
     private static final Identifier SKELETON_HORSE_LOCATION = new Identifier("textures/entity/horse/horse_skeleton.png");
 
-    public HorseRenderer(HorseModel var1, float var2) {
-        super(var1, var2);
+    public HorseRenderer(EntityRenderDispatcher var1, HorseModel var2, float var3) {
+        super(var1, var2, var3);
     }
 
     protected void applyScale(HorseBaseEntity var1, float var2) {

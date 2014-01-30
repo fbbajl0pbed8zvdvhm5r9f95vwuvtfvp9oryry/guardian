@@ -3,6 +3,7 @@ package net.minecraft.crafting.recipe;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.item.WrittenBookItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
@@ -58,9 +59,10 @@ public class CloneBookRecipe implements Recipe {
             }
         }
 
-        if (var3 != null && var2 >= 1) {
-            ItemStack var6 = new ItemStack(Items.WRITTEN_BOOK, var2 + 1);
+        if (var3 != null && var2 >= 1 && WrittenBookItem.getGeneration(var3) < 2) {
+            ItemStack var6 = new ItemStack(Items.WRITTEN_BOOK, var2);
             var6.setNbt((NbtCompound)var3.getNbt().copy());
+            var6.getNbt().putInt("generation", WrittenBookItem.getGeneration(var3) + 1);
             if (var3.hasCustomHoverName()) {
                 var6.setHoverName(var3.getHoverName());
             }
@@ -79,6 +81,21 @@ public class CloneBookRecipe implements Recipe {
     @Override
     public ItemStack getResult() {
         return null;
+    }
+
+    @Override
+    public ItemStack[] getRemainder(CraftingInventory var1) {
+        ItemStack[] var2 = new ItemStack[var1.getSize()];
+
+        for (int var3 = 0; var3 < var2.length; var3++) {
+            ItemStack var4 = var1.getItem(var3);
+            if (var4 != null && var4.getItem() instanceof WrittenBookItem) {
+                var2[var3] = var4;
+                break;
+            }
+        }
+
+        return var2;
     }
 }
 

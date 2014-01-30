@@ -17,7 +17,7 @@ import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.texture.TextureManager;
-import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.Entity;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -35,7 +35,7 @@ public class BlockEntityRenderDispatcher {
     public static double offsetZ;
     public TextureManager textureManager;
     public World world;
-    public LivingEntity camera;
+    public Entity camera;
     public float cameraYaw;
     public float cameraPitch;
     public double cameraX;
@@ -76,7 +76,7 @@ public class BlockEntityRenderDispatcher {
         return var1 == null ? null : this.getRenderer(var1.getClass());
     }
 
-    public void prepare(World var1, TextureManager var2, TextRenderer var3, LivingEntity var4, float var5) {
+    public void prepare(World var1, TextureManager var2, TextRenderer var3, Entity var4, float var5) {
         if (this.world != var1) {
             this.setWorld(var1);
         }

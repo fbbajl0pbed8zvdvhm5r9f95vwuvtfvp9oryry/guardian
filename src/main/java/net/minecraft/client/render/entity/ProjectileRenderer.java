@@ -14,8 +14,9 @@ import org.lwjgl.opengl.GL11;
 public class ProjectileRenderer extends EntityRenderer {
     private float speed;
 
-    public ProjectileRenderer(float var1) {
-        this.speed = var1;
+    public ProjectileRenderer(EntityRenderDispatcher var1, float var2) {
+        super(var1);
+        this.speed = var2;
     }
 
     public void render(ProjectileEntity var1, double var2, double var4, double var6, float var8, float var9) {

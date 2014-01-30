@@ -24,7 +24,7 @@ import net.minecraft.world.World;
 
 public class CraftingManager {
     private static final CraftingManager INSTANCE = new CraftingManager();
-    private List recipes = Lists.newArrayList();
+    private final List recipes = Lists.newArrayList();
 
     public static CraftingManager getInstance() {
         return INSTANCE;
@@ -168,7 +168,7 @@ public class CraftingManager {
         Collections.sort(this.recipes, new CraftingManager__57536588(this));
     }
 
-    ShapedRecipe registerShaped(ItemStack var1, Object... var2) {
+    public ShapedRecipe registerShaped(ItemStack var1, Object... var2) {
         String var3 = "";
         int var4 = 0;
         int var5 = 0;
@@ -224,7 +224,7 @@ public class CraftingManager {
         return var17;
     }
 
-    void registerShapeless(ItemStack var1, Object... var2) {
+    public void registerShapeless(ItemStack var1, Object... var2) {
         ArrayList var3 = Lists.newArrayList();
 
         for (Object var7 : var2) {
@@ -234,7 +234,7 @@ public class CraftingManager {
                 var3.add(new ItemStack((Item)var7));
             } else {
                 if (!(var7 instanceof Block)) {
-                    throw new RuntimeException("Invalid shapeless recipy!");
+                    throw new IllegalArgumentException("Invalid shapeless recipe: unknown type " + var7.getClass().getName() + "!");
                 }
 
                 var3.add(new ItemStack((Block)var7));
@@ -245,46 +245,55 @@ public class CraftingManager {
     }
 
     public ItemStack getResult(CraftingInventory var1, World var2) {
-        int var3 = 0;
-        ItemStack var4 = null;
-        ItemStack var5 = null;
+        ArrayList var3 = Lists.newArrayList();
 
-        for (int var6 = 0; var6 < var1.getSize(); var6++) {
-            ItemStack var7 = var1.getItem(var6);
-            if (var7 != null) {
-                if (var3 == 0) {
-                    var4 = var7;
-                }
-
-                if (var3 == 1) {
-                    var5 = var7;
-                }
-
-                var3++;
+        for (int var4 = 0; var4 < var1.getSize(); var4++) {
+            ItemStack var5 = var1.getItem(var4);
+            if (var5 != null) {
+                var3.add(var5);
             }
         }
 
-        if (var3 == 2 && var4.getItem() == var5.getItem() && var4.size == 1 && var5.size == 1 && var4.getItem().isDamageable()) {
-            Item var12 = var4.getItem();
-            int var14 = var12.getMaxDamage() - var4.getDamage();
-            int var8 = var12.getMaxDamage() - var5.getDamage();
-            int var9 = var14 + var8 + var12.getMaxDamage() * 5 / 100;
-            int var10 = var12.getMaxDamage() - var9;
-            if (var10 < 0) {
-                var10 = 0;
-            }
-
-            return new ItemStack(var4.getItem(), 1, var10);
-        } else {
-            for (int var11 = 0; var11 < this.recipes.size(); var11++) {
-                Recipe var13 = (Recipe)this.recipes.get(var11);
-                if (var13.matches(var1, var2)) {
-                    return var13.getResult(var1);
+        if (var3.size() == 2) {
+            ItemStack var11 = (ItemStack)var3.get(0);
+            ItemStack var13 = (ItemStack)var3.get(1);
+            if (var11 == var13 && var11.size == 1 && var13.size == 1 && var11.getItem().isDamageable()) {
+                Item var6 = var11.getItem();
+                int var7 = var6.getMaxDamage() - var11.getDamage();
+                int var8 = var6.getMaxDamage() - var13.getDamage();
+                int var9 = var7 + var8 + var6.getMaxDamage() * 5 / 100;
+                int var10 = var6.getMaxDamage() - var9;
+                if (var10 < 0) {
+                    var10 = 0;
                 }
-            }
 
-            return null;
+                return new ItemStack(var11.getItem(), 1, var10);
+            }
         }
+
+        for (Recipe var14 : this.recipes) {
+            if (var14.matches(var1, var2)) {
+                return var14.getResult(var1);
+            }
+        }
+
+        return null;
+    }
+
+    public ItemStack[] getRemainder(CraftingInventory var1, World var2) {
+        for (Recipe var4 : this.recipes) {
+            if (var4.matches(var1, var2)) {
+                return var4.getRemainder(var1);
+            }
+        }
+
+        ItemStack[] var5 = new ItemStack[var1.getSize()];
+
+        for (int var6 = 0; var6 < var5.length; var6++) {
+            var5[var6] = var1.getItem(var6);
+        }
+
+        return var5;
     }
 
     public List getRecipes() {

@@ -1,10 +1,11 @@
 package net.minecraft.server.world.chunk;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Sets;
 import java.io.IOException;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Long2ObjectHashMap;
@@ -25,7 +26,7 @@ import org.apache.logging.log4j.Logger;
 
 public class ServerChunkCache implements ChunkSource {
     private static final Logger LOGGER = LogManager.getLogger();
-    private Set chunksToUnload = Sets.newHashSet();
+    private Set chunksToUnload = Collections.newSetFromMap(new ConcurrentHashMap());
     private WorldChunk empty;
     private ChunkSource generator;
     private ChunkStorage storage;

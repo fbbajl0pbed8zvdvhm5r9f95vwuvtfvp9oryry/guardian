@@ -110,7 +110,7 @@ public abstract class InventoryMenu {
                 this.dropClickDragging();
             } else if (this.clickDragStage == 0) {
                 this.clickDragMode = unpackClickDragMode(var2);
-                if (isValidClickDragMode(this.clickDragMode)) {
+                if (isValidClickDragMode(this.clickDragMode, var4)) {
                     this.clickDragStage = 1;
                     this.clickDragSlots.clear();
                 } else {
@@ -489,8 +489,12 @@ public abstract class InventoryMenu {
         return var0 & 3 | (var1 & 3) << 2;
     }
 
-    public static boolean isValidClickDragMode(int var0) {
-        return var0 == 0 || var0 == 1;
+    public static boolean isValidClickDragMode(int var0, PlayerEntity var1) {
+        if (var0 == 0) {
+            return true;
+        } else {
+            return var0 == 1 ? true : var0 == 2 && var1.abilities.creativeMode;
+        }
     }
 
     protected void dropClickDragging() {
@@ -515,6 +519,9 @@ public abstract class InventoryMenu {
                 break;
             case 1:
                 var2.size = 1;
+                break;
+            case 2:
+                var2.size = var2.getItem().getMaxStackSize();
         }
 
         var2.size += var3;

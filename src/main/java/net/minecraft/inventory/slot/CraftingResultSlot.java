@@ -1,7 +1,9 @@
 package net.minecraft.inventory.slot;
 
 import net.minecraft.block.Blocks;
+import net.minecraft.crafting.CraftingManager;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.HoeItem;
 import net.minecraft.item.Item;
@@ -13,11 +15,11 @@ import net.minecraft.item.SwordItem;
 import net.minecraft.stat.achievement.Achievements;
 
 public class CraftingResultSlot extends InventorySlot {
-    private final Inventory craftingInventory;
-    private PlayerEntity player;
+    private final CraftingInventory craftingInventory;
+    private final PlayerEntity player;
     private int removeAmount;
 
-    public CraftingResultSlot(PlayerEntity var1, Inventory var2, Inventory var3, int var4, int var5, int var6) {
+    public CraftingResultSlot(PlayerEntity var1, CraftingInventory var2, Inventory var3, int var4, int var5, int var6) {
         super(var3, var4, var5, var6);
         this.player = var1;
         this.craftingInventory = var2;
@@ -91,20 +93,20 @@ public class CraftingResultSlot extends InventorySlot {
     @Override
     public void onItemRemoved(PlayerEntity var1, ItemStack var2) {
         this.checkAchievements(var2);
+        ItemStack[] var3 = CraftingManager.getInstance().getRemainder(this.craftingInventory, var1.world);
 
-        for (int var3 = 0; var3 < this.craftingInventory.getSize(); var3++) {
-            ItemStack var4 = this.craftingInventory.getItem(var3);
-            if (var4 != null) {
-                this.craftingInventory.removeItem(var3, 1);
-                if (var4.getItem().hasRecipeRemainder()) {
-                    ItemStack var5 = new ItemStack(var4.getItem().getRecipeRemainder());
-                    if (!var4.getItem().insertable(var4) || !this.player.inventory.addItem(var5)) {
-                        if (this.craftingInventory.getItem(var3) == null) {
-                            this.craftingInventory.setItem(var3, var5);
-                        } else {
-                            this.player.dropItem(var5, false);
-                        }
-                    }
+        for (int var4 = 0; var4 < var3.length; var4++) {
+            ItemStack var5 = this.craftingInventory.getItem(var4);
+            ItemStack var6 = var3[var4];
+            if (var5 != null) {
+                this.craftingInventory.removeItem(var4, 1);
+            }
+
+            if (var6 != null) {
+                if (this.craftingInventory.getItem(var4) == null) {
+                    this.craftingInventory.setItem(var4, var6);
+                } else if (!this.player.inventory.addItem(var6)) {
+                    this.player.dropItem(var6, false);
                 }
             }
         }

@@ -78,41 +78,44 @@ public class VillageSiege {
 
     private boolean initSiege() {
         for (PlayerEntity var3 : this.world.players) {
-            this.village = this.world.getVillages().getNearestVillage(new BlockPos(var3), 1);
-            if (this.village != null && this.village.getDoorCount() >= 10 && this.village.getTicksSinceUpdate() >= 20 && this.village.getPopulationSize() >= 20
-                )
-             {
-                BlockPos var4 = this.village.getCenter();
-                float var5 = this.village.getRadius();
-                boolean var6 = false;
+            if (!var3.isSpectator()) {
+                this.village = this.world.getVillages().getNearestVillage(new BlockPos(var3), 1);
+                if (this.village != null
+                    && this.village.getDoorCount() >= 10
+                    && this.village.getTicksSinceUpdate() >= 20
+                    && this.village.getPopulationSize() >= 20) {
+                    BlockPos var4 = this.village.getCenter();
+                    float var5 = this.village.getRadius();
+                    boolean var6 = false;
 
-                for (int var7 = 0; var7 < 10; var7++) {
-                    this.siegeX = var4.getX() + (int)(MathHelper.cos(this.world.random.nextFloat() * (float) Math.PI * 2.0F) * var5 * 0.9);
-                    this.siegeY = var4.getY();
-                    this.siegeZ = var4.getZ() + (int)(MathHelper.sin(this.world.random.nextFloat() * (float) Math.PI * 2.0F) * var5 * 0.9);
-                    var6 = false;
+                    for (int var7 = 0; var7 < 10; var7++) {
+                        this.siegeX = var4.getX() + (int)(MathHelper.cos(this.world.random.nextFloat() * (float) Math.PI * 2.0F) * var5 * 0.9);
+                        this.siegeY = var4.getY();
+                        this.siegeZ = var4.getZ() + (int)(MathHelper.sin(this.world.random.nextFloat() * (float) Math.PI * 2.0F) * var5 * 0.9);
+                        var6 = false;
 
-                    for (Village var9 : this.world.getVillages().getVillages()) {
-                        if (var9 != this.village && var9.contains(new BlockPos(this.siegeX, this.siegeY, this.siegeZ))) {
-                            var6 = true;
+                        for (Village var9 : this.world.getVillages().getVillages()) {
+                            if (var9 != this.village && var9.contains(new BlockPos(this.siegeX, this.siegeY, this.siegeZ))) {
+                                var6 = true;
+                                break;
+                            }
+                        }
+
+                        if (!var6) {
                             break;
                         }
                     }
 
-                    if (!var6) {
-                        break;
+                    if (var6) {
+                        return false;
                     }
-                }
 
-                if (var6) {
-                    return false;
-                }
-
-                Vec3d var10 = this.findSpawnPos(new BlockPos(this.siegeX, this.siegeY, this.siegeZ));
-                if (var10 != null) {
-                    this.cooldown = 0;
-                    this.zombieCount = 20;
-                    return true;
+                    Vec3d var10 = this.findSpawnPos(new BlockPos(this.siegeX, this.siegeY, this.siegeZ));
+                    if (var10 != null) {
+                        this.cooldown = 0;
+                        this.zombieCount = 20;
+                        return true;
+                    }
                 }
             }
         }

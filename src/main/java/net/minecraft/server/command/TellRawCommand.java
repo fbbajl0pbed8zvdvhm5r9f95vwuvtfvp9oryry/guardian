@@ -39,8 +39,9 @@ public class TellRawCommand extends AbstractCommand {
         try {
             Text var5 = Text__Serializer.fromJson(var4);
             var3.sendMessage(var5);
-        } catch (JsonParseException var6) {
-            throw new CommandSyntaxException("commands.tellraw.jsonException", ExceptionUtils.getRootCause(var6).getMessage());
+        } catch (JsonParseException var7) {
+            Throwable var6 = ExceptionUtils.getRootCause(var7);
+            throw new CommandSyntaxException("commands.tellraw.jsonException", var6 == null ? "" : var6.getMessage());
         }
     }
 

@@ -96,10 +96,10 @@ public class EntityMap {
             this.startTracking(var1, 80, 3, false);
         } else if (var1 instanceof BatEntity) {
             this.startTracking(var1, 80, 3, false);
-        } else if (var1 instanceof SpawnableEntity) {
-            this.startTracking(var1, 80, 3, true);
         } else if (var1 instanceof EnderDragonEntity) {
             this.startTracking(var1, 160, 3, true);
+        } else if (var1 instanceof SpawnableEntity) {
+            this.startTracking(var1, 80, 3, true);
         } else if (var1 instanceof PrimedTntEntity) {
             this.startTracking(var1, 160, 10, true);
         } else if (var1 instanceof FallingBlockEntity) {
@@ -181,6 +181,16 @@ public class EntityMap {
                 if (var5.entity != var7) {
                     var5.updatePlayer(var7);
                 }
+            }
+        }
+    }
+
+    public void updateVisibility(ServerPlayerEntity var1) {
+        for (TrackedEntity var3 : this.entities) {
+            if (var3.entity == var1) {
+                var3.updatePlayers(this.world.players);
+            } else {
+                var3.updatePlayer(var1);
             }
         }
     }

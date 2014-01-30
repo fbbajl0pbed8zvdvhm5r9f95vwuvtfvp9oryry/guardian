@@ -170,11 +170,8 @@ public class GameOptions {
     public boolean debugEnabled;
     public boolean debugProfilerEnabled;
     public String lastServer = "";
-    public boolean discreteScroll;
     public boolean smoothCamera;
     public boolean debugCamera;
-    public float totalDiscreteScroll = 1.0F;
-    public float f_69299673 = 1.0F;
     public float fov;
     public float gamma;
     public float saturation;

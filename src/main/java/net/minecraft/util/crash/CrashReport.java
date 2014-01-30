@@ -170,8 +170,13 @@ public class CrashReport {
             StackTraceElement[] var5 = this.exception.getStackTrace();
             StackTraceElement var6 = null;
             StackTraceElement var7 = null;
-            if (var5 != null && var5.length - var4 < var5.length) {
-                var6 = var5[var5.length - var4];
+            int var8 = var5.length - var4;
+            if (var8 < 0) {
+                System.out.println("Negative index in crash report handler (" + var5.length + "/" + var4 + ")");
+            }
+
+            if (var5 != null && 0 <= var8 && var8 < var5.length) {
+                var6 = var5[var8];
                 if (var5.length + 1 - var4 < var5.length) {
                     var7 = var5[var5.length + 1 - var4];
                 }
@@ -179,10 +184,10 @@ public class CrashReport {
 
             this.hasStackTrace = var3.validateStackTrace(var6, var7);
             if (var4 > 0 && !this.details.isEmpty()) {
-                CrashReportCategory var8 = (CrashReportCategory)this.details.get(this.details.size() - 1);
-                var8.trimStackTrace(var4);
-            } else if (var5 != null && var5.length >= var4) {
-                this.stackTrace = new StackTraceElement[var5.length - var4];
+                CrashReportCategory var9 = (CrashReportCategory)this.details.get(this.details.size() - 1);
+                var9.trimStackTrace(var4);
+            } else if (var5 != null && var5.length >= var4 && 0 <= var8 && var8 < var5.length) {
+                this.stackTrace = new StackTraceElement[var8];
                 System.arraycopy(var5, 0, this.stackTrace, 0, this.stackTrace.length);
             } else {
                 this.hasStackTrace = false;
@@ -227,7 +232,8 @@ public class CrashReport {
             "Ouch. That hurt :(",
             "You're mean.",
             "This is a token for 1 free hug. Redeem at your nearest Mojangsta: [~~HUG~~]",
-            "There are four lights!"
+            "There are four lights!",
+            "But it works on my machine."
         };
 
         try {

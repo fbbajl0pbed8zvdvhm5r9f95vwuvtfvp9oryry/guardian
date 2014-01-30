@@ -53,7 +53,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
 public abstract class LivingEntity extends Entity {
@@ -441,24 +440,15 @@ public abstract class LivingEntity extends Entity {
 
         if (this.effectsChanged) {
             if (!this.world.isClient) {
-                if (this.statusEffects.isEmpty()) {
-                    this.syncedData.update(8, (byte)0);
-                    this.syncedData.update(7, 0);
-                    this.setInvisible(false);
-                } else {
-                    int var11 = PotionHelper.getColor(this.statusEffects.values());
-                    this.syncedData.update(8, Byte.valueOf((byte)(PotionHelper.isAllAmbient(this.statusEffects.values()) ? 1 : 0)));
-                    this.syncedData.update(7, var11);
-                    this.setInvisible(this.hasStatusEffect(StatusEffect.INVISIBILITY.id));
-                }
+                this.updateVisibility();
             }
 
             this.effectsChanged = false;
         }
 
-        int var12 = this.syncedData.getInt(7);
-        boolean var13 = this.syncedData.getByte(8) > 0;
-        if (var12 > 0) {
+        int var11 = this.syncedData.getInt(7);
+        boolean var12 = this.syncedData.getByte(8) > 0;
+        if (var11 > 0) {
             boolean var4 = false;
             if (!this.isInvisible()) {
                 var4 = this.random.nextBoolean();
@@ -466,17 +456,17 @@ public abstract class LivingEntity extends Entity {
                 var4 = this.random.nextInt(15) == 0;
             }
 
-            if (var13) {
+            if (var12) {
                 var4 &= this.random.nextInt(5) == 0;
             }
 
-            if (var4 && var12 > 0) {
-                double var5 = (var12 >> 16 & 0xFF) / 255.0;
-                double var7 = (var12 >> 8 & 0xFF) / 255.0;
-                double var9 = (var12 >> 0 & 0xFF) / 255.0;
+            if (var4 && var11 > 0) {
+                double var5 = (var11 >> 16 & 0xFF) / 255.0;
+                double var7 = (var11 >> 8 & 0xFF) / 255.0;
+                double var9 = (var11 >> 0 & 0xFF) / 255.0;
                 this.world
                     .addParticle(
-                        var13 ? "mobSpellAmbient" : "mobSpell",
+                        var12 ? "mobSpellAmbient" : "mobSpell",
                         this.x + (this.random.nextDouble() - 0.5) * this.width,
                         this.y + this.random.nextDouble() * this.height - this.eyeHeight,
                         this.z + (this.random.nextDouble() - 0.5) * this.width,
@@ -485,6 +475,19 @@ public abstract class LivingEntity extends Entity {
                         var9
                     );
             }
+        }
+    }
+
+    protected void updateVisibility() {
+        if (this.statusEffects.isEmpty()) {
+            this.syncedData.update(8, (byte)0);
+            this.syncedData.update(7, 0);
+            this.setInvisible(false);
+        } else {
+            int var1 = PotionHelper.getColor(this.statusEffects.values());
+            this.syncedData.update(8, Byte.valueOf((byte)(PotionHelper.isAllAmbient(this.statusEffects.values()) ? 1 : 0)));
+            this.syncedData.update(7, var1);
+            this.setInvisible(this.hasStatusEffect(StatusEffect.INVISIBILITY.id));
         }
     }
 
@@ -1000,6 +1003,9 @@ public abstract class LivingEntity extends Entity {
     @Override
     public abstract void setEquipment(int i, ItemStack itemStack);
 
+    @Environment(EnvType.CLIENT)
+    public abstract ItemStack getArmor(int i);
+
     @Override
     public void setSprinting(boolean var1) {
         super.setSprinting(var1);
@@ -1451,14 +1457,28 @@ public abstract class LivingEntity extends Entity {
     }
 
     @Override
+    public void startRiding(Entity var1) {
+        if (this.vehicle != null && var1 == null) {
+            if (!this.world.isClient) {
+                this.dismountRider(this.vehicle);
+            }
+
+            if (this.vehicle != null) {
+                this.vehicle.rider = null;
+            }
+
+            this.vehicle = null;
+        } else {
+            super.startRiding(var1);
+        }
+    }
+
+    @Override
     public void rideTick() {
         super.rideTick();
         this.lastWalkProgress = this.walkProgress;
         this.walkProgress = 0.0F;
         this.fallDistance = 0.0F;
-    }
-
-    protected void mobAiTick() {
     }
 
     @Environment(EnvType.CLIENT)
@@ -1471,6 +1491,9 @@ public abstract class LivingEntity extends Entity {
         this.lerpYaw = var7;
         this.lerpPitch = var8;
         this.lerpSteps = var9;
+    }
+
+    protected void mobAiTick() {
     }
 
     protected void aiTick() {
@@ -1504,25 +1527,7 @@ public abstract class LivingEntity extends Entity {
 
     @Override
     public Vec3d getLookVector() {
-        return this.getLookVector(1.0F);
-    }
-
-    public Vec3d getLookVector(float var1) {
-        if (var1 == 1.0F) {
-            float var8 = MathHelper.cos(-this.yaw * (float) (Math.PI / 180.0) - (float) Math.PI);
-            float var9 = MathHelper.sin(-this.yaw * (float) (Math.PI / 180.0) - (float) Math.PI);
-            float var10 = -MathHelper.cos(-this.pitch * (float) (Math.PI / 180.0));
-            float var11 = MathHelper.sin(-this.pitch * (float) (Math.PI / 180.0));
-            return new Vec3d(var9 * var10, var11, var8 * var10);
-        } else {
-            float var2 = this.lastPitch + (this.pitch - this.lastPitch) * var1;
-            float var3 = this.lastYaw + (this.yaw - this.lastYaw) * var1;
-            float var4 = MathHelper.cos(-var3 * (float) (Math.PI / 180.0) - (float) Math.PI);
-            float var5 = MathHelper.sin(-var3 * (float) (Math.PI / 180.0) - (float) Math.PI);
-            float var6 = -MathHelper.cos(-var2 * (float) (Math.PI / 180.0));
-            float var7 = MathHelper.sin(-var2 * (float) (Math.PI / 180.0));
-            return new Vec3d(var5 * var6, var7, var4 * var6);
-        }
+        return this.getRotationVec(1.0F);
     }
 
     @Environment(EnvType.CLIENT)
@@ -1533,26 +1538,6 @@ public abstract class LivingEntity extends Entity {
         }
 
         return this.lastAttackAnimationProgress + var2 * var1;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Vec3d getPosition(float var1) {
-        if (var1 == 1.0F) {
-            return new Vec3d(this.x, this.y, this.z);
-        }
-
-        double var2 = this.lastX + (this.x - this.lastX) * var1;
-        double var4 = this.lastY + (this.y - this.lastY) * var1;
-        double var6 = this.lastZ + (this.z - this.lastZ) * var1;
-        return new Vec3d(var2, var4, var6);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public HitResult rayTrace(double var1, float var3) {
-        Vec3d var4 = this.getPosition(var3);
-        Vec3d var5 = this.getLookVector(var3);
-        Vec3d var6 = var4.add(var5.x * var1, var5.y * var1, var5.z * var1);
-        return this.world.rayTrace(var4, var6, false, false, true);
     }
 
     public boolean isLocallyControlled() {

@@ -144,18 +144,18 @@ public class ForestBiome extends Biome {
     }
 
     @Override
-    protected Biome mutate() {
+    protected Biome mutate(int var1) {
         if (this.id == Biome.FOREST.id) {
-            ForestBiome var1 = new ForestBiome(this.id + 128, 1);
-            var1.setHeight(new Biome__Height(this.baseHeight, this.heightVariation + 0.2F));
-            var1.setName("Flower Forest");
-            var1.setColor(6976549, true);
-            var1.setMutatedColor(8233509);
-            return var1;
+            ForestBiome var2 = new ForestBiome(var1, 1);
+            var2.setHeight(new Biome__Height(this.baseHeight, this.heightVariation + 0.2F));
+            var2.setName("Flower Forest");
+            var2.setColor(6976549, true);
+            var2.setMutatedColor(8233509);
+            return var2;
         } else {
             return this.id != Biome.BIRCH_FOREST.id && this.id != Biome.BIRCH_FOREST_HILLS.id
-                ? new ForestBiome__58816139(this, this.id + 128, this)
-                : new ForestBiome__99103037(this, this.id + 128, this);
+                ? new ForestBiome__58816139(this, var1, this)
+                : new ForestBiome__99103037(this, var1, this);
         }
     }
 }

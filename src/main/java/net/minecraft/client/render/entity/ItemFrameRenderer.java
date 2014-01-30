@@ -33,6 +33,10 @@ public class ItemFrameRenderer extends EntityRenderer {
     private final Minecraft minecraft = Minecraft.getInstance();
     private Sprite backgroundSprite;
 
+    public ItemFrameRenderer(EntityRenderDispatcher var1) {
+        super(var1);
+    }
+
     @Override
     public void registerSprites(SpriteRegistry var1) {
         this.backgroundSprite = var1.registerSprite("itemframe_background");
@@ -48,9 +52,9 @@ public class ItemFrameRenderer extends EntityRenderer {
         GL11.glRotatef(180.0F - var1.yaw, 0.0F, 1.0F, 0.0F);
         GL11.glPushMatrix();
         if (var1.getDisplayItem() != null && var1.getDisplayItem().getItem() == Items.FILLED_MAP) {
-            this.renderItemFrame(var1);
+            this.renderItemFrame(0.0625F, 0.5F, 1.0F);
         } else {
-            this.renderDefaultFrame(var1);
+            this.renderItemFrame(0.0625F, 0.375F, 0.5F);
         }
 
         GL11.glPopMatrix();
@@ -64,77 +68,37 @@ public class ItemFrameRenderer extends EntityRenderer {
         return null;
     }
 
-    private void renderItemFrame(ItemFrameEntity var1) {
-        GL11.glPushMatrix();
+    private void renderItemFrame(float var1, float var2, float var3) {
         this.dispatcher.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
-        Block var2 = Blocks.PLANKS;
-        float var3 = 0.0625F;
-        float var4 = 1.0F;
-        float var5 = var4 / 2.0F;
+        Block var4 = Blocks.PLANKS;
         GL11.glPushMatrix();
-        BlockRenderer var6 = BlockRenderDispatcher.INSTANCE.getRenderer(var2);
-        var6.prepareItemFrame(0.0, 0.5F - var5 + 0.0625F, 0.5F - var5 + 0.0625F, var3, 0.5F + var5 - 0.0625F, 0.5F + var5 - 0.0625F);
-        var6.setForcedSprite(this.backgroundSprite);
-        var6.tesselateAsItem(var2, 0, 1.0F);
-        var6.clearForcedSprite();
-        var6.clearInItemFrame();
+        GL11.glPushMatrix();
+        BlockRenderer var5 = BlockRenderDispatcher.INSTANCE.getRenderer(var4);
+        var5.prepareInItemFrame(0.0, 0.5F - var2 + 0.0625F, 0.5F - var2 + 0.0625F, var1 * var3, 0.5F + var2 - 0.0625F, 0.5F + var2 - 0.0625F);
+        var5.setForcedSprite(this.backgroundSprite);
+        var5.tesselateAsItem(var4, 0, 1.0F);
+        var5.clearForcedSprite();
+        var5.clearInItemFrame();
         GL11.glPopMatrix();
-        var6.setForcedSprite(Blocks.PLANKS.getSprite(Direction.UP, 2));
+        var5.setForcedSprite(Blocks.PLANKS.getSprite(Direction.UP, 2));
         GL11.glPushMatrix();
-        var6.prepareItemFrame(0.0, 0.5F - var5, 0.5F - var5, var3 + 1.0E-4F, var3 + 0.5F - var5, 0.5F + var5);
-        var6.tesselateAsItem(var2, 0, 1.0F);
+        var5.prepareInItemFrame(0.0, 0.5F - var2, 0.5F - var2, var1 + 1.0E-4F, var1 + 0.5F - var2, 0.5F + var2);
+        var5.tesselateAsItem(var4, 0, 1.0F);
         GL11.glPopMatrix();
         GL11.glPushMatrix();
-        var6.prepareItemFrame(0.0, 0.5F + var5 - var3, 0.5F - var5, var3 + 1.0E-4F, 0.5F + var5, 0.5F + var5);
-        var6.tesselateAsItem(var2, 0, 1.0F);
+        var5.prepareInItemFrame(0.0, 0.5F + var2 - var1, 0.5F - var2, var1 + 1.0E-4F, 0.5F + var2, 0.5F + var2);
+        var5.tesselateAsItem(var4, 0, 1.0F);
         GL11.glPopMatrix();
         GL11.glPushMatrix();
-        var6.prepareItemFrame(0.0, 0.5F - var5, 0.5F - var5, var3, 0.5F + var5, var3 + 0.5F - var5);
-        var6.tesselateAsItem(var2, 0, 1.0F);
+        var5.prepareInItemFrame(0.0, 0.5F - var2, 0.5F - var2, var1, 0.5F + var2, var1 + 0.5F - var2);
+        var5.tesselateAsItem(var4, 0, 1.0F);
         GL11.glPopMatrix();
         GL11.glPushMatrix();
-        var6.prepareItemFrame(0.0, 0.5F - var5, 0.5F + var5 - var3, var3, 0.5F + var5, 0.5F + var5);
-        var6.tesselateAsItem(var2, 0, 1.0F);
+        var5.prepareInItemFrame(0.0, 0.5F - var2, 0.5F + var2 - var1, var1, 0.5F + var2, 0.5F + var2);
+        var5.tesselateAsItem(var4, 0, 1.0F);
         GL11.glPopMatrix();
-        var6.clearInItemFrame();
-        var6.clearForcedSprite();
-        GL11.glPopMatrix();
-    }
-
-    private void renderDefaultFrame(ItemFrameEntity var1) {
-        GL11.glPushMatrix();
-        this.dispatcher.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
-        Block var2 = Blocks.PLANKS;
-        float var3 = 0.0625F;
-        float var4 = 0.75F;
-        float var5 = var4 / 2.0F;
-        GL11.glPushMatrix();
-        BlockRenderer var6 = BlockRenderDispatcher.INSTANCE.getRenderer(var2);
-        var6.prepareItemFrame(0.0, 0.5F - var5 + 0.0625F, 0.5F - var5 + 0.0625F, var3 * 0.5F, 0.5F + var5 - 0.0625F, 0.5F + var5 - 0.0625F);
-        var6.setForcedSprite(this.backgroundSprite);
-        var6.tesselateAsItem(var2, 0, 1.0F);
-        var6.clearForcedSprite();
-        var6.clearInItemFrame();
-        GL11.glPopMatrix();
-        var6.setForcedSprite(Blocks.PLANKS.getSprite(Direction.UP, 2));
-        GL11.glPushMatrix();
-        var6.prepareItemFrame(0.0, 0.5F - var5, 0.5F - var5, var3 + 1.0E-4F, var3 + 0.5F - var5, 0.5F + var5);
-        var6.tesselateAsItem(var2, 0, 1.0F);
-        GL11.glPopMatrix();
-        GL11.glPushMatrix();
-        var6.prepareItemFrame(0.0, 0.5F + var5 - var3, 0.5F - var5, var3 + 1.0E-4F, 0.5F + var5, 0.5F + var5);
-        var6.tesselateAsItem(var2, 0, 1.0F);
-        GL11.glPopMatrix();
-        GL11.glPushMatrix();
-        var6.prepareItemFrame(0.0, 0.5F - var5, 0.5F - var5, var3, 0.5F + var5, var3 + 0.5F - var5);
-        var6.tesselateAsItem(var2, 0, 1.0F);
-        GL11.glPopMatrix();
-        GL11.glPushMatrix();
-        var6.prepareItemFrame(0.0, 0.5F - var5, 0.5F + var5 - var3, var3, 0.5F + var5, 0.5F + var5);
-        var6.tesselateAsItem(var2, 0, 1.0F);
-        GL11.glPopMatrix();
-        var6.clearInItemFrame();
-        var6.clearForcedSprite();
+        var5.clearInItemFrame();
+        var5.clearForcedSprite();
         GL11.glPopMatrix();
     }
 
@@ -156,7 +120,6 @@ public class ItemFrameRenderer extends EntityRenderer {
             if (var4 == Items.FILLED_MAP) {
                 this.dispatcher.textureManager.bind(MAP_BACKGROUND_LOCATION);
                 Tesselator var6 = Tesselator.INSTANCE;
-                GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
                 GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
                 float var7 = 0.0078125F;
                 GL11.glScalef(var7, var7, var7);

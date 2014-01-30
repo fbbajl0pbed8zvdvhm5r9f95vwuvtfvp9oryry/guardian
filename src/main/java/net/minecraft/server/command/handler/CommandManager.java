@@ -6,6 +6,7 @@ import net.minecraft.server.command.AchievementCommand;
 import net.minecraft.server.command.BlockDataCommand;
 import net.minecraft.server.command.ClearCommand;
 import net.minecraft.server.command.CloneCommand;
+import net.minecraft.server.command.Command;
 import net.minecraft.server.command.DebugCommand;
 import net.minecraft.server.command.DefaultGameModeCommand;
 import net.minecraft.server.command.DifficultyCommand;
@@ -120,30 +121,30 @@ public class CommandManager extends CommandRegistry implements CommandListener {
     }
 
     @Override
-    public void sendSuccess(CommandSource var1, int var2, String var3, Object... var4) {
-        boolean var5 = true;
-        MinecraftServer var6 = MinecraftServer.getInstance();
-        if (var1 instanceof CommandExecutor && !var6.worlds[0].getGameRules().getBoolean("commandBlockOutput")) {
-            var5 = false;
+    public void sendSuccess(CommandSource var1, Command var2, int var3, String var4, Object... var5) {
+        boolean var6 = true;
+        MinecraftServer var7 = MinecraftServer.getInstance();
+        if (var1 instanceof CommandExecutor && !var7.worlds[0].getGameRules().getBoolean("commandBlockOutput")) {
+            var6 = false;
         }
 
-        TranslatableText var7 = new TranslatableText("chat.type.admin", var1.getName(), new TranslatableText(var3, var4));
-        var7.getStyle().setColor(Formatting.GRAY);
-        var7.getStyle().setItalic(true);
-        if (var5) {
-            for (ServerPlayerEntity var9 : var6.getPlayerManager().players) {
-                if (var9 != var1 && var6.getPlayerManager().isOp(var9.getName())) {
-                    var9.sendMessage(var7);
+        TranslatableText var8 = new TranslatableText("chat.type.admin", var1.getName(), new TranslatableText(var4, var5));
+        var8.getStyle().setColor(Formatting.GRAY);
+        var8.getStyle().setItalic(true);
+        if (var6) {
+            for (ServerPlayerEntity var10 : var7.getPlayerManager().players) {
+                if (var10 != var1 && var7.getPlayerManager().isOp(var10.getName()) && var2.canUse(var1)) {
+                    var10.sendMessage(var8);
                 }
             }
         }
 
-        if (var1 != var6 && var6.worlds[0].getGameRules().getBoolean("logAdminCommands")) {
-            var6.sendMessage(var7);
+        if (var1 != var7 && var7.worlds[0].getGameRules().getBoolean("logAdminCommands")) {
+            var7.sendMessage(var8);
         }
 
-        if ((var2 & 1) != 1) {
-            var1.sendMessage(new TranslatableText(var3, var4));
+        if ((var3 & 1) != 1) {
+            var1.sendMessage(new TranslatableText(var4, var5));
         }
     }
 }

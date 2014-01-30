@@ -12,8 +12,8 @@ public class SkeletonRenderer extends UndeadMobRenderer {
     private static final Identifier SKELETON_LOCATION = new Identifier("textures/entity/skeleton/skeleton.png");
     private static final Identifier WITHER_SKELETON_LOCATION = new Identifier("textures/entity/skeleton/wither_skeleton.png");
 
-    public SkeletonRenderer() {
-        super(new SkeletonModel(), 0.5F);
+    public SkeletonRenderer(EntityRenderDispatcher var1) {
+        super(var1, new SkeletonModel(), 0.5F);
     }
 
     protected void applyScale(SkeletonEntity var1, float var2) {
@@ -23,7 +23,7 @@ public class SkeletonRenderer extends UndeadMobRenderer {
     }
 
     @Override
-    protected void glTranslate() {
+    public void glTranslate() {
         GL11.glTranslatef(0.09375F, 0.1875F, 0.0F);
     }
 

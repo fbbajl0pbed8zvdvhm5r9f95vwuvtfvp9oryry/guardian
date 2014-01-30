@@ -11,7 +11,8 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class PrimedTntRenderer extends EntityRenderer {
-    public PrimedTntRenderer() {
+    public PrimedTntRenderer(EntityRenderDispatcher var1) {
+        super(var1);
         this.shadowSize = 0.5F;
     }
 

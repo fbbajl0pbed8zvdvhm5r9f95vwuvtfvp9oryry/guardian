@@ -2,6 +2,7 @@ package net.minecraft.inventory.menu;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.text.Text;
 
@@ -16,7 +17,7 @@ public class EmptyMenuProvider implements MenuProvider {
     }
 
     @Override
-    public InventoryMenu createMenu(PlayerInventory var1) {
+    public InventoryMenu createMenu(PlayerInventory var1, PlayerEntity var2) {
         throw new UnsupportedOperationException();
     }
 

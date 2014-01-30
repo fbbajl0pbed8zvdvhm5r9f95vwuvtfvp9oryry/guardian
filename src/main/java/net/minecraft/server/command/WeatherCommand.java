@@ -39,12 +39,12 @@ public class WeatherCommand extends AbstractCommand {
                 var5.setThunderTime(0);
                 var5.setRaining(false);
                 var5.setThundering(false);
-                sendSuccess(var1, "commands.weather.clear");
+                sendSuccess(var1, this, "commands.weather.clear");
             } else if ("rain".equalsIgnoreCase(var2[0])) {
                 var5.setRainTime(var3);
                 var5.setRaining(true);
                 var5.setThundering(false);
-                sendSuccess(var1, "commands.weather.rain");
+                sendSuccess(var1, this, "commands.weather.rain");
             } else {
                 if (!"thunder".equalsIgnoreCase(var2[0])) {
                     throw new IncorrectUsageException("commands.weather.usage");
@@ -54,7 +54,7 @@ public class WeatherCommand extends AbstractCommand {
                 var5.setThunderTime(var3);
                 var5.setRaining(true);
                 var5.setThundering(true);
-                sendSuccess(var1, "commands.weather.thunder");
+                sendSuccess(var1, this, "commands.weather.thunder");
             }
         } else {
             throw new IncorrectUsageException("commands.weather.usage");

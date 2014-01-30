@@ -300,7 +300,7 @@ public class ClientWorld extends World {
 
     @Override
     public void playSound(double var1, double var3, double var5, String var7, float var8, float var9, boolean var10) {
-        double var11 = this.minecraft.camera.squaredDistanceTo(var1, var3, var5);
+        double var11 = this.minecraft.getCamera().squaredDistanceTo(var1, var3, var5);
         SimpleSoundInstance var13 = new SimpleSoundInstance(new Identifier(var7), var8, var9, (float)var1, (float)var3, (float)var5);
         if (var10 && var11 > 100.0) {
             double var14 = Math.sqrt(var11) / 40.0;

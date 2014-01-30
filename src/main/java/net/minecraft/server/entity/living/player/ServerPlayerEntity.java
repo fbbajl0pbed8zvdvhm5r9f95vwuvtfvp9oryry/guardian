@@ -43,6 +43,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.c2s.play.ClientSettingsC2SPacket;
 import net.minecraft.network.packet.s2c.play.AttachEntityS2CPacket;
+import net.minecraft.network.packet.s2c.play.CameraS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChatMessageS2CPacket;
 import net.minecraft.network.packet.s2c.play.CloseInventoryMenuS2CPacket;
 import net.minecraft.network.packet.s2c.play.CustomPayloadS2CPacket;
@@ -115,6 +116,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     private PlayerEntity__ChatVisibility chatVisibility;
     private boolean chatColors = true;
     private long lastActionTime = 0L;
+    private Entity camera = null;
     private int menuId;
     public boolean useItemCooldown;
     public int ping;
@@ -227,34 +229,34 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
         if (!this.pendingChunks.isEmpty()) {
             ArrayList var6 = Lists.newArrayList();
-            Iterator var7 = this.pendingChunks.iterator();
-            ArrayList var8 = Lists.newArrayList();
+            Iterator var8 = this.pendingChunks.iterator();
+            ArrayList var9 = Lists.newArrayList();
 
-            while (var7.hasNext() && var6.size() < WorldChunksS2CPacket.getPlayerChunkUpdateLimit()) {
-                ChunkPos var9 = (ChunkPos)var7.next();
-                if (var9 != null) {
-                    if (this.world.isChunkLoaded(new BlockPos(var9.x << 4, 0, var9.z << 4))) {
-                        WorldChunk var5 = this.world.getChunkAt(var9.x, var9.z);
+            while (var8.hasNext() && var6.size() < WorldChunksS2CPacket.getPlayerChunkUpdateLimit()) {
+                ChunkPos var10 = (ChunkPos)var8.next();
+                if (var10 != null) {
+                    if (this.world.isChunkLoaded(new BlockPos(var10.x << 4, 0, var10.z << 4))) {
+                        WorldChunk var5 = this.world.getChunkAt(var10.x, var10.z);
                         if (var5.isPopulated()) {
                             var6.add(var5);
-                            var8.addAll(((ServerWorld)this.world).getBlockEntities(var9.x * 16, 0, var9.z * 16, var9.x * 16 + 16, 256, var9.z * 16 + 16));
-                            var7.remove();
+                            var9.addAll(((ServerWorld)this.world).getBlockEntities(var10.x * 16, 0, var10.z * 16, var10.x * 16 + 16, 256, var10.z * 16 + 16));
+                            var8.remove();
                         }
                     }
                 } else {
-                    var7.remove();
+                    var8.remove();
                 }
             }
 
             if (!var6.isEmpty()) {
                 this.networkHandler.sendPacket(new WorldChunksS2CPacket(var6));
 
-                for (BlockEntity var12 : var8) {
-                    this.updateBlockEntity(var12);
+                for (BlockEntity var13 : var9) {
+                    this.updateBlockEntity(var13);
                 }
 
-                for (WorldChunk var13 : var6) {
-                    this.getServerWorld().getEntityMap().addPlayer(this, var13);
+                for (WorldChunk var14 : var6) {
+                    this.getServerWorld().getEntityMap().addPlayer(this, var14);
                 }
             }
         }
@@ -263,6 +265,14 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             && this.server.getPlayerIdleTimeout() > 0
             && MinecraftServer.getTimeMillis() - this.lastActionTime > this.server.getPlayerIdleTimeout() * 1000 * 60) {
             this.networkHandler.disconnect("You have been idle for too long!");
+        }
+
+        Entity var7 = this.getCamera();
+        if (var7 != this) {
+            this.updatePositionAndAngles(var7.x, var7.y, var7.z, var7.yaw, var7.pitch);
+            if (this.isSneaking()) {
+                this.setCamera(this);
+            }
         }
     }
 
@@ -436,6 +446,15 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         }
     }
 
+    @Override
+    public boolean broadcastTo(ServerPlayerEntity var1) {
+        if (var1.isSpectator()) {
+            return this.getCamera() == this;
+        } else {
+            return this.isSpectator() ? false : super.broadcastTo(var1);
+        }
+    }
+
     private void updateBlockEntity(BlockEntity var1) {
         if (var1 != null) {
             Packet var2 = var1.createUpdatePacket();
@@ -524,7 +543,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public void openMenu(MenuProvider var1) {
         this.incrementSyncId();
         this.networkHandler.sendPacket(new OpenInventoryMenuS2CPacket(this.menuId, var1.getMenuType(), var1.getDisplayName()));
-        this.menu = var1.createMenu(this.inventory);
+        this.menu = var1.createMenu(this.inventory, this);
         this.menu.networkId = this.menuId;
         this.menu.addListener(this);
     }
@@ -537,7 +556,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
         this.incrementSyncId();
         this.networkHandler.sendPacket(new OpenInventoryMenuS2CPacket(this.menuId, "minecraft:container", var1.getDisplayName(), var1.getSize()));
-        this.menu = new ChestMenu(this.inventory, var1);
+        this.menu = new ChestMenu(this.inventory, var1, this);
         this.menu.networkId = this.menuId;
         this.menu.addListener(this);
     }
@@ -548,13 +567,13 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             this.closeMenu();
         }
 
-        if (var1.isLocked() && !this.canUnlockInventory(var1.getLock())) {
+        if (var1.isLocked() && !this.canUnlockInventory(var1.getLock()) && !this.isSpectator()) {
             this.networkHandler.sendPacket(new ChatMessageS2CPacket(new TranslatableText("container.isLocked", var1.getDisplayName()), (byte)2));
             this.networkHandler.sendPacket(new SoundEventS2CPacket("random.door_close", this.x, this.y, this.z, 1.0F, 1.0F));
         } else {
             this.incrementSyncId();
             this.networkHandler.sendPacket(new OpenInventoryMenuS2CPacket(this.menuId, var1.getMenuType(), var1.getDisplayName(), var1.getSize()));
-            this.menu = var1.createMenu(this.inventory);
+            this.menu = var1.createMenu(this.inventory, this);
             this.menu.networkId = this.menuId;
             this.menu.addListener(this);
         }
@@ -593,7 +612,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
         this.incrementSyncId();
         this.networkHandler.sendPacket(new OpenInventoryMenuS2CPacket(this.menuId, "EntityHorse", var2.getDisplayName(), var2.getSize(), var1.getNetworkId()));
-        this.menu = new HorseMenu(this.inventory, var2, var1);
+        this.menu = new HorseMenu(this.inventory, var2, var1, this);
         this.menu.networkId = this.menuId;
         this.menu.addListener(this);
     }
@@ -755,6 +774,8 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public void syncAbilities() {
         if (this.networkHandler != null) {
             this.networkHandler.sendPacket(new PlayerAbilitiesS2CPacket(this.abilities));
+            this.setSpectator(this.interactionManager.getGameMode() == WorldSettings__GameMode.SPECTATOR);
+            this.updateVisibility();
         }
     }
 
@@ -823,6 +844,39 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             this.networkHandler.sendPacket(new RemoveEntitiesS2CPacket(var1.getNetworkId()));
         } else {
             this.removedEntities.add(var1.getNetworkId());
+        }
+    }
+
+    @Override
+    protected void updateVisibility() {
+        if (this.isSpectator()) {
+            this.setInvisible(true);
+        } else {
+            super.updateVisibility();
+        }
+
+        this.getServerWorld().getEntityMap().updateVisibility(this);
+    }
+
+    public Entity getCamera() {
+        return this.camera == null ? this : this.camera;
+    }
+
+    public void setCamera(Entity var1) {
+        Entity var2 = this.getCamera();
+        this.camera = var1 == null ? this : var1;
+        if (var2 != this.camera) {
+            this.networkHandler.sendPacket(new CameraS2CPacket(this.camera));
+            this.teleport(this.camera.x, this.camera.y, this.camera.z);
+        }
+    }
+
+    @Override
+    public void attack(Entity var1) {
+        if (this.interactionManager.getGameMode() == WorldSettings__GameMode.SPECTATOR) {
+            this.setCamera(var1);
+        } else {
+            super.attack(var1);
         }
     }
 }

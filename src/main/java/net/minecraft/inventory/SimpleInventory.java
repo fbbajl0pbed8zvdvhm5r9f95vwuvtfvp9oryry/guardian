@@ -43,7 +43,7 @@ public class SimpleInventory implements Inventory {
 
     @Override
     public ItemStack getItem(int var1) {
-        return this.items[var1];
+        return var1 >= 0 && var1 < this.items.length ? this.items[var1] : null;
     }
 
     @Override
@@ -166,11 +166,11 @@ public class SimpleInventory implements Inventory {
     }
 
     @Override
-    public void onOpen() {
+    public void onOpen(PlayerEntity var1) {
     }
 
     @Override
-    public void onClose() {
+    public void onClose(PlayerEntity var1) {
     }
 
     @Override

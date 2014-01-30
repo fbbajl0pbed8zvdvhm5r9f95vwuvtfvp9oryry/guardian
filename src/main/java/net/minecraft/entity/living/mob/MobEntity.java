@@ -275,7 +275,10 @@ public abstract class MobEntity extends LivingEntity {
     @Override
     public void readCustomNbt(NbtCompound var1) {
         super.readCustomNbt(var1);
-        this.setCanPickupLoot(var1.getBoolean("CanPickUpLoot"));
+        if (var1.contains("CanPickUpLoot", 1)) {
+            this.setCanPickupLoot(var1.getBoolean("CanPickUpLoot"));
+        }
+
         this.persistent = var1.getBoolean("PersistenceRequired");
         if (var1.contains("CustomName", 8) && var1.getString("CustomName").length() > 0) {
             this.setCustomName(var1.getString("CustomName"));
@@ -567,6 +570,7 @@ public abstract class MobEntity extends LivingEntity {
         return this.equipment[var1];
     }
 
+    @Override
     public ItemStack getArmor(int var1) {
         return this.equipment[var1 + 1];
     }

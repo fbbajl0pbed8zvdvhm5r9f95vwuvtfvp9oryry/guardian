@@ -68,7 +68,7 @@ public class BlockDataCommand extends AbstractCommand {
             var5.readNbt(var6);
             var5.markDirty();
             var4.notifyBlockChanged(var3);
-            sendSuccess(var1, "commands.blockdata.success", var6.toString());
+            sendSuccess(var1, this, "commands.blockdata.success", var6.toString());
         } else {
             throw new IncorrectUsageException("commands.blockdata.usage");
         }

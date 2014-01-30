@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
 public class QuartzRenderer extends BlockRenderer {
@@ -13,22 +14,22 @@ public class QuartzRenderer extends BlockRenderer {
         this.prepare(var1);
         int var3 = this.world.getBlockMetadata(var2);
         if (var3 == 3) {
-            this.northFaceRotation = 1;
-            this.southFaceRotation = 1;
-            this.topFaceRotation = 1;
-            this.bottomFaceRotation = 1;
+            this.faceRotations[Direction.NORTH.getId()] = BlockRenderer__Rotation.FLIP_CW;
+            this.faceRotations[Direction.SOUTH.getId()] = BlockRenderer__Rotation.FLIP_CW;
+            this.faceRotations[Direction.UP.getId()] = BlockRenderer__Rotation.FLIP_CW;
+            this.faceRotations[Direction.DOWN.getId()] = BlockRenderer__Rotation.FLIP_CW;
         } else if (var3 == 4) {
-            this.westFaceRotation = 1;
-            this.eastFaceRotation = 1;
+            this.faceRotations[Direction.EAST.getId()] = BlockRenderer__Rotation.FLIP_CW;
+            this.faceRotations[Direction.WEST.getId()] = BlockRenderer__Rotation.FLIP_CW;
         }
 
         boolean var4 = this.tesselateBlock(var1, var2);
-        this.westFaceRotation = 0;
-        this.northFaceRotation = 0;
-        this.southFaceRotation = 0;
-        this.eastFaceRotation = 0;
-        this.topFaceRotation = 0;
-        this.bottomFaceRotation = 0;
+        this.faceRotations[Direction.EAST.getId()] = BlockRenderer__Rotation.FLIP_NONE;
+        this.faceRotations[Direction.NORTH.getId()] = BlockRenderer__Rotation.FLIP_NONE;
+        this.faceRotations[Direction.SOUTH.getId()] = BlockRenderer__Rotation.FLIP_NONE;
+        this.faceRotations[Direction.WEST.getId()] = BlockRenderer__Rotation.FLIP_NONE;
+        this.faceRotations[Direction.UP.getId()] = BlockRenderer__Rotation.FLIP_NONE;
+        this.faceRotations[Direction.DOWN.getId()] = BlockRenderer__Rotation.FLIP_NONE;
         return var4;
     }
 }

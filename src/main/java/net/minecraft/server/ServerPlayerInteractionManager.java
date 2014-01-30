@@ -1,8 +1,13 @@
 package net.minecraft.server;
 
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.menu.LockableMenuProvider;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.SwordItem;
 import net.minecraft.network.packet.s2c.play.BlockUpdateS2CPacket;
@@ -98,14 +103,20 @@ public class ServerPlayerInteractionManager {
         } else {
             Block var3 = this.world.getBlock(var1);
             int var4 = this.world.getBlockMetadata(var1);
-            if (this.gameMode.restrictsWorldModification() && !this.player.canModifyWorld()) {
-                ItemStack var5 = this.player.getItemInHand();
-                if (var5 == null) {
+            if (this.gameMode.restrictsWorldModification()) {
+                if (this.gameMode == WorldSettings__GameMode.SPECTATOR) {
                     return;
                 }
 
-                if (!var5.hasMineBlockOverride(var3)) {
-                    return;
+                if (!this.player.canModifyWorld()) {
+                    ItemStack var5 = this.player.getItemInHand();
+                    if (var5 == null) {
+                        return;
+                    }
+
+                    if (!var5.hasMineBlockOverride(var3)) {
+                        return;
+                    }
                 }
             }
 
@@ -173,14 +184,20 @@ public class ServerPlayerInteractionManager {
 
         Block var2 = this.world.getBlock(var1);
         int var3 = this.world.getBlockMetadata(var1);
-        if (this.gameMode.restrictsWorldModification() && !this.player.canModifyWorld()) {
-            ItemStack var4 = this.player.getItemInHand();
-            if (var4 == null) {
+        if (this.gameMode.restrictsWorldModification()) {
+            if (this.gameMode == WorldSettings__GameMode.SPECTATOR) {
                 return false;
             }
 
-            if (!var4.hasMineBlockOverride(var2)) {
-                return false;
+            if (!this.player.canModifyWorld()) {
+                ItemStack var4 = this.player.getItemInHand();
+                if (var4 == null) {
+                    return false;
+                }
+
+                if (!var4.hasMineBlockOverride(var2)) {
+                    return false;
+                }
             }
         }
 
@@ -207,6 +224,10 @@ public class ServerPlayerInteractionManager {
     }
 
     public boolean useItem(PlayerEntity var1, World var2, ItemStack var3) {
+        if (this.gameMode == WorldSettings__GameMode.SPECTATOR) {
+            return false;
+        }
+
         int var4 = var3.size;
         int var5 = var3.getMetadata();
         ItemStack var6 = var3.startUsing(var2, var1);
@@ -234,7 +255,23 @@ public class ServerPlayerInteractionManager {
     }
 
     public boolean useBlock(PlayerEntity var1, World var2, ItemStack var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
-        if ((!var1.isSneaking() || var1.getDisplayItemInHand() == null) && var2.getBlock(var4).use(var2, var4, var1, var5, var6, var7, var8)) {
+        if (this.gameMode == WorldSettings__GameMode.SPECTATOR) {
+            BlockEntity var12 = var2.getBlockEntity(var4);
+            if (var12 instanceof LockableMenuProvider) {
+                LockableMenuProvider var13 = (LockableMenuProvider)var12;
+                if (var13 instanceof ChestBlockEntity) {
+                    var13 = Blocks.CHEST.getInventory(var2, var4);
+                }
+
+                var1.openLockableMenu(var13);
+                return true;
+            } else if (var12 instanceof Inventory) {
+                var1.openChestMenu((Inventory)var12);
+                return true;
+            } else {
+                return false;
+            }
+        } else if ((!var1.isSneaking() || var1.getDisplayItemInHand() == null) && var2.getBlock(var4).use(var2, var4, var1, var5, var6, var7, var8)) {
             return true;
         } else if (var3 == null) {
             return false;

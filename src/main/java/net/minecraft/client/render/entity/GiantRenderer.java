@@ -12,9 +12,9 @@ public class GiantRenderer extends MobRenderer {
     private static final Identifier ZOMBIE_LOCATION = new Identifier("textures/entity/zombie/zombie.png");
     private float scale;
 
-    public GiantRenderer(Model var1, float var2, float var3) {
-        super(var1, var2 * var3);
-        this.scale = var3;
+    public GiantRenderer(EntityRenderDispatcher var1, Model var2, float var3, float var4) {
+        super(var1, var2, var3 * var4);
+        this.scale = var4;
     }
 
     protected void applyScale(GiantEntity var1, float var2) {

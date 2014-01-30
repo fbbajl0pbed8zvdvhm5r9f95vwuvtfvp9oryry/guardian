@@ -80,8 +80,8 @@ public class ExtremeHillsBiome extends Biome {
     }
 
     @Override
-    protected Biome mutate() {
-        return new ExtremeHillsBiome(this.id + 128, false).mutate(this);
+    protected Biome mutate(int var1) {
+        return new ExtremeHillsBiome(var1, false).mutate(this);
     }
 }
 

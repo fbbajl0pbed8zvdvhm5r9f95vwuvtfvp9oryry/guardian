@@ -630,10 +630,6 @@ public class Item {
         return this;
     }
 
-    public boolean insertable(ItemStack var1) {
-        return true;
-    }
-
     public boolean shouldSyncNbt() {
         return true;
     }
@@ -646,12 +642,12 @@ public class Item {
         return this.recipeRemainder != null;
     }
 
-    public void tick(ItemStack var1, World var2, Entity var3, int var4, boolean var5) {
-    }
-
     @Environment(EnvType.CLIENT)
     public int getDisplayColor(ItemStack var1, int var2) {
         return 16777215;
+    }
+
+    public void tick(ItemStack var1, World var2, Entity var3, int var4, boolean var5) {
     }
 
     public void onResult(ItemStack var1, World var2, PlayerEntity var3) {
@@ -685,21 +681,21 @@ public class Item {
         return this.asPotionIngredient(var1) != null;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void addHoverText(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
-    }
-
     public String getName(ItemStack var1) {
         return ("" + I18n.translate(this.getDescription(var1) + ".name")).trim();
     }
 
-    public Rarity getRarity(ItemStack var1) {
-        return var1.hasEnchantments() ? Rarity.RARE : Rarity.COMMON;
+    @Environment(EnvType.CLIENT)
+    public void addHoverText(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
     }
 
     @Environment(EnvType.CLIENT)
     public boolean hasEnchantmentGlint(ItemStack var1) {
         return var1.hasEnchantments();
+    }
+
+    public Rarity getRarity(ItemStack var1) {
+        return var1.hasEnchantments() ? Rarity.RARE : Rarity.COMMON;
     }
 
     public boolean isEnchantable(ItemStack var1) {
@@ -730,11 +726,6 @@ public class Item {
         return 0;
     }
 
-    public Item setCreativeModeTab(CreativeModeTab var1) {
-        this.creativeModeTab = var1;
-        return this;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isLayered() {
         return false;
@@ -755,6 +746,11 @@ public class Item {
         return this.creativeModeTab;
     }
 
+    public Item setCreativeModeTab(CreativeModeTab var1) {
+        this.creativeModeTab = var1;
+        return this;
+    }
+
     public boolean canUseOnBlockInAdventureMode() {
         return false;
     }
@@ -763,13 +759,13 @@ public class Item {
         return false;
     }
 
+    public Multimap getDefaultAttributeModifiers() {
+        return HashMultimap.create();
+    }
+
     @Environment(EnvType.CLIENT)
     public void registerSprites(SpriteRegistry var1) {
         this.sprite = var1.registerSprite(this.getSpriteName());
-    }
-
-    public Multimap getDefaultAttributeModifiers() {
-        return HashMultimap.create();
     }
 
     protected Item setSpriteName(String var1) {

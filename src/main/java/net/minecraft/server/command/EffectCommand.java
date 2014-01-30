@@ -40,7 +40,7 @@ public class EffectCommand extends AbstractCommand {
             }
 
             var3.clearStatusEffects();
-            sendSuccess(var1, "commands.effect.success.removed.all", var3.getName());
+            sendSuccess(var1, this, "commands.effect.success.removed.all", var3.getName());
         } else {
             int var4 = parseInt(var2[1], 1);
             int var5 = 600;
@@ -73,11 +73,11 @@ public class EffectCommand extends AbstractCommand {
                 }
 
                 var3.removeStatusEffect(var4);
-                sendSuccess(var1, "commands.effect.success.removed", new TranslatableText(StatusEffect.BY_ID[var4].getTranslationKey()), var3.getName());
+                sendSuccess(var1, this, "commands.effect.success.removed", new TranslatableText(StatusEffect.BY_ID[var4].getTranslationKey()), var3.getName());
             } else {
                 StatusEffectInstance var8 = new StatusEffectInstance(var4, var5, var7);
                 var3.addStatusEffect(var8);
-                sendSuccess(var1, "commands.effect.success", new TranslatableText(var8.getName()), var4, var7, var3.getName(), var6);
+                sendSuccess(var1, this, "commands.effect.success", new TranslatableText(var8.getName()), var4, var7, var3.getName(), var6);
             }
         }
     }

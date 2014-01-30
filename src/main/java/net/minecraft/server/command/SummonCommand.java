@@ -32,72 +32,72 @@ public class SummonCommand extends AbstractCommand {
 
     @Override
     public void run(CommandSource var1, String[] var2) {
-        if (var2.length >= 1) {
-            String var3 = var2[0];
-            BlockPos var4 = var1.getCommandSourceBlockPos();
-            double var5 = var4.getX() + 0.5;
-            double var7 = var4.getY();
-            double var9 = var4.getZ() + 0.5;
-            if (var2.length >= 4) {
-                var5 = parseCoordinate(var5, var2[1], true);
-                var7 = parseCoordinate(var7, var2[2], false);
-                var9 = parseCoordinate(var9, var2[3], true);
-                var4 = new BlockPos(var5, var7, var9);
-            }
+        if (var2.length < 1) {
+            throw new IncorrectUsageException("commands.summon.usage");
+        }
 
-            World var11 = var1.getCommandSourceWorld();
-            if (!var11.isChunkLoaded(var4)) {
-                sendSuccess(var1, "commands.summon.outOfWorld");
-            } else {
-                NbtCompound var12 = new NbtCompound();
-                boolean var13 = false;
-                if (var2.length >= 5) {
-                    Text var14 = parseText(var1, var2, 4);
+        String var3 = var2[0];
+        BlockPos var4 = var1.getCommandSourceBlockPos();
+        double var5 = var4.getX() + 0.5;
+        double var7 = var4.getY();
+        double var9 = var4.getZ() + 0.5;
+        if (var2.length >= 4) {
+            var5 = parseCoordinate(var5, var2[1], true);
+            var7 = parseCoordinate(var7, var2[2], false);
+            var9 = parseCoordinate(var9, var2[3], true);
+            var4 = new BlockPos(var5, var7, var9);
+        }
 
-                    try {
-                        NbtElement var15 = SnbtParser.parse(var14.getString());
-                        if (!(var15 instanceof NbtCompound)) {
-                            sendSuccess(var1, "commands.summon.tagError", "Not a valid tag");
-                            return;
-                        }
+        World var11 = var1.getCommandSourceWorld();
+        if (!var11.isChunkLoaded(var4)) {
+            sendSuccess(var1, this, "commands.summon.outOfWorld");
+        } else {
+            NbtCompound var12 = new NbtCompound();
+            boolean var13 = false;
+            if (var2.length >= 5) {
+                Text var14 = parseText(var1, var2, 4);
 
-                        var12 = (NbtCompound)var15;
-                        var13 = true;
-                    } catch (NbtException var18) {
-                        sendSuccess(var1, "commands.summon.tagError", var18.getMessage());
+                try {
+                    NbtElement var15 = SnbtParser.parse(var14.getString());
+                    if (!(var15 instanceof NbtCompound)) {
+                        sendSuccess(var1, this, "commands.summon.tagError", "Not a valid tag");
                         return;
                     }
-                }
 
-                var12.putString("id", var3);
-                Entity var19 = Entities.create(var12, var11);
-                if (var19 != null) {
-                    var19.setPositionAndAngles(var5, var7, var9, var19.yaw, var19.pitch);
-                    if (!var13 && var19 instanceof MobEntity) {
-                        ((MobEntity)var19).initialize(null);
-                    }
-
-                    var11.addEntity(var19);
-                    Entity var20 = var19;
-
-                    for (NbtCompound var16 = var12; var16.contains("Riding", 10); var16 = var16.getCompound("Riding")) {
-                        Entity var17 = Entities.create(var16.getCompound("Riding"), var11);
-                        if (var17 != null) {
-                            var17.setPositionAndAngles(var5, var7, var9, var17.yaw, var17.pitch);
-                            var11.addEntity(var17);
-                            var20.startRiding(var17);
-                        }
-
-                        var20 = var17;
-                    }
-
-                    sendSuccess(var1, "commands.summon.success");
-                } else {
-                    sendSuccess(var1, "commands.summon.failed");
+                    var12 = (NbtCompound)var15;
+                    var13 = true;
+                } catch (NbtException var18) {
+                    sendSuccess(var1, this, "commands.summon.tagError", var18.getMessage());
+                    return;
                 }
             }
-        } else {
-            throw new IncorrectUsageException("commands.summon.usage");
+
+            var12.putString("id", var3);
+            Entity var19 = Entities.create(var12, var11);
+            if (var19 == null) {
+                sendSuccess(var1, this, "commands.summon.failed");
+            } else {
+                var19.setPositionAndAngles(var5, var7, var9, var19.yaw, var19.pitch);
+                if (!var13 && var19 instanceof MobEntity) {
+                    ((MobEntity)var19).initialize(null);
+                }
+
+                var11.addEntity(var19);
+                Entity var20 = var19;
+
+                for (NbtCompound var16 = var12; var20 != null && var16.contains("Riding", 10); var16 = var16.getCompound("Riding")) {
+                    Entity var17 = Entities.create(var16.getCompound("Riding"), var11);
+                    if (var17 != null) {
+                        var17.setPositionAndAngles(var5, var7, var9, var17.yaw, var17.pitch);
+                        var11.addEntity(var17);
+                        var20.startRiding(var17);
+                    }
+
+                    var20 = var17;
+                }
+
+                sendSuccess(var1, this, "commands.summon.success");
+            }
         }
     }
 

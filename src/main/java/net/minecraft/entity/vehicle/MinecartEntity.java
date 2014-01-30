@@ -682,76 +682,81 @@ public abstract class MinecartEntity extends Entity implements Nameable {
     @Override
     public void push(Entity var1) {
         if (!this.world.isClient) {
-            if (var1 != this.rider) {
-                if (var1 instanceof LivingEntity
-                    && !(var1 instanceof PlayerEntity)
-                    && !(var1 instanceof IronGolemEntity)
-                    && this.getMinecartType() == MinecartEntity__Type.RIDEABLE
-                    && this.velocityX * this.velocityX + this.velocityZ * this.velocityZ > 0.01
-                    && this.rider == null
-                    && var1.vehicle == null) {
-                    var1.startRiding(this);
-                }
-
-                double var2 = var1.x - this.x;
-                double var4 = var1.z - this.z;
-                double var6 = var2 * var2 + var4 * var4;
-                if (var6 >= 1.0E-4F) {
-                    var6 = MathHelper.sqrt(var6);
-                    var2 /= var6;
-                    var4 /= var6;
-                    double var8 = 1.0 / var6;
-                    if (var8 > 1.0) {
-                        var8 = 1.0;
+            if (!var1.noClip && !this.noClip) {
+                if (var1 != this.rider) {
+                    if (var1 instanceof LivingEntity
+                        && !(var1 instanceof PlayerEntity)
+                        && !(var1 instanceof IronGolemEntity)
+                        && this.getMinecartType() == MinecartEntity__Type.RIDEABLE
+                        && this.velocityX * this.velocityX + this.velocityZ * this.velocityZ > 0.01
+                        && this.rider == null
+                        && var1.vehicle == null) {
+                        var1.startRiding(this);
                     }
 
-                    var2 *= var8;
-                    var4 *= var8;
-                    var2 *= 0.1F;
-                    var4 *= 0.1F;
-                    var2 *= 1.0F - this.pushSpeedReduction;
-                    var4 *= 1.0F - this.pushSpeedReduction;
-                    var2 *= 0.5;
-                    var4 *= 0.5;
-                    if (var1 instanceof MinecartEntity) {
-                        double var10 = var1.x - this.x;
-                        double var12 = var1.z - this.z;
-                        Vec3d var14 = new Vec3d(var10, 0.0, var12).normalize();
-                        Vec3d var15 = new Vec3d(MathHelper.cos(this.yaw * (float) Math.PI / 180.0F), 0.0, MathHelper.sin(this.yaw * (float) Math.PI / 180.0F))
-                            .normalize();
-                        double var16 = Math.abs(var14.dot(var15));
-                        if (var16 < 0.8F) {
-                            return;
+                    double var2 = var1.x - this.x;
+                    double var4 = var1.z - this.z;
+                    double var6 = var2 * var2 + var4 * var4;
+                    if (var6 >= 1.0E-4F) {
+                        var6 = MathHelper.sqrt(var6);
+                        var2 /= var6;
+                        var4 /= var6;
+                        double var8 = 1.0 / var6;
+                        if (var8 > 1.0) {
+                            var8 = 1.0;
                         }
 
-                        double var18 = var1.velocityX + this.velocityX;
-                        double var20 = var1.velocityZ + this.velocityZ;
-                        if (((MinecartEntity)var1).getMinecartType() == MinecartEntity__Type.FURNACE && this.getMinecartType() != MinecartEntity__Type.FURNACE) {
-                            this.velocityX *= 0.2F;
-                            this.velocityZ *= 0.2F;
-                            this.addVelocity(var1.velocityX - var2, 0.0, var1.velocityZ - var4);
-                            var1.velocityX *= 0.95F;
-                            var1.velocityZ *= 0.95F;
-                        } else if (((MinecartEntity)var1).getMinecartType() != MinecartEntity__Type.FURNACE
-                            && this.getMinecartType() == MinecartEntity__Type.FURNACE) {
-                            var1.velocityX *= 0.2F;
-                            var1.velocityZ *= 0.2F;
-                            var1.addVelocity(this.velocityX + var2, 0.0, this.velocityZ + var4);
-                            this.velocityX *= 0.95F;
-                            this.velocityZ *= 0.95F;
+                        var2 *= var8;
+                        var4 *= var8;
+                        var2 *= 0.1F;
+                        var4 *= 0.1F;
+                        var2 *= 1.0F - this.pushSpeedReduction;
+                        var4 *= 1.0F - this.pushSpeedReduction;
+                        var2 *= 0.5;
+                        var4 *= 0.5;
+                        if (var1 instanceof MinecartEntity) {
+                            double var10 = var1.x - this.x;
+                            double var12 = var1.z - this.z;
+                            Vec3d var14 = new Vec3d(var10, 0.0, var12).normalize();
+                            Vec3d var15 = new Vec3d(
+                                    MathHelper.cos(this.yaw * (float) Math.PI / 180.0F), 0.0, MathHelper.sin(this.yaw * (float) Math.PI / 180.0F)
+                                )
+                                .normalize();
+                            double var16 = Math.abs(var14.dot(var15));
+                            if (var16 < 0.8F) {
+                                return;
+                            }
+
+                            double var18 = var1.velocityX + this.velocityX;
+                            double var20 = var1.velocityZ + this.velocityZ;
+                            if (((MinecartEntity)var1).getMinecartType() == MinecartEntity__Type.FURNACE
+                                && this.getMinecartType() != MinecartEntity__Type.FURNACE) {
+                                this.velocityX *= 0.2F;
+                                this.velocityZ *= 0.2F;
+                                this.addVelocity(var1.velocityX - var2, 0.0, var1.velocityZ - var4);
+                                var1.velocityX *= 0.95F;
+                                var1.velocityZ *= 0.95F;
+                            } else if (((MinecartEntity)var1).getMinecartType() != MinecartEntity__Type.FURNACE
+                                && this.getMinecartType() == MinecartEntity__Type.FURNACE) {
+                                var1.velocityX *= 0.2F;
+                                var1.velocityZ *= 0.2F;
+                                var1.addVelocity(this.velocityX + var2, 0.0, this.velocityZ + var4);
+                                this.velocityX *= 0.95F;
+                                this.velocityZ *= 0.95F;
+                            } else {
+                                var18 /= 2.0;
+                                var20 /= 2.0;
+                                this.velocityX *= 0.2F;
+                                this.velocityZ *= 0.2F;
+                                this.addVelocity(var18 - var2, 0.0, var20 - var4);
+                                var1.velocityX *= 0.2F;
+                                var1.velocityZ *= 0.2F;
+                                var1.addVelocity(var18 + var2, 0.0, var20 + var4);
+                            }
                         } else {
-                            var18 /= 2.0;
-                            var20 /= 2.0;
-                            this.velocityX *= 0.2F;
-                            this.velocityZ *= 0.2F;
-                            this.addVelocity(var18 - var2, 0.0, var20 - var4);
-                            var1.velocityX *= 0.2F;
-                            var1.velocityZ *= 0.2F;
-                            var1.addVelocity(var18 + var2, 0.0, var20 + var4);
+                            this.addVelocity(-var2, 0.0, -var4);
+                            var1.addVelocity(var2 / 4.0, 0.0, var4 / 4.0);
                         }
-                    } else {
-                        this.addVelocity(-var2, 0.0, -var4);
-                        var1.addVelocity(var2 / 4.0, 0.0, var4 / 4.0);
                     }
                 }
             }

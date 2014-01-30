@@ -42,7 +42,7 @@ public class BoatItem extends Item {
             return var1;
         }
 
-        Vec3d var25 = var3.getLookVector(var4);
+        Vec3d var25 = var3.getRotationVec(var4);
         boolean var26 = false;
         float var27 = 1.0F;
         List var28 = var2.getEntities(var3, var3.shape.expanded(var25.x * var21, var25.y * var21, var25.z * var21).grown(var27, var27, var27));

@@ -40,18 +40,20 @@ public final class NaturalSpawner {
 
         for (int var5 = 0; var5 < var1.players.size(); var5++) {
             PlayerEntity var6 = (PlayerEntity)var1.players.get(var5);
-            int var7 = MathHelper.floor(var6.x / 16.0);
-            int var8 = MathHelper.floor(var6.z / 16.0);
-            byte var9 = 8;
+            if (!var6.isSpectator()) {
+                int var7 = MathHelper.floor(var6.x / 16.0);
+                int var8 = MathHelper.floor(var6.z / 16.0);
+                byte var9 = 8;
 
-            for (int var10 = -var9; var10 <= var9; var10++) {
-                for (int var11 = -var9; var11 <= var9; var11++) {
-                    boolean var12 = var10 == -var9 || var10 == var9 || var11 == -var9 || var11 == var9;
-                    ChunkPos var13 = new ChunkPos(var10 + var7, var11 + var8);
-                    if (!var12) {
-                        this.mobSpawningChunks.put(var13, false);
-                    } else if (!this.mobSpawningChunks.containsKey(var13)) {
-                        this.mobSpawningChunks.put(var13, true);
+                for (int var10 = -var9; var10 <= var9; var10++) {
+                    for (int var11 = -var9; var11 <= var9; var11++) {
+                        boolean var12 = var10 == -var9 || var10 == var9 || var11 == -var9 || var11 == var9;
+                        ChunkPos var13 = new ChunkPos(var10 + var7, var11 + var8);
+                        if (!var12) {
+                            this.mobSpawningChunks.put(var13, false);
+                        } else if (!this.mobSpawningChunks.containsKey(var13)) {
+                            this.mobSpawningChunks.put(var13, true);
+                        }
                     }
                 }
             }
@@ -65,7 +67,7 @@ public final class NaturalSpawner {
                 && (var37.isPeaceful() || var2)
                 && (!var37.isRare() || var4)
                 && var1.getEntityCount(var37.getType()) <= var37.getCap() * this.mobSpawningChunks.size() / 256) {
-                label128:
+                label129:
                 for (ChunkPos var39 : this.mobSpawningChunks.keySet()) {
                     if (!(Boolean)this.mobSpawningChunks.get(var39)) {
                         BlockPos var40 = getRandomPosInChunk(var1, var39.x, var39.z);
@@ -115,7 +117,7 @@ public final class NaturalSpawner {
                                                     var1.addEntity(var41);
                                                     var24 = var41.initialize(var24);
                                                     if (var17 >= var41.getLimitPerChunk()) {
-                                                        continue label128;
+                                                        continue label129;
                                                     }
                                                 }
 

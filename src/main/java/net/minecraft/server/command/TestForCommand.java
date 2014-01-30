@@ -51,7 +51,7 @@ public class TestForCommand extends AbstractCommand {
                 }
             }
 
-            sendSuccess(var1, "commands.testfor.success", var3.getName());
+            sendSuccess(var1, this, "commands.testfor.success", var3.getName());
         } else {
             throw new IncorrectUsageException("commands.testfor.usage");
         }

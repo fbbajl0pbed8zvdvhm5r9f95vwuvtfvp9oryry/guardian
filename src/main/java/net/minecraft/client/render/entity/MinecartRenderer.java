@@ -18,7 +18,8 @@ public class MinecartRenderer extends EntityRenderer {
     private static final Identifier MINECART_LOCATION = new Identifier("textures/entity/minecart.png");
     protected Model model = new MinecartModel();
 
-    public MinecartRenderer() {
+    public MinecartRenderer(EntityRenderDispatcher var1) {
+        super(var1);
         this.shadowSize = 0.5F;
     }
 
@@ -97,9 +98,8 @@ public class MinecartRenderer extends EntityRenderer {
     }
 
     protected void renderBlockInMinecart(MinecartEntity var1, float var2, Block var3, int var4) {
-        float var5 = var1.getBrightness(var2);
         GL11.glPushMatrix();
-        BlockRenderDispatcher.INSTANCE.renderAsItem(var3, var4, var5);
+        BlockRenderDispatcher.INSTANCE.renderAsItem(var3, var4, var1.getBrightness(var2));
         GL11.glPopMatrix();
     }
 }

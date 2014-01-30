@@ -12,8 +12,13 @@ import org.lwjgl.opengl.GL11;
 public class ArrowRenderer extends EntityRenderer {
     private static final Identifier ARROW_LOCATION = new Identifier("textures/entity/arrow.png");
 
+    public ArrowRenderer(EntityRenderDispatcher var1) {
+        super(var1);
+    }
+
     public void render(ArrowEntity var1, double var2, double var4, double var6, float var8, float var9) {
         this.bindTexture(var1);
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GL11.glPushMatrix();
         GL11.glTranslatef((float)var2, (float)var4, (float)var6);
         GL11.glRotatef(var1.lastYaw + (var1.yaw - var1.lastYaw) * var9 - 90.0F, 0.0F, 1.0F, 0.0F);

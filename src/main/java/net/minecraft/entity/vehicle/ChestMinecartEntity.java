@@ -3,6 +3,7 @@ package net.minecraft.entity.vehicle;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.ChestMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
@@ -50,8 +51,8 @@ public class ChestMinecartEntity extends InventoryMinecartEntity {
     }
 
     @Override
-    public InventoryMenu createMenu(PlayerInventory var1) {
-        return new ChestMenu(var1, this);
+    public InventoryMenu createMenu(PlayerInventory var1, PlayerEntity var2) {
+        return new ChestMenu(var1, this, var2);
     }
 }
 

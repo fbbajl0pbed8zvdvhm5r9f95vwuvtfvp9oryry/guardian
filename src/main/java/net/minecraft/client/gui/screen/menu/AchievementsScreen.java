@@ -309,7 +309,7 @@ public class AchievementsScreen extends Screen implements StatsListener {
         }
 
         AchievementStat var35 = null;
-        ItemRenderer var37 = new ItemRenderer();
+        ItemRenderer var37 = new ItemRenderer(null);
         float var39 = (var1 - var8) * this.scale;
         float var41 = (var2 - var9) * this.scale;
         Lighting.turnOnGui();

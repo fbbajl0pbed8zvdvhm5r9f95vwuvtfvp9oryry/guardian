@@ -126,17 +126,17 @@ public class DragonEggRenderer extends BlockRenderer {
             var5 += var8;
             this.prepare(0.5F - var9, var11, 0.5F - var9, 0.5F + var9, var10, 0.5F + var9);
             var4.normal(0.0F, -1.0F, 0.0F);
-            this.tesselateBottomFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, Direction.DOWN));
+            this.tesselateFace(0.0, 0.0, 0.0, this.getSprite(var1, Direction.DOWN), Direction.DOWN);
             var4.normal(0.0F, 1.0F, 0.0F);
-            this.tesselateTopFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, Direction.UP));
+            this.tesselateFace(0.0, 0.0, 0.0, this.getSprite(var1, Direction.UP), Direction.UP);
             var4.normal(0.0F, 0.0F, -1.0F);
-            this.tesselateNorthFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, Direction.NORTH));
+            this.tesselateFace(0.0, 0.0, 0.0, this.getSprite(var1, Direction.NORTH), Direction.NORTH);
             var4.normal(0.0F, 0.0F, 1.0F);
-            this.tesselateSouthFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, Direction.SOUTH));
+            this.tesselateFace(0.0, 0.0, 0.0, this.getSprite(var1, Direction.SOUTH), Direction.SOUTH);
             var4.normal(-1.0F, 0.0F, 0.0F);
-            this.tesselateWestFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, Direction.WEST));
+            this.tesselateFace(0.0, 0.0, 0.0, this.getSprite(var1, Direction.WEST), Direction.WEST);
             var4.normal(1.0F, 0.0F, 0.0F);
-            this.tesselateEastFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, Direction.EAST));
+            this.tesselateFace(0.0, 0.0, 0.0, this.getSprite(var1, Direction.EAST), Direction.EAST);
         }
 
         var4.end();

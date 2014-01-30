@@ -50,8 +50,8 @@ public class EndPortalRenderer extends BlockEntityRenderer {
             }
 
             float var17 = (float)(-(var4 + var12));
-            float var18 = var17 + Camera.y;
-            float var19 = var17 + var14 + Camera.y;
+            float var18 = var17 + (float)Camera.offset().y;
+            float var19 = var17 + var14 + (float)Camera.offset().y;
             float var20 = var18 / var19;
             var20 = (float)(var4 + var12) + var20;
             GL11.glTranslatef(var9, var20, var11);
@@ -77,8 +77,8 @@ public class EndPortalRenderer extends BlockEntityRenderer {
             GL11.glRotatef((var13 * var13 * 4321 + var13 * 9) * 2.0F, 0.0F, 0.0F, 1.0F);
             GL11.glTranslatef(-0.5F, -0.5F, 0.0F);
             GL11.glTranslatef(-var9, -var11, -var10);
-            var18 = var17 + Camera.y;
-            GL11.glTranslatef(Camera.x * var14 / var18, Camera.z * var14 / var18, -var10);
+            var18 = var17 + (float)Camera.offset().y;
+            GL11.glTranslatef((float)Camera.offset().x * var14 / var18, (float)Camera.offset().z * var14 / var18, -var10);
             Tesselator var24 = Tesselator.INSTANCE;
             var24.begin();
             var20 = RANDOM.nextFloat() * 0.5F + 0.1F;

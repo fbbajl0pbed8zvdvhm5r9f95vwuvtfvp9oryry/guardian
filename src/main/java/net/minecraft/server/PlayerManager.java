@@ -345,6 +345,7 @@ public abstract class PlayerManager {
         var8.getChunkMap().addPlayer(var7);
         var8.addEntity(var7);
         this.players.add(var7);
+        this.playersByUuid.put(var7.getUuid(), var7);
         var7.initMenu();
         var7.setHealth(var7.getHealth());
         return var7;

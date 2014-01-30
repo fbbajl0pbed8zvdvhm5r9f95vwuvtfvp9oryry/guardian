@@ -48,27 +48,27 @@ public class HopperRenderer extends BlockRenderer {
         if (var4) {
             var5.begin();
             var5.normal(0.0F, -1.0F, 0.0F);
-            this.tesselateBottomFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, Direction.DOWN, var3));
+            this.tesselateFace(0.0, 0.0, 0.0, this.getSprite(var1, Direction.DOWN, var3), Direction.DOWN);
             var5.end();
             var5.begin();
             var5.normal(0.0F, 1.0F, 0.0F);
-            this.tesselateTopFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, Direction.UP, var3));
+            this.tesselateFace(0.0, 0.0, 0.0, this.getSprite(var1, Direction.UP, var3), Direction.UP);
             var5.end();
             var5.begin();
             var5.normal(0.0F, 0.0F, -1.0F);
-            this.tesselateNorthFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, Direction.NORTH, var3));
+            this.tesselateFace(0.0, 0.0, 0.0, this.getSprite(var1, Direction.NORTH, var3), Direction.NORTH);
             var5.end();
             var5.begin();
             var5.normal(0.0F, 0.0F, 1.0F);
-            this.tesselateSouthFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, Direction.SOUTH, var3));
+            this.tesselateFace(0.0, 0.0, 0.0, this.getSprite(var1, Direction.SOUTH, var3), Direction.SOUTH);
             var5.end();
             var5.begin();
             var5.normal(-1.0F, 0.0F, 0.0F);
-            this.tesselateWestFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, Direction.WEST, var3));
+            this.tesselateFace(0.0, 0.0, 0.0, this.getSprite(var1, Direction.WEST, var3), Direction.WEST);
             var5.end();
             var5.begin();
             var5.normal(1.0F, 0.0F, 0.0F);
-            this.tesselateEastFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, Direction.EAST, var3));
+            this.tesselateFace(0.0, 0.0, 0.0, this.getSprite(var1, Direction.EAST, var3), Direction.EAST);
             var5.end();
         } else {
             this.tesselateBlock(var1, var2);
@@ -98,33 +98,33 @@ public class HopperRenderer extends BlockRenderer {
         if (var4) {
             var5.begin();
             var5.normal(1.0F, 0.0F, 0.0F);
-            this.tesselateEastFace(var1, -1.0F + var24, 0.0, 0.0, var22);
+            this.tesselateFace(-1.0F + var24, 0.0, 0.0, var22, Direction.EAST);
             var5.end();
             var5.begin();
             var5.normal(-1.0F, 0.0F, 0.0F);
-            this.tesselateWestFace(var1, 1.0F - var24, 0.0, 0.0, var22);
+            this.tesselateFace(1.0F - var24, 0.0, 0.0, var22, Direction.WEST);
             var5.end();
             var5.begin();
             var5.normal(0.0F, 0.0F, 1.0F);
-            this.tesselateSouthFace(var1, 0.0, 0.0, -1.0F + var24, var22);
+            this.tesselateFace(0.0, 0.0, -1.0F + var24, var22, Direction.SOUTH);
             var5.end();
             var5.begin();
             var5.normal(0.0F, 0.0F, -1.0F);
-            this.tesselateNorthFace(var1, 0.0, 0.0, 1.0F - var24, var22);
+            this.tesselateFace(0.0, 0.0, 1.0F - var24, var22, Direction.NORTH);
             var5.end();
             var5.begin();
             var5.normal(0.0F, 1.0F, 0.0F);
-            this.tesselateTopFace(var1, 0.0, -1.0 + var7, 0.0, var23);
+            this.tesselateFace(0.0, -1.0 + var7, 0.0, var23, Direction.UP);
             var5.end();
         } else {
             double var25 = var2.getX();
             double var27 = var2.getY();
             double var16 = var2.getZ();
-            this.tesselateEastFace(var1, var25 - 1.0 + var24, var27, var16, var22);
-            this.tesselateWestFace(var1, var25 + 1.0 - var24, var27, var16, var22);
-            this.tesselateSouthFace(var1, var25, var27, var16 - 1.0 + var24, var22);
-            this.tesselateNorthFace(var1, var25, var27, var16 + 1.0 - var24, var22);
-            this.tesselateTopFace(var1, var25, var27 - 1.0 + var7, var16, var23);
+            this.tesselateFace(var25 - 1.0 + var24, var27, var16, var22, Direction.EAST);
+            this.tesselateFace(var25 + 1.0 - var24, var27, var16, var22, Direction.WEST);
+            this.tesselateFace(var25, var27, var16 - 1.0 + var24, var22, Direction.SOUTH);
+            this.tesselateFace(var25, var27, var16 + 1.0 - var24, var22, Direction.NORTH);
+            this.tesselateFace(var25, var27 - 1.0 + var7, var16, var23, Direction.UP);
         }
 
         this.setForcedSprite(var22);
@@ -135,27 +135,27 @@ public class HopperRenderer extends BlockRenderer {
         if (var4) {
             var5.begin();
             var5.normal(1.0F, 0.0F, 0.0F);
-            this.tesselateEastFace(var1, 0.0, 0.0, 0.0, var22);
+            this.tesselateFace(0.0, 0.0, 0.0, var22, Direction.EAST);
             var5.end();
             var5.begin();
             var5.normal(-1.0F, 0.0F, 0.0F);
-            this.tesselateWestFace(var1, 0.0, 0.0, 0.0, var22);
+            this.tesselateFace(0.0, 0.0, 0.0, var22, Direction.WEST);
             var5.end();
             var5.begin();
             var5.normal(0.0F, 0.0F, 1.0F);
-            this.tesselateSouthFace(var1, 0.0, 0.0, 0.0, var22);
+            this.tesselateFace(0.0, 0.0, 0.0, var22, Direction.SOUTH);
             var5.end();
             var5.begin();
             var5.normal(0.0F, 0.0F, -1.0F);
-            this.tesselateNorthFace(var1, 0.0, 0.0, 0.0, var22);
+            this.tesselateFace(0.0, 0.0, 0.0, var22, Direction.NORTH);
             var5.end();
             var5.begin();
             var5.normal(0.0F, 1.0F, 0.0F);
-            this.tesselateTopFace(var1, 0.0, 0.0, 0.0, var22);
+            this.tesselateFace(0.0, 0.0, 0.0, var22, Direction.NORTH);
             var5.end();
             var5.begin();
             var5.normal(0.0F, -1.0F, 0.0F);
-            this.tesselateBottomFace(var1, 0.0, 0.0, 0.0, var22);
+            this.tesselateFace(0.0, 0.0, 0.0, var22, Direction.DOWN);
             var5.end();
         } else {
             this.tesselateBlock(var1, var2);

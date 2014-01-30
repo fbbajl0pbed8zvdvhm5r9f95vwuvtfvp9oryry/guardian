@@ -340,17 +340,13 @@ public class PathNavigation {
     }
 
     private boolean canWalkAbove(int var1, int var2, int var3, int var4, int var5, int var6, Vec3d var7, double var8, double var10) {
-        for (int var12 = var1; var12 < var1 + var4; var12++) {
-            for (int var13 = var2; var13 < var2 + var5; var13++) {
-                for (int var14 = var3; var14 < var3 + var6; var14++) {
-                    double var15 = var12 + 0.5 - var7.x;
-                    double var17 = var14 + 0.5 - var7.z;
-                    if (!(var15 * var8 + var17 * var10 < 0.0)) {
-                        Block var19 = this.world.getBlock(new BlockPos(var12, var13, var14));
-                        if (!var19.canWalkThrough(this.world, new BlockPos(var12, var13, var14))) {
-                            return false;
-                        }
-                    }
+        for (BlockPos var13 : BlockPos.iterateRegion(new BlockPos(var1, var2, var3), new BlockPos(var1 + var4 - 1, var2 + var5 - 1, var3 + var6 - 1))) {
+            double var14 = var13.getX() + 0.5 - var7.x;
+            double var16 = var13.getZ() + 0.5 - var7.z;
+            if (!(var14 * var8 + var16 * var10 < 0.0)) {
+                Block var18 = this.world.getBlock(var13);
+                if (!var18.canWalkThrough(this.world, var13)) {
+                    return false;
                 }
             }
         }

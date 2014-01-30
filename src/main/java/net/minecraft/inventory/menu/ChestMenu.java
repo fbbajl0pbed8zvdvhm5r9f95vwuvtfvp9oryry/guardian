@@ -9,26 +9,26 @@ public class ChestMenu extends InventoryMenu {
     private Inventory inventory;
     private int rows;
 
-    public ChestMenu(Inventory var1, Inventory var2) {
+    public ChestMenu(Inventory var1, Inventory var2, PlayerEntity var3) {
         this.inventory = var2;
         this.rows = var2.getSize() / 9;
-        var2.onOpen();
-        int var3 = (this.rows - 4) * 18;
+        var2.onOpen(var3);
+        int var4 = (this.rows - 4) * 18;
 
-        for (int var4 = 0; var4 < this.rows; var4++) {
-            for (int var5 = 0; var5 < 9; var5++) {
-                this.addSlot(new InventorySlot(var2, var5 + var4 * 9, 8 + var5 * 18, 18 + var4 * 18));
+        for (int var5 = 0; var5 < this.rows; var5++) {
+            for (int var6 = 0; var6 < 9; var6++) {
+                this.addSlot(new InventorySlot(var2, var6 + var5 * 9, 8 + var6 * 18, 18 + var5 * 18));
             }
         }
 
-        for (int var6 = 0; var6 < 3; var6++) {
-            for (int var8 = 0; var8 < 9; var8++) {
-                this.addSlot(new InventorySlot(var1, var8 + var6 * 9 + 9, 8 + var8 * 18, 103 + var6 * 18 + var3));
+        for (int var7 = 0; var7 < 3; var7++) {
+            for (int var9 = 0; var9 < 9; var9++) {
+                this.addSlot(new InventorySlot(var1, var9 + var7 * 9 + 9, 8 + var9 * 18, 103 + var7 * 18 + var4));
             }
         }
 
-        for (int var7 = 0; var7 < 9; var7++) {
-            this.addSlot(new InventorySlot(var1, var7, 8 + var7 * 18, 161 + var3));
+        for (int var8 = 0; var8 < 9; var8++) {
+            this.addSlot(new InventorySlot(var1, var8, 8 + var8 * 18, 161 + var4));
         }
     }
 
@@ -65,7 +65,7 @@ public class ChestMenu extends InventoryMenu {
     @Override
     public void close(PlayerEntity var1) {
         super.close(var1);
-        this.inventory.onClose();
+        this.inventory.onClose(var1);
     }
 
     public Inventory getChest() {

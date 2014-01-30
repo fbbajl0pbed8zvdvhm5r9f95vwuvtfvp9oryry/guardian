@@ -13,6 +13,7 @@ import net.minecraft.network.packet.s2c.play.BlockEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.BlockMiningProgressS2CPacket;
 import net.minecraft.network.packet.s2c.play.BlockUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.BlocksUpdateS2CPacket;
+import net.minecraft.network.packet.s2c.play.CameraS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChatMessageS2CPacket;
 import net.minecraft.network.packet.s2c.play.CloseInventoryMenuS2CPacket;
 import net.minecraft.network.packet.s2c.play.CommandSuggestionsS2CPacket;
@@ -194,5 +195,7 @@ public interface ClientPlayPacketHandler extends PacketHandler {
     void handlePlayerCombat(PlayerCombatS2CPacket playerCombatS2CPacket);
 
     void handleDifficulty(DifficultyS2CPacket difficultyS2CPacket);
+
+    void handleCamera(CameraS2CPacket cameraS2CPacket);
 }
 

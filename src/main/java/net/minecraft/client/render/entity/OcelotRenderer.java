@@ -14,12 +14,8 @@ public class OcelotRenderer extends MobRenderer {
     private static final Identifier RED_CAT_LOCATION = new Identifier("textures/entity/cat/red.png");
     private static final Identifier SIAMESE_CAT_LOCATION = new Identifier("textures/entity/cat/siamese.png");
 
-    public OcelotRenderer(Model var1, float var2) {
-        super(var1, var2);
-    }
-
-    public void render(OcelotEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        super.render(var1, var2, var4, var6, var8, var9);
+    public OcelotRenderer(EntityRenderDispatcher var1, Model var2, float var3) {
+        super(var1, var2, var3);
     }
 
     protected Identifier getTextureLocation(OcelotEntity var1) {

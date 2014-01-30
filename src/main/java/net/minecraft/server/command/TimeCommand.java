@@ -36,14 +36,14 @@ public class TimeCommand extends AbstractCommand {
                 }
 
                 this.setTimeOfDay(var1, var4);
-                sendSuccess(var1, "commands.time.set", var4);
+                sendSuccess(var1, this, "commands.time.set", var4);
                 return;
             }
 
             if (var2[0].equals("add")) {
                 int var3 = parseInt(var2[1], 0);
                 this.addToTimeOfDay(var1, var3);
-                sendSuccess(var1, "commands.time.added", var3);
+                sendSuccess(var1, this, "commands.time.added", var3);
                 return;
             }
         }

@@ -233,6 +233,10 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Inventory 
     }
 
     private boolean isChestOfSameType(BlockPos var1) {
+        if (this.world == null) {
+            return false;
+        }
+
         Block var2 = this.world.getBlock(var1);
         return var2 instanceof ChestBlock && ((ChestBlock)var2).type == this.getChestType();
     }
@@ -320,20 +324,22 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Inventory 
     }
 
     @Override
-    public void onOpen() {
-        if (this.viewerCount < 0) {
-            this.viewerCount = 0;
-        }
+    public void onOpen(PlayerEntity var1) {
+        if (!var1.isSpectator()) {
+            if (this.viewerCount < 0) {
+                this.viewerCount = 0;
+            }
 
-        this.viewerCount++;
-        this.world.addBlockEvent(this.pos, this.getBlock(), 1, this.viewerCount);
-        this.world.updateNeighbors(this.pos, this.getBlock());
-        this.world.updateNeighbors(this.pos.down(), this.getBlock());
+            this.viewerCount++;
+            this.world.addBlockEvent(this.pos, this.getBlock(), 1, this.viewerCount);
+            this.world.updateNeighbors(this.pos, this.getBlock());
+            this.world.updateNeighbors(this.pos.down(), this.getBlock());
+        }
     }
 
     @Override
-    public void onClose() {
-        if (this.getBlock() instanceof ChestBlock) {
+    public void onClose(PlayerEntity var1) {
+        if (!var1.isSpectator() && this.getBlock() instanceof ChestBlock) {
             this.viewerCount--;
             this.world.addBlockEvent(this.pos, this.getBlock(), 1, this.viewerCount);
             this.world.updateNeighbors(this.pos, this.getBlock());
@@ -371,8 +377,8 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Inventory 
     }
 
     @Override
-    public InventoryMenu createMenu(PlayerInventory var1) {
-        return new ChestMenu(var1, this);
+    public InventoryMenu createMenu(PlayerInventory var1, PlayerEntity var2) {
+        return new ChestMenu(var1, this, var2);
     }
 
     @Override

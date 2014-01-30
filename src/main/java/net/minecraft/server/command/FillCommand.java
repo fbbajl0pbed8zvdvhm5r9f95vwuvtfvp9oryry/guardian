@@ -129,7 +129,7 @@ public class FillCommand extends AbstractCommand {
                                 ((Inventory)var30).clear();
                             }
 
-                            var10.setBlockWithMetadata(var16, Blocks.AIR, 0, 4);
+                            var10.setBlockWithMetadata(var16, Blocks.AIR, 0, var5 == Blocks.AIR ? 2 : 4);
                         }
 
                         if (var10.setBlockWithMetadata(var16, var5, var6, 2)) {
@@ -165,7 +165,7 @@ public class FillCommand extends AbstractCommand {
                 }
             }
 
-            sendSuccess(var1, "commands.fill.success", var9);
+            sendSuccess(var1, this, "commands.fill.success", var9);
         } else {
             throw new CommandException("commands.fill.outOfWorld");
         }

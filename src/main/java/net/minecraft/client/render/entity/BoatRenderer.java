@@ -12,11 +12,11 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public class BoatRenderer extends EntityRenderer {
     private static final Identifier BOAT_LOCATION = new Identifier("textures/entity/boat.png");
-    protected Model model;
+    protected Model model = new BoatModel();
 
-    public BoatRenderer() {
+    public BoatRenderer(EntityRenderDispatcher var1) {
+        super(var1);
         this.shadowSize = 0.5F;
-        this.model = new BoatModel();
     }
 
     public void render(BoatEntity var1, double var2, double var4, double var6, float var8, float var9) {

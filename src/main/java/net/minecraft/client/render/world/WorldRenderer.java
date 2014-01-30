@@ -340,7 +340,7 @@ public class WorldRenderer implements WorldEventListener {
             }
 
             if (this.world != null) {
-                LivingEntity var9 = this.minecraft.camera;
+                Entity var9 = this.minecraft.getCamera();
                 if (var9 != null) {
                     this.sortChunks(MathHelper.floor(var9.x), MathHelper.floor(var9.y), MathHelper.floor(var9.z));
                     Arrays.sort(this.sortedChunks, new DistanceChunkSorter(var9));
@@ -351,7 +351,7 @@ public class WorldRenderer implements WorldEventListener {
         }
     }
 
-    public void renderEntities(LivingEntity var1, Culler var2, float var3) {
+    public void renderEntities(Entity var1, Culler var2, float var3) {
         if (this.entityRenderCooldown > 0) {
             this.entityRenderCooldown--;
         } else {
@@ -360,13 +360,13 @@ public class WorldRenderer implements WorldEventListener {
             double var8 = var1.lastZ + (var1.z - var1.lastZ) * var3;
             this.world.profiler.push("prepare");
             BlockEntityRenderDispatcher.INSTANCE
-                .prepare(this.world, this.minecraft.getTextureManager(), this.minecraft.textRenderer, this.minecraft.camera, var3);
+                .prepare(this.world, this.minecraft.getTextureManager(), this.minecraft.textRenderer, this.minecraft.getCamera(), var3);
             EntityRenderDispatcher.INSTANCE
                 .prepare(
                     this.world,
                     this.minecraft.getTextureManager(),
                     this.minecraft.textRenderer,
-                    this.minecraft.camera,
+                    this.minecraft.getCamera(),
                     this.minecraft.targetEntity,
                     this.minecraft.options,
                     var3
@@ -374,7 +374,7 @@ public class WorldRenderer implements WorldEventListener {
             this.entityCount = 0;
             this.renderedEntityCount = 0;
             this.culledEntityCount = 0;
-            LivingEntity var10 = this.minecraft.camera;
+            Entity var10 = this.minecraft.getCamera();
             double var11 = var10.prevX + (var10.x - var10.prevX) * var3;
             double var13 = var10.prevY + (var10.y - var10.prevY) * var3;
             double var15 = var10.prevZ + (var10.z - var10.prevZ) * var3;
@@ -424,11 +424,13 @@ public class WorldRenderer implements WorldEventListener {
                     }
                 }
 
-                if (var20
-                    && (var25 != this.minecraft.camera || this.minecraft.options.perspective != 0 || this.minecraft.camera.isSleeping())
-                    && this.world.isChunkLoaded(new BlockPos(var25))) {
-                    this.renderedEntityCount++;
-                    EntityRenderDispatcher.INSTANCE.render(var25, var3);
+                if (var20) {
+                    boolean var26 = this.minecraft.getCamera() instanceof LivingEntity ? ((LivingEntity)this.minecraft.getCamera()).isSleeping() : false;
+                    if ((var25 != this.minecraft.getCamera() || this.minecraft.options.perspective != 0 || var26)
+                        && this.world.isChunkLoaded(new BlockPos(var25))) {
+                        this.renderedEntityCount++;
+                        EntityRenderDispatcher.INSTANCE.render(var25, var3);
+                    }
                 }
             }
 
@@ -560,7 +562,7 @@ public class WorldRenderer implements WorldEventListener {
         }
     }
 
-    public int render(LivingEntity var1, BlockLayer var2, double var3) {
+    public int render(Entity var1, BlockLayer var2, double var3) {
         this.world.profiler.push("sortchunks");
 
         for (int var5 = 0; var5 < 10; var5++) {
@@ -768,7 +770,7 @@ public class WorldRenderer implements WorldEventListener {
             }
         }
 
-        LivingEntity var22 = this.minecraft.camera;
+        Entity var22 = this.minecraft.getCamera();
         double var23 = var22.prevX + (var22.x - var22.prevX) * var4;
         double var13 = var22.prevY + (var22.y - var22.prevY) * var4;
         double var15 = var22.prevZ + (var22.z - var22.prevZ) * var4;
@@ -878,7 +880,7 @@ public class WorldRenderer implements WorldEventListener {
             GL11.glEnable(3008);
         } else if (this.minecraft.world.dimension.isNatural()) {
             GL11.glDisable(3553);
-            Vec3d var2 = this.world.getSkyColor(this.minecraft.camera, var1);
+            Vec3d var2 = this.world.getSkyColor(this.minecraft.getCamera(), var1);
             float var3 = (float)var2.x;
             float var4 = (float)var2.y;
             float var5 = (float)var2.z;
@@ -988,7 +990,7 @@ public class WorldRenderer implements WorldEventListener {
             GL11.glPopMatrix();
             GL11.glDisable(3553);
             GL11.glColor3f(0.0F, 0.0F, 0.0F);
-            double var27 = this.minecraft.player.getPosition(var1).y - this.world.getHorizonHeight();
+            double var27 = this.minecraft.player.getEyePosition(var1).y - this.world.getHorizonHeight();
             if (var27 < 0.0) {
                 GL11.glPushMatrix();
                 GL11.glTranslatef(0.0F, 12.0F, 0.0F);
@@ -1044,7 +1046,7 @@ public class WorldRenderer implements WorldEventListener {
                 this.renderFancyClouds(var1);
             } else {
                 GL11.glDisable(2884);
-                float var2 = (float)(this.minecraft.camera.prevY + (this.minecraft.camera.y - this.minecraft.camera.prevY) * var1);
+                float var2 = (float)(this.minecraft.getCamera().prevY + (this.minecraft.getCamera().y - this.minecraft.getCamera().prevY) * var1);
                 byte var3 = 32;
                 int var4 = 256 / var3;
                 Tesselator var5 = Tesselator.INSTANCE;
@@ -1066,8 +1068,8 @@ public class WorldRenderer implements WorldEventListener {
 
                 float var24 = 4.8828125E-4F;
                 double var25 = this.ticks + var1;
-                double var13 = this.minecraft.camera.lastX + (this.minecraft.camera.x - this.minecraft.camera.lastX) * var1 + var25 * 0.03F;
-                double var15 = this.minecraft.camera.lastZ + (this.minecraft.camera.z - this.minecraft.camera.lastZ) * var1;
+                double var13 = this.minecraft.getCamera().lastX + (this.minecraft.getCamera().x - this.minecraft.getCamera().lastX) * var1 + var25 * 0.03F;
+                double var15 = this.minecraft.getCamera().lastZ + (this.minecraft.getCamera().z - this.minecraft.getCamera().lastZ) * var1;
                 int var17 = MathHelper.floor(var13 / 2048.0);
                 int var18 = MathHelper.floor(var15 / 2048.0);
                 var13 -= var17 * 2048;
@@ -1101,13 +1103,13 @@ public class WorldRenderer implements WorldEventListener {
 
     private void renderFancyClouds(float var1) {
         GL11.glDisable(2884);
-        float var2 = (float)(this.minecraft.camera.prevY + (this.minecraft.camera.y - this.minecraft.camera.prevY) * var1);
+        float var2 = (float)(this.minecraft.getCamera().prevY + (this.minecraft.getCamera().y - this.minecraft.getCamera().prevY) * var1);
         Tesselator var3 = Tesselator.INSTANCE;
         float var4 = 12.0F;
         float var5 = 4.0F;
         double var6 = this.ticks + var1;
-        double var8 = (this.minecraft.camera.lastX + (this.minecraft.camera.x - this.minecraft.camera.lastX) * var1 + var6 * 0.03F) / var4;
-        double var10 = (this.minecraft.camera.lastZ + (this.minecraft.camera.z - this.minecraft.camera.lastZ) * var1) / var4 + 0.33F;
+        double var8 = (this.minecraft.getCamera().lastX + (this.minecraft.getCamera().x - this.minecraft.getCamera().lastX) * var1 + var6 * 0.03F) / var4;
+        double var10 = (this.minecraft.getCamera().lastZ + (this.minecraft.getCamera().z - this.minecraft.getCamera().lastZ) * var1) / var4 + 0.33F;
         float var12 = this.world.dimension.getCloudHeight() - var2 + 0.33F;
         int var13 = MathHelper.floor(var8 / 2048.0);
         int var14 = MathHelper.floor(var10 / 2048.0);
@@ -1299,7 +1301,7 @@ public class WorldRenderer implements WorldEventListener {
         GL11.glEnable(2884);
     }
 
-    public boolean compileChunks(LivingEntity var1, boolean var2) {
+    public boolean compileChunks(Entity var1, boolean var2) {
         byte var3 = 2;
         DirtyChunkSorter var4 = new DirtyChunkSorter(var1);
         RenderChunk[] var5 = new RenderChunk[var3];
@@ -1416,7 +1418,7 @@ public class WorldRenderer implements WorldEventListener {
         return var7 == var8 + var17;
     }
 
-    public void renderMiningProgress(Tesselator var1, PlayerEntity var2, float var3) {
+    public void renderMiningProgress(Tesselator var1, Entity var2, float var3) {
         double var4 = var2.prevX + (var2.x - var2.prevX) * var3;
         double var6 = var2.prevY + (var2.y - var2.prevY) * var3;
         double var8 = var2.prevZ + (var2.z - var2.prevZ) * var3;
@@ -1636,15 +1638,15 @@ public class WorldRenderer implements WorldEventListener {
     }
 
     private Particle tryAddParticle(String var1, double var2, double var4, double var6, double var8, double var10, double var12) {
-        if (this.minecraft != null && this.minecraft.camera != null && this.minecraft.particleManager != null) {
+        if (this.minecraft != null && this.minecraft.getCamera() != null && this.minecraft.particleManager != null) {
             int var14 = this.minecraft.options.particles;
             if (var14 == 1 && this.world.random.nextInt(3) == 0) {
                 var14 = 2;
             }
 
-            double var15 = this.minecraft.camera.x - var2;
-            double var17 = this.minecraft.camera.y - var4;
-            double var19 = this.minecraft.camera.z - var6;
+            double var15 = this.minecraft.getCamera().x - var2;
+            double var17 = this.minecraft.getCamera().y - var4;
+            double var19 = this.minecraft.getCamera().z - var6;
             Particle var21 = null;
             if (var1.equals("hugeexplosion")) {
                 this.minecraft.particleManager.add(var21 = new HugeExplosionParticle(this.world, var2, var4, var6, var8, var10, var12));
@@ -1795,14 +1797,14 @@ public class WorldRenderer implements WorldEventListener {
         switch (var1) {
             case 1013:
             case 1018:
-                if (this.minecraft.camera != null) {
-                    double var5 = var2.getX() - this.minecraft.camera.x;
-                    double var7 = var2.getY() - this.minecraft.camera.y;
-                    double var9 = var2.getZ() - this.minecraft.camera.z;
+                if (this.minecraft.getCamera() != null) {
+                    double var5 = var2.getX() - this.minecraft.getCamera().x;
+                    double var7 = var2.getY() - this.minecraft.getCamera().y;
+                    double var9 = var2.getZ() - this.minecraft.getCamera().z;
                     double var11 = Math.sqrt(var5 * var5 + var7 * var7 + var9 * var9);
-                    double var13 = this.minecraft.camera.x;
-                    double var15 = this.minecraft.camera.y;
-                    double var17 = this.minecraft.camera.z;
+                    double var13 = this.minecraft.getCamera().x;
+                    double var15 = this.minecraft.getCamera().y;
+                    double var17 = this.minecraft.getCamera().z;
                     if (var11 > 0.0) {
                         var13 += var5 / var11 * 2.0;
                         var15 += var7 / var11 * 2.0;

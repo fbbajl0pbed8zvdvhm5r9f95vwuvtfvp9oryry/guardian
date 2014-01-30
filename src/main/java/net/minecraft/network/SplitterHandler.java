@@ -21,13 +21,20 @@ public class SplitterHandler extends ByteToMessageDecoder {
 
             var4[var5] = var2.readByte();
             if (var4[var5] >= 0) {
-                int var6 = new PacketByteBuf(Unpooled.wrappedBuffer(var4)).readVarInt();
-                if (var2.readableBytes() < var6) {
+                PacketByteBuf var6 = new PacketByteBuf(Unpooled.wrappedBuffer(var4));
+
+                try {
+                    int var7 = var6.readVarInt();
+                    if (var2.readableBytes() >= var7) {
+                        var3.add(var2.readBytes(var7));
+                        return;
+                    }
+
                     var2.resetReaderIndex();
-                    return;
+                } finally {
+                    var6.release();
                 }
 
-                var3.add(var2.readBytes(var6));
                 return;
             }
         }

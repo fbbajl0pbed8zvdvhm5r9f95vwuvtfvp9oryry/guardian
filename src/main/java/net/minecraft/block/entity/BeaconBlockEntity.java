@@ -238,11 +238,11 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Inventory
     }
 
     @Override
-    public void onOpen() {
+    public void onOpen(PlayerEntity var1) {
     }
 
     @Override
-    public void onClose() {
+    public void onClose(PlayerEntity var1) {
     }
 
     @Override
@@ -256,7 +256,7 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Inventory
     }
 
     @Override
-    public InventoryMenu createMenu(PlayerInventory var1) {
+    public InventoryMenu createMenu(PlayerInventory var1, PlayerEntity var2) {
         return new BeaconMenu(var1, this);
     }
 

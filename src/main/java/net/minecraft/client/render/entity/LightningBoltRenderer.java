@@ -10,6 +10,10 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class LightningBoltRenderer extends EntityRenderer {
+    public LightningBoltRenderer(EntityRenderDispatcher var1) {
+        super(var1);
+    }
+
     public void render(LightningBoltEntity var1, double var2, double var4, double var6, float var8, float var9) {
         Tesselator var10 = Tesselator.INSTANCE;
         GL11.glDisable(3553);

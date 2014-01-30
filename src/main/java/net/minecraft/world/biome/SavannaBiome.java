@@ -24,12 +24,12 @@ public class SavannaBiome extends Biome {
     }
 
     @Override
-    protected Biome mutate() {
-        SavannaBiome__ShatteredSavannaBiome var1 = new SavannaBiome__ShatteredSavannaBiome(this.id + 128, this);
-        var1.temperature = (this.temperature + 1.0F) * 0.5F;
-        var1.baseHeight = this.baseHeight * 0.5F + 0.3F;
-        var1.heightVariation = this.heightVariation * 0.5F + 1.2F;
-        return var1;
+    protected Biome mutate(int var1) {
+        SavannaBiome__ShatteredSavannaBiome var2 = new SavannaBiome__ShatteredSavannaBiome(var1, this);
+        var2.temperature = (this.temperature + 1.0F) * 0.5F;
+        var2.baseHeight = this.baseHeight * 0.5F + 0.3F;
+        var2.heightVariation = this.heightVariation * 0.5F + 1.2F;
+        return var2;
     }
 
     @Override

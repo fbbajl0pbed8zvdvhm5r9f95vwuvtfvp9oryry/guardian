@@ -4,6 +4,7 @@ import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 import java.lang.reflect.Type;
@@ -13,6 +14,10 @@ public class Style__Serializer implements JsonDeserializer, JsonSerializer {
         if (var1.isJsonObject()) {
             Style var4 = new Style();
             JsonObject var5 = var1.getAsJsonObject();
+            if (var5 == null) {
+                return null;
+            }
+
             if (var5.has("bold")) {
                 Style.setBold(var4, var5.get("bold").getAsBoolean());
             }
@@ -43,19 +48,26 @@ public class Style__Serializer implements JsonDeserializer, JsonSerializer {
 
             if (var5.has("clickEvent")) {
                 JsonObject var6 = var5.getAsJsonObject("clickEvent");
-                ClickEvent__Action var7 = ClickEvent__Action.byKey(var6.getAsJsonPrimitive("action").getAsString());
-                String var8 = var6.getAsJsonPrimitive("value").getAsString();
-                if (var7 != null && var8 != null && var7.allowFromRemoteSource()) {
-                    Style.setClickEvent(var4, new ClickEvent(var7, var8));
+                if (var6 != null) {
+                    JsonPrimitive var7 = var6.getAsJsonPrimitive("action");
+                    ClickEvent__Action var8 = var7 == null ? null : ClickEvent__Action.byKey(var7.getAsString());
+                    JsonPrimitive var9 = var6.getAsJsonPrimitive("value");
+                    String var10 = var9 == null ? null : var9.getAsString();
+                    if (var8 != null && var10 != null && var8.allowFromRemoteSource()) {
+                        Style.setClickEvent(var4, new ClickEvent(var8, var10));
+                    }
                 }
             }
 
             if (var5.has("hoverEvent")) {
-                JsonObject var9 = var5.getAsJsonObject("hoverEvent");
-                HoverEvent__Action var10 = HoverEvent__Action.byKey(var9.getAsJsonPrimitive("action").getAsString());
-                Text var11 = var3.deserialize(var9.get("value"), Text.class);
-                if (var10 != null && var11 != null && var10.allowFromRemoteSource()) {
-                    Style.setHoverEvent(var4, new HoverEvent(var10, var11));
+                JsonObject var11 = var5.getAsJsonObject("hoverEvent");
+                if (var11 != null) {
+                    JsonPrimitive var12 = var11.getAsJsonPrimitive("action");
+                    HoverEvent__Action var13 = var12 == null ? null : HoverEvent__Action.byKey(var12.getAsString());
+                    Text var14 = var3.deserialize(var11.get("value"), Text.class);
+                    if (var13 != null && var14 != null && var13.allowFromRemoteSource()) {
+                        Style.setHoverEvent(var4, new HoverEvent(var13, var14));
+                    }
                 }
             }
 

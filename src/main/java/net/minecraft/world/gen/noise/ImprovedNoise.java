@@ -7,6 +7,11 @@ public class ImprovedNoise extends Noise {
     public double offsetX;
     public double offsetY;
     public double offsetZ;
+    private static final double[] SEED_POOL_0 = new double[]{1.0, -1.0, 1.0, -1.0, 1.0, -1.0, 1.0, -1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, -1.0, 0.0};
+    private static final double[] SEED_POOL_1 = new double[]{1.0, 1.0, -1.0, -1.0, 0.0, 0.0, 0.0, 0.0, 1.0, -1.0, 1.0, -1.0, 1.0, -1.0, 1.0, -1.0};
+    private static final double[] SEED_POOL_2 = new double[]{0.0, 0.0, 0.0, 0.0, 1.0, 1.0, -1.0, -1.0, 1.0, 1.0, -1.0, -1.0, 0.0, 1.0, 0.0, -1.0};
+    private static final double[] SEED_POOL_3 = new double[]{1.0, -1.0, 1.0, -1.0, 1.0, -1.0, 1.0, -1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, -1.0, 0.0};
+    private static final double[] SEED_POOL_4 = new double[]{0.0, 0.0, 0.0, 0.0, 1.0, 1.0, -1.0, -1.0, 1.0, 1.0, -1.0, -1.0, 0.0, 1.0, 0.0, -1.0};
 
     public ImprovedNoise() {
         this(new Random());
@@ -37,21 +42,12 @@ public class ImprovedNoise extends Noise {
 
     public final double gradientDot(int var1, double var2, double var4) {
         int var6 = var1 & 15;
-        double var7 = (1 - ((var6 & 8) >> 3)) * var2;
-        double var9 = var6 < 4 ? 0.0 : ((var6 | 2) == 14 ? var2 : var4);
-        int var11 = -((var6 & 1) << 1) + 1;
-        int var12 = -(var6 & 2) + 1;
-        return var11 * var7 + var12 * var9;
+        return SEED_POOL_3[var6] * var2 + SEED_POOL_4[var6] * var4;
     }
 
     public final double gradientDot(int var1, double var2, double var4, double var6) {
         int var8 = var1 & 15;
-        int var9 = var8 >> 3;
-        double var10 = (1 - var9) * var2 + var9 * var4;
-        double var12 = var8 < 4 ? var4 : (var8 != 12 && var8 != 14 ? var6 : var2);
-        int var14 = -((var8 & 1) << 1) + 1;
-        int var15 = -(var8 & 2) + 1;
-        return var14 * var10 + var15 * var12;
+        return SEED_POOL_0[var8] * var2 + SEED_POOL_1[var8] * var4 + SEED_POOL_2[var8] * var6;
     }
 
     public void add(double[] var1, double var2, double var4, double var6, int var8, int var9, int var10, double var11, double var13, double var15, double var17) {

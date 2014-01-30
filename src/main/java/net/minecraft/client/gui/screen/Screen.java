@@ -25,7 +25,7 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class Screen extends GuiElement {
-    protected static ItemRenderer itemRenderer = new ItemRenderer();
+    protected static ItemRenderer itemRenderer = new ItemRenderer(null);
     protected Minecraft minecraft;
     public int width;
     public int height;

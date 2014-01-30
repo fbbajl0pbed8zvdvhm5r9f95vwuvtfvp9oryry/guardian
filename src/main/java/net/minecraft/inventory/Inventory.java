@@ -21,9 +21,9 @@ public interface Inventory extends Nameable {
 
     boolean isValid(PlayerEntity playerEntity);
 
-    void onOpen();
+    void onOpen(PlayerEntity playerEntity);
 
-    void onClose();
+    void onClose(PlayerEntity playerEntity);
 
     boolean isItemAllowed(int i, ItemStack itemStack);
 

@@ -135,7 +135,7 @@ public class EnchantingTableBlockEntity extends BlockEntity implements MenuProvi
     }
 
     @Override
-    public InventoryMenu createMenu(PlayerInventory var1) {
+    public InventoryMenu createMenu(PlayerInventory var1, PlayerEntity var2) {
         return new EnchantingTableMenu(var1, this.world, this.pos);
     }
 

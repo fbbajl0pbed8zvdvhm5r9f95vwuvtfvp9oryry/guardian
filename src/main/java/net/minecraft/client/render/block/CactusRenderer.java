@@ -55,29 +55,29 @@ public class CactusRenderer extends BlockRenderer {
         if (this.renderFaceAlways || var1.shouldRenderFace(this.world, var2.down(), Direction.DOWN)) {
             var6.brightness(this.minY > 0.0 ? var25 : var1.getLightColor(this.world, var2.down()));
             var6.color(var12, var16, var20);
-            this.tesselateBottomFace(var1, var2, this.getSprite(var1, this.world, var2, Direction.DOWN));
+            this.tesselateFace(var2, this.getSprite(var1, this.world, var2, Direction.DOWN), Direction.DOWN);
         }
 
         if (this.renderFaceAlways || var1.shouldRenderFace(this.world, var2.up(), Direction.UP)) {
             var6.brightness(this.maxY < 1.0 ? var25 : var1.getLightColor(this.world, var2.up()));
             var6.color(var13, var17, var21);
-            this.tesselateTopFace(var1, var2, this.getSprite(var1, this.world, var2, Direction.UP));
+            this.tesselateFace(var2, this.getSprite(var1, this.world, var2, Direction.UP), Direction.UP);
         }
 
         var6.brightness(var25);
         var6.color(var14, var18, var22);
         var6.addOffset(0.0F, 0.0F, var24);
-        this.tesselateNorthFace(var1, var2, this.getSprite(var1, this.world, var2, Direction.NORTH));
+        this.tesselateFace(var2, this.getSprite(var1, this.world, var2, Direction.NORTH), Direction.NORTH);
         var6.addOffset(0.0F, 0.0F, -var24);
         var6.addOffset(0.0F, 0.0F, -var24);
-        this.tesselateSouthFace(var1, var2, this.getSprite(var1, this.world, var2, Direction.SOUTH));
+        this.tesselateFace(var2, this.getSprite(var1, this.world, var2, Direction.SOUTH), Direction.SOUTH);
         var6.addOffset(0.0F, 0.0F, var24);
         var6.color(var15, var19, var23);
         var6.addOffset(var24, 0.0F, 0.0F);
-        this.tesselateWestFace(var1, var2, this.getSprite(var1, this.world, var2, Direction.WEST));
+        this.tesselateFace(var2, this.getSprite(var1, this.world, var2, Direction.WEST), Direction.WEST);
         var6.addOffset(-var24, 0.0F, 0.0F);
         var6.addOffset(-var24, 0.0F, 0.0F);
-        this.tesselateEastFace(var1, var2, this.getSprite(var1, this.world, var2, Direction.EAST));
+        this.tesselateFace(var2, this.getSprite(var1, this.world, var2, Direction.EAST), Direction.EAST);
         var6.addOffset(var24, 0.0F, 0.0F);
         return true;
     }
@@ -92,34 +92,34 @@ public class CactusRenderer extends BlockRenderer {
         float var5 = 0.0625F;
         var4.begin();
         var4.normal(0.0F, -1.0F, 0.0F);
-        this.tesselateBottomFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, Direction.DOWN));
+        this.tesselateFace(0.0, 0.0, 0.0, this.getSprite(var1, Direction.DOWN), Direction.DOWN);
         var4.end();
         var4.begin();
         var4.normal(0.0F, 1.0F, 0.0F);
-        this.tesselateTopFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, Direction.UP));
+        this.tesselateFace(0.0, 0.0, 0.0, this.getSprite(var1, Direction.UP), Direction.UP);
         var4.end();
         var4.begin();
         var4.normal(0.0F, 0.0F, -1.0F);
         var4.addOffset(0.0F, 0.0F, var5);
-        this.tesselateNorthFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, Direction.NORTH));
+        this.tesselateFace(0.0, 0.0, 0.0, this.getSprite(var1, Direction.NORTH), Direction.NORTH);
         var4.addOffset(0.0F, 0.0F, -var5);
         var4.end();
         var4.begin();
         var4.normal(0.0F, 0.0F, 1.0F);
         var4.addOffset(0.0F, 0.0F, -var5);
-        this.tesselateSouthFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, Direction.SOUTH));
+        this.tesselateFace(0.0, 0.0, 0.0, this.getSprite(var1, Direction.SOUTH), Direction.SOUTH);
         var4.addOffset(0.0F, 0.0F, var5);
         var4.end();
         var4.begin();
         var4.normal(-1.0F, 0.0F, 0.0F);
         var4.addOffset(var5, 0.0F, 0.0F);
-        this.tesselateWestFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, Direction.WEST));
+        this.tesselateFace(0.0, 0.0, 0.0, this.getSprite(var1, Direction.WEST), Direction.WEST);
         var4.addOffset(-var5, 0.0F, 0.0F);
         var4.end();
         var4.begin();
         var4.normal(1.0F, 0.0F, 0.0F);
         var4.addOffset(-var5, 0.0F, 0.0F);
-        this.tesselateEastFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, Direction.EAST));
+        this.tesselateFace(0.0, 0.0, 0.0, this.getSprite(var1, Direction.EAST), Direction.EAST);
         var4.addOffset(var5, 0.0F, 0.0F);
         var4.end();
         GL11.glTranslatef(0.5F, 0.5F, 0.5F);

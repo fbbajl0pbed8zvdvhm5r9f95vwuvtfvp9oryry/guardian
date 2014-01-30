@@ -154,7 +154,7 @@ public class FireworksParticles__Starter extends Particle {
 
     private boolean isFarAway() {
         Minecraft var1 = Minecraft.getInstance();
-        return var1 == null || var1.camera == null || !(var1.camera.squaredDistanceTo(this.x, this.y, this.z) < 256.0);
+        return var1 == null || var1.getCamera() == null || !(var1.getCamera().squaredDistanceTo(this.x, this.y, this.z) < 256.0);
     }
 
     private void create(double var1, double var3, double var5, double var7, double var9, double var11, int[] var13, int[] var14, boolean var15, boolean var16) {

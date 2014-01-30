@@ -14,7 +14,10 @@ import net.minecraft.client.render.texture.Texture;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.skin.SkinManager;
+import net.minecraft.entity.living.attribute.EntityAttributeInstance;
+import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.Items;
 import net.minecraft.text.StringUtils;
 import net.minecraft.world.World;
 import org.apache.commons.lang3.tuple.Pair;
@@ -87,6 +90,33 @@ public abstract class ClientPlayerEntity extends PlayerEntity {
 
     public static Identifier getHeadTextureLocation(String var0) {
         return new Identifier("skull/" + StringUtils.stripFormatting(var0));
+    }
+
+    public float getFovModifier() {
+        float var1 = 1.0F;
+        if (this.abilities.flying) {
+            var1 *= 1.1F;
+        }
+
+        EntityAttributeInstance var2 = this.getAttribute(EntityAttributes.MOVEMENT_SPEED);
+        var1 = (float)(var1 * ((var2.get() / this.abilities.getWalkSpeed() + 1.0) / 2.0));
+        if (this.abilities.getWalkSpeed() == 0.0F || Float.isNaN(var1) || Float.isInfinite(var1)) {
+            var1 = 1.0F;
+        }
+
+        if (this.hasItemInUse() && this.getItemInUse().getItem() == Items.BOW) {
+            int var3 = this.getRemainingItemUseDuration();
+            float var4 = var3 / 20.0F;
+            if (var4 > 1.0F) {
+                var4 = 1.0F;
+            } else {
+                var4 *= var4;
+            }
+
+            var1 *= 1.0F - var4 * 0.15F;
+        }
+
+        return var1;
     }
 }
 

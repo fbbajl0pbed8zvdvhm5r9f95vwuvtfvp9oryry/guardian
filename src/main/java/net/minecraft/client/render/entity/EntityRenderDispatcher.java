@@ -14,7 +14,6 @@ import net.minecraft.client.render.model.entity.CowModel;
 import net.minecraft.client.render.model.entity.HorseModel;
 import net.minecraft.client.render.model.entity.OcelotModel;
 import net.minecraft.client.render.model.entity.PigModel;
-import net.minecraft.client.render.model.entity.SheepFurModel;
 import net.minecraft.client.render.model.entity.SheepModel;
 import net.minecraft.client.render.model.entity.SlimeModel;
 import net.minecraft.client.render.model.entity.SquidModel;
@@ -101,7 +100,7 @@ public class EntityRenderDispatcher {
     public TextureManager textureManager;
     public ItemInHandRenderer itemInHandRenderer;
     public World world;
-    public LivingEntity camera;
+    public Entity camera;
     public Entity targetEntity;
     public float cameraYaw;
     public float cameraPitch;
@@ -112,66 +111,62 @@ public class EntityRenderDispatcher {
     public static boolean renderHitboxes;
 
     private EntityRenderDispatcher() {
-        this.renderers.put(CaveSpiderEntity.class, new CaveSpiderRenderer());
-        this.renderers.put(SpiderEntity.class, new SpiderRenderer());
-        this.renderers.put(PigEntity.class, new PigRenderer(new PigModel(), new PigModel(0.5F), 0.7F));
-        this.renderers.put(SheepEntity.class, new SheepRenderer(new SheepModel(), new SheepFurModel(), 0.7F));
-        this.renderers.put(CowEntity.class, new CowRenderer(new CowModel(), 0.7F));
-        this.renderers.put(MooshroomEntity.class, new MooshroomRenderer(new CowModel(), 0.7F));
-        this.renderers.put(WolfEntity.class, new WolfRenderer(new WolfModel(), new WolfModel(), 0.5F));
-        this.renderers.put(ChickenEntity.class, new ChickenRenderer(new ChickenModel(), 0.3F));
-        this.renderers.put(OcelotEntity.class, new OcelotRenderer(new OcelotModel(), 0.4F));
-        this.renderers.put(SilverfishEntity.class, new SilverfishRenderer());
-        this.renderers.put(CreeperEntity.class, new CreeperRenderer());
-        this.renderers.put(EndermanEntity.class, new EndermanRenderer());
-        this.renderers.put(SnowGolemEntity.class, new SnowGolemRenderer());
-        this.renderers.put(SkeletonEntity.class, new SkeletonRenderer());
-        this.renderers.put(WitchEntity.class, new WitchRenderer());
-        this.renderers.put(BlazeEntity.class, new BlazeRenderer());
-        this.renderers.put(ZombiePigmanEntity.class, new ZombiePigmanRenderer());
-        this.renderers.put(ZombieEntity.class, new ZombieRenderer());
-        this.renderers.put(SlimeEntity.class, new SlimeRenderer(new SlimeModel(16), new SlimeModel(0), 0.25F));
-        this.renderers.put(MagmaCubeEntity.class, new MagmaCubeRenderer());
-        this.renderers.put(PlayerEntity.class, new PlayerRenderer());
-        this.renderers.put(GiantEntity.class, new GiantRenderer(new ZombieModel(), 0.5F, 6.0F));
-        this.renderers.put(GhastEntity.class, new GhastRenderer());
-        this.renderers.put(SquidEntity.class, new SquidRenderer(new SquidModel(), 0.7F));
-        this.renderers.put(VillagerEntity.class, new VillagerRenderer());
-        this.renderers.put(IronGolemEntity.class, new IronGolemRenderer());
-        this.renderers.put(BatEntity.class, new BatRenderer());
-        this.renderers.put(EnderDragonEntity.class, new EnderDragonRenderer());
-        this.renderers.put(EnderCrystalEntity.class, new EnderCrystalRenderer());
-        this.renderers.put(WitherEntity.class, new WitherRenderer());
-        this.renderers.put(Entity.class, new DefaultRenderer());
-        this.renderers.put(PaintingEntity.class, new PaintingRenderer());
-        this.renderers.put(ItemFrameEntity.class, new ItemFrameRenderer());
-        this.renderers.put(LeadKnotEntity.class, new LeadKnotRenderer());
-        this.renderers.put(ArrowEntity.class, new ArrowRenderer());
-        this.renderers.put(SnowballEntity.class, new ItemSpriteRenderer(Items.SNOWBALL));
-        this.renderers.put(EnderPearlEntity.class, new ItemSpriteRenderer(Items.ENDER_PEARL));
-        this.renderers.put(EnderEyeEntity.class, new ItemSpriteRenderer(Items.ENDER_EYE));
-        this.renderers.put(EggEntity.class, new ItemSpriteRenderer(Items.EGG));
-        this.renderers.put(PotionEntity.class, new ItemSpriteRenderer(Items.POTION, 16384));
-        this.renderers.put(ExperienceBottleEntity.class, new ItemSpriteRenderer(Items.EXPERIENCE_BOTTLE));
-        this.renderers.put(FireworksEntity.class, new ItemSpriteRenderer(Items.FIREWORKS));
-        this.renderers.put(FireballEntity.class, new ProjectileRenderer(2.0F));
-        this.renderers.put(SmallFireballEntity.class, new ProjectileRenderer(0.5F));
-        this.renderers.put(WitherSkullEntity.class, new WitherSkullRenderer());
-        this.renderers.put(ItemEntity.class, new ItemRenderer());
-        this.renderers.put(ExperienceOrbEntity.class, new ExperienceOrbRenderer());
-        this.renderers.put(PrimedTntEntity.class, new PrimedTntRenderer());
-        this.renderers.put(FallingBlockEntity.class, new FallingBlockRenderer());
-        this.renderers.put(TntMinecartEntity.class, new TntMinecartRenderer());
-        this.renderers.put(SpawnerMinecartEntity.class, new SpawnerMinecartRenderer());
-        this.renderers.put(MinecartEntity.class, new MinecartRenderer());
-        this.renderers.put(BoatEntity.class, new BoatRenderer());
-        this.renderers.put(FishingBobberEntity.class, new FishingBobberRenderer());
-        this.renderers.put(HorseBaseEntity.class, new HorseRenderer(new HorseModel(), 0.75F));
-        this.renderers.put(LightningBoltEntity.class, new LightningBoltRenderer());
-
-        for (EntityRenderer var2 : this.renderers.values()) {
-            var2.init(this);
-        }
+        this.renderers.put(CaveSpiderEntity.class, new CaveSpiderRenderer(this));
+        this.renderers.put(SpiderEntity.class, new SpiderRenderer(this));
+        this.renderers.put(PigEntity.class, new PigRenderer(this, new PigModel(), 0.7F));
+        this.renderers.put(SheepEntity.class, new SheepRenderer(this, new SheepModel(), 0.7F));
+        this.renderers.put(CowEntity.class, new CowRenderer(this, new CowModel(), 0.7F));
+        this.renderers.put(MooshroomEntity.class, new MooshroomRenderer(this, new CowModel(), 0.7F));
+        this.renderers.put(WolfEntity.class, new WolfRenderer(this, new WolfModel(), 0.5F));
+        this.renderers.put(ChickenEntity.class, new ChickenRenderer(this, new ChickenModel(), 0.3F));
+        this.renderers.put(OcelotEntity.class, new OcelotRenderer(this, new OcelotModel(), 0.4F));
+        this.renderers.put(SilverfishEntity.class, new SilverfishRenderer(this));
+        this.renderers.put(CreeperEntity.class, new CreeperRenderer(this));
+        this.renderers.put(EndermanEntity.class, new EndermanRenderer(this));
+        this.renderers.put(SnowGolemEntity.class, new SnowGolemRenderer(this));
+        this.renderers.put(SkeletonEntity.class, new SkeletonRenderer(this));
+        this.renderers.put(WitchEntity.class, new WitchRenderer(this));
+        this.renderers.put(BlazeEntity.class, new BlazeRenderer(this));
+        this.renderers.put(ZombiePigmanEntity.class, new ZombiePigmanRenderer(this));
+        this.renderers.put(ZombieEntity.class, new ZombieRenderer(this));
+        this.renderers.put(SlimeEntity.class, new SlimeRenderer(this, new SlimeModel(16), new SlimeModel(0), 0.25F));
+        this.renderers.put(MagmaCubeEntity.class, new MagmaCubeRenderer(this));
+        this.renderers.put(PlayerEntity.class, new PlayerRenderer(this));
+        this.renderers.put(GiantEntity.class, new GiantRenderer(this, new ZombieModel(), 0.5F, 6.0F));
+        this.renderers.put(GhastEntity.class, new GhastRenderer(this));
+        this.renderers.put(SquidEntity.class, new SquidRenderer(this, new SquidModel(), 0.7F));
+        this.renderers.put(VillagerEntity.class, new VillagerRenderer(this));
+        this.renderers.put(IronGolemEntity.class, new IronGolemRenderer(this));
+        this.renderers.put(BatEntity.class, new BatRenderer(this));
+        this.renderers.put(EnderDragonEntity.class, new EnderDragonRenderer(this));
+        this.renderers.put(EnderCrystalEntity.class, new EnderCrystalRenderer(this));
+        this.renderers.put(WitherEntity.class, new WitherRenderer(this));
+        this.renderers.put(Entity.class, new DefaultRenderer(this));
+        this.renderers.put(PaintingEntity.class, new PaintingRenderer(this));
+        this.renderers.put(ItemFrameEntity.class, new ItemFrameRenderer(this));
+        this.renderers.put(LeadKnotEntity.class, new LeadKnotRenderer(this));
+        this.renderers.put(ArrowEntity.class, new ArrowRenderer(this));
+        this.renderers.put(SnowballEntity.class, new ItemSpriteRenderer(this, Items.SNOWBALL));
+        this.renderers.put(EnderPearlEntity.class, new ItemSpriteRenderer(this, Items.ENDER_PEARL));
+        this.renderers.put(EnderEyeEntity.class, new ItemSpriteRenderer(this, Items.ENDER_EYE));
+        this.renderers.put(EggEntity.class, new ItemSpriteRenderer(this, Items.EGG));
+        this.renderers.put(PotionEntity.class, new ItemSpriteRenderer(this, Items.POTION, 16384));
+        this.renderers.put(ExperienceBottleEntity.class, new ItemSpriteRenderer(this, Items.EXPERIENCE_BOTTLE));
+        this.renderers.put(FireworksEntity.class, new ItemSpriteRenderer(this, Items.FIREWORKS));
+        this.renderers.put(FireballEntity.class, new ProjectileRenderer(this, 2.0F));
+        this.renderers.put(SmallFireballEntity.class, new ProjectileRenderer(this, 0.5F));
+        this.renderers.put(WitherSkullEntity.class, new WitherSkullRenderer(this));
+        this.renderers.put(ItemEntity.class, new ItemRenderer(this));
+        this.renderers.put(ExperienceOrbEntity.class, new ExperienceOrbRenderer(this));
+        this.renderers.put(PrimedTntEntity.class, new PrimedTntRenderer(this));
+        this.renderers.put(FallingBlockEntity.class, new FallingBlockRenderer(this));
+        this.renderers.put(TntMinecartEntity.class, new TntMinecartRenderer(this));
+        this.renderers.put(SpawnerMinecartEntity.class, new SpawnerMinecartRenderer(this));
+        this.renderers.put(MinecartEntity.class, new MinecartRenderer(this));
+        this.renderers.put(BoatEntity.class, new BoatRenderer(this));
+        this.renderers.put(FishingBobberEntity.class, new FishingBobberRenderer(this));
+        this.renderers.put(HorseBaseEntity.class, new HorseRenderer(this, new HorseModel(), 0.75F));
+        this.renderers.put(LightningBoltEntity.class, new LightningBoltRenderer(this));
     }
 
     public EntityRenderer getRenderer(Class var1) {
@@ -188,14 +183,14 @@ public class EntityRenderDispatcher {
         return this.getRenderer(var1.getClass());
     }
 
-    public void prepare(World var1, TextureManager var2, TextRenderer var3, LivingEntity var4, Entity var5, GameOptions var6, float var7) {
+    public void prepare(World var1, TextureManager var2, TextRenderer var3, Entity var4, Entity var5, GameOptions var6, float var7) {
         this.world = var1;
         this.textureManager = var2;
         this.options = var6;
         this.camera = var4;
         this.targetEntity = var5;
         this.textRenderer = var3;
-        if (var4.isSleeping()) {
+        if (var4 instanceof LivingEntity && ((LivingEntity)var4).isSleeping()) {
             Block var8 = var1.getBlock(new BlockPos(var4));
             if (var8 == Blocks.BED) {
                 int var9 = var1.getBlockMetadata(new BlockPos(var4));

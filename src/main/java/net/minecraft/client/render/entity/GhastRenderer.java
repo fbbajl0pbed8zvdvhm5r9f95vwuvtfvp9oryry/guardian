@@ -12,8 +12,8 @@ public class GhastRenderer extends MobRenderer {
     private static final Identifier GHAST_LOCATION = new Identifier("textures/entity/ghast/ghast.png");
     private static final Identifier GHAST_SHOOTING_LOCATION = new Identifier("textures/entity/ghast/ghast_shooting.png");
 
-    public GhastRenderer() {
-        super(new GhastModel(), 0.5F);
+    public GhastRenderer(EntityRenderDispatcher var1) {
+        super(var1, new GhastModel(), 0.5F);
     }
 
     protected Identifier getTextureLocation(GhastEntity var1) {

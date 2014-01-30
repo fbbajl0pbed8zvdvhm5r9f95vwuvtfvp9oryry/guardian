@@ -54,13 +54,13 @@ public class GiveCommand extends AbstractCommand {
             try {
                 NbtElement var9 = SnbtParser.parse(var8);
                 if (!(var9 instanceof NbtCompound)) {
-                    sendSuccess(var1, "commands.give.tagError", "Not a valid tag");
+                    sendSuccess(var1, this, "commands.give.tagError", "Not a valid tag");
                     return;
                 }
 
                 var7.setNbt((NbtCompound)var9);
             } catch (NbtException var10) {
-                sendSuccess(var1, "commands.give.tagError", var10.getMessage());
+                sendSuccess(var1, this, "commands.give.tagError", var10.getMessage());
                 return;
             }
         }
@@ -68,7 +68,7 @@ public class GiveCommand extends AbstractCommand {
         ItemEntity var11 = var3.dropItem(var7, false);
         var11.setNoPickUpDelay();
         var11.setOwner(var3.getName());
-        sendSuccess(var1, "commands.give.success", var7.getDisplayName(), var5, var3.getName());
+        sendSuccess(var1, this, "commands.give.success", var7.getDisplayName(), var5, var3.getName());
     }
 
     @Override

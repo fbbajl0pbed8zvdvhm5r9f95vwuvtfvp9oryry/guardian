@@ -149,11 +149,11 @@ public class HopperBlockEntity extends InventoryBlockEntity implements Hopper {
     }
 
     @Override
-    public void onOpen() {
+    public void onOpen(PlayerEntity var1) {
     }
 
     @Override
-    public void onClose() {
+    public void onClose(PlayerEntity var1) {
     }
 
     @Override
@@ -455,7 +455,7 @@ public class HopperBlockEntity extends InventoryBlockEntity implements Hopper {
 
         if (var7 == null) {
             List var14 = var0.getEntities(null, new Box(var1, var3, var5, var1 + 1.0, var3 + 1.0, var5 + 1.0), EntityFilter.INVENTORY);
-            if (var14 != null && var14.size() > 0) {
+            if (var14.size() > 0) {
                 var7 = (Inventory)var14.get(var0.random.nextInt(var14.size()));
             }
         }
@@ -502,8 +502,8 @@ public class HopperBlockEntity extends InventoryBlockEntity implements Hopper {
     }
 
     @Override
-    public InventoryMenu createMenu(PlayerInventory var1) {
-        return new HopperMenu(var1, this);
+    public InventoryMenu createMenu(PlayerInventory var1, PlayerEntity var2) {
+        return new HopperMenu(var1, this, var2);
     }
 
     @Override

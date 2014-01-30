@@ -31,9 +31,9 @@ public class GameRuleCommand extends AbstractCommand {
             GameRules var9 = this.getGameRules();
             if (var9.contains(var7)) {
                 var9.set(var7, var8);
-                sendSuccess(var1, "commands.gamerule.success");
+                sendSuccess(var1, this, "commands.gamerule.success");
             } else {
-                sendSuccess(var1, "commands.gamerule.norule", var7);
+                sendSuccess(var1, this, "commands.gamerule.norule", var7);
             }
         } else if (var2.length == 1) {
             String var6 = var2[0];
@@ -42,7 +42,7 @@ public class GameRuleCommand extends AbstractCommand {
                 String var5 = var4.get(var6);
                 var1.sendMessage(new LiteralText(var6).append(" = ").append(var5));
             } else {
-                sendSuccess(var1, "commands.gamerule.norule", var6);
+                sendSuccess(var1, this, "commands.gamerule.norule", var6);
             }
         } else if (var2.length == 0) {
             GameRules var3 = this.getGameRules();

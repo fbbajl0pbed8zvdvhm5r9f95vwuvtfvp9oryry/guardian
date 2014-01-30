@@ -11,8 +11,8 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public abstract class MobRenderer extends LivingEntityRenderer {
-    public MobRenderer(Model var1, float var2) {
-        super(var1, var2);
+    public MobRenderer(EntityRenderDispatcher var1, Model var2, float var3) {
+        super(var1, var2, var3);
     }
 
     protected boolean shouldRenderNameTag(MobEntity var1) {

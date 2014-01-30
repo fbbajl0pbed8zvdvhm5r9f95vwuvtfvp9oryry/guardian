@@ -20,9 +20,9 @@ public class PublishCommand extends AbstractCommand {
     public void run(CommandSource var1, String[] var2) {
         String var3 = MinecraftServer.getInstance().publish(WorldSettings__GameMode.SURVIVAL, false);
         if (var3 != null) {
-            sendSuccess(var1, "commands.publish.started", var3);
+            sendSuccess(var1, this, "commands.publish.started", var3);
         } else {
-            sendSuccess(var1, "commands.publish.failed");
+            sendSuccess(var1, this, "commands.publish.failed");
         }
     }
 }

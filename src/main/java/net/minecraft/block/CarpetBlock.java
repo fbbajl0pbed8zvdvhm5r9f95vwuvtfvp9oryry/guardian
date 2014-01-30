@@ -90,8 +90,7 @@ public class CarpetBlock extends Block {
         }
     }
 
-    @Override
-    public boolean canSurvive(World var1, BlockPos var2) {
+    private boolean canSurvive(World var1, BlockPos var2) {
         return !var1.isAir(var2.down());
     }
 

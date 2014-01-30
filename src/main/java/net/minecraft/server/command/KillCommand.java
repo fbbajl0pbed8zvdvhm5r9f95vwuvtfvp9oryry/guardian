@@ -25,11 +25,11 @@ public class KillCommand extends AbstractCommand {
         if (var2.length == 1) {
             Entity var3 = parseEntity(var1, var2[0]);
             var3.discard();
-            sendSuccess(var1, "commands.kill.successful", var3.getDisplayName());
+            sendSuccess(var1, this, "commands.kill.successful", var3.getDisplayName());
         } else {
             ServerPlayerEntity var4 = asPlayer(var1);
             var4.discard();
-            sendSuccess(var1, "commands.kill.successful", var4.getDisplayName());
+            sendSuccess(var1, this, "commands.kill.successful", var4.getDisplayName());
         }
     }
 

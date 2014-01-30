@@ -32,13 +32,13 @@ public class WhitelistCommand extends AbstractCommand {
         if (var2.length >= 1) {
             if (var2[0].equals("on")) {
                 MinecraftServer.getInstance().getPlayerManager().setEnforceWhitelist(true);
-                sendSuccess(var1, "commands.whitelist.enabled");
+                sendSuccess(var1, this, "commands.whitelist.enabled");
                 return;
             }
 
             if (var2[0].equals("off")) {
                 MinecraftServer.getInstance().getPlayerManager().setEnforceWhitelist(false);
-                sendSuccess(var1, "commands.whitelist.disabled");
+                sendSuccess(var1, this, "commands.whitelist.disabled");
                 return;
             }
 
@@ -61,7 +61,7 @@ public class WhitelistCommand extends AbstractCommand {
                 }
 
                 MinecraftServer.getInstance().getPlayerManager().addToWhitelist(var2[1]);
-                sendSuccess(var1, "commands.whitelist.add.success", var2[1]);
+                sendSuccess(var1, this, "commands.whitelist.add.success", var2[1]);
                 return;
             }
 
@@ -71,13 +71,13 @@ public class WhitelistCommand extends AbstractCommand {
                 }
 
                 MinecraftServer.getInstance().getPlayerManager().removeFromWhitelist(var2[1]);
-                sendSuccess(var1, "commands.whitelist.remove.success", var2[1]);
+                sendSuccess(var1, this, "commands.whitelist.remove.success", var2[1]);
                 return;
             }
 
             if (var2[0].equals("reload")) {
                 MinecraftServer.getInstance().getPlayerManager().reloadWhitelist();
-                sendSuccess(var1, "commands.whitelist.reloaded");
+                sendSuccess(var1, this, "commands.whitelist.reloaded");
                 return;
             }
         }

@@ -1,6 +1,7 @@
 package net.minecraft.entity.ai.goal;
 
 import java.util.List;
+import net.minecraft.entity.ChainedEntityFilter;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.ai.TargetFinder;
@@ -44,7 +45,11 @@ public class FleeEntityGoal extends Goal {
                 return false;
             }
         } else {
-            List var1 = this.mob.world.getEntitiesOfType(this.targetType, this.mob.shape.grown(this.range, 3.0, this.range), this.entityFilter);
+            List var1 = this.mob
+                .world
+                .getEntitiesOfType(
+                    this.targetType, this.mob.shape.grown(this.range, 3.0, this.range), ChainedEntityFilter.and(EntityFilter.NOT_SPECTATOR, this.entityFilter)
+                );
             if (var1.isEmpty()) {
                 return false;
             }

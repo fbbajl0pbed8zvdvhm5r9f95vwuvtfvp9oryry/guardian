@@ -14,8 +14,8 @@ import net.minecraft.entity.living.LivingEntity;
 public abstract class Model {
     public float attackAnimationProgress;
     public boolean riding;
-    public List parts = Lists.newArrayList();
     public boolean isBaby = true;
+    public List parts = Lists.newArrayList();
     private Map texturePositions = Maps.newHashMap();
     public int textureWidth = 64;
     public int textureHeight = 32;
@@ -48,6 +48,12 @@ public abstract class Model {
         var1.x = var0.x;
         var1.y = var0.y;
         var1.z = var0.z;
+    }
+
+    public void copyPropertiesFrom(Model var1) {
+        this.attackAnimationProgress = var1.attackAnimationProgress;
+        this.riding = var1.riding;
+        this.isBaby = var1.isBaby;
     }
 }
 

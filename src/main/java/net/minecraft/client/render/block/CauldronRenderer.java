@@ -43,17 +43,17 @@ public class CauldronRenderer extends BlockRenderer {
         double var12 = var2.getZ();
         Sprite var14 = var1.getSprite(Direction.NORTH);
         float var15 = 0.125F;
-        this.tesselateEastFace(var1, var19 - 1.0 + var15, var20, var12, var14);
-        this.tesselateWestFace(var1, var19 + 1.0 - var15, var20, var12, var14);
-        this.tesselateSouthFace(var1, var19, var20, var12 - 1.0 + var15, var14);
-        this.tesselateNorthFace(var1, var19, var20, var12 + 1.0 - var15, var14);
+        this.tesselateFace(var19 - 1.0 + var15, var20, var12, var14, Direction.EAST);
+        this.tesselateFace(var19 + 1.0 - var15, var20, var12, var14, Direction.WEST);
+        this.tesselateFace(var19, var20, var12 - 1.0 + var15, var14, Direction.SOUTH);
+        this.tesselateFace(var19, var20, var12 + 1.0 - var15, var14, Direction.NORTH);
         Sprite var16 = CauldronBlock.getHorizontalSprite("inner");
-        this.tesselateTopFace(var1, var19, var20 - 1.0 + 0.25, var12, var16);
-        this.tesselateBottomFace(var1, var19, var20 + 1.0 - 0.75, var12, var16);
+        this.tesselateFace(var19, var20 - 1.0 + 0.25, var12, var16, Direction.UP);
+        this.tesselateFace(var19, var20 + 1.0 - 0.75, var12, var16, Direction.DOWN);
         int var17 = this.world.getBlockMetadata(var2);
         if (var17 > 0) {
             Sprite var18 = LiquidBlock.getSprite("water_still");
-            this.tesselateTopFace(var1, var19, var20 - 1.0 + CauldronBlock.getHeightOfLevel(var17), var12, var18);
+            this.tesselateFace(var19, var20 - 1.0 + CauldronBlock.getHeightOfLevel(var17), var12, var18, Direction.UP);
         }
 
         return true;

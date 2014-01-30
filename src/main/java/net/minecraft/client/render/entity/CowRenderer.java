@@ -10,8 +10,8 @@ import net.minecraft.entity.living.mob.passive.animal.CowEntity;
 public class CowRenderer extends MobRenderer {
     private static final Identifier COW_LOCATION = new Identifier("textures/entity/cow/cow.png");
 
-    public CowRenderer(Model var1, float var2) {
-        super(var1, var2);
+    public CowRenderer(EntityRenderDispatcher var1, Model var2, float var3) {
+        super(var1, var2, var3);
     }
 
     protected Identifier getTextureLocation(CowEntity var1) {

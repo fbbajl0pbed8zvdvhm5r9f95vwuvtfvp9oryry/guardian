@@ -86,9 +86,9 @@ public class Blocks {
     public static final Block SNOW_LAYER;
     public static final Block ICE;
     public static final Block SNOW;
-    public static final Block CACTUS;
+    public static final CactusBlock CACTUS;
     public static final Block CLAY;
-    public static final Block REEDS;
+    public static final SugarCaneBlock REEDS;
     public static final Block JUKEBOX;
     public static final Block FENCE;
     public static final Block PUMPKIN;
@@ -164,6 +164,7 @@ public class Blocks {
     public static final Block ACTIVATOR_RAIL;
     public static final Block DROPPER;
     public static final Block STAINED_HARDENED_CLAY;
+    public static final Block BARRIER;
     public static final Block HAY;
     public static final Block CARPET;
     public static final Block HARDENED_CLAY;
@@ -264,9 +265,9 @@ public class Blocks {
         SNOW_LAYER = (Block)Block.REGISTRY.get("snow_layer");
         ICE = (Block)Block.REGISTRY.get("ice");
         SNOW = (Block)Block.REGISTRY.get("snow");
-        CACTUS = (Block)Block.REGISTRY.get("cactus");
+        CACTUS = (CactusBlock)Block.REGISTRY.get("cactus");
         CLAY = (Block)Block.REGISTRY.get("clay");
-        REEDS = (Block)Block.REGISTRY.get("reeds");
+        REEDS = (SugarCaneBlock)Block.REGISTRY.get("reeds");
         JUKEBOX = (Block)Block.REGISTRY.get("jukebox");
         FENCE = (Block)Block.REGISTRY.get("fence");
         PUMPKIN = (Block)Block.REGISTRY.get("pumpkin");
@@ -342,6 +343,7 @@ public class Blocks {
         ACTIVATOR_RAIL = (Block)Block.REGISTRY.get("activator_rail");
         DROPPER = (Block)Block.REGISTRY.get("dropper");
         STAINED_HARDENED_CLAY = (Block)Block.REGISTRY.get("stained_hardened_clay");
+        BARRIER = (Block)Block.REGISTRY.get("barrier");
         HAY = (Block)Block.REGISTRY.get("hay_block");
         CARPET = (Block)Block.REGISTRY.get("carpet");
         HARDENED_CLAY = (Block)Block.REGISTRY.get("hardened_clay");

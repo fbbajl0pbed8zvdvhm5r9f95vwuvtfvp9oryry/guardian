@@ -5,6 +5,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.TextRenderer;
+import net.minecraft.client.render.entity.layer.ArmorLayer;
+import net.minecraft.client.render.entity.layer.ItemInHandLayer;
 import net.minecraft.client.render.model.Box;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
@@ -12,7 +14,6 @@ import net.minecraft.client.render.model.PlayerModelPart;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
@@ -25,20 +26,21 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public abstract class LivingEntityRenderer extends EntityRenderer {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final Identifier ENCHANTMENT_GLINT_LOCATION = new Identifier("textures/misc/enchanted_item_glint.png");
     protected Model model;
-    protected Model decorationModel;
+    protected ArmorLayer armorLayer = new ArmorLayer(this);
+    private final ItemInHandLayer heldItemLayer = new ItemInHandLayer(this);
 
-    public LivingEntityRenderer(Model var1, float var2) {
-        this.model = var1;
-        this.shadowSize = var2;
+    public LivingEntityRenderer(EntityRenderDispatcher var1, Model var2, float var3) {
+        super(var1);
+        this.model = var2;
+        this.shadowSize = var3;
     }
 
-    public void setDecorationModel(Model var1) {
-        this.decorationModel = var1;
+    public Model getModel() {
+        return this.model;
     }
 
-    private float getRotatedAngle(float var1, float var2, float var3) {
+    protected float getRotatedAngle(float var1, float var2, float var3) {
         float var4 = var2 - var1;
 
         while (var4 < -180.0F) {
@@ -52,100 +54,70 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
         return var1 + var3 * var4;
     }
 
+    public void glTranslate() {
+    }
+
     public void render(LivingEntity var1, double var2, double var4, double var6, float var8, float var9) {
         GL11.glPushMatrix();
         GL11.glDisable(2884);
         this.model.attackAnimationProgress = this.getAttackAnimationProgress(var1, var9);
         this.model.riding = var1.isRiding();
         this.model.isBaby = var1.isBaby();
-        if (this.decorationModel != null) {
-            this.decorationModel.attackAnimationProgress = this.model.attackAnimationProgress;
-            this.decorationModel.riding = this.model.riding;
-            this.decorationModel.isBaby = this.model.isBaby;
-        }
 
         try {
             float var10 = this.getRotatedAngle(var1.lastBodyYaw, var1.bodyYaw, var9);
             float var11 = this.getRotatedAngle(var1.lastHeadYaw, var1.headYaw, var9);
+            float var12 = var11 - var10;
             if (var1.isRiding() && var1.vehicle instanceof LivingEntity) {
-                LivingEntity var12 = (LivingEntity)var1.vehicle;
-                var10 = this.getRotatedAngle(var12.lastBodyYaw, var12.bodyYaw, var9);
-                float var13 = MathHelper.wrapDegrees(var11 - var10);
-                if (var13 < -85.0F) {
-                    var13 = -85.0F;
+                LivingEntity var13 = (LivingEntity)var1.vehicle;
+                var10 = this.getRotatedAngle(var13.lastBodyYaw, var13.bodyYaw, var9);
+                var12 = var11 - var10;
+                float var14 = MathHelper.wrapDegrees(var12);
+                if (var14 < -85.0F) {
+                    var14 = -85.0F;
                 }
 
-                if (var13 >= 85.0F) {
-                    var13 = 85.0F;
+                if (var14 >= 85.0F) {
+                    var14 = 85.0F;
                 }
 
-                var10 = var11 - var13;
-                if (var13 * var13 > 2500.0F) {
-                    var10 += var13 * 0.2F;
+                var10 = var11 - var14;
+                if (var14 * var14 > 2500.0F) {
+                    var10 += var14 * 0.2F;
                 }
             }
 
-            float var25 = var1.lastPitch + (var1.pitch - var1.lastPitch) * var9;
+            float var20 = var1.lastPitch + (var1.pitch - var1.lastPitch) * var9;
             this.applyTranslation(var1, var2, var4, var6);
-            float var26 = this.getBob(var1, var9);
-            this.applyRotation(var1, var26, var10, var9);
-            float var14 = 0.0625F;
+            float var21 = this.getBob(var1, var9);
+            this.applyRotation(var1, var21, var10, var9);
             GL11.glEnable(32826);
             GL11.glScalef(-1.0F, -1.0F, 1.0F);
             this.applyScale(var1, var9);
+            float var15 = 0.0625F;
             GL11.glTranslatef(0.0F, -1.5078125F, 0.0F);
-            float var15 = var1.lastWalkAnimationSpeed + (var1.walkAnimationSpeed - var1.lastWalkAnimationSpeed) * var9;
-            float var16 = var1.walkAnimationProgress - var1.walkAnimationSpeed * (1.0F - var9);
+            float var16 = var1.lastWalkAnimationSpeed + (var1.walkAnimationSpeed - var1.lastWalkAnimationSpeed) * var9;
+            float var17 = var1.walkAnimationProgress - var1.walkAnimationSpeed * (1.0F - var9);
             if (var1.isBaby()) {
-                var16 *= 3.0F;
+                var17 *= 3.0F;
             }
 
-            if (var15 > 1.0F) {
-                var15 = 1.0F;
+            if (var16 > 1.0F) {
+                var16 = 1.0F;
             }
 
             GL11.glEnable(3008);
-            this.model.prepare(var1, var16, var15, var9);
-            this.renderModel(var1, var16, var15, var26, var11 - var10, var25, 0.0625F);
-
-            for (int var17 = 0; var17 < 4; var17++) {
-                this.m_62538788(var1, var9, var10, var11, var25, var26, 0.0625F, var15, var16, var17);
-            }
-
+            this.model.prepare(var1, var17, var16, var9);
+            this.model.setupAnimation(var17, var16, var21, var12, var20, 0.0625F, var1);
+            this.renderModel(var1, var17, var16, var21, var12, var20, 0.0625F);
+            this.armorLayer.clearColor();
+            this.armorLayer.render(var1, var17, var16, var9, var21, var12, var20, 0.0625F);
             GL11.glDepthMask(true);
-            this.renderMore(var1, var9);
-            float var27 = var1.getBrightness(var9);
-            int var18 = this.getOverlayColor(var1, var27, var9);
-            GLX.activeTexture(GLX.GL_TEXTURE1);
-            GL11.glDisable(3553);
-            GLX.activeTexture(GLX.GL_TEXTURE0);
-            if ((var18 >> 24 & 0xFF) > 0 || var1.damagedTimer > 0 || var1.deathTicks > 0) {
-                GL11.glDisable(3553);
-                GL11.glDisable(3008);
-                GL11.glEnable(3042);
-                GL11.glBlendFunc(770, 771);
-                GL11.glDepthFunc(514);
-                if (var1.damagedTimer > 0 || var1.deathTicks > 0) {
-                    this.m_00571903(var1, var9, var10, var11, var25, var26, 0.0625F, var15, var16, var27, 0.0F, 0.0F, 0.4F);
-                }
-
-                if ((var18 >> 24 & 0xFF) > 0) {
-                    float var19 = (var18 >> 16 & 0xFF) / 255.0F;
-                    float var20 = (var18 >> 8 & 0xFF) / 255.0F;
-                    float var21 = (var18 & 0xFF) / 255.0F;
-                    float var22 = (var18 >> 24 & 0xFF) / 255.0F;
-                    this.m_00571903(var1, var9, var10, var11, var25, var26, 0.0625F, var15, var16, var19, var20, var21, var22);
-                }
-
-                GL11.glDepthFunc(515);
-                GL11.glDisable(3042);
-                GL11.glEnable(3008);
-                GL11.glEnable(3553);
-            }
-
+            this.renderLayers(var1, var17, var16, var9, var21, var12, var20, 0.0625F);
+            this.m_72924535(var1, var17, var16, var9, var21, var20, var12, 0.0625F);
             GL11.glDisable(32826);
-        } catch (Exception var23) {
-            LOGGER.error("Couldn't render entity", var23);
+        } catch (Exception var18) {
+            LOGGER.error("Couldn't render entity", var18);
         }
 
         GLX.activeTexture(GLX.GL_TEXTURE1);
@@ -156,7 +128,57 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
         this.renderNameTag(var1, var2, var4, var6);
     }
 
-    private void m_00571903(
+    protected void renderModel(LivingEntity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
+        if (var1 instanceof PlayerEntity && ((PlayerEntity)var1).isSpectator()) {
+            boolean var11 = true;
+        } else {
+            boolean var10000 = false;
+        }
+
+        boolean var9 = !var1.isInvisible();
+        boolean var10 = !var9 && !var1.isInvisibleTo(Minecraft.getInstance().player);
+        if (var9 || var10) {
+            this.bindTexture(var1);
+            if (var10) {
+                GL11.glPushMatrix();
+                GL11.glColor4f(1.0F, 1.0F, 1.0F, 0.15F);
+                GL11.glDepthMask(false);
+                GL11.glEnable(3042);
+                GL11.glBlendFunc(770, 771);
+                GL11.glAlphaFunc(516, 0.003921569F);
+            }
+
+            this.model.render(var1, var2, var3, var4, var5, var6, var7);
+            if (var10) {
+                GL11.glDisable(3042);
+                GL11.glAlphaFunc(516, 0.1F);
+                GL11.glPopMatrix();
+                GL11.glDepthMask(true);
+            }
+        }
+    }
+
+    protected void m_72924535(LivingEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
+        float var9 = var1.getBrightness(var4);
+        int var10 = this.getOverlayColor(var1, var9, var4);
+        boolean var11 = (var10 >> 24 & 0xFF) > 0;
+        boolean var12 = var1.damagedTimer > 0 || var1.deathTicks > 0;
+        if (var11 || var12) {
+            if (var12) {
+                this.m_00571903(var1, var2, var3, var4, var5, var7, var6, 0.4F, var8, var9, 0.0F, 0.0F);
+            }
+
+            if (var11) {
+                float var13 = (var10 >> 24 & 0xFF) / 255.0F;
+                float var14 = (var10 >> 16 & 0xFF) / 255.0F;
+                float var15 = (var10 >> 8 & 0xFF) / 255.0F;
+                float var16 = (var10 & 0xFF) / 255.0F;
+                this.m_00571903(var1, var2, var3, var4, var5, var7, var6, var13, var8, var14, var15, var16);
+            }
+        }
+    }
+
+    protected void m_00571903(
         LivingEntity var1,
         float var2,
         float var3,
@@ -168,89 +190,37 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
         float var9,
         float var10,
         float var11,
-        float var12,
-        float var13
+        float var12
     ) {
-        GL11.glColor4f(var10, var11, var12, var13);
-        this.model.render(var1, var9, var8, var6, var4 - var3, var5, var7);
-
-        for (int var14 = 0; var14 < 4; var14++) {
-            if (this.bindDecorationTexture(var1, var14, var2) > 0) {
-                GL11.glColor4f(var10, var11, var12, var13);
-                this.decorationModel.render(var1, var9, var8, var6, var4 - var3, var5, var7);
-            }
-        }
-    }
-
-    private void m_62538788(LivingEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8, float var9, int var10) {
-        int var11 = this.bindTexture(var1, var10, var2);
-        if (var11 > 0) {
-            this.decorationModel.prepare(var1, var9, var8, var2);
-            this.decorationModel.render(var1, var9, var8, var6, var4 - var3, var5, var7);
-            if ((var11 & 16) == 16) {
-                this.renderArmorPiece(var1, var10, var2);
-                this.decorationModel.render(var1, var9, var8, var6, var4 - var3, var5, var7);
-            }
-
-            if ((var11 & 15) == 15) {
-                float var12 = var1.ticks + var2;
-                this.bindTexture(ENCHANTMENT_GLINT_LOCATION);
-                GL11.glEnable(3042);
-                float var13 = 0.5F;
-                GL11.glColor4f(var13, var13, var13, 1.0F);
-                GL11.glDepthFunc(514);
-                GL11.glDepthMask(false);
-
-                for (int var14 = 0; var14 < 2; var14++) {
-                    GL11.glDisable(2896);
-                    float var15 = 0.76F;
-                    GL11.glColor4f(0.5F * var15, 0.25F * var15, 0.8F * var15, 1.0F);
-                    GL11.glBlendFunc(768, 1);
-                    GL11.glMatrixMode(5890);
-                    GL11.glLoadIdentity();
-                    float var16 = var12 * (0.001F + var14 * 0.003F) * 20.0F;
-                    float var17 = 0.33333334F;
-                    GL11.glScalef(var17, var17, var17);
-                    GL11.glRotatef(30.0F - var14 * 60.0F, 0.0F, 0.0F, 1.0F);
-                    GL11.glTranslatef(0.0F, var16, 0.0F);
-                    GL11.glMatrixMode(5888);
-                    this.decorationModel.render(var1, var9, var8, var6, var4 - var3, var5, var7);
-                }
-
-                GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-                GL11.glMatrixMode(5890);
-                GL11.glDepthMask(true);
-                GL11.glLoadIdentity();
-                GL11.glMatrixMode(5888);
-                GL11.glEnable(2896);
-                GL11.glDisable(3042);
-                GL11.glDepthFunc(515);
-            }
-
-            GL11.glDisable(3042);
-            GL11.glEnable(3008);
-        }
-    }
-
-    protected void renderModel(LivingEntity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
+        GL11.glColor4f(var10, var11, var12, var8);
         this.bindTexture(var1);
-        if (!var1.isInvisible()) {
-            this.model.render(var1, var2, var3, var4, var5, var6, var7);
-        } else if (!var1.isInvisibleTo(Minecraft.getInstance().player)) {
-            GL11.glPushMatrix();
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 0.15F);
-            GL11.glDepthMask(false);
-            GL11.glEnable(3042);
-            GL11.glBlendFunc(770, 771);
-            GL11.glAlphaFunc(516, 0.003921569F);
-            this.model.render(var1, var2, var3, var4, var5, var6, var7);
-            GL11.glDisable(3042);
-            GL11.glAlphaFunc(516, 0.1F);
-            GL11.glPopMatrix();
-            GL11.glDepthMask(true);
-        } else {
-            this.model.setupAnimation(var2, var3, var4, var5, var6, var7, var1);
-        }
+        m_57727841();
+        this.model.render(var1, var2, var3, var5, var6, var7, var9);
+        m_62732139();
+        this.armorLayer.setColor(var10, var11, var12, var8);
+        this.armorLayer.render(var1, var2, var3, var4, var5, var6, var7, var9);
+    }
+
+    public static void m_57727841() {
+        GLX.activeTexture(GLX.GL_TEXTURE1);
+        GL11.glDisable(3553);
+        GLX.activeTexture(GLX.GL_TEXTURE0);
+        GL11.glEnable(3042);
+        GL11.glDisable(3553);
+        GL11.glDisable(3008);
+        GL11.glBlendFunc(770, 771);
+        GL11.glDepthFunc(514);
+    }
+
+    public static void m_62732139() {
+        GL11.glDisable(3042);
+        GL11.glDepthFunc(515);
+        GL11.glEnable(3008);
+        GL11.glEnable(3553);
+        GL11.glDisable(32826);
+        GLX.activeTexture(GLX.GL_TEXTURE1);
+        GL11.glEnable(3553);
+        GLX.activeTexture(GLX.GL_TEXTURE0);
     }
 
     protected void applyTranslation(LivingEntity var1, double var2, double var4, double var6) {
@@ -286,7 +256,8 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
         return var1.ticks + var2;
     }
 
-    protected void renderMore(LivingEntity var1, float var2) {
+    protected void renderLayers(LivingEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
+        this.heldItemLayer.render(var1, var2, var3, var4, var5, var6, var7, var8);
     }
 
     protected void renderStuckArrows(LivingEntity var1, float var2) {
@@ -329,17 +300,6 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
         }
     }
 
-    protected int bindDecorationTexture(LivingEntity var1, int var2, float var3) {
-        return this.bindTexture(var1, var2, var3);
-    }
-
-    protected int bindTexture(LivingEntity var1, int var2, float var3) {
-        return 0;
-    }
-
-    protected void renderArmorPiece(LivingEntity var1, int var2, float var3) {
-    }
-
     protected float getDeathYaw(LivingEntity var1) {
         return 90.0F;
     }
@@ -352,46 +312,45 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
     }
 
     protected void renderNameTag(LivingEntity var1, double var2, double var4, double var6) {
-        GL11.glAlphaFunc(516, 0.1F);
         if (this.shouldRenderNameTag(var1)) {
-            float var8 = 1.6F;
-            float var9 = 0.016666668F * var8;
-            double var10 = var1.squaredDistanceTo(this.dispatcher.camera);
-            float var12 = var1.isSneaking() ? 32.0F : 64.0F;
-            if (var10 < var12 * var12) {
-                String var13 = var1.getDisplayName().getFormattedString();
+            double var8 = var1.squaredDistanceTo(this.dispatcher.camera);
+            float var10 = var1.isSneaking() ? 32.0F : 64.0F;
+            if (!(var8 >= var10 * var10)) {
+                String var11 = var1.getDisplayName().getFormattedString();
+                float var12 = 0.02666667F;
+                GL11.glAlphaFunc(516, 0.1F);
                 if (var1.isSneaking()) {
-                    TextRenderer var14 = this.getTextRenderer();
+                    TextRenderer var13 = this.getTextRenderer();
                     GL11.glPushMatrix();
-                    GL11.glTranslatef((float)var2 + 0.0F, (float)var4 + var1.height + 0.5F, (float)var6);
+                    GL11.glTranslatef((float)var2, (float)var4 + var1.height + 0.5F, (float)var6);
                     GL11.glNormal3f(0.0F, 1.0F, 0.0F);
                     GL11.glRotatef(-this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
                     GL11.glRotatef(this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
-                    GL11.glScalef(-var9, -var9, var9);
+                    GL11.glScalef(-0.02666667F, -0.02666667F, 0.02666667F);
+                    GL11.glTranslatef(0.0F, 9.374999F, 0.0F);
                     GL11.glDisable(2896);
-                    GL11.glTranslatef(0.0F, 0.25F / var9, 0.0F);
                     GL11.glDepthMask(false);
                     GL11.glEnable(3042);
-                    GLX.blendFuncSeparate(770, 771, 1, 0);
-                    Tesselator var15 = Tesselator.INSTANCE;
                     GL11.glDisable(3553);
-                    var15.begin();
-                    int var16 = var14.getWidth(var13) / 2;
-                    var15.color(0.0F, 0.0F, 0.0F, 0.25F);
-                    var15.vertex(-var16 - 1, -1.0, 0.0);
-                    var15.vertex(-var16 - 1, 8.0, 0.0);
-                    var15.vertex(var16 + 1, 8.0, 0.0);
-                    var15.vertex(var16 + 1, -1.0, 0.0);
-                    var15.end();
+                    GLX.blendFuncSeparate(770, 771, 1, 0);
+                    Tesselator var14 = Tesselator.INSTANCE;
+                    var14.begin();
+                    int var15 = var13.getWidth(var11) / 2;
+                    var14.color(0.0F, 0.0F, 0.0F, 0.25F);
+                    var14.vertex(-var15 - 1, -1.0, 0.0);
+                    var14.vertex(-var15 - 1, 8.0, 0.0);
+                    var14.vertex(var15 + 1, 8.0, 0.0);
+                    var14.vertex(var15 + 1, -1.0, 0.0);
+                    var14.end();
                     GL11.glEnable(3553);
                     GL11.glDepthMask(true);
-                    var14.draw(var13, -var14.getWidth(var13) / 2, 0, 553648127);
+                    var13.draw(var11, -var13.getWidth(var11) / 2, 0, 553648127);
                     GL11.glEnable(2896);
                     GL11.glDisable(3042);
                     GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
                     GL11.glPopMatrix();
                 } else {
-                    this.renderNameTag(var1, var2, var4, var6, var13, var9, var10);
+                    this.renderNameTag(var1, var2, var4, var6, var11, 0.02666667F, var8);
                 }
             }
         }

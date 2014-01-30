@@ -3,9 +3,8 @@ package net.minecraft.client.render.vertex;
 import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
-import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
-import java.nio.ShortBuffer;
+import java.util.List;
 import java.util.PriorityQueue;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -18,8 +17,6 @@ import org.lwjgl.opengl.GL11;
 public class Tesselator {
     private ByteBuffer byteBuffer;
     private IntBuffer intBuffer;
-    private FloatBuffer floatBuffer;
-    private ShortBuffer shortBuffer;
     private int[] vertexBuffer;
     private int vertexCount;
     private double u;
@@ -38,6 +35,7 @@ public class Tesselator {
     private double offsetY;
     private double offsetZ;
     private int normals;
+    private VertexFormat format;
     public static final Tesselator INSTANCE = new Tesselator(2097152);
     private boolean tesselating;
     private int size;
@@ -46,9 +44,9 @@ public class Tesselator {
         this.size = var1;
         this.byteBuffer = MemoryTracker.createByteBuffer(var1 * 4);
         this.intBuffer = this.byteBuffer.asIntBuffer();
-        this.floatBuffer = this.byteBuffer.asFloatBuffer();
-        this.shortBuffer = this.byteBuffer.asShortBuffer();
         this.vertexBuffer = new int[var1];
+        this.format = new VertexFormat();
+        this.format.add(new VertexFormatElement(0, 0, 0, 3));
     }
 
     public int end() {
@@ -57,79 +55,86 @@ public class Tesselator {
         }
 
         this.tesselating = false;
+        boolean var1 = false;
         if (this.vertexCount > 0) {
             ((Buffer)this.intBuffer).clear();
             this.intBuffer.put(this.vertexBuffer, 0, this.index);
             ((Buffer)this.byteBuffer).position(0);
             ((Buffer)this.byteBuffer).limit(this.index * 4);
-            if (this.textured) {
-                ((Buffer)this.floatBuffer).position(3);
-                GL11.glTexCoordPointer(2, 32, this.floatBuffer);
-                GL11.glEnableClientState(32888);
+            int var2 = this.format.getVertexSize();
+            List var3 = this.format.getElements();
+
+            for (VertexFormatElement var5 : var3) {
+                int var6 = var5.getUsage();
+                int var7 = var5.getIndex();
+                switch (var6) {
+                    case 0:
+                        ((Buffer)this.byteBuffer).position(var5.getFormatSize());
+                        GL11.glVertexPointer(var5.getCount(), var5.getGlCode(), var2, this.byteBuffer);
+                        GL11.glEnableClientState(32884);
+                        break;
+                    case 1:
+                        ((Buffer)this.byteBuffer).position(var5.getFormatSize());
+                        GL11.glNormalPointer(var5.getGlCode(), var2, this.byteBuffer);
+                        GL11.glEnableClientState(32885);
+                        break;
+                    case 2:
+                        ((Buffer)this.byteBuffer).position(var5.getFormatSize());
+                        GL11.glColorPointer(var5.getCount(), var5.getGlCode(), var2, this.byteBuffer);
+                        GL11.glEnableClientState(32886);
+                        break;
+                    case 3:
+                        ((Buffer)this.byteBuffer).position(var5.getFormatSize());
+                        GLX.clientActiveTexture(GLX.GL_TEXTURE0 + var7);
+                        GL11.glTexCoordPointer(var5.getCount(), var5.getGlCode(), var2, this.byteBuffer);
+                        GL11.glEnableClientState(32888);
+                        GLX.clientActiveTexture(GLX.GL_TEXTURE0);
+                }
             }
 
-            if (this.hasBrightness) {
-                GLX.clientActiveTexture(GLX.GL_TEXTURE1);
-                ((Buffer)this.shortBuffer).position(14);
-                GL11.glTexCoordPointer(2, 32, this.shortBuffer);
-                GL11.glEnableClientState(32888);
-                GLX.clientActiveTexture(GLX.GL_TEXTURE0);
-            }
-
-            if (this.colored) {
-                ((Buffer)this.byteBuffer).position(20);
-                GL11.glColorPointer(4, true, 32, this.byteBuffer);
-                GL11.glEnableClientState(32886);
-            }
-
-            if (this.hasNormals) {
-                ((Buffer)this.byteBuffer).position(24);
-                GL11.glNormalPointer(32, this.byteBuffer);
-                GL11.glEnableClientState(32885);
-            }
-
-            ((Buffer)this.floatBuffer).position(0);
-            GL11.glVertexPointer(3, 32, this.floatBuffer);
-            GL11.glEnableClientState(32884);
             GL11.glDrawArrays(this.drawMode, 0, this.vertexCount);
-            GL11.glDisableClientState(32884);
-            if (this.textured) {
-                GL11.glDisableClientState(32888);
-            }
 
-            if (this.hasBrightness) {
-                GLX.clientActiveTexture(GLX.GL_TEXTURE1);
-                GL11.glDisableClientState(32888);
-                GLX.clientActiveTexture(GLX.GL_TEXTURE0);
-            }
-
-            if (this.colored) {
-                GL11.glDisableClientState(32886);
-            }
-
-            if (this.hasNormals) {
-                GL11.glDisableClientState(32885);
+            for (VertexFormatElement var10 : var3) {
+                int var11 = var10.getUsage();
+                int var12 = var10.getIndex();
+                switch (var11) {
+                    case 0:
+                        GL11.glDisableClientState(32884);
+                        break;
+                    case 1:
+                        GL11.glDisableClientState(32885);
+                        break;
+                    case 2:
+                        GL11.glDisableClientState(32886);
+                        break;
+                    case 3:
+                        GLX.clientActiveTexture(GLX.GL_TEXTURE0 + var12);
+                        GL11.glDisableClientState(32888);
+                        GLX.clientActiveTexture(GLX.GL_TEXTURE0);
+                }
             }
         }
 
-        int var1 = this.index * 4;
+        int var8 = this.index * 4;
         this.clear();
-        return var1;
+        return var8;
     }
 
     public TesselatorState buildState(float var1, float var2, float var3) {
         int[] var4 = new int[this.index];
         PriorityQueue var5 = new PriorityQueue(
             this.index,
-            new BufferElementComparator(this.vertexBuffer, (float)(var1 + this.offsetX), (float)(var2 + this.offsetY), (float)(var3 + this.offsetZ))
+            new BufferElementComparator(
+                this.vertexBuffer, (float)(var1 + this.offsetX), (float)(var2 + this.offsetY), (float)(var3 + this.offsetZ), this.format.getVertexSize() >> 2
+            )
         );
-        byte var6 = 32;
+        int var6 = this.format.getVertexSize();
 
-        for (byte var7 = 0; var7 < this.index; var7 += var6) {
-            var5.add(Integer.valueOf(var7));
+        for (int var7 = 0; var7 < this.index; var7 += var6) {
+            var5.add(var7);
         }
 
-        for (byte var10 = 0; !var5.isEmpty(); var10 += var6) {
+        for (int var10 = 0; !var5.isEmpty(); var10 += var6) {
             int var8 = (Integer)var5.remove();
 
             for (int var9 = 0; var9 < var6; var9++) {
@@ -138,7 +143,9 @@ public class Tesselator {
         }
 
         System.arraycopy(var4, 0, this.vertexBuffer, 0, var4.length);
-        return new TesselatorState(var4, this.index, this.vertexCount, this.textured, this.hasBrightness, this.hasNormals, this.colored);
+        return new TesselatorState(
+            var4, this.index, this.vertexCount, this.textured, this.hasBrightness, this.hasNormals, this.colored, new VertexFormat(this.format)
+        );
     }
 
     public void setState(TesselatorState var1) {
@@ -149,12 +156,15 @@ public class Tesselator {
         this.hasBrightness = var1.hasBrightness();
         this.colored = var1.hasColor();
         this.hasNormals = var1.hasNormals();
+        this.format = new VertexFormat(var1.getFormat());
     }
 
     private void clear() {
         this.vertexCount = 0;
         ((Buffer)this.byteBuffer).clear();
         this.index = 0;
+        this.format.clear();
+        this.format.add(new VertexFormatElement(0, 0, 0, 3));
         this.nextVertexCount = 0;
     }
 
@@ -178,12 +188,24 @@ public class Tesselator {
     }
 
     public void texture(double var1, double var3) {
+        if (!this.textured && !this.hasBrightness) {
+            this.format.add(new VertexFormatElement(0, 0, 3, 2));
+        }
+
         this.textured = true;
         this.u = var1;
         this.v = var3;
     }
 
     public void brightness(int var1) {
+        if (!this.hasBrightness) {
+            if (!this.textured) {
+                this.format.add(new VertexFormatElement(0, 0, 3, 2));
+            }
+
+            this.format.add(new VertexFormatElement(1, 4, 3, 2));
+        }
+
         this.hasBrightness = true;
         this.brightness = var1;
     }
@@ -234,6 +256,10 @@ public class Tesselator {
                 var4 = 0;
             }
 
+            if (!this.colored) {
+                this.format.add(new VertexFormatElement(0, 1, 2, 4));
+            }
+
             this.colored = true;
             if (ByteOrder.nativeOrder() == ByteOrder.LITTLE_ENDIAN) {
                 this.color = var4 << 24 | var3 << 16 | var2 << 8 | var1;
@@ -250,29 +276,34 @@ public class Tesselator {
 
     public void vertex(double var1, double var3, double var5) {
         this.nextVertexCount++;
-        if (this.textured) {
-            this.vertexBuffer[this.index + 3] = Float.floatToRawIntBits((float)this.u);
-            this.vertexBuffer[this.index + 4] = Float.floatToRawIntBits((float)this.v);
+
+        for (VertexFormatElement var9 : this.format.getElements()) {
+            int var10 = var9.getFormatSize() >> 2;
+            switch (var9.getUsage()) {
+                case 0:
+                    this.vertexBuffer[this.index + var10 + 0] = Float.floatToRawIntBits((float)(var1 + this.offsetX));
+                    this.vertexBuffer[this.index + var10 + 1] = Float.floatToRawIntBits((float)(var3 + this.offsetY));
+                    this.vertexBuffer[this.index + var10 + 2] = Float.floatToRawIntBits((float)(var5 + this.offsetZ));
+                    break;
+                case 1:
+                    this.vertexBuffer[this.index + var10 + 0] = this.normals;
+                    break;
+                case 2:
+                    this.vertexBuffer[this.index + var10 + 0] = this.color;
+                    break;
+                case 3:
+                    if (var9.getIndex() == 0) {
+                        this.vertexBuffer[this.index + var10 + 0] = Float.floatToRawIntBits((float)this.u);
+                        this.vertexBuffer[this.index + var10 + 1] = Float.floatToRawIntBits((float)this.v);
+                    } else {
+                        this.vertexBuffer[this.index + var10 + 0] = this.brightness;
+                    }
+            }
         }
 
-        if (this.hasBrightness) {
-            this.vertexBuffer[this.index + 7] = this.brightness;
-        }
-
-        if (this.colored) {
-            this.vertexBuffer[this.index + 5] = this.color;
-        }
-
-        if (this.hasNormals) {
-            this.vertexBuffer[this.index + 6] = this.normals;
-        }
-
-        this.vertexBuffer[this.index + 0] = Float.floatToRawIntBits((float)(var1 + this.offsetX));
-        this.vertexBuffer[this.index + 1] = Float.floatToRawIntBits((float)(var3 + this.offsetY));
-        this.vertexBuffer[this.index + 2] = Float.floatToRawIntBits((float)(var5 + this.offsetZ));
-        this.index += 8;
+        this.index = this.index + (this.format.getVertexSize() >> 2);
         this.vertexCount++;
-        if (this.vertexCount % 4 == 0 && this.index >= this.size - 32) {
+        if (this.vertexCount % 4 == 0 && this.index >= this.size - this.format.getVertexSize()) {
             this.end();
             this.tesselating = true;
         }
@@ -297,6 +328,11 @@ public class Tesselator {
     }
 
     public void normal(float var1, float var2, float var3) {
+        if (!this.hasNormals) {
+            this.format.add(new VertexFormatElement(0, 2, 1, 3));
+            this.format.add(new VertexFormatElement(0, 1, 6, 1));
+        }
+
         this.hasNormals = true;
         byte var4 = (byte)(var1 * 127.0F);
         byte var5 = (byte)(var2 * 127.0F);

@@ -657,6 +657,7 @@ public class Block {
         REGISTRY.register(163, "acacia_stairs", new StairsBlock(var1, 4).setKey("stairsWoodAcacia"));
         REGISTRY.register(164, "dark_oak_stairs", new StairsBlock(var1, 5).setKey("stairsWoodDarkOak"));
         REGISTRY.register(165, "slime", new SlimeBlock().setKey("slime"));
+        REGISTRY.register(166, "barrier", new BarrierBlock().setKey("barrier"));
         REGISTRY.register(
             170,
             "hay_block",
@@ -1222,10 +1223,6 @@ public class Block {
         return this.getBaseDropCount(var2);
     }
 
-    public boolean canSurvive(World var1, BlockPos var2) {
-        return true;
-    }
-
     public void onPlaced(World var1, BlockPos var2, LivingEntity var3, ItemStack var4) {
     }
 
@@ -1262,31 +1259,26 @@ public class Block {
         return this.material.getPistonMoveBehavior();
     }
 
+    public void onFallenOn(World var1, BlockPos var2, Entity var3, float var4) {
+        var3.takeFallDamage(var4, 1.0F);
+    }
+
     @Environment(EnvType.CLIENT)
     public float getAmbientOcclusionLight() {
         return this.blocksAmbientLight() ? 0.2F : 1.0F;
-    }
-
-    public void onFallenOn(World var1, BlockPos var2, Entity var3, float var4) {
-        var3.takeFallDamage(var4, 1.0F);
     }
 
     public void beforeCollision(World var1, Entity var2) {
         var2.velocityY = 0.0;
     }
 
-    @Environment(EnvType.CLIENT)
-    public Item getPickItem(World var1, BlockPos var2) {
-        return Item.byBlock(this);
-    }
-
     public int getPickItemMetadata(World var1, BlockPos var2) {
         return this.getDropItemMetadata(var1.getBlockMetadata(var2));
     }
 
-    public Block setCreativeModeTab(CreativeModeTab var1) {
-        this.creativeModeTab = var1;
-        return this;
+    @Environment(EnvType.CLIENT)
+    public Item getPickItem(World var1, BlockPos var2) {
+        return Item.byBlock(this);
     }
 
     @Environment(EnvType.CLIENT)
@@ -1299,6 +1291,11 @@ public class Block {
         return this.creativeModeTab;
     }
 
+    public Block setCreativeModeTab(CreativeModeTab var1) {
+        this.creativeModeTab = var1;
+        return this;
+    }
+
     public void beforeMinedByPlayer(World var1, BlockPos var2, int var3, PlayerEntity var4) {
     }
 
@@ -1308,13 +1305,13 @@ public class Block {
     public void randomPrecipitationTick(World var1, BlockPos var2) {
     }
 
-    public boolean acceptsImmediateTicks() {
-        return true;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean hasPickItemMetadata() {
         return false;
+    }
+
+    public boolean acceptsImmediateTicks() {
+        return true;
     }
 
     public boolean shouldDropItemsOnExplosion(Explosion var1) {

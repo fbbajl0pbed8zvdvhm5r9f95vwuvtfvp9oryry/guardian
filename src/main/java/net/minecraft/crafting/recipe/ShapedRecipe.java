@@ -6,10 +6,10 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public class ShapedRecipe implements Recipe {
-    private int width;
-    private int height;
-    private ItemStack[] ingredients;
-    private ItemStack result;
+    private final int width;
+    private final int height;
+    private final ItemStack[] ingredients;
+    private final ItemStack result;
     private boolean copyNbt;
 
     public ShapedRecipe(int var1, int var2, ItemStack[] var3, ItemStack var4) {
@@ -22,6 +22,20 @@ public class ShapedRecipe implements Recipe {
     @Override
     public ItemStack getResult() {
         return this.result;
+    }
+
+    @Override
+    public ItemStack[] getRemainder(CraftingInventory var1) {
+        ItemStack[] var2 = new ItemStack[var1.getSize()];
+
+        for (int var3 = 0; var3 < var2.length; var3++) {
+            ItemStack var4 = var1.getItem(var3);
+            if (var4 != null && var4.getItem().hasRecipeRemainder()) {
+                var2[var3] = new ItemStack(var4.getItem().getRecipeRemainder());
+            }
+        }
+
+        return var2;
     }
 
     @Override

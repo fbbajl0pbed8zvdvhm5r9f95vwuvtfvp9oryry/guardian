@@ -24,6 +24,7 @@ import net.minecraft.nbt.NbtDouble;
 import net.minecraft.nbt.NbtFloat;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.HoverEvent;
 import net.minecraft.text.HoverEvent__Action;
@@ -37,6 +38,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
 
@@ -964,26 +966,28 @@ public abstract class Entity {
 
     public void push(Entity var1) {
         if (var1.rider != this && var1.vehicle != this) {
-            double var2 = var1.x - this.x;
-            double var4 = var1.z - this.z;
-            double var6 = MathHelper.absMax(var2, var4);
-            if (var6 >= 0.01F) {
-                var6 = MathHelper.sqrt(var6);
-                var2 /= var6;
-                var4 /= var6;
-                double var8 = 1.0 / var6;
-                if (var8 > 1.0) {
-                    var8 = 1.0;
-                }
+            if (!var1.noClip && !this.noClip) {
+                double var2 = var1.x - this.x;
+                double var4 = var1.z - this.z;
+                double var6 = MathHelper.absMax(var2, var4);
+                if (var6 >= 0.01F) {
+                    var6 = MathHelper.sqrt(var6);
+                    var2 /= var6;
+                    var4 /= var6;
+                    double var8 = 1.0 / var6;
+                    if (var8 > 1.0) {
+                        var8 = 1.0;
+                    }
 
-                var2 *= var8;
-                var4 *= var8;
-                var2 *= 0.05F;
-                var4 *= 0.05F;
-                var2 *= 1.0F - this.pushSpeedReduction;
-                var4 *= 1.0F - this.pushSpeedReduction;
-                this.addVelocity(-var2, 0.0, -var4);
-                var1.addVelocity(var2, 0.0, var4);
+                    var2 *= var8;
+                    var4 *= var8;
+                    var2 *= 0.05F;
+                    var4 *= 0.05F;
+                    var2 *= 1.0F - this.pushSpeedReduction;
+                    var4 *= 1.0F - this.pushSpeedReduction;
+                    this.addVelocity(-var2, 0.0, -var4);
+                    var1.addVelocity(var2, 0.0, var4);
+                }
             }
         }
     }
@@ -1008,6 +1012,44 @@ public abstract class Entity {
         return false;
     }
 
+    public Vec3d getRotationVec(float var1) {
+        if (var1 == 1.0F) {
+            float var8 = MathHelper.cos(-this.yaw * (float) (Math.PI / 180.0) - (float) Math.PI);
+            float var9 = MathHelper.sin(-this.yaw * (float) (Math.PI / 180.0) - (float) Math.PI);
+            float var10 = -MathHelper.cos(-this.pitch * (float) (Math.PI / 180.0));
+            float var11 = MathHelper.sin(-this.pitch * (float) (Math.PI / 180.0));
+            return new Vec3d(var9 * var10, var11, var8 * var10);
+        } else {
+            float var2 = this.lastPitch + (this.pitch - this.lastPitch) * var1;
+            float var3 = this.lastYaw + (this.yaw - this.lastYaw) * var1;
+            float var4 = MathHelper.cos(-var3 * (float) (Math.PI / 180.0) - (float) Math.PI);
+            float var5 = MathHelper.sin(-var3 * (float) (Math.PI / 180.0) - (float) Math.PI);
+            float var6 = -MathHelper.cos(-var2 * (float) (Math.PI / 180.0));
+            float var7 = MathHelper.sin(-var2 * (float) (Math.PI / 180.0));
+            return new Vec3d(var5 * var6, var7, var4 * var6);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Vec3d getEyePosition(float var1) {
+        if (var1 == 1.0F) {
+            return new Vec3d(this.x, this.y, this.z);
+        }
+
+        double var2 = this.lastX + (this.x - this.lastX) * var1;
+        double var4 = this.lastY + (this.y - this.lastY) * var1;
+        double var6 = this.lastZ + (this.z - this.lastZ) * var1;
+        return new Vec3d(var2, var4, var6);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public HitResult rayTrace(double var1, float var3) {
+        Vec3d var4 = this.getEyePosition(var3);
+        Vec3d var5 = this.getRotationVec(var3);
+        Vec3d var6 = var4.add(var5.x * var1, var5.y * var1, var5.z * var1);
+        return this.world.rayTrace(var4, var6, false, false, true);
+    }
+
     public boolean hasCollision() {
         return false;
     }
@@ -1017,6 +1059,17 @@ public abstract class Entity {
     }
 
     public void takeKillScore(Entity var1, int var2) {
+    }
+
+    public boolean writeNbt(NbtCompound var1) {
+        String var2 = this.getTypeId();
+        if (!this.removed && var2 != null) {
+            var1.putString("id", var2);
+            this.writeNbtWithoutId(var1);
+            return true;
+        } else {
+            return false;
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -1033,17 +1086,6 @@ public abstract class Entity {
         double var3 = this.shape.getAverageSideLength();
         var3 *= 64.0 * this.viewDistanceScaling;
         return var1 < var3 * var3;
-    }
-
-    public boolean writeNbt(NbtCompound var1) {
-        String var2 = this.getTypeId();
-        if (!this.removed && var2 != null) {
-            var1.putString("id", var2);
-            this.writeNbtWithoutId(var1);
-            return true;
-        } else {
-            return false;
-        }
     }
 
     public boolean writeNbtIfNotMount(NbtCompound var1) {
@@ -1173,13 +1215,13 @@ public abstract class Entity {
         return var2;
     }
 
-    public ItemEntity dropItem(Item var1, int var2) {
-        return this.dropItem(var1, var2, 0.0F);
-    }
-
     @Environment(EnvType.CLIENT)
     public float getShadowHeightOffset() {
         return this.height / 2.0F;
+    }
+
+    public ItemEntity dropItem(Item var1, int var2) {
+        return this.dropItem(var1, var2, 0.0F);
     }
 
     public ItemEntity dropItem(Item var1, int var2, float var3) {
@@ -1202,6 +1244,10 @@ public abstract class Entity {
     }
 
     public boolean isInWall() {
+        if (this.noClip) {
+            return false;
+        }
+
         for (int var1 = 0; var1 < 8; var1++) {
             double var2 = this.x + ((var1 >> 0) % 2 - 0.5F) * this.width * 0.8F;
             double var4 = this.y + ((var1 >> 1) % 2 - 0.5F) * 0.1F;
@@ -1318,10 +1364,6 @@ public abstract class Entity {
         }
     }
 
-    public float getPickRadius() {
-        return 0.1F;
-    }
-
     @Environment(EnvType.CLIENT)
     public void lerpPositionAndAngles(double var1, double var3, double var5, float var7, float var8, int var9) {
         this.setPosition(var1, var3, var5);
@@ -1339,6 +1381,10 @@ public abstract class Entity {
             var3 += var11 - this.shape.minY;
             this.setPosition(var1, var3, var5);
         }
+    }
+
+    public float getPickRadius() {
+        return 0.1F;
     }
 
     public Vec3d getLookVector() {
@@ -1370,10 +1416,6 @@ public abstract class Entity {
         return 300;
     }
 
-    public ItemStack[] getEquipment() {
-        return null;
-    }
-
     @Environment(EnvType.CLIENT)
     public void lerpVelocity(double var1, double var3, double var5) {
         this.velocityX = var1;
@@ -1387,6 +1429,10 @@ public abstract class Entity {
 
     @Environment(EnvType.CLIENT)
     public void animateDamage() {
+    }
+
+    public ItemStack[] getEquipment() {
+        return null;
     }
 
     public void setEquipment(int var1, ItemStack var2) {
@@ -1421,22 +1467,22 @@ public abstract class Entity {
         return this.getFlag(5);
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean isInvisibleTo(PlayerEntity var1) {
-        return this.isInvisible();
-    }
-
     public void setInvisible(boolean var1) {
         this.setFlag(5, var1);
     }
 
-    public void setUsingItem(boolean var1) {
-        this.setFlag(4, var1);
+    @Environment(EnvType.CLIENT)
+    public boolean isInvisibleTo(PlayerEntity var1) {
+        return var1.isSpectator() ? false : this.isInvisible();
     }
 
     @Environment(EnvType.CLIENT)
     public boolean isUsingItem() {
         return this.getFlag(4);
+    }
+
+    public void setUsingItem(boolean var1) {
+        this.setFlag(4, var1);
     }
 
     protected boolean getFlag(int var1) {
@@ -1558,12 +1604,12 @@ public abstract class Entity {
         return 0.0F;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setHeadYaw(float var1) {
-    }
-
     public boolean canBePunched() {
         return true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setHeadYaw(float var1) {
     }
 
     public boolean onPunched(Entity var1) {
@@ -1668,13 +1714,13 @@ public abstract class Entity {
         var1.add("Entity's Vehicle", new Entity__60358241(this));
     }
 
-    public UUID getUuid() {
-        return this.uuid;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean shouldRenderOnFire() {
         return this.isOnFire();
+    }
+
+    public UUID getUuid() {
+        return this.uuid;
     }
 
     public boolean hasLiquidCollision() {
@@ -1705,6 +1751,10 @@ public abstract class Entity {
 
         var1.putString("name", this.getName());
         return new HoverEvent(HoverEvent__Action.SHOW_ENTITY, new LiteralText(var1.toString()));
+    }
+
+    public boolean broadcastTo(ServerPlayerEntity var1) {
+        return true;
     }
 }
 

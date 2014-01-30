@@ -88,7 +88,7 @@ public class SpreadPlayersCommand extends AbstractCommand {
         SpreadPlayersCommand__Pile[] var19 = this.makePiles(var10, var9 ? this.getTeamCount(var2) : var2.size(), var11, var13, var15, var17);
         int var20 = this.spreadPlayers(var3, var4, var8, var10, var11, var13, var15, var17, var19, var9);
         double var21 = this.teleportPlayers(var2, var8, var19, var9);
-        sendSuccess(var1, "commands.spreadplayers.success." + (var9 ? "teams" : "players"), var19.length, var3.x, var3.z);
+        sendSuccess(var1, this, "commands.spreadplayers.success." + (var9 ? "teams" : "players"), var19.length, var3.x, var3.z);
         if (var19.length > 1) {
             var1.sendMessage(new TranslatableText("commands.spreadplayers.info." + (var9 ? "teams" : "players"), String.format("%.2f", var21), var20));
         }
