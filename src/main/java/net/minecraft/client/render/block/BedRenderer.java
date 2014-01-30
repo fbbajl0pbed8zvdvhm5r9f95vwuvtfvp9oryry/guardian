@@ -126,28 +126,28 @@ public class BedRenderer extends BlockRenderer {
             var3.brightness(this.minZ > 0.0 ? var23 : var1.getLightColor(this.world, var2.north()));
             var3.color(var15, var18, var21);
             this.renderFlipped = var60 == Direction.NORTH;
-            this.tesselateNorthFace(var1, var2, this.getSprite(var1, this.world, var2, Direction.NORTH));
+            this.tesselateFace(var2, this.getSprite(var1, this.world, var2, Direction.NORTH), Direction.NORTH);
         }
 
         if (var59 != Direction.SOUTH && (this.renderFaceAlways || var1.shouldRenderFace(this.world, var2.south(), Direction.SOUTH))) {
             var3.brightness(this.maxZ < 1.0 ? var23 : var1.getLightColor(this.world, var2.south()));
             var3.color(var15, var18, var21);
             this.renderFlipped = var60 == Direction.SOUTH;
-            this.tesselateSouthFace(var1, var2, this.getSprite(var1, this.world, var2, Direction.SOUTH));
+            this.tesselateFace(var2, this.getSprite(var1, this.world, var2, Direction.SOUTH), Direction.SOUTH);
         }
 
         if (var59 != Direction.WEST && (this.renderFaceAlways || var1.shouldRenderFace(this.world, var2.west(), Direction.WEST))) {
             var3.brightness(this.minZ > 0.0 ? var23 : var1.getLightColor(this.world, var2.west()));
             var3.color(var16, var19, var22);
             this.renderFlipped = var60 == Direction.WEST;
-            this.tesselateWestFace(var1, var2, this.getSprite(var1, this.world, var2, Direction.WEST));
+            this.tesselateFace(var2, this.getSprite(var1, this.world, var2, Direction.WEST), Direction.WEST);
         }
 
         if (var59 != Direction.EAST && (this.renderFaceAlways || var1.shouldRenderFace(this.world, var2.east(), Direction.EAST))) {
             var3.brightness(this.maxZ < 1.0 ? var23 : var1.getLightColor(this.world, var2.east()));
             var3.color(var16, var19, var22);
             this.renderFlipped = var60 == Direction.EAST;
-            this.tesselateEastFace(var1, var2, this.getSprite(var1, this.world, var2, Direction.EAST));
+            this.tesselateFace(var2, this.getSprite(var1, this.world, var2, Direction.EAST), Direction.EAST);
         }
 
         this.renderFlipped = false;

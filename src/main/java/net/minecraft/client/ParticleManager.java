@@ -77,11 +77,11 @@ public class ParticleManager {
     }
 
     public void render(Entity var1, float var2) {
-        float var3 = Camera.dx;
-        float var4 = Camera.dz;
-        float var5 = Camera.forwards;
-        float var6 = Camera.sideways;
-        float var7 = Camera.dy;
+        float var3 = Camera.dx();
+        float var4 = Camera.dz();
+        float var5 = Camera.forwards();
+        float var6 = Camera.sideways();
+        float var7 = Camera.dy();
         Particle.lerpCameraX = var1.prevX + (var1.x - var1.prevX) * var2;
         Particle.lerpCameraY = var1.prevY + (var1.y - var1.prevY) * var2;
         Particle.lerpCameraZ = var1.prevZ + (var1.z - var1.prevZ) * var2;

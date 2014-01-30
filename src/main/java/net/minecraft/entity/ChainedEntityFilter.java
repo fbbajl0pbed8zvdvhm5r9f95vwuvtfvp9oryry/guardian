@@ -3,6 +3,7 @@ package net.minecraft.entity;
 import com.google.common.collect.Lists;
 import java.util.Collections;
 import java.util.List;
+import org.apache.commons.lang3.ArrayUtils;
 
 public class ChainedEntityFilter implements EntityFilter {
     private final BooleanOperation op;
@@ -37,6 +38,10 @@ public class ChainedEntityFilter implements EntityFilter {
     public ChainedEntityFilter add(EntityFilter... var1) {
         Collections.addAll(this.filters, var1);
         return this;
+    }
+
+    public static EntityFilter and(EntityFilter var0, EntityFilter var1, EntityFilter... var2) {
+        return new ChainedEntityFilter(BooleanOperation.AND, ArrayUtils.addAll(new EntityFilter[]{var0, var1}, var2));
     }
 }
 

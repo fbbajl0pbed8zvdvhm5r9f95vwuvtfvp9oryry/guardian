@@ -50,7 +50,6 @@ public class PlantBlock extends Block {
         }
     }
 
-    @Override
     public boolean canSurvive(World var1, BlockPos var2) {
         return this.canBePlacedOn(var1.getBlock(var2.down()));
     }

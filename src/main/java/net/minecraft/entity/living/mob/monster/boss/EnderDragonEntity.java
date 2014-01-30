@@ -1,5 +1,8 @@
 package net.minecraft.entity.living.mob.monster.boss;
 
+import com.google.common.collect.Lists;
+import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.EnvironmentInterface;
@@ -360,21 +363,30 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon, M
 
     private void chooseTarget() {
         this.needsNewTarget = false;
-        if (this.random.nextInt(2) == 0 && !this.world.players.isEmpty()) {
-            this.target = (Entity)this.world.players.get(this.random.nextInt(this.world.players.size()));
+        ArrayList var1 = Lists.newArrayList(this.world.players);
+        Iterator var2 = var1.iterator();
+
+        while (var2.hasNext()) {
+            if (((PlayerEntity)var2.next()).isSpectator()) {
+                var2.remove();
+            }
+        }
+
+        if (this.random.nextInt(2) == 0 && !var1.isEmpty()) {
+            this.target = (Entity)var1.get(this.random.nextInt(var1.size()));
         } else {
-            boolean var1;
+            boolean var3;
             do {
                 this.targetX = 0.0;
                 this.targetY = 70.0F + this.random.nextFloat() * 50.0F;
                 this.targetZ = 0.0;
                 this.targetX = this.targetX + (this.random.nextFloat() * 120.0F - 60.0F);
                 this.targetZ = this.targetZ + (this.random.nextFloat() * 120.0F - 60.0F);
-                double var2 = this.x - this.targetX;
-                double var4 = this.y - this.targetY;
-                double var6 = this.z - this.targetZ;
-                var1 = var2 * var2 + var4 * var4 + var6 * var6 > 100.0;
-            } while (!var1);
+                double var4 = this.x - this.targetX;
+                double var6 = this.y - this.targetY;
+                double var8 = this.z - this.targetZ;
+                var3 = var4 * var4 + var6 * var6 + var8 * var8 > 100.0;
+            } while (!var3);
 
             this.target = null;
         }

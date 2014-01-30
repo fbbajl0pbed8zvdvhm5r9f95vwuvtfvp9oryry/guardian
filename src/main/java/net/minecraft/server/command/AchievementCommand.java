@@ -50,7 +50,7 @@ public class AchievementCommand extends AbstractCommand {
                         var4.incrementStat(var6);
                     }
 
-                    sendSuccess(var1, "commands.achievement.give.success.all", var4.getName());
+                    sendSuccess(var1, this, "commands.achievement.give.success.all", var4.getName());
                 } else {
                     if (var3 instanceof AchievementStat) {
                         AchievementStat var9 = (AchievementStat)var3;
@@ -67,7 +67,7 @@ public class AchievementCommand extends AbstractCommand {
                     }
 
                     var4.incrementStat(var3);
-                    sendSuccess(var1, "commands.achievement.give.success.one", var4.getName(), var3.getNameForChat());
+                    sendSuccess(var1, this, "commands.achievement.give.success.one", var4.getName(), var3.getNameForChat());
                 }
 
                 return;

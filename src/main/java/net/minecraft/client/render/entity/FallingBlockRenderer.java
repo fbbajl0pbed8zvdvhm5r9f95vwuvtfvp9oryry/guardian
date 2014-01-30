@@ -19,7 +19,8 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class FallingBlockRenderer extends EntityRenderer {
-    public FallingBlockRenderer() {
+    public FallingBlockRenderer(EntityRenderDispatcher var1) {
+        super(var1);
         this.shadowSize = 0.5F;
     }
 

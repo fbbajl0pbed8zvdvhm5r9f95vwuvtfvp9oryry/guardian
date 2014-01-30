@@ -133,12 +133,12 @@ public class WorldRegion implements WorldView {
                 int var9 = 0;
 
                 for (Direction var7 : Direction.values()) {
-                    int var8 = this.getLight(var1, var2.offset(var7)) - 1;
+                    int var8 = this.getLight(var1, var2.offset(var7));
                     if (var8 > var9) {
                         var9 = var8;
                     }
 
-                    if (var9 >= 14) {
+                    if (var9 >= 15) {
                         return var9;
                     }
                 }

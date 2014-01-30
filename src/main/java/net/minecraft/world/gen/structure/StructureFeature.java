@@ -162,7 +162,9 @@ public abstract class StructureFeature extends Generator {
                             int var7 = var6.getInt("ChunkX");
                             int var8 = var6.getInt("ChunkZ");
                             StructureStart var9 = StructureRegistry.getStartFromNbt(var6, var1);
-                            this.structures.put(ChunkPos.toLong(var7, var8), var9);
+                            if (var9 != null) {
+                                this.structures.put(ChunkPos.toLong(var7, var8), var9);
+                            }
                         }
                     }
                 }

@@ -11,20 +11,9 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public class BatRenderer extends MobRenderer {
     private static final Identifier BAT_LOCATION = new Identifier("textures/entity/bat.png");
-    private int handModel = ((BatModel)this.model).maxHands();
 
-    public BatRenderer() {
-        super(new BatModel(), 0.25F);
-    }
-
-    public void render(BatEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        int var10 = ((BatModel)this.model).maxHands();
-        if (var10 != this.handModel) {
-            this.handModel = var10;
-            this.model = new BatModel();
-        }
-
-        super.render(var1, var2, var4, var6, var8, var9);
+    public BatRenderer(EntityRenderDispatcher var1) {
+        super(var1, new BatModel(), 0.25F);
     }
 
     protected Identifier getTextureLocation(BatEntity var1) {

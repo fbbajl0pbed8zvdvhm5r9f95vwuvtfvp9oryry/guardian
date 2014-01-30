@@ -2095,7 +2095,7 @@ public abstract class World implements WorldView {
     }
 
     public List getEntities(Entity var1, Box var2) {
-        return this.getEntities(var1, var2, null);
+        return this.getEntities(var1, var2, EntityFilter.NOT_SPECTATOR);
     }
 
     public List getEntities(Entity var1, Box var2, EntityFilter var3) {
@@ -2129,7 +2129,7 @@ public abstract class World implements WorldView {
     }
 
     public List getEntitiesOfType(Class var1, Box var2) {
-        return this.getEntitiesOfType(var1, var2, null);
+        return this.getEntitiesOfType(var1, var2, EntityFilter.NOT_SPECTATOR);
     }
 
     public List getEntitiesOfType(Class var1, Box var2, EntityFilter var3) {
@@ -2157,7 +2157,7 @@ public abstract class World implements WorldView {
 
         for (int var8 = 0; var8 < var4.size(); var8++) {
             Entity var9 = (Entity)var4.get(var8);
-            if (var9 != var3) {
+            if (var9 != var3 && EntityFilter.NOT_SPECTATOR.apply(var9)) {
                 double var10 = var3.squaredDistanceTo(var9);
                 if (!(var10 > var6)) {
                     var5 = var9;
@@ -2326,10 +2326,12 @@ public abstract class World implements WorldView {
 
         for (int var12 = 0; var12 < this.players.size(); var12++) {
             PlayerEntity var13 = (PlayerEntity)this.players.get(var12);
-            double var14 = var13.squaredDistanceTo(var1, var3, var5);
-            if ((var7 < 0.0 || var14 < var7 * var7) && (var9 == -1.0 || var14 < var9)) {
-                var9 = var14;
-                var11 = var13;
+            if (EntityFilter.NOT_SPECTATOR.apply(var13)) {
+                double var14 = var13.squaredDistanceTo(var1, var3, var5);
+                if ((var7 < 0.0 || var14 < var7 * var7) && (var9 == -1.0 || var14 < var9)) {
+                    var9 = var14;
+                    var11 = var13;
+                }
             }
         }
 
@@ -2346,7 +2348,7 @@ public abstract class World implements WorldView {
 
         for (int var12 = 0; var12 < this.players.size(); var12++) {
             PlayerEntity var13 = (PlayerEntity)this.players.get(var12);
-            if (!var13.abilities.invulnerable && var13.isAlive()) {
+            if (!var13.abilities.invulnerable && var13.isAlive() && !var13.isSpectator()) {
                 double var14 = var13.squaredDistanceTo(var1, var3, var5);
                 double var16 = var7;
                 if (var13.isSneaking()) {

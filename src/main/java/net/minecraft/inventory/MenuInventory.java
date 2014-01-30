@@ -4,6 +4,7 @@ import com.google.common.collect.Maps;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.menu.LockableMenuProvider;
@@ -54,7 +55,7 @@ public class MenuInventory extends SimpleInventory implements LockableMenuProvid
     }
 
     @Override
-    public InventoryMenu createMenu(PlayerInventory var1) {
+    public InventoryMenu createMenu(PlayerInventory var1, PlayerEntity var2) {
         throw new UnsupportedOperationException();
     }
 }

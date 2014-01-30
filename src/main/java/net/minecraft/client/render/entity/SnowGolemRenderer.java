@@ -17,25 +17,24 @@ public class SnowGolemRenderer extends MobRenderer {
     private static final Identifier SNOW_GOLEM_LOCATION = new Identifier("textures/entity/snowman.png");
     private SnowGolemModel model = (SnowGolemModel)this.model;
 
-    public SnowGolemRenderer() {
-        super(new SnowGolemModel(), 0.5F);
-        this.setDecorationModel(this.model);
+    public SnowGolemRenderer(EntityRenderDispatcher var1) {
+        super(var1, new SnowGolemModel(), 0.5F);
     }
 
-    protected void renderMore(SnowGolemEntity var1, float var2) {
-        super.renderMore(var1, var2);
-        ItemStack var3 = new ItemStack(Blocks.PUMPKIN, 1);
-        if (var3.getItem() instanceof BlockItem) {
+    protected void renderLayers(SnowGolemEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
+        super.renderLayers(var1, var2, var3, var4, var5, var6, var7, var8);
+        ItemStack var9 = new ItemStack(Blocks.PUMPKIN, 1);
+        if (var9.getItem() instanceof BlockItem) {
             GL11.glPushMatrix();
             this.model.head.transform(0.0625F);
-            if (BlockRenderDispatcher.isItem3d(Block.byItem(var3.getItem()).getRenderType())) {
-                float var4 = 0.625F;
+            if (BlockRenderDispatcher.isItem3d(Block.byItem(var9.getItem()).getRenderType())) {
+                float var10 = 0.625F;
                 GL11.glTranslatef(0.0F, -0.34375F, 0.0F);
                 GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
-                GL11.glScalef(var4, -var4, -var4);
+                GL11.glScalef(var10, -var10, -var10);
             }
 
-            this.dispatcher.itemInHandRenderer.render(var1, var3, 0);
+            this.dispatcher.itemInHandRenderer.render(var1, var9, 0);
             GL11.glPopMatrix();
         }
     }

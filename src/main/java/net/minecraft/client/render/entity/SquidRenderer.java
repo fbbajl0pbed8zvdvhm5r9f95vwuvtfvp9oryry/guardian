@@ -11,12 +11,8 @@ import org.lwjgl.opengl.GL11;
 public class SquidRenderer extends MobRenderer {
     private static final Identifier SQUID_LOCATION = new Identifier("textures/entity/squid.png");
 
-    public SquidRenderer(Model var1, float var2) {
-        super(var1, var2);
-    }
-
-    public void render(SquidEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        super.render(var1, var2, var4, var6, var8, var9);
+    public SquidRenderer(EntityRenderDispatcher var1, Model var2, float var3) {
+        super(var1, var2, var3);
     }
 
     protected Identifier getTextureLocation(SquidEntity var1) {

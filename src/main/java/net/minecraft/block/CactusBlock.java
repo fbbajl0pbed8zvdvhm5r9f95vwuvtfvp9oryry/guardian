@@ -100,7 +100,6 @@ public class CactusBlock extends Block {
         }
     }
 
-    @Override
     public boolean canSurvive(World var1, BlockPos var2) {
         if (var1.getBlock(var2.west()).getMaterial().isSolid()) {
             return false;

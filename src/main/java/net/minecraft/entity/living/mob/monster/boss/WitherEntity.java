@@ -8,6 +8,7 @@ import net.fabricmc.api.EnvironmentInterfaces;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
+import net.minecraft.entity.ChainedEntityFilter;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.MobType;
@@ -252,7 +253,10 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
                             this.setTrackedEntityId(var1, 0);
                         }
                     } else {
-                        List var16 = this.world.getEntitiesOfType(LivingEntity.class, this.shape.grown(20.0, 8.0, 20.0), UNDEAD_FILTER);
+                        List var16 = this.world
+                            .getEntitiesOfType(
+                                LivingEntity.class, this.shape.grown(20.0, 8.0, 20.0), ChainedEntityFilter.and(UNDEAD_FILTER, EntityFilter.NOT_SPECTATOR)
+                            );
 
                         for (int var19 = 0; var19 < 10 && !var16.isEmpty(); var19++) {
                             LivingEntity var5 = (LivingEntity)var16.get(this.random.nextInt(var16.size()));

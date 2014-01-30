@@ -19,7 +19,7 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class StatsScreen extends Screen implements StatsListener {
-    private static ItemRenderer itemRenderer = new ItemRenderer();
+    private static ItemRenderer itemRenderer = new ItemRenderer(null);
     protected Screen parent;
     protected String title = "Select world";
     private StatsScreen__GeneralStatsListWidget generalStats;

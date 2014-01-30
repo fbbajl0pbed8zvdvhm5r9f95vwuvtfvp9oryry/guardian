@@ -73,13 +73,13 @@ public class PlainsBiome extends Biome {
     }
 
     @Override
-    protected Biome mutate() {
-        PlainsBiome var1 = new PlainsBiome(this.id + 128);
-        var1.setName("Sunflower Plains");
-        var1.mutated = true;
-        var1.setColor(9286496);
-        var1.baseColor = 14273354;
-        return var1;
+    protected Biome mutate(int var1) {
+        PlainsBiome var2 = new PlainsBiome(var1);
+        var2.setName("Sunflower Plains");
+        var2.mutated = true;
+        var2.setColor(9286496);
+        var2.baseColor = 14273354;
+        return var2;
     }
 }
 

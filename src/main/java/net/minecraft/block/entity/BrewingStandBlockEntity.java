@@ -231,11 +231,11 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Sid
     }
 
     @Override
-    public void onOpen() {
+    public void onOpen(PlayerEntity var1) {
     }
 
     @Override
-    public void onClose() {
+    public void onClose(PlayerEntity var1) {
     }
 
     @Override
@@ -276,7 +276,7 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Sid
     }
 
     @Override
-    public InventoryMenu createMenu(PlayerInventory var1) {
+    public InventoryMenu createMenu(PlayerInventory var1, PlayerEntity var2) {
         return new BrewingStandMenu(var1, this);
     }
 

@@ -23,7 +23,7 @@ public class DefaultGameModeCommand extends GameModeCommand {
         if (var2.length > 0) {
             WorldSettings__GameMode var3 = this.parseGameMode(var1, var2[0]);
             this.setDefault(var3);
-            sendSuccess(var1, "commands.defaultgamemode.success", new TranslatableText("gameMode." + var3.getKey()));
+            sendSuccess(var1, this, "commands.defaultgamemode.success", new TranslatableText("gameMode." + var3.getKey()));
         } else {
             throw new IncorrectUsageException("commands.defaultgamemode.usage");
         }

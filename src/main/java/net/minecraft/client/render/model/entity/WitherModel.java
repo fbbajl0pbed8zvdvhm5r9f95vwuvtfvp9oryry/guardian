@@ -14,35 +14,31 @@ public class WitherModel extends Model {
     private ModelPart[] body;
     private ModelPart[] skulls;
 
-    public WitherModel() {
+    public WitherModel(float var1) {
         this.textureWidth = 64;
         this.textureHeight = 64;
         this.body = new ModelPart[3];
         this.body[0] = new ModelPart(this, 0, 16);
-        this.body[0].addBox(-10.0F, 3.9F, -0.5F, 20, 3, 3);
+        this.body[0].addBox(-10.0F, 3.9F, -0.5F, 20, 3, 3, var1);
         this.body[1] = new ModelPart(this).setTextureSize(this.textureWidth, this.textureHeight);
         this.body[1].setPos(-2.0F, 6.9F, -0.5F);
-        this.body[1].setTextureCoords(0, 22).addBox(0.0F, 0.0F, 0.0F, 3, 10, 3);
-        this.body[1].setTextureCoords(24, 22).addBox(-4.0F, 1.5F, 0.5F, 11, 2, 2);
-        this.body[1].setTextureCoords(24, 22).addBox(-4.0F, 4.0F, 0.5F, 11, 2, 2);
-        this.body[1].setTextureCoords(24, 22).addBox(-4.0F, 6.5F, 0.5F, 11, 2, 2);
+        this.body[1].setTextureCoords(0, 22).addBox(0.0F, 0.0F, 0.0F, 3, 10, 3, var1);
+        this.body[1].setTextureCoords(24, 22).addBox(-4.0F, 1.5F, 0.5F, 11, 2, 2, var1);
+        this.body[1].setTextureCoords(24, 22).addBox(-4.0F, 4.0F, 0.5F, 11, 2, 2, var1);
+        this.body[1].setTextureCoords(24, 22).addBox(-4.0F, 6.5F, 0.5F, 11, 2, 2, var1);
         this.body[2] = new ModelPart(this, 12, 22);
-        this.body[2].addBox(0.0F, 0.0F, 0.0F, 3, 6, 3);
+        this.body[2].addBox(0.0F, 0.0F, 0.0F, 3, 6, 3, var1);
         this.skulls = new ModelPart[3];
         this.skulls[0] = new ModelPart(this, 0, 0);
-        this.skulls[0].addBox(-4.0F, -4.0F, -4.0F, 8, 8, 8);
+        this.skulls[0].addBox(-4.0F, -4.0F, -4.0F, 8, 8, 8, var1);
         this.skulls[1] = new ModelPart(this, 32, 0);
-        this.skulls[1].addBox(-4.0F, -4.0F, -4.0F, 6, 6, 6);
+        this.skulls[1].addBox(-4.0F, -4.0F, -4.0F, 6, 6, 6, var1);
         this.skulls[1].x = -8.0F;
         this.skulls[1].y = 4.0F;
         this.skulls[2] = new ModelPart(this, 32, 0);
-        this.skulls[2].addBox(-4.0F, -4.0F, -4.0F, 6, 6, 6);
+        this.skulls[2].addBox(-4.0F, -4.0F, -4.0F, 6, 6, 6, var1);
         this.skulls[2].x = 10.0F;
         this.skulls[2].y = 4.0F;
-    }
-
-    public int maxHands() {
-        return 32;
     }
 
     @Override

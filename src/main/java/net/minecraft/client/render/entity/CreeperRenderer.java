@@ -2,7 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.model.Model;
+import net.minecraft.client.render.entity.layer.CreeperChargeLayer;
 import net.minecraft.client.render.model.entity.CreeperModel;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.mob.monster.CreeperEntity;
@@ -11,12 +11,11 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class CreeperRenderer extends MobRenderer {
-    private static final Identifier CREEPER_CHARGE_LOCATION = new Identifier("textures/entity/creeper/creeper_armor.png");
     private static final Identifier CREEPER_LOCATION = new Identifier("textures/entity/creeper/creeper.png");
-    private Model model = new CreeperModel(2.0F);
+    private CreeperChargeLayer f_5643582 = new CreeperChargeLayer(this);
 
-    public CreeperRenderer() {
-        super(new CreeperModel(), 0.5F);
+    public CreeperRenderer(EntityRenderDispatcher var1) {
+        super(var1, new CreeperModel(), 0.5F);
     }
 
     protected void applyScale(CreeperEntity var1, float var2) {
@@ -55,50 +54,13 @@ public class CreeperRenderer extends MobRenderer {
         return var5 << 24 | 16777215;
     }
 
-    protected int bindTexture(CreeperEntity var1, int var2, float var3) {
-        if (var1.isCharged()) {
-            if (var1.isInvisible()) {
-                GL11.glDepthMask(false);
-            } else {
-                GL11.glDepthMask(true);
-            }
-
-            if (var2 == 1) {
-                float var4 = var1.ticks + var3;
-                this.bindTexture(CREEPER_CHARGE_LOCATION);
-                GL11.glMatrixMode(5890);
-                GL11.glLoadIdentity();
-                float var5 = var4 * 0.01F;
-                float var6 = var4 * 0.01F;
-                GL11.glTranslatef(var5, var6, 0.0F);
-                this.setDecorationModel(this.model);
-                GL11.glMatrixMode(5888);
-                GL11.glEnable(3042);
-                float var7 = 0.5F;
-                GL11.glColor4f(var7, var7, var7, 1.0F);
-                GL11.glDisable(2896);
-                GL11.glBlendFunc(1, 1);
-                return 1;
-            }
-
-            if (var2 == 2) {
-                GL11.glMatrixMode(5890);
-                GL11.glLoadIdentity();
-                GL11.glMatrixMode(5888);
-                GL11.glEnable(2896);
-                GL11.glDisable(3042);
-            }
-        }
-
-        return 0;
-    }
-
-    protected int bindDecorationTexture(CreeperEntity var1, int var2, float var3) {
-        return 0;
-    }
-
     protected Identifier getTextureLocation(CreeperEntity var1) {
         return CREEPER_LOCATION;
+    }
+
+    protected void renderLayers(CreeperEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
+        super.renderLayers(var1, var2, var3, var4, var5, var6, var7, var8);
+        this.f_5643582.render(var1, var2, var3, var4, var5, var6, var7, var8);
     }
 }
 

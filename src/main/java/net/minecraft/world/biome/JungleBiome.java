@@ -1,7 +1,6 @@
 package net.minecraft.world.biome;
 
 import java.util.Random;
-import net.minecraft.block.Blocks;
 import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
 import net.minecraft.util.math.BlockPos;
@@ -51,7 +50,7 @@ public class JungleBiome extends Biome {
 
     @Override
     public Feature pickPlant(Random var1) {
-        return var1.nextInt(4) == 0 ? new TallPlantFeature(Blocks.TALLGRASS, 2) : new TallPlantFeature(Blocks.TALLGRASS, 1);
+        return var1.nextInt(4) == 0 ? new TallPlantFeature(2) : new TallPlantFeature(1);
     }
 
     @Override

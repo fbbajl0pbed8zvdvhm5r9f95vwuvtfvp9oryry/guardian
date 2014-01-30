@@ -33,7 +33,7 @@ public class SaveOffCommand extends AbstractCommand {
         }
 
         if (var4) {
-            sendSuccess(var1, "commands.save.disabled");
+            sendSuccess(var1, this, "commands.save.disabled");
         } else {
             throw new CommandException("commands.save-off.alreadyOff");
         }

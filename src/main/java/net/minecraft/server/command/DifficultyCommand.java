@@ -28,7 +28,7 @@ public class DifficultyCommand extends AbstractCommand {
         if (var2.length > 0) {
             Difficulty var3 = this.parseDifficulty(var1, var2[0]);
             MinecraftServer.getInstance().setDifficulty(var3);
-            sendSuccess(var1, "commands.difficulty.success", new TranslatableText(var3.getKey()));
+            sendSuccess(var1, this, "commands.difficulty.success", new TranslatableText(var3.getKey()));
         } else {
             throw new IncorrectUsageException("commands.difficulty.usage");
         }

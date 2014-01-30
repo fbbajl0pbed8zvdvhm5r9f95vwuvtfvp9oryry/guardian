@@ -76,7 +76,6 @@ public class SugarCaneBlock extends Block {
         }
     }
 
-    @Override
     public boolean canSurvive(World var1, BlockPos var2) {
         return this.canBePlaced(var1, var2);
     }

@@ -31,95 +31,95 @@ public class PistonBaseRenderer extends BlockRenderer {
             if (var6 != null) {
                 switch (var6) {
                     case DOWN:
-                        this.northFaceRotation = 3;
-                        this.southFaceRotation = 3;
-                        this.westFaceRotation = 3;
-                        this.eastFaceRotation = 3;
+                        this.faceRotations[Direction.NORTH.getId()] = BlockRenderer__Rotation.FLIP_180;
+                        this.faceRotations[Direction.SOUTH.getId()] = BlockRenderer__Rotation.FLIP_180;
+                        this.faceRotations[Direction.EAST.getId()] = BlockRenderer__Rotation.FLIP_180;
+                        this.faceRotations[Direction.WEST.getId()] = BlockRenderer__Rotation.FLIP_180;
                         this.prepare(0.0, 0.25, 0.0, 1.0, 1.0, 1.0);
                         break;
                     case UP:
                         this.prepare(0.0, 0.0, 0.0, 1.0, 0.75, 1.0);
                         break;
                     case NORTH:
-                        this.westFaceRotation = 1;
-                        this.eastFaceRotation = 2;
+                        this.faceRotations[Direction.EAST.getId()] = BlockRenderer__Rotation.FLIP_CW;
+                        this.faceRotations[Direction.WEST.getId()] = BlockRenderer__Rotation.FLIP_CCW;
                         this.prepare(0.0, 0.0, 0.25, 1.0, 1.0, 1.0);
                         break;
                     case SOUTH:
-                        this.westFaceRotation = 2;
-                        this.eastFaceRotation = 1;
-                        this.topFaceRotation = 3;
-                        this.bottomFaceRotation = 3;
+                        this.faceRotations[Direction.EAST.getId()] = BlockRenderer__Rotation.FLIP_CCW;
+                        this.faceRotations[Direction.WEST.getId()] = BlockRenderer__Rotation.FLIP_CW;
+                        this.faceRotations[Direction.UP.getId()] = BlockRenderer__Rotation.FLIP_180;
+                        this.faceRotations[Direction.DOWN.getId()] = BlockRenderer__Rotation.FLIP_180;
                         this.prepare(0.0, 0.0, 0.0, 1.0, 1.0, 0.75);
                         break;
                     case WEST:
-                        this.northFaceRotation = 1;
-                        this.southFaceRotation = 2;
-                        this.topFaceRotation = 2;
-                        this.bottomFaceRotation = 1;
+                        this.faceRotations[Direction.NORTH.getId()] = BlockRenderer__Rotation.FLIP_CW;
+                        this.faceRotations[Direction.SOUTH.getId()] = BlockRenderer__Rotation.FLIP_CCW;
+                        this.faceRotations[Direction.UP.getId()] = BlockRenderer__Rotation.FLIP_CCW;
+                        this.faceRotations[Direction.DOWN.getId()] = BlockRenderer__Rotation.FLIP_CW;
                         this.prepare(0.25, 0.0, 0.0, 1.0, 1.0, 1.0);
                         break;
                     case EAST:
-                        this.northFaceRotation = 2;
-                        this.southFaceRotation = 1;
-                        this.topFaceRotation = 1;
-                        this.bottomFaceRotation = 2;
+                        this.faceRotations[Direction.NORTH.getId()] = BlockRenderer__Rotation.FLIP_CCW;
+                        this.faceRotations[Direction.SOUTH.getId()] = BlockRenderer__Rotation.FLIP_CW;
+                        this.faceRotations[Direction.UP.getId()] = BlockRenderer__Rotation.FLIP_CW;
+                        this.faceRotations[Direction.DOWN.getId()] = BlockRenderer__Rotation.FLIP_CCW;
                         this.prepare(0.0, 0.0, 0.0, 0.75, 1.0, 1.0);
                 }
             }
 
             var1.setShapeForRendering((float)this.minX, (float)this.minY, (float)this.minZ, (float)this.maxX, (float)this.maxY, (float)this.maxZ);
             this.tesselateBlock(var1, var2);
-            this.northFaceRotation = 0;
-            this.southFaceRotation = 0;
-            this.westFaceRotation = 0;
-            this.eastFaceRotation = 0;
-            this.topFaceRotation = 0;
-            this.bottomFaceRotation = 0;
+            this.faceRotations[Direction.NORTH.getId()] = BlockRenderer__Rotation.FLIP_NONE;
+            this.faceRotations[Direction.SOUTH.getId()] = BlockRenderer__Rotation.FLIP_NONE;
+            this.faceRotations[Direction.EAST.getId()] = BlockRenderer__Rotation.FLIP_NONE;
+            this.faceRotations[Direction.WEST.getId()] = BlockRenderer__Rotation.FLIP_NONE;
+            this.faceRotations[Direction.UP.getId()] = BlockRenderer__Rotation.FLIP_NONE;
+            this.faceRotations[Direction.DOWN.getId()] = BlockRenderer__Rotation.FLIP_NONE;
             this.prepare(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
             var1.setShapeForRendering((float)this.minX, (float)this.minY, (float)this.minZ, (float)this.maxX, (float)this.maxY, (float)this.maxZ);
         } else {
             if (var6 != null) {
                 switch (var6) {
                     case DOWN:
-                        this.northFaceRotation = 3;
-                        this.southFaceRotation = 3;
-                        this.westFaceRotation = 3;
-                        this.eastFaceRotation = 3;
+                        this.faceRotations[Direction.NORTH.getId()] = BlockRenderer__Rotation.FLIP_180;
+                        this.faceRotations[Direction.SOUTH.getId()] = BlockRenderer__Rotation.FLIP_180;
+                        this.faceRotations[Direction.EAST.getId()] = BlockRenderer__Rotation.FLIP_180;
+                        this.faceRotations[Direction.WEST.getId()] = BlockRenderer__Rotation.FLIP_180;
                     case UP:
                     default:
                         break;
                     case NORTH:
-                        this.westFaceRotation = 1;
-                        this.eastFaceRotation = 2;
+                        this.faceRotations[Direction.EAST.getId()] = BlockRenderer__Rotation.FLIP_CW;
+                        this.faceRotations[Direction.WEST.getId()] = BlockRenderer__Rotation.FLIP_CCW;
                         break;
                     case SOUTH:
-                        this.westFaceRotation = 2;
-                        this.eastFaceRotation = 1;
-                        this.topFaceRotation = 3;
-                        this.bottomFaceRotation = 3;
+                        this.faceRotations[Direction.EAST.getId()] = BlockRenderer__Rotation.FLIP_CCW;
+                        this.faceRotations[Direction.WEST.getId()] = BlockRenderer__Rotation.FLIP_CW;
+                        this.faceRotations[Direction.UP.getId()] = BlockRenderer__Rotation.FLIP_180;
+                        this.faceRotations[Direction.DOWN.getId()] = BlockRenderer__Rotation.FLIP_180;
                         break;
                     case WEST:
-                        this.northFaceRotation = 1;
-                        this.southFaceRotation = 2;
-                        this.topFaceRotation = 2;
-                        this.bottomFaceRotation = 1;
+                        this.faceRotations[Direction.NORTH.getId()] = BlockRenderer__Rotation.FLIP_CW;
+                        this.faceRotations[Direction.SOUTH.getId()] = BlockRenderer__Rotation.FLIP_CCW;
+                        this.faceRotations[Direction.UP.getId()] = BlockRenderer__Rotation.FLIP_CCW;
+                        this.faceRotations[Direction.DOWN.getId()] = BlockRenderer__Rotation.FLIP_CW;
                         break;
                     case EAST:
-                        this.northFaceRotation = 2;
-                        this.southFaceRotation = 1;
-                        this.topFaceRotation = 1;
-                        this.bottomFaceRotation = 2;
+                        this.faceRotations[Direction.NORTH.getId()] = BlockRenderer__Rotation.FLIP_CCW;
+                        this.faceRotations[Direction.SOUTH.getId()] = BlockRenderer__Rotation.FLIP_CW;
+                        this.faceRotations[Direction.UP.getId()] = BlockRenderer__Rotation.FLIP_CW;
+                        this.faceRotations[Direction.DOWN.getId()] = BlockRenderer__Rotation.FLIP_CCW;
                 }
             }
 
             this.tesselateBlock(var1, var2);
-            this.northFaceRotation = 0;
-            this.southFaceRotation = 0;
-            this.westFaceRotation = 0;
-            this.eastFaceRotation = 0;
-            this.topFaceRotation = 0;
-            this.bottomFaceRotation = 0;
+            this.faceRotations[Direction.NORTH.getId()] = BlockRenderer__Rotation.FLIP_NONE;
+            this.faceRotations[Direction.SOUTH.getId()] = BlockRenderer__Rotation.FLIP_NONE;
+            this.faceRotations[Direction.EAST.getId()] = BlockRenderer__Rotation.FLIP_NONE;
+            this.faceRotations[Direction.WEST.getId()] = BlockRenderer__Rotation.FLIP_NONE;
+            this.faceRotations[Direction.UP.getId()] = BlockRenderer__Rotation.FLIP_NONE;
+            this.faceRotations[Direction.DOWN.getId()] = BlockRenderer__Rotation.FLIP_NONE;
         }
 
         return true;

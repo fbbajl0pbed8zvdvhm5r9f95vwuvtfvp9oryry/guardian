@@ -72,7 +72,7 @@ public class EnchantCommand extends AbstractCommand {
         }
 
         var6.addEnchantment(var7, var5);
-        sendSuccess(var1, "commands.enchant.success");
+        sendSuccess(var1, this, "commands.enchant.success");
     }
 
     @Override

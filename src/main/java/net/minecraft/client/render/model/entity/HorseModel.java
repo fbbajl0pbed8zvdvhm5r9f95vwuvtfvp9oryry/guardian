@@ -143,11 +143,11 @@ public class HorseModel extends Model {
         this.leftDonkeyChest = new ModelPart(this, 0, 34);
         this.leftDonkeyChest.addBox(-3.0F, 0.0F, 0.0F, 8, 8, 3);
         this.leftDonkeyChest.setPos(-7.5F, 3.0F, 10.0F);
-        this.setModelRotation(this.leftDonkeyChest, 0.0F, 1.570796F, 0.0F);
+        this.setModelRotation(this.leftDonkeyChest, 0.0F, (float) (Math.PI / 2), 0.0F);
         this.rightDonkeyChest = new ModelPart(this, 0, 47);
         this.rightDonkeyChest.addBox(-3.0F, 0.0F, 0.0F, 8, 8, 3);
         this.rightDonkeyChest.setPos(4.5F, 3.0F, 10.0F);
-        this.setModelRotation(this.rightDonkeyChest, 0.0F, 1.570796F, 0.0F);
+        this.setModelRotation(this.rightDonkeyChest, 0.0F, (float) (Math.PI / 2), 0.0F);
         this.saddleSeat = new ModelPart(this, 80, 0);
         this.saddleSeat.addBox(-5.0F, 0.0F, -3.0F, 10, 1, 8);
         this.saddleSeat.setPos(0.0F, 2.0F, 2.0F);
@@ -310,7 +310,7 @@ public class HorseModel extends Model {
         float var6 = this.tickRotation(var1.lastHeadYaw, var1.headYaw, var4);
         float var7 = var1.lastPitch + (var1.pitch - var1.lastPitch) * var4;
         float var8 = var6 - var5;
-        float var9 = var7 / (float) (180.0 / Math.PI);
+        float var9 = var7 / (180.0F / (float)Math.PI);
         if (var8 > 20.0F) {
             var8 = 20.0F;
         }
@@ -332,7 +332,7 @@ public class HorseModel extends Model {
         boolean var16 = var10.isSaddled();
         boolean var17 = var10.rider != null;
         float var18 = var1.ticks + var4;
-        float var19 = MathHelper.cos(var2 * 0.6662F + 3.141593F);
+        float var19 = MathHelper.cos(var2 * 0.6662F + (float) Math.PI);
         float var20 = var19 * 0.8F * var3;
         this.head.y = 4.0F;
         this.head.z = -10.0F;
@@ -342,16 +342,16 @@ public class HorseModel extends Model {
         this.rightDonkeyChest.z = 10.0F;
         this.mainBody.rotationX = 0.0F;
         this.head.rotationX = (float) (Math.PI / 6) + var9;
-        this.head.rotationY = var8 / (float) (180.0 / Math.PI);
+        this.head.rotationY = var8 / (180.0F / (float)Math.PI);
         this.head.rotationX = var12 * ((float) (Math.PI / 12) + var9) + var11 * 2.18166F + (1.0F - Math.max(var12, var11)) * this.head.rotationX;
-        this.head.rotationY = var12 * (var8 / (float) (180.0 / Math.PI)) + (1.0F - Math.max(var12, var11)) * this.head.rotationY;
+        this.head.rotationY = var12 * var8 / (180.0F / (float)Math.PI) + (1.0F - Math.max(var12, var11)) * this.head.rotationY;
         this.head.y = var12 * -6.0F + var11 * 11.0F + (1.0F - Math.max(var12, var11)) * this.head.y;
         this.head.z = var12 * -1.0F + var11 * -10.0F + (1.0F - Math.max(var12, var11)) * this.head.z;
         this.dock.y = var12 * 9.0F + var13 * this.dock.y;
         this.tail.z = var12 * 18.0F + var13 * this.tail.z;
         this.rightDonkeyChest.y = var12 * 5.5F + var13 * this.rightDonkeyChest.y;
         this.rightDonkeyChest.z = var12 * 15.0F + var13 * this.rightDonkeyChest.z;
-        this.mainBody.rotationX = var12 * -0.7853981F + var13 * this.mainBody.rotationX;
+        this.mainBody.rotationX = var12 * -45.0F / (180.0F / (float)Math.PI) + var13 * this.mainBody.rotationX;
         this.donkeyLeftEar.y = this.head.y;
         this.donkeyRightEar.y = this.head.y;
         this.muleEarLeft.y = this.head.y;
@@ -390,15 +390,15 @@ public class HorseModel extends Model {
         float var22 = (float) (Math.PI * 3.0 / 2.0);
         float var23 = (float) (-Math.PI / 3);
         float var24 = (float) (Math.PI / 12) * var12;
-        float var25 = MathHelper.cos(var18 * 0.6F + 3.141593F);
+        float var25 = MathHelper.cos(var18 * 0.6F + (float) Math.PI);
         this.leftForearm.y = -2.0F * var12 + 9.0F * var13;
         this.leftForearm.z = -2.0F * var12 + -8.0F * var13;
         this.rightForearm.y = this.leftForearm.y;
         this.rightForearm.z = this.leftForearm.z;
-        this.backLeftCannon.y = this.leftThigh.y + MathHelper.sin((float) (Math.PI / 2) + var24 + var13 * (-var19 * 0.5F * var3)) * 7.0F;
-        this.backLeftCannon.z = this.leftThigh.z + MathHelper.cos((float) (Math.PI * 3.0 / 2.0) + var24 + var13 * (-var19 * 0.5F * var3)) * 7.0F;
-        this.backRightCannon.y = this.rightThigh.y + MathHelper.sin((float) (Math.PI / 2) + var24 + var13 * (var19 * 0.5F * var3)) * 7.0F;
-        this.backRightCannon.z = this.rightThigh.z + MathHelper.cos((float) (Math.PI * 3.0 / 2.0) + var24 + var13 * (var19 * 0.5F * var3)) * 7.0F;
+        this.backLeftCannon.y = this.leftThigh.y + MathHelper.sin((float) (Math.PI / 2) + var24 + var13 * -var19 * 0.5F * var3) * 7.0F;
+        this.backLeftCannon.z = this.leftThigh.z + MathHelper.cos((float) (Math.PI * 3.0 / 2.0) + var24 + var13 * -var19 * 0.5F * var3) * 7.0F;
+        this.backRightCannon.y = this.rightThigh.y + MathHelper.sin((float) (Math.PI / 2) + var24 + var13 * var19 * 0.5F * var3) * 7.0F;
+        this.backRightCannon.z = this.rightThigh.z + MathHelper.cos((float) (Math.PI * 3.0 / 2.0) + var24 + var13 * var19 * 0.5F * var3) * 7.0F;
         float var26 = ((float) (-Math.PI / 3) + var25) * var12 + var20 * var13;
         float var27 = ((float) (-Math.PI / 3) + -var25) * var12 + -var20 * var13;
         this.frontLeftCannon.y = this.leftForearm.y + MathHelper.sin((float) (Math.PI / 2) + var26) * 7.0F;

@@ -68,7 +68,7 @@ public class SetBlockCommand extends AbstractCommand {
                 if (var2[5].equals("destroy")) {
                     var6.breakBlock(var3, true);
                     if (var4 == Blocks.AIR) {
-                        sendSuccess(var1, "commands.setblock.success");
+                        sendSuccess(var1, this, "commands.setblock.success");
                         return;
                     }
                 } else if (var2[5].equals("keep") && !var6.isAir(var3)) {
@@ -82,7 +82,7 @@ public class SetBlockCommand extends AbstractCommand {
                     ((Inventory)var12).clear();
                 }
 
-                var6.setBlockWithMetadata(var3, Blocks.AIR, 0, 4);
+                var6.setBlockWithMetadata(var3, Blocks.AIR, 0, var4 == Blocks.AIR ? 2 : 4);
             }
 
             if (!var6.setBlockWithMetadata(var3, var4, var5, 3)) {
@@ -99,7 +99,7 @@ public class SetBlockCommand extends AbstractCommand {
                 }
             }
 
-            sendSuccess(var1, "commands.setblock.success");
+            sendSuccess(var1, this, "commands.setblock.success");
         } else {
             throw new IncorrectUsageException("commands.setblock.usage");
         }

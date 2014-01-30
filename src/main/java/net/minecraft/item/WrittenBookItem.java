@@ -28,6 +28,10 @@ public class WrittenBookItem extends Item {
         return var1 == null || var1.length() > 16 ? false : var0.contains("author", 8);
     }
 
+    public static int getGeneration(ItemStack var0) {
+        return var0.getNbt().getInt("generation");
+    }
+
     @Override
     public String getName(ItemStack var1) {
         if (var1.hasNbt()) {
@@ -50,6 +54,8 @@ public class WrittenBookItem extends Item {
             if (!StringUtils.isStringEmpty(var6)) {
                 var3.add(Formatting.GRAY + I18n.translate("book.byAuthor", var6));
             }
+
+            var3.add(Formatting.GRAY + I18n.translate("book.generation." + var5.getInt("generation")));
         }
     }
 

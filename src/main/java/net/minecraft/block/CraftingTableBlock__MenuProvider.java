@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.CraftingTableMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
@@ -34,7 +35,7 @@ public class CraftingTableBlock__MenuProvider implements MenuProvider {
     }
 
     @Override
-    public InventoryMenu createMenu(PlayerInventory var1) {
+    public InventoryMenu createMenu(PlayerInventory var1, PlayerEntity var2) {
         return new CraftingTableMenu(var1, this.world, this.pos);
     }
 

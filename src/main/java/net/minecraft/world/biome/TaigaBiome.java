@@ -48,7 +48,7 @@ public class TaigaBiome extends Biome {
 
     @Override
     public Feature pickPlant(Random var1) {
-        return var1.nextInt(5) > 0 ? new TallPlantFeature(Blocks.TALLGRASS, 2) : new TallPlantFeature(Blocks.TALLGRASS, 1);
+        return var1.nextInt(5) > 0 ? new TallPlantFeature(2) : new TallPlantFeature(1);
     }
 
     @Override
@@ -95,15 +95,15 @@ public class TaigaBiome extends Biome {
     }
 
     @Override
-    protected Biome mutate() {
+    protected Biome mutate(int var1) {
         return this.id == Biome.MEGA_TAIGA.id
-            ? new TaigaBiome(this.id + 128, 2)
+            ? new TaigaBiome(var1, 2)
                 .setColor(5858897, true)
                 .setName("Mega Spruce Taiga")
                 .setMutatedColor(5159473)
                 .setTemperatureAndDownfall(0.25F, 0.8F)
                 .setHeight(new Biome__Height(this.baseHeight, this.heightVariation))
-            : super.mutate();
+            : super.mutate(var1);
     }
 }
 

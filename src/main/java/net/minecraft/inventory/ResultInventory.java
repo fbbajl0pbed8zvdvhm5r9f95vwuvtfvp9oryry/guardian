@@ -76,11 +76,11 @@ public class ResultInventory implements Inventory {
     }
 
     @Override
-    public void onOpen() {
+    public void onOpen(PlayerEntity var1) {
     }
 
     @Override
-    public void onClose() {
+    public void onClose(PlayerEntity var1) {
     }
 
     @Override

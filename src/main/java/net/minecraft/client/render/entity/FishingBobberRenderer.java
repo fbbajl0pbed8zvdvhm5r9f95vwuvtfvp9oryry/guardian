@@ -14,6 +14,10 @@ import org.lwjgl.opengl.GL11;
 public class FishingBobberRenderer extends EntityRenderer {
     private static final Identifier PARTICLES_LOCATION = new Identifier("textures/particle/particles.png");
 
+    public FishingBobberRenderer(EntityRenderDispatcher var1) {
+        super(var1);
+    }
+
     public void render(FishingBobberEntity var1, double var2, double var4, double var6, float var8, float var9) {
         GL11.glPushMatrix();
         GL11.glTranslatef((float)var2, (float)var4, (float)var6);

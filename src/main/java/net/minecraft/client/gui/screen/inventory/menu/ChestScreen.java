@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screen.inventory.menu;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.ChestMenu;
@@ -15,7 +16,7 @@ public class ChestScreen extends InventoryMenuScreen {
     private int rows;
 
     public ChestScreen(Inventory var1, Inventory var2) {
-        super(new ChestMenu(var1, var2));
+        super(new ChestMenu(var1, var2, Minecraft.getInstance().player));
         this.playerInventory = var1;
         this.inventory = var2;
         this.passEvents = false;

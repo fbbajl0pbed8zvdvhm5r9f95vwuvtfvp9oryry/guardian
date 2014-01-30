@@ -53,11 +53,11 @@ public class SaveAllCommand extends AbstractCommand {
                 var1.sendMessage(new TranslatableText("commands.save.flushEnd"));
             }
         } catch (SessionLockException var7) {
-            sendSuccess(var1, "commands.save.failed", var7.getMessage());
+            sendSuccess(var1, this, "commands.save.failed", var7.getMessage());
             return;
         }
 
-        sendSuccess(var1, "commands.save.success");
+        sendSuccess(var1, this, "commands.save.success");
     }
 }
 

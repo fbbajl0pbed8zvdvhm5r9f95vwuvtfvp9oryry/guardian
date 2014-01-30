@@ -37,7 +37,7 @@ public class SetWorldSpawnCommand extends AbstractCommand {
 
         var1.getCommandSourceWorld().setSpawnPoint(var3);
         MinecraftServer.getInstance().getPlayerManager().sendPacket(new SpawnPointS2CPacket(var3));
-        sendSuccess(var1, "commands.setworldspawn.success", var3.getX(), var3.getY(), var3.getZ());
+        sendSuccess(var1, this, "commands.setworldspawn.success", var3.getX(), var3.getY(), var3.getZ());
     }
 }
 

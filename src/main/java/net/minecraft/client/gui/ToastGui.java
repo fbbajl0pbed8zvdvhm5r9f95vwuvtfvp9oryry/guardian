@@ -26,7 +26,7 @@ public class ToastGui extends GuiElement {
 
     public ToastGui(Minecraft var1) {
         this.minecraft = var1;
-        this.itemRenderer = new ItemRenderer();
+        this.itemRenderer = new ItemRenderer(null);
     }
 
     public void set(AchievementStat var1) {

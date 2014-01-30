@@ -30,8 +30,6 @@ import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.living.attribute.EntityAttributeInstance;
-import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
@@ -153,39 +151,41 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             this.sentSneaking = var2;
         }
 
-        double var3 = this.x - this.sentX;
-        double var5 = this.shape.minY - this.sentY;
-        double var7 = this.z - this.sentZ;
-        double var9 = this.yaw - this.sentYaw;
-        double var11 = this.pitch - this.sentPitch;
-        boolean var13 = var3 * var3 + var5 * var5 + var7 * var7 > 9.0E-4 || this.ticksSinceSentPosition >= 20;
-        boolean var14 = var9 != 0.0 || var11 != 0.0;
-        if (this.vehicle != null) {
-            this.networkHandler
-                .sendPacket(new PlayerMoveC2SPacket__PositionAndAngles(this.velocityX, -999.0, -999.0, this.velocityZ, this.yaw, this.pitch, this.onGround));
-            var13 = false;
-        } else if (var13 && var14) {
-            this.networkHandler
-                .sendPacket(new PlayerMoveC2SPacket__PositionAndAngles(this.x, this.shape.minY, this.y, this.z, this.yaw, this.pitch, this.onGround));
-        } else if (var13) {
-            this.networkHandler.sendPacket(new PlayerMoveC2SPacket__Position(this.x, this.shape.minY, this.y, this.z, this.onGround));
-        } else if (var14) {
-            this.networkHandler.sendPacket(new PlayerMoveC2SPacket__Angles(this.yaw, this.pitch, this.onGround));
-        } else {
-            this.networkHandler.sendPacket(new PlayerMoveC2SPacket(this.onGround));
-        }
+        if (this.isCamera()) {
+            double var3 = this.x - this.sentX;
+            double var5 = this.shape.minY - this.sentY;
+            double var7 = this.z - this.sentZ;
+            double var9 = this.yaw - this.sentYaw;
+            double var11 = this.pitch - this.sentPitch;
+            boolean var13 = var3 * var3 + var5 * var5 + var7 * var7 > 9.0E-4 || this.ticksSinceSentPosition >= 20;
+            boolean var14 = var9 != 0.0 || var11 != 0.0;
+            if (this.vehicle != null) {
+                this.networkHandler
+                    .sendPacket(new PlayerMoveC2SPacket__PositionAndAngles(this.velocityX, -999.0, -999.0, this.velocityZ, this.yaw, this.pitch, this.onGround));
+                var13 = false;
+            } else if (var13 && var14) {
+                this.networkHandler
+                    .sendPacket(new PlayerMoveC2SPacket__PositionAndAngles(this.x, this.shape.minY, this.y, this.z, this.yaw, this.pitch, this.onGround));
+            } else if (var13) {
+                this.networkHandler.sendPacket(new PlayerMoveC2SPacket__Position(this.x, this.shape.minY, this.y, this.z, this.onGround));
+            } else if (var14) {
+                this.networkHandler.sendPacket(new PlayerMoveC2SPacket__Angles(this.yaw, this.pitch, this.onGround));
+            } else {
+                this.networkHandler.sendPacket(new PlayerMoveC2SPacket(this.onGround));
+            }
 
-        this.ticksSinceSentPosition++;
-        if (var13) {
-            this.sentX = this.x;
-            this.sentY = this.shape.minY;
-            this.sentZ = this.z;
-            this.ticksSinceSentPosition = 0;
-        }
+            this.ticksSinceSentPosition++;
+            if (var13) {
+                this.sentX = this.x;
+                this.sentY = this.shape.minY;
+                this.sentZ = this.z;
+                this.ticksSinceSentPosition = 0;
+            }
 
-        if (var14) {
-            this.sentYaw = this.yaw;
-            this.sentPitch = this.pitch;
+            if (var14) {
+                this.sentYaw = this.yaw;
+                this.sentPitch = this.pitch;
+            }
         }
     }
 
@@ -269,6 +269,11 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         this.networkHandler.sendPacket(new PlayerAbilitiesC2SPacket(this.abilities));
     }
 
+    @Override
+    public boolean isLocal() {
+        return true;
+    }
+
     protected void startRidingJump() {
         this.networkHandler
             .sendPacket(
@@ -299,6 +304,10 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
 
     @Override
     protected boolean pushAwayFrom(double var1, double var3, double var5) {
+        if (this.noClip) {
+            return false;
+        }
+
         BlockPos var7 = new BlockPos(var1, var3, var5);
         double var8 = var1 - var7.getX();
         double var10 = var5 - var7.getZ();
@@ -488,13 +497,19 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     @Override
     public void aiTick() {
         super.aiTick();
-        this.sidewaysSpeed = this.input.movementSideways;
-        this.forwardSpeed = this.input.movementForward;
-        this.jumping = this.input.jumping;
-        this.lastEasedYaw = this.easedYaw;
-        this.lastEasedPitch = this.easedPitch;
-        this.easedPitch = (float)(this.easedPitch + (this.pitch - this.easedPitch) * 0.5);
-        this.easedYaw = (float)(this.easedYaw + (this.yaw - this.easedYaw) * 0.5);
+        if (this.isCamera()) {
+            this.sidewaysSpeed = this.input.movementSideways;
+            this.forwardSpeed = this.input.movementForward;
+            this.jumping = this.input.jumping;
+            this.lastEasedYaw = this.easedYaw;
+            this.lastEasedPitch = this.easedPitch;
+            this.easedPitch = (float)(this.easedPitch + (this.pitch - this.easedPitch) * 0.5);
+            this.easedYaw = (float)(this.easedYaw + (this.yaw - this.easedYaw) * 0.5);
+        }
+    }
+
+    protected boolean isCamera() {
+        return this.minecraft.getCamera() == this;
     }
 
     @Override
@@ -510,98 +525,96 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             this.doubleTapSprintTime--;
         }
 
-        if (this.minecraft.interactionManager.hidesGui()) {
-            this.x = this.z = 0.5;
-            this.x = 0.0;
-            this.z = 0.0;
-            this.yaw = this.ticks / 12.0F;
-            this.pitch = 10.0F;
-            this.y = 68.5;
+        this.lastPortalTime = this.portalTime;
+        if (this.inPortal) {
+            if (this.minecraft.screen != null) {
+                this.minecraft.openScreen(null);
+            }
+
+            if (this.portalTime == 0.0F) {
+                this.minecraft.getSoundManager().play(SimpleSoundInstance.of(new Identifier("portal.trigger"), this.random.nextFloat() * 0.4F + 0.8F));
+            }
+
+            this.portalTime += 0.0125F;
+            if (this.portalTime >= 1.0F) {
+                this.portalTime = 1.0F;
+            }
+
+            this.inPortal = false;
+        } else if (this.hasStatusEffect(StatusEffect.NAUSEA) && this.getEffectInstance(StatusEffect.NAUSEA).getDuration() > 60) {
+            this.portalTime += 0.006666667F;
+            if (this.portalTime > 1.0F) {
+                this.portalTime = 1.0F;
+            }
         } else {
-            this.lastPortalTime = this.portalTime;
-            if (this.inPortal) {
-                if (this.minecraft.screen != null) {
-                    this.minecraft.openScreen(null);
-                }
+            if (this.portalTime > 0.0F) {
+                this.portalTime -= 0.05F;
+            }
 
-                if (this.portalTime == 0.0F) {
-                    this.minecraft.getSoundManager().play(SimpleSoundInstance.of(new Identifier("portal.trigger"), this.random.nextFloat() * 0.4F + 0.8F));
-                }
+            if (this.portalTime < 0.0F) {
+                this.portalTime = 0.0F;
+            }
+        }
 
-                this.portalTime += 0.0125F;
-                if (this.portalTime >= 1.0F) {
-                    this.portalTime = 1.0F;
-                }
+        if (this.portalCooldown > 0) {
+            this.portalCooldown--;
+        }
 
-                this.inPortal = false;
-            } else if (this.hasStatusEffect(StatusEffect.NAUSEA) && this.getEffectInstance(StatusEffect.NAUSEA).getDuration() > 60) {
-                this.portalTime += 0.006666667F;
-                if (this.portalTime > 1.0F) {
-                    this.portalTime = 1.0F;
-                }
+        boolean var1 = this.input.jumping;
+        boolean var2 = this.input.sneaking;
+        float var3 = 0.8F;
+        boolean var4 = this.input.movementForward >= var3;
+        this.input.tick();
+        if (this.hasItemInUse() && !this.isRiding()) {
+            this.input.movementSideways *= 0.2F;
+            this.input.movementForward *= 0.2F;
+            this.doubleTapSprintTime = 0;
+        }
+
+        if (this.input.sneaking && this.eyeHeightSneakOffset < 0.2F) {
+            this.eyeHeightSneakOffset = 0.2F;
+        }
+
+        this.pushAwayFrom(this.x - this.width * 0.35, this.shape.minY + 0.5, this.z + this.width * 0.35);
+        this.pushAwayFrom(this.x - this.width * 0.35, this.shape.minY + 0.5, this.z - this.width * 0.35);
+        this.pushAwayFrom(this.x + this.width * 0.35, this.shape.minY + 0.5, this.z - this.width * 0.35);
+        this.pushAwayFrom(this.x + this.width * 0.35, this.shape.minY + 0.5, this.z + this.width * 0.35);
+        boolean var5 = this.getHungerManager().getFoodLevel() > 6.0F || this.abilities.canFly;
+        if (this.onGround
+            && !var2
+            && !var4
+            && this.input.movementForward >= var3
+            && !this.isSprinting()
+            && var5
+            && !this.hasItemInUse()
+            && !this.hasStatusEffect(StatusEffect.BLINDNESS)) {
+            if (this.doubleTapSprintTime <= 0 && !this.minecraft.options.sprintKey.isPressed()) {
+                this.doubleTapSprintTime = 7;
             } else {
-                if (this.portalTime > 0.0F) {
-                    this.portalTime -= 0.05F;
-                }
-
-                if (this.portalTime < 0.0F) {
-                    this.portalTime = 0.0F;
-                }
-            }
-
-            if (this.portalCooldown > 0) {
-                this.portalCooldown--;
-            }
-
-            boolean var1 = this.input.jumping;
-            boolean var2 = this.input.sneaking;
-            float var3 = 0.8F;
-            boolean var4 = this.input.movementForward >= var3;
-            this.input.tick();
-            if (this.hasItemInUse() && !this.isRiding()) {
-                this.input.movementSideways *= 0.2F;
-                this.input.movementForward *= 0.2F;
-                this.doubleTapSprintTime = 0;
-            }
-
-            if (this.input.sneaking && this.eyeHeightSneakOffset < 0.2F) {
-                this.eyeHeightSneakOffset = 0.2F;
-            }
-
-            this.pushAwayFrom(this.x - this.width * 0.35, this.shape.minY + 0.5, this.z + this.width * 0.35);
-            this.pushAwayFrom(this.x - this.width * 0.35, this.shape.minY + 0.5, this.z - this.width * 0.35);
-            this.pushAwayFrom(this.x + this.width * 0.35, this.shape.minY + 0.5, this.z - this.width * 0.35);
-            this.pushAwayFrom(this.x + this.width * 0.35, this.shape.minY + 0.5, this.z + this.width * 0.35);
-            boolean var5 = this.getHungerManager().getFoodLevel() > 6.0F || this.abilities.canFly;
-            if (this.onGround
-                && !var2
-                && !var4
-                && this.input.movementForward >= var3
-                && !this.isSprinting()
-                && var5
-                && !this.hasItemInUse()
-                && !this.hasStatusEffect(StatusEffect.BLINDNESS)) {
-                if (this.doubleTapSprintTime <= 0 && !this.minecraft.options.sprintKey.isPressed()) {
-                    this.doubleTapSprintTime = 7;
-                } else {
-                    this.setSprinting(true);
-                }
-            }
-
-            if (!this.isSprinting()
-                && this.input.movementForward >= var3
-                && var5
-                && !this.hasItemInUse()
-                && !this.hasStatusEffect(StatusEffect.BLINDNESS)
-                && this.minecraft.options.sprintKey.isPressed()) {
                 this.setSprinting(true);
             }
+        }
 
-            if (this.isSprinting() && (this.input.movementForward < var3 || this.collidingHorizontally || !var5)) {
-                this.setSprinting(false);
-            }
+        if (!this.isSprinting()
+            && this.input.movementForward >= var3
+            && var5
+            && !this.hasItemInUse()
+            && !this.hasStatusEffect(StatusEffect.BLINDNESS)
+            && this.minecraft.options.sprintKey.isPressed()) {
+            this.setSprinting(true);
+        }
 
-            if (this.abilities.canFly && !var1 && this.input.jumping) {
+        if (this.isSprinting() && (this.input.movementForward < var3 || this.collidingHorizontally || !var5)) {
+            this.setSprinting(false);
+        }
+
+        if (this.abilities.canFly) {
+            if (this.minecraft.interactionManager.isSpectator()) {
+                if (!this.abilities.flying) {
+                    this.abilities.flying = true;
+                    this.syncAbilities();
+                }
+            } else if (!var1 && this.input.jumping) {
                 if (this.pressedJumpTwiceTimer == 0) {
                     this.pressedJumpTwiceTimer = 7;
                 } else {
@@ -610,76 +623,49 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
                     this.pressedJumpTwiceTimer = 0;
                 }
             }
+        }
 
-            if (this.abilities.flying) {
-                if (this.input.sneaking) {
-                    this.velocityY -= 0.15;
-                }
-
-                if (this.input.jumping) {
-                    this.velocityY += 0.15;
-                }
+        if (this.abilities.flying && this.isCamera()) {
+            if (this.input.sneaking) {
+                this.velocityY -= 0.15;
             }
 
-            if (this.isRidingRideableMob()) {
-                if (this.horseJumpTimer < 0) {
-                    this.horseJumpTimer++;
-                    if (this.horseJumpTimer == 0) {
-                        this.horseJumpSize = 0.0F;
-                    }
-                }
+            if (this.input.jumping) {
+                this.velocityY += 0.15;
+            }
+        }
 
-                if (var1 && !this.input.jumping) {
-                    this.horseJumpTimer = -10;
-                    this.startRidingJump();
-                } else if (!var1 && this.input.jumping) {
-                    this.horseJumpTimer = 0;
+        if (this.isRidingRideableMob()) {
+            if (this.horseJumpTimer < 0) {
+                this.horseJumpTimer++;
+                if (this.horseJumpTimer == 0) {
                     this.horseJumpSize = 0.0F;
-                } else if (var1) {
-                    this.horseJumpTimer++;
-                    if (this.horseJumpTimer < 10) {
-                        this.horseJumpSize = this.horseJumpTimer * 0.1F;
-                    } else {
-                        this.horseJumpSize = 0.8F + 2.0F / (this.horseJumpTimer - 9) * 0.1F;
-                    }
                 }
-            } else {
+            }
+
+            if (var1 && !this.input.jumping) {
+                this.horseJumpTimer = -10;
+                this.startRidingJump();
+            } else if (!var1 && this.input.jumping) {
+                this.horseJumpTimer = 0;
                 this.horseJumpSize = 0.0F;
+            } else if (var1) {
+                this.horseJumpTimer++;
+                if (this.horseJumpTimer < 10) {
+                    this.horseJumpSize = this.horseJumpTimer * 0.1F;
+                } else {
+                    this.horseJumpSize = 0.8F + 2.0F / (this.horseJumpTimer - 9) * 0.1F;
+                }
             }
-
-            super.mobTick();
-            if (this.onGround && this.abilities.flying) {
-                this.abilities.flying = false;
-                this.syncAbilities();
-            }
-        }
-    }
-
-    public float getAdjustedMovementSpeed() {
-        float var1 = 1.0F;
-        if (this.abilities.flying) {
-            var1 *= 1.1F;
+        } else {
+            this.horseJumpSize = 0.0F;
         }
 
-        EntityAttributeInstance var2 = this.getAttribute(EntityAttributes.MOVEMENT_SPEED);
-        var1 = (float)(var1 * ((var2.get() / this.abilities.getWalkSpeed() + 1.0) / 2.0));
-        if (this.abilities.getWalkSpeed() == 0.0F || Float.isNaN(var1) || Float.isInfinite(var1)) {
-            var1 = 1.0F;
+        super.mobTick();
+        if (this.onGround && this.abilities.flying && !this.minecraft.interactionManager.isSpectator()) {
+            this.abilities.flying = false;
+            this.syncAbilities();
         }
-
-        if (this.hasItemInUse() && this.getItemInUse().getItem() == Items.BOW) {
-            int var3 = this.getRemainingItemUseDuration();
-            float var4 = var3 / 20.0F;
-            if (var4 > 1.0F) {
-                var4 = 1.0F;
-            } else {
-                var4 *= var4;
-            }
-
-            var1 *= 1.0F - var4 * 0.15F;
-        }
-
-        return var1;
     }
 }
 

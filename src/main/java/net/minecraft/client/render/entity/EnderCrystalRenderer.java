@@ -12,11 +12,11 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public class EnderCrystalRenderer extends EntityRenderer {
     private static final Identifier ENDER_CRYSTAL_LOCATION = new Identifier("textures/entity/endercrystal/endercrystal.png");
-    private Model model;
+    private Model model = new EnderCrystalModel(0.0F, true);
 
-    public EnderCrystalRenderer() {
+    public EnderCrystalRenderer(EntityRenderDispatcher var1) {
+        super(var1);
         this.shadowSize = 0.5F;
-        this.model = new EnderCrystalModel(0.0F, true);
     }
 
     public void render(EnderCrystalEntity var1, double var2, double var4, double var6, float var8, float var9) {

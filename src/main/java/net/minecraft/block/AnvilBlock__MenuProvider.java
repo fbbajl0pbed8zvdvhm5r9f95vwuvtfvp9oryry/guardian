@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.AnvilMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
@@ -34,8 +35,8 @@ public class AnvilBlock__MenuProvider implements MenuProvider {
     }
 
     @Override
-    public InventoryMenu createMenu(PlayerInventory var1) {
-        return new AnvilMenu(var1, this.world, this.pos, var1.player);
+    public InventoryMenu createMenu(PlayerInventory var1, PlayerEntity var2) {
+        return new AnvilMenu(var1, this.world, this.pos, var2);
     }
 
     @Override

@@ -1,0 +1,117 @@
+package net.minecraft.client.gui.overlay;
+
+import com.google.common.base.Strings;
+import com.google.common.collect.Lists;
+import java.util.ArrayList;
+import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiElement;
+import net.minecraft.client.render.TextRenderer;
+import net.minecraft.client.render.Window;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.world.LightType;
+import net.minecraft.world.chunk.WorldChunk;
+import org.lwjgl.opengl.GL11;
+
+@Environment(EnvType.CLIENT)
+public class DebugOverlay extends GuiElement {
+    private final Minecraft minecraft;
+    private final TextRenderer textRenderer;
+
+    public DebugOverlay(Minecraft var1) {
+        this.minecraft = var1;
+        this.textRenderer = var1.textRenderer;
+    }
+
+    public void render(Window var1) {
+        this.minecraft.profiler.push("debug");
+        GL11.glPushMatrix();
+        this.drawGameInfo();
+        this.drawSystemInfo(var1);
+        GL11.glPopMatrix();
+        this.minecraft.profiler.pop();
+    }
+
+    protected void drawGameInfo() {
+        List var1 = this.getGameInfo();
+
+        for (int var2 = 0; var2 < var1.size(); var2++) {
+            String var3 = (String)var1.get(var2);
+            if (!Strings.isNullOrEmpty(var3)) {
+                int var4 = this.textRenderer.fontHeight;
+                int var5 = this.textRenderer.getWidth(var3);
+                byte var6 = 2;
+                int var7 = 2 + var4 * var2;
+                fill(1, var7 - 1, 2 + var5 + 1, var7 + var4 - 1, -1873784752);
+                this.textRenderer.draw(var3, 2, var7, 14737632);
+            }
+        }
+    }
+
+    protected void drawSystemInfo(Window var1) {
+        List var2 = this.getSystemInfo();
+
+        for (int var3 = 0; var3 < var2.size(); var3++) {
+            String var4 = (String)var2.get(var3);
+            if (!Strings.isNullOrEmpty(var4)) {
+                int var5 = this.textRenderer.fontHeight;
+                int var6 = this.textRenderer.getWidth(var4);
+                int var7 = var1.getWidth() - 2 - var6;
+                int var8 = 2 + var5 * var3;
+                fill(var7 - 1, var8 - 1, var7 + var6 + 1, var8 + var5 - 1, -1873784752);
+                this.textRenderer.draw(var4, var7, var8, 14737632);
+            }
+        }
+    }
+
+    protected List getGameInfo() {
+        BlockPos var1 = new BlockPos(this.minecraft.getCamera().x, this.minecraft.getCamera().shape.minY, this.minecraft.getCamera().z);
+        Direction var2 = this.minecraft.player.getHorizontalFacing();
+        ArrayList var3 = Lists.newArrayList(
+            "Minecraft 14w05a (" + this.minecraft.fpsDebugInfo + ")",
+            this.minecraft.worldRenderer.getChunkDebugInfo(),
+            this.minecraft.worldRenderer.getEntityDebugInfo(),
+            "P: " + this.minecraft.particleManager.getDebugInfo() + ". T: " + this.minecraft.world.getDebugInfo(),
+            this.minecraft.world.getChunkSourceDebugInfo(),
+            "",
+            String.format("Feet: %.3f %.5f %.3f", this.minecraft.getCamera().x, this.minecraft.getCamera().shape.minY, this.minecraft.getCamera().z),
+            String.format("Block: %d %d %d", var1.getX(), var1.getY(), var1.getZ()),
+            String.format(
+                "Chunk: %d %d %d in %d %d %d", var1.getX() & 15, var1.getY() & 15, var1.getZ() & 15, var1.getX() >> 4, var1.getY() >> 4, var1.getZ() >> 4
+            ),
+            "Facing: " + var2
+        );
+        if (this.minecraft.world != null && this.minecraft.world.isChunkLoaded(var1)) {
+            WorldChunk var4 = this.minecraft.world.getChunk(var1);
+            var3.add("Biome: " + var4.getBiome(var1, this.minecraft.world.getBiomeSource()).name);
+            var3.add(
+                "Light: " + var4.getLight(var1, 0) + " (" + var4.getLight(LightType.SKY, var1) + " sky, " + var4.getLight(LightType.BLOCK, var1) + " block)"
+            );
+        }
+
+        if (this.minecraft.gameRenderer != null && this.minecraft.gameRenderer.hasShader()) {
+            var3.add("Shader: " + this.minecraft.gameRenderer.getShader().getName());
+        }
+
+        return var3;
+    }
+
+    protected List getSystemInfo() {
+        long var1 = Runtime.getRuntime().maxMemory();
+        long var3 = Runtime.getRuntime().totalMemory();
+        long var5 = Runtime.getRuntime().freeMemory();
+        long var7 = var3 - var5;
+        return Lists.newArrayList(
+            String.format("Used: %02d%% (%03dMB) of %03dMB", var7 * 100L / var1, convertBytesToMegaBytes(var7), convertBytesToMegaBytes(var1)),
+            String.format("Allocated: %02d%% (%03dMB)", var3 * 100L / var1, convertBytesToMegaBytes(var3))
+        );
+    }
+
+    private static long convertBytesToMegaBytes(long var0) {
+        return var0 / 1024L / 1024L;
+    }
+}
+

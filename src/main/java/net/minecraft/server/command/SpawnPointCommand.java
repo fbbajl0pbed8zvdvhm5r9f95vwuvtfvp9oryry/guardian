@@ -30,7 +30,7 @@ public class SpawnPointCommand extends AbstractCommand {
             if (var3.world != null) {
                 BlockPos var4 = parseBlockPos(var1, var2, 1, true);
                 var3.setSpawnPoint(var4, true);
-                sendSuccess(var1, "commands.spawnpoint.success", var3.getName(), var4.getX(), var4.getY(), var4.getZ());
+                sendSuccess(var1, this, "commands.spawnpoint.success", var3.getName(), var4.getX(), var4.getY(), var4.getZ());
             }
         } else {
             if (var2.length > 1) {
@@ -39,7 +39,7 @@ public class SpawnPointCommand extends AbstractCommand {
 
             BlockPos var5 = var3.getCommandSourceBlockPos();
             var3.setSpawnPoint(var5, true);
-            sendSuccess(var1, "commands.spawnpoint.success", var3.getName(), var5.getX(), var5.getY(), var5.getZ());
+            sendSuccess(var1, this, "commands.spawnpoint.success", var3.getName(), var5.getX(), var5.getY(), var5.getZ());
         }
     }
 

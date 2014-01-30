@@ -37,7 +37,7 @@ public class DebugCommand extends AbstractCommand {
     public void run(CommandSource var1, String[] var2) {
         if (var2.length == 1) {
             if (var2[0].equals("start")) {
-                sendSuccess(var1, "commands.debug.start");
+                sendSuccess(var1, this, "commands.debug.start");
                 MinecraftServer.getInstance().enableProfiling();
                 this.startMillis = MinecraftServer.getTimeMillis();
                 this.startTicks = MinecraftServer.getInstance().getTicks();
@@ -55,7 +55,7 @@ public class DebugCommand extends AbstractCommand {
                 int var8 = var5 - this.startTicks;
                 this.stop(var6, var8);
                 MinecraftServer.getInstance().profiler.profiling = false;
-                sendSuccess(var1, "commands.debug.stop", (float)var6 / 1000.0F, var8);
+                sendSuccess(var1, this, "commands.debug.stop", (float)var6 / 1000.0F, var8);
                 return;
             }
         }

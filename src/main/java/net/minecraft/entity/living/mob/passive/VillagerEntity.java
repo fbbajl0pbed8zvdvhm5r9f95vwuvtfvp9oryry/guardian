@@ -449,6 +449,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
             }
         }
 
+        this.setCanPickupLoot(true);
         this.registerAgeDependentGoals();
     }
 
@@ -525,7 +526,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
                 } else if (var2 instanceof Monster) {
                     this.village.stopMating();
                 }
-            } else if (var2 == null) {
+            } else {
                 PlayerEntity var3 = this.world.getNearestPlayer(this, 16.0);
                 if (var3 != null) {
                     this.village.stopMating();

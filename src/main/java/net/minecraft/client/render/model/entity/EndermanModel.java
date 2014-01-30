@@ -10,30 +10,29 @@ public class EndermanModel extends HumanoidModel {
     public boolean carryingBlock;
     public boolean angry;
 
-    public EndermanModel() {
+    public EndermanModel(float var1) {
         super(0.0F, -14.0F, 64, 32);
-        float var1 = -14.0F;
-        float var2 = 0.0F;
+        float var2 = -14.0F;
         this.hat = new ModelPart(this, 0, 16);
-        this.hat.addBox(-4.0F, -8.0F, -4.0F, 8, 8, 8, var2 - 0.5F);
-        this.hat.setPos(0.0F, 0.0F + var1, 0.0F);
+        this.hat.addBox(-4.0F, -8.0F, -4.0F, 8, 8, 8, var1 - 0.5F);
+        this.hat.setPos(0.0F, 0.0F + var2, 0.0F);
         this.body = new ModelPart(this, 32, 16);
-        this.body.addBox(-4.0F, 0.0F, -2.0F, 8, 12, 4, var2);
-        this.body.setPos(0.0F, 0.0F + var1, 0.0F);
+        this.body.addBox(-4.0F, 0.0F, -2.0F, 8, 12, 4, var1);
+        this.body.setPos(0.0F, 0.0F + var2, 0.0F);
         this.rightArm = new ModelPart(this, 56, 0);
-        this.rightArm.addBox(-1.0F, -2.0F, -1.0F, 2, 30, 2, var2);
-        this.rightArm.setPos(-3.0F, 2.0F + var1, 0.0F);
+        this.rightArm.addBox(-1.0F, -2.0F, -1.0F, 2, 30, 2, var1);
+        this.rightArm.setPos(-3.0F, 2.0F + var2, 0.0F);
         this.leftArm = new ModelPart(this, 56, 0);
         this.leftArm.flipped = true;
-        this.leftArm.addBox(-1.0F, -2.0F, -1.0F, 2, 30, 2, var2);
-        this.leftArm.setPos(5.0F, 2.0F + var1, 0.0F);
+        this.leftArm.addBox(-1.0F, -2.0F, -1.0F, 2, 30, 2, var1);
+        this.leftArm.setPos(5.0F, 2.0F + var2, 0.0F);
         this.rightLeg = new ModelPart(this, 56, 0);
-        this.rightLeg.addBox(-1.0F, 0.0F, -1.0F, 2, 30, 2, var2);
-        this.rightLeg.setPos(-2.0F, 12.0F + var1, 0.0F);
+        this.rightLeg.addBox(-1.0F, 0.0F, -1.0F, 2, 30, 2, var1);
+        this.rightLeg.setPos(-2.0F, 12.0F + var2, 0.0F);
         this.leftLeg = new ModelPart(this, 56, 0);
         this.leftLeg.flipped = true;
-        this.leftLeg.addBox(-1.0F, 0.0F, -1.0F, 2, 30, 2, var2);
-        this.leftLeg.setPos(2.0F, 12.0F + var1, 0.0F);
+        this.leftLeg.addBox(-1.0F, 0.0F, -1.0F, 2, 30, 2, var1);
+        this.leftLeg.setPos(2.0F, 12.0F + var2, 0.0F);
     }
 
     @Override

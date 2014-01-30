@@ -243,7 +243,7 @@ public class ScoreboardCommand extends AbstractCommand {
             var6.createObjective(var4, var7);
         }
 
-        sendSuccess(var1, "commands.scoreboard.objectives.add.success", var4);
+        sendSuccess(var1, this, "commands.scoreboard.objectives.add.success", var4);
     }
 
     protected void addTeam(CommandSource var1, String[] var2, int var3) {
@@ -276,7 +276,7 @@ public class ScoreboardCommand extends AbstractCommand {
             var5.addTeam(var4);
         }
 
-        sendSuccess(var1, "commands.scoreboard.teams.add.success", var4);
+        sendSuccess(var1, this, "commands.scoreboard.teams.add.success", var4);
     }
 
     protected void updateTeam(CommandSource var1, String[] var2, int var3) {
@@ -319,7 +319,7 @@ public class ScoreboardCommand extends AbstractCommand {
                     var4.setShowFriendlyInvisibles(var6.equalsIgnoreCase("true"));
                 }
 
-                sendSuccess(var1, "commands.scoreboard.teams.option.success", var5, var4.getName(), var6);
+                sendSuccess(var1, this, "commands.scoreboard.teams.option.success", var5, var4.getName(), var6);
             }
         }
     }
@@ -329,7 +329,7 @@ public class ScoreboardCommand extends AbstractCommand {
         Team var5 = this.getTeam(var2[var3++]);
         if (var5 != null) {
             var4.removeTeam(var5);
-            sendSuccess(var1, "commands.scoreboard.teams.remove.success", var5.getName());
+            sendSuccess(var1, this, "commands.scoreboard.teams.remove.success", var5.getName());
         }
     }
 
@@ -390,7 +390,7 @@ public class ScoreboardCommand extends AbstractCommand {
         }
 
         if (!var6.isEmpty()) {
-            sendSuccess(var1, "commands.scoreboard.teams.join.success", var6.size(), var5, listArgs(var6.toArray(new String[0])));
+            sendSuccess(var1, this, "commands.scoreboard.teams.join.success", var6.size(), var5, listArgs(var6.toArray(new String[0])));
         }
 
         if (!var7.isEmpty()) {
@@ -421,7 +421,7 @@ public class ScoreboardCommand extends AbstractCommand {
         }
 
         if (!var5.isEmpty()) {
-            sendSuccess(var1, "commands.scoreboard.teams.leave.success", var5.size(), listArgs(var5.toArray(new String[0])));
+            sendSuccess(var1, this, "commands.scoreboard.teams.leave.success", var5.size(), listArgs(var5.toArray(new String[0])));
         }
 
         if (!var6.isEmpty()) {
@@ -442,7 +442,7 @@ public class ScoreboardCommand extends AbstractCommand {
                 var4.removeMemberFromTeam(var8, var5);
             }
 
-            sendSuccess(var1, "commands.scoreboard.teams.empty.success", var6.size(), var5.getName());
+            sendSuccess(var1, this, "commands.scoreboard.teams.empty.success", var6.size(), var5.getName());
         }
     }
 
@@ -450,7 +450,7 @@ public class ScoreboardCommand extends AbstractCommand {
         Scoreboard var3 = this.getScoreboard();
         ScoreboardObjective var4 = this.getObjective(var2, false);
         var3.removeObjective(var4);
-        sendSuccess(var1, "commands.scoreboard.objectives.remove.success", var2);
+        sendSuccess(var1, this, "commands.scoreboard.objectives.remove.success", var2);
     }
 
     protected void listObjectives(CommandSource var1) {
@@ -486,9 +486,9 @@ public class ScoreboardCommand extends AbstractCommand {
 
         var4.setDisplayObjective(var6, var7);
         if (var7 != null) {
-            sendSuccess(var1, "commands.scoreboard.objectives.setdisplay.successSet", Scoreboard.getDisplayLocation(var6), var7.getName());
+            sendSuccess(var1, this, "commands.scoreboard.objectives.setdisplay.successSet", Scoreboard.getDisplayLocation(var6), var7.getName());
         } else {
-            sendSuccess(var1, "commands.scoreboard.objectives.setdisplay.successCleared", Scoreboard.getDisplayLocation(var6));
+            sendSuccess(var1, this, "commands.scoreboard.objectives.setdisplay.successCleared", Scoreboard.getDisplayLocation(var6));
         }
     }
 
@@ -540,14 +540,14 @@ public class ScoreboardCommand extends AbstractCommand {
             var9.decrease(var7);
         }
 
-        sendSuccess(var1, "commands.scoreboard.players.set.success", var6.getName(), var5, var9.get());
+        sendSuccess(var1, this, "commands.scoreboard.players.set.success", var6.getName(), var5, var9.get());
     }
 
     protected void resetScore(CommandSource var1, String[] var2, int var3) {
         Scoreboard var4 = this.getScoreboard();
         String var5 = parsePlayerName(var1, var2[var3++]);
         var4.removeScores(var5);
-        sendSuccess(var1, "commands.scoreboard.players.reset.success", var5);
+        sendSuccess(var1, this, "commands.scoreboard.players.reset.success", var5);
     }
 
     @Override

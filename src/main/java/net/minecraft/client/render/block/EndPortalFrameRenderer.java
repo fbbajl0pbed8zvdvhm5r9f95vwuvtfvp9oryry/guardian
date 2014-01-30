@@ -20,17 +20,17 @@ public class EndPortalFrameRenderer extends BlockRenderer {
         int var3 = this.world.getBlockMetadata(var2);
         Direction var4 = Direction.byIdHorizontal(var3 & 3);
         if (var4 == Direction.SOUTH) {
-            this.topFaceRotation = 3;
+            this.faceRotations[Direction.UP.getId()] = BlockRenderer__Rotation.FLIP_180;
         } else if (var4 == Direction.EAST) {
-            this.topFaceRotation = 1;
+            this.faceRotations[Direction.UP.getId()] = BlockRenderer__Rotation.FLIP_CW;
         } else if (var4 == Direction.WEST) {
-            this.topFaceRotation = 2;
+            this.faceRotations[Direction.UP.getId()] = BlockRenderer__Rotation.FLIP_CCW;
         }
 
         if (!EndPortalFrameBlock.hasEye(var3)) {
             this.prepare(0.0, 0.0, 0.0, 1.0, 0.8125, 1.0);
             this.tesselateBlock(var1, var2);
-            this.topFaceRotation = 0;
+            this.faceRotations[Direction.UP.getId()] = BlockRenderer__Rotation.FLIP_NONE;
             return true;
         } else {
             this.renderFaceAlways = true;
@@ -41,7 +41,7 @@ public class EndPortalFrameRenderer extends BlockRenderer {
             this.tesselateBlock(var1, var2);
             this.renderFaceAlways = false;
             this.clearForcedSprite();
-            this.topFaceRotation = 0;
+            this.faceRotations[Direction.UP.getId()] = BlockRenderer__Rotation.FLIP_NONE;
             return true;
         }
     }

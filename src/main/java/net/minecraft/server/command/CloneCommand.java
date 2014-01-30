@@ -78,7 +78,7 @@ public class CloneCommand extends AbstractCommand {
                                         ((Inventory)var21).clear();
                                     }
 
-                                    var9.setBlockWithMetadata(var19, Blocks.AIR, 0, 4);
+                                    var9.setBlockWithMetadata(var19, Blocks.AIR, 0, var20 == Blocks.AIR ? 2 : 4);
                                 }
 
                                 int var22 = var9.getBlockMetadata(var18);
@@ -149,7 +149,7 @@ public class CloneCommand extends AbstractCommand {
                     }
                 }
 
-                sendSuccess(var1, "commands.clone.success", var8);
+                sendSuccess(var1, this, "commands.clone.success", var8);
             } else {
                 throw new CommandException("commands.clone.outOfWorld");
             }

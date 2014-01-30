@@ -103,7 +103,7 @@ public class EndermanEntity extends MonsterEntity {
             return false;
         }
 
-        Vec3d var3 = var1.getLookVector(1.0F).normalize();
+        Vec3d var3 = var1.getRotationVec(1.0F).normalize();
         Vec3d var4 = new Vec3d(this.x - var1.x, this.shape.minY + this.height / 2.0F - (var1.y + var1.getEyeHeight()), this.z - var1.z);
         double var5 = var4.length();
         var4 = var4.normalize();

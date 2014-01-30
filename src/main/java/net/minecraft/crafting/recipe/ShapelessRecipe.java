@@ -22,11 +22,25 @@ public class ShapelessRecipe implements Recipe {
     }
 
     @Override
+    public ItemStack[] getRemainder(CraftingInventory var1) {
+        ItemStack[] var2 = new ItemStack[var1.getSize()];
+
+        for (int var3 = 0; var3 < var2.length; var3++) {
+            ItemStack var4 = var1.getItem(var3);
+            if (var4 != null && var4.getItem().hasRecipeRemainder()) {
+                var2[var3] = new ItemStack(var4.getItem().getRecipeRemainder());
+            }
+        }
+
+        return var2;
+    }
+
+    @Override
     public boolean matches(CraftingInventory var1, World var2) {
         ArrayList var3 = Lists.newArrayList(this.ingredients);
 
-        for (int var4 = 0; var4 < 3; var4++) {
-            for (int var5 = 0; var5 < 3; var5++) {
+        for (int var4 = 0; var4 < var1.getHeight(); var4++) {
+            for (int var5 = 0; var5 < var1.getWidth(); var5++) {
                 ItemStack var6 = var1.getItem(var5, var4);
                 if (var6 != null) {
                     boolean var7 = false;

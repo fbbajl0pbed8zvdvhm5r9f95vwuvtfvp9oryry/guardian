@@ -1,9 +1,11 @@
 package net.minecraft.world.biome;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import java.awt.Color;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
@@ -60,6 +62,7 @@ public abstract class Biome {
     protected static final Biome__Height SWAMP_HEIGHT = new Biome__Height(-0.2F, 0.1F);
     private static final Biome[] BY_ID = new Biome[256];
     public static final Set EXPLORABLE = Sets.newHashSet();
+    public static final Map BY_NAME = Maps.newHashMap();
     public static final Biome OCEAN = new OceanBiome(0).setColor(112).setName("Ocean").setHeight(OCEAN_HEIGHT);
     public static final Biome PLAINS = new PlainsBiome(1).setColor(9286496).setName("Plains");
     public static final Biome DESERT = new DesertBiome(2)
@@ -315,7 +318,7 @@ public abstract class Biome {
     }
 
     public Feature pickPlant(Random var1) {
-        return new TallPlantFeature(Blocks.TALLGRASS, 1);
+        return new TallPlantFeature(1);
     }
 
     public String getRandomFlower(Random var1, BlockPos var2) {
@@ -510,7 +513,11 @@ public abstract class Biome {
     }
 
     protected Biome mutate() {
-        return new MutatedBiome(this.id + 128, this);
+        return this.mutate(this.id + 128);
+    }
+
+    protected Biome mutate(int var1) {
+        return new MutatedBiome(var1, this);
     }
 
     public Class getType() {
@@ -572,11 +579,18 @@ public abstract class Biome {
         MEGA_TAIGA.mutate();
         EXTREME_HILLS.mutate();
         EXTREME_HILLS_PLUS.mutate();
-        BY_ID[MEGA_TAIGA_HILLS.id + 128] = BY_ID[MEGA_TAIGA.id + 128];
+        MEGA_TAIGA.mutate(MEGA_TAIGA_HILLS.id + 128).setName("Redwood Taiga Hills M");
 
         for (Biome var3 : BY_ID) {
-            if (var3 != null && var3.id < 128) {
-                EXPLORABLE.add(var3);
+            if (var3 != null) {
+                if (BY_NAME.containsKey(var3.name)) {
+                    throw new Error("Biome \"" + var3.name + "\" is defined as both ID " + ((Biome)BY_NAME.get(var3.name)).id + " and " + var3.id);
+                }
+
+                BY_NAME.put(var3.name, var3);
+                if (var3.id < 128) {
+                    EXPLORABLE.add(var3);
+                }
             }
         }
 

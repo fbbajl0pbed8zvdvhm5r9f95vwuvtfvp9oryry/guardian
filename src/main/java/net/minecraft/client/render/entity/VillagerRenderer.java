@@ -17,12 +17,8 @@ public class VillagerRenderer extends MobRenderer {
     private static final Identifier BUTCHER_LOCATION = new Identifier("textures/entity/villager/butcher.png");
     protected VillagerModel model = (VillagerModel)this.model;
 
-    public VillagerRenderer() {
-        super(new VillagerModel(0.0F), 0.5F);
-    }
-
-    protected int bindTexture(VillagerEntity var1, int var2, float var3) {
-        return 0;
+    public VillagerRenderer(EntityRenderDispatcher var1) {
+        super(var1, new VillagerModel(0.0F), 0.5F);
     }
 
     public void render(VillagerEntity var1, double var2, double var4, double var6, float var8, float var9) {

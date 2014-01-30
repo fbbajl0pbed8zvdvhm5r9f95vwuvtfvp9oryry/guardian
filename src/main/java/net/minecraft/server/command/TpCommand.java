@@ -99,12 +99,12 @@ public class TpCommand extends AbstractCommand {
                     var3.setPositionAndAngles(var6.getCoordinate(), var7.getCoordinate(), var8.getCoordinate(), var11, var12);
                 }
 
-                sendSuccess(var1, "commands.tp.success.coordinates", var3.getName(), var6.getCoordinate(), var7.getCoordinate(), var8.getCoordinate());
+                sendSuccess(var1, this, "commands.tp.success.coordinates", var3.getName(), var6.getCoordinate(), var7.getCoordinate(), var8.getCoordinate());
             }
         } else if (var2.length == 1 || var2.length == 2) {
             Entity var18 = parseEntity(var1, var2[var2.length - 1]);
             if (var18.world != var3.world) {
-                sendSuccess(var1, "commands.tp.notSameDimension");
+                sendSuccess(var1, this, "commands.tp.notSameDimension");
                 return;
             }
 
@@ -115,7 +115,7 @@ public class TpCommand extends AbstractCommand {
                 var3.setPositionAndAngles(var18.x, var18.y, var18.z, var18.yaw, var18.pitch);
             }
 
-            sendSuccess(var1, "commands.tp.success", var3.getName(), var18.getName());
+            sendSuccess(var1, this, "commands.tp.success", var3.getName(), var18.getName());
         }
     }
 

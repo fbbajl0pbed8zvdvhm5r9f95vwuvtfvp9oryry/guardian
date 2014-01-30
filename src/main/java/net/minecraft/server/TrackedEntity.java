@@ -285,29 +285,27 @@ public class TrackedEntity {
 
     public void updatePlayer(ServerPlayerEntity var1) {
         if (var1 != this.entity) {
-            double var2 = var1.x - this.lastX / 32;
-            double var4 = var1.z - this.lastZ / 32;
-            if (var2 >= -this.trackingRange && var2 <= this.trackingRange && var4 >= -this.trackingRange && var4 <= this.trackingRange) {
+            if (this.broadcastTo(var1)) {
                 if (!this.players.contains(var1) && (this.isInViewOfPlayer(var1) || this.entity.teleporting)) {
                     this.players.add(var1);
-                    Packet var6 = this.createAddEntityPacket();
-                    var1.networkHandler.sendPacket(var6);
+                    Packet var2 = this.createAddEntityPacket();
+                    var1.networkHandler.sendPacket(var2);
                     if (!this.entity.getSyncedData().isEmpty()) {
                         var1.networkHandler.sendPacket(new EntityDataS2CPacket(this.entity.getNetworkId(), this.entity.getSyncedData(), true));
                     }
 
                     if (this.entity instanceof LivingEntity) {
-                        EntityAttributeContainer var7 = (EntityAttributeContainer)((LivingEntity)this.entity).getAttributes();
-                        Collection var8 = var7.getTrackable();
-                        if (!var8.isEmpty()) {
-                            var1.networkHandler.sendPacket(new EntityAttributesS2CPacket(this.entity.getNetworkId(), var8));
+                        EntityAttributeContainer var3 = (EntityAttributeContainer)((LivingEntity)this.entity).getAttributes();
+                        Collection var4 = var3.getTrackable();
+                        if (!var4.isEmpty()) {
+                            var1.networkHandler.sendPacket(new EntityAttributesS2CPacket(this.entity.getNetworkId(), var4));
                         }
                     }
 
                     this.velocityX = this.entity.velocityX;
                     this.velocityY = this.entity.velocityY;
                     this.velocityZ = this.entity.velocityZ;
-                    if (this.syncVelocity && !(var6 instanceof AddMobS2CPacket)) {
+                    if (this.syncVelocity && !(var2 instanceof AddMobS2CPacket)) {
                         var1.networkHandler
                             .sendPacket(
                                 new EntityVelocityS2CPacket(this.entity.getNetworkId(), this.entity.velocityX, this.entity.velocityY, this.entity.velocityZ)
@@ -323,26 +321,26 @@ public class TrackedEntity {
                     }
 
                     if (this.entity instanceof LivingEntity) {
-                        for (int var10 = 0; var10 < 5; var10++) {
-                            ItemStack var13 = ((LivingEntity)this.entity).getEquipment(var10);
-                            if (var13 != null) {
-                                var1.networkHandler.sendPacket(new EntityEquipmentS2CPacket(this.entity.getNetworkId(), var10, var13));
+                        for (int var6 = 0; var6 < 5; var6++) {
+                            ItemStack var9 = ((LivingEntity)this.entity).getEquipment(var6);
+                            if (var9 != null) {
+                                var1.networkHandler.sendPacket(new EntityEquipmentS2CPacket(this.entity.getNetworkId(), var6, var9));
                             }
                         }
                     }
 
                     if (this.entity instanceof PlayerEntity) {
-                        PlayerEntity var11 = (PlayerEntity)this.entity;
-                        if (var11.isSleeping()) {
-                            var1.networkHandler.sendPacket(new PlayerSleepS2CPacket(var11, new BlockPos(this.entity)));
+                        PlayerEntity var7 = (PlayerEntity)this.entity;
+                        if (var7.isSleeping()) {
+                            var1.networkHandler.sendPacket(new PlayerSleepS2CPacket(var7, new BlockPos(this.entity)));
                         }
                     }
 
                     if (this.entity instanceof LivingEntity) {
-                        LivingEntity var12 = (LivingEntity)this.entity;
+                        LivingEntity var8 = (LivingEntity)this.entity;
 
-                        for (StatusEffectInstance var9 : var12.getStatusEffects()) {
-                            var1.networkHandler.sendPacket(new EntityStatusEffectS2CPacket(this.entity.getNetworkId(), var9));
+                        for (StatusEffectInstance var5 : var8.getStatusEffects()) {
+                            var1.networkHandler.sendPacket(new EntityStatusEffectS2CPacket(this.entity.getNetworkId(), var5));
                         }
                     }
                 }
@@ -351,6 +349,16 @@ public class TrackedEntity {
                 var1.sendRemoveEntity(this.entity);
             }
         }
+    }
+
+    public boolean broadcastTo(ServerPlayerEntity var1) {
+        double var2 = var1.x - this.lastX / 32;
+        double var4 = var1.z - this.lastZ / 32;
+        return var2 >= -this.trackingRange
+            && var2 <= this.trackingRange
+            && var4 >= -this.trackingRange
+            && var4 <= this.trackingRange
+            && this.entity.broadcastTo(var1);
     }
 
     private boolean isInViewOfPlayer(ServerPlayerEntity var1) {

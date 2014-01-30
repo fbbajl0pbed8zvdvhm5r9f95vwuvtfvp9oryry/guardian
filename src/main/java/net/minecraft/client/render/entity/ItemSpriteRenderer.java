@@ -15,16 +15,17 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class ItemSpriteRenderer extends EntityRenderer {
-    private Item item;
-    private int sprite;
+    private final Item item;
+    private final int sprite;
 
-    public ItemSpriteRenderer(Item var1, int var2) {
-        this.item = var1;
-        this.sprite = var2;
+    public ItemSpriteRenderer(EntityRenderDispatcher var1, Item var2, int var3) {
+        super(var1);
+        this.item = var2;
+        this.sprite = var3;
     }
 
-    public ItemSpriteRenderer(Item var1) {
-        this(var1, 0);
+    public ItemSpriteRenderer(EntityRenderDispatcher var1, Item var2) {
+        this(var1, var2, 0);
     }
 
     @Override

@@ -174,7 +174,7 @@ public class EnchantmentHelper {
         return getLevel(Enchantment.FIRE_ASPECT.id, var0.getDisplayItemInHand());
     }
 
-    public static int getRespirationLevel(LivingEntity var0) {
+    public static int getRespirationLevel(Entity var0) {
         return getHighestEnchantmentLevel(Enchantment.RESPIRATION.id, var0.getEquipment());
     }
 

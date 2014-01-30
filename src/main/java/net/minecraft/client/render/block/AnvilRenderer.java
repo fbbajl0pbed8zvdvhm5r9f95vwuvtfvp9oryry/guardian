@@ -46,27 +46,27 @@ public class AnvilRenderer extends BlockRenderer {
         float var8 = 0.0F;
         switch (var6) {
             case NORTH:
-                this.westFaceRotation = 1;
-                this.eastFaceRotation = 2;
+                this.faceRotations[Direction.EAST.getId()] = BlockRenderer__Rotation.FLIP_CW;
+                this.faceRotations[Direction.WEST.getId()] = BlockRenderer__Rotation.FLIP_CCW;
                 break;
             case SOUTH:
-                this.westFaceRotation = 2;
-                this.eastFaceRotation = 1;
-                this.topFaceRotation = 3;
-                this.bottomFaceRotation = 3;
+                this.faceRotations[Direction.EAST.getId()] = BlockRenderer__Rotation.FLIP_CCW;
+                this.faceRotations[Direction.WEST.getId()] = BlockRenderer__Rotation.FLIP_CW;
+                this.faceRotations[Direction.UP.getId()] = BlockRenderer__Rotation.FLIP_180;
+                this.faceRotations[Direction.DOWN.getId()] = BlockRenderer__Rotation.FLIP_180;
                 break;
             case WEST:
-                this.northFaceRotation = 1;
-                this.southFaceRotation = 2;
-                this.topFaceRotation = 2;
-                this.bottomFaceRotation = 1;
+                this.faceRotations[Direction.NORTH.getId()] = BlockRenderer__Rotation.FLIP_CW;
+                this.faceRotations[Direction.SOUTH.getId()] = BlockRenderer__Rotation.FLIP_CCW;
+                this.faceRotations[Direction.UP.getId()] = BlockRenderer__Rotation.FLIP_CCW;
+                this.faceRotations[Direction.DOWN.getId()] = BlockRenderer__Rotation.FLIP_CW;
                 var7 = true;
                 break;
             case EAST:
-                this.northFaceRotation = 2;
-                this.southFaceRotation = 1;
-                this.topFaceRotation = 1;
-                this.bottomFaceRotation = 2;
+                this.faceRotations[Direction.NORTH.getId()] = BlockRenderer__Rotation.FLIP_CCW;
+                this.faceRotations[Direction.SOUTH.getId()] = BlockRenderer__Rotation.FLIP_CW;
+                this.faceRotations[Direction.UP.getId()] = BlockRenderer__Rotation.FLIP_CW;
+                this.faceRotations[Direction.DOWN.getId()] = BlockRenderer__Rotation.FLIP_CCW;
                 var7 = true;
         }
 
@@ -75,12 +75,12 @@ public class AnvilRenderer extends BlockRenderer {
         var8 = this.tesselateAnvilPart(var1, var2, 2, var8, 0.25F, 0.3125F, 0.5F, var7, var4, var3);
         var8 = this.tesselateAnvilPart(var1, var2, 3, var8, 0.625F, 0.375F, 1.0F, var7, var4, var3);
         this.prepare(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
-        this.northFaceRotation = 0;
-        this.southFaceRotation = 0;
-        this.westFaceRotation = 0;
-        this.eastFaceRotation = 0;
-        this.topFaceRotation = 0;
-        this.bottomFaceRotation = 0;
+        this.faceRotations[Direction.NORTH.getId()] = BlockRenderer__Rotation.FLIP_NONE;
+        this.faceRotations[Direction.SOUTH.getId()] = BlockRenderer__Rotation.FLIP_NONE;
+        this.faceRotations[Direction.EAST.getId()] = BlockRenderer__Rotation.FLIP_NONE;
+        this.faceRotations[Direction.WEST.getId()] = BlockRenderer__Rotation.FLIP_NONE;
+        this.faceRotations[Direction.UP.getId()] = BlockRenderer__Rotation.FLIP_NONE;
+        this.faceRotations[Direction.DOWN.getId()] = BlockRenderer__Rotation.FLIP_NONE;
         return true;
     }
 
@@ -101,27 +101,27 @@ public class AnvilRenderer extends BlockRenderer {
             Tesselator var14 = Tesselator.INSTANCE;
             var14.begin();
             var14.normal(0.0F, -1.0F, 0.0F);
-            this.tesselateBottomFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, Direction.DOWN, var10));
+            this.tesselateFace(0.0, 0.0, 0.0, this.getSprite(var1, Direction.DOWN, var10), Direction.DOWN);
             var14.end();
             var14.begin();
             var14.normal(0.0F, 1.0F, 0.0F);
-            this.tesselateTopFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, Direction.UP, var10));
+            this.tesselateFace(0.0, 0.0, 0.0, this.getSprite(var1, Direction.UP, var10), Direction.UP);
             var14.end();
             var14.begin();
             var14.normal(0.0F, 0.0F, -1.0F);
-            this.tesselateNorthFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, Direction.NORTH, var10));
+            this.tesselateFace(0.0, 0.0, 0.0, this.getSprite(var1, Direction.NORTH, var10), Direction.NORTH);
             var14.end();
             var14.begin();
             var14.normal(0.0F, 0.0F, 1.0F);
-            this.tesselateSouthFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, Direction.SOUTH, var10));
+            this.tesselateFace(0.0, 0.0, 0.0, this.getSprite(var1, Direction.SOUTH, var10), Direction.SOUTH);
             var14.end();
             var14.begin();
             var14.normal(-1.0F, 0.0F, 0.0F);
-            this.tesselateWestFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, Direction.WEST, var10));
+            this.tesselateFace(0.0, 0.0, 0.0, this.getSprite(var1, Direction.WEST, var10), Direction.WEST);
             var14.end();
             var14.begin();
             var14.normal(1.0F, 0.0F, 0.0F);
-            this.tesselateEastFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, Direction.EAST, var10));
+            this.tesselateFace(0.0, 0.0, 0.0, this.getSprite(var1, Direction.EAST, var10), Direction.EAST);
             var14.end();
         } else {
             this.tesselateBlock(var1, var2);

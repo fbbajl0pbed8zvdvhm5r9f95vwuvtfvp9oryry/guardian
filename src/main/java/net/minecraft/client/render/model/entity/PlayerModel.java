@@ -3,18 +3,16 @@ package net.minecraft.client.render.model.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.client.render.model.PlayerModelPart;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.living.player.PlayerEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class PlayerModel extends HumanoidModel {
-    private ModelPart leftSleeve;
-    private ModelPart rightSleeve;
-    private ModelPart leftPants;
-    private ModelPart rightPants;
-    private ModelPart jacket;
+    public ModelPart leftSleeve;
+    public ModelPart rightSleeve;
+    public ModelPart leftPants;
+    public ModelPart rightPants;
+    public ModelPart jacket;
     private ModelPart cape;
     private ModelPart ears = new ModelPart(this, 24, 0);
 
@@ -84,13 +82,6 @@ public class PlayerModel extends HumanoidModel {
     @Override
     public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
         super.setupAnimation(var1, var2, var3, var4, var5, var6, var7);
-        PlayerEntity var8 = (PlayerEntity)var7;
-        this.hat.visible = var8.isModelPartVisible(PlayerModelPart.HAT);
-        this.jacket.visible = var8.isModelPartVisible(PlayerModelPart.JACKET);
-        this.leftPants.visible = var8.isModelPartVisible(PlayerModelPart.LEFT_PANTS_LEG);
-        this.rightPants.visible = var8.isModelPartVisible(PlayerModelPart.RIGHT_PANTS_LEG);
-        this.leftSleeve.visible = var8.isModelPartVisible(PlayerModelPart.LEFT_SLEEVE);
-        this.rightSleeve.visible = var8.isModelPartVisible(PlayerModelPart.RIGHT_SLEEVE);
         copyRotation(this.leftLeg, this.leftPants);
         copyRotation(this.rightLeg, this.rightPants);
         copyRotation(this.leftArm, this.leftSleeve);
@@ -101,6 +92,18 @@ public class PlayerModel extends HumanoidModel {
     public void renderRightArm() {
         this.rightArm.render(0.0625F);
         this.rightSleeve.render(0.0625F);
+    }
+
+    @Override
+    public void setVisible(boolean var1) {
+        super.setVisible(var1);
+        this.leftSleeve.visible = var1;
+        this.rightSleeve.visible = var1;
+        this.leftPants.visible = var1;
+        this.rightPants.visible = var1;
+        this.jacket.visible = var1;
+        this.cape.visible = var1;
+        this.ears.visible = var1;
     }
 }
 

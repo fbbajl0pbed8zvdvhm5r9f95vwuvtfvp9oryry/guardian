@@ -61,7 +61,7 @@ public class ClientPlayerInteractionManager {
     }
 
     public boolean hidesGui() {
-        return false;
+        return this.gameMode == WorldSettings__GameMode.SPECTATOR;
     }
 
     public void setGameMode(WorldSettings__GameMode var1) {
@@ -78,16 +78,22 @@ public class ClientPlayerInteractionManager {
     }
 
     public boolean finishMiningBlock(BlockPos var1, Direction var2) {
-        if (this.gameMode.restrictsWorldModification() && !this.minecraft.player.canModifyWorld()) {
-            Block var3 = this.minecraft.world.getBlock(var1);
-            int var4 = this.minecraft.world.getBlockMetadata(var1);
-            ItemStack var5 = this.minecraft.player.getItemInHand();
-            if (var5 == null) {
+        if (this.gameMode.restrictsWorldModification()) {
+            if (this.gameMode == WorldSettings__GameMode.SPECTATOR) {
                 return false;
             }
 
-            if (!var5.hasMineBlockOverride(var3)) {
-                return false;
+            if (!this.minecraft.player.canModifyWorld()) {
+                Block var3 = this.minecraft.world.getBlock(var1);
+                int var4 = this.minecraft.world.getBlockMetadata(var1);
+                ItemStack var5 = this.minecraft.player.getItemInHand();
+                if (var5 == null) {
+                    return false;
+                }
+
+                if (!var5.hasMineBlockOverride(var3)) {
+                    return false;
+                }
             }
         }
 
@@ -125,16 +131,22 @@ public class ClientPlayerInteractionManager {
     }
 
     public boolean startMiningBlock(BlockPos var1, Direction var2) {
-        if (this.gameMode.restrictsWorldModification() && !this.minecraft.player.canModifyWorld()) {
-            Block var3 = this.minecraft.world.getBlock(var1);
-            int var4 = this.minecraft.world.getBlockMetadata(var1);
-            ItemStack var5 = this.minecraft.player.getItemInHand();
-            if (var5 == null) {
+        if (this.gameMode.restrictsWorldModification()) {
+            if (this.gameMode == WorldSettings__GameMode.SPECTATOR) {
                 return false;
             }
 
-            if (!var5.hasMineBlockOverride(var3)) {
-                return false;
+            if (!this.minecraft.player.canModifyWorld()) {
+                Block var3 = this.minecraft.world.getBlock(var1);
+                int var4 = this.minecraft.world.getBlockMetadata(var1);
+                ItemStack var5 = this.minecraft.player.getItemInHand();
+                if (var5 == null) {
+                    return false;
+                }
+
+                if (!var5.hasMineBlockOverride(var3)) {
+                    return false;
+                }
             }
         }
 
@@ -274,19 +286,21 @@ public class ClientPlayerInteractionManager {
         float var8 = (float)var6.y - var4.getY();
         float var9 = (float)var6.z - var4.getZ();
         boolean var10 = false;
-        if ((!var1.isSneaking() || var1.getDisplayItemInHand() == null) && var2.getBlock(var4).use(var2, var4, var1, var5, var7, var8, var9)) {
-            var10 = true;
-        }
+        if (this.gameMode != WorldSettings__GameMode.SPECTATOR) {
+            if ((!var1.isSneaking() || var1.getDisplayItemInHand() == null) && var2.getBlock(var4).use(var2, var4, var1, var5, var7, var8, var9)) {
+                var10 = true;
+            }
 
-        if (!var10 && var3 != null && var3.getItem() instanceof BlockItem) {
-            BlockItem var11 = (BlockItem)var3.getItem();
-            if (!var11.onPlace(var2, var4, var5, var1, var3)) {
-                return false;
+            if (!var10 && var3 != null && var3.getItem() instanceof BlockItem) {
+                BlockItem var11 = (BlockItem)var3.getItem();
+                if (!var11.onPlace(var2, var4, var5, var1, var3)) {
+                    return false;
+                }
             }
         }
 
         this.networkHandler.sendPacket(new PlayerUseC2SPacket(var4, var5.getId(), var1.inventory.getSelectedItem(), var7, var8, var9));
-        if (var10) {
+        if (var10 || this.gameMode == WorldSettings__GameMode.SPECTATOR) {
             return true;
         } else if (var3 == null) {
             return false;
@@ -303,6 +317,10 @@ public class ClientPlayerInteractionManager {
     }
 
     public boolean useItem(PlayerEntity var1, World var2, ItemStack var3) {
+        if (this.gameMode == WorldSettings__GameMode.SPECTATOR) {
+            return false;
+        }
+
         this.updateSelectedHotbarSlot();
         this.networkHandler.sendPacket(new PlayerUseC2SPacket(var1.inventory.getSelectedItem()));
         int var4 = var3.size;
@@ -326,10 +344,16 @@ public class ClientPlayerInteractionManager {
     public void attackEntity(PlayerEntity var1, Entity var2) {
         this.updateSelectedHotbarSlot();
         this.networkHandler.sendPacket(new PlayerInteractEntityC2SPacket(var2, PlayerInteractEntityC2SPacket__Action.ATTACK));
-        var1.attack(var2);
+        if (this.gameMode != WorldSettings__GameMode.SPECTATOR) {
+            var1.attack(var2);
+        }
     }
 
     public boolean interactEntity(PlayerEntity var1, Entity var2) {
+        if (this.gameMode == WorldSettings__GameMode.SPECTATOR) {
+            return false;
+        }
+
         this.updateSelectedHotbarSlot();
         this.networkHandler.sendPacket(new PlayerInteractEntityC2SPacket(var2, PlayerInteractEntityC2SPacket__Action.INTERACT));
         return var1.interact(var2);
@@ -382,6 +406,14 @@ public class ClientPlayerInteractionManager {
 
     public boolean hasRidingInventory() {
         return this.minecraft.player.isRiding() && this.minecraft.player.vehicle instanceof HorseBaseEntity;
+    }
+
+    public boolean isSpectator() {
+        return this.gameMode == WorldSettings__GameMode.SPECTATOR;
+    }
+
+    public WorldSettings__GameMode getGameMode() {
+        return this.gameMode;
     }
 }
 

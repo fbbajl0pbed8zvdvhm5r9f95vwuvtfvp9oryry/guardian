@@ -23,10 +23,14 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public abstract class EntityRenderer {
     private static final Identifier SHADOW_LOCATION = new Identifier("textures/misc/shadow.png");
-    protected EntityRenderDispatcher dispatcher;
+    protected final EntityRenderDispatcher dispatcher;
     protected float shadowSize;
     protected float shadowDarkness = 1.0F;
     private boolean isStatic = false;
+
+    protected EntityRenderer(EntityRenderDispatcher var1) {
+        this.dispatcher = var1;
+    }
 
     public abstract void render(Entity entity, double d, double e, double f, float g, float h);
 
@@ -40,7 +44,7 @@ public abstract class EntityRenderer {
         this.bindTexture(this.getTextureLocation(var1));
     }
 
-    protected void bindTexture(Identifier var1) {
+    public void bindTexture(Identifier var1) {
         this.dispatcher.textureManager.bind(var1);
     }
 
@@ -108,41 +112,27 @@ public abstract class EntityRenderer {
             }
         }
 
-        double var36 = var1.prevX + (var1.x - var1.prevX) * var9;
+        double var34 = var1.prevX + (var1.x - var1.prevX) * var9;
         double var14 = var1.prevY + (var1.y - var1.prevY) * var9 + var1.getShadowHeightOffset();
         double var16 = var1.prevZ + (var1.z - var1.prevZ) * var9;
-        int var18 = MathHelper.floor(var36 - var11);
-        int var19 = MathHelper.floor(var36 + var11);
+        int var18 = MathHelper.floor(var34 - var11);
+        int var19 = MathHelper.floor(var34 + var11);
         int var20 = MathHelper.floor(var14 - var11);
         int var21 = MathHelper.floor(var14);
         int var22 = MathHelper.floor(var16 - var11);
         int var23 = MathHelper.floor(var16 + var11);
-        double var24 = var2 - var36;
+        double var24 = var2 - var34;
         double var26 = var4 - var14;
         double var28 = var6 - var16;
         Tesselator var30 = Tesselator.INSTANCE;
         var30.begin();
 
-        for (int var31 = var18; var31 <= var19; var31++) {
-            for (int var32 = var20; var32 <= var21; var32++) {
-                for (int var33 = var22; var33 <= var23; var33++) {
-                    BlockPos var34 = new BlockPos(var31, var32, var33);
-                    Block var35 = var10.getBlock(var34.down());
-                    if (var35.getMaterial() != Material.AIR && var10.getRawBrightness(var34) > 3) {
-                        this.renderShadowOnBlock(
-                            var35,
-                            var2,
-                            var4 + var1.getShadowHeightOffset(),
-                            var6,
-                            new BlockPos(var31, var32, var33),
-                            var8,
-                            var11,
-                            var24,
-                            var26 + var1.getShadowHeightOffset(),
-                            var28
-                        );
-                    }
-                }
+        for (BlockPos var32 : BlockPos.iterateRegion(new BlockPos(var18, var20, var22), new BlockPos(var19, var21, var23))) {
+            Block var33 = var10.getBlock(var32.down());
+            if (var33.getMaterial() != Material.AIR && var10.getRawBrightness(var32) > 3) {
+                this.renderShadowOnBlock(
+                    var33, var2, var4 + var1.getShadowHeightOffset(), var6, var32, var8, var11, var24, var26 + var1.getShadowHeightOffset(), var28
+                );
             }
         }
 
@@ -256,10 +246,6 @@ public abstract class EntityRenderer {
         var1.end();
     }
 
-    public void init(EntityRenderDispatcher var1) {
-        this.dispatcher = var1;
-    }
-
     public void postRender(Entity var1, double var2, double var4, double var6, float var8, float var9) {
         if (this.dispatcher.options.fancyGraphics && this.shadowSize > 0.0F && !var1.isInvisible()) {
             double var10 = this.dispatcher.squaredDistanceToCamera(var1.x, var1.y, var1.z);
@@ -323,6 +309,10 @@ public abstract class EntityRenderer {
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             GL11.glPopMatrix();
         }
+    }
+
+    public EntityRenderDispatcher getDispatcher() {
+        return this.dispatcher;
     }
 }
 

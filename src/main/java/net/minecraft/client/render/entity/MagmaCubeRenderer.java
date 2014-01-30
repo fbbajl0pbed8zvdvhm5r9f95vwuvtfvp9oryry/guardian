@@ -11,8 +11,8 @@ import org.lwjgl.opengl.GL11;
 public class MagmaCubeRenderer extends MobRenderer {
     private static final Identifier MAGMA_CUBE_LOCATION = new Identifier("textures/entity/slime/magmacube.png");
 
-    public MagmaCubeRenderer() {
-        super(new MagmaCubeModel(), 0.25F);
+    public MagmaCubeRenderer(EntityRenderDispatcher var1) {
+        super(var1, new MagmaCubeModel(), 0.25F);
     }
 
     protected Identifier getTextureLocation(MagmaCubeEntity var1) {

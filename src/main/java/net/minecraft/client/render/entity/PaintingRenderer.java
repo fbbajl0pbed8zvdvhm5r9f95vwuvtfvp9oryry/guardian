@@ -16,6 +16,10 @@ import org.lwjgl.opengl.GL11;
 public class PaintingRenderer extends EntityRenderer {
     private static final Identifier PAINTINGS_LOCATION = new Identifier("textures/painting/paintings_kristoffer_zetterstrand.png");
 
+    public PaintingRenderer(EntityRenderDispatcher var1) {
+        super(var1);
+    }
+
     public void render(PaintingEntity var1, double var2, double var4, double var6, float var8, float var9) {
         GL11.glPushMatrix();
         GL11.glTranslated(var2, var4, var6);

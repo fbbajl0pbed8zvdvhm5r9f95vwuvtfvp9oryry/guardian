@@ -140,7 +140,7 @@ public class FeatureDecorator {
             int var36 = this.random.nextInt(16) + 8;
             int var51 = this.random.nextInt(16) + 8;
             int var63 = this.random.nextInt(this.world.getHeight(this.pos.add(var36, 0, var51)).getY() * 2);
-            new DeadBushFeature(Blocks.DEADBUSH).place(this.world, this.random, this.pos.add(var36, var63, var51));
+            new DeadBushFeature().place(this.world, this.random, this.pos.add(var36, var63, var51));
         }
 
         for (int var20 = 0; var20 < this.lilyPadAttempts; var20++) {

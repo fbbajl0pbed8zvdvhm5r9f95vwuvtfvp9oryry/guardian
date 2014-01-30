@@ -23,7 +23,7 @@ public class ToggleDownfallCommand extends AbstractCommand {
     @Override
     public void run(CommandSource var1, String[] var2) {
         this.toggleDownfall();
-        sendSuccess(var1, "commands.downfall.success");
+        sendSuccess(var1, this, "commands.downfall.success");
     }
 
     protected void toggleDownfall() {

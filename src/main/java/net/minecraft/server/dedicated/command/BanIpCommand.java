@@ -84,9 +84,9 @@ public class BanIpCommand extends AbstractCommand {
         }
 
         if (var5.isEmpty()) {
-            sendSuccess(var1, "commands.banip.success", var2);
+            sendSuccess(var1, this, "commands.banip.success", var2);
         } else {
-            sendSuccess(var1, "commands.banip.success.players", var2, listArgs(var6));
+            sendSuccess(var1, this, "commands.banip.success.players", var2, listArgs(var6));
         }
     }
 }

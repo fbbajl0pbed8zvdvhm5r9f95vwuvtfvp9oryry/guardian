@@ -197,13 +197,20 @@ public class ServerWorld extends World {
 
     @Override
     public void updatePlayersSleepingStatus() {
-        this.allPlayersSleeping = !this.players.isEmpty();
+        this.allPlayersSleeping = false;
+        if (!this.players.isEmpty()) {
+            int var1 = 0;
+            int var2 = 0;
 
-        for (PlayerEntity var2 : this.players) {
-            if (!var2.isSleeping()) {
-                this.allPlayersSleeping = false;
-                break;
+            for (PlayerEntity var4 : this.players) {
+                if (var4.isSpectator()) {
+                    var1++;
+                } else if (var4.isSleeping()) {
+                    var2++;
+                }
             }
+
+            this.allPlayersSleeping = var2 > 0 && var2 >= this.players.size() - var1;
         }
     }
 
@@ -229,7 +236,7 @@ public class ServerWorld extends World {
     public boolean canSkipNight() {
         if (this.allPlayersSleeping && !this.isClient) {
             for (PlayerEntity var2 : this.players) {
-                if (!var2.isSleepingLongEnough()) {
+                if (var2.isSpectator() || !var2.isSleepingLongEnough()) {
                     return false;
                 }
             }

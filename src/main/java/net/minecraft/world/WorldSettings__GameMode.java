@@ -8,7 +8,8 @@ public enum WorldSettings__GameMode {
     NOT_SET(-1, ""),
     SURVIVAL(0, "survival"),
     CREATIVE(1, "creative"),
-    ADVENTURE(2, "adventure");
+    ADVENTURE(2, "adventure"),
+    SPECTATOR(3, "spectator");
 
     int id;
     String key;
@@ -31,6 +32,11 @@ public enum WorldSettings__GameMode {
             var1.canFly = true;
             var1.creativeMode = true;
             var1.invulnerable = true;
+        } else if (this == SPECTATOR) {
+            var1.canFly = true;
+            var1.creativeMode = false;
+            var1.invulnerable = true;
+            var1.flying = true;
         } else {
             var1.canFly = false;
             var1.creativeMode = false;
@@ -42,7 +48,7 @@ public enum WorldSettings__GameMode {
     }
 
     public boolean restrictsWorldModification() {
-        return this == ADVENTURE;
+        return this == ADVENTURE || this == SPECTATOR;
     }
 
     public boolean isCreative() {

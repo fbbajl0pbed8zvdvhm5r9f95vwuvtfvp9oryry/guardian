@@ -113,7 +113,7 @@ public class LiquidRenderer extends BlockRenderer {
         if (this.renderFaceAlways || var9) {
             var3.brightness(var1.getLightColor(this.world, var2.down()));
             var3.color(var12, var12, var12);
-            this.tesselateBottomFace(var1, var30, var32 + var36, var34, this.getSprite(var1, Direction.DOWN));
+            this.tesselateFace(var30, var32 + var36, var34, this.getSprite(var1, Direction.DOWN), Direction.DOWN);
             var11 = true;
         }
 

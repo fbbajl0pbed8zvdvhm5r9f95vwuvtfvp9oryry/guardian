@@ -13,6 +13,10 @@ public class WitherSkullRenderer extends EntityRenderer {
     private static final Identifier WITHER_LOCATION = new Identifier("textures/entity/wither/wither.png");
     private final SkullModel model = new SkullModel();
 
+    public WitherSkullRenderer(EntityRenderDispatcher var1) {
+        super(var1);
+    }
+
     private float getYaw(float var1, float var2, float var3) {
         float var4 = var2 - var1;
 

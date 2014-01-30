@@ -182,5 +182,27 @@ public class HumanoidModel extends Model {
 
         copyRotation(this.head, this.hat);
     }
+
+    @Override
+    public void copyPropertiesFrom(Model var1) {
+        super.copyPropertiesFrom(var1);
+        if (var1 instanceof HumanoidModel) {
+            HumanoidModel var2 = (HumanoidModel)var1;
+            this.itemInLeftHand = var2.itemInLeftHand;
+            this.itemInRightHand = var2.itemInRightHand;
+            this.sneaking = var2.sneaking;
+            this.aimingBow = var2.aimingBow;
+        }
+    }
+
+    public void setVisible(boolean var1) {
+        this.head.visible = var1;
+        this.hat.visible = var1;
+        this.body.visible = var1;
+        this.rightArm.visible = var1;
+        this.leftArm.visible = var1;
+        this.rightLeg.visible = var1;
+        this.leftLeg.visible = var1;
+    }
 }
 

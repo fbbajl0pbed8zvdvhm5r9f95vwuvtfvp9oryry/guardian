@@ -10,7 +10,7 @@ import net.minecraft.world.gen.chunk.FlatWorldGeneratorSettings;
 
 @Environment(EnvType.CLIENT)
 public class CustomizeFlatWorldScreen extends Screen {
-    private static ItemRenderer itemRenderer = new ItemRenderer();
+    private static ItemRenderer itemRenderer = new ItemRenderer(null);
     private final CreateWorldScreen parent;
     private FlatWorldGeneratorSettings generator = FlatWorldGeneratorSettings.ofDefault();
     private String title;

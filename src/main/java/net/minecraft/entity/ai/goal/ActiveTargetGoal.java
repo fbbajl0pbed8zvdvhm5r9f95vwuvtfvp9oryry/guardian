@@ -2,6 +2,7 @@ package net.minecraft.entity.ai.goal;
 
 import java.util.Collections;
 import java.util.List;
+import net.minecraft.entity.ChainedEntityFilter;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
@@ -37,7 +38,9 @@ public class ActiveTargetGoal extends TrackTargetGoal {
         }
 
         double var1 = this.getFollowRange();
-        List var3 = this.mob.world.getEntitiesOfType(this.targetType, this.mob.shape.grown(var1, 4.0, var1), this.targetFilter);
+        List var3 = this.mob
+            .world
+            .getEntitiesOfType(this.targetType, this.mob.shape.grown(var1, 4.0, var1), ChainedEntityFilter.and(this.targetFilter, EntityFilter.NOT_SPECTATOR));
         Collections.sort(var3, this.comparator);
         if (var3.isEmpty()) {
             return false;

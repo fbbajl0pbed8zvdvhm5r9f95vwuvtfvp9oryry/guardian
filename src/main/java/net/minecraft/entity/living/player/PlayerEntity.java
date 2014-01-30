@@ -183,6 +183,7 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
 
     @Override
     public void tick() {
+        this.noClip = this.isSpectator();
         if (this.itemInUse != null) {
             ItemStack var1 = this.inventory.getSelectedItem();
             if (var1 == this.itemInUse) {
@@ -364,23 +365,6 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
     }
 
     @Override
-    public void startRiding(Entity var1) {
-        if (this.vehicle != null && var1 == null) {
-            if (!this.world.isClient) {
-                this.dismountRider(this.vehicle);
-            }
-
-            if (this.vehicle != null) {
-                this.vehicle.rider = null;
-            }
-
-            this.vehicle = null;
-        } else {
-            super.startRiding(var1);
-        }
-    }
-
-    @Override
     public void rideTick() {
         if (!this.world.isClient && this.isSneaking()) {
             this.startRiding(null);
@@ -403,6 +387,12 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         }
     }
 
+    @Override
+    protected void aiTick() {
+        super.aiTick();
+        this.updateArmSwing();
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void resetPos() {
@@ -411,12 +401,6 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         super.resetPos();
         this.setHealth(this.getMaxHealth());
         this.deathTicks = 0;
-    }
-
-    @Override
-    protected void aiTick() {
-        super.aiTick();
-        this.updateArmSwing();
     }
 
     @Override
@@ -462,7 +446,7 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
 
         this.bob = this.bob + (var2 - this.bob) * 0.4F;
         this.tilt = this.tilt + (var3 - this.tilt) * 0.8F;
-        if (this.getHealth() > 0.0F) {
+        if (this.getHealth() > 0.0F && !this.isSpectator()) {
             Box var4 = null;
             if (this.vehicle != null && !this.vehicle.removed) {
                 var4 = this.shape.union(this.vehicle.shape).grown(1.0, 0.0, 1.0);
@@ -838,6 +822,10 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
     }
 
     public boolean interact(Entity var1) {
+        if (this.isSpectator()) {
+            return false;
+        }
+
         ItemStack var2 = this.getItemInHand();
         ItemStack var3 = var2 != null ? var2.copy() : null;
         if (!var1.interact(this)) {
@@ -986,6 +974,10 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
     public void addEnchantedCritParticles(Entity var1) {
     }
 
+    @Environment(EnvType.CLIENT)
+    public void respawn() {
+    }
+
     @Override
     public void remove() {
         super.remove();
@@ -995,13 +987,14 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public void respawn() {
-    }
-
     @Override
     public boolean isInWall() {
         return !this.sleeping && super.isInWall();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isLocal() {
+        return false;
     }
 
     public GameProfile getGameProfile() {
@@ -1150,11 +1143,6 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         return var2 && var6 && var7 ? var1 : null;
     }
 
-    @Override
-    public boolean isSleeping() {
-        return this.sleeping;
-    }
-
     @Environment(EnvType.CLIENT)
     public float getSleepingCameraAngle() {
         if (this.sleepingPos != null) {
@@ -1175,16 +1163,34 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         return 0.0F;
     }
 
-    public boolean isSleepingLongEnough() {
-        return this.sleeping && this.sleepingTime >= 100;
+    @Override
+    public boolean isSleeping() {
+        return this.sleeping;
     }
 
-    public void addMessage(Text var1) {
+    public boolean isSleepingLongEnough() {
+        return this.sleeping && this.sleepingTime >= 100;
     }
 
     @Environment(EnvType.CLIENT)
     public int getSleepingTime() {
         return this.sleepingTime;
+    }
+
+    protected boolean getDataFlag(int var1) {
+        return (this.syncedData.getByte(16) & 1 << var1) != 0;
+    }
+
+    protected void setDataFlag(int var1, boolean var2) {
+        byte var3 = this.syncedData.getByte(16);
+        if (var2) {
+            this.syncedData.update(16, (byte)(var3 | 1 << var1));
+        } else {
+            this.syncedData.update(16, (byte)(var3 & ~(1 << var1)));
+        }
+    }
+
+    public void addMessage(Text var1) {
     }
 
     public BlockPos getSpawnPoint() {
@@ -1343,6 +1349,11 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         }
     }
 
+    @Override
+    public ItemStack getArmor(int var1) {
+        return this.inventory.getArmor(var1);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getItemSprite(ItemStack var1, int var2) {
@@ -1371,10 +1382,6 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         }
 
         return var3;
-    }
-
-    public ItemStack getArmor(int var1) {
-        return this.inventory.getArmor(var1);
     }
 
     public void increaseXp(int var1) {
@@ -1488,6 +1495,12 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         return true;
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean shouldShowNameTag() {
+        return true;
+    }
+
     public void copyFrom(PlayerEntity var1, boolean var2) {
         if (var2) {
             this.inventory.copy(var1.inventory);
@@ -1508,12 +1521,6 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
 
         this.enderchest = var1.enderchest;
         this.getSyncedData().update(10, var1.getSyncedData().getByte(10));
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean shouldShowNameTag() {
-        return true;
     }
 
     @Override
@@ -1561,6 +1568,10 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         this.inventory.armor[var1] = var2;
     }
 
+    public boolean isSpectator() {
+        return this.getDataFlag(1);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public boolean isInvisibleTo(PlayerEntity var1) {
@@ -1568,8 +1579,16 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
             return false;
         }
 
+        if (var1.isSpectator()) {
+            return false;
+        }
+
         AbstractTeam var2 = this.getScoreboardTeam();
         return var2 == null || var1 == null || var1.getScoreboardTeam() != var2 || !var2.showFriendlyInvisibles();
+    }
+
+    public void setSpectator(boolean var1) {
+        this.setDataFlag(1, var1);
     }
 
     @Override

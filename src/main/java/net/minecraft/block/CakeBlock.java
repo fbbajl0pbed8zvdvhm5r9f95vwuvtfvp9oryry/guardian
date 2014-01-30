@@ -130,8 +130,7 @@ public class CakeBlock extends Block {
         }
     }
 
-    @Override
-    public boolean canSurvive(World var1, BlockPos var2) {
+    private boolean canSurvive(World var1, BlockPos var2) {
         return var1.getBlock(var2.down()).getMaterial().isSolid();
     }
 

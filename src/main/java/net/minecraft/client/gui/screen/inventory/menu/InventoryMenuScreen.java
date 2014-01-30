@@ -322,6 +322,8 @@ public abstract class InventoryMenuScreen extends Screen {
                             this.clickDragMode = 0;
                         } else if (var3 == 1) {
                             this.clickDragMode = 1;
+                        } else if (var3 == this.minecraft.options.pickItemKey.getKeyCode() + 100) {
+                            this.clickDragMode = 2;
                         }
                     }
                 }

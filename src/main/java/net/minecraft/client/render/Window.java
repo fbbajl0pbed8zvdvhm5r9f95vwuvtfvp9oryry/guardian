@@ -7,10 +7,10 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class Window {
+    private final double scaledWidth;
+    private final double scaledHeight;
     private int width;
     private int height;
-    private double scaledWidth;
-    private double scaledHeight;
     private int scale;
 
     public Window(Minecraft var1, int var2, int var3) {

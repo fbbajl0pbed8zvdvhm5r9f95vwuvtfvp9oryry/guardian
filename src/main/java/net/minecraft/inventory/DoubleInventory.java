@@ -105,15 +105,15 @@ public class DoubleInventory implements LockableMenuProvider {
     }
 
     @Override
-    public void onOpen() {
-        this.inventory1.onOpen();
-        this.inventory2.onOpen();
+    public void onOpen(PlayerEntity var1) {
+        this.inventory1.onOpen(var1);
+        this.inventory2.onOpen(var1);
     }
 
     @Override
-    public void onClose() {
-        this.inventory1.onClose();
-        this.inventory2.onClose();
+    public void onClose(PlayerEntity var1) {
+        this.inventory1.onClose(var1);
+        this.inventory2.onClose(var1);
     }
 
     @Override
@@ -157,8 +157,8 @@ public class DoubleInventory implements LockableMenuProvider {
     }
 
     @Override
-    public InventoryMenu createMenu(PlayerInventory var1) {
-        return new ChestMenu(var1, this);
+    public InventoryMenu createMenu(PlayerInventory var1, PlayerEntity var2) {
+        return new ChestMenu(var1, this, var2);
     }
 
     @Override

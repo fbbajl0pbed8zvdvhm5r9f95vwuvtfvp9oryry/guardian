@@ -44,7 +44,7 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
 
     @Override
     public void tick(World var1, BlockPos var2, Random var3) {
-        if (!this.canSurvive(var1, var2)) {
+        if (!this.isSupported(var1, var2)) {
             this.dropItems(var1, var2, var1.getBlockMetadata(var2), 0);
             var1.setBlockWithMetadata(var2, Blocks.AIR, 0, 2);
         } else if (var1.random.nextInt(5) == 0) {
@@ -56,8 +56,7 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
         }
     }
 
-    @Override
-    public boolean canSurvive(World var1, BlockPos var2) {
+    public boolean isSupported(World var1, BlockPos var2) {
         Direction var3 = getFacing(var1.getBlockMetadata(var2));
         var2 = var2.offset(var3);
         Block var4 = var1.getBlock(var2);
@@ -132,7 +131,7 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
 
     @Override
     public void neighborChanged(World var1, BlockPos var2, Block var3) {
-        if (!this.canSurvive(var1, var2)) {
+        if (!this.isSupported(var1, var2)) {
             this.dropItems(var1, var2, var1.getBlockMetadata(var2), 0);
             var1.setBlockWithMetadata(var2, Blocks.AIR, 0, 2);
         }

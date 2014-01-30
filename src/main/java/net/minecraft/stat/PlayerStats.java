@@ -8,7 +8,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.stat.achievement.AchievementStat;
 
 public class PlayerStats {
-    protected final Map counters = Maps.newHashMap();
+    protected final Map counters = Maps.newConcurrentMap();
 
     public boolean hasAchievement(AchievementStat var1) {
         return this.get((Stat)var1) > 0;

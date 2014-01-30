@@ -15,20 +15,16 @@ import org.lwjgl.opengl.GL11;
 public class MooshroomRenderer extends MobRenderer {
     private static final Identifier MOOSHROOM_LOCATION = new Identifier("textures/entity/cow/mooshroom.png");
 
-    public MooshroomRenderer(Model var1, float var2) {
-        super(var1, var2);
-    }
-
-    public void render(MooshroomEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        super.render(var1, var2, var4, var6, var8, var9);
+    public MooshroomRenderer(EntityRenderDispatcher var1, Model var2, float var3) {
+        super(var1, var2, var3);
     }
 
     protected Identifier getTextureLocation(MooshroomEntity var1) {
         return MOOSHROOM_LOCATION;
     }
 
-    protected void renderMore(MooshroomEntity var1, float var2) {
-        super.renderMore(var1, var2);
+    protected void renderLayers(MooshroomEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
+        super.renderLayers(var1, var2, var3, var4, var5, var6, var7, var8);
         if (!var1.isBaby()) {
             this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
             GL11.glEnable(2884);

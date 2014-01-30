@@ -10,7 +10,8 @@ import org.lwjgl.opengl.GL11;
 public class CaveSpiderRenderer extends SpiderRenderer {
     private static final Identifier CAVE_SPIDER_LOCATION = new Identifier("textures/entity/spider/cave_spider.png");
 
-    public CaveSpiderRenderer() {
+    public CaveSpiderRenderer(EntityRenderDispatcher var1) {
+        super(var1);
         this.shadowSize *= 0.7F;
     }
 

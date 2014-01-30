@@ -259,18 +259,18 @@ public class MesaBiome extends Biome {
     }
 
     @Override
-    protected Biome mutate() {
-        boolean var1 = this.id == Biome.MESA.id;
-        MesaBiome var2 = new MesaBiome(this.id + 128, var1, this.hasTrees);
-        if (!var1) {
-            var2.setHeight(HILLS_HEIGHT);
-            var2.setName(this.name + " M");
+    protected Biome mutate(int var1) {
+        boolean var2 = this.id == Biome.MESA.id;
+        MesaBiome var3 = new MesaBiome(var1, var2, this.hasTrees);
+        if (!var2) {
+            var3.setHeight(HILLS_HEIGHT);
+            var3.setName(this.name + " M");
         } else {
-            var2.setName(this.name + " (Bryce)");
+            var3.setName(this.name + " (Bryce)");
         }
 
-        var2.setColor(this.biomeColor, true);
-        return var2;
+        var3.setColor(this.biomeColor, true);
+        return var3;
     }
 }
 

@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screen.inventory.menu;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.inventory.Inventory;
@@ -18,7 +19,7 @@ public class HorseScreen extends InventoryMenuScreen {
     private float mouseY;
 
     public HorseScreen(Inventory var1, Inventory var2, HorseBaseEntity var3) {
-        super(new HorseMenu(var1, var2, var3));
+        super(new HorseMenu(var1, var2, var3, Minecraft.getInstance().player));
         this.armorInventory = var1;
         this.chestInventory = var2;
         this.horse = var3;

@@ -65,7 +65,7 @@ public class ClearCommand extends AbstractCommand {
         if (var6 == 0) {
             var1.sendMessage(new TranslatableText("commands.clear.testing", var3.getName(), var10));
         } else {
-            sendSuccess(var1, "commands.clear.success", var3.getName(), var10);
+            sendSuccess(var1, this, "commands.clear.success", var3.getName(), var10);
         }
     }
 

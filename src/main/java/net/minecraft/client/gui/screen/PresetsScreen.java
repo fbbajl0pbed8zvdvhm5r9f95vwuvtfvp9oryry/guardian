@@ -20,7 +20,7 @@ import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public class PresetsScreen extends Screen {
-    private static ItemRenderer presetItemRenderer = new ItemRenderer();
+    private static ItemRenderer presetItemRenderer = new ItemRenderer(null);
     private static final List PRESETS = Lists.newArrayList();
     private final CustomizeFlatWorldScreen parent;
     private String titleText;

@@ -65,6 +65,9 @@ public class HttpTexture extends SimpleTexture {
 
                 try {
                     this.image = ImageIO.read(this.fle);
+                    if (this.processor != null) {
+                        this.image = this.processor.process(this.image);
+                    }
                 } catch (IOException var3) {
                     LOGGER.error("Couldn't load skin " + this.fle, var3);
                     this.download();

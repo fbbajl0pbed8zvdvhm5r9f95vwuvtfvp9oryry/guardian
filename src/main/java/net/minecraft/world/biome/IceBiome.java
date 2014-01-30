@@ -49,16 +49,16 @@ public class IceBiome extends Biome {
     }
 
     @Override
-    protected Biome mutate() {
-        Biome var1 = new IceBiome(this.id + 128, true)
+    protected Biome mutate(int var1) {
+        Biome var2 = new IceBiome(var1, true)
             .setColor(13828095, true)
             .setName(this.name + " Spikes")
             .setSnowy()
             .setTemperatureAndDownfall(0.0F, 0.5F)
             .setHeight(new Biome__Height(this.baseHeight + 0.1F, this.heightVariation + 0.1F));
-        var1.baseHeight = this.baseHeight + 0.3F;
-        var1.heightVariation = this.heightVariation + 0.4F;
-        return var1;
+        var2.baseHeight = this.baseHeight + 0.3F;
+        var2.heightVariation = this.heightVariation + 0.4F;
+        return var2;
     }
 }
 

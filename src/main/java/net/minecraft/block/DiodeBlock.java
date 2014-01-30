@@ -33,9 +33,8 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
         return !World.hasSolidTop(var1, var2.down()) ? false : super.canBePlaced(var1, var2);
     }
 
-    @Override
     public boolean canSurvive(World var1, BlockPos var2) {
-        return !World.hasSolidTop(var1, var2.down()) ? false : super.canSurvive(var1, var2);
+        return World.hasSolidTop(var1, var2.down());
     }
 
     @Override

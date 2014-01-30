@@ -31,7 +31,7 @@ public class PardonCommand extends AbstractCommand {
     public void run(CommandSource var1, String[] var2) {
         if (var2.length == 1 && var2[0].length() > 0) {
             MinecraftServer.getInstance().getPlayerManager().getBans().unban(var2[0]);
-            sendSuccess(var1, "commands.unban.success", var2[0]);
+            sendSuccess(var1, this, "commands.unban.success", var2[0]);
         } else {
             throw new IncorrectUsageException("commands.unban.usage");
         }

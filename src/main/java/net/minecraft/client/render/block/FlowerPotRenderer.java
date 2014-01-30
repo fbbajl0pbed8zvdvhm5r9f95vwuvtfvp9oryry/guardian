@@ -47,11 +47,11 @@ public class FlowerPotRenderer extends BlockRenderer {
         double var30 = var2.getY();
         double var13 = var2.getZ();
         float var15 = 0.1865F;
-        this.tesselateEastFace(var1, var29 - 0.5 + var15, var30, var13, var5);
-        this.tesselateWestFace(var1, var29 + 0.5 - var15, var30, var13, var5);
-        this.tesselateSouthFace(var1, var29, var30, var13 - 0.5 + var15, var5);
-        this.tesselateNorthFace(var1, var29, var30, var13 + 0.5 - var15, var5);
-        this.tesselateTopFace(var1, var29, var30 - 0.5 + var15 + 0.1875, var13, this.getTopSprite(Blocks.DIRT));
+        this.tesselateFace(var29 - 0.5 + var15, var30, var13, var5, Direction.EAST);
+        this.tesselateFace(var29 + 0.5 - var15, var30, var13, var5, Direction.WEST);
+        this.tesselateFace(var29, var30, var13 - 0.5 + var15, var5, Direction.SOUTH);
+        this.tesselateFace(var29, var30, var13 + 0.5 - var15, var5, Direction.NORTH);
+        this.tesselateFace(var29, var30 - 0.5 + var15 + 0.1875, var13, this.getTopSprite(Blocks.DIRT), Direction.UP);
         BlockEntity var16 = this.world.getBlockEntity(var2);
         if (var16 != null && var16 instanceof FlowerPotBlockEntity) {
             Item var17 = ((FlowerPotBlockEntity)var16).getPlant();

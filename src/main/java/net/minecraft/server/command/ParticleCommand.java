@@ -128,7 +128,7 @@ public class ParticleCommand extends AbstractCommand {
         if (var27 instanceof ServerWorld) {
             ServerWorld var28 = (ServerWorld)var27;
             var28.addParticle(var35, var12, var14, var16, var26, var18, var20, var22, var24);
-            sendSuccess(var1, "commands.particle.success", var35, Math.max(var26, 1));
+            sendSuccess(var1, this, "commands.particle.success", var35, Math.max(var26, 1));
         }
     }
 

@@ -127,7 +127,7 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
                     FireballEntity var17 = new FireballEntity(this.world, this, var11, var13, var15);
                     var17.explosionPower = this.fireballStrength;
                     double var18 = 4.0;
-                    Vec3d var20 = this.getLookVector(1.0F);
+                    Vec3d var20 = this.getRotationVec(1.0F);
                     var17.x = this.x + var20.x * var18;
                     var17.y = this.y + this.height / 2.0F + 0.5;
                     var17.z = this.z + var20.z * var18;

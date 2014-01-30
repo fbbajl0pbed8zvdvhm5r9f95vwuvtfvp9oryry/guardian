@@ -153,8 +153,8 @@ public class HopperMinecartEntity extends InventoryMinecartEntity implements Hop
     }
 
     @Override
-    public InventoryMenu createMenu(PlayerInventory var1) {
-        return new HopperMenu(var1, this);
+    public InventoryMenu createMenu(PlayerInventory var1, PlayerEntity var2) {
+        return new HopperMenu(var1, this, var2);
     }
 }
 

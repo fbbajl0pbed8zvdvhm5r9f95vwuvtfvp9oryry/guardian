@@ -30,6 +30,22 @@ public class RideableMinecartEntity extends MinecartEntity {
     }
 
     @Override
+    public void onActivatorRail(int var1, int var2, int var3, boolean var4) {
+        if (var4) {
+            if (this.rider != null) {
+                this.rider.startRiding(null);
+            }
+
+            if (this.getDamagedTimer() == 0) {
+                this.setDamagedSwingDirection(-this.getDamagedSwingDirection());
+                this.setDamagedTimer(10);
+                this.setDamage(50.0F);
+                this.markDamaged();
+            }
+        }
+    }
+
+    @Override
     public MinecartEntity__Type getMinecartType() {
         return MinecartEntity__Type.RIDEABLE;
     }

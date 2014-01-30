@@ -57,7 +57,7 @@ public class FenceGateRenderer extends BlockRenderer {
             this.prepare(var19, var10, var42, var30, var11, var53);
             this.tesselateBlock(var1, var2);
         } else {
-            this.topFaceRotation = 1;
+            this.faceRotations[Direction.UP.getId()] = BlockRenderer__Rotation.FLIP_CW;
             float var12 = 0.4375F;
             float var13 = 0.5625F;
             float var14 = 0.0F;
@@ -68,12 +68,12 @@ public class FenceGateRenderer extends BlockRenderer {
             var15 = 1.0F;
             this.prepare(var12, var10, var14, var13, var11, var15);
             this.tesselateBlock(var1, var2);
-            this.topFaceRotation = 0;
+            this.faceRotations[Direction.UP.getId()] = BlockRenderer__Rotation.FLIP_NONE;
         }
 
         if (var4) {
             if (var5 == Direction.NORTH || var5 == Direction.SOUTH) {
-                this.topFaceRotation = 1;
+                this.faceRotations[Direction.UP.getId()] = BlockRenderer__Rotation.FLIP_CW;
             }
 
             if (var5 == Direction.EAST) {
@@ -181,7 +181,7 @@ public class FenceGateRenderer extends BlockRenderer {
             this.prepare(var26, var8, var51, var37, var9, var62);
             this.tesselateBlock(var1, var2);
         } else {
-            this.topFaceRotation = 1;
+            this.faceRotations[Direction.UP.getId()] = BlockRenderer__Rotation.FLIP_CW;
             float var25 = 0.4375F;
             float var36 = 0.5625F;
             float var47 = 0.375F;
@@ -207,7 +207,7 @@ public class FenceGateRenderer extends BlockRenderer {
         }
 
         this.renderFaceAlways = false;
-        this.topFaceRotation = 0;
+        this.faceRotations[Direction.UP.getId()] = BlockRenderer__Rotation.FLIP_NONE;
         this.prepare(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
         return true;
     }
@@ -236,27 +236,27 @@ public class FenceGateRenderer extends BlockRenderer {
             GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
             var4.begin();
             var4.normal(0.0F, -1.0F, 0.0F);
-            this.tesselateBottomFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, Direction.DOWN));
+            this.tesselateFace(0.0, 0.0, 0.0, this.getSprite(var1, Direction.DOWN), Direction.DOWN);
             var4.end();
             var4.begin();
             var4.normal(0.0F, 1.0F, 0.0F);
-            this.tesselateTopFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, Direction.UP));
+            this.tesselateFace(0.0, 0.0, 0.0, this.getSprite(var1, Direction.UP), Direction.UP);
             var4.end();
             var4.begin();
             var4.normal(0.0F, 0.0F, -1.0F);
-            this.tesselateNorthFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, Direction.NORTH));
+            this.tesselateFace(0.0, 0.0, 0.0, this.getSprite(var1, Direction.NORTH), Direction.NORTH);
             var4.end();
             var4.begin();
             var4.normal(0.0F, 0.0F, 1.0F);
-            this.tesselateSouthFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, Direction.SOUTH));
+            this.tesselateFace(0.0, 0.0, 0.0, this.getSprite(var1, Direction.SOUTH), Direction.SOUTH);
             var4.end();
             var4.begin();
             var4.normal(-1.0F, 0.0F, 0.0F);
-            this.tesselateWestFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, Direction.WEST));
+            this.tesselateFace(0.0, 0.0, 0.0, this.getSprite(var1, Direction.WEST), Direction.WEST);
             var4.end();
             var4.begin();
             var4.normal(1.0F, 0.0F, 0.0F);
-            this.tesselateEastFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, Direction.EAST));
+            this.tesselateFace(0.0, 0.0, 0.0, this.getSprite(var1, Direction.EAST), Direction.EAST);
             var4.end();
             GL11.glTranslatef(0.5F, 0.5F, 0.5F);
         }

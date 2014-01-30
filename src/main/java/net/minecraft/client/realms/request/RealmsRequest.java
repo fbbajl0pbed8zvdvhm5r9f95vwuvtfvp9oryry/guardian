@@ -2,6 +2,7 @@ package net.minecraft.client.realms.request;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.Proxy;
 import java.net.URL;
@@ -63,7 +64,13 @@ public abstract class RealmsRequest {
     public String getResponse() {
         try {
             this.connect();
-            String var1 = this.tryConnect() >= 400 ? this.read(this.connection.getErrorStream()) : this.read(this.connection.getInputStream());
+            String var1 = null;
+            if (this.tryConnect() >= 400) {
+                var1 = this.read(this.connection.getErrorStream());
+            } else {
+                var1 = this.read(this.connection.getInputStream());
+            }
+
             this.flush();
             return var1;
         } catch (IOException var2) {
@@ -76,13 +83,14 @@ public abstract class RealmsRequest {
             return "";
         }
 
-        StringBuilder var2 = new StringBuilder();
+        InputStreamReader var2 = new InputStreamReader(var1, "UTF-8");
+        StringBuilder var3 = new StringBuilder();
 
-        for (int var3 = var1.read(); var3 != -1; var3 = var1.read()) {
-            var2.append((char)var3);
+        for (int var4 = var2.read(); var4 != -1; var4 = var2.read()) {
+            var3.append((char)var4);
         }
 
-        return var2.toString();
+        return var3.toString();
     }
 
     private void flush() {
@@ -126,7 +134,7 @@ public abstract class RealmsRequest {
     protected abstract RealmsRequest init();
 
     public static RealmsRequest get(String var0) {
-        return new GetRequest(var0, 5000, 10000);
+        return new GetRequest(var0, 5000, 60000);
     }
 
     public static RealmsRequest get(String var0, int var1, int var2) {
@@ -134,7 +142,7 @@ public abstract class RealmsRequest {
     }
 
     public static RealmsRequest post(String var0, String var1) {
-        return new PostRequest(var0, var1.getBytes(), 5000, 10000);
+        return new PostRequest(var0, var1.getBytes(), 5000, 60000);
     }
 
     public static RealmsRequest post(String var0, String var1, int var2, int var3) {
@@ -142,11 +150,11 @@ public abstract class RealmsRequest {
     }
 
     public static RealmsRequest delete(String var0) {
-        return new DeleteRequest(var0, 5000, 10000);
+        return new DeleteRequest(var0, 5000, 60000);
     }
 
     public static RealmsRequest put(String var0, String var1) {
-        return new PutRequest(var0, var1.getBytes(), 5000, 10000);
+        return new PutRequest(var0, var1.getBytes(), 5000, 60000);
     }
 
     public static RealmsRequest put(String var0, String var1, int var2, int var3) {

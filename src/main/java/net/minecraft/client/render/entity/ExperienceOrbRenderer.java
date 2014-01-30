@@ -13,7 +13,8 @@ import org.lwjgl.opengl.GL11;
 public class ExperienceOrbRenderer extends EntityRenderer {
     private static final Identifier EXPERIENCE_ORB_LOCATION = new Identifier("textures/entity/experience_orb.png");
 
-    public ExperienceOrbRenderer() {
+    public ExperienceOrbRenderer(EntityRenderDispatcher var1) {
+        super(var1);
         this.shadowSize = 0.15F;
         this.shadowDarkness = 0.75F;
     }

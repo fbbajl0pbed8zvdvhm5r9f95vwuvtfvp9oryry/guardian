@@ -34,9 +34,9 @@ public class GameModeCommand extends AbstractCommand {
             var4.fallDistance = 0.0F;
             TranslatableText var5 = new TranslatableText("gameMode." + var3.getKey());
             if (var4 != var1) {
-                sendSuccess(var1, 1, "commands.gamemode.success.other", var4.getName(), var5);
+                sendSuccess(var1, this, 1, "commands.gamemode.success.other", var4.getName(), var5);
             } else {
-                sendSuccess(var1, 1, "commands.gamemode.success.self", var5);
+                sendSuccess(var1, this, 1, "commands.gamemode.success.self", var5);
             }
         } else {
             throw new IncorrectUsageException("commands.gamemode.usage");
@@ -48,17 +48,19 @@ public class GameModeCommand extends AbstractCommand {
             return WorldSettings__GameMode.SURVIVAL;
         } else if (var2.equalsIgnoreCase(WorldSettings__GameMode.CREATIVE.getKey()) || var2.equalsIgnoreCase("c")) {
             return WorldSettings__GameMode.CREATIVE;
+        } else if (var2.equalsIgnoreCase(WorldSettings__GameMode.ADVENTURE.getKey()) || var2.equalsIgnoreCase("a")) {
+            return WorldSettings__GameMode.ADVENTURE;
         } else {
-            return !var2.equalsIgnoreCase(WorldSettings__GameMode.ADVENTURE.getKey()) && !var2.equalsIgnoreCase("a")
+            return !var2.equalsIgnoreCase(WorldSettings__GameMode.SPECTATOR.getKey()) && !var2.equalsIgnoreCase("sp")
                 ? WorldSettings.getGameModeById(parseInt(var2, 0, WorldSettings__GameMode.values().length - 2))
-                : WorldSettings__GameMode.ADVENTURE;
+                : WorldSettings__GameMode.SPECTATOR;
         }
     }
 
     @Override
     public List getSuggestions(CommandSource var1, String[] var2) {
         if (var2.length == 1) {
-            return suggestMatching(var2, "survival", "creative", "adventure");
+            return suggestMatching(var2, "survival", "creative", "adventure", "spectator");
         } else {
             return var2.length == 2 ? suggestMatching(var2, this.getPlayerNames()) : null;
         }

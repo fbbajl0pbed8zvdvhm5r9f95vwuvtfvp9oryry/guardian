@@ -201,7 +201,7 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
         this.sourcedSprites.clear();
         if (this.type == 0) {
             for (Block var2 : Block.REGISTRY) {
-                if (var2.getMaterial() != Material.AIR) {
+                if (var2.getMaterial() != Material.AIR && var2.getRenderType() != -1) {
                     var2.registerSprites(this);
                 }
             }

@@ -391,13 +391,13 @@ public abstract class AbstractCommand implements Command {
         return false;
     }
 
-    public static void sendSuccess(CommandSource var0, String var1, Object... var2) {
-        sendSuccess(var0, 0, var1, var2);
+    public static void sendSuccess(CommandSource var0, Command var1, String var2, Object... var3) {
+        sendSuccess(var0, var1, 0, var2, var3);
     }
 
-    public static void sendSuccess(CommandSource var0, int var1, String var2, Object... var3) {
+    public static void sendSuccess(CommandSource var0, Command var1, int var2, String var3, Object... var4) {
         if (listener != null) {
-            listener.sendSuccess(var0, var1, var2, var3);
+            listener.sendSuccess(var0, var1, var2, var3, var4);
         }
     }
 

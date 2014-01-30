@@ -2,6 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.entity.layer.SlimeOuterLayer;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.mob.monster.SlimeEntity;
@@ -10,32 +11,15 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public class SlimeRenderer extends MobRenderer {
     private static final Identifier SLIME_LOCATION = new Identifier("textures/entity/slime/slime.png");
-    private Model innerModel;
+    private SlimeOuterLayer f_4557765 = new SlimeOuterLayer(this);
 
-    public SlimeRenderer(Model var1, Model var2, float var3) {
-        super(var1, var3);
-        this.innerModel = var2;
+    public SlimeRenderer(EntityRenderDispatcher var1, Model var2, Model var3, float var4) {
+        super(var1, var2, var4);
     }
 
-    protected int bindTexture(SlimeEntity var1, int var2, float var3) {
-        if (var1.isInvisible()) {
-            return 0;
-        }
-
-        if (var2 == 0) {
-            this.setDecorationModel(this.innerModel);
-            GL11.glEnable(2977);
-            GL11.glEnable(3042);
-            GL11.glBlendFunc(770, 771);
-            return 1;
-        }
-
-        if (var2 == 1) {
-            GL11.glDisable(3042);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        }
-
-        return 0;
+    protected void renderLayers(SlimeEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
+        super.renderLayers(var1, var2, var3, var4, var5, var6, var7, var8);
+        this.f_4557765.render(var1, var2, var3, var4, var5, var6, var7, var8);
     }
 
     protected void applyScale(SlimeEntity var1, float var2) {

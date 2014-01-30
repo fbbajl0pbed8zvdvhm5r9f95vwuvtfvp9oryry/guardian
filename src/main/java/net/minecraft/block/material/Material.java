@@ -35,6 +35,7 @@ public class Material {
     public static final Material CAKE = new Material(MapColor.AIR).setDestroyOnPistonMove();
     public static final Material COBWEB = new Material__4976859(MapColor.WEB).setRequiresTool().setDestroyOnPistonMove();
     public static final Material PISTON = new Material(MapColor.STONE).setBlocksPistonMove();
+    public static final Material BARRIER = new Material(MapColor.AIR).setRequiresTool().setBlocksPistonMove();
     private boolean flammable;
     private boolean replaceable;
     private boolean translucent;

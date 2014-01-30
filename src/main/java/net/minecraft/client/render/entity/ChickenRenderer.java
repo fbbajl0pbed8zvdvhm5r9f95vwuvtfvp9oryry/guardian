@@ -11,12 +11,8 @@ import net.minecraft.util.math.MathHelper;
 public class ChickenRenderer extends MobRenderer {
     private static final Identifier CHICKEN_LOCATION = new Identifier("textures/entity/chicken.png");
 
-    public ChickenRenderer(Model var1, float var2) {
-        super(var1, var2);
-    }
-
-    public void render(ChickenEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        super.render(var1, var2, var4, var6, var8, var9);
+    public ChickenRenderer(EntityRenderDispatcher var1, Model var2, float var3) {
+        super(var1, var2, var3);
     }
 
     protected Identifier getTextureLocation(ChickenEntity var1) {

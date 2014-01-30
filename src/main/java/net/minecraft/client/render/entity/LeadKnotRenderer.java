@@ -12,6 +12,10 @@ public class LeadKnotRenderer extends EntityRenderer {
     private static final Identifier LEAD_KNOT_LOCATION = new Identifier("textures/entity/lead_knot.png");
     private LeashModel model = new LeashModel();
 
+    public LeadKnotRenderer(EntityRenderDispatcher var1) {
+        super(var1);
+    }
+
     public void render(LeadKnotEntity var1, double var2, double var4, double var6, float var8, float var9) {
         GL11.glPushMatrix();
         GL11.glDisable(2884);
