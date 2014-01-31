@@ -13,10 +13,10 @@ public class WolfRenderer extends MobRenderer {
     private static final Identifier WOLF_LOCATION = new Identifier("textures/entity/wolf/wolf.png");
     private static final Identifier TAME_WOLF_LOCATION = new Identifier("textures/entity/wolf/wolf_tame.png");
     private static final Identifier ANGRY_WOLF_LOCATION = new Identifier("textures/entity/wolf/wolf_angry.png");
-    private final WolfCollarLayer f_1242481 = new WolfCollarLayer(this);
 
     public WolfRenderer(EntityRenderDispatcher var1, Model var2, float var3) {
         super(var1, var2, var3);
+        this.addLayer(new WolfCollarLayer(this));
     }
 
     protected float getBob(WolfEntity var1, float var2) {
@@ -30,11 +30,6 @@ public class WolfRenderer extends MobRenderer {
         }
 
         super.render(var1, var2, var4, var6, var8, var9);
-    }
-
-    protected void renderLayers(WolfEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        super.renderLayers(var1, var2, var3, var4, var5, var6, var7, var8);
-        this.f_1242481.render(var1, var2, var3, var4, var5, var6, var7, var8);
     }
 
     protected Identifier getTextureLocation(WolfEntity var1) {

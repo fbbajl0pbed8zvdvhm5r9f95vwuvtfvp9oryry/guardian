@@ -1765,8 +1765,10 @@ public class WorldRenderer implements WorldEventListener {
             } else if (var1.startsWith("blockdust_")) {
                 String[] var29 = var1.split("_", 3);
                 Block var31 = Block.byId(Integer.parseInt(var29[1]));
-                int var33 = Integer.parseInt(var29[2]);
-                var21 = new BlockDustParticle(this.world, var2, var4, var6, var8, var10, var12, var31, var33).updateColor(var33);
+                if (var31.getRenderType() != -1) {
+                    int var33 = Integer.parseInt(var29[2]);
+                    var21 = new BlockDustParticle(this.world, var2, var4, var6, var8, var10, var12, var31, var33).updateColor(var33);
+                }
             }
 
             if (var21 != null) {

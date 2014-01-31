@@ -16,7 +16,7 @@ import net.minecraft.util.math.Direction;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class WornSkullLayer {
+public class WornSkullLayer implements EntityRenderLayer {
     private final EntityRenderDispatcher dispatcher;
     private final ModelPart model;
 
@@ -25,6 +25,7 @@ public class WornSkullLayer {
         this.model = var2;
     }
 
+    @Override
     public void render(LivingEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
         ItemStack var9 = var1.getArmor(3);
         if (var9 != null && var9.getItem() != null) {
@@ -54,6 +55,11 @@ public class WornSkullLayer {
 
             GL11.glPopMatrix();
         }
+    }
+
+    @Override
+    public boolean colorsWhenDamaged() {
+        return true;
     }
 }
 

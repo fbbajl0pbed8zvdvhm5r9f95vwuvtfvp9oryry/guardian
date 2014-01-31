@@ -7,7 +7,7 @@ import net.minecraft.client.render.entity.PlayerRenderer;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class Deadmou5Layer {
+public class Deadmou5Layer implements EntityRenderLayer {
     private final PlayerRenderer parent;
 
     public Deadmou5Layer(PlayerRenderer var1) {
@@ -15,7 +15,7 @@ public class Deadmou5Layer {
     }
 
     public void render(ClientPlayerEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        if (var1.getName().equals("deadmau5") && var1.hasSkinTexture()) {
+        if (var1.getName().equals("deadmau5") && var1.hasSkinTexture() && !var1.isInvisible()) {
             this.parent.bindTexture(var1.getSkinTextureLocation());
 
             for (int var9 = 0; var9 < 2; var9++) {
@@ -30,10 +30,15 @@ public class Deadmou5Layer {
                 GL11.glRotatef(-var10, 0.0F, 1.0F, 0.0F);
                 float var12 = 1.3333334F;
                 GL11.glScalef(var12, var12, var12);
-                this.parent.getHandModel().renderEars(0.0625F);
+                this.parent.getModel().renderEars(0.0625F);
                 GL11.glPopMatrix();
             }
         }
+    }
+
+    @Override
+    public boolean colorsWhenDamaged() {
+        return true;
     }
 }
 

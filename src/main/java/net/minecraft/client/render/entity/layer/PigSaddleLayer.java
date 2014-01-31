@@ -8,7 +8,7 @@ import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.mob.passive.animal.PigEntity;
 
 @Environment(EnvType.CLIENT)
-public class PigSaddleLayer {
+public class PigSaddleLayer implements EntityRenderLayer {
     private static final Identifier PIG_SADDLE_LOCATION = new Identifier("textures/entity/pig/pig_saddle.png");
     private final PigRenderer parent;
     private final PigModel model = new PigModel(0.5F);
@@ -23,6 +23,11 @@ public class PigSaddleLayer {
             this.model.copyPropertiesFrom(this.parent.getModel());
             this.model.render(var1, var2, var3, var5, var6, var7, var8);
         }
+    }
+
+    @Override
+    public boolean colorsWhenDamaged() {
+        return false;
     }
 }
 

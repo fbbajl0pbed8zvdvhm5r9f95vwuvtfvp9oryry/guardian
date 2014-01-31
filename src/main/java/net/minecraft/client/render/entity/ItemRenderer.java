@@ -76,7 +76,12 @@ public class ItemRenderer extends EntityRenderer {
             }
 
             if (var10.getAtlasType() == 0 && var11 instanceof BlockItem && BlockRenderDispatcher.isItem3d(var15.getRenderType())) {
-                GL11.glRotatef(var13, 0.0F, 1.0F, 0.0F);
+                if (forceRotation) {
+                    GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
+                } else {
+                    GL11.glRotatef(var13, 0.0F, 1.0F, 0.0F);
+                }
+
                 float var25 = 0.25F;
                 GL11.glScalef(var25, var25, var25);
 
@@ -283,10 +288,13 @@ public class ItemRenderer extends EntityRenderer {
             }
 
             GL11.glRotatef(-90.0F, 0.0F, 1.0F, 0.0F);
-            BlockRenderer var25 = BlockRenderDispatcher.INSTANCE.getRenderer(var16);
-            var25.updateColor = this.useCustomDisplayColor;
-            var25.tesselateAsItem(var16, var6, 1.0F);
-            var25.updateColor = true;
+            if (var16.getRenderType() != -1) {
+                BlockRenderer var25 = BlockRenderDispatcher.INSTANCE.getRenderer(var16);
+                var25.updateColor = this.useCustomDisplayColor;
+                var25.tesselateAsItem(var16, var6, 1.0F);
+                var25.updateColor = true;
+            }
+
             if (var16.getRenderLayer() != BlockLayer.TRANSLUCENT) {
                 GL11.glAlphaFunc(516, 0.1F);
             }

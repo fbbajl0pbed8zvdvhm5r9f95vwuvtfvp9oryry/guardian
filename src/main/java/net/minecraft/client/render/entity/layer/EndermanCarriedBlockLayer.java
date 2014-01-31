@@ -12,7 +12,7 @@ import net.minecraft.entity.living.mob.monster.EndermanEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class EndermanCarriedBlockLayer {
+public class EndermanCarriedBlockLayer implements EntityRenderLayer {
     private final EndermanRenderer parent;
 
     public EndermanCarriedBlockLayer(EndermanRenderer var1) {
@@ -39,6 +39,11 @@ public class EndermanCarriedBlockLayer {
             GL11.glPopMatrix();
             GL11.glDisable(32826);
         }
+    }
+
+    @Override
+    public boolean colorsWhenDamaged() {
+        return false;
     }
 }
 

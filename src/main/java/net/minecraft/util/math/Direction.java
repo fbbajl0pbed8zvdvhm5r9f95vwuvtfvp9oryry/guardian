@@ -1,5 +1,7 @@
 package net.minecraft.util.math;
 
+import com.google.common.collect.Maps;
+import java.util.Map;
 import java.util.Random;
 
 public enum Direction {
@@ -18,6 +20,7 @@ public enum Direction {
     private final Direction__AxisDirection axisDir;
     private static final Direction[] ALL = new Direction[6];
     private static final Direction[] BY_ID_HORIZONTAL = new Direction[4];
+    private static final Map BY_KEY = Maps.newHashMap();
 
     Direction(int var3, int var4, int var5, String var6, Direction__AxisDirection var7, Direction__Axis var8) {
         this.id = var3;
@@ -86,6 +89,10 @@ public enum Direction {
         return this.axis == Direction__Axis.Z ? this.axisDir.getOffset() : 0;
     }
 
+    public String getKey() {
+        return this.key;
+    }
+
     public Direction__Axis getAxis() {
         return this.axis;
     }
@@ -117,6 +124,8 @@ public enum Direction {
             if (var3.getAxis().isHorizontal()) {
                 BY_ID_HORIZONTAL[var3.idHorizontal] = var3;
             }
+
+            BY_KEY.put(var3.getKey().toLowerCase(), var3);
         }
     }
 }

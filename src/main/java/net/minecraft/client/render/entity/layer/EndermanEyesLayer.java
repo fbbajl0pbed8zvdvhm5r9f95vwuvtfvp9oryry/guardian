@@ -9,7 +9,7 @@ import net.minecraft.entity.living.mob.monster.EndermanEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class EndermanEyesLayer {
+public class EndermanEyesLayer implements EntityRenderLayer {
     private static final Identifier ENDERMAN_EYES_LOCATION = new Identifier("textures/entity/enderman/enderman_eyes.png");
     private final EndermanRenderer parent;
 
@@ -38,6 +38,11 @@ public class EndermanEyesLayer {
         this.parent.getModel().render(var1, var2, var3, var5, var6, var7, var8);
         GL11.glDisable(3042);
         GL11.glEnable(3008);
+    }
+
+    @Override
+    public boolean colorsWhenDamaged() {
+        return false;
     }
 }
 

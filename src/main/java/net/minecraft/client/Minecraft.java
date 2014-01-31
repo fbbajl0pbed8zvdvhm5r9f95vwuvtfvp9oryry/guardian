@@ -340,7 +340,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 14w05a");
+        Display.setTitle("Minecraft 14w05b");
         LOGGER.info("LWJGL Version: " + Sys.getVersion());
         Utils__OS var1 = Utils.getOS();
         if (var1 != Utils__OS.MACOS) {
@@ -1366,6 +1366,12 @@ public class Minecraft implements SnooperPopulator {
                             this.options.perspective++;
                             if (this.options.perspective > 2) {
                                 this.options.perspective = 0;
+                            }
+
+                            if (this.options.perspective == 0) {
+                                this.gameRenderer.updateShader(this.getCamera());
+                            } else if (this.options.perspective == 1) {
+                                this.gameRenderer.updateShader(null);
                             }
                         }
 

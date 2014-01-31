@@ -56,7 +56,7 @@ public class FallingBlockRenderer extends EntityRenderer {
                 var19.offset(0.0, 0.0, 0.0);
                 var19.end();
                 BlockRenderDispatcher.INSTANCE.popWorld();
-            } else {
+            } else if (var11.getRenderType() != -1) {
                 BlockRenderDispatcher.INSTANCE.getRenderer(var11).prepare(var11);
                 BlockRenderDispatcher.INSTANCE.getRenderer(var11).tesselateFallingBlock(var11, var10, var12, var1.metadata);
             }

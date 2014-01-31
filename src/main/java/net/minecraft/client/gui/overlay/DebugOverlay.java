@@ -71,7 +71,7 @@ public class DebugOverlay extends GuiElement {
         BlockPos var1 = new BlockPos(this.minecraft.getCamera().x, this.minecraft.getCamera().shape.minY, this.minecraft.getCamera().z);
         Direction var2 = this.minecraft.player.getHorizontalFacing();
         ArrayList var3 = Lists.newArrayList(
-            "Minecraft 14w05a (" + this.minecraft.fpsDebugInfo + ")",
+            "Minecraft 14w05b (" + this.minecraft.fpsDebugInfo + ")",
             this.minecraft.worldRenderer.getChunkDebugInfo(),
             this.minecraft.worldRenderer.getEntityDebugInfo(),
             "P: " + this.minecraft.particleManager.getDebugInfo() + ". T: " + this.minecraft.world.getDebugInfo(),
@@ -105,8 +105,8 @@ public class DebugOverlay extends GuiElement {
         long var5 = Runtime.getRuntime().freeMemory();
         long var7 = var3 - var5;
         return Lists.newArrayList(
-            String.format("Used: %02d%% (%03dMB) of %03dMB", var7 * 100L / var1, convertBytesToMegaBytes(var7), convertBytesToMegaBytes(var1)),
-            String.format("Allocated: %02d%% (%03dMB)", var3 * 100L / var1, convertBytesToMegaBytes(var3))
+            String.format("Used: % 2d%% (%03dMB) of %03dMB", var7 * 100L / var1, convertBytesToMegaBytes(var7), convertBytesToMegaBytes(var1)),
+            String.format("Allocated: % 2d%% (%03dMB)", var3 * 100L / var1, convertBytesToMegaBytes(var3))
         );
     }
 

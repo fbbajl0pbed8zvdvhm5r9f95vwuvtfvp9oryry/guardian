@@ -15,14 +15,9 @@ public class VillagerRenderer extends MobRenderer {
     private static final Identifier PRIEST_LOCATION = new Identifier("textures/entity/villager/priest.png");
     private static final Identifier BLACKSMITH_LOCATION = new Identifier("textures/entity/villager/smith.png");
     private static final Identifier BUTCHER_LOCATION = new Identifier("textures/entity/villager/butcher.png");
-    protected VillagerModel model = (VillagerModel)this.model;
 
     public VillagerRenderer(EntityRenderDispatcher var1) {
         super(var1, new VillagerModel(0.0F), 0.5F);
-    }
-
-    public void render(VillagerEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        super.render(var1, var2, var4, var6, var8, var9);
     }
 
     protected Identifier getTextureLocation(VillagerEntity var1) {

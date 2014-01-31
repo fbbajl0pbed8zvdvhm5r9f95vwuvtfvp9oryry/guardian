@@ -9,7 +9,7 @@ import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class EnderDragonDeathLayer {
+public class EnderDragonDeathLayer implements EntityRenderLayer {
     public void render(EnderDragonEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
         Tesselator var9 = Tesselator.INSTANCE;
         if (var1.ticksSinceDeath > 0) {
@@ -61,6 +61,11 @@ public class EnderDragonDeathLayer {
             GL11.glEnable(3008);
             Lighting.turnOn();
         }
+    }
+
+    @Override
+    public boolean colorsWhenDamaged() {
+        return false;
     }
 }
 

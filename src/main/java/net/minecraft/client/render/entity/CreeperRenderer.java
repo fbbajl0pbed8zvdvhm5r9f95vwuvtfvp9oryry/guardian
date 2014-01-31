@@ -12,10 +12,10 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public class CreeperRenderer extends MobRenderer {
     private static final Identifier CREEPER_LOCATION = new Identifier("textures/entity/creeper/creeper.png");
-    private CreeperChargeLayer f_5643582 = new CreeperChargeLayer(this);
 
     public CreeperRenderer(EntityRenderDispatcher var1) {
         super(var1, new CreeperModel(), 0.5F);
+        this.addLayer(new CreeperChargeLayer(this));
     }
 
     protected void applyScale(CreeperEntity var1, float var2) {
@@ -56,11 +56,6 @@ public class CreeperRenderer extends MobRenderer {
 
     protected Identifier getTextureLocation(CreeperEntity var1) {
         return CREEPER_LOCATION;
-    }
-
-    protected void renderLayers(CreeperEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        super.renderLayers(var1, var2, var3, var4, var5, var6, var7, var8);
-        this.f_5643582.render(var1, var2, var3, var4, var5, var6, var7, var8);
     }
 }
 
