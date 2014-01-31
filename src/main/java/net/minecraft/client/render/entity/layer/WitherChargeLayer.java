@@ -11,7 +11,7 @@ import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class WitherChargeLayer {
+public class WitherChargeLayer implements EntityRenderLayer {
     private static final Identifier WITHER_CHARGE_LOCATION = new Identifier("textures/entity/wither/wither_invulnerable.png");
     private final WitherRenderer parent;
     private final Model model = new WitherModel(0.5F);
@@ -44,6 +44,11 @@ public class WitherChargeLayer {
             GL11.glEnable(2896);
             GL11.glDisable(3042);
         }
+    }
+
+    @Override
+    public boolean colorsWhenDamaged() {
+        return false;
     }
 }
 

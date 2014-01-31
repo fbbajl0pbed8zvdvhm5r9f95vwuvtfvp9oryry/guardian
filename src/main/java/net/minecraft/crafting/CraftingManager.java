@@ -257,7 +257,7 @@ public class CraftingManager {
         if (var3.size() == 2) {
             ItemStack var11 = (ItemStack)var3.get(0);
             ItemStack var13 = (ItemStack)var3.get(1);
-            if (var11 == var13 && var11.size == 1 && var13.size == 1 && var11.getItem().isDamageable()) {
+            if (var11.getItem() == var13.getItem() && var11.size == 1 && var13.size == 1 && var11.getItem().isDamageable()) {
                 Item var6 = var11.getItem();
                 int var7 = var6.getMaxDamage() - var11.getDamage();
                 int var8 = var6.getMaxDamage() - var13.getDamage();

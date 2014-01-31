@@ -12,6 +12,7 @@ public class BarrierBlock extends Block {
         this.setUnbreakable();
         this.setBlastResistance(6000001.0F);
         this.disableStats();
+        this.isTranslucent = true;
     }
 
     @Override
@@ -22,6 +23,12 @@ public class BarrierBlock extends Block {
     @Override
     public boolean isSolidRender() {
         return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public float getAmbientOcclusionLight() {
+        return 1.0F;
     }
 
     @Override

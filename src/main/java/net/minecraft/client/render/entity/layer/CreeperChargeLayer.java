@@ -9,7 +9,7 @@ import net.minecraft.entity.living.mob.monster.CreeperEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class CreeperChargeLayer {
+public class CreeperChargeLayer implements EntityRenderLayer {
     private static final Identifier CREEPER_CHARGE_LOCATION = new Identifier("textures/entity/creeper/creeper_armor.png");
     private final CreeperRenderer parent;
     private final CreeperModel model = new CreeperModel(2.0F);
@@ -40,6 +40,11 @@ public class CreeperChargeLayer {
             GL11.glEnable(2896);
             GL11.glDisable(3042);
         }
+    }
+
+    @Override
+    public boolean colorsWhenDamaged() {
+        return false;
     }
 }
 

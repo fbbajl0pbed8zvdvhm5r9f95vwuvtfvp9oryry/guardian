@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
@@ -34,6 +33,7 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.player.HungerManager;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.scoreboard.Scoreboard;
@@ -399,8 +399,7 @@ public class GameGui extends GuiElement {
 
             if (this.minecraft.crosshairTarget != null && this.minecraft.crosshairTarget.type == HitResult__Type.BLOCK) {
                 BlockPos var1 = this.minecraft.crosshairTarget.getPos();
-                Block var2 = this.minecraft.world.getBlock(var1);
-                if (var2.hasBlockEntity()) {
+                if (this.minecraft.world.getBlockEntity(var1) instanceof Inventory) {
                     return true;
                 }
             }

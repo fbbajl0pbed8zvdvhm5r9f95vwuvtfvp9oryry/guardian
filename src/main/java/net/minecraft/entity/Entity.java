@@ -322,7 +322,7 @@ public abstract class Entity {
             int var8 = MathHelper.floor(this.z);
             BlockPos var4 = new BlockPos(var6, var7, var8);
             Block var5 = this.world.getBlock(var4);
-            if (var5.getMaterial() != Material.AIR) {
+            if (var5.getRenderType() != -1) {
                 this.world
                     .addParticle(
                         "blockcrack_" + Block.getId(var5) + "_" + this.world.getBlockMetadata(var4),

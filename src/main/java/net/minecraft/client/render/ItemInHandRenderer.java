@@ -462,7 +462,7 @@ public class ItemInHandRenderer {
                 }
             }
 
-            if (var3.getMaterial() != Material.AIR) {
+            if (var3.getRenderType() != -1) {
                 this.renderInWallEffect(var1, var3.getSprite(Direction.NORTH));
             }
         }

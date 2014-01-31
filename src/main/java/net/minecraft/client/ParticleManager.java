@@ -184,7 +184,7 @@ public class ParticleManager {
 
     public void addBlockMiningParticles(BlockPos var1, Direction var2) {
         Block var3 = this.world.getBlock(var1);
-        if (var3.getMaterial() != Material.AIR) {
+        if (var3.getMaterial() != Material.AIR && var3.getRenderType() != -1) {
             int var4 = var1.getX();
             int var5 = var1.getY();
             int var6 = var1.getZ();

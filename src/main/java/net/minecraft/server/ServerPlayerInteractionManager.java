@@ -263,14 +263,16 @@ public class ServerPlayerInteractionManager {
                     var13 = Blocks.CHEST.getInventory(var2, var4);
                 }
 
-                var1.openLockableMenu(var13);
-                return true;
+                if (var13 != null) {
+                    var1.openLockableMenu(var13);
+                    return true;
+                }
             } else if (var12 instanceof Inventory) {
                 var1.openChestMenu((Inventory)var12);
                 return true;
-            } else {
-                return false;
             }
+
+            return false;
         } else if ((!var1.isSneaking() || var1.getDisplayItemInHand() == null) && var2.getBlock(var4).use(var2, var4, var1, var5, var6, var7, var8)) {
             return true;
         } else if (var3 == null) {

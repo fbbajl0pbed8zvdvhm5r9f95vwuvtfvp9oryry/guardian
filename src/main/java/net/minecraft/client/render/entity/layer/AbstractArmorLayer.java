@@ -13,7 +13,7 @@ import net.minecraft.item.ItemStack;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public abstract class AbstractArmorLayer {
+public abstract class AbstractArmorLayer implements EntityRenderLayer {
     protected static final Identifier ENCHANTMENT_GLINT_TEXTURE = new Identifier("textures/misc/enchanted_item_glint.png");
     protected Model innerModel;
     protected Model outerModel;
@@ -30,11 +30,17 @@ public abstract class AbstractArmorLayer {
         this.hideAll();
     }
 
+    @Override
     public void render(LivingEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
         this.renderArmor(var1, var2, var3, var4, var5, var6, var7, var8, 4);
         this.renderArmor(var1, var2, var3, var4, var5, var6, var7, var8, 3);
         this.renderArmor(var1, var2, var3, var4, var5, var6, var7, var8, 2);
         this.renderArmor(var1, var2, var3, var4, var5, var6, var7, var8, 1);
+    }
+
+    @Override
+    public boolean colorsWhenDamaged() {
+        return false;
     }
 
     public void clearColor() {

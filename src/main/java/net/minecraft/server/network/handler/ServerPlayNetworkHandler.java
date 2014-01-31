@@ -305,7 +305,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
                 }
 
                 Box var45 = this.player.shape.grown(var27, var27, var27).expanded(0.0, -0.55, 0.0);
-                if (this.server.isFlightEnabled() || this.player.interactionManager.isCreative() || var2.containsNonAir(var45)) {
+                if (this.server.isFlightEnabled() || this.player.abilities.canFly || var2.containsNonAir(var45)) {
                     this.floatingTime = 0;
                 } else if (var29 >= -0.03125) {
                     this.floatingTime++;

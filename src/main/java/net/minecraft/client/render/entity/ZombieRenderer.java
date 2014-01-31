@@ -14,8 +14,8 @@ import net.minecraft.entity.living.mob.monster.ZombieEntity;
 public class ZombieRenderer extends UndeadMobRenderer {
     private static final Identifier ZOMBIE_LOCATION = new Identifier("textures/entity/zombie/zombie.png");
     private static final Identifier ZOMBIE_VILLAGER_LOCATION = new Identifier("textures/entity/zombie/zombie_villager.png");
-    private HumanoidModel zombieModel;
-    private ZombieVillagerModel zombieVillagerModel;
+    private final HumanoidModel zombieModel;
+    private final ZombieVillagerModel zombieVillagerModel;
     protected ArmorLayer zombieArmorLayer;
     protected ZombieVillagerArmorLayer zombieVillagerArmorLayer = new ZombieVillagerArmorLayer(this);
 
@@ -33,11 +33,6 @@ public class ZombieRenderer extends UndeadMobRenderer {
 
     protected Identifier getTextureLocation(ZombieEntity var1) {
         return var1.isVillager() ? ZOMBIE_VILLAGER_LOCATION : ZOMBIE_LOCATION;
-    }
-
-    protected void renderLayers(ZombieEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        this.updateModels(var1);
-        super.renderLayers(var1, var2, var3, var4, var5, var6, var7, var8);
     }
 
     private void updateModels(ZombieEntity var1) {

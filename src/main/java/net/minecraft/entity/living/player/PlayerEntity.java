@@ -184,6 +184,10 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
     @Override
     public void tick() {
         this.noClip = this.isSpectator();
+        if (this.isSpectator()) {
+            this.onGround = false;
+        }
+
         if (this.itemInUse != null) {
             ItemStack var1 = this.inventory.getSelectedItem();
             if (var1 == this.itemInUse) {
@@ -1238,6 +1242,10 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
             double var9 = this.velocityY;
             float var11 = this.flyingSpeed;
             this.flyingSpeed = this.abilities.getFlySpeed();
+            if (this.world.isClient) {
+                System.out.println("flyingSpeed = " + this.flyingSpeed);
+            }
+
             super.moveRelative(var1, var2);
             this.velocityY = var9 * 0.6;
             this.flyingSpeed = var11;

@@ -741,11 +741,11 @@ public class Block {
     }
 
     public boolean isSolid() {
-        return this.isViewBlocking() && !this.isSignalSource();
+        return this.material.isSolidBlocking() && this.isCube() && !this.isSignalSource();
     }
 
     public boolean isViewBlocking() {
-        return this.material.isSolidBlocking() && this.isCube();
+        return this.material.blocksMovement() && this.isCube();
     }
 
     public boolean isCube() {

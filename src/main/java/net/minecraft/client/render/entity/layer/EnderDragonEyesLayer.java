@@ -9,7 +9,7 @@ import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class EnderDragonEyesLayer {
+public class EnderDragonEyesLayer implements EntityRenderLayer {
     private static final Identifier DRAGON_EYES_LOCATION = new Identifier("textures/entity/enderdragon/dragon_eyes.png");
     private final EnderDragonRenderer parent;
 
@@ -34,6 +34,11 @@ public class EnderDragonEyesLayer {
         GL11.glDisable(3042);
         GL11.glEnable(3008);
         GL11.glDepthFunc(515);
+    }
+
+    @Override
+    public boolean colorsWhenDamaged() {
+        return false;
     }
 }
 

@@ -9,7 +9,7 @@ import net.minecraft.entity.living.mob.monster.SpiderEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class SpiderEyesLayer {
+public class SpiderEyesLayer implements EntityRenderLayer {
     private static final Identifier SPIDER_EYES_LOCATION = new Identifier("textures/entity/spider_eyes.png");
     private final SpiderRenderer parent;
 
@@ -36,6 +36,11 @@ public class SpiderEyesLayer {
         this.parent.getModel().render(var1, var2, var3, var5, var6, var7, var8);
         GL11.glDisable(3042);
         GL11.glEnable(3008);
+    }
+
+    @Override
+    public boolean colorsWhenDamaged() {
+        return false;
     }
 }
 

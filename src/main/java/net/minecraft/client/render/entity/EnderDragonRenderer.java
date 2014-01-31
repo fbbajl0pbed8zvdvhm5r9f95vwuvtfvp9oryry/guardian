@@ -18,12 +18,12 @@ public class EnderDragonRenderer extends MobRenderer {
     private static final Identifier ENDER_CRYSTAL_BEAM_LOCATION = new Identifier("textures/entity/endercrystal/endercrystal_beam.png");
     private static final Identifier DRAGON_EXPLODING_LOCATION = new Identifier("textures/entity/enderdragon/dragon_exploding.png");
     private static final Identifier DRAGON_LOCATION = new Identifier("textures/entity/enderdragon/dragon.png");
-    private final EnderDragonEyesLayer f_02916251 = new EnderDragonEyesLayer(this);
-    private final EnderDragonDeathLayer f_27517050 = new EnderDragonDeathLayer();
     protected EnderDragonModel model = (EnderDragonModel)this.model;
 
     public EnderDragonRenderer(EntityRenderDispatcher var1) {
         super(var1, new EnderDragonModel(0.0F), 0.5F);
+        this.addLayer(new EnderDragonEyesLayer(this));
+        this.addLayer(new EnderDragonDeathLayer());
     }
 
     protected void applyRotation(EnderDragonEntity var1, float var2, float var3, float var4) {
@@ -120,12 +120,6 @@ public class EnderDragonRenderer extends MobRenderer {
 
     protected Identifier getTextureLocation(EnderDragonEntity var1) {
         return DRAGON_LOCATION;
-    }
-
-    protected void renderLayers(EnderDragonEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        super.renderLayers(var1, var2, var3, var4, var5, var6, var7, var8);
-        this.f_02916251.render(var1, var2, var3, var4, var5, var6, var7, var8);
-        this.f_27517050.render(var1, var2, var3, var4, var5, var6, var7, var8);
     }
 }
 

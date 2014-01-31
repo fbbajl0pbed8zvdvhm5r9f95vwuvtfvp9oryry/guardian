@@ -9,7 +9,7 @@ import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class CapeLayer {
+public class CapeLayer implements EntityRenderLayer {
     private final PlayerRenderer parent;
 
     public CapeLayer(PlayerRenderer var1) {
@@ -53,9 +53,14 @@ public class CapeLayer {
             GL11.glRotatef(var22 / 2.0F, 0.0F, 0.0F, 1.0F);
             GL11.glRotatef(-var22 / 2.0F, 0.0F, 1.0F, 0.0F);
             GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
-            this.parent.getHandModel().renderCape(0.0625F);
+            this.parent.getModel().renderCape(0.0625F);
             GL11.glPopMatrix();
         }
+    }
+
+    @Override
+    public boolean colorsWhenDamaged() {
+        return false;
     }
 }
 

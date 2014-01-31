@@ -42,8 +42,11 @@ public class EndPortalRenderer extends BlockEntityRenderer {
                 GL11.glBlendFunc(770, 771);
             }
 
-            if (var13 == 1) {
+            if (var13 >= 1) {
                 this.bindTexture(END_PORTAL_LOCATION);
+            }
+
+            if (var13 == 1) {
                 GL11.glEnable(3042);
                 GL11.glBlendFunc(1, 1);
                 var15 = 0.5F;

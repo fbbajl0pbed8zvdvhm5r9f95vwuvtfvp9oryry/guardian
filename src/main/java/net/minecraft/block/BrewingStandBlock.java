@@ -83,7 +83,10 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
     @Override
     public void onPlaced(World var1, BlockPos var2, LivingEntity var3, ItemStack var4) {
         if (var4.hasCustomHoverName()) {
-            ((BrewingStandBlockEntity)var1.getBlockEntity(var2)).setCustomName(var4.getHoverName());
+            BrewingStandBlockEntity var5 = (BrewingStandBlockEntity)var1.getBlockEntity(var2);
+            if (var5 != null) {
+                var5.setCustomName(var4.getHoverName());
+            }
         }
     }
 

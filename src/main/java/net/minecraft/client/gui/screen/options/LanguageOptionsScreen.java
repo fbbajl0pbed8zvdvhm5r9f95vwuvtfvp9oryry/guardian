@@ -28,10 +28,6 @@ public class LanguageOptionsScreen extends Screen {
 
     @Override
     public void init() {
-        boolean var1 = false;
-        if (this.forceUnicodeFontButton != null) {
-        }
-
         this.buttons
             .add(
                 this.forceUnicodeFontButton = new OptionButtonWidget(

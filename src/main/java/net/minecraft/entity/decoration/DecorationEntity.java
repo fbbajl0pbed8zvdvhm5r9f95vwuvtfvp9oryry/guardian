@@ -6,6 +6,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -42,32 +43,33 @@ public abstract class DecorationEntity extends Entity {
         float var3 = this.pos.getY() + 0.5F;
         float var4 = this.pos.getZ() + 0.5F;
         float var5 = 0.4375F;
+        float var6 = this.getPositionOffset(this.getWidth());
+        float var7 = this.getPositionOffset(this.getHeight());
         var2 -= var1.getOffsetX() * 0.4375F;
         var4 -= var1.getOffsetZ() * 0.4375F;
-        var3 += this.getPositionOffset(this.getHeight());
+        var3 += var7;
+        Direction var8 = var1.counterClockwiseY();
+        var2 += var6 * var8.getOffsetX();
+        var4 += var6 * var8.getOffsetZ();
         this.setPosition(var2, var3, var4);
-        float var6 = -0.03125F;
-        float var7 = this.getWidth();
-        float var8 = this.getHeight();
-        float var9 = this.getWidth();
+        float var9 = -0.03125F;
+        float var10 = this.getWidth();
+        float var11 = this.getHeight();
+        float var12 = this.getWidth();
         if (var1.getAxis() == Direction__Axis.Z) {
-            var9 = 0.5F;
+            var12 = 0.5F;
         } else {
-            var7 = 0.5F;
+            var10 = 0.5F;
         }
 
-        var7 /= 32.0F;
-        var8 /= 32.0F;
-        var9 /= 32.0F;
-        this.shape = new Box(var2 - var7 - var6, var3 - var8 - var6, var4 - var9 - var6, var2 + var7 + var6, var3 + var8 + var6, var4 + var9 + var6);
+        var10 /= 32.0F;
+        var11 /= 32.0F;
+        var12 /= 32.0F;
+        this.shape = new Box(var2 - var10 - var9, var3 - var11 - var9, var4 - var12 - var9, var2 + var10 + var9, var3 + var11 + var9, var4 + var12 + var9);
     }
 
     private float getPositionOffset(int var1) {
-        if (var1 == 32) {
-            return 0.5F;
-        } else {
-            return var1 == 64 ? 0.5F : 0.0F;
-        }
+        return var1 % 32 == 0 ? 0.5F : 0.0F;
     }
 
     @Override
@@ -82,6 +84,11 @@ public abstract class DecorationEntity extends Entity {
                 this.onAttack(null);
             }
         }
+
+        if (!this.world.isClient) {
+            ((ServerWorld)this.world).addParticle("townaura", this.shape.minX, this.shape.minY, this.shape.minZ, 0, 0.0, 0.0, 0.0, 1.0);
+            ((ServerWorld)this.world).addParticle("townaura", this.shape.maxX, this.shape.maxY, this.shape.maxZ, 0, 0.0, 0.0, 0.0, 1.0);
+        }
     }
 
     public boolean canSurvive() {
@@ -92,19 +99,20 @@ public abstract class DecorationEntity extends Entity {
         int var1 = Math.max(1, this.getWidth() / 16);
         int var2 = Math.max(1, this.getHeight() / 16);
         BlockPos var3 = this.pos.offset(this.dir.getOpposite());
+        Direction var4 = this.dir.counterClockwiseY();
 
-        for (int var4 = 0; var4 < var1; var4++) {
-            for (int var5 = 0; var5 < var2; var5++) {
-                BlockPos var6 = this.dir.getAxis() == Direction__Axis.Z ? var3.add(var4, var5, 0) : var3.add(0, var5, var4);
-                Block var7 = this.world.getBlock(var6);
-                if (!var7.getMaterial().isSolid() && !DiodeBlock.isDiode(var7)) {
+        for (int var5 = 0; var5 < var1; var5++) {
+            for (int var6 = 0; var6 < var2; var6++) {
+                BlockPos var7 = var3.offset(var4, var5).up(var6);
+                Block var8 = this.world.getBlock(var7);
+                if (!var8.getMaterial().isSolid() && !DiodeBlock.isDiode(var8)) {
                     return false;
                 }
             }
         }
 
-        for (Entity var10 : this.world.getEntities(this, this.shape)) {
-            if (var10 instanceof DecorationEntity) {
+        for (Entity var11 : this.world.getEntities(this, this.shape)) {
+            if (var11 instanceof DecorationEntity) {
                 return false;
             }
         }
@@ -165,7 +173,7 @@ public abstract class DecorationEntity extends Entity {
 
     @Override
     public void writeCustomNbt(NbtCompound var1) {
-        var1.putByte("Direction", (byte)this.dir.getIdHorizontal());
+        var1.putByte("Facing", (byte)this.dir.getIdHorizontal());
         var1.putInt("TileX", this.getBlockPos().getX());
         var1.putInt("TileY", this.getBlockPos().getY());
         var1.putInt("TileZ", this.getBlockPos().getZ());
@@ -174,25 +182,14 @@ public abstract class DecorationEntity extends Entity {
     @Override
     public void readCustomNbt(NbtCompound var1) {
         Direction var2 = null;
+        this.pos = new BlockPos(var1.getInt("TileX"), var1.getInt("TileY"), var1.getInt("TileZ"));
         if (var1.contains("Direction", 99)) {
             var2 = Direction.byIdHorizontal(var1.getByte("Direction"));
-        } else {
-            switch (var1.getByte("Dir")) {
-                case 0:
-                    var2 = Direction.NORTH;
-                    break;
-                case 1:
-                    var2 = Direction.WEST;
-                    break;
-                case 2:
-                    var2 = Direction.SOUTH;
-                    break;
-                case 3:
-                    var2 = Direction.EAST;
-            }
+            this.pos = this.pos.offset(var2);
+        } else if (var1.contains("Facing", 99)) {
+            var2 = Direction.byIdHorizontal(var1.getByte("Facing"));
         }
 
-        this.pos = new BlockPos(var1.getInt("TileX"), var1.getInt("TileY"), var1.getInt("TileZ"));
         this.setDirection(var2);
     }
 

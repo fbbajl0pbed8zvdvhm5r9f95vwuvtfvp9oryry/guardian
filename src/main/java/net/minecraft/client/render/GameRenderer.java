@@ -106,7 +106,7 @@ public class GameRenderer implements ResourceReloadListener {
     private float lastSkyDarkness;
     private boolean thiccFog;
     private final ResourceManager resourceManager;
-    public PostChain shaderEffect;
+    private PostChain shaderEffect;
     private static final Identifier[] SHADERS = new Identifier[]{
         new Identifier("shaders/post/notch.json"),
         new Identifier("shaders/post/fxaa.json"),
@@ -135,6 +135,7 @@ public class GameRenderer implements ResourceReloadListener {
     };
     public static final int SHADER_NONE = SHADERS.length;
     private int shaderIndex = SHADER_NONE;
+    private boolean shadersEnabled = false;
     private double zoom = 1.0;
     private double zoomX;
     private double zoomY;
@@ -173,12 +174,7 @@ public class GameRenderer implements ResourceReloadListener {
     }
 
     public void disableShader() {
-        if (this.shaderEffect != null) {
-            this.shaderEffect.close();
-        }
-
-        this.shaderEffect = null;
-        this.shaderIndex = SHADER_NONE;
+        this.shadersEnabled = !this.shadersEnabled;
     }
 
     public void updateShader(Entity var1) {
@@ -187,6 +183,7 @@ public class GameRenderer implements ResourceReloadListener {
                 this.shaderEffect.close();
             }
 
+            this.shaderEffect = null;
             if (var1 instanceof CreeperEntity) {
                 this.loadShader(new Identifier("shaders/post/creeper.json"));
             } else if (var1 instanceof SpiderEntity) {
@@ -218,12 +215,15 @@ public class GameRenderer implements ResourceReloadListener {
         try {
             this.shaderEffect = new PostChain(this.minecraft.getTextureManager(), this.resourceManager, this.minecraft.getRenderTarget(), var1);
             this.shaderEffect.resize(this.minecraft.width, this.minecraft.height);
+            this.shadersEnabled = true;
         } catch (IOException var3) {
             LOGGER.warn("Failed to load shader: " + var1, var3);
             this.shaderIndex = SHADER_NONE;
+            this.shadersEnabled = false;
         } catch (JsonSyntaxException var4) {
             LOGGER.warn("Failed to load shader: " + var1, var4);
             this.shaderIndex = SHADER_NONE;
+            this.shadersEnabled = false;
         }
     }
 
@@ -233,8 +233,11 @@ public class GameRenderer implements ResourceReloadListener {
             this.shaderEffect.close();
         }
 
+        this.shaderEffect = null;
         if (this.shaderIndex != SHADER_NONE) {
             this.loadShader(SHADERS[this.shaderIndex]);
+        } else {
+            this.updateShader(this.minecraft.getCamera());
         }
     }
 
@@ -868,7 +871,7 @@ public class GameRenderer implements ResourceReloadListener {
                 }
 
                 if (GLX.usePostProcess) {
-                    if (this.shaderEffect != null) {
+                    if (this.shaderEffect != null && this.shadersEnabled) {
                         GL11.glMatrixMode(5890);
                         GL11.glPushMatrix();
                         GL11.glLoadIdentity();

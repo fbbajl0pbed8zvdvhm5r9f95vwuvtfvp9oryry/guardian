@@ -11,15 +11,10 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public class SlimeRenderer extends MobRenderer {
     private static final Identifier SLIME_LOCATION = new Identifier("textures/entity/slime/slime.png");
-    private SlimeOuterLayer f_42241107 = new SlimeOuterLayer(this);
 
-    public SlimeRenderer(EntityRenderDispatcher var1, Model var2, Model var3, float var4) {
-        super(var1, var2, var4);
-    }
-
-    protected void renderLayers(SlimeEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        super.renderLayers(var1, var2, var3, var4, var5, var6, var7, var8);
-        this.f_42241107.render(var1, var2, var3, var4, var5, var6, var7, var8);
+    public SlimeRenderer(EntityRenderDispatcher var1, Model var2, float var3) {
+        super(var1, var2, var3);
+        this.addLayer(new SlimeOuterLayer(this));
     }
 
     protected void applyScale(SlimeEntity var1, float var2) {
