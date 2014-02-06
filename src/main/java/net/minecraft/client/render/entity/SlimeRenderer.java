@@ -17,6 +17,11 @@ public class SlimeRenderer extends MobRenderer {
         this.addLayer(new SlimeOuterLayer(this));
     }
 
+    public void render(SlimeEntity var1, double var2, double var4, double var6, float var8, float var9) {
+        this.shadowSize = 0.25F * var1.getSize();
+        super.render(var1, var2, var4, var6, var8, var9);
+    }
+
     protected void applyScale(SlimeEntity var1, float var2) {
         float var3 = var1.getSize();
         float var4 = (var1.lastStretch + (var1.stretch - var1.lastStretch) * var2) / (var3 * 0.5F + 1.0F);

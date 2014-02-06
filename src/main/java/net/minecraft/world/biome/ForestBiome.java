@@ -127,7 +127,7 @@ public class ForestBiome extends Biome {
                 int var15 = var2.nextInt(16) + 8;
                 int var17 = var2.nextInt(16) + 8;
                 int var10 = var2.nextInt(var1.getHeight(var3.add(var15, 0, var17)).getY() + 32);
-                if (DOUBLE_PLANT.place(var1, var2, new BlockPos(var15, var10, var17))) {
+                if (DOUBLE_PLANT.place(var1, var2, new BlockPos(var3.getX() + var15, var10, var3.getZ() + var17))) {
                     break;
                 }
             }

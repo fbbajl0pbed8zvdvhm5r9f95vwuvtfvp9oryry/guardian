@@ -87,6 +87,10 @@ public class BakedModel__Quad {
         return this.normal;
     }
 
+    public final float m_2216058() {
+        return this.shade;
+    }
+
     public boolean hasTint() {
         return this.tint;
     }

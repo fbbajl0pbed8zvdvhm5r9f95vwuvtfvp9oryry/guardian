@@ -887,7 +887,7 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
 
     @Override
     public double getRideHeight() {
-        return 0.5;
+        return -0.35;
     }
 
     public void attack(Entity var1) {

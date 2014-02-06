@@ -251,7 +251,7 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
         GL11.glTexEnvi(8960, GLX.GL_OPERAND0_ALPHA, 770);
         ((Buffer)this.tintBuffer).position(0);
         if (var7) {
-            this.tintBuffer.put(var4);
+            this.tintBuffer.put(1.0F);
             this.tintBuffer.put(0.0F);
             this.tintBuffer.put(0.0F);
             this.tintBuffer.put(0.3F);

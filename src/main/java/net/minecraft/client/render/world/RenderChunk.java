@@ -200,7 +200,7 @@ public class RenderChunk {
 
     private void endLayer(BlockLayer var1, Entity var2) {
         if (var1 == BlockLayer.TRANSLUCENT && !this.empty[var1.ordinal()]) {
-            this.transparencyState = TESSELATOR.buildState((float)var2.x, (float)var2.y, (float)var2.z);
+            this.transparencyState = TESSELATOR.buildState((float)var2.x, (float)var2.y + var2.getEyeHeight(), (float)var2.z);
         }
 
         this.drawIndex = this.drawIndex + TESSELATOR.end();

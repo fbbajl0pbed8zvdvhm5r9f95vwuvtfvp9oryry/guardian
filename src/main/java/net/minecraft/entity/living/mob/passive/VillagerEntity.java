@@ -51,7 +51,7 @@ import net.minecraft.world.village.trade.TradeOffer;
 import net.minecraft.world.village.trade.TradeOffers;
 import net.minecraft.world.village.trade.Trader;
 
-public class VillagerEntity extends PassiveEntity implements Trader, Npc {
+public class VillagerEntity extends PassiveEntity implements Npc, Trader {
     private int profession;
     private boolean mating;
     private boolean inCaravan;

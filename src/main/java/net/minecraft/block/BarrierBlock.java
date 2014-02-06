@@ -3,7 +3,9 @@ package net.minecraft.block;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class BarrierBlock extends Block {
@@ -13,6 +15,12 @@ public class BarrierBlock extends Block {
         this.setBlastResistance(6000001.0F);
         this.disableStats();
         this.isTranslucent = true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Sprite getSprite(Direction var1, int var2) {
+        return Blocks.REDSTONE_BLOCK.getSprite(var1, var2);
     }
 
     @Override

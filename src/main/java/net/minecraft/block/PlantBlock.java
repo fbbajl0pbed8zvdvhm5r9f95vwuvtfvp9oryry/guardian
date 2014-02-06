@@ -46,7 +46,7 @@ public class PlantBlock extends Block {
     protected void canSurviveOrBreak(World var1, BlockPos var2) {
         if (!this.canSurvive(var1, var2)) {
             this.dropItems(var1, var2, var1.getBlockMetadata(var2), 0);
-            var1.setBlockWithMetadata(var2, Blocks.AIR, 0, 2);
+            var1.setBlockWithMetadata(var2, Blocks.AIR, 0, 3);
         }
     }
 

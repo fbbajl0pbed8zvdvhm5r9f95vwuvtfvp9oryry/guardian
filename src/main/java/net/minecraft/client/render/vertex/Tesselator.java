@@ -289,6 +289,10 @@ public class Tesselator {
             var6 |= var13 << 24 | var14 << 16 | var15 << 8;
         }
 
+        if (this.uncolored) {
+            var6 = -1;
+        }
+
         this.vertexBuffer[var5] = var6;
     }
 

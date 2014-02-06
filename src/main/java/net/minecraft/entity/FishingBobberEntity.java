@@ -100,7 +100,7 @@ public class FishingBobberEntity extends Entity {
         this.thrower = var2;
         this.thrower.fishingBobber = this;
         this.setSize(0.25F, 0.25F);
-        this.setPositionAndAngles(var2.x, var2.y, var2.z, var2.yaw, var2.pitch);
+        this.setPositionAndAngles(var2.x, var2.y + var2.getEyeHeight(), var2.z, var2.yaw, var2.pitch);
         this.x = this.x - MathHelper.cos(this.yaw / 180.0F * (float) Math.PI) * 0.16F;
         this.y -= 0.1F;
         this.z = this.z - MathHelper.sin(this.yaw / 180.0F * (float) Math.PI) * 0.16F;

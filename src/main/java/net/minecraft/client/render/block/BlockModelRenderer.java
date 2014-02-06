@@ -10,6 +10,9 @@ import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.model.BakedModel;
 import net.minecraft.client.resource.model.BakedModel__Quad;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3i;
@@ -35,9 +38,20 @@ public class BlockModelRenderer extends BlockRenderer {
             var6 = var9;
         }
 
-        return Minecraft.isAmbientOcclusionEnabled() && var1.getLight() == 0 && this.model.useAmbientOcclusion()
-            ? this.tesselateWithAmbientOcclusion(var1, var2, var4, var5, var6)
-            : this.tesselateWithoutAmbientOcclusion(var1, var2, var4, var5, var6);
+        boolean var12 = Minecraft.isAmbientOcclusionEnabled() && var1.getLight() == 0 && this.model.useAmbientOcclusion();
+
+        try {
+            return var12
+                ? this.tesselateWithAmbientOcclusion(var1, var2, var4, var5, var6)
+                : this.tesselateWithoutAmbientOcclusion(var1, var2, var4, var5, var6);
+        } catch (Throwable var11) {
+            CrashReport var13 = CrashReport.of(var11, "Tesselating block model");
+            CrashReportCategory var10 = var13.addCategory("Block model being tesselated");
+            CrashReportCategory.addBlockDetails(var10, var2, var1);
+            var10.add("Using AO", var12);
+            var10.add("Model", new BlockModelRenderer__9627170(this));
+            throw new CrashException(var13);
+        }
     }
 
     public boolean tesselateWithAmbientOcclusion(Block var1, BlockPos var2, float var3, float var4, float var5) {
@@ -148,6 +162,68 @@ public class BlockModelRenderer extends BlockRenderer {
         return var20.length;
     }
 
+    private void tesselateFaceWithoutAmbientOcclusion(Block var1, BlockPos var2, Sprite var3, Direction var4, float var5, float var6, float var7, int var8) {
+        Tesselator var9 = Tesselator.INSTANCE;
+        if (this.hasForcedSprite()) {
+            var3 = this.forcedSprite;
+        }
+
+        double var10 = var2.getX();
+        double var12 = var2.getY();
+        double var14 = var2.getZ();
+        if (this.model.isOffset()) {
+            int var16 = var2.getX();
+            int var17 = var2.getY();
+            int var18 = var2.getZ();
+            long var19 = var16 * 3129871 ^ var18 * 116129781L ^ var17;
+            var19 = var19 * var19 * 42317861L + var19 * 11L;
+            if (this.model.isOffsetX()) {
+                var10 += ((float)(var19 >> 16 & 15L) / 15.0F - 0.5) * 0.5;
+            }
+
+            if (this.model.isOffsetY()) {
+                var12 += ((float)(var19 >> 20 & 15L) / 15.0F - 1.0) * 0.2;
+            }
+
+            if (this.model.isOffsetZ()) {
+                var14 += ((float)(var19 >> 24 & 15L) / 15.0F - 0.5) * 0.5;
+            }
+        }
+
+        BakedModel__Quad[] var21 = this.model.getQuads(var4);
+
+        for (int var22 = 0; var22 < var21.length; var22++) {
+            Sprite var23 = var3;
+            if (var23 == null) {
+                var23 = this.getSprite(var1, this.world, var2, var21[var22].getNormal());
+            } else if (var21[var22].m_0967755() && fancyGraphics && !this.hasForcedSprite()) {
+                var23 = var1.getModelSprite(this.world, var2, var21[var22].getNormal());
+            } else if (var21[var22].m_0967755() && !fancyGraphics) {
+                continue;
+            }
+
+            if (var23 != null) {
+                var9.vertices(var21[var22].m_1466324());
+                var9.position(var8, var8, var8, var8);
+                if (var21[var22].hasTint()) {
+                    var9.multiplyColor(var5, var6, var7, 4);
+                    var9.multiplyColor(var5, var6, var7, 3);
+                    var9.multiplyColor(var5, var6, var7, 2);
+                    var9.multiplyColor(var5, var6, var7, 1);
+                } else {
+                    float var25 = var21[var22].m_2216058();
+                    var9.multiplyColor(var25, var25, var25, 4);
+                    var9.multiplyColor(var25, var25, var25, 3);
+                    var9.multiplyColor(var25, var25, var25, 2);
+                    var9.multiplyColor(var25, var25, var25, 1);
+                }
+
+                var9.postPosition(var10, var12, var14);
+                var9.texture(var23);
+            }
+        }
+    }
+
     @Override
     public void tesselateAsItem(Block var1, int var2, float var3) {
         this.prepare(var1);
@@ -209,58 +285,6 @@ public class BlockModelRenderer extends BlockRenderer {
         }
 
         GL11.glTranslatef(0.5F, 0.5F, 0.5F);
-    }
-
-    private void tesselateFaceWithoutAmbientOcclusion(Block var1, BlockPos var2, Sprite var3, Direction var4, float var5, float var6, float var7, int var8) {
-        Tesselator var9 = Tesselator.INSTANCE;
-        if (this.hasForcedSprite()) {
-            var3 = this.forcedSprite;
-        }
-
-        double var10 = var2.getX();
-        double var12 = var2.getY();
-        double var14 = var2.getZ();
-        if (this.model.isOffset()) {
-            int var16 = var2.getX();
-            int var17 = var2.getY();
-            int var18 = var2.getZ();
-            long var19 = var16 * 3129871 ^ var18 * 116129781L ^ var17;
-            var19 = var19 * var19 * 42317861L + var19 * 11L;
-            if (this.model.isOffsetX()) {
-                var10 += ((float)(var19 >> 16 & 15L) / 15.0F - 0.5) * 0.5;
-            }
-
-            if (this.model.isOffsetY()) {
-                var12 += ((float)(var19 >> 20 & 15L) / 15.0F - 1.0) * 0.2;
-            }
-
-            if (this.model.isOffsetZ()) {
-                var14 += ((float)(var19 >> 24 & 15L) / 15.0F - 0.5) * 0.5;
-            }
-        }
-
-        BakedModel__Quad[] var21 = this.model.getQuads(var4);
-
-        for (int var22 = 0; var22 < var21.length; var22++) {
-            Sprite var23 = var3;
-            if (var23 == null) {
-                var23 = this.getSprite(var1, this.world, var2, var21[var22].getNormal());
-            } else if (var21[var22].m_0967755() && fancyGraphics && !this.hasForcedSprite()) {
-                var23 = var1.getModelSprite(this.world, var2, var21[var22].getNormal());
-            }
-
-            var9.vertices(var21[var22].m_1466324());
-            var9.position(var8, var8, var8, var8);
-            if (var21[var22].hasTint()) {
-                var9.multiplyColor(var5, var6, var7, 4);
-                var9.multiplyColor(var5, var6, var7, 3);
-                var9.multiplyColor(var5, var6, var7, 2);
-                var9.multiplyColor(var5, var6, var7, 1);
-            }
-
-            var9.postPosition(var10, var12, var14);
-            var9.texture(var23);
-        }
     }
 
     public void setModel(BakedModel var1) {
