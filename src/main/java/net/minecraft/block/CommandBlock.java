@@ -85,5 +85,10 @@ public class CommandBlock extends BlockWithBlockEntity {
     public int getBaseDropCount(Random var1) {
         return 0;
     }
+
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
 }
 

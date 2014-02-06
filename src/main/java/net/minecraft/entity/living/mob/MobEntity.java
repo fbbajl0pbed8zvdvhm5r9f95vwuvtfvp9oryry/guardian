@@ -39,16 +39,17 @@ import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 
 public abstract class MobEntity extends LivingEntity {
     public int ambientSoundDelay;
     protected int xpDrop;
     private LookControl lookControl;
-    private MovementControl movementControl;
+    protected MovementControl movementControl;
     private JumpControl jumpControl;
     private BodyControl bodyControl;
-    private PathNavigation entityNavigation;
+    protected PathNavigation entityNavigation;
     protected final GoalSelector goalSelector;
     protected final GoalSelector targetSelector;
     private LivingEntity attackTarget;
@@ -57,9 +58,6 @@ public abstract class MobEntity extends LivingEntity {
     protected float[] inventoryDropChances = new float[5];
     private boolean canPickupLoot;
     private boolean persistent;
-    protected float standardPitch;
-    private Entity lookTarget;
-    protected int lookTimer;
     private boolean leashed;
     private Entity leashHolder;
     private NbtCompound leashNbt;
@@ -170,21 +168,35 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     public void animateSpawn() {
-        for (int var1 = 0; var1 < 20; var1++) {
-            double var2 = this.random.nextGaussian() * 0.02;
-            double var4 = this.random.nextGaussian() * 0.02;
-            double var6 = this.random.nextGaussian() * 0.02;
-            double var8 = 10.0;
-            this.world
-                .addParticle(
-                    "explode",
-                    this.x + this.random.nextFloat() * this.width * 2.0F - this.width - var2 * var8,
-                    this.y + this.random.nextFloat() * this.height - var4 * var8,
-                    this.z + this.random.nextFloat() * this.width * 2.0F - this.width - var6 * var8,
-                    var2,
-                    var4,
-                    var6
-                );
+        if (this.world.isClient) {
+            for (int var1 = 0; var1 < 20; var1++) {
+                double var2 = this.random.nextGaussian() * 0.02;
+                double var4 = this.random.nextGaussian() * 0.02;
+                double var6 = this.random.nextGaussian() * 0.02;
+                double var8 = 10.0;
+                this.world
+                    .addParticle(
+                        "explode",
+                        this.x + this.random.nextFloat() * this.width * 2.0F - this.width - var2 * var8,
+                        this.y + this.random.nextFloat() * this.height - var4 * var8,
+                        this.z + this.random.nextFloat() * this.width * 2.0F - this.width - var6 * var8,
+                        var2,
+                        var4,
+                        var6
+                    );
+            }
+        } else {
+            this.world.doEntityEvent(this, (byte)20);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void doEvent(byte var1) {
+        if (var1 == 20) {
+            this.animateSpawn();
+        } else {
+            super.doEvent(var1);
         }
     }
 
@@ -198,12 +210,8 @@ public abstract class MobEntity extends LivingEntity {
 
     @Override
     protected float bodyMovement(float var1, float var2) {
-        if (this.aiEnabled()) {
-            this.bodyControl.tick();
-            return var2;
-        } else {
-            return super.bodyMovement(var1, var2);
-        }
+        this.bodyControl.tick();
+        return var2;
     }
 
     protected String getAmbientSound() {
@@ -322,7 +330,7 @@ public abstract class MobEntity extends LivingEntity {
         super.mobTick();
         this.world.profiler.push("looting");
         if (!this.world.isClient && this.canPickupLoot() && !this.dead && this.world.getGameRules().getBoolean("mobGriefing")) {
-            for (ItemEntity var3 : this.world.getEntitiesOfType(ItemEntity.class, this.shape.grown(1.0, 0.0, 1.0))) {
+            for (ItemEntity var3 : this.world.getEntitiesOfType(ItemEntity.class, this.getShape().grown(1.0, 0.0, 1.0))) {
                 if (!var3.removed && var3.getItem() != null && !var3.hasPickUpDelay()) {
                     this.updateInventory(var3);
                 }
@@ -395,11 +403,6 @@ public abstract class MobEntity extends LivingEntity {
         return true;
     }
 
-    @Override
-    protected boolean aiEnabled() {
-        return false;
-    }
-
     protected boolean canDespawn() {
         return true;
     }
@@ -459,44 +462,6 @@ public abstract class MobEntity extends LivingEntity {
         this.world.profiler.pop();
     }
 
-    @Override
-    protected void aiTick() {
-        super.aiTick();
-        this.sidewaysSpeed = 0.0F;
-        this.forwardSpeed = 0.0F;
-        this.checkDespawn();
-        float var1 = 8.0F;
-        if (this.random.nextFloat() < 0.02F) {
-            PlayerEntity var2 = this.world.getNearestPlayer(this, var1);
-            if (var2 != null) {
-                this.lookTarget = var2;
-                this.lookTimer = 10 + this.random.nextInt(20);
-            } else {
-                this.rotationSpeed = (this.random.nextFloat() - 0.5F) * 20.0F;
-            }
-        }
-
-        if (this.lookTarget != null) {
-            this.lookAt(this.lookTarget, 10.0F, this.getLookPitchSpeed());
-            if (this.lookTimer-- <= 0 || this.lookTarget.removed || this.lookTarget.squaredDistanceTo(this) > var1 * var1) {
-                this.lookTarget = null;
-            }
-        } else {
-            if (this.random.nextFloat() < 0.05F) {
-                this.rotationSpeed = (this.random.nextFloat() - 0.5F) * 20.0F;
-            }
-
-            this.yaw = this.yaw + this.rotationSpeed;
-            this.pitch = this.standardPitch;
-        }
-
-        boolean var4 = this.isInWater();
-        boolean var3 = this.isInLava();
-        if (var4 || var3) {
-            this.jumping = this.random.nextFloat() < 0.8F;
-        }
-    }
-
     public int getLookPitchSpeed() {
         return 40;
     }
@@ -509,7 +474,7 @@ public abstract class MobEntity extends LivingEntity {
             LivingEntity var10 = (LivingEntity)var1;
             var6 = var10.y + var10.getEyeHeight() - (this.y + this.getEyeHeight());
         } else {
-            var6 = (var1.shape.minY + var1.shape.maxY) / 2.0 - (this.y + this.getEyeHeight());
+            var6 = (var1.getShape().minY + var1.getShape().maxY) / 2.0 - (this.y + this.getEyeHeight());
         }
 
         double var14 = MathHelper.sqrt(var4 * var4 + var8 * var8);
@@ -533,16 +498,18 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     public boolean canSpawn() {
-        return this.world.isUnobstructed(this.shape) && this.world.getCollisions(this, this.shape).isEmpty() && !this.world.containsLiquid(this.shape);
+        return this.world.isUnobstructed(this.getShape())
+            && this.world.getCollisions(this, this.getShape()).isEmpty()
+            && !this.world.containsLiquid(this.getShape());
+    }
+
+    public int getLimitPerChunk() {
+        return 4;
     }
 
     @Environment(EnvType.CLIENT)
     public float getShadowScale() {
         return 1.0F;
-    }
-
-    public int getLimitPerChunk() {
-        return 4;
     }
 
     @Override
@@ -610,32 +577,32 @@ public abstract class MobEntity extends LivingEntity {
         }
     }
 
-    protected void addRandomEquipment() {
-        if (this.random.nextFloat() < 0.15F * this.world.getLocalDifficulty(this.x, this.y, this.z)) {
-            int var1 = this.random.nextInt(2);
-            float var2 = this.world.getDifficulty() == Difficulty.HARD ? 0.1F : 0.25F;
+    protected void addRandomEquipment(LocalDifficulty var1) {
+        if (this.random.nextFloat() < 0.15F * var1.getMultiplier()) {
+            int var2 = this.random.nextInt(2);
+            float var3 = this.world.getDifficulty() == Difficulty.HARD ? 0.1F : 0.25F;
             if (this.random.nextFloat() < 0.095F) {
-                var1++;
+                var2++;
             }
 
             if (this.random.nextFloat() < 0.095F) {
-                var1++;
+                var2++;
             }
 
             if (this.random.nextFloat() < 0.095F) {
-                var1++;
+                var2++;
             }
 
-            for (int var3 = 3; var3 >= 0; var3--) {
-                ItemStack var4 = this.getArmor(var3);
-                if (var3 < 3 && this.random.nextFloat() < var2) {
+            for (int var4 = 3; var4 >= 0; var4--) {
+                ItemStack var5 = this.getArmor(var4);
+                if (var4 < 3 && this.random.nextFloat() < var3) {
                     break;
                 }
 
-                if (var4 == null) {
-                    Item var5 = getEquipmentForSlot(var3 + 1, var1);
-                    if (var5 != null) {
-                        this.setEquipment(var3 + 1, new ItemStack(var5));
+                if (var5 == null) {
+                    Item var6 = getEquipmentForSlot(var4 + 1, var2);
+                    if (var6 != null) {
+                        this.setEquipment(var4 + 1, new ItemStack(var6));
                     }
                 }
             }
@@ -718,23 +685,23 @@ public abstract class MobEntity extends LivingEntity {
         }
     }
 
-    protected void enchantEquipment() {
-        float var1 = this.world.getLocalDifficulty(this.x, this.y, this.z);
-        if (this.getDisplayItemInHand() != null && this.random.nextFloat() < 0.25F * var1) {
-            EnchantmentHelper.addRandomEnchantment(this.random, this.getDisplayItemInHand(), (int)(5.0F + var1 * this.random.nextInt(18)));
+    protected void enchantEquipment(LocalDifficulty var1) {
+        float var2 = var1.getMultiplier();
+        if (this.getDisplayItemInHand() != null && this.random.nextFloat() < 0.25F * var2) {
+            EnchantmentHelper.addRandomEnchantment(this.random, this.getDisplayItemInHand(), (int)(5.0F + var2 * this.random.nextInt(18)));
         }
 
-        for (int var2 = 0; var2 < 4; var2++) {
-            ItemStack var3 = this.getArmor(var2);
-            if (var3 != null && this.random.nextFloat() < 0.5F * var1) {
-                EnchantmentHelper.addRandomEnchantment(this.random, var3, (int)(5.0F + var1 * this.random.nextInt(18)));
+        for (int var3 = 0; var3 < 4; var3++) {
+            ItemStack var4 = this.getArmor(var3);
+            if (var4 != null && this.random.nextFloat() < 0.5F * var2) {
+                EnchantmentHelper.addRandomEnchantment(this.random, var4, (int)(5.0F + var2 * this.random.nextInt(18)));
             }
         }
     }
 
-    public EntityData initialize(EntityData var1) {
+    public EntityData initialize(LocalDifficulty var1, EntityData var2) {
         this.getAttribute(EntityAttributes.FOLLOW_RANGE).addModifier(new AttributeModifier("Random spawn bonus", this.random.nextGaussian() * 0.05, 1));
-        return var1;
+        return var2;
     }
 
     public boolean canBeControlledByRider() {
@@ -770,14 +737,14 @@ public abstract class MobEntity extends LivingEntity {
         return this.syncedData.getByte(11) == 1;
     }
 
-    public void setInventoryDropChances(int var1, float var2) {
-        this.inventoryDropChances[var1] = var2;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldShowNameTag() {
         return this.getCustomNameVisibility();
+    }
+
+    public void setInventoryDropChances(int var1, float var2) {
+        this.inventoryDropChances[var1] = var2;
     }
 
     public boolean canPickupLoot() {
@@ -872,7 +839,7 @@ public abstract class MobEntity extends LivingEntity {
             if (this.leashNbt.contains("UUIDMost", 4) && this.leashNbt.contains("UUIDLeast", 4)) {
                 UUID var5 = new UUID(this.leashNbt.getLong("UUIDMost"), this.leashNbt.getLong("UUIDLeast"));
 
-                for (LivingEntity var4 : this.world.getEntitiesOfType(LivingEntity.class, this.shape.grown(10.0, 10.0, 10.0))) {
+                for (LivingEntity var4 : this.world.getEntitiesOfType(LivingEntity.class, this.getShape().grown(10.0, 10.0, 10.0))) {
                     if (var4.getUuid().equals(var5)) {
                         this.leashHolder = var4;
                         break;

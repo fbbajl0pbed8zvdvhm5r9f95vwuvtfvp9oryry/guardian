@@ -81,5 +81,10 @@ public class MushroomBlock extends Block {
         this.insideSprite = var1.registerSprite(this.getSpriteName() + "_" + "inside");
         this.skinStemSprite = var1.registerSprite(this.getSpriteName() + "_" + "skin_stem");
     }
+
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
 }
 

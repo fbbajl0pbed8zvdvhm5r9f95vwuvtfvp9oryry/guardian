@@ -201,7 +201,7 @@ public class SkullBlock extends BlockWithBlockEntity {
                         var16.bodyYaw = var7 == Direction__Axis.X ? 0.0F : 90.0F;
                         var16.onSummoned();
 
-                        for (PlayerEntity var18 : var1.getEntitiesOfType(PlayerEntity.class, var16.shape.grown(50.0, 50.0, 50.0))) {
+                        for (PlayerEntity var18 : var1.getEntitiesOfType(PlayerEntity.class, var16.getShape().grown(50.0, 50.0, 50.0))) {
                             var18.incrementStat(Achievements.SUMMON_WITHER);
                         }
 

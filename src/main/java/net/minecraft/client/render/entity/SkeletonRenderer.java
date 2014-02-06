@@ -2,6 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.entity.layer.ItemInHandLayer;
 import net.minecraft.client.render.model.entity.SkeletonModel;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.mob.monster.SkeletonEntity;
@@ -14,6 +15,8 @@ public class SkeletonRenderer extends UndeadMobRenderer {
 
     public SkeletonRenderer(EntityRenderDispatcher var1) {
         super(var1, new SkeletonModel(), 0.5F);
+        this.addLayer(new ItemInHandLayer(this));
+        this.addLayer(new SkeletonRenderer__7469195(this, this));
     }
 
     protected void applyScale(SkeletonEntity var1, float var2) {

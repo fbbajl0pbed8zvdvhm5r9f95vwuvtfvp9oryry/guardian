@@ -23,18 +23,13 @@ import net.minecraft.world.World;
 public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
     public SnowGolemEntity(World var1) {
         super(var1);
-        this.setSize(0.4F, 1.8F);
+        this.setSize(0.7F, 1.9F);
         this.getNavigation().setCanFloat(true);
         this.goalSelector.addGoal(1, new ProjectileAttackGoal(this, 1.25, 20, 10.0F));
         this.goalSelector.addGoal(2, new WanderAroundGoal(this, 1.0));
         this.goalSelector.addGoal(3, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
         this.goalSelector.addGoal(4, new LookAroundGoal(this));
-        this.targetSelector.addGoal(1, new ActiveTargetGoal(this, MobEntity.class, 0, true, false, Monster.FILTER));
-    }
-
-    @Override
-    public boolean aiEnabled() {
-        return true;
+        this.targetSelector.addGoal(1, new ActiveTargetGoal(this, MobEntity.class, 10, true, false, Monster.FILTER));
     }
 
     @Override
@@ -87,13 +82,19 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
     @Override
     public void doRangedAttack(LivingEntity var1, float var2) {
         SnowballEntity var3 = new SnowballEntity(this.world, this);
-        double var4 = var1.x - this.x;
-        double var6 = var1.y + var1.getEyeHeight() - 1.1F - var3.y;
-        double var8 = var1.z - this.z;
-        float var10 = MathHelper.sqrt(var4 * var4 + var8 * var8) * 0.2F;
-        var3.dispense(var4, var6 + var10, var8, 1.6F, 12.0F);
+        double var4 = var1.y + var1.getEyeHeight() - 1.1F;
+        double var6 = var1.x - this.x;
+        double var8 = var4 - var3.y;
+        double var10 = var1.z - this.z;
+        float var12 = MathHelper.sqrt(var6 * var6 + var10 * var10) * 0.2F;
+        var3.dispense(var6, var8 + var12, var10, 1.6F, 12.0F);
         this.playSound("random.bow", 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
         this.world.addEntity(var3);
+    }
+
+    @Override
+    public float getEyeHeight() {
+        return 1.7F;
     }
 }
 

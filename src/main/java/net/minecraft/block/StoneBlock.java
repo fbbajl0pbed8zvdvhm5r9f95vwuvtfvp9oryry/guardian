@@ -66,5 +66,10 @@ public class StoneBlock extends Block {
             this.sprites[var2] = var1.registerSprite(SPRITE_NAMES[var2]);
         }
     }
+
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
 }
 

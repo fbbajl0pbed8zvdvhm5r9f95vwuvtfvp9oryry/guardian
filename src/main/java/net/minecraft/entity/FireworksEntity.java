@@ -32,7 +32,6 @@ public class FireworksEntity extends Entity {
         this.age = 0;
         this.setSize(0.25F, 0.25F);
         this.setPosition(var2, var4, var6);
-        this.eyeHeight = 0.0F;
         byte var9 = 1;
         if (var8 != null && var8.hasNbt()) {
             this.syncedData.update(8, var8);
@@ -151,12 +150,6 @@ public class FireworksEntity extends Entity {
                 this.syncedData.update(8, var3);
             }
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public float getShadowHeightOffset() {
-        return 0.0F;
     }
 
     @Override

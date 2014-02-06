@@ -37,7 +37,7 @@ public class ClearCommand extends AbstractCommand {
         NbtCompound var7 = null;
         if (var2.length >= 5) {
             try {
-                NbtElement var8 = SnbtParser.parse(var2[4]);
+                NbtElement var8 = SnbtParser.parse(parseString(var2, 4));
                 if (!(var8 instanceof NbtCompound)) {
                     throw new CommandException("commands.clear.tagError", "Not a valid tag");
                 }

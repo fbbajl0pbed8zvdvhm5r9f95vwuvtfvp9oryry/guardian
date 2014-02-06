@@ -114,7 +114,7 @@ public class EnderEyeItem extends Item {
         if (!var2.isClient) {
             BlockPos var5 = var2.findNearestStructure("Stronghold", new BlockPos(var3));
             if (var5 != null) {
-                EnderEyeEntity var6 = new EnderEyeEntity(var2, var3.x, var3.y + 1.62 - var3.eyeHeight, var3.z);
+                EnderEyeEntity var6 = new EnderEyeEntity(var2, var3.x, var3.y, var3.z);
                 var6.setTarget(var5);
                 var2.addEntity(var6);
                 var2.playSound((Entity)var3, "random.bow", 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));

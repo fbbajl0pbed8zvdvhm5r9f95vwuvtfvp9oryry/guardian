@@ -38,13 +38,14 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
 
     public WitchEntity(World var1) {
         super(var1);
+        this.setSize(0.6F, 1.95F);
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(2, new ProjectileAttackGoal(this, 1.0, 60, 10.0F));
         this.goalSelector.addGoal(2, new WanderAroundGoal(this, 1.0));
         this.goalSelector.addGoal(3, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.addGoal(3, new LookAroundGoal(this));
         this.targetSelector.addGoal(1, new RevengeGoal(this, false));
-        this.targetSelector.addGoal(2, new ActiveTargetGoal(this, PlayerEntity.class, 0, true));
+        this.targetSelector.addGoal(2, new ActiveTargetGoal(this, PlayerEntity.class, true));
     }
 
     @Override
@@ -81,11 +82,6 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
         super.initAttributes();
         this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(26.0);
         this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.25);
-    }
-
-    @Override
-    public boolean aiEnabled() {
-        return true;
     }
 
     @Override
@@ -154,7 +150,7 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
                     .addParticle(
                         "witchMagic",
                         this.x + this.random.nextGaussian() * 0.13F,
-                        this.shape.maxY + 0.5 + this.random.nextGaussian() * 0.13F,
+                        this.getShape().maxY + 0.5 + this.random.nextGaussian() * 0.13F,
                         this.z + this.random.nextGaussian() * 0.13F,
                         0.0,
                         0.0,
@@ -201,22 +197,28 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
     public void doRangedAttack(LivingEntity var1, float var2) {
         if (!this.isAgressive()) {
             PotionEntity var3 = new PotionEntity(this.world, this, 32732);
+            double var4 = var1.y + var1.getEyeHeight() - 1.1F;
             var3.pitch -= -20.0F;
-            double var4 = var1.x + var1.velocityX - this.x;
-            double var6 = var1.y + var1.getEyeHeight() - 1.1F - this.y;
-            double var8 = var1.z + var1.velocityZ - this.z;
-            float var10 = MathHelper.sqrt(var4 * var4 + var8 * var8);
-            if (var10 >= 8.0F && !var1.hasStatusEffect(StatusEffect.SLOWNESS)) {
+            double var6 = var1.x + var1.velocityX - this.x;
+            double var8 = var4 - this.y;
+            double var10 = var1.z + var1.velocityZ - this.z;
+            float var12 = MathHelper.sqrt(var6 * var6 + var10 * var10);
+            if (var12 >= 8.0F && !var1.hasStatusEffect(StatusEffect.SLOWNESS)) {
                 var3.setPotionValue(32698);
             } else if (var1.getHealth() >= 8.0F && !var1.hasStatusEffect(StatusEffect.POISON)) {
                 var3.setPotionValue(32660);
-            } else if (var10 <= 3.0F && !var1.hasStatusEffect(StatusEffect.WEAKNESS) && this.random.nextFloat() < 0.25F) {
+            } else if (var12 <= 3.0F && !var1.hasStatusEffect(StatusEffect.WEAKNESS) && this.random.nextFloat() < 0.25F) {
                 var3.setPotionValue(32696);
             }
 
-            var3.dispense(var4, var6 + var10 * 0.2F, var8, 0.75F, 8.0F);
+            var3.dispense(var6, var8 + var12 * 0.2F, var10, 0.75F, 8.0F);
             this.world.addEntity(var3);
         }
+    }
+
+    @Override
+    public float getEyeHeight() {
+        return 1.62F;
     }
 }
 

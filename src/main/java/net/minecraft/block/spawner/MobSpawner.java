@@ -162,7 +162,7 @@ public abstract class MobSpawner {
                 var2 = var11;
             }
         } else if (var1 instanceof LivingEntity && var1.world != null) {
-            ((MobEntity)var1).initialize(null);
+            ((MobEntity)var1).initialize(var1.world.getLocalDifficulty(new BlockPos(var1)), null);
             this.getWorld().addEntity(var1);
         }
 

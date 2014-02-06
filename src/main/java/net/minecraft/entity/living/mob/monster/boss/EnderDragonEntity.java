@@ -166,7 +166,7 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon, M
                         var16 = 10.0;
                     }
 
-                    this.targetY = this.target.shape.minY + var16;
+                    this.targetY = this.target.getShape().minY + var16;
                 } else {
                     this.targetX = this.targetX + this.random.nextGaussian() * 2.0;
                     this.targetZ = this.targetZ + this.random.nextGaussian() * 2.0;
@@ -256,9 +256,9 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon, M
             this.leftWing.tick();
             this.leftWing.setPositionAndAngles(this.x - var7 * 4.5F, this.y + 2.0, this.z - var40 * 4.5F, 0.0F, 0.0F);
             if (!this.world.isClient && this.damagedTimer == 0) {
-                this.flingMobs(this.world.getEntities(this, this.rightWing.shape.grown(4.0, 2.0, 4.0).moved(0.0, -2.0, 0.0)));
-                this.flingMobs(this.world.getEntities(this, this.leftWing.shape.grown(4.0, 2.0, 4.0).moved(0.0, -2.0, 0.0)));
-                this.damageMobs(this.world.getEntities(this, this.head.shape.grown(1.0, 1.0, 1.0)));
+                this.flingMobs(this.world.getEntities(this, this.rightWing.getShape().grown(4.0, 2.0, 4.0).moved(0.0, -2.0, 0.0)));
+                this.flingMobs(this.world.getEntities(this, this.leftWing.getShape().grown(4.0, 2.0, 4.0).moved(0.0, -2.0, 0.0)));
+                this.damageMobs(this.world.getEntities(this, this.head.getShape().grown(1.0, 1.0, 1.0)));
             }
 
             double[] var42 = this.getSegmentProperties(5, 1.0F);
@@ -302,7 +302,7 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon, M
             }
 
             if (!this.world.isClient) {
-                this.restrictMovement = this.destroyBlocks(this.head.shape) | this.destroyBlocks(this.body.shape);
+                this.restrictMovement = this.destroyBlocks(this.head.getShape()) | this.destroyBlocks(this.body.getShape());
             }
         }
     }
@@ -322,7 +322,7 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon, M
 
         if (this.random.nextInt(10) == 0) {
             float var1 = 32.0F;
-            List var2 = this.world.getEntitiesOfType(EnderCrystalEntity.class, this.shape.grown(var1, var1, var1));
+            List var2 = this.world.getEntitiesOfType(EnderCrystalEntity.class, this.getShape().grown(var1, var1, var1));
             EnderCrystalEntity var3 = null;
             double var4 = Double.MAX_VALUE;
 
@@ -339,8 +339,8 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon, M
     }
 
     private void flingMobs(List var1) {
-        double var2 = (this.body.shape.minX + this.body.shape.maxX) / 2.0;
-        double var4 = (this.body.shape.minZ + this.body.shape.maxZ) / 2.0;
+        double var2 = (this.body.getShape().minX + this.body.getShape().maxX) / 2.0;
+        double var4 = (this.body.getShape().minZ + this.body.getShape().maxZ) / 2.0;
 
         for (Entity var7 : var1) {
             if (var7 instanceof LivingEntity) {

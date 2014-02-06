@@ -340,7 +340,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 14w05b");
+        Display.setTitle("Minecraft 14w06a");
         LOGGER.info("LWJGL Version: " + Sys.getVersion());
         Utils__OS var1 = Utils.getOS();
         if (var1 != Utils__OS.MACOS) {
@@ -466,6 +466,8 @@ public class Minecraft implements SnooperPopulator {
             this.options.vsync = false;
             this.options.save();
         }
+
+        this.worldRenderer.loadEntityOutline();
     }
 
     public boolean isUnicode() {
@@ -1574,7 +1576,7 @@ public class Minecraft implements SnooperPopulator {
         SocketAddress var11 = this.server.getConnection().bindLocal();
         Connection var12 = Connection.connectLocal(var11);
         var12.setListener(new ClientLoginNetworkHandler(var12, this, null));
-        var12.send(new HandshakeC2SPacket(9, var11.toString(), 0, NetworkProtocol.LOGIN));
+        var12.send(new HandshakeC2SPacket(10, var11.toString(), 0, NetworkProtocol.LOGIN));
         var12.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = var12;
     }

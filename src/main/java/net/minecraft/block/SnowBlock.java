@@ -33,5 +33,10 @@ public class SnowBlock extends Block {
             var1.removeBlock(var2);
         }
     }
+
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
 }
 

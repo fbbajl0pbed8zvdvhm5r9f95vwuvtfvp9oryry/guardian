@@ -321,7 +321,7 @@ public class ChestBlock extends BlockWithBlockEntity {
 
         LockableMenuProvider var8 = this.getInventory(var1, var2);
         if (var8 != null) {
-            var3.openLockableMenu(var8);
+            var3.openChestMenu(var8);
         }
 
         return true;

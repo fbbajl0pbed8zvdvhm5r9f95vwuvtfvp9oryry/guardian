@@ -65,6 +65,11 @@ public class EffectCommand extends AbstractCommand {
                 var7 = parseInt(var2[3], 0, 255);
             }
 
+            boolean var8 = true;
+            if (var2.length >= 5 && "true".equalsIgnoreCase(var2[4])) {
+                var8 = false;
+            }
+
             if (var6 == 0) {
                 if (!var3.hasStatusEffect(var4)) {
                     throw new CommandException(
@@ -75,16 +80,20 @@ public class EffectCommand extends AbstractCommand {
                 var3.removeStatusEffect(var4);
                 sendSuccess(var1, this, "commands.effect.success.removed", new TranslatableText(StatusEffect.BY_ID[var4].getTranslationKey()), var3.getName());
             } else {
-                StatusEffectInstance var8 = new StatusEffectInstance(var4, var5, var7);
-                var3.addStatusEffect(var8);
-                sendSuccess(var1, this, "commands.effect.success", new TranslatableText(var8.getName()), var4, var7, var3.getName(), var6);
+                StatusEffectInstance var9 = new StatusEffectInstance(var4, var5, var7, false, var8);
+                var3.addStatusEffect(var9);
+                sendSuccess(var1, this, "commands.effect.success", new TranslatableText(var9.getName()), var4, var7, var3.getName(), var6);
             }
         }
     }
 
     @Override
     public List getSuggestions(CommandSource var1, String[] var2) {
-        return var2.length == 1 ? suggestMatching(var2, this.getPlayerNames()) : null;
+        if (var2.length == 1) {
+            return suggestMatching(var2, this.getPlayerNames());
+        } else {
+            return var2.length == 5 ? suggestMatching(var2, "true", "false") : null;
+        }
     }
 
     protected String[] getPlayerNames() {

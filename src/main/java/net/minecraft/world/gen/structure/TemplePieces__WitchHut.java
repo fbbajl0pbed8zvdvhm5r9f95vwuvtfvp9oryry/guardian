@@ -79,7 +79,7 @@ public class TemplePieces__WitchHut extends TemplePieces__ScatteredStructurePiec
                 this.hasWitch = true;
                 WitchEntity var11 = new WitchEntity(var1);
                 var11.setPositionAndAngles(var12 + 0.5, var13, var10 + 0.5, 0.0F, 0.0F);
-                var11.initialize(null);
+                var11.initialize(var1.getLocalDifficulty(new BlockPos(var12, var13, var10)), null);
                 var1.addEntity(var11);
             }
         }

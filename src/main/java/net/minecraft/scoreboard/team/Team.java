@@ -6,6 +6,7 @@ import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.scoreboard.Scoreboard;
+import net.minecraft.text.Formatting;
 
 public class Team extends AbstractTeam {
     private final Scoreboard scoreboard;
@@ -16,11 +17,13 @@ public class Team extends AbstractTeam {
     private String suffix = "";
     private boolean allowFriendlyFire = true;
     private boolean showFriendlyInvisibles = true;
+    private Formatting color;
 
     public Team(Scoreboard var1, String var2) {
         this.scoreboard = var1;
         this.name = var2;
         this.displayName = var2;
+        this.color = Formatting.RESET;
     }
 
     @Override
@@ -117,6 +120,14 @@ public class Team extends AbstractTeam {
     public void unpackFriendlyFlags(int var1) {
         this.setAllowFriendlyFire((var1 & 1) > 0);
         this.setShowFriendlyInvisibles((var1 & 2) > 0);
+    }
+
+    public void setColor(Formatting var1) {
+        this.color = var1;
+    }
+
+    public Formatting getColor() {
+        return this.color;
     }
 }
 

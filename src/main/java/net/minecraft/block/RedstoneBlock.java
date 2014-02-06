@@ -21,5 +21,10 @@ public class RedstoneBlock extends MineralBlock {
     public int getSignal(WorldView var1, BlockPos var2, Direction var3) {
         return 15;
     }
+
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
 }
 

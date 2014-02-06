@@ -45,7 +45,8 @@ public class ParticleCommand extends AbstractCommand {
         "slime",
         "heart",
         "angryVillager",
-        "happyVillager"
+        "happyVillager",
+        "barrier"
     };
     private static final String[] COMPLEX_TYPES = new String[]{"iconcrack_", "blockcrack_", "blockdust_"};
 
@@ -104,11 +105,9 @@ public class ParticleCommand extends AbstractCommand {
 
         if (var2.length > 9) {
             LivingEntity var11 = (LivingEntity)parseEntity(var1, var2[9], LivingEntity.class);
-            if (var11 != null) {
-                var30 = var11.x;
-                var33 = var11.y;
-                var8 = var11.z;
-            }
+            var30 = var11.x;
+            var33 = var11.y;
+            var8 = var11.z;
         }
 
         String var35 = var2[0];

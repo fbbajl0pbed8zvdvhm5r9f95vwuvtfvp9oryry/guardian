@@ -35,7 +35,7 @@ public class BeaconBlock extends BlockWithBlockEntity {
 
         BeaconBlockEntity var8 = (BeaconBlockEntity)var1.getBlockEntity(var2);
         if (var8 != null) {
-            var3.openLockableMenu(var8);
+            var3.openChestMenu(var8);
         }
 
         return true;

@@ -8,5 +8,10 @@ public class SpongeBlock extends Block {
         super(Material.SPONGE);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
+
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
 }
 

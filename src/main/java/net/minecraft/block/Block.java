@@ -414,7 +414,7 @@ public class Block {
         REGISTRY.register(
             94,
             "powered_repeater",
-            new RepeaterBlock(true).setStrength(0.0F).setLight(0.625F).setSounds(WOOD_SOUNDS).setKey("diode").disableStats().setSpriteName("repeater_on")
+            new RepeaterBlock(true).setStrength(0.0F).setSounds(WOOD_SOUNDS).setKey("diode").disableStats().setSpriteName("repeater_on")
         );
         REGISTRY.register(
             95, "stained_glass", new StainedGlassBlock(Material.GLASS).setStrength(0.3F).setSounds(GLASS_SOUNDS).setKey("stainedGlass").setSpriteName("glass")
@@ -1361,6 +1361,11 @@ public class Block {
     @Environment(EnvType.CLIENT)
     public String getItemSpriteName() {
         return null;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getMetadataForRendering() {
+        return -1;
     }
 }
 

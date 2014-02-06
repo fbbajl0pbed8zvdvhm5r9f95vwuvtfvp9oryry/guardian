@@ -42,9 +42,9 @@ public class TradeWithVillagerGoal extends GoToEntityGoal {
                         Item var5 = var3.getItem();
                         if (var5 != Items.BREAD && var5 != Items.POTATO && (var5 != Items.CARROT || var3.size <= 3)) {
                             if (var5 == Items.WHEAT && var3.size > 5) {
-                                int var10 = var3.size / 2 / 3 * 3;
-                                int var7 = var10 / 3;
-                                var3.size -= var10;
+                                int var12 = var3.size / 2 / 3 * 3;
+                                int var7 = var12 / 3;
+                                var3.size -= var12;
                                 var4 = new ItemStack(Items.BREAD, var7, 0);
                             }
                         } else {
@@ -55,17 +55,16 @@ public class TradeWithVillagerGoal extends GoToEntityGoal {
                     }
 
                     if (var4 != null) {
-                        ItemEntity var9 = new ItemEntity(
-                            this.target.world, this.target.x, this.target.y - 0.3F + this.target.getEyeHeight(), this.target.z, var4
-                        );
-                        float var11 = 0.3F;
-                        float var12 = this.target.headYaw;
-                        float var8 = this.target.pitch;
-                        var9.velocityX = -MathHelper.sin(var12 / 180.0F * (float) Math.PI) * MathHelper.cos(var8 / 180.0F * (float) Math.PI) * var11;
-                        var9.velocityZ = MathHelper.cos(var12 / 180.0F * (float) Math.PI) * MathHelper.cos(var8 / 180.0F * (float) Math.PI) * var11;
-                        var9.velocityY = -MathHelper.sin(var8 / 180.0F * (float) Math.PI) * var11 + 0.1F;
-                        var9.setDefaultPickUpDelay();
-                        this.target.world.addEntity(var9);
+                        double var11 = this.target.y - 0.3F + this.target.getEyeHeight();
+                        ItemEntity var13 = new ItemEntity(this.target.world, this.target.x, var11, this.target.z, var4);
+                        float var8 = 0.3F;
+                        float var9 = this.target.headYaw;
+                        float var10 = this.target.pitch;
+                        var13.velocityX = -MathHelper.sin(var9 / 180.0F * (float) Math.PI) * MathHelper.cos(var10 / 180.0F * (float) Math.PI) * var8;
+                        var13.velocityZ = MathHelper.cos(var9 / 180.0F * (float) Math.PI) * MathHelper.cos(var10 / 180.0F * (float) Math.PI) * var8;
+                        var13.velocityY = -MathHelper.sin(var10 / 180.0F * (float) Math.PI) * var8 + 0.1F;
+                        var13.setDefaultPickUpDelay();
+                        this.target.world.addEntity(var13);
                         break;
                     }
                 }

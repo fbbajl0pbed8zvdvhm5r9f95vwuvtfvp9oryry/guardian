@@ -620,7 +620,7 @@ public class TextRenderer implements ResourceReloadListener {
         return var0 >= 'k' && var0 <= 'o' || var0 >= 'K' && var0 <= 'O' || var0 == 'r' || var0 == 'R';
     }
 
-    private static String isolateFormatting(String var0) {
+    public static String isolateFormatting(String var0) {
         String var1 = "";
         int var2 = -1;
         int var3 = var0.length();
@@ -641,6 +641,10 @@ public class TextRenderer implements ResourceReloadListener {
 
     public boolean isBidirectional() {
         return this.bidirectional;
+    }
+
+    public int getColor(char var1) {
+        return this.colors["0123456789abcdef".indexOf(var1)];
     }
 }
 

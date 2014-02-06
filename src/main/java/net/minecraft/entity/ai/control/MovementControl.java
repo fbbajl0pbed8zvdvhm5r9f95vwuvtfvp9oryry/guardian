@@ -5,12 +5,12 @@ import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.MathHelper;
 
 public class MovementControl {
-    private MobEntity mob;
-    private double x;
-    private double y;
-    private double z;
-    private double speed;
-    private boolean moving;
+    protected MobEntity mob;
+    protected double x;
+    protected double y;
+    protected double z;
+    protected double speed;
+    protected boolean moving;
 
     public MovementControl(MobEntity var1) {
         this.mob = var1;
@@ -39,7 +39,7 @@ public class MovementControl {
         this.mob.setForwardsSpeed(0.0F);
         if (this.moving) {
             this.moving = false;
-            int var1 = MathHelper.floor(this.mob.shape.minY + 0.5);
+            int var1 = MathHelper.floor(this.mob.getShape().minY + 0.5);
             double var2 = this.x - this.mob.x;
             double var4 = this.z - this.mob.z;
             double var6 = this.y - var1;
@@ -55,7 +55,7 @@ public class MovementControl {
         }
     }
 
-    private float clampAndWrapAngle(float var1, float var2, float var3) {
+    protected float clampAndWrapAngle(float var1, float var2, float var3) {
         float var4 = MathHelper.wrapDegrees(var2 - var1);
         if (var4 > var3) {
             var4 = var3;
@@ -65,7 +65,26 @@ public class MovementControl {
             var4 = -var3;
         }
 
-        return var1 + var4;
+        float var5 = var1 + var4;
+        if (var5 < 0.0F) {
+            var5 += 360.0F;
+        } else if (var5 > 360.0F) {
+            var5 -= 360.0F;
+        }
+
+        return var5;
+    }
+
+    public double getX() {
+        return this.x;
+    }
+
+    public double getY() {
+        return this.y;
+    }
+
+    public double getZ() {
+        return this.z;
     }
 }
 

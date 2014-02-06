@@ -28,7 +28,7 @@ public class EnderEyeEntity extends Entity {
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRender(double var1) {
-        double var3 = this.shape.getAverageSideLength() * 4.0;
+        double var3 = this.getShape().getAverageSideLength() * 4.0;
         var3 *= 64.0;
         return var1 < var3 * var3;
     }
@@ -38,7 +38,6 @@ public class EnderEyeEntity extends Entity {
         this.lifespan = 0;
         this.setSize(0.25F, 0.25F);
         this.setPosition(var2, var4, var6);
-        this.eyeHeight = 0.0F;
     }
 
     public void setTarget(BlockPos var1) {
@@ -178,12 +177,6 @@ public class EnderEyeEntity extends Entity {
     @Override
     public float getBrightness(float var1) {
         return 1.0F;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public float getShadowHeightOffset() {
-        return 0.0F;
     }
 
     @Environment(EnvType.CLIENT)

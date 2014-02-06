@@ -5,6 +5,7 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
 import net.minecraft.scoreboard.team.Team;
+import net.minecraft.text.Formatting;
 import net.minecraft.world.saveddata.SavedData;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -51,6 +52,10 @@ public class SavedScoreboardData extends SavedData {
             NbtCompound var3 = var1.getCompound(var2);
             Team var4 = this.scoreboard.addTeam(var3.getString("Name"));
             var4.setDisplayName(var3.getString("DisplayName"));
+            if (var3.contains("TeamColor", 8)) {
+                var4.setColor(Formatting.byName(var3.getString("TeamColor")));
+            }
+
             var4.setPrefix(var3.getString("Prefix"));
             var4.setSuffix(var3.getString("Suffix"));
             if (var3.contains("AllowFriendlyFire", 99)) {
@@ -96,6 +101,9 @@ public class SavedScoreboardData extends SavedData {
             ScoreboardObjective var4 = this.scoreboard.getObjective(var3.getString("Objective"));
             ScoreboardScore var5 = this.scoreboard.getScore(var3.getString("Name"), var4);
             var5.set(var3.getInt("Score"));
+            if (var3.contains("Locked")) {
+                var5.setLocked(var3.getBoolean("Locked"));
+            }
         }
     }
 
@@ -118,6 +126,10 @@ public class SavedScoreboardData extends SavedData {
             NbtCompound var5 = new NbtCompound();
             var5.putString("Name", var4.getName());
             var5.putString("DisplayName", var4.getDisplayName());
+            if (var4.getColor().getId() >= 0) {
+                var5.putString("TeamColor", var4.getColor().getName());
+            }
+
             var5.putString("Prefix", var4.getPrefix());
             var5.putString("Suffix", var4.getSuffix());
             var5.putBoolean("AllowFriendlyFire", var4.allowFriendlyFire());
@@ -174,6 +186,7 @@ public class SavedScoreboardData extends SavedData {
             var5.putString("Name", var4.getOwner());
             var5.putString("Objective", var4.getObjective().getName());
             var5.putInt("Score", var4.get());
+            var5.putBoolean("Locked", var4.isLocked());
             var1.addElement(var5);
         }
 

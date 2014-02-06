@@ -46,6 +46,13 @@ public class ServerScoreboard extends Scoreboard {
     }
 
     @Override
+    public void onScoreRemoved(String var1, ScoreboardObjective var2) {
+        super.onScoreRemoved(var1, var2);
+        this.server.getPlayerManager().sendPacket(new ScoreboardScoreS2CPacket(var1, var2));
+        this.markDirty();
+    }
+
+    @Override
     public void setDisplayObjective(int var1, ScoreboardObjective var2) {
         ScoreboardObjective var3 = this.getDisplayObjective(var1);
         super.setDisplayObjective(var1, var2);

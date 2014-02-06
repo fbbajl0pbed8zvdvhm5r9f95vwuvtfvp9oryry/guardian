@@ -103,5 +103,10 @@ public class FlowerBlock extends PlantBlock {
 
         return 0;
     }
+
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
 }
 

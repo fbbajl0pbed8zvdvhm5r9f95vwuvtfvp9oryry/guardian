@@ -2,11 +2,11 @@ package net.minecraft.entity.living.mob.water;
 
 import net.minecraft.entity.SpawnableEntity;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.living.mob.PathFinderMobEntity;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.world.World;
 
-public abstract class WaterMobEntity extends PathFinderMobEntity implements SpawnableEntity {
+public abstract class WaterMobEntity extends MobEntity implements SpawnableEntity {
     public WaterMobEntity(World var1) {
         super(var1);
     }
@@ -18,7 +18,7 @@ public abstract class WaterMobEntity extends PathFinderMobEntity implements Spaw
 
     @Override
     public boolean canSpawn() {
-        return this.world.isUnobstructed(this.shape);
+        return this.world.isUnobstructed(this.getShape());
     }
 
     @Override
@@ -49,6 +49,11 @@ public abstract class WaterMobEntity extends PathFinderMobEntity implements Spaw
         } else {
             this.setBreath(300);
         }
+    }
+
+    @Override
+    public boolean hasLiquidCollision() {
+        return false;
     }
 }
 

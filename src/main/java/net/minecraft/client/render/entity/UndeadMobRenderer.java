@@ -27,16 +27,6 @@ public class UndeadMobRenderer extends MobRenderer {
         this.addLayer(new WornSkullLayer(this.dispatcher, var2.head));
     }
 
-    @Override
-    public void render(MobEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        double var10 = var4 - var1.eyeHeight;
-        if (var1.isSneaking()) {
-            var10 -= 0.125;
-        }
-
-        super.render(var1, var2, var10, var6, var8, var9);
-    }
-
     protected Identifier getTextureLocation(MobEntity var1) {
         return STEVE_LOCATION;
     }

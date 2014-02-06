@@ -41,7 +41,7 @@ public class LookAtEntityGoal extends Goal {
         if (this.tagetType == PlayerEntity.class) {
             this.targetEntity = this.mob.world.getNearestPlayer(this.mob, this.range);
         } else {
-            this.targetEntity = this.mob.world.getNearestEntity(this.tagetType, this.mob.shape.grown(this.range, 3.0, this.range), this.mob);
+            this.targetEntity = this.mob.world.getNearestEntity(this.tagetType, this.mob.getShape().grown(this.range, 3.0, this.range), this.mob);
         }
 
         return this.targetEntity != null;

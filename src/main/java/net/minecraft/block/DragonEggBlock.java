@@ -37,7 +37,7 @@ public class DragonEggBlock extends Block {
         if (FallingBlock.canFallThrough(var1, var2.down()) && var2.getY() >= 0) {
             byte var3 = 32;
             if (!FallingBlock.fallImmediately && var1.isAreaLoaded(var2.add(-var3, -var3, -var3), var2.add(var3, var3, var3))) {
-                FallingBlockEntity var5 = new FallingBlockEntity(var1, var2.getX() + 0.5F, var2.getY() + 0.5F, var2.getZ() + 0.5F, this);
+                FallingBlockEntity var5 = new FallingBlockEntity(var1, var2.getX() + 0.5F, var2.getY(), var2.getZ() + 0.5F, this);
                 var1.addEntity(var5);
             } else {
                 var1.removeBlock(var2);

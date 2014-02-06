@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import java.awt.Color;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -376,14 +377,17 @@ public abstract class Biome {
     }
 
     public List getSpawnEntries(MobCategory var1) {
-        if (var1 == MobCategory.MONSTER) {
-            return this.monsterEntries;
-        } else if (var1 == MobCategory.CREATURE) {
-            return this.passiveEntries;
-        } else if (var1 == MobCategory.WATER_CREATURE) {
-            return this.waterEntries;
-        } else {
-            return var1 == MobCategory.AMBIENT ? this.ambientEntries : null;
+        switch (var1) {
+            case MONSTER:
+                return this.monsterEntries;
+            case CREATURE:
+                return this.passiveEntries;
+            case WATER_CREATURE:
+                return this.waterEntries;
+            case AMBIENT:
+                return this.ambientEntries;
+            default:
+                return Collections.emptyList();
         }
     }
 

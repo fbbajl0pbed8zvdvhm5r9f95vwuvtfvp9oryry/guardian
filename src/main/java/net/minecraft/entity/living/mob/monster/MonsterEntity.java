@@ -6,7 +6,6 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
@@ -49,28 +48,12 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
     }
 
     @Override
-    protected Entity findTarget() {
-        PlayerEntity var1 = this.world.getNearestPlayerToAttack(this, 16.0);
-        return var1 != null && this.canSee(var1) ? var1 : null;
-    }
-
-    @Override
     public boolean takeDamage(DamageSource var1, float var2) {
         if (this.isInvulnerable(var1)) {
             return false;
-        }
-
-        if (super.takeDamage(var1, var2)) {
+        } else if (super.takeDamage(var1, var2)) {
             Entity var3 = var1.getAttacker();
-            if (this.rider != var3 && this.vehicle != var3) {
-                if (var3 != this) {
-                    this.walkTarget = var3;
-                }
-
-                return true;
-            } else {
-                return true;
-            }
+            return this.rider != var3 && this.vehicle != var3 ? true : true;
         } else {
             return false;
         }
@@ -126,20 +109,12 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
     }
 
     @Override
-    protected void targetInSight(Entity var1, float var2) {
-        if (this.attackTimer <= 0 && var2 < 2.0F && var1.shape.maxY > this.shape.minY && var1.shape.minY < this.shape.maxY) {
-            this.attackTimer = 20;
-            this.tryDamage(var1);
-        }
-    }
-
-    @Override
     public float getPathfindingFavor(BlockPos var1) {
         return 0.5F - this.world.getBrightness(var1);
     }
 
     protected boolean canSpawnAtLightLevel() {
-        BlockPos var1 = new BlockPos(this.x, this.shape.minY, this.z);
+        BlockPos var1 = new BlockPos(this.x, this.getShape().minY, this.z);
         if (this.world.getLight(LightType.SKY, var1) > this.random.nextInt(32)) {
             return false;
         }

@@ -8,6 +8,7 @@ import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.WorldView;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -16,27 +17,27 @@ public class AnvilRenderer extends BlockRenderer {
     public boolean tesselateInWorld(Block var1, BlockPos var2) {
         var1.updateShape(this.world, var2);
         this.prepare(var1);
-        return this.tesselateAnvil((AnvilBlock)var1, var2, this.world.getBlockMetadata(var2));
+        return this.tesselateAnvil((AnvilBlock)var1, var2, this.world, this.world.getBlockMetadata(var2));
     }
 
-    public boolean tesselateAnvil(AnvilBlock var1, BlockPos var2, int var3) {
-        Tesselator var4 = Tesselator.INSTANCE;
-        var4.brightness(var1.getLightColor(this.world, var2));
-        int var5 = var1.getColor(this.world, var2);
-        float var6 = (var5 >> 16 & 0xFF) / 255.0F;
-        float var7 = (var5 >> 8 & 0xFF) / 255.0F;
-        float var8 = (var5 & 0xFF) / 255.0F;
+    public boolean tesselateAnvil(AnvilBlock var1, BlockPos var2, WorldView var3, int var4) {
+        Tesselator var5 = Tesselator.INSTANCE;
+        var5.brightness(var1.getLightColor(var3, var2));
+        int var6 = var1.getColor(var3, var2);
+        float var7 = (var6 >> 16 & 0xFF) / 255.0F;
+        float var8 = (var6 >> 8 & 0xFF) / 255.0F;
+        float var9 = (var6 & 0xFF) / 255.0F;
         if (GameRenderer.anaglyphEnabled) {
-            float var9 = (var6 * 30.0F + var7 * 59.0F + var8 * 11.0F) / 100.0F;
-            float var10 = (var6 * 30.0F + var7 * 70.0F) / 100.0F;
-            float var11 = (var6 * 30.0F + var8 * 70.0F) / 100.0F;
-            var6 = var9;
+            float var10 = (var7 * 30.0F + var8 * 59.0F + var9 * 11.0F) / 100.0F;
+            float var11 = (var7 * 30.0F + var8 * 70.0F) / 100.0F;
+            float var12 = (var7 * 30.0F + var9 * 70.0F) / 100.0F;
             var7 = var10;
             var8 = var11;
+            var9 = var12;
         }
 
-        var4.color(var6, var7, var8);
-        return this.tesselateAnvil(var1, var2, var3, false);
+        var5.color(var7, var8, var9);
+        return this.tesselateAnvil(var1, var2, var4, false);
     }
 
     private boolean tesselateAnvil(AnvilBlock var1, BlockPos var2, int var3, boolean var4) {

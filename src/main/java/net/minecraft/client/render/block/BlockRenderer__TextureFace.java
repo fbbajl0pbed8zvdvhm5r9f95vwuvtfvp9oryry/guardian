@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
-enum BlockRenderer__TextureFace {
+public enum BlockRenderer__TextureFace {
     DOWN(
         new BlockRenderer__TextureFace__Vertex(
             BlockRenderer__SizeData.WEST, BlockRenderer__SizeData.EAST, BlockRenderer__SizeData.NORTH, BlockRenderer__SizeData.SOUTH, null
@@ -104,7 +104,7 @@ enum BlockRenderer__TextureFace {
     );
 
     private static final BlockRenderer__TextureFace[] ALL = new BlockRenderer__TextureFace[6];
-    private final BlockRenderer__TextureFace__Vertex vertex1;
+    protected final BlockRenderer__TextureFace__Vertex vertex1;
     private final BlockRenderer__TextureFace__Vertex vertex2;
     private final BlockRenderer__TextureFace__Vertex vertex3;
     private final BlockRenderer__TextureFace__Vertex vertex4;

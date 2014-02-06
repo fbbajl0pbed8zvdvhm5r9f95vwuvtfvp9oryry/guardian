@@ -108,6 +108,7 @@ public class EntityRenderDispatcher {
     public double cameraX;
     public double cameraY;
     public double cameraZ;
+    private boolean solidRender = false;
     public static boolean renderHitboxes;
 
     private EntityRenderDispatcher() {
@@ -251,13 +252,19 @@ public class EntityRenderDispatcher {
             if (var11 != null && this.textureManager != null) {
                 if (!var11.isStatic() || var10) {
                     try {
+                        if (var11 instanceof LivingEntityRenderer) {
+                            ((LivingEntityRenderer)var11).setSolidRender(this.solidRender);
+                        }
+
                         var11.render(var1, var2, var4, var6, var8, var9);
                     } catch (Throwable var18) {
                         throw new CrashException(CrashReport.of(var18, "Rendering entity in world"));
                     }
 
                     try {
-                        var11.postRender(var1, var2, var4, var6, var8, var9);
+                        if (!this.solidRender) {
+                            var11.postRender(var1, var2, var4, var6, var8, var9);
+                        }
                     } catch (Throwable var17) {
                         throw new CrashException(CrashReport.of(var17, "Post-rendering entity in world"));
                     }
@@ -297,6 +304,10 @@ public class EntityRenderDispatcher {
         float var10 = var1.width / 2.0F;
         Box var11 = new Box(var2 - var10, var4, var6 - var10, var2 + var10, var4 + var1.height, var6 + var10);
         WorldRenderer.renderOutline(var11, 16777215);
+        float var12 = 0.01F;
+        WorldRenderer.renderOutline(
+            new Box(var2 - var10, var4 + var1.getEyeHeight() - 0.01F, var6 - var10, var2 + var10, var4 + var1.getEyeHeight() + 0.01F, var6 + var10), 16711680
+        );
         GL11.glEnable(3553);
         GL11.glEnable(2896);
         GL11.glEnable(2884);
@@ -323,6 +334,10 @@ public class EntityRenderDispatcher {
         for (EntityRenderer var3 : this.renderers.values()) {
             var3.registerSprites(var1);
         }
+    }
+
+    public void setSolidRender(boolean var1) {
+        this.solidRender = var1;
     }
 }
 

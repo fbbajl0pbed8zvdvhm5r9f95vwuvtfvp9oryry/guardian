@@ -7,6 +7,7 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 
 public class CaveSpiderEntity extends SpiderEntity {
@@ -44,8 +45,13 @@ public class CaveSpiderEntity extends SpiderEntity {
     }
 
     @Override
-    public EntityData initialize(EntityData var1) {
-        return var1;
+    public EntityData initialize(LocalDifficulty var1, EntityData var2) {
+        return var2;
+    }
+
+    @Override
+    public float getEyeHeight() {
+        return 0.45F;
     }
 }
 

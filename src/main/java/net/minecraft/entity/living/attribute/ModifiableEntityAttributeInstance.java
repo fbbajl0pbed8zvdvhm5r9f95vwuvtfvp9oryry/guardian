@@ -70,6 +70,11 @@ public class ModifiableEntityAttributeInstance implements EntityAttributeInstanc
     }
 
     @Override
+    public boolean hasModifier(AttributeModifier var1) {
+        return this.modifiersById.get(var1.getId()) != null;
+    }
+
+    @Override
     public void addModifier(AttributeModifier var1) {
         if (this.getModifier(var1.getId()) != null) {
             throw new IllegalArgumentException("Modifier is already applied on this attribute!");

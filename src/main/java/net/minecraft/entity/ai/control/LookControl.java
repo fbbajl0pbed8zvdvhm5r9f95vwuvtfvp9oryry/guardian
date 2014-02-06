@@ -23,7 +23,7 @@ public class LookControl {
         if (var1 instanceof LivingEntity) {
             this.lookY = var1.y + var1.getEyeHeight();
         } else {
-            this.lookY = (var1.shape.minY + var1.shape.maxY) / 2.0;
+            this.lookY = (var1.getShape().minY + var1.getShape().maxY) / 2.0;
         }
 
         this.lookZ = var1.z;

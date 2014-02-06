@@ -34,7 +34,7 @@ public class WornSkullLayer implements EntityRenderLayer {
             this.model.transform(0.0625F);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             if (var10 instanceof BlockItem) {
-                if (BlockRenderDispatcher.isItem3d(Block.byItem(var10).getRenderType())) {
+                if (BlockRenderDispatcher.INSTANCE.isItem3d(Block.byItem(var10), var9.getMetadata())) {
                     float var11 = 0.625F;
                     GL11.glTranslatef(0.0F, -0.25F, 0.0F);
                     GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);

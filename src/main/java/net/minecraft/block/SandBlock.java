@@ -47,5 +47,10 @@ public class SandBlock extends FallingBlock {
         var3.add(new ItemStack(var1, 1, 0));
         var3.add(new ItemStack(var1, 1, 1));
     }
+
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
 }
 

@@ -34,26 +34,26 @@ public class BlockRenderer {
     protected double minZ;
     protected double maxZ;
     private boolean inItemFrame;
-    private boolean maxAmbientOcclusion;
+    protected boolean maxAmbientOcclusion;
     private final Minecraft minecraft;
-    private boolean ambientOcclusion;
-    private final BlockRenderer__AmbientOcclusionFace ambientOcclusionFace = new BlockRenderer__AmbientOcclusionFace(this);
-    private int vertex1Brightness;
-    private int vertex2Brightness;
-    private int vertex3Brightness;
-    private int vertex4Brightness;
-    private float vertex1R;
-    private float vertex2R;
-    private float vertex3R;
-    private float vertex4R;
-    private float vertex1G;
-    private float vertex2G;
-    private float vertex3G;
-    private float vertex4G;
-    private float vertex1B;
-    private float vertex2B;
-    private float vertex3B;
-    private float vertex4B;
+    protected boolean ambientOcclusion;
+    protected final BlockRenderer__AmbientOcclusionFace ambientOcclusionFace = new BlockRenderer__AmbientOcclusionFace(this);
+    protected int vertex1Brightness;
+    protected int vertex2Brightness;
+    protected int vertex3Brightness;
+    protected int vertex4Brightness;
+    protected float vertex1R;
+    protected float vertex2R;
+    protected float vertex3R;
+    protected float vertex4R;
+    protected float vertex1G;
+    protected float vertex2G;
+    protected float vertex3G;
+    protected float vertex4G;
+    protected float vertex1B;
+    protected float vertex2B;
+    protected float vertex3B;
+    protected float vertex4B;
     protected final double[] textureU = new double[4];
     protected final double[] textureV = new double[4];
     protected final double[] vertices = new double[6];
@@ -206,7 +206,7 @@ public class BlockRenderer {
         return this.tesselateBlock(var1, var2);
     }
 
-    public void tesselateTorch(Block var1, double var2, double var4, double var6, double var8, double var10, int var12) {
+    protected void tesselateTorch(Block var1, double var2, double var4, double var6, double var8, double var10, int var12) {
         Tesselator var13 = Tesselator.INSTANCE;
         Sprite var14 = this.getSprite(var1, Direction.DOWN, var12);
         if (this.hasForcedSprite()) {
@@ -299,10 +299,8 @@ public class BlockRenderer {
 
         for (Direction var9 : Direction.values()) {
             BlockRenderer__AdjacencyData var10 = BlockRenderer__AdjacencyData.byDirection(var9);
-            var5.color(
-                BlockRenderer__AdjacencyData.m_9091965(var10), BlockRenderer__AdjacencyData.m_9091965(var10), BlockRenderer__AdjacencyData.m_9091965(var10)
-            );
-            this.tesselateFace(-0.5, -0.5, -0.5, this.getSprite(var1, var9, var4), var9);
+            var5.color(var10.weight, var10.weight, var10.weight);
+            this.tesselateFace(-0.5, 0.0, -0.5, this.getSprite(var1, var9, var4), var9);
         }
 
         var5.end();
@@ -376,27 +374,15 @@ public class BlockRenderer {
                 boolean var15 = var12.getAxisDirection() == Direction__AxisDirection.POSITIVE && this.faceShape[var12.getId()] < 1.0;
                 var6.brightness(!var14 && !var15 ? var1.getLightColor(this.world, var2.offset(var12)) : var8);
                 if (var1.hasColor(var12)) {
-                    var6.color(
-                        BlockRenderer__AdjacencyData.m_9091965(var13) * var3,
-                        BlockRenderer__AdjacencyData.m_9091965(var13) * var4,
-                        BlockRenderer__AdjacencyData.m_9091965(var13) * var5
-                    );
+                    var6.color(var13.weight * var3, var13.weight * var4, var13.weight * var5);
                 } else {
-                    var6.color(
-                        BlockRenderer__AdjacencyData.m_9091965(var13),
-                        BlockRenderer__AdjacencyData.m_9091965(var13),
-                        BlockRenderer__AdjacencyData.m_9091965(var13)
-                    );
+                    var6.color(var13.weight, var13.weight, var13.weight);
                 }
 
                 this.tesselateFace(var2, this.getSprite(var1, this.world, var2, var12), var12);
                 Sprite var16 = var1.getModelSprite(this.world, var2, var12);
                 if (var16 != null && fancyGraphics && !this.hasForcedSprite()) {
-                    var6.color(
-                        BlockRenderer__AdjacencyData.m_9091965(var13) * var3,
-                        BlockRenderer__AdjacencyData.m_9091965(var13) * var4,
-                        BlockRenderer__AdjacencyData.m_9091965(var13) * var5
-                    );
+                    var6.color(var13.weight * var3, var13.weight * var4, var13.weight * var5);
                     this.tesselateFace(var2, var16, var12);
                 }
 
@@ -415,28 +401,27 @@ public class BlockRenderer {
         BlockRenderer__TextureFace var9 = BlockRenderer__TextureFace.byDirection(var8);
         int var10 = var8.getId();
         BlockRenderer__BlockFace var11 = BlockRenderer__BlockFace.byDirection(var8);
-        int[] var12 = BlockRenderer__BlockFace__Vertex.m_7312961(BlockRenderer__BlockFace.m_2183357(var11));
-        int[] var13 = BlockRenderer__BlockFace__Vertex.m_7312961(BlockRenderer__BlockFace.m_1562104(var11));
-        int[] var14 = BlockRenderer__BlockFace__Vertex.m_7312961(BlockRenderer__BlockFace.m_1563826(var11));
-        int[] var15 = BlockRenderer__BlockFace__Vertex.m_7312961(BlockRenderer__BlockFace.m_9605927(var11));
+        int[] var12 = var11.vertex1.data;
+        int[] var13 = var11.vertex2.data;
+        int[] var14 = var11.vertex3.data;
+        int[] var15 = var11.vertex4.data;
         Tesselator var16 = Tesselator.INSTANCE;
         if (this.hasForcedSprite()) {
             var7 = this.forcedSprite;
         }
 
-        BlockRenderer__TextureFace__Vertex var17 = BlockRenderer__TextureFace.m_3273684(var9);
-        if (this.faceShape[BlockRenderer__SizeData.m_6720750(BlockRenderer__TextureFace__Vertex.m_2199875(var17))] >= 0.0
-            && this.faceShape[BlockRenderer__SizeData.m_6720750(BlockRenderer__TextureFace__Vertex.m_7918907(var17))] <= 1.0) {
-            this.textureU[0] = var7.getU(this.textureDelta[BlockRenderer__SizeData.m_6720750(BlockRenderer__TextureFace__Vertex.m_2199875(var17))]);
-            this.textureU[3] = var7.getU(this.textureDelta[BlockRenderer__SizeData.m_6720750(BlockRenderer__TextureFace__Vertex.m_7918907(var17))]);
+        BlockRenderer__TextureFace__Vertex var17 = var9.vertex1;
+        if (this.faceShape[var17.vertex1.shape] >= 0.0 && this.faceShape[var17.vertex3.shape] <= 1.0) {
+            this.textureU[0] = var7.getU(this.textureDelta[var17.vertex1.shape]);
+            this.textureU[3] = var7.getU(this.textureDelta[var17.vertex3.shape]);
         } else {
             this.textureU[0] = var7.getUMin();
             this.textureU[3] = var7.getUMax();
         }
 
         if (this.f_6743778 && (var8 == Direction.NORTH || var8 == Direction.EAST)) {
-            this.textureU[3] = var7.getU(16.0 - this.textureDelta[BlockRenderer__SizeData.m_6720750(BlockRenderer__TextureFace__Vertex.m_2199875(var17))]);
-            this.textureU[0] = var7.getU(16.0 - this.textureDelta[BlockRenderer__SizeData.m_6720750(BlockRenderer__TextureFace__Vertex.m_7918907(var17))]);
+            this.textureU[3] = var7.getU(16.0 - this.textureDelta[var17.vertex1.shape]);
+            this.textureU[0] = var7.getU(16.0 - this.textureDelta[var17.vertex3.shape]);
         }
 
         if (this.renderFlipped && !var8.getAxis().isVertical()) {
@@ -447,10 +432,9 @@ public class BlockRenderer {
 
         this.textureU[1] = this.textureU[3];
         this.textureU[2] = this.textureU[0];
-        if (this.faceShape[BlockRenderer__SizeData.m_6720750(BlockRenderer__TextureFace__Vertex.m_0991133(var17))] >= 0.0
-            && this.faceShape[BlockRenderer__SizeData.m_6720750(BlockRenderer__TextureFace__Vertex.m_0256071(var17))] <= 1.0) {
-            this.textureV[0] = var7.getV(this.textureDelta[BlockRenderer__SizeData.m_6720750(BlockRenderer__TextureFace__Vertex.m_0991133(var17))]);
-            this.textureV[3] = var7.getV(this.textureDelta[BlockRenderer__SizeData.m_6720750(BlockRenderer__TextureFace__Vertex.m_0256071(var17))]);
+        if (this.faceShape[var17.vertex2.shape] >= 0.0 && this.faceShape[var17.vertex4.shape] <= 1.0) {
+            this.textureV[0] = var7.getV(this.textureDelta[var17.vertex2.shape]);
+            this.textureV[3] = var7.getV(this.textureDelta[var17.vertex4.shape]);
         } else {
             this.textureV[0] = var7.getVMin();
             this.textureV[3] = var7.getVMax();
@@ -459,44 +443,20 @@ public class BlockRenderer {
         this.textureV[1] = this.textureV[0];
         this.textureV[2] = this.textureV[3];
         if (this.faceRotations[var10] == BlockRenderer__Rotation.FLIP_CCW) {
-            this.textureU[0] = var7.getU(
-                this.textureDelta[BlockRenderer__SizeData.m_6720750(BlockRenderer__TextureFace__Vertex.m_2199875(BlockRenderer__TextureFace.m_5553823(var9)))]
-            );
-            this.textureV[0] = var7.getV(
-                this.textureDelta[BlockRenderer__SizeData.m_6720750(BlockRenderer__TextureFace__Vertex.m_0991133(BlockRenderer__TextureFace.m_5553823(var9)))]
-            );
-            this.textureU[3] = var7.getU(
-                this.textureDelta[BlockRenderer__SizeData.m_6720750(BlockRenderer__TextureFace__Vertex.m_7918907(BlockRenderer__TextureFace.m_5553823(var9)))]
-            );
-            this.textureV[3] = var7.getV(
-                this.textureDelta[BlockRenderer__SizeData.m_6720750(BlockRenderer__TextureFace__Vertex.m_0256071(BlockRenderer__TextureFace.m_5553823(var9)))]
-            );
+            this.textureU[0] = var7.getU(this.textureDelta[BlockRenderer__TextureFace.m_5553823(var9).vertex1.shape]);
+            this.textureV[0] = var7.getV(this.textureDelta[BlockRenderer__TextureFace.m_5553823(var9).vertex2.shape]);
+            this.textureU[3] = var7.getU(this.textureDelta[BlockRenderer__TextureFace.m_5553823(var9).vertex3.shape]);
+            this.textureV[3] = var7.getV(this.textureDelta[BlockRenderer__TextureFace.m_5553823(var9).vertex4.shape]);
         } else if (this.faceRotations[var10] == BlockRenderer__Rotation.FLIP_CW) {
-            this.textureU[0] = var7.getU(
-                this.textureDelta[BlockRenderer__SizeData.m_6720750(BlockRenderer__TextureFace__Vertex.m_2199875(BlockRenderer__TextureFace.m_1269098(var9)))]
-            );
-            this.textureV[0] = var7.getV(
-                this.textureDelta[BlockRenderer__SizeData.m_6720750(BlockRenderer__TextureFace__Vertex.m_0991133(BlockRenderer__TextureFace.m_1269098(var9)))]
-            );
-            this.textureU[3] = var7.getU(
-                this.textureDelta[BlockRenderer__SizeData.m_6720750(BlockRenderer__TextureFace__Vertex.m_7918907(BlockRenderer__TextureFace.m_1269098(var9)))]
-            );
-            this.textureV[3] = var7.getV(
-                this.textureDelta[BlockRenderer__SizeData.m_6720750(BlockRenderer__TextureFace__Vertex.m_0256071(BlockRenderer__TextureFace.m_1269098(var9)))]
-            );
+            this.textureU[0] = var7.getU(this.textureDelta[BlockRenderer__TextureFace.m_1269098(var9).vertex1.shape]);
+            this.textureV[0] = var7.getV(this.textureDelta[BlockRenderer__TextureFace.m_1269098(var9).vertex2.shape]);
+            this.textureU[3] = var7.getU(this.textureDelta[BlockRenderer__TextureFace.m_1269098(var9).vertex3.shape]);
+            this.textureV[3] = var7.getV(this.textureDelta[BlockRenderer__TextureFace.m_1269098(var9).vertex4.shape]);
         } else if (this.faceRotations[var10] == BlockRenderer__Rotation.FLIP_180) {
-            this.textureU[0] = var7.getU(
-                this.textureDelta[BlockRenderer__SizeData.m_6720750(BlockRenderer__TextureFace__Vertex.m_2199875(BlockRenderer__TextureFace.m_2856346(var9)))]
-            );
-            this.textureV[0] = var7.getV(
-                this.textureDelta[BlockRenderer__SizeData.m_6720750(BlockRenderer__TextureFace__Vertex.m_0991133(BlockRenderer__TextureFace.m_2856346(var9)))]
-            );
-            this.textureU[3] = var7.getU(
-                this.textureDelta[BlockRenderer__SizeData.m_6720750(BlockRenderer__TextureFace__Vertex.m_7918907(BlockRenderer__TextureFace.m_2856346(var9)))]
-            );
-            this.textureV[3] = var7.getV(
-                this.textureDelta[BlockRenderer__SizeData.m_6720750(BlockRenderer__TextureFace__Vertex.m_0256071(BlockRenderer__TextureFace.m_2856346(var9)))]
-            );
+            this.textureU[0] = var7.getU(this.textureDelta[BlockRenderer__TextureFace.m_2856346(var9).vertex1.shape]);
+            this.textureV[0] = var7.getV(this.textureDelta[BlockRenderer__TextureFace.m_2856346(var9).vertex2.shape]);
+            this.textureU[3] = var7.getU(this.textureDelta[BlockRenderer__TextureFace.m_2856346(var9).vertex3.shape]);
+            this.textureV[3] = var7.getV(this.textureDelta[BlockRenderer__TextureFace.m_2856346(var9).vertex4.shape]);
             this.textureU[1] = this.textureU[3];
             this.textureU[2] = this.textureU[0];
             this.textureV[1] = this.textureV[0];
@@ -549,10 +509,6 @@ public class BlockRenderer {
     protected void glColor(Block var1, int var2, float var3) {
         if (this.updateColor) {
             int var4 = var1.getColor(var2);
-            if (var1 == Blocks.GRASS) {
-                var4 = 16777215;
-            }
-
             float var5 = (var4 >> 16 & 0xFF) / 255.0F;
             float var6 = (var4 >> 8 & 0xFF) / 255.0F;
             float var7 = (var4 & 0xFF) / 255.0F;
@@ -563,11 +519,9 @@ public class BlockRenderer {
     public void tesselateAsItem(Block var1, int var2, float var3) {
         Tesselator var4 = Tesselator.INSTANCE;
         boolean var5 = var1 == Blocks.GRASS;
-        int var6 = var1.getRenderType();
-        if (var1 == Blocks.DISPENSER || var1 == Blocks.DROPPER || var1 == Blocks.FURNACE) {
-            var2 = Direction.SOUTH.getId();
-        } else if (var6 == 16) {
-            var2 = Direction.UP.getId();
+        int var6 = var1.getMetadataForRendering();
+        if (var6 != -1) {
+            var2 = var6;
         }
 
         this.glColor(var1, var2, var3);

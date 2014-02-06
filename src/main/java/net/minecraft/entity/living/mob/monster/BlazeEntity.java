@@ -2,31 +2,43 @@ package net.minecraft.entity.living.mob.monster;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.Entity;
+import net.minecraft.entity.ai.goal.ActiveTargetGoal;
+import net.minecraft.entity.ai.goal.LookAroundGoal;
+import net.minecraft.entity.ai.goal.LookAtEntityGoal;
+import net.minecraft.entity.ai.goal.RevengeGoal;
+import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.ai.goal.WanderThroughVillageGoal;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
-import net.minecraft.entity.projectile.SmallFireballEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class BlazeEntity extends MonsterEntity {
     private float eyeOffset = 0.5F;
-    private int eyeOffsetCooldown;
     private int fireActivation;
 
     public BlazeEntity(World var1) {
         super(var1);
         this.immuneToFire = true;
         this.xpDrop = 10;
+        this.goalSelector.addGoal(4, new BlazeEntity__AttackGoal(this));
+        this.goalSelector.addGoal(5, new WanderThroughVillageGoal(this, 1.0));
+        this.goalSelector.addGoal(7, new WanderAroundGoal(this, 1.0));
+        this.goalSelector.addGoal(8, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
+        this.goalSelector.addGoal(8, new LookAroundGoal(this));
+        this.targetSelector.addGoal(1, new RevengeGoal(this, true));
+        this.targetSelector.addGoal(2, new ActiveTargetGoal(this, PlayerEntity.class, true));
     }
 
     @Override
     protected void initAttributes() {
         super.initAttributes();
         this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(6.0);
+        this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.23F);
+        this.getAttribute(EntityAttributes.FOLLOW_RANGE).setBase(48.0);
     }
 
     @Override
@@ -63,85 +75,54 @@ public class BlazeEntity extends MonsterEntity {
 
     @Override
     public void mobTick() {
-        if (!this.world.isClient) {
-            if (this.isInWaterOrRain()) {
-                this.takeDamage(DamageSource.DROWN, 1.0F);
-            }
-
-            this.eyeOffsetCooldown--;
-            if (this.eyeOffsetCooldown <= 0) {
-                this.eyeOffsetCooldown = 100;
-                this.eyeOffset = 0.5F + (float)this.random.nextGaussian() * 3.0F;
-            }
-
-            if (this.getWalkTarget() != null && this.getWalkTarget().y + this.getWalkTarget().getEyeHeight() > this.y + this.getEyeHeight() + this.eyeOffset) {
-                this.velocityY = this.velocityY + (0.3F - this.velocityY) * 0.3F;
-            }
-        }
-
-        if (this.random.nextInt(24) == 0) {
-            this.world.playSound(this.x + 0.5, this.y + 0.5, this.z + 0.5, "fire.fire", 1.0F + this.random.nextFloat(), this.random.nextFloat() * 0.7F + 0.3F);
-        }
-
         if (!this.onGround && this.velocityY < 0.0) {
             this.velocityY *= 0.6;
         }
 
-        for (int var1 = 0; var1 < 2; var1++) {
-            this.world
-                .addParticle(
-                    "largesmoke",
-                    this.x + (this.random.nextDouble() - 0.5) * this.width,
-                    this.y + this.random.nextDouble() * this.height,
-                    this.z + (this.random.nextDouble() - 0.5) * this.width,
-                    0.0,
-                    0.0,
-                    0.0
-                );
+        if (this.world.isClient) {
+            if (this.random.nextInt(24) == 0) {
+                this.world
+                    .playSound(
+                        this.x + 0.5, this.y + 0.5, this.z + 0.5, "fire.fire", 1.0F + this.random.nextFloat(), this.random.nextFloat() * 0.7F + 0.3F, false
+                    );
+            }
+
+            for (int var1 = 0; var1 < 2; var1++) {
+                this.world
+                    .addParticle(
+                        "largesmoke",
+                        this.x + (this.random.nextDouble() - 0.5) * this.width,
+                        this.y + this.random.nextDouble() * this.height,
+                        this.z + (this.random.nextDouble() - 0.5) * this.width,
+                        0.0,
+                        0.0,
+                        0.0
+                    );
+            }
         }
 
         super.mobTick();
     }
 
     @Override
-    protected void targetInSight(Entity var1, float var2) {
-        if (this.attackTimer <= 0 && var2 < 2.0F && var1.shape.maxY > this.shape.minY && var1.shape.minY < this.shape.maxY) {
-            this.attackTimer = 20;
-            this.tryDamage(var1);
-        } else if (var2 < 30.0F) {
-            double var3 = var1.x - this.x;
-            double var5 = var1.shape.minY + var1.height / 2.0F - (this.y + this.height / 2.0F);
-            double var7 = var1.z - this.z;
-            if (this.attackTimer == 0) {
-                this.fireActivation++;
-                if (this.fireActivation == 1) {
-                    this.attackTimer = 60;
-                    this.setFireActive(true);
-                } else if (this.fireActivation <= 4) {
-                    this.attackTimer = 6;
-                } else {
-                    this.attackTimer = 100;
-                    this.fireActivation = 0;
-                    this.setFireActive(false);
-                }
-
-                if (this.fireActivation > 1) {
-                    float var9 = MathHelper.sqrt(var2) * 0.5F;
-                    this.world.doEvent(null, 1009, new BlockPos((int)this.x, (int)this.y, (int)this.z), 0);
-
-                    for (int var10 = 0; var10 < 1; var10++) {
-                        SmallFireballEntity var11 = new SmallFireballEntity(
-                            this.world, this, var3 + this.random.nextGaussian() * var9, var5, var7 + this.random.nextGaussian() * var9
-                        );
-                        var11.y = this.y + this.height / 2.0F + 0.5;
-                        this.world.addEntity(var11);
-                    }
-                }
-            }
-
-            this.yaw = (float)(Math.atan2(var7, var3) * 180.0 / (float) Math.PI) - 90.0F;
-            this.stoppedMoving = true;
+    protected void serverTickAi() {
+        if (this.isInWaterOrRain()) {
+            this.takeDamage(DamageSource.DROWN, 1.0F);
         }
+
+        this.fireActivation--;
+        if (this.fireActivation <= 0) {
+            this.fireActivation = 100;
+            this.eyeOffset = 0.5F + (float)this.random.nextGaussian() * 3.0F;
+        }
+
+        LivingEntity var1 = this.getAttackTarget();
+        if (var1 != null && var1.y + var1.getEyeHeight() > this.y + this.getEyeHeight() + this.eyeOffset) {
+            this.velocityY = this.velocityY + (0.3F - this.velocityY) * 0.3F;
+            this.velocityDirty = true;
+        }
+
+        super.serverTickAi();
     }
 
     @Override

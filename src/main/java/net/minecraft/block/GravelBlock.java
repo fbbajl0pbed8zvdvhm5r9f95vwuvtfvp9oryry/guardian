@@ -13,5 +13,10 @@ public class GravelBlock extends FallingBlock {
 
         return var2.nextInt(10 - var3 * 3) == 0 ? Items.FLINT : Item.byBlock(this);
     }
+
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
 }
 

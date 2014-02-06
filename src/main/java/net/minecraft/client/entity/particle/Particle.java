@@ -31,7 +31,6 @@ public class Particle extends Entity {
     protected Particle(World var1, double var2, double var4, double var6) {
         super(var1);
         this.setSize(0.2F, 0.2F);
-        this.eyeHeight = this.height / 2.0F;
         this.setPosition(var2, var4, var6);
         this.prevX = var2;
         this.prevY = var4;

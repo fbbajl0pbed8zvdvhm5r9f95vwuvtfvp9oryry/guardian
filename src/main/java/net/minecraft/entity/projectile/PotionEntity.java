@@ -76,7 +76,7 @@ public class PotionEntity extends ThrownEntity {
         if (!this.world.isClient) {
             List var2 = Items.POTION.getPotionEffects(this.statusEffect);
             if (var2 != null && !var2.isEmpty()) {
-                Box var3 = this.shape.grown(4.0, 2.0, 4.0);
+                Box var3 = this.getShape().grown(4.0, 2.0, 4.0);
                 List var4 = this.world.getEntitiesOfType(LivingEntity.class, var3);
                 if (!var4.isEmpty()) {
                     for (LivingEntity var6 : var4) {

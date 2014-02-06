@@ -31,7 +31,7 @@ public class EscapeSunlightGoal extends Goal {
             return false;
         }
 
-        if (!this.world.hasSkyAccess(new BlockPos(this.entity.x, this.entity.shape.minY, this.entity.z))) {
+        if (!this.world.hasSkyAccess(new BlockPos(this.entity.x, this.entity.getShape().minY, this.entity.z))) {
             return false;
         }
 
@@ -58,7 +58,7 @@ public class EscapeSunlightGoal extends Goal {
 
     private Vec3d getShadedLocationPos() {
         Random var1 = this.entity.getRandom();
-        BlockPos var2 = new BlockPos(this.entity.x, this.entity.shape.minY, this.entity.z);
+        BlockPos var2 = new BlockPos(this.entity.x, this.entity.getShape().minY, this.entity.z);
 
         for (int var3 = 0; var3 < 10; var3++) {
             BlockPos var4 = var2.add(var1.nextInt(20) - 10, var1.nextInt(6) - 3, var1.nextInt(20) - 10);

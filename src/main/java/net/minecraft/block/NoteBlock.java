@@ -82,5 +82,10 @@ public class NoteBlock extends BlockWithBlockEntity {
         var1.addParticle("note", var2.getX() + 0.5, var2.getY() + 1.2, var2.getZ() + 0.5, var4 / 24.0, 0.0, 0.0);
         return true;
     }
+
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
 }
 

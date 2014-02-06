@@ -75,13 +75,6 @@ public class Vec3d {
         return var2 * var2 + var4 * var4 + var6 * var6;
     }
 
-    public double squaredDistanceTo(double var1, double var3, double var5) {
-        double var7 = var1 - this.x;
-        double var9 = var3 - this.y;
-        double var11 = var5 - this.z;
-        return var7 * var7 + var9 * var9 + var11 * var11;
-    }
-
     public double length() {
         return MathHelper.sqrt(this.x * this.x + this.y * this.y + this.z * this.z);
     }

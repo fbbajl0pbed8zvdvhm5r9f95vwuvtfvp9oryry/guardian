@@ -6,7 +6,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -21,7 +20,6 @@ public abstract class DecorationEntity extends Entity {
 
     public DecorationEntity(World var1) {
         super(var1);
-        this.eyeHeight = 0.0F;
         this.setSize(0.5F, 0.5F);
     }
 
@@ -65,7 +63,7 @@ public abstract class DecorationEntity extends Entity {
         var10 /= 32.0F;
         var11 /= 32.0F;
         var12 /= 32.0F;
-        this.shape = new Box(var2 - var10 - var9, var3 - var11 - var9, var4 - var12 - var9, var2 + var10 + var9, var3 + var11 + var9, var4 + var12 + var9);
+        this.setShape(new Box(var2 - var10 - var9, var3 - var11 - var9, var4 - var12 - var9, var2 + var10 + var9, var3 + var11 + var9, var4 + var12 + var9));
     }
 
     private float getPositionOffset(int var1) {
@@ -84,15 +82,10 @@ public abstract class DecorationEntity extends Entity {
                 this.onAttack(null);
             }
         }
-
-        if (!this.world.isClient) {
-            ((ServerWorld)this.world).addParticle("townaura", this.shape.minX, this.shape.minY, this.shape.minZ, 0, 0.0, 0.0, 0.0, 1.0);
-            ((ServerWorld)this.world).addParticle("townaura", this.shape.maxX, this.shape.maxY, this.shape.maxZ, 0, 0.0, 0.0, 0.0, 1.0);
-        }
     }
 
     public boolean canSurvive() {
-        if (!this.world.getCollisions(this, this.shape).isEmpty()) {
+        if (!this.world.getCollisions(this, this.getShape()).isEmpty()) {
             return false;
         }
 
@@ -111,7 +104,7 @@ public abstract class DecorationEntity extends Entity {
             }
         }
 
-        for (Entity var11 : this.world.getEntities(this, this.shape)) {
+        for (Entity var11 : this.world.getEntities(this, this.getShape())) {
             if (var11 instanceof DecorationEntity) {
                 return false;
             }

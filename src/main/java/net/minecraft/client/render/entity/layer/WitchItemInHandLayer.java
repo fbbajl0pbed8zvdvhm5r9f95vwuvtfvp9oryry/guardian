@@ -37,7 +37,7 @@ public class WitchItemInHandLayer implements EntityRenderLayer {
             ((WitchModel)this.parent.getModel()).nose.transform(0.0625F);
             GL11.glTranslatef(-0.0625F, 0.53125F, 0.21875F);
             Item var12 = var9.getItem();
-            if (var12 instanceof BlockItem && BlockRenderDispatcher.isItem3d(Block.byItem(var12).getRenderType())) {
+            if (var12 instanceof BlockItem && BlockRenderDispatcher.INSTANCE.isItem3d(Block.byItem(var12), var9.getMetadata())) {
                 GL11.glTranslatef(0.0F, 0.1875F, -0.3125F);
                 GL11.glRotatef(20.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);

@@ -23,16 +23,10 @@ public class RemoteClientPlayerEntity extends ClientPlayerEntity {
 
     public RemoteClientPlayerEntity(World var1, GameProfile var2) {
         super(var1, var2);
-        this.eyeHeight = 0.0F;
         this.stepHeight = 0.0F;
         this.noClip = true;
         this.sleepingCameraOffsetY = 0.25F;
         this.viewDistanceScaling = 10.0;
-    }
-
-    @Override
-    protected void setEyeHeight() {
-        this.eyeHeight = 0.0F;
     }
 
     @Override
@@ -75,13 +69,7 @@ public class RemoteClientPlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    public float getShadowHeightOffset() {
-        return 0.0F;
-    }
-
-    @Override
     public void mobTick() {
-        super.aiTick();
         if (this.lerpSteps > 0) {
             double var1 = this.x + (this.lerpX - this.x) / this.lerpSteps;
             double var3 = this.y + (this.lerpY - this.y) / this.lerpSteps;
@@ -129,11 +117,6 @@ public class RemoteClientPlayerEntity extends ClientPlayerEntity {
         } else {
             this.inventory.armor[var1 - 1] = var2;
         }
-    }
-
-    @Override
-    public float getEyeHeight() {
-        return 1.82F;
     }
 
     @Override

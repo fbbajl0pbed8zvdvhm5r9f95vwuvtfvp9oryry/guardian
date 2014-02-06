@@ -1,5 +1,7 @@
 package net.minecraft.entity;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.damage.DamageSource;
@@ -18,7 +20,7 @@ import org.apache.logging.log4j.Logger;
 
 public class ItemEntity extends Entity {
     private static final Logger LOGGER = LogManager.getLogger();
-    public int age;
+    private int age;
     private int pickUpDelay;
     private int health = 5;
     private String thrower;
@@ -28,7 +30,6 @@ public class ItemEntity extends Entity {
     public ItemEntity(World var1, double var2, double var4, double var6) {
         super(var1);
         this.setSize(0.25F, 0.25F);
-        this.eyeHeight = this.height / 2.0F;
         this.setPosition(var2, var4, var6);
         this.yaw = (float)(Math.random() * 360.0);
         this.velocityX = (float)(Math.random() * 0.2F - 0.1F);
@@ -49,7 +50,6 @@ public class ItemEntity extends Entity {
     public ItemEntity(World var1) {
         super(var1);
         this.setSize(0.25F, 0.25F);
-        this.eyeHeight = this.height / 2.0F;
     }
 
     @Override
@@ -63,7 +63,7 @@ public class ItemEntity extends Entity {
             this.remove();
         } else {
             super.tick();
-            if (this.pickUpDelay > 0) {
+            if (this.pickUpDelay > 0 && this.pickUpDelay != 32767) {
                 this.pickUpDelay--;
             }
 
@@ -71,7 +71,7 @@ public class ItemEntity extends Entity {
             this.lastY = this.y;
             this.lastZ = this.z;
             this.velocityY -= 0.04F;
-            this.noClip = this.pushAwayFrom(this.x, (this.shape.minY + this.shape.maxY) / 2.0, this.z);
+            this.noClip = this.pushAwayFrom(this.x, (this.getShape().minY + this.getShape().maxY) / 2.0, this.z);
             this.move(this.velocityX, this.velocityY, this.velocityZ);
             boolean var1 = (int)this.lastX != (int)this.x || (int)this.lastY != (int)this.y || (int)this.lastZ != (int)this.z;
             if (var1 || this.ticks % 25 == 0) {
@@ -89,7 +89,7 @@ public class ItemEntity extends Entity {
 
             float var2 = 0.98F;
             if (this.onGround) {
-                var2 = this.world.getBlock(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.shape.minY) - 1, MathHelper.floor(this.z))).slipperiness
+                var2 = this.world.getBlock(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.getShape().minY) - 1, MathHelper.floor(this.z))).slipperiness
                     * 0.98F;
             }
 
@@ -100,7 +100,10 @@ public class ItemEntity extends Entity {
                 this.velocityY *= -0.5;
             }
 
-            this.age++;
+            if (this.age != -32768) {
+                this.age++;
+            }
+
             if (!this.world.isClient && this.age >= 6000) {
                 this.remove();
             }
@@ -108,7 +111,7 @@ public class ItemEntity extends Entity {
     }
 
     private void mergeWithNearbyItems() {
-        for (ItemEntity var2 : this.world.getEntitiesOfType(ItemEntity.class, this.shape.grown(0.5, 0.0, 0.5))) {
+        for (ItemEntity var2 : this.world.getEntitiesOfType(ItemEntity.class, this.getShape().grown(0.5, 0.0, 0.5))) {
             this.mergeWith(var2);
         }
     }
@@ -166,7 +169,7 @@ public class ItemEntity extends Entity {
 
     @Override
     public boolean checkWaterCollisions() {
-        return this.world.applyLiquidDrag(this.shape, Material.WATER, this);
+        return this.world.applyLiquidDrag(this.getShape(), Material.WATER, this);
     }
 
     @Override
@@ -197,6 +200,7 @@ public class ItemEntity extends Entity {
     public void writeCustomNbt(NbtCompound var1) {
         var1.putShort("Health", (byte)this.health);
         var1.putShort("Age", (short)this.age);
+        var1.putShort("PickupDelay", (short)this.pickUpDelay);
         if (this.getThrower() != null) {
             var1.putString("Thrower", this.thrower);
         }
@@ -214,6 +218,10 @@ public class ItemEntity extends Entity {
     public void readCustomNbt(NbtCompound var1) {
         this.health = var1.getShort("Health") & 255;
         this.age = var1.getShort("Age");
+        if (var1.contains("PickupDelay")) {
+            this.pickUpDelay = var1.getShort("PickupDelay");
+        }
+
         if (var1.contains("Owner")) {
             this.owner = var1.getString("Owner");
         }
@@ -323,6 +331,11 @@ public class ItemEntity extends Entity {
         this.thrower = var1;
     }
 
+    @Environment(EnvType.CLIENT)
+    public int getAge() {
+        return this.age;
+    }
+
     public void setDefaultPickUpDelay() {
         this.pickUpDelay = 10;
     }
@@ -337,6 +350,10 @@ public class ItemEntity extends Entity {
 
     public boolean hasPickUpDelay() {
         return this.pickUpDelay > 0;
+    }
+
+    public void setNeverDespawn() {
+        this.age = -6000;
     }
 }
 

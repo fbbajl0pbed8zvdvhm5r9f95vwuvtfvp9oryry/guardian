@@ -166,6 +166,10 @@ public class RenderTarget {
     }
 
     public void draw(int var1, int var2) {
+        this.draw(var1, var2, true);
+    }
+
+    public void draw(int var1, int var2, boolean var3) {
         if (GLX.useFbo()) {
             GL11.glColorMask(true, true, true, false);
             GL11.glDisable(2929);
@@ -180,22 +184,25 @@ public class RenderTarget {
             GL11.glEnable(3553);
             GL11.glDisable(2896);
             GL11.glDisable(3008);
-            GL11.glDisable(3042);
+            if (var3) {
+                GL11.glDisable(3042);
+                GL11.glEnable(2903);
+            }
+
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            GL11.glEnable(2903);
             this.bindRead();
-            float var3 = var1;
-            float var4 = var2;
-            float var5 = (float)this.viewWidth / this.width;
-            float var6 = (float)this.viewHeight / this.height;
-            Tesselator var7 = Tesselator.INSTANCE;
-            var7.begin();
-            var7.color(-1);
-            var7.vertex(0.0, var4, 0.0, 0.0, 0.0);
-            var7.vertex(var3, var4, 0.0, var5, 0.0);
-            var7.vertex(var3, 0.0, 0.0, var5, var6);
-            var7.vertex(0.0, 0.0, 0.0, 0.0, var6);
-            var7.end();
+            float var4 = var1;
+            float var5 = var2;
+            float var6 = (float)this.viewWidth / this.width;
+            float var7 = (float)this.viewHeight / this.height;
+            Tesselator var8 = Tesselator.INSTANCE;
+            var8.begin();
+            var8.color(-1);
+            var8.vertex(0.0, var5, 0.0, 0.0, 0.0);
+            var8.vertex(var4, var5, 0.0, var6, 0.0);
+            var8.vertex(var4, 0.0, 0.0, var6, var7);
+            var8.vertex(0.0, 0.0, 0.0, 0.0, var7);
+            var8.end();
             this.unbindRead();
             GL11.glDepthMask(true);
             GL11.glColorMask(true, true, true, true);

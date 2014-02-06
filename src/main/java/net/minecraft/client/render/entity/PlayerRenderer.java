@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
+import net.minecraft.client.render.entity.layer.ArmorLayer;
 import net.minecraft.client.render.entity.layer.CapeLayer;
 import net.minecraft.client.render.entity.layer.Deadmou5Layer;
 import net.minecraft.client.render.entity.layer.ItemInHandLayer;
@@ -12,7 +13,6 @@ import net.minecraft.client.render.entity.layer.WornSkullLayer;
 import net.minecraft.client.render.model.PlayerModelPart;
 import net.minecraft.client.render.model.entity.PlayerModel;
 import net.minecraft.client.resource.Identifier;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.UseAction;
 import net.minecraft.scoreboard.Scoreboard;
@@ -24,6 +24,7 @@ import org.lwjgl.opengl.GL11;
 public class PlayerRenderer extends LivingEntityRenderer {
     public PlayerRenderer(EntityRenderDispatcher var1) {
         super(var1, new PlayerModel(0.0F), 0.5F);
+        this.addLayer(new ArmorLayer(this));
         this.addLayer(new ItemInHandLayer(this));
         this.addLayer(new StuckArrowLayer(this));
         this.addLayer(new Deadmou5Layer(this));
@@ -37,7 +38,7 @@ public class PlayerRenderer extends LivingEntityRenderer {
 
     public void render(ClientPlayerEntity var1, double var2, double var4, double var6, float var8, float var9) {
         if (!var1.isLocal() || this.dispatcher.camera == var1) {
-            double var10 = var4 - var1.eyeHeight;
+            double var10 = var4;
             if (var1.isSneaking() && !(var1 instanceof LocalClientPlayerEntity)) {
                 var10 -= 0.125;
             }
@@ -109,10 +110,11 @@ public class PlayerRenderer extends LivingEntityRenderer {
         super.renderNameTag(var1, var2, var4, var6, var8, var9, var10);
     }
 
-    public void renderRightHand(PlayerEntity var1) {
+    public void renderRightHand(ClientPlayerEntity var1) {
         float var2 = 1.0F;
         GL11.glColor3f(var2, var2, var2);
         PlayerModel var3 = this.getModel();
+        this.setModelStatus(var1);
         var3.attackAnimationProgress = 0.0F;
         var3.setupAnimation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F, var1);
         var3.renderRightArm();

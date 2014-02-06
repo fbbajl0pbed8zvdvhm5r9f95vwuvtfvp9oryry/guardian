@@ -1,19 +1,22 @@
 package net.minecraft.client.render.entity;
 
 import com.google.common.collect.Lists;
+import java.nio.Buffer;
+import java.nio.FloatBuffer;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.TextRenderer;
-import net.minecraft.client.render.entity.layer.ArmorLayer;
 import net.minecraft.client.render.entity.layer.EntityRenderLayer;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.PlayerModelPart;
 import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.scoreboard.team.Team;
 import net.minecraft.text.Formatting;
 import net.minecraft.util.math.MathHelper;
 import org.apache.logging.log4j.LogManager;
@@ -24,8 +27,9 @@ import org.lwjgl.opengl.GL11;
 public abstract class LivingEntityRenderer extends EntityRenderer {
     private static final Logger LOGGER = LogManager.getLogger();
     protected Model model;
-    protected ArmorLayer armorLayer = new ArmorLayer(this);
+    protected FloatBuffer tintBuffer = MemoryTracker.createFloatBuffer(4);
     protected List layers = Lists.newArrayList();
+    protected boolean solidRender = false;
 
     public LivingEntityRenderer(EntityRenderDispatcher var1, Model var2, float var3) {
         super(var1);
@@ -35,6 +39,10 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
 
     protected boolean addLayer(EntityRenderLayer var1) {
         return this.layers.add(var1);
+    }
+
+    protected boolean removeLayer(EntityRenderLayer var1) {
+        return this.layers.remove(var1);
     }
 
     public Model getModel() {
@@ -88,10 +96,10 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
                 }
             }
 
-            float var20 = var1.lastPitch + (var1.pitch - var1.lastPitch) * var9;
+            float var21 = var1.lastPitch + (var1.pitch - var1.lastPitch) * var9;
             this.applyTranslation(var1, var2, var4, var6);
-            float var21 = this.getBob(var1, var9);
-            this.applyRotation(var1, var21, var10, var9);
+            float var22 = this.getBob(var1, var9);
+            this.applyRotation(var1, var22, var10, var9);
             GL11.glEnable(32826);
             GL11.glScalef(-1.0F, -1.0F, 1.0F);
             this.applyScale(var1, var9);
@@ -109,16 +117,27 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
 
             GL11.glEnable(3008);
             this.model.prepare(var1, var17, var16, var9);
-            this.model.setupAnimation(var17, var16, var21, var12, var20, 0.0625F, var1);
-            this.renderModel(var1, var17, var16, var21, var12, var20, 0.0625F);
-            this.armorLayer.clearColor();
-            this.armorLayer.render(var1, var17, var16, var9, var21, var12, var20, 0.0625F);
-            GL11.glDepthMask(true);
-            this.renderLayers(var1, var17, var16, var9, var21, var12, var20, 0.0625F);
-            this.m_4466167(var1, var17, var16, var9, var21, var20, var12, 0.0625F);
+            this.model.setupAnimation(var17, var16, var22, var12, var21, 0.0625F, var1);
+            if (this.solidRender) {
+                boolean var18 = this.setupSolidState(var1);
+                this.renderModel(var1, var17, var16, var22, var12, var21, 0.0625F);
+                if (var18) {
+                    this.tearDownSolidState();
+                }
+            } else {
+                boolean var23 = this.setupOverlayColor(var1, var9);
+                this.renderModel(var1, var17, var16, var22, var12, var21, 0.0625F);
+                if (var23) {
+                    this.tearDownOverlayColor();
+                }
+
+                GL11.glDepthMask(true);
+                this.renderLayers(var1, var17, var16, var9, var22, var12, var21, 0.0625F);
+            }
+
             GL11.glDisable(32826);
-        } catch (Exception var18) {
-            LOGGER.error("Couldn't render entity", var18);
+        } catch (Exception var19) {
+            LOGGER.error("Couldn't render entity", var19);
         }
 
         GLX.activeTexture(GLX.GL_TEXTURE1);
@@ -126,7 +145,43 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
         GLX.activeTexture(GLX.GL_TEXTURE0);
         GL11.glEnable(2884);
         GL11.glPopMatrix();
-        this.renderNameTag(var1, var2, var4, var6);
+        if (!this.solidRender) {
+            this.renderNameTag(var1, var2, var4, var6);
+        }
+    }
+
+    protected boolean setupSolidState(LivingEntity var1) {
+        int var2 = 16777215;
+        if (var1 instanceof PlayerEntity) {
+            Team var3 = (Team)var1.getScoreboardTeam();
+            if (var3 != null) {
+                String var4 = TextRenderer.isolateFormatting(var3.getPrefix());
+                if (var4.length() >= 2) {
+                    var2 = this.getTextRenderer().getColor(var4.charAt(1));
+                }
+            }
+        }
+
+        float var6 = (var2 >> 16 & 0xFF) / 255.0F;
+        float var7 = (var2 >> 8 & 0xFF) / 255.0F;
+        float var5 = (var2 & 0xFF) / 255.0F;
+        GL11.glDisable(2896);
+        GLX.activeTexture(GLX.GL_TEXTURE0);
+        GL11.glColor4f(var6, var7, var5, 1.0F);
+        GL11.glDisable(3553);
+        GLX.activeTexture(GLX.GL_TEXTURE1);
+        GL11.glDisable(3553);
+        GLX.activeTexture(GLX.GL_TEXTURE0);
+        return true;
+    }
+
+    protected void tearDownSolidState() {
+        GL11.glEnable(2896);
+        GLX.activeTexture(GLX.GL_TEXTURE0);
+        GL11.glEnable(3553);
+        GLX.activeTexture(GLX.GL_TEXTURE1);
+        GL11.glEnable(3553);
+        GLX.activeTexture(GLX.GL_TEXTURE0);
     }
 
     protected void renderModel(LivingEntity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
@@ -153,79 +208,97 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
         }
     }
 
-    protected void m_4466167(LivingEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        float var9 = var1.getBrightness(var4);
-        int var10 = this.getOverlayColor(var1, var9, var4);
-        boolean var11 = (var10 >> 24 & 0xFF) > 0;
-        boolean var12 = var1.damagedTimer > 0 || var1.deathTicks > 0;
-        if (var11 || var12) {
-            if (var12) {
-                this.m_9457177(var1, var2, var3, var4, var5, var7, var6, 0.4F, var8, var9, 0.0F, 0.0F, true);
-            }
-
-            if (var11) {
-                float var13 = (var10 >> 24 & 0xFF) / 255.0F;
-                float var14 = (var10 >> 16 & 0xFF) / 255.0F;
-                float var15 = (var10 >> 8 & 0xFF) / 255.0F;
-                float var16 = (var10 & 0xFF) / 255.0F;
-                this.m_9457177(var1, var2, var3, var4, var5, var7, var6, var13, var8, var14, var15, var16, false);
-            }
-        }
+    protected boolean setupOverlayColor(LivingEntity var1, float var2) {
+        return this.setupOverlayColor(var1, var2, true);
     }
 
-    protected void m_9457177(
-        LivingEntity var1,
-        float var2,
-        float var3,
-        float var4,
-        float var5,
-        float var6,
-        float var7,
-        float var8,
-        float var9,
-        float var10,
-        float var11,
-        float var12,
-        boolean var13
-    ) {
-        GL11.glColor4f(var10, var11, var12, var8);
-        this.bindTexture(var1);
-        m_7462021();
-        this.model.render(var1, var2, var3, var5, var6, var7, var9);
-        m_1671025();
-        this.armorLayer.setColor(var10, var11, var12, var8);
-        this.armorLayer.render(var1, var2, var3, var4, var5, var6, var7, var9);
-        if (var13) {
-            for (EntityRenderLayer var15 : this.layers) {
-                if (var15.colorsWhenDamaged()) {
-                    m_7462021();
-                    GL11.glColor4f(var10, var11, var12, var8);
-                    var15.render(var1, var2, var3, var4, var5, var6, var7, var9);
-                    m_1671025();
-                }
-            }
+    protected boolean setupOverlayColor(LivingEntity var1, float var2, boolean var3) {
+        float var4 = var1.getBrightness(var2);
+        int var5 = this.getOverlayColor(var1, var4, var2);
+        boolean var6 = (var5 >> 24 & 0xFF) > 0;
+        boolean var7 = var1.damagedTimer > 0 || var1.deathTicks > 0;
+        if (!var6 && !var7) {
+            return false;
         }
-    }
 
-    public static void m_7462021() {
-        GLX.activeTexture(GLX.GL_TEXTURE1);
-        GL11.glDisable(3553);
+        if (!var6 && !var3) {
+            return false;
+        }
+
         GLX.activeTexture(GLX.GL_TEXTURE0);
-        GL11.glEnable(3042);
-        GL11.glDisable(3553);
-        GL11.glDisable(3008);
-        GL11.glBlendFunc(770, 771);
-        GL11.glDepthFunc(514);
-    }
-
-    public static void m_1671025() {
-        GL11.glDisable(3042);
-        GL11.glDepthFunc(515);
-        GL11.glEnable(3008);
         GL11.glEnable(3553);
-        GL11.glDisable(32826);
+        GL11.glTexEnvi(8960, 8704, GLX.GL_COMBINE);
+        GL11.glTexEnvi(8960, GLX.GL_COMBINE_RGB, 8448);
+        GL11.glTexEnvi(8960, GLX.GL_SOURCE0_RGB, GLX.GL_TEXTURE0);
+        GL11.glTexEnvi(8960, GLX.GL_SOURCE1_RGB, GLX.GL_PRIMARY_COLOR);
+        GL11.glTexEnvi(8960, GLX.GL_OPERAND0_RGB, 768);
+        GL11.glTexEnvi(8960, GLX.GL_OPERAND1_RGB, 768);
+        GL11.glTexEnvi(8960, GLX.GL_COMBINE_ALPHA, 7681);
+        GL11.glTexEnvi(8960, GLX.GL_SOURCE0_ALPHA, GLX.GL_TEXTURE0);
+        GL11.glTexEnvi(8960, GLX.GL_OPERAND0_ALPHA, 770);
         GLX.activeTexture(GLX.GL_TEXTURE1);
         GL11.glEnable(3553);
+        GL11.glTexEnvi(8960, 8704, GLX.GL_COMBINE);
+        GL11.glTexEnvi(8960, GLX.GL_COMBINE_RGB, GLX.GL_INTERPOLATE);
+        GL11.glTexEnvi(8960, GLX.GL_SOURCE0_RGB, GLX.GL_CONSTANT);
+        GL11.glTexEnvi(8960, GLX.GL_SOURCE1_RGB, GLX.GL_PREVIOUS);
+        GL11.glTexEnvi(8960, GLX.GL_SOURCE2_RGB, GLX.GL_CONSTANT);
+        GL11.glTexEnvi(8960, GLX.GL_OPERAND0_RGB, 768);
+        GL11.glTexEnvi(8960, GLX.GL_OPERAND1_RGB, 768);
+        GL11.glTexEnvi(8960, GLX.GL_OPERAND2_RGB, 770);
+        GL11.glTexEnvi(8960, GLX.GL_COMBINE_ALPHA, 7681);
+        GL11.glTexEnvi(8960, GLX.GL_SOURCE0_ALPHA, GLX.GL_PREVIOUS);
+        GL11.glTexEnvi(8960, GLX.GL_OPERAND0_ALPHA, 770);
+        ((Buffer)this.tintBuffer).position(0);
+        if (var7) {
+            this.tintBuffer.put(var4);
+            this.tintBuffer.put(0.0F);
+            this.tintBuffer.put(0.0F);
+            this.tintBuffer.put(0.3F);
+        } else {
+            float var8 = (var5 >> 24 & 0xFF) / 255.0F;
+            float var9 = (var5 >> 16 & 0xFF) / 255.0F;
+            float var10 = (var5 >> 8 & 0xFF) / 255.0F;
+            float var11 = (var5 & 0xFF) / 255.0F;
+            this.tintBuffer.put(var9);
+            this.tintBuffer.put(var10);
+            this.tintBuffer.put(var11);
+            this.tintBuffer.put(1.0F - var8);
+        }
+
+        ((Buffer)this.tintBuffer).flip();
+        GL11.glTexEnv(8960, 8705, this.tintBuffer);
+        GLX.activeTexture(GLX.GL_TEXTURE0);
+        return true;
+    }
+
+    protected void tearDownOverlayColor() {
+        GL11.glEnable(2903);
+        GLX.activeTexture(GLX.GL_TEXTURE0);
+        GL11.glEnable(3553);
+        GL11.glTexEnvi(8960, 8704, GLX.GL_COMBINE);
+        GL11.glTexEnvi(8960, GLX.GL_COMBINE_RGB, 8448);
+        GL11.glTexEnvi(8960, GLX.GL_SOURCE0_RGB, GLX.GL_TEXTURE0);
+        GL11.glTexEnvi(8960, GLX.GL_SOURCE1_RGB, GLX.GL_PRIMARY_COLOR);
+        GL11.glTexEnvi(8960, GLX.GL_OPERAND0_RGB, 768);
+        GL11.glTexEnvi(8960, GLX.GL_OPERAND1_RGB, 768);
+        GL11.glTexEnvi(8960, GLX.GL_COMBINE_ALPHA, 8448);
+        GL11.glTexEnvi(8960, GLX.GL_SOURCE0_ALPHA, GLX.GL_TEXTURE0);
+        GL11.glTexEnvi(8960, GLX.GL_SOURCE1_ALPHA, GLX.GL_PRIMARY_COLOR);
+        GL11.glTexEnvi(8960, GLX.GL_OPERAND0_ALPHA, 770);
+        GL11.glTexEnvi(8960, GLX.GL_OPERAND1_ALPHA, 770);
+        GLX.activeTexture(GLX.GL_TEXTURE1);
+        GL11.glEnable(2903);
+        GL11.glTexEnvi(8960, 8704, GLX.GL_COMBINE);
+        GL11.glTexEnvi(8960, GLX.GL_COMBINE_RGB, 8448);
+        GL11.glTexEnvi(8960, GLX.GL_OPERAND0_RGB, 768);
+        GL11.glTexEnvi(8960, GLX.GL_OPERAND1_RGB, 768);
+        GL11.glTexEnvi(8960, GLX.GL_SOURCE0_RGB, 5890);
+        GL11.glTexEnvi(8960, GLX.GL_SOURCE1_RGB, GLX.GL_PREVIOUS);
+        GL11.glTexEnvi(8960, GLX.GL_COMBINE_ALPHA, 8448);
+        GL11.glTexEnvi(8960, GLX.GL_OPERAND0_ALPHA, 770);
+        GL11.glTexEnvi(8960, GLX.GL_SOURCE0_ALPHA, 5890);
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GLX.activeTexture(GLX.GL_TEXTURE0);
     }
 
@@ -264,7 +337,11 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
 
     protected void renderLayers(LivingEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
         for (EntityRenderLayer var10 : this.layers) {
+            boolean var11 = this.setupOverlayColor(var1, var4, var10.colorsWhenDamaged());
             var10.render(var1, var2, var3, var4, var5, var6, var7, var8);
+            if (var11) {
+                this.tearDownOverlayColor();
+            }
         }
     }
 
@@ -334,6 +411,10 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
         } else {
             this.renderNameTag(var1, var8, var2, var4, var6, 64);
         }
+    }
+
+    public void setSolidRender(boolean var1) {
+        this.solidRender = var1;
     }
 }
 

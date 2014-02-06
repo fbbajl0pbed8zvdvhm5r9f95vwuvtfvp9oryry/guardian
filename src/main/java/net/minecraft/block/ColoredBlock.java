@@ -63,5 +63,10 @@ public class ColoredBlock extends Block {
             this.blockSprite[var2] = var1.registerSprite(this.getSpriteName() + "_" + DyeItem.COLOR_NAMES[getItemMetadataForBlockMetadata(var2)]);
         }
     }
+
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
 }
 

@@ -23,9 +23,9 @@ public class MagmaCubeEntity extends SlimeEntity {
     @Override
     public boolean canSpawn() {
         return this.world.getDifficulty() != Difficulty.PEACEFUL
-            && this.world.isUnobstructed(this.shape)
-            && this.world.getCollisions(this, this.shape).isEmpty()
-            && !this.world.containsLiquid(this.shape);
+            && this.world.isUnobstructed(this.getShape())
+            && this.world.getCollisions(this, this.getShape()).isEmpty()
+            && !this.world.containsLiquid(this.getShape());
     }
 
     @Override
@@ -96,6 +96,12 @@ public class MagmaCubeEntity extends SlimeEntity {
     }
 
     @Override
+    protected void jumpInLava() {
+        this.velocityY = 0.22F + this.getSize() * 0.05F;
+        this.velocityDirty = true;
+    }
+
+    @Override
     public void takeFallDamage(float var1, float var2) {
     }
 
@@ -112,11 +118,6 @@ public class MagmaCubeEntity extends SlimeEntity {
     @Override
     protected String getSoundName() {
         return this.getSize() > 1 ? "mob.magmacube.big" : "mob.magmacube.small";
-    }
-
-    @Override
-    public boolean isInLava() {
-        return false;
     }
 
     @Override

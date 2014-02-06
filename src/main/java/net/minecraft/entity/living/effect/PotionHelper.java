@@ -86,14 +86,20 @@ public class PotionHelper {
             float var5 = 0.0F;
 
             for (StatusEffectInstance var7 : var0) {
-                int var8 = StatusEffect.BY_ID[var7.getId()].getPotionColor();
+                if (var7.hasParticles()) {
+                    int var8 = StatusEffect.BY_ID[var7.getId()].getPotionColor();
 
-                for (int var9 = 0; var9 <= var7.getAmplifier(); var9++) {
-                    var2 += (var8 >> 16 & 0xFF) / 255.0F;
-                    var3 += (var8 >> 8 & 0xFF) / 255.0F;
-                    var4 += (var8 >> 0 & 0xFF) / 255.0F;
-                    var5++;
+                    for (int var9 = 0; var9 <= var7.getAmplifier(); var9++) {
+                        var2 += (var8 >> 16 & 0xFF) / 255.0F;
+                        var3 += (var8 >> 8 & 0xFF) / 255.0F;
+                        var4 += (var8 >> 0 & 0xFF) / 255.0F;
+                        var5++;
+                    }
                 }
+            }
+
+            if (var5 == 0.0F) {
+                return 0;
             }
 
             var2 = var2 / var5 * 255.0F;

@@ -14,6 +14,8 @@ public interface EntityAttributeInstance {
 
     Collection getModifiers();
 
+    boolean hasModifier(AttributeModifier attributeModifier);
+
     AttributeModifier getModifier(UUID uUID);
 
     void addModifier(AttributeModifier attributeModifier);

@@ -30,7 +30,6 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.PotionHelper;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
-import net.minecraft.entity.living.mob.monster.ZombieEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
@@ -71,7 +70,6 @@ public abstract class LivingEntity extends Entity {
     public int damagedTime;
     public float damagedSwingDir;
     public int deathTicks;
-    public int attackTimer;
     public float lastAttackAnimationProgress;
     public float attackAnimationProgress;
     public float lastWalkAnimationSpeed;
@@ -147,9 +145,6 @@ public abstract class LivingEntity extends Entity {
         this.getAttributes().register(EntityAttributes.MAX_HEALTH);
         this.getAttributes().register(EntityAttributes.KNOCKBACK_RESISTANCE);
         this.getAttributes().register(EntityAttributes.MOVEMENT_SPEED);
-        if (!this.aiEnabled()) {
-            this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.1F);
-        }
     }
 
     @Override
@@ -212,10 +207,6 @@ public abstract class LivingEntity extends Entity {
         }
 
         this.lastTilt = this.tilt;
-        if (this.attackTimer > 0) {
-            this.attackTimer--;
-        }
-
         if (this.damagedTimer > 0) {
             this.damagedTimer--;
         }
@@ -357,7 +348,6 @@ public abstract class LivingEntity extends Entity {
         var1.putShort("Health", (short)Math.ceil(this.getHealth()));
         var1.putShort("HurtTime", (short)this.damagedTimer);
         var1.putShort("DeathTime", (short)this.deathTicks);
-        var1.putShort("AttackTime", (short)this.attackTimer);
         var1.putFloat("AbsorptionAmount", this.getAbsorption());
 
         for (ItemStack var5 : this.getEquipment()) {
@@ -419,7 +409,6 @@ public abstract class LivingEntity extends Entity {
 
         this.damagedTimer = var1.getShort("HurtTime");
         this.deathTicks = var1.getShort("DeathTime");
-        this.attackTimer = var1.getShort("AttackTime");
     }
 
     protected void tickStatusEffects() {
@@ -468,7 +457,7 @@ public abstract class LivingEntity extends Entity {
                     .addParticle(
                         var12 ? "mobSpellAmbient" : "mobSpell",
                         this.x + (this.random.nextDouble() - 0.5) * this.width,
-                        this.y + this.random.nextDouble() * this.height - this.eyeHeight,
+                        this.y + this.random.nextDouble() * this.height,
                         this.z + (this.random.nextDouble() - 0.5) * this.width,
                         var5,
                         var7,
@@ -778,7 +767,7 @@ public abstract class LivingEntity extends Entity {
 
     public boolean isClimbing() {
         int var1 = MathHelper.floor(this.x);
-        int var2 = MathHelper.floor(this.shape.minY);
+        int var2 = MathHelper.floor(this.getShape().minY);
         int var3 = MathHelper.floor(this.z);
         Block var4 = this.world.getBlock(new BlockPos(var1, var2, var3));
         return var4 == Blocks.LADDER || var4 == Blocks.VINE;
@@ -799,7 +788,7 @@ public abstract class LivingEntity extends Entity {
             this.playSound(this.getFallSound(var5), 1.0F, 1.0F);
             this.takeDamage(DamageSource.FALL, var5);
             int var6 = MathHelper.floor(this.x);
-            int var7 = MathHelper.floor(this.y - 0.2F - this.eyeHeight);
+            int var7 = MathHelper.floor(this.y - 0.2F);
             int var8 = MathHelper.floor(this.z);
             Block var9 = this.world.getBlock(new BlockPos(var6, var7, var8));
             if (var9.getMaterial() != Material.AIR) {
@@ -850,10 +839,6 @@ public abstract class LivingEntity extends Entity {
     protected float getDamageAfterEffectsAndEnchantments(DamageSource var1, float var2) {
         if (var1.isUnblockable()) {
             return var2;
-        }
-
-        if (this instanceof ZombieEntity) {
-            var2 = var2;
         }
 
         if (this.hasStatusEffect(StatusEffect.RESISTANCE) && var1 != DamageSource.OUT_OF_WORLD) {
@@ -1042,7 +1027,7 @@ public abstract class LivingEntity extends Entity {
 
     public void dismountRider(Entity var1) {
         double var3 = var1.x;
-        double var5 = var1.shape.minY + var1.height;
+        double var5 = var1.getShape().minY + var1.height;
         double var7 = var1.z;
         byte var9 = 1;
 
@@ -1051,7 +1036,7 @@ public abstract class LivingEntity extends Entity {
                 if (var10 != 0 || var11 != 0) {
                     int var12 = (int)(this.x + var10);
                     int var13 = (int)(this.z + var11);
-                    Box var2 = this.shape.moved(var10, 1.0, var11);
+                    Box var2 = this.getShape().moved(var10, 1.0, var11);
                     if (this.world.getBlockCollisions(var2).isEmpty()) {
                         if (World.hasSolidTop(this.world, new BlockPos(var12, (int)this.y, var13))) {
                             this.teleport(this.x + var10, this.y + 1.0, this.z + var11);
@@ -1097,12 +1082,20 @@ public abstract class LivingEntity extends Entity {
         return var1.getItem().isLayered() ? var1.getItem().getSprite(var1.getMetadata(), var2) : var1.getSprite();
     }
 
+    protected void jumpInWater() {
+        this.velocityY += 0.04F;
+    }
+
+    protected void jumpInLava() {
+        this.velocityY += 0.04F;
+    }
+
     public void moveRelative(float var1, float var2) {
         if (!this.isInWater() || this instanceof PlayerEntity && ((PlayerEntity)this).abilities.flying) {
             if (!this.isInLava() || this instanceof PlayerEntity && ((PlayerEntity)this).abilities.flying) {
                 float var9 = 0.91F;
                 if (this.onGround) {
-                    var9 = this.world.getBlock(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.shape.minY) - 1, MathHelper.floor(this.z))).slipperiness
+                    var9 = this.world.getBlock(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.getShape().minY) - 1, MathHelper.floor(this.z))).slipperiness
                         * 0.91F;
                 }
 
@@ -1117,7 +1110,7 @@ public abstract class LivingEntity extends Entity {
                 this.updateVelocity(var1, var2, var5);
                 var9 = 0.91F;
                 if (this.onGround) {
-                    var9 = this.world.getBlock(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.shape.minY) - 1, MathHelper.floor(this.z))).slipperiness
+                    var9 = this.world.getBlock(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.getShape().minY) - 1, MathHelper.floor(this.z))).slipperiness
                         * 0.91F;
                 }
 
@@ -1186,7 +1179,7 @@ public abstract class LivingEntity extends Entity {
             }
         } else {
             double var3 = this.y;
-            this.updateVelocity(var1, var2, this.aiEnabled() ? 0.04F : 0.02F);
+            this.updateVelocity(var1, var2, 0.02F);
             this.move(this.velocityX, this.velocityY, this.velocityZ);
             this.velocityX *= 0.8F;
             this.velocityY *= 0.8F;
@@ -1209,12 +1202,8 @@ public abstract class LivingEntity extends Entity {
         this.walkAnimationProgress = this.walkAnimationProgress + this.walkAnimationSpeed;
     }
 
-    protected boolean aiEnabled() {
-        return false;
-    }
-
     public float getSpeed() {
-        return this.aiEnabled() ? this.speed : 0.1F;
+        return this.speed;
     }
 
     public void setSpeed(float var1) {
@@ -1397,23 +1386,18 @@ public abstract class LivingEntity extends Entity {
             this.forwardSpeed = 0.0F;
             this.rotationSpeed = 0.0F;
         } else if (this.isLocallyControlled()) {
-            if (this.aiEnabled()) {
-                this.world.profiler.push("newAi");
-                this.serverTickAi();
-                this.world.profiler.pop();
-            } else {
-                this.world.profiler.push("oldAi");
-                this.aiTick();
-                this.world.profiler.pop();
-                this.headYaw = this.yaw;
-            }
+            this.world.profiler.push("newAi");
+            this.serverTickAi();
+            this.world.profiler.pop();
         }
 
         this.world.profiler.pop();
         this.world.profiler.push("jump");
         if (this.jumping) {
-            if (this.isInWater() || this.isInLava()) {
-                this.velocityY += 0.04F;
+            if (this.isInWater()) {
+                this.jumpInWater();
+            } else if (this.isInLava()) {
+                this.jumpInLava();
             } else if (this.onGround && this.jumpingCooldown == 0) {
                 this.jump();
                 this.jumpingCooldown = 10;
@@ -1441,7 +1425,7 @@ public abstract class LivingEntity extends Entity {
     }
 
     protected void pushAwayCollidingEntities() {
-        List var1 = this.world.getEntities(this, this.shape.grown(0.2F, 0.0, 0.2F));
+        List var1 = this.world.getEntities(this, this.getShape().grown(0.2F, 0.0, 0.2F));
         if (var1 != null && !var1.isEmpty()) {
             for (int var2 = 0; var2 < var1.size(); var2++) {
                 Entity var3 = (Entity)var1.get(var2);
@@ -1481,23 +1465,18 @@ public abstract class LivingEntity extends Entity {
         this.fallDistance = 0.0F;
     }
 
+    protected void mobAiTick() {
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void lerpPositionAndAngles(double var1, double var3, double var5, float var7, float var8, int var9) {
-        this.eyeHeight = 0.0F;
         this.lerpX = var1;
         this.lerpY = var3;
         this.lerpZ = var5;
         this.lerpYaw = var7;
         this.lerpPitch = var8;
         this.lerpSteps = var9;
-    }
-
-    protected void mobAiTick() {
-    }
-
-    protected void aiTick() {
-        this.farFromPlayerTicks++;
     }
 
     public void setJumping(boolean var1) {
@@ -1555,11 +1534,6 @@ public abstract class LivingEntity extends Entity {
     }
 
     @Override
-    public float getEyeHeight() {
-        return this.height * 0.85F;
-    }
-
-    @Override
     protected void markDamaged() {
         this.damaged = this.random.nextDouble() >= this.getAttribute(EntityAttributes.KNOCKBACK_RESISTANCE).get();
     }
@@ -1569,14 +1543,14 @@ public abstract class LivingEntity extends Entity {
         return this.headYaw;
     }
 
+    public float getAbsorption() {
+        return this.absorption;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void setHeadYaw(float var1) {
         this.headYaw = var1;
-    }
-
-    public float getAbsorption() {
-        return this.absorption;
     }
 
     public void setAbsorption(float var1) {

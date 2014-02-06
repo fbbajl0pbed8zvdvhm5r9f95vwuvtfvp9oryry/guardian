@@ -64,5 +64,10 @@ public class RedstoneLampBlock extends Block {
     protected ItemStack getSilkTouchDrop(int var1) {
         return new ItemStack(Blocks.REDSTONE_LAMP);
     }
+
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
 }
 

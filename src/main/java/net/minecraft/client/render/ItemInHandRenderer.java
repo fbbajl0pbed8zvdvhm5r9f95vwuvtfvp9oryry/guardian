@@ -59,7 +59,11 @@ public class ItemInHandRenderer {
             GLX.blendFuncSeparate(770, 771, 1, 0);
         }
 
-        if (var2 != null && var2.getAtlasType() == 0 && var5 instanceof BlockItem && var6 != null && BlockRenderDispatcher.isItem3d(var6.getRenderType())) {
+        if (var2 != null
+            && var2.getAtlasType() == 0
+            && var5 instanceof BlockItem
+            && var6 != null
+            && BlockRenderDispatcher.INSTANCE.isItem3d(var6, var2.getMetadata())) {
             var4.bind(var4.getAtlas(0));
             if (var6.getRenderLayer() == BlockLayer.TRANSLUCENT) {
                 GL11.glDepthMask(false);

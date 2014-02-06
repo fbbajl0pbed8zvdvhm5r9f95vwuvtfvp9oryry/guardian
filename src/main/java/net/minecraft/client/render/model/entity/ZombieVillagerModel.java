@@ -16,7 +16,7 @@ public class ZombieVillagerModel extends HumanoidModel {
         super(var1, 0.0F, 64, var3 ? 32 : 64);
         if (var3) {
             this.head = new ModelPart(this, 0, 0);
-            this.head.addBox(-4.0F, -10.0F, -4.0F, 8, 6, 8, var1);
+            this.head.addBox(-4.0F, -10.0F, -4.0F, 8, 8, 8, var1);
             this.head.setPos(0.0F, 0.0F + var2, 0.0F);
         } else {
             this.head = new ModelPart(this);

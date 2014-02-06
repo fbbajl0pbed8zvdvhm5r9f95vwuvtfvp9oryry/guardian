@@ -35,7 +35,7 @@ public class VillagerMatingGoal extends Goal {
         }
 
         if (this.checkVillageValidity() && this.villager.consumeAvailableFood(true)) {
-            Entity var1 = this.world.getNearestEntity(VillagerEntity.class, this.villager.shape.grown(8.0, 3.0, 8.0), this.villager);
+            Entity var1 = this.world.getNearestEntity(VillagerEntity.class, this.villager.getShape().grown(8.0, 3.0, 8.0), this.villager);
             if (var1 == null) {
                 return false;
             }

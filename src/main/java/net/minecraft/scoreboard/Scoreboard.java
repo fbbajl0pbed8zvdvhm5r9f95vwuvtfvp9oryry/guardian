@@ -46,6 +46,16 @@ public class Scoreboard {
         return var2 == null ? Lists.newArrayList() : Lists.newArrayList(var2);
     }
 
+    public boolean hasScore(String var1, ScoreboardObjective var2) {
+        Map var3 = (Map)this.scores.get(var1);
+        if (var3 == null) {
+            return false;
+        }
+
+        ScoreboardScore var4 = (ScoreboardScore)var3.get(var2);
+        return var4 != null;
+    }
+
     public ScoreboardScore getScore(String var1, ScoreboardObjective var2) {
         Map var3 = (Map)this.scores.get(var1);
         if (var3 == null) {
@@ -84,10 +94,20 @@ public class Scoreboard {
         return this.scores.keySet();
     }
 
-    public void removeScores(String var1) {
-        Map var2 = (Map)this.scores.remove(var1);
-        if (var2 != null) {
-            this.onScoresRemoved(var1);
+    public void removeScore(String var1, ScoreboardObjective var2) {
+        if (var2 == null) {
+            Map var3 = (Map)this.scores.remove(var1);
+            if (var3 != null) {
+                this.onScoresRemoved(var1);
+            }
+        } else {
+            Map var5 = (Map)this.scores.get(var1);
+            if (var5 != null) {
+                ScoreboardScore var4 = (ScoreboardScore)var5.remove(var2);
+                if (var4 != null) {
+                    this.onScoreRemoved(var1, var2);
+                }
+            }
         }
     }
 
@@ -225,6 +245,9 @@ public class Scoreboard {
     }
 
     public void onScoresRemoved(String var1) {
+    }
+
+    public void onScoreRemoved(String var1, ScoreboardObjective var2) {
     }
 
     public void onTeamAdded(Team var1) {

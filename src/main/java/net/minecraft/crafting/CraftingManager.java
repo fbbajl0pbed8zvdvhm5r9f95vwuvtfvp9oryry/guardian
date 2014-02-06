@@ -13,6 +13,7 @@ import net.minecraft.crafting.recipe.CloneMapRecipe;
 import net.minecraft.crafting.recipe.DyeArmorRecipe;
 import net.minecraft.crafting.recipe.FireworksRecipe;
 import net.minecraft.crafting.recipe.Recipe;
+import net.minecraft.crafting.recipe.RepairRecipe;
 import net.minecraft.crafting.recipe.ShapedRecipe;
 import net.minecraft.crafting.recipe.ShapelessRecipe;
 import net.minecraft.crafting.recipe.UpscaleMapRecipe;
@@ -43,6 +44,7 @@ public class CraftingManager {
         this.recipes.add(new CloneMapRecipe());
         this.recipes.add(new UpscaleMapRecipe());
         this.recipes.add(new FireworksRecipe());
+        this.recipes.add(new RepairRecipe());
         this.registerShaped(new ItemStack(Items.PAPER, 3), "###", '#', Items.REEDS);
         this.registerShapeless(new ItemStack(Items.BOOK, 1), Items.PAPER, Items.PAPER, Items.PAPER, Items.LEATHER);
         this.registerShapeless(new ItemStack(Items.WRITABLE_BOOK, 1), Items.BOOK, new ItemStack(Items.DYE, 1, 0), Items.FEATHER);
@@ -245,35 +247,9 @@ public class CraftingManager {
     }
 
     public ItemStack getResult(CraftingInventory var1, World var2) {
-        ArrayList var3 = Lists.newArrayList();
-
-        for (int var4 = 0; var4 < var1.getSize(); var4++) {
-            ItemStack var5 = var1.getItem(var4);
-            if (var5 != null) {
-                var3.add(var5);
-            }
-        }
-
-        if (var3.size() == 2) {
-            ItemStack var11 = (ItemStack)var3.get(0);
-            ItemStack var13 = (ItemStack)var3.get(1);
-            if (var11.getItem() == var13.getItem() && var11.size == 1 && var13.size == 1 && var11.getItem().isDamageable()) {
-                Item var6 = var11.getItem();
-                int var7 = var6.getMaxDamage() - var11.getDamage();
-                int var8 = var6.getMaxDamage() - var13.getDamage();
-                int var9 = var7 + var8 + var6.getMaxDamage() * 5 / 100;
-                int var10 = var6.getMaxDamage() - var9;
-                if (var10 < 0) {
-                    var10 = 0;
-                }
-
-                return new ItemStack(var11.getItem(), 1, var10);
-            }
-        }
-
-        for (Recipe var14 : this.recipes) {
-            if (var14.matches(var1, var2)) {
-                return var14.getResult(var1);
+        for (Recipe var4 : this.recipes) {
+            if (var4.matches(var1, var2)) {
+                return var4.getResult(var1);
             }
         }
 

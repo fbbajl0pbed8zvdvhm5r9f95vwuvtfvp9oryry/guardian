@@ -327,7 +327,7 @@ public abstract class PlayerManager {
 
         var8.chunkCache.loadChunk((int)var7.x >> 4, (int)var7.z >> 4);
 
-        while (!var8.getCollisions(var7, var7.shape).isEmpty()) {
+        while (!var8.getCollisions(var7, var7.getShape()).isEmpty()) {
             var7.setPosition(var7.x, var7.y + 1.0, var7.z);
         }
 

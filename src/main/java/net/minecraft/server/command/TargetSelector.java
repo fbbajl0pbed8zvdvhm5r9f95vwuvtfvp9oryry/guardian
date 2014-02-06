@@ -106,7 +106,7 @@ public class TargetSelector {
 
         for (World var29 : var26) {
             if (var29 != null) {
-                ChainedEntityFilter var30 = new ChainedEntityFilter(BooleanOperation.AND, EntityFilter.ALIVE);
+                ChainedEntityFilter var30 = new ChainedEntityFilter(BooleanOperation.AND, EntityFilter.ALWAYS);
                 if (var17 != null && var5.equals("e")) {
                     var30.add(new TargetSelector__8752770(var25, var22));
                 } else if (!var5.equals("e")) {
@@ -139,20 +139,25 @@ public class TargetSelector {
                     var30.add(new TargetSelector__3098759(var6, var7, var31, var8, var32));
                 }
 
+                EntityFilter var33 = ChainedEntityFilter.and(EntityFilter.ALIVE, var30);
                 if (var6 != null) {
                     if (var9 >= 0 || var10 >= 0 || var11 >= 0) {
-                        Box var34 = new Box(var6.getX(), var6.getY(), var6.getZ(), var6.getX() + var9 + 1, var6.getY() + var10 + 1, var6.getZ() + var11 + 1);
-                        var27.addAll(var29.getEntitiesOfType(var2, var34, var30));
+                        Box var35 = new Box(var6.getX(), var6.getY(), var6.getZ(), var6.getX() + var9 + 1, var6.getY() + var10 + 1, var6.getZ() + var11 + 1);
+                        var27.addAll(var29.getEntitiesOfType(var2, var35, var33));
                     } else if (var8 >= 0) {
-                        Box var33 = new Box(
+                        Box var34 = new Box(
                             var6.getX() - var8, var6.getY() - var8, var6.getZ() - var8, var6.getX() + var8 + 1, var6.getY() + var8 + 1, var6.getZ() + var8 + 1
                         );
-                        var27.addAll(var29.getEntitiesOfType(var2, var33, var30));
+                        var27.addAll(var29.getEntitiesOfType(var2, var34, var33));
+                    } else if (var5.equals("a")) {
+                        var27.addAll(var29.getPlayers(var2, var30));
                     } else {
-                        var27.addAll(var29.getEntities(var2, var30));
+                        var27.addAll(var29.getEntities(var2, var33));
                     }
+                } else if (var5.equals("a")) {
+                    var27.addAll(var29.getPlayers(var2, var30));
                 } else {
-                    var27.addAll(var29.getEntities(var2, var30));
+                    var27.addAll(var29.getEntities(var2, var33));
                 }
             }
         }

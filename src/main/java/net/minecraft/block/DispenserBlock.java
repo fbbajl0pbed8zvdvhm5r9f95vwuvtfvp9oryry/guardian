@@ -111,7 +111,7 @@ public class DispenserBlock extends BlockWithBlockEntity {
 
         DispenserBlockEntity var8 = (DispenserBlockEntity)var1.getBlockEntity(var2);
         if (var8 != null) {
-            var3.openLockableMenu(var8);
+            var3.openChestMenu(var8);
         }
 
         return true;
@@ -233,6 +233,17 @@ public class DispenserBlock extends BlockWithBlockEntity {
     @Override
     public int getAnalogSignal(World var1, BlockPos var2, int var3) {
         return InventoryMenu.getAnalogSignal((Inventory)var1.getBlockEntity(var2));
+    }
+
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataForRendering() {
+        return Direction.SOUTH.getId();
     }
 }
 

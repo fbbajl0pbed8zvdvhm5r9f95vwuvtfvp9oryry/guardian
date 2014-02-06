@@ -23,9 +23,6 @@ import org.lwjgl.opengl.GLContext;
 
 @Environment(EnvType.CLIENT)
 public class GLX {
-    public static boolean openGl21;
-    public static int GL_TEXTURE0;
-    public static int GL_TEXTURE1;
     public static boolean isNvidia;
     public static int GL_FRAMEBUFFER;
     public static int GL_RENDERBUFFER;
@@ -47,22 +44,90 @@ public class GLX {
     public static boolean anisotropicFiltering;
     public static int anisotropicFilteringMax;
     private static boolean useMultitextureArb;
+    public static int GL_TEXTURE0;
+    public static int GL_TEXTURE1;
+    private static boolean useTextureEnvCombineArb;
+    public static int GL_COMBINE;
+    public static int GL_INTERPOLATE;
+    public static int GL_PRIMARY_COLOR;
+    public static int GL_CONSTANT;
+    public static int GL_PREVIOUS;
+    public static int GL_COMBINE_RGB;
+    public static int GL_SOURCE0_RGB;
+    public static int GL_SOURCE1_RGB;
+    public static int GL_SOURCE2_RGB;
+    public static int GL_OPERAND0_RGB;
+    public static int GL_OPERAND1_RGB;
+    public static int GL_OPERAND2_RGB;
+    public static int GL_COMBINE_ALPHA;
+    public static int GL_SOURCE0_ALPHA;
+    public static int GL_SOURCE1_ALPHA;
+    public static int GL_SOURCE2_ALPHA;
+    public static int GL_OPERAND0_ALPHA;
+    public static int GL_OPERAND1_ALPHA;
+    public static int GL_OPERAND2_ALPHA;
     private static boolean separateBlend;
     public static boolean useSeparateBlendExt;
+    public static boolean openGl21;
     public static boolean usePostProcess;
     private static String glCapsInfo = "";
 
     public static void init() {
         ContextCapabilities var0 = GLContext.getCapabilities();
         useMultitextureArb = var0.GL_ARB_multitexture && !var0.OpenGL13;
+        useTextureEnvCombineArb = var0.GL_ARB_texture_env_combine && !var0.OpenGL13;
         if (useMultitextureArb) {
-            glCapsInfo = glCapsInfo + "Using multitexturing ARB.\n";
+            glCapsInfo = glCapsInfo + "Using ARB_multitexture.\n";
             GL_TEXTURE0 = 33984;
             GL_TEXTURE1 = 33985;
         } else {
             glCapsInfo = glCapsInfo + "Using GL 1.3 multitexturing.\n";
             GL_TEXTURE0 = 33984;
             GL_TEXTURE1 = 33985;
+        }
+
+        if (useTextureEnvCombineArb) {
+            glCapsInfo = glCapsInfo + "Using ARB_texture_env_combine.\n";
+            GL_COMBINE = 34160;
+            GL_INTERPOLATE = 34165;
+            GL_PRIMARY_COLOR = 34167;
+            GL_CONSTANT = 34166;
+            GL_PREVIOUS = 34168;
+            GL_COMBINE_RGB = 34161;
+            GL_SOURCE0_RGB = 34176;
+            GL_SOURCE1_RGB = 34177;
+            GL_SOURCE2_RGB = 34178;
+            GL_OPERAND0_RGB = 34192;
+            GL_OPERAND1_RGB = 34193;
+            GL_OPERAND2_RGB = 34194;
+            GL_COMBINE_ALPHA = 34162;
+            GL_SOURCE0_ALPHA = 34184;
+            GL_SOURCE1_ALPHA = 34185;
+            GL_SOURCE2_ALPHA = 34186;
+            GL_OPERAND0_ALPHA = 34200;
+            GL_OPERAND1_ALPHA = 34201;
+            GL_OPERAND2_ALPHA = 34202;
+        } else {
+            glCapsInfo = glCapsInfo + "Using GL 1.3 texture combiners.\n";
+            GL_COMBINE = 34160;
+            GL_INTERPOLATE = 34165;
+            GL_PRIMARY_COLOR = 34167;
+            GL_CONSTANT = 34166;
+            GL_PREVIOUS = 34168;
+            GL_COMBINE_RGB = 34161;
+            GL_SOURCE0_RGB = 34176;
+            GL_SOURCE1_RGB = 34177;
+            GL_SOURCE2_RGB = 34178;
+            GL_OPERAND0_RGB = 34192;
+            GL_OPERAND1_RGB = 34193;
+            GL_OPERAND2_RGB = 34194;
+            GL_COMBINE_ALPHA = 34162;
+            GL_SOURCE0_ALPHA = 34184;
+            GL_SOURCE1_ALPHA = 34185;
+            GL_SOURCE2_ALPHA = 34186;
+            GL_OPERAND0_ALPHA = 34200;
+            GL_OPERAND1_ALPHA = 34201;
+            GL_OPERAND2_ALPHA = 34202;
         }
 
         useSeparateBlendExt = var0.GL_EXT_blend_func_separate && !var0.OpenGL14;

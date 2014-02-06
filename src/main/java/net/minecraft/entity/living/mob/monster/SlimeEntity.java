@@ -1,5 +1,7 @@
 package net.minecraft.entity.living.mob.monster;
 
+import net.minecraft.entity.EntityData;
+import net.minecraft.entity.ai.goal.MobEntityPlayerTargetGoal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.MobEntity;
@@ -10,6 +12,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.WorldChunk;
@@ -19,27 +22,29 @@ public class SlimeEntity extends MobEntity implements Monster {
     public float targetStretch;
     public float stretch;
     public float lastStretch;
-    private int jumpTimer;
 
     public SlimeEntity(World var1) {
         super(var1);
-        int var2 = 1 << this.random.nextInt(3);
-        this.eyeHeight = 0.0F;
-        this.jumpTimer = this.random.nextInt(20) + 10;
-        this.setSize(var2);
+        this.movementControl = new SlimeEntity__MovementControl(this);
+        this.goalSelector.addGoal(1, new SlimeEntity__SwimAroundGoal(this));
+        this.goalSelector.addGoal(2, new SlimeEntity__AttackGoal(this));
+        this.goalSelector.addGoal(3, new SlimeEntity__RandomDirectionGoal(this));
+        this.goalSelector.addGoal(5, new SlimeEntity__JumpAroundGoal(this));
+        this.targetSelector.addGoal(1, new MobEntityPlayerTargetGoal(this));
     }
 
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(16, new Byte((byte)1));
+        this.syncedData.register(16, (byte)1);
     }
 
     protected void setSize(int var1) {
-        this.syncedData.update(16, new Byte((byte)var1));
-        this.setSize(0.6F * var1, 0.6F * var1);
+        this.syncedData.update(16, (byte)var1);
+        this.setSize(0.51000005F * var1, 0.51000005F * var1);
         this.setPosition(this.x, this.y, this.z);
         this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(var1 * var1);
+        this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.2F + 0.1F * var1);
         this.setHealth(this.getMaxHealth());
         this.xpDrop = var1;
     }
@@ -91,7 +96,11 @@ public class SlimeEntity extends MobEntity implements Monster {
                 float var5 = this.random.nextFloat() * 0.5F + 0.5F;
                 float var6 = MathHelper.sin(var4) * var2 * 0.5F * var5;
                 float var7 = MathHelper.cos(var4) * var2 * 0.5F * var5;
-                this.world.addParticle(this.getParticleType(), this.x + var6, this.shape.minY, this.z + var7, 0.0, 0.0, 0.0);
+                World var10000 = this.world;
+                String var10001 = this.getParticleType();
+                double var10002 = this.x + var6;
+                double var10004 = this.z + var7;
+                var10000.addParticle(var10001, var10002, this.getShape().minY, var10004, 0.0, 0.0, 0.0);
             }
 
             if (this.makesLandSound()) {
@@ -104,39 +113,6 @@ public class SlimeEntity extends MobEntity implements Monster {
         }
 
         this.updateStretch();
-        if (this.world.isClient) {
-            int var8 = this.getSize();
-            this.setSize(0.6F * var8, 0.6F * var8);
-        }
-    }
-
-    @Override
-    protected void aiTick() {
-        this.checkDespawn();
-        PlayerEntity var1 = this.world.getNearestPlayerToAttack(this, 16.0);
-        if (var1 != null) {
-            this.lookAt(var1, 10.0F, 20.0F);
-        }
-
-        if (this.onGround && this.jumpTimer-- <= 0) {
-            this.jumpTimer = this.getTicksUntilNextJump();
-            if (var1 != null) {
-                this.jumpTimer /= 3;
-            }
-
-            this.jumping = true;
-            if (this.makesJumpSound()) {
-                this.playSound(this.getSoundName(), this.getSoundVolume(), ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) * 0.8F);
-            }
-
-            this.sidewaysSpeed = 1.0F - this.random.nextFloat() * 2.0F;
-            this.forwardSpeed = 1 * this.getSize();
-        } else {
-            this.jumping = false;
-            if (this.onGround) {
-                this.sidewaysSpeed = this.forwardSpeed = 0.0F;
-            }
-        }
     }
 
     protected void updateStretch() {
@@ -149,6 +125,21 @@ public class SlimeEntity extends MobEntity implements Monster {
 
     protected SlimeEntity getInstance() {
         return new SlimeEntity(this.world);
+    }
+
+    @Override
+    public void onDataValueChanged(int var1) {
+        if (var1 == 16) {
+            int var2 = this.getSize();
+            this.setSize(0.51000005F * var2, 0.51000005F * var2);
+            this.yaw = this.headYaw;
+            this.bodyYaw = this.headYaw;
+            if (this.isInWater() && this.random.nextInt(20) == 0) {
+                this.doSplashEffect();
+            }
+        }
+
+        super.onDataValueChanged(var1);
     }
 
     @Override
@@ -180,6 +171,11 @@ public class SlimeEntity extends MobEntity implements Monster {
                 this.playSound("mob.attack", 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
             }
         }
+    }
+
+    @Override
+    public float getEyeHeight() {
+        return 0.625F * this.height;
     }
 
     protected boolean isBig() {
@@ -247,6 +243,24 @@ public class SlimeEntity extends MobEntity implements Monster {
 
     protected boolean makesLandSound() {
         return this.getSize() > 2;
+    }
+
+    @Override
+    protected void jump() {
+        this.velocityY = 0.42F;
+        this.velocityDirty = true;
+    }
+
+    @Override
+    public EntityData initialize(LocalDifficulty var1, EntityData var2) {
+        int var3 = this.random.nextInt(3);
+        if (var3 < 2 && this.random.nextFloat() < 0.5F * var1.getMultiplier()) {
+            var3++;
+        }
+
+        int var4 = 1 << var3;
+        this.setSize(var4);
+        return super.initialize(var1, var2);
     }
 }
 

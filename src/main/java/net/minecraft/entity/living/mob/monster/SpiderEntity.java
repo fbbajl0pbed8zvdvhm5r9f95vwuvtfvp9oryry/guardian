@@ -1,23 +1,39 @@
 package net.minecraft.entity.living.mob.monster;
 
 import net.minecraft.block.Block;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.MobType;
+import net.minecraft.entity.ai.goal.LookAroundGoal;
+import net.minecraft.entity.ai.goal.LookAtEntityGoal;
+import net.minecraft.entity.ai.goal.PounceAtTargetGoal;
+import net.minecraft.entity.ai.goal.RevengeGoal;
+import net.minecraft.entity.ai.goal.SwimGoal;
+import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.ai.pathing.WallClimberPathNavigation;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 
 public class SpiderEntity extends MonsterEntity {
     public SpiderEntity(World var1) {
         super(var1);
         this.setSize(1.4F, 0.9F);
+        this.goalSelector.addGoal(1, new SwimGoal(this));
+        this.goalSelector.addGoal(3, new PounceAtTargetGoal(this, 0.4F));
+        this.goalSelector.addGoal(4, new SpiderEntity__SpiderAttackGoal(this));
+        this.goalSelector.addGoal(5, new WanderAroundGoal(this, 0.8));
+        this.goalSelector.addGoal(6, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
+        this.goalSelector.addGoal(6, new LookAroundGoal(this));
+        this.targetSelector.addGoal(1, new RevengeGoal(this, false));
+        this.targetSelector.addGoal(2, new SpiderEntity__TargetGoal(this));
+        this.entityNavigation = new WallClimberPathNavigation(this, var1);
     }
 
     @Override
@@ -38,18 +54,7 @@ public class SpiderEntity extends MonsterEntity {
     protected void initAttributes() {
         super.initAttributes();
         this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(16.0);
-        this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.8F);
-    }
-
-    @Override
-    protected Entity findTarget() {
-        float var1 = this.getBrightness(1.0F);
-        if (var1 < 0.5F) {
-            double var2 = 16.0;
-            return this.world.getNearestPlayerToAttack(this, var2);
-        } else {
-            return null;
-        }
+        this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.3F);
     }
 
     @Override
@@ -70,25 +75,6 @@ public class SpiderEntity extends MonsterEntity {
     @Override
     protected void playStepSound(BlockPos var1, Block var2) {
         this.playSound("mob.spider.step", 0.15F, 1.0F);
-    }
-
-    @Override
-    protected void targetInSight(Entity var1, float var2) {
-        float var3 = this.getBrightness(1.0F);
-        if (var3 > 0.5F && this.random.nextInt(100) == 0) {
-            this.walkTarget = null;
-        } else {
-            if (!(var2 > 2.0F) || !(var2 < 6.0F) || this.random.nextInt(10) != 0) {
-                super.targetInSight(var1, var2);
-            } else if (this.onGround) {
-                double var4 = var1.x - this.x;
-                double var6 = var1.z - this.z;
-                float var8 = MathHelper.sqrt(var4 * var4 + var6 * var6);
-                this.velocityX = var4 / var8 * 0.5 * 0.8F + this.velocityX * 0.2F;
-                this.velocityZ = var6 / var8 * 0.5 * 0.8F + this.velocityZ * 0.2F;
-                this.velocityY = 0.4F;
-            }
-        }
     }
 
     @Override
@@ -139,31 +125,36 @@ public class SpiderEntity extends MonsterEntity {
     }
 
     @Override
-    public EntityData initialize(EntityData var1) {
-        var1 = super.initialize(var1);
+    public EntityData initialize(LocalDifficulty var1, EntityData var2) {
+        var2 = super.initialize(var1, var2);
         if (this.world.random.nextInt(100) == 0) {
-            SkeletonEntity var2 = new SkeletonEntity(this.world);
-            var2.setPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
-            var2.initialize(null);
-            this.world.addEntity(var2);
-            var2.startRiding(this);
+            SkeletonEntity var3 = new SkeletonEntity(this.world);
+            var3.setPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
+            var3.initialize(var1, null);
+            this.world.addEntity(var3);
+            var3.startRiding(this);
         }
 
-        if (var1 == null) {
-            var1 = new SpiderEntity__Data();
-            if (this.world.getDifficulty() == Difficulty.HARD && this.world.random.nextFloat() < 0.1F * this.world.getLocalDifficulty(this.x, this.y, this.z)) {
-                ((SpiderEntity__Data)var1).setEffect(this.world.random);
+        if (var2 == null) {
+            var2 = new SpiderEntity__Data();
+            if (this.world.getDifficulty() == Difficulty.HARD && this.world.random.nextFloat() < 0.1F * var1.getMultiplier()) {
+                ((SpiderEntity__Data)var2).setEffect(this.world.random);
             }
         }
 
-        if (var1 instanceof SpiderEntity__Data) {
-            int var4 = ((SpiderEntity__Data)var1).effect;
-            if (var4 > 0 && StatusEffect.BY_ID[var4] != null) {
-                this.addStatusEffect(new StatusEffectInstance(var4, Integer.MAX_VALUE));
+        if (var2 instanceof SpiderEntity__Data) {
+            int var5 = ((SpiderEntity__Data)var2).effect;
+            if (var5 > 0 && StatusEffect.BY_ID[var5] != null) {
+                this.addStatusEffect(new StatusEffectInstance(var5, Integer.MAX_VALUE));
             }
         }
 
-        return var1;
+        return var2;
+    }
+
+    @Override
+    public float getEyeHeight() {
+        return 0.65F;
     }
 }
 

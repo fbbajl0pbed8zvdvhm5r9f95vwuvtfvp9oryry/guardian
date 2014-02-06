@@ -28,9 +28,9 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class PostChain {
-    private final RenderTarget screenTarget;
-    private final ResourceManager resourceManager;
-    private final String name;
+    private RenderTarget screenTarget;
+    private ResourceManager resourceManager;
+    private String name;
     private final List passes = Lists.newArrayList();
     private final Map customRenderTargets = Maps.newHashMap();
     private final List fullSizedTargets = Lists.newArrayList();
@@ -237,6 +237,10 @@ public class PostChain {
             case 4:
                 var4.set(var5[0], var5[1], var5[2], var5[3]);
         }
+    }
+
+    public RenderTarget getTempTarget(String var1) {
+        return (RenderTarget)this.customRenderTargets.get(var1);
     }
 
     public void addTempTarget(String var1, int var2, int var3) {

@@ -5,6 +5,7 @@ import net.minecraft.entity.ai.pathing.PathNode;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.Tameable;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -75,12 +76,12 @@ public abstract class TrackTargetGoal extends Goal {
         this.mob.setAttackTarget(null);
     }
 
-    protected boolean canTarget(LivingEntity var1, boolean var2) {
+    public static boolean isTarget(MobEntity var0, LivingEntity var1, boolean var2, boolean var3) {
         if (var1 == null) {
             return false;
         }
 
-        if (var1 == this.mob) {
+        if (var1 == var0) {
             return false;
         }
 
@@ -88,27 +89,31 @@ public abstract class TrackTargetGoal extends Goal {
             return false;
         }
 
-        if (!this.mob.canAttack(var1.getClass())) {
+        if (!var0.canAttack(var1.getClass())) {
             return false;
         }
 
-        if (this.mob instanceof Tameable && StringUtils.isNotEmpty(((Tameable)this.mob).getOwnerName())) {
-            if (var1 instanceof Tameable && ((Tameable)this.mob).getOwnerName().equals(((Tameable)var1).getOwnerName())) {
+        if (var0 instanceof Tameable && StringUtils.isNotEmpty(((Tameable)var0).getOwnerName())) {
+            if (var1 instanceof Tameable && ((Tameable)var0).getOwnerName().equals(((Tameable)var1).getOwnerName())) {
                 return false;
             }
 
-            if (var1 == ((Tameable)this.mob).getOwner()) {
+            if (var1 == ((Tameable)var0).getOwner()) {
                 return false;
             }
         } else if (var1 instanceof PlayerEntity && !var2 && ((PlayerEntity)var1).abilities.invulnerable) {
             return false;
         }
 
-        if (!this.mob.isValidGoalTarget(new BlockPos(var1))) {
+        return !var3 || var0.getMobVisibilityCache().canSee(var1);
+    }
+
+    protected boolean canTarget(LivingEntity var1, boolean var2) {
+        if (!isTarget(this.mob, var1, var2, this.checkVisibility)) {
             return false;
         }
 
-        if (this.checkVisibility && !this.mob.getMobVisibilityCache().canSee(var1)) {
+        if (!this.mob.isValidGoalTarget(new BlockPos(var1))) {
             return false;
         }
 

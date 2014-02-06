@@ -55,7 +55,7 @@ public class NetherWartBlock extends PlantBlock {
 
     @Override
     public int getRenderType() {
-        return 6;
+        return 43;
     }
 
     @Override

@@ -11,6 +11,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.entity.ChainedEntityFilter;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
@@ -51,7 +52,7 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
     public WitherEntity(World var1) {
         super(var1);
         this.setHealth(this.getMaxHealth());
-        this.setSize(0.9F, 4.0F);
+        this.setSize(0.9F, 3.5F);
         this.immuneToFire = true;
         this.getNavigation().setCanSwim(true);
         this.goalSelector.addGoal(0, new SwimGoal(this));
@@ -83,12 +84,6 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
     public void readCustomNbt(NbtCompound var1) {
         super.readCustomNbt(var1);
         this.setInvulnerabilityTimer(var1.getInt("Invul"));
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public float getShadowHeightOffset() {
-        return this.height / 8.0F;
     }
 
     @Override
@@ -255,7 +250,7 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
                     } else {
                         List var16 = this.world
                             .getEntitiesOfType(
-                                LivingEntity.class, this.shape.grown(20.0, 8.0, 20.0), ChainedEntityFilter.and(UNDEAD_FILTER, EntityFilter.NOT_SPECTATOR)
+                                LivingEntity.class, this.getShape().grown(20.0, 8.0, 20.0), ChainedEntityFilter.and(UNDEAD_FILTER, EntityFilter.NOT_SPECTATOR)
                             );
 
                         for (int var19 = 0; var19 < 10 && !var16.isEmpty(); var19++) {
@@ -439,10 +434,14 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
 
     @Override
     protected void dropItems(boolean var1, int var2) {
-        this.dropItem(Items.NETHER_STAR, 1);
+        ItemEntity var3 = this.dropItem(Items.NETHER_STAR, 1);
+        if (var3 != null) {
+            var3.setNeverDespawn();
+        }
+
         if (!this.world.isClient) {
-            for (PlayerEntity var4 : this.world.getEntitiesOfType(PlayerEntity.class, this.shape.grown(50.0, 100.0, 50.0))) {
-                var4.incrementStat(Achievements.KILL_WITHER);
+            for (PlayerEntity var5 : this.world.getEntitiesOfType(PlayerEntity.class, this.getShape().grown(50.0, 100.0, 50.0))) {
+                var5.incrementStat(Achievements.KILL_WITHER);
             }
         }
     }
@@ -467,16 +466,15 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
     }
 
     @Override
-    protected boolean aiEnabled() {
-        return true;
-    }
-
-    @Override
     protected void initAttributes() {
         super.initAttributes();
         this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(300.0);
         this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.6F);
         this.getAttribute(EntityAttributes.FOLLOW_RANGE).setBase(40.0);
+    }
+
+    public int getInvulnerabilityTimer() {
+        return this.syncedData.getInt(20);
     }
 
     @Environment(EnvType.CLIENT)
@@ -487,10 +485,6 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
     @Environment(EnvType.CLIENT)
     public float getHeadPitch(int var1) {
         return this.sideHeadPitches[var1];
-    }
-
-    public int getInvulnerabilityTimer() {
-        return this.syncedData.getInt(20);
     }
 
     public void setInvulnerabilityTimer(int var1) {

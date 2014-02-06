@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
 
 public class ScoreboardScoreS2CPacket extends Packet {
@@ -26,6 +27,13 @@ public class ScoreboardScoreS2CPacket extends Packet {
     public ScoreboardScoreS2CPacket(String var1) {
         this.owner = var1;
         this.objective = "";
+        this.score = 0;
+        this.updateMode = 1;
+    }
+
+    public ScoreboardScoreS2CPacket(String var1, ScoreboardObjective var2) {
+        this.owner = var1;
+        this.objective = var2.getName();
         this.score = 0;
         this.updateMode = 1;
     }

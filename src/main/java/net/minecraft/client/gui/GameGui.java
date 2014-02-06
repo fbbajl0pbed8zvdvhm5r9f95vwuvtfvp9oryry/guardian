@@ -101,6 +101,7 @@ public class GameGui extends GuiElement {
 
         if (!this.minecraft.interactionManager.hidesGui()) {
             this.renderHotbar(var2, var1);
+            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         }
 
         this.minecraft.getTextureManager().bind(ICONS_LOCATION);
@@ -144,7 +145,7 @@ public class GameGui extends GuiElement {
             this.renderXpBar(var2, var27);
         }
 
-        if (this.minecraft.options.itemInHandTooltips) {
+        if (this.minecraft.options.itemInHandTooltips && !this.minecraft.interactionManager.hidesGui()) {
             this.renderMainHandMessage(var2);
         }
 

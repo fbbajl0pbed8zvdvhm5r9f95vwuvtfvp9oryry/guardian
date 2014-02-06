@@ -135,10 +135,9 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         this.server = var1;
         this.stats = var1.getPlayerManager().getStats(this.getName());
         this.stepHeight = 0.0F;
-        this.eyeHeight = 0.0F;
         this.refreshPositionAndAngles(var5, 0.0F, 0.0F);
 
-        while (!var2.getCollisions(this, this.shape).isEmpty()) {
+        while (!var2.getCollisions(this, this.getShape()).isEmpty()) {
             this.setPosition(this.x, this.y + 1.0, this.z);
         }
     }
@@ -177,16 +176,6 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     public void initMenu() {
         this.menu.addListener(this);
-    }
-
-    @Override
-    protected void setEyeHeight() {
-        this.eyeHeight = 0.0F;
-    }
-
-    @Override
-    public float getEyeHeight() {
-        return 1.62F;
     }
 
     @Override
@@ -275,6 +264,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
                 this.setCamera(this);
             } else {
                 this.updatePositionAndAngles(var7.x, var7.y, var7.z, var7.yaw, var7.pitch);
+                this.server.getPlayerManager().move(this);
                 if (this.isSneaking()) {
                     this.setCamera(this);
                 }
@@ -517,7 +507,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     public void handleFall(double var1, boolean var3) {
         int var4 = MathHelper.floor(this.x);
-        int var5 = MathHelper.floor(this.y - 0.2F - this.eyeHeight);
+        int var5 = MathHelper.floor(this.y - 0.2F);
         int var6 = MathHelper.floor(this.z);
         BlockPos var7 = new BlockPos(var4, var5, var6);
         Block var8 = this.world.getBlock(var7);
@@ -560,29 +550,27 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             this.closeMenu();
         }
 
+        if (var1 instanceof LockableMenuProvider) {
+            LockableMenuProvider var2 = (LockableMenuProvider)var1;
+            if (var2.isLocked() && !this.canUnlockInventory(var2.getLock()) && !this.isSpectator()) {
+                this.networkHandler.sendPacket(new ChatMessageS2CPacket(new TranslatableText("container.isLocked", var1.getDisplayName()), (byte)2));
+                this.networkHandler.sendPacket(new SoundEventS2CPacket("random.door_close", this.x, this.y, this.z, 1.0F, 1.0F));
+                return;
+            }
+        }
+
         this.incrementSyncId();
-        this.networkHandler.sendPacket(new OpenInventoryMenuS2CPacket(this.menuId, "minecraft:container", var1.getDisplayName(), var1.getSize()));
-        this.menu = new ChestMenu(this.inventory, var1, this);
+        if (var1 instanceof MenuProvider) {
+            this.networkHandler
+                .sendPacket(new OpenInventoryMenuS2CPacket(this.menuId, ((MenuProvider)var1).getMenuType(), var1.getDisplayName(), var1.getSize()));
+            this.menu = ((MenuProvider)var1).createMenu(this.inventory, this);
+        } else {
+            this.networkHandler.sendPacket(new OpenInventoryMenuS2CPacket(this.menuId, "minecraft:container", var1.getDisplayName(), var1.getSize()));
+            this.menu = new ChestMenu(this.inventory, var1, this);
+        }
+
         this.menu.networkId = this.menuId;
         this.menu.addListener(this);
-    }
-
-    @Override
-    public void openLockableMenu(LockableMenuProvider var1) {
-        if (this.menu != this.playerMenu) {
-            this.closeMenu();
-        }
-
-        if (var1.isLocked() && !this.canUnlockInventory(var1.getLock()) && !this.isSpectator()) {
-            this.networkHandler.sendPacket(new ChatMessageS2CPacket(new TranslatableText("container.isLocked", var1.getDisplayName()), (byte)2));
-            this.networkHandler.sendPacket(new SoundEventS2CPacket("random.door_close", this.x, this.y, this.z, 1.0F, 1.0F));
-        } else {
-            this.incrementSyncId();
-            this.networkHandler.sendPacket(new OpenInventoryMenuS2CPacket(this.menuId, var1.getMenuType(), var1.getDisplayName(), var1.getSize()));
-            this.menu = var1.createMenu(this.inventory, this);
-            this.menu.networkId = this.menuId;
-            this.menu.addListener(this);
-        }
     }
 
     @Override
@@ -692,7 +680,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             this.stats.increment(this, var1, var2);
 
             for (ScoreboardObjective var4 : this.getScoreboard().getObjectives(var1.getCriterion())) {
-                this.getScoreboard().getScore(this.getName(), var4).increment();
+                this.getScoreboard().getScore(this.getName(), var4).increase(var2);
             }
 
             if (this.stats.isDirty()) {
@@ -793,7 +781,9 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public void setGameMode(WorldSettings__GameMode var1) {
         this.interactionManager.setGameMode(var1);
         this.networkHandler.sendPacket(new GameEventS2CPacket(3, var1.getId()));
-        if (var1 != WorldSettings__GameMode.SPECTATOR) {
+        if (var1 == WorldSettings__GameMode.SPECTATOR) {
+            this.startRiding(null);
+        } else {
             this.setCamera(this);
         }
 
@@ -809,7 +799,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public boolean canUseCommand(int var1, String var2) {
         if ("seed".equals(var2) && !this.server.isDedicated()) {
             return true;
-        } else if (!"tell".equals(var2) && !"help".equals(var2) && !"me".equals(var2)) {
+        } else if (!"tell".equals(var2) && !"help".equals(var2) && !"me".equals(var2) && !"trigger".equals(var2)) {
             return this.server.getPlayerManager().isOp(this.getName()) ? this.server.getOpPermissionLevel() >= var1 : false;
         } else {
             return true;

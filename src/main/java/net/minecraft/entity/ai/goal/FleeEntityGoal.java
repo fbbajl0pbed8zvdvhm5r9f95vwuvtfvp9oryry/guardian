@@ -48,7 +48,9 @@ public class FleeEntityGoal extends Goal {
             List var1 = this.mob
                 .world
                 .getEntitiesOfType(
-                    this.targetType, this.mob.shape.grown(this.range, 3.0, this.range), ChainedEntityFilter.and(EntityFilter.NOT_SPECTATOR, this.entityFilter)
+                    this.targetType,
+                    this.mob.getShape().grown(this.range, 3.0, this.range),
+                    ChainedEntityFilter.and(EntityFilter.NOT_SPECTATOR, this.entityFilter)
                 );
             if (var1.isEmpty()) {
                 return false;

@@ -58,7 +58,6 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         super(var1);
         this.blocksBuilding = true;
         this.setSize(0.98F, 0.7F);
-        this.eyeHeight = this.height / 2.0F;
     }
 
     public static MinecartEntity create(World var0, double var1, double var3, double var5, MinecartEntity__Type var7) {
@@ -97,7 +96,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
 
     @Override
     public Box getCollisionAgainstShape(Entity var1) {
-        return var1.isPushable() ? var1.shape : null;
+        return var1.isPushable() ? var1.getShape() : null;
     }
 
     @Override
@@ -294,7 +293,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
             }
 
             this.setRotation(this.yaw, this.pitch);
-            List var15 = this.world.getEntities(this, this.shape.grown(0.2F, 0.0, 0.2F));
+            List var15 = this.world.getEntities(this, this.getShape().grown(0.2F, 0.0, 0.2F));
             if (var15 != null && !var15.isEmpty()) {
                 for (int var16 = 0; var16 < var15.size(); var16++) {
                     Entity var17 = (Entity)var15.get(var16);
@@ -448,7 +447,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
 
         this.x = var52 + var14 * var50;
         this.z = var53 + var16 * var50;
-        this.setPosition(this.x, this.y + this.eyeHeight, this.z);
+        this.setPosition(this.x, this.y, this.z);
         double var55 = this.velocityX;
         double var56 = this.velocityZ;
         if (this.rider != null) {
@@ -671,12 +670,6 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         if (this.customName != null && this.customName.length() > 0) {
             var1.putString("CustomName", this.customName);
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public float getShadowHeightOffset() {
-        return 0.0F;
     }
 
     @Override

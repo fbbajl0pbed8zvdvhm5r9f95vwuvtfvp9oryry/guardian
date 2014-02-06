@@ -21,6 +21,10 @@ public abstract class BlockEntityRenderer {
         }
     }
 
+    protected World getWorld() {
+        return this.dispatcher.world;
+    }
+
     public void init(BlockEntityRenderDispatcher var1) {
         this.dispatcher = var1;
     }

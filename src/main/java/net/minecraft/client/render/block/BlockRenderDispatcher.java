@@ -1,20 +1,35 @@
 package net.minecraft.client.render.block;
 
 import com.google.common.collect.Lists;
+import com.google.gson.JsonSyntaxException;
+import java.io.IOException;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.ComparatorRenderer;
 import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.resource.manager.ResourceManager;
+import net.minecraft.client.resource.model.BakedModel;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.registry.MappedRegistry;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.WorldView;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class BlockRenderDispatcher {
+    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Registry MODEL_REGISTRY = new MappedRegistry();
     public static BlockRenderDispatcher INSTANCE = new BlockRenderDispatcher();
     private List renderers = Lists.newArrayList();
-    private List worlds = Lists.newArrayList();
+    private BlockModelRenderer modelRenderer = new BlockModelRenderer();
 
     private BlockRenderDispatcher() {
         this.register(0, new BlockRenderer());
@@ -22,11 +37,9 @@ public class BlockRenderDispatcher {
         this.register(34, new BeaconRenderer());
         this.register(14, new BedRenderer());
         this.register(25, new BrewingStandRenderer());
-        this.register(13, new CactusRenderer());
         this.register(24, new CauldronRenderer());
         this.register(28, new CocoaRenderer());
         this.register(37, new ComparatorRenderer());
-        this.register(1, new CrossBlockRenderer());
         this.register(36, new DiodeRenderer());
         this.register(7, new DoorRenderer());
         this.register(40, new DoublePlantRenderer());
@@ -48,49 +61,147 @@ public class BlockRenderDispatcher {
         this.register(9, new RailRenderer());
         this.register(5, new RedstoneWireRenderer());
         this.register(15, new RepeaterRenderer());
-        this.register(6, new PlantRenderer());
         this.register(42, new SlimeRenderer());
         this.register(10, new StairsRenderer());
         this.register(19, new StemRenderer());
         this.register(31, new AxisBlockRenderer());
         this.register(41, new StainedGlassPaneRenderer());
-        this.register(2, new TorchRenderer());
         this.register(30, new TripwireRenderer());
         this.register(29, new TripwireHookRenderer());
         this.register(20, new VineRenderer());
         this.register(32, new WallRenderer());
         this.register(4, new LiquidRenderer());
+        this.registerModels();
     }
 
-    public void setWorld(WorldView var1) {
-        this.worlds.clear();
-        this.pushWorld(var1);
+    private void registerModels() {
+        ResourceManager var1 = Minecraft.getInstance().getResourceManager();
+        BakedModel var2 = loadModel(var1, "cross");
+        this.registerColoredBlockModels(Blocks.RED_MUSHROOM, var2);
+        this.registerColoredBlockModels(Blocks.BROWN_MUSHROOM, var2);
+        this.registerColoredBlockModels(Blocks.SAPLING, var2);
+        this.registerColoredBlockModels(Blocks.DEADBUSH, var2);
+        this.registerColoredBlockModels(Blocks.REEDS, var2);
+        this.registerColoredBlockModels(Blocks.WEB, var2);
+        var2 = loadModel(var1, "cactus");
+        this.registerColoredBlockModels(Blocks.CACTUS, var2);
+        var2 = loadModel(var1, "crop");
+        this.registerColoredBlockModels(Blocks.WHEAT, var2);
+        this.registerColoredBlockModels(Blocks.POTATOES, var2);
+        this.registerColoredBlockModels(Blocks.CARROTS, var2);
+        this.registerColoredBlockModels(Blocks.NETHER_WART, var2);
+        var2 = loadModel(var1, "flower");
+        this.registerColoredBlockModels(Blocks.RED_FLOWER, var2);
+        this.registerColoredBlockModels(Blocks.YELLOW_FLOWER, var2);
+        var2 = loadModel(var1, "tallgrass");
+        this.registerColoredBlockModels(Blocks.TALLGRASS, var2);
+        var2 = loadModel(var1, "grass");
+        this.registerColoredBlockModels(Blocks.GRASS, var2);
+        var2 = loadModel(var1, "leaves");
+        this.registerColoredBlockModels(Blocks.LEAVES, var2);
+        this.registerColoredBlockModels(Blocks.LEAVES2, var2);
+        var2 = loadModel(var1, "cube");
+        this.registerColoredBlockModels(Blocks.STONE, var2);
+        this.registerColoredBlockModels(Blocks.DIRT, var2);
+        this.registerColoredBlockModels(Blocks.COBBLESTONE, var2);
+        this.registerColoredBlockModels(Blocks.PLANKS, var2);
+        this.registerColoredBlockModels(Blocks.BEDROCK, var2);
+        this.registerColoredBlockModels(Blocks.SAND, var2);
+        this.registerColoredBlockModels(Blocks.GRAVEL, var2);
+        this.registerColoredBlockModels(Blocks.GOLD_ORE, var2);
+        this.registerColoredBlockModels(Blocks.GOLD_BLOCK, var2);
+        this.registerColoredBlockModels(Blocks.IRON_ORE, var2);
+        this.registerColoredBlockModels(Blocks.IRON_BLOCK, var2);
+        this.registerColoredBlockModels(Blocks.COAL_ORE, var2);
+        this.registerColoredBlockModels(Blocks.COAL_BLOCK, var2);
+        this.registerColoredBlockModels(Blocks.SPONGE, var2);
+        this.registerColoredBlockModels(Blocks.GLASS, var2);
+        this.registerColoredBlockModels(Blocks.LAPIS_ORE, var2);
+        this.registerColoredBlockModels(Blocks.LAPIS_BLOCK, var2);
+        this.registerColoredBlockModels(Blocks.DISPENSER, var2);
+        this.registerColoredBlockModels(Blocks.SANDSTONE, var2);
+        this.registerColoredBlockModels(Blocks.NOTEBLOCK, var2);
+        this.registerColoredBlockModels(Blocks.WOOL, var2);
+        this.registerColoredBlockModels(Blocks.BRICKS, var2);
+        this.registerColoredBlockModels(Blocks.TNT, var2);
+        this.registerColoredBlockModels(Blocks.BOOKSHELF, var2);
+        this.registerColoredBlockModels(Blocks.MOSSY_COBBLESTONE, var2);
+        this.registerColoredBlockModels(Blocks.OBSIDIAN, var2);
+        this.registerColoredBlockModels(Blocks.DIAMOND_ORE, var2);
+        this.registerColoredBlockModels(Blocks.DIAMOND_BLOCK, var2);
+        this.registerColoredBlockModels(Blocks.CRAFTING_TABLE, var2);
+        this.registerColoredBlockModels(Blocks.FURNACE, var2);
+        this.registerColoredBlockModels(Blocks.LIT_FURNACE, var2);
+        this.registerColoredBlockModels(Blocks.REDSTONE_ORE, var2);
+        this.registerColoredBlockModels(Blocks.LIT_REDSTONE_ORE, var2);
+        this.registerColoredBlockModels(Blocks.REDSTONE_BLOCK, var2);
+        this.registerColoredBlockModels(Blocks.ICE, var2);
+        this.registerColoredBlockModels(Blocks.SNOW, var2);
+        this.registerColoredBlockModels(Blocks.CLAY, var2);
+        this.registerColoredBlockModels(Blocks.JUKEBOX, var2);
+        this.registerColoredBlockModels(Blocks.PUMPKIN, var2);
+        this.registerColoredBlockModels(Blocks.NETHERRACK, var2);
+        this.registerColoredBlockModels(Blocks.SOUL_SAND, var2);
+        this.registerColoredBlockModels(Blocks.GLOWSTONE, var2);
+        this.registerColoredBlockModels(Blocks.LIT_PUMPKIN, var2);
+        this.registerColoredBlockModels(Blocks.MONSTER_EGG, var2);
+        this.registerColoredBlockModels(Blocks.STONE_BRICKS, var2);
+        this.registerColoredBlockModels(Blocks.RED_MUSHROOM_BLOCK, var2);
+        this.registerColoredBlockModels(Blocks.BROWN_MUSHROOM_BLOCK, var2);
+        this.registerColoredBlockModels(Blocks.MELON_BLOCK, var2);
+        this.registerColoredBlockModels(Blocks.MYCELIUM, var2);
+        this.registerColoredBlockModels(Blocks.NETHER_BRICKS, var2);
+        this.registerColoredBlockModels(Blocks.REDSTONE_LAMP, var2);
+        this.registerColoredBlockModels(Blocks.LIT_REDSTONE_LAMP, var2);
+        this.registerColoredBlockModels(Blocks.EMERALD_ORE, var2);
+        this.registerColoredBlockModels(Blocks.EMERALD_BLOCK, var2);
+        this.registerColoredBlockModels(Blocks.COMMAND_BLOCK, var2);
+        this.registerColoredBlockModels(Blocks.QUARTZ_ORE, var2);
+        this.registerColoredBlockModels(Blocks.DROPPER, var2);
+        this.registerColoredBlockModels(Blocks.STAINED_HARDENED_CLAY, var2);
+        this.registerColoredBlockModels(Blocks.HARDENED_CLAY, var2);
+        this.registerColoredBlockModels(Blocks.PACKED_ICE, var2);
+        this.registerColoredBlockModels(Blocks.STAINED_GLASS, var2);
+        var2 = loadModel(var1, "torch1");
+        this.registerModel(Blocks.TORCH, 1, var2);
+        this.registerModel(Blocks.REDSTONE_TORCH, 1, var2);
+        this.registerModel(Blocks.UNLIT_REDSTONE_TORCH, 1, var2);
+        var2 = loadModel(var1, "torch2");
+        this.registerModel(Blocks.TORCH, 2, var2);
+        this.registerModel(Blocks.REDSTONE_TORCH, 2, var2);
+        this.registerModel(Blocks.UNLIT_REDSTONE_TORCH, 2, var2);
+        var2 = loadModel(var1, "torch3");
+        this.registerModel(Blocks.TORCH, 3, var2);
+        this.registerModel(Blocks.REDSTONE_TORCH, 3, var2);
+        this.registerModel(Blocks.UNLIT_REDSTONE_TORCH, 3, var2);
+        var2 = loadModel(var1, "torch4");
+        this.registerModel(Blocks.TORCH, 4, var2);
+        this.registerModel(Blocks.REDSTONE_TORCH, 4, var2);
+        this.registerModel(Blocks.UNLIT_REDSTONE_TORCH, 4, var2);
+        var2 = loadModel(var1, "torch5");
+        this.registerModel(Blocks.TORCH, 5, var2);
+        this.registerModel(Blocks.REDSTONE_TORCH, 5, var2);
+        this.registerModel(Blocks.UNLIT_REDSTONE_TORCH, 5, var2);
     }
 
-    public void pushWorld(WorldView var1) {
-        this.worlds.add(var1);
-
-        for (BlockRenderer var3 : this.renderers) {
-            var3.setWorld(var1);
+    private void registerColoredBlockModels(Block var1, BakedModel var2) {
+        for (int var3 = 0; var3 < 16; var3++) {
+            this.registerModel(var1, var3, var2);
         }
     }
 
-    public void popWorld() {
-        this.worlds.remove(this.worlds.size() - 1);
-        WorldView var1 = (WorldView)this.worlds.get(this.worlds.size() - 1);
-
-        for (BlockRenderer var3 : this.renderers) {
-            var3.setWorld(var1);
-        }
+    private void registerModel(Block var1, int var2, BakedModel var3) {
+        MODEL_REGISTRY.put(this.getReference(var1, var2), var3);
     }
 
-    public void renderMiningProgress(Block var1, BlockPos var2, Sprite var3) {
-        int var4 = var1.getRenderType();
-        if (var4 >= 0) {
-            BlockRenderer var5 = (BlockRenderer)this.renderers.get(var4);
-            var5.setForcedSprite(var3);
-            var5.tesselateInWorld(var1, var2);
-            var5.clearForcedSprite();
+    public void renderMiningProgress(Block var1, BlockPos var2, Sprite var3, WorldView var4) {
+        int var5 = var1.getRenderType();
+        if (var5 != -1) {
+            BlockRenderer var6 = this.getRenderer(var1, var4.getBlockMetadata(var2));
+            var6.setWorld(var4);
+            var6.setForcedSprite(var3);
+            var6.tesselateInWorld(var1, var2);
+            var6.clearForcedSprite();
         }
     }
 
@@ -104,65 +215,109 @@ public class BlockRenderDispatcher {
         this.renderers.set(var1, var2);
     }
 
-    public BlockRenderer getRenderer(Block var1) {
-        return (BlockRenderer)this.renderers.get(var1.getRenderType());
-    }
-
-    public void renderMovingBlock(Block var1, BlockPos var2) {
-        int var3 = var1.getRenderType();
-        if (var3 >= 0) {
-            BlockRenderer var4 = (BlockRenderer)this.renderers.get(var3);
-            var4.renderFaceAlways = true;
-            var4.tesselateInWorld(var1, var2);
-            var4.renderFaceAlways = false;
+    public void renderMovingBlock(Block var1, BlockPos var2, WorldView var3) {
+        int var4 = var1.getRenderType();
+        if (var4 != -1) {
+            BlockRenderer var5 = this.getRenderer(var1, var3.getBlockMetadata(var2));
+            var5.setWorld(var3);
+            var5.renderFaceAlways = true;
+            var5.tesselateInWorld(var1, var2);
+            var5.renderFaceAlways = false;
         }
     }
 
-    public boolean render(Block var1, BlockPos var2) {
+    public BlockRenderer getModelRenderer() {
+        return (BlockRenderer)this.renderers.get(0);
+    }
+
+    public BlockRenderer getRenderer(Block var1, int var2) {
         int var3 = var1.getRenderType();
-        return var3 < 0 ? false : ((BlockRenderer)this.renderers.get(var3)).tesselateInWorld(var1, var2);
+        if (var3 == 43) {
+            this.modelRenderer.setModel((BakedModel)MODEL_REGISTRY.get(this.getReference(var1, var2)));
+            return this.modelRenderer;
+        } else {
+            return (BlockRenderer)this.renderers.get(var1.getRenderType());
+        }
+    }
+
+    private int getReference(Block var1, int var2) {
+        return Block.getId(var1) << 4 | var2;
+    }
+
+    public boolean render(Block var1, BlockPos var2, WorldView var3) {
+        int var4 = var1.getRenderType();
+        if (var4 == -1) {
+            return false;
+        }
+
+        int var5 = var3.getBlockMetadata(var2);
+
+        try {
+            BlockRenderer var6 = this.getRenderer(var1, var5);
+            var6.setWorld(var3);
+            return var6.tesselateInWorld(var1, var2);
+        } catch (Throwable var9) {
+            CrashReport var7 = CrashReport.of(var9, "Tesselating block in world");
+            CrashReportCategory var8 = var7.addCategory("Block being tesselated");
+            CrashReportCategory.addBlockDetails(var8, var2, var1, var5);
+            throw new CrashException(var7);
+        }
     }
 
     public void renderAsItem(Block var1, int var2, float var3) {
         int var4 = var1.getRenderType();
-        if (var4 >= 0 && var4 < this.renderers.size()) {
-            ((BlockRenderer)this.renderers.get(var4)).tesselateAsItem(var1, var2, var3);
+        if (var4 != -1 && (var4 < this.renderers.size() || var4 == 43)) {
+            this.getRenderer(var1, var2).tesselateAsItem(var1, var2, var3);
         }
     }
 
-    public static boolean isItem3d(int var0) {
-        if (var0 == 0) {
+    private static BakedModel loadModel(ResourceManager var0, String var1) {
+        try {
+            return new BakedModel(var0, var1);
+        } catch (IOException var3) {
+            LOGGER.warn("Failed to load block model: " + var1, var3);
+            return null;
+        } catch (JsonSyntaxException var4) {
+            LOGGER.warn("Failed to load block model: " + var1, var4);
+            return null;
+        }
+    }
+
+    public boolean isItem3d(Block var1, int var2) {
+        int var3 = var1.getRenderType();
+        if (var3 == 43) {
+            BakedModel var4 = (BakedModel)MODEL_REGISTRY.get(Block.getId(var1) << 4 | var2);
+            return var4 != null ? var4.isGui3d() : false;
+        } else if (var3 == 0) {
             return true;
-        } else if (var0 == 31) {
+        } else if (var3 == 31) {
             return true;
-        } else if (var0 == 39) {
+        } else if (var3 == 39) {
             return true;
-        } else if (var0 == 13) {
+        } else if (var3 == 10) {
             return true;
-        } else if (var0 == 10) {
+        } else if (var3 == 11) {
             return true;
-        } else if (var0 == 11) {
+        } else if (var3 == 27) {
             return true;
-        } else if (var0 == 27) {
+        } else if (var3 == 22) {
             return true;
-        } else if (var0 == 22) {
+        } else if (var3 == 21) {
             return true;
-        } else if (var0 == 21) {
+        } else if (var3 == 16) {
             return true;
-        } else if (var0 == 16) {
+        } else if (var3 == 26) {
             return true;
-        } else if (var0 == 26) {
+        } else if (var3 == 32) {
             return true;
-        } else if (var0 == 32) {
+        } else if (var3 == 34) {
             return true;
-        } else if (var0 == 34) {
+        } else if (var3 == 35) {
             return true;
-        } else if (var0 == 35) {
-            return true;
-        } else if (var0 == 42) {
+        } else if (var3 == 42) {
             return true;
         } else {
-            return var0 == -1 ? false : false;
+            return var3 == -1 ? false : false;
         }
     }
 }

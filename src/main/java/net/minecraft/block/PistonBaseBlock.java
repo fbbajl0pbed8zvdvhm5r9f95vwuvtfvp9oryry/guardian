@@ -310,7 +310,7 @@ public class PistonBaseBlock extends Block {
 
     public static Direction getFacingForPlacement(World var0, BlockPos var1, LivingEntity var2) {
         if (MathHelper.abs((float)var2.x - var1.getX()) < 2.0F && MathHelper.abs((float)var2.z - var1.getZ()) < 2.0F) {
-            double var3 = var2.y + 1.82 - var2.eyeHeight;
+            double var3 = var2.y;
             if (var3 - var1.getY() > 2.0) {
                 return Direction.UP;
             }
@@ -442,6 +442,12 @@ public class PistonBaseBlock extends Block {
         }
 
         return true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataForRendering() {
+        return Direction.UP.getId();
     }
 }
 

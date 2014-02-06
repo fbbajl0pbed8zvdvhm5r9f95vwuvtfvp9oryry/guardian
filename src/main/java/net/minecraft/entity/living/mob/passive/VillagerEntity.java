@@ -44,6 +44,7 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.village.Village;
 import net.minecraft.world.village.trade.TradeOffer;
@@ -330,11 +331,6 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
     protected void initAttributes() {
         super.initAttributes();
         this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.5);
-    }
-
-    @Override
-    public boolean aiEnabled() {
-        return true;
     }
 
     @Override
@@ -718,10 +714,12 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
     }
 
     @Override
-    public EntityData initialize(EntityData var1) {
-        var1 = super.initialize(var1);
-        this.setProfession(this.world.random.nextInt(5));
-        this.registerAgeDependentGoals();
+    public float getEyeHeight() {
+        float var1 = 1.62F;
+        if (this.isBaby()) {
+            var1 = (float)(var1 - 0.81);
+        }
+
         return var1;
     }
 
@@ -758,13 +756,21 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
         }
     }
 
+    @Override
+    public EntityData initialize(LocalDifficulty var1, EntityData var2) {
+        var2 = super.initialize(var1, var2);
+        this.setProfession(this.world.random.nextInt(5));
+        this.registerAgeDependentGoals();
+        return var2;
+    }
+
     public void setConvertedZombie() {
         this.convertedZombie = true;
     }
 
     public VillagerEntity makeChild(PassiveEntity var1) {
         VillagerEntity var2 = new VillagerEntity(this.world);
-        var2.initialize(null);
+        var2.initialize(this.world.getLocalDifficulty(new BlockPos(var2)), null);
         return var2;
     }
 
@@ -778,7 +784,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
         if (!this.world.isClient) {
             WitchEntity var2 = new WitchEntity(this.world);
             var2.setPositionAndAngles(this.x, this.y, this.z, this.yaw, this.pitch);
-            var2.initialize(null);
+            var2.initialize(this.world.getLocalDifficulty(new BlockPos(var2)), null);
             this.world.addEntity(var2);
             this.remove();
         }

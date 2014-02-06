@@ -21,5 +21,10 @@ public class ClayBlock extends Block {
     public int getBaseDropCount(Random var1) {
         return 4;
     }
+
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
 }
 

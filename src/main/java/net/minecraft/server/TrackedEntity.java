@@ -148,9 +148,9 @@ public class TrackedEntity {
         } else if (this.ticks % this.updateInterval == 0 || this.entity.velocityDirty || this.entity.getSyncedData().isDirty()) {
             if (this.entity.vehicle == null) {
                 this.ticksWithoutVehicle++;
-                int var23 = this.entity.size.roundCoordinate(this.entity.x);
+                int var23 = MathHelper.floor(this.entity.x * 32.0);
                 int var26 = MathHelper.floor(this.entity.y * 32.0);
-                int var28 = this.entity.size.roundCoordinate(this.entity.z);
+                int var28 = MathHelper.floor(this.entity.z * 32.0);
                 int var5 = MathHelper.floor(this.entity.yaw * 256.0F / 360.0F);
                 int var6 = MathHelper.floor(this.entity.pitch * 256.0F / 360.0F);
                 int var7 = var23 - this.lastX;
@@ -217,9 +217,9 @@ public class TrackedEntity {
                     this.lastPitch = var3;
                 }
 
-                this.lastX = this.entity.size.roundCoordinate(this.entity.x);
+                this.lastX = MathHelper.floor(this.entity.x * 32.0);
                 this.lastY = MathHelper.floor(this.entity.y * 32.0);
-                this.lastZ = this.entity.size.roundCoordinate(this.entity.z);
+                this.lastZ = MathHelper.floor(this.entity.z * 32.0);
                 this.sendDataAndAttributes();
                 this.riding = true;
             }
