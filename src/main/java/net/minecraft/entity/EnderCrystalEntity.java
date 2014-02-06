@@ -18,7 +18,6 @@ public class EnderCrystalEntity extends Entity {
         super(var1);
         this.blocksBuilding = true;
         this.setSize(2.0F, 2.0F);
-        this.eyeHeight = this.height / 2.0F;
         this.explosionCountdown = 5;
         this.renderTicks = this.random.nextInt(100000);
     }
@@ -65,12 +64,6 @@ public class EnderCrystalEntity extends Entity {
     @Override
     public boolean hasCollision() {
         return true;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public float getShadowHeightOffset() {
-        return 0.0F;
     }
 
     @Override

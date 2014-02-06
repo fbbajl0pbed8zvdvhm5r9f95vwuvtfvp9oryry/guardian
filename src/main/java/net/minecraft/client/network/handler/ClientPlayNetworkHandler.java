@@ -180,6 +180,7 @@ import net.minecraft.stat.Stat;
 import net.minecraft.stat.achievement.AchievementStat;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.text.LiteralText;
+import net.minecraft.text.StringUtils;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
@@ -493,7 +494,6 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         if (var1.getRelativeArgs().contains(PlayerMoveS2CPacket__Argument.Y)) {
             var5 += var2.y;
         } else {
-            var5 += 1.62F;
             var2.velocityY = 0.0;
         }
 
@@ -512,7 +512,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         }
 
         var2.updatePositionAndAngles(var3, var5, var7, var9, var10);
-        this.connection.send(new PlayerMoveC2SPacket__PositionAndAngles(var2.x, var2.shape.minY, var2.y, var2.z, var1.getYaw(), var1.getPitch(), false));
+        this.connection.send(new PlayerMoveC2SPacket__PositionAndAngles(var2.x, var2.getShape().minY, var2.z, var1.getYaw(), var1.getPitch(), false));
         if (!this.started) {
             this.minecraft.player.lastX = this.minecraft.player.x;
             this.minecraft.player.lastY = this.minecraft.player.y;
@@ -795,7 +795,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             var2.menu.networkId = var1.getMenuId();
         } else {
             MenuInventory var4 = new MenuInventory(var1.getMenuType(), var1.getDisplayName(), var1.getSize());
-            var2.openLockableMenu(var4);
+            var2.openChestMenu(var4);
             var2.menu.networkId = var1.getMenuId();
         }
     }
@@ -1060,7 +1060,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     public void handleEntityStatusEffect(EntityStatusEffectS2CPacket var1) {
         Entity var2 = this.world.getEntity(var1.getId());
         if (var2 instanceof LivingEntity) {
-            StatusEffectInstance var3 = new StatusEffectInstance(var1.getEffect(), var1.getDuration(), var1.getAmplifier());
+            StatusEffectInstance var3 = new StatusEffectInstance(var1.getEffect(), var1.getDuration(), var1.getAmplifier(), false, var1.getParticles());
             var3.setPermanent(var1.isPermanent());
             ((LivingEntity)var2).addStatusEffect(var3);
         }
@@ -1224,7 +1224,11 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             ScoreboardScore var4 = var2.getScore(var1.getOwner(), var3);
             var4.set(var1.getScore());
         } else if (var1.getUpdateMode() == 1) {
-            var2.removeScores(var1.getOwner());
+            if (StringUtils.isStringEmpty(var1.getObjective())) {
+                var2.removeScore(var1.getOwner(), null);
+            } else {
+                var2.removeScore(var1.getOwner(), var3);
+            }
         }
     }
 

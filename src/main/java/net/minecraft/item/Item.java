@@ -703,23 +703,22 @@ public class Item {
     }
 
     protected HitResult getUseTarget(World var1, PlayerEntity var2, boolean var3) {
-        float var4 = 1.0F;
-        float var5 = var2.lastPitch + (var2.pitch - var2.lastPitch) * var4;
-        float var6 = var2.lastYaw + (var2.yaw - var2.lastYaw) * var4;
-        double var7 = var2.lastX + (var2.x - var2.lastX) * var4;
-        double var9 = var2.lastY + (var2.y - var2.lastY) * var4 + 1.62 - var2.eyeHeight;
-        double var11 = var2.lastZ + (var2.z - var2.lastZ) * var4;
-        Vec3d var13 = new Vec3d(var7, var9, var11);
-        float var14 = MathHelper.cos(-var6 * (float) (Math.PI / 180.0) - (float) Math.PI);
-        float var15 = MathHelper.sin(-var6 * (float) (Math.PI / 180.0) - (float) Math.PI);
-        float var16 = -MathHelper.cos(-var5 * (float) (Math.PI / 180.0));
-        float var17 = MathHelper.sin(-var5 * (float) (Math.PI / 180.0));
-        float var18 = var15 * var16;
-        float var19 = var17;
-        float var20 = var14 * var16;
-        double var21 = 5.0;
-        Vec3d var23 = var13.add(var18 * var21, var19 * var21, var20 * var21);
-        return var1.rayTrace(var13, var23, var3, !var3, false);
+        float var4 = var2.lastPitch + (var2.pitch - var2.lastPitch);
+        float var5 = var2.lastYaw + (var2.yaw - var2.lastYaw);
+        double var6 = var2.lastX + (var2.x - var2.lastX);
+        double var8 = var2.lastY + (var2.y - var2.lastY) + var2.getEyeHeight();
+        double var10 = var2.lastZ + (var2.z - var2.lastZ);
+        Vec3d var12 = new Vec3d(var6, var8, var10);
+        float var13 = MathHelper.cos(-var5 * (float) (Math.PI / 180.0) - (float) Math.PI);
+        float var14 = MathHelper.sin(-var5 * (float) (Math.PI / 180.0) - (float) Math.PI);
+        float var15 = -MathHelper.cos(-var4 * (float) (Math.PI / 180.0));
+        float var16 = MathHelper.sin(-var4 * (float) (Math.PI / 180.0));
+        float var17 = var14 * var15;
+        float var18 = var16;
+        float var19 = var13 * var15;
+        double var20 = 5.0;
+        Vec3d var22 = var12.add(var17 * var20, var18 * var20, var19 * var20);
+        return var1.rayTrace(var12, var22, var3, !var3, false);
     }
 
     public int getEnchantability() {

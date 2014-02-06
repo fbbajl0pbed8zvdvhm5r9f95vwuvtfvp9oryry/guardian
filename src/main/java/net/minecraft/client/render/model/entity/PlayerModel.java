@@ -48,9 +48,9 @@ public class PlayerModel extends HumanoidModel {
     @Override
     public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
         super.render(var1, var2, var3, var4, var5, var6, var7);
+        GL11.glPushMatrix();
         if (this.isBaby) {
             float var8 = 2.0F;
-            GL11.glPushMatrix();
             GL11.glScalef(1.0F / var8, 1.0F / var8, 1.0F / var8);
             GL11.glTranslatef(0.0F, 24.0F * var7, 0.0F);
             this.leftPants.render(var7);
@@ -58,14 +58,19 @@ public class PlayerModel extends HumanoidModel {
             this.leftSleeve.render(var7);
             this.rightSleeve.render(var7);
             this.jacket.render(var7);
-            GL11.glPopMatrix();
         } else {
+            if (var1.isSneaking()) {
+                GL11.glTranslatef(0.0F, 0.2F, 0.0F);
+            }
+
             this.leftPants.render(var7);
             this.rightPants.render(var7);
             this.leftSleeve.render(var7);
             this.rightSleeve.render(var7);
             this.jacket.render(var7);
         }
+
+        GL11.glPopMatrix();
     }
 
     public void renderEars(float var1) {

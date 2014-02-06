@@ -15,10 +15,10 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class PathNavigation {
-    private MobEntity mob;
+    protected MobEntity mob;
     private World world;
     private Path path;
-    private double speed;
+    protected double speed;
     private EntityAttributeInstance followRange;
     private boolean avoidSunlight;
     private int ticks;
@@ -71,19 +71,8 @@ public class PathNavigation {
         return (float)this.followRange.get();
     }
 
-    public Path findPath(double var1, double var3, double var5) {
-        return !this.canUpdatePath()
-            ? null
-            : this.world
-                .findPath(
-                    this.mob,
-                    new BlockPos(MathHelper.floor(var1), (int)var3, MathHelper.floor(var5)),
-                    this.getFollowRange(),
-                    this.canWalkThroughDoors,
-                    this.canOpenDoors,
-                    this.canFloat,
-                    this.canSwim
-                );
+    public final Path findPath(double var1, double var3, double var5) {
+        return this.findPath(new BlockPos(MathHelper.floor(var1), (int)var3, MathHelper.floor(var5)));
     }
 
     public Path findPath(BlockPos var1) {
@@ -207,20 +196,20 @@ public class PathNavigation {
 
     private int getSurfaceY() {
         if (this.mob.isInWater() && this.canSwim) {
-            int var1 = (int)this.mob.shape.minY;
+            int var1 = (int)this.mob.getShape().minY;
             Block var2 = this.world.getBlock(new BlockPos(MathHelper.floor(this.mob.x), var1, MathHelper.floor(this.mob.z)));
             int var3 = 0;
 
             while (var2 == Blocks.FLOWING_WATER || var2 == Blocks.WATER) {
                 var2 = this.world.getBlock(new BlockPos(MathHelper.floor(this.mob.x), ++var1, MathHelper.floor(this.mob.z)));
                 if (++var3 > 16) {
-                    return (int)this.mob.shape.minY;
+                    return (int)this.mob.getShape().minY;
                 }
             }
 
             return var1;
         } else {
-            return (int)(this.mob.shape.minY + 0.5);
+            return (int)(this.mob.getShape().minY + 0.5);
         }
     }
 
@@ -235,7 +224,7 @@ public class PathNavigation {
     }
 
     private void trimPath() {
-        if (!this.world.hasSkyAccess(new BlockPos(MathHelper.floor(this.mob.x), (int)(this.mob.shape.minY + 0.5), MathHelper.floor(this.mob.z)))) {
+        if (!this.world.hasSkyAccess(new BlockPos(MathHelper.floor(this.mob.x), (int)(this.mob.getShape().minY + 0.5), MathHelper.floor(this.mob.z)))) {
             for (int var1 = 0; var1 < this.path.length(); var1++) {
                 PathNode var2 = this.path.getNode(var1);
                 if (this.world.hasSkyAccess(new BlockPos(var2.x, var2.y, var2.z))) {

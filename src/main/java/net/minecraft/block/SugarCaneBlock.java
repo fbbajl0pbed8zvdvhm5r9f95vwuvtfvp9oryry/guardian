@@ -102,7 +102,7 @@ public class SugarCaneBlock extends Block {
 
     @Override
     public int getRenderType() {
-        return 1;
+        return 43;
     }
 
     @Environment(EnvType.CLIENT)

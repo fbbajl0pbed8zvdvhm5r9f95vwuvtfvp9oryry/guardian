@@ -6,6 +6,7 @@ import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.particle.FireworksParticles__Starter;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
@@ -17,6 +18,7 @@ import net.minecraft.client.world.chunk.ClientChunkCache;
 import net.minecraft.client.world.storage.ClientSavedDataStorage;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.vehicle.MinecartEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.text.LiteralText;
@@ -29,6 +31,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
+import net.minecraft.world.WorldSettings__GameMode;
 import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.dimension.Dimension;
@@ -232,13 +235,21 @@ public class ClientWorld extends World {
     public void doRandomDisplayTicks(int var1, int var2, int var3) {
         byte var4 = 16;
         Random var5 = new Random();
+        ItemStack var6 = this.minecraft.player.getDisplayItemInHand();
+        boolean var7 = this.minecraft.interactionManager.getGameMode() == WorldSettings__GameMode.CREATIVE
+            && var6 != null
+            && Block.byItem(var6.getItem()) == Blocks.BARRIER;
 
-        for (int var6 = 0; var6 < 1000; var6++) {
-            int var7 = var1 + this.random.nextInt(var4) - this.random.nextInt(var4);
-            int var8 = var2 + this.random.nextInt(var4) - this.random.nextInt(var4);
-            int var9 = var3 + this.random.nextInt(var4) - this.random.nextInt(var4);
-            BlockPos var10 = new BlockPos(var7, var8, var9);
-            this.getBlock(var10).randomDisplayTick(this, var10, var5);
+        for (int var8 = 0; var8 < 1000; var8++) {
+            int var9 = var1 + this.random.nextInt(var4) - this.random.nextInt(var4);
+            int var10 = var2 + this.random.nextInt(var4) - this.random.nextInt(var4);
+            int var11 = var3 + this.random.nextInt(var4) - this.random.nextInt(var4);
+            BlockPos var12 = new BlockPos(var9, var10, var11);
+            Block var13 = this.getBlock(var12);
+            var13.randomDisplayTick(this, var12, var5);
+            if (var7 && var13 == Blocks.BARRIER) {
+                this.addParticle("barrier", var9 + 0.5F, var10 + 0.5F, var11 + 0.5F, 0.0, 0.0, 0.0);
+            }
         }
     }
 

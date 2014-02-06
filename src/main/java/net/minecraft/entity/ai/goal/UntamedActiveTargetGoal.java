@@ -6,7 +6,7 @@ public class UntamedActiveTargetGoal extends ActiveTargetGoal {
     private TameableEntity pet;
 
     public UntamedActiveTargetGoal(TameableEntity var1, Class var2, int var3, boolean var4) {
-        super(var1, var2, var3, var4);
+        super(var1, var2, var4);
         this.pet = var1;
     }
 

@@ -14,6 +14,7 @@ import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.render.entity.ItemRenderer;
+import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.vertex.TesselatorState;
 import net.minecraft.entity.Entity;
@@ -119,7 +120,6 @@ public class RenderChunk {
             WorldRegion var6 = new WorldRegion(this.world, var2.add(-var5, -var5, -var5), var3.add(var5, var5, var5), var5);
             if (!var6.isEmpty()) {
                 updateCounter++;
-                BlockRenderDispatcher.INSTANCE.pushWorld(var6);
                 this.drawIndex = 0;
                 this.transparencyState = null;
                 BlockLayer[] var7 = BlockLayer.values();
@@ -152,7 +152,7 @@ public class RenderChunk {
                                     if (var22.ordinal() > var9.ordinal()) {
                                         var10 = true;
                                     } else if (var22 == var9) {
-                                        var11 |= BlockRenderDispatcher.INSTANCE.render(var17, var16);
+                                        var11 |= BlockRenderDispatcher.INSTANCE.render(var17, var16, var6);
                                     }
                                 }
                             }
@@ -173,8 +173,6 @@ public class RenderChunk {
                         break;
                     }
                 }
-
-                BlockRenderDispatcher.INSTANCE.popWorld();
             }
 
             HashSet var20 = Sets.newHashSet();
@@ -196,6 +194,7 @@ public class RenderChunk {
         GL11.glScalef(var2, var2, var2);
         GL11.glTranslatef(8.0F, 8.0F, 8.0F);
         TESSELATOR.begin();
+        TESSELATOR.format(DefaultVertexFormat.BLOCK);
         TESSELATOR.offset(-this.originX, -this.originY, -this.originZ);
     }
 

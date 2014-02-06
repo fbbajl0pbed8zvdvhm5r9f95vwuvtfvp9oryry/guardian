@@ -5,10 +5,10 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class BlockRenderer__TextureFace__Vertex {
-    private BlockRenderer__SizeData vertex1;
-    private BlockRenderer__SizeData vertex3;
-    private BlockRenderer__SizeData vertex2;
-    private BlockRenderer__SizeData vertex4;
+    protected BlockRenderer__SizeData vertex1;
+    protected BlockRenderer__SizeData vertex3;
+    protected BlockRenderer__SizeData vertex2;
+    protected BlockRenderer__SizeData vertex4;
 
     private BlockRenderer__TextureFace__Vertex(
         BlockRenderer__SizeData var1, BlockRenderer__SizeData var2, BlockRenderer__SizeData var3, BlockRenderer__SizeData var4

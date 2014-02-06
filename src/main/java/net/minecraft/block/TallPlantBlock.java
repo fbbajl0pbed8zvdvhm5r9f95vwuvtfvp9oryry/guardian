@@ -132,5 +132,10 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
             Blocks.DOUBLE_PLANT.place(var1, var3, var5, 2);
         }
     }
+
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
 }
 

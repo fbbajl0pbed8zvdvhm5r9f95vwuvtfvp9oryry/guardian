@@ -38,6 +38,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 
 public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
@@ -422,7 +423,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
         double var4 = Double.MAX_VALUE;
         Entity var6 = null;
 
-        for (Entity var9 : this.world.getEntities(var1, var1.shape.expanded(var2, var2, var2), BREED_FILTER)) {
+        for (Entity var9 : this.world.getEntities(var1, var1.getShape().expanded(var2, var2, var2), BREED_FILTER)) {
             double var10 = var9.squaredDistanceTo(var1.x, var1.y, var1.z);
             if (var10 < var4) {
                 var6 = var9;
@@ -1227,35 +1228,35 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     }
 
     @Override
-    public EntityData initialize(EntityData var1) {
-        var1 = super.initialize(var1);
-        int var2 = 0;
+    public EntityData initialize(LocalDifficulty var1, EntityData var2) {
+        var2 = super.initialize(var1, var2);
         int var3 = 0;
-        if (var1 instanceof HorseBaseEntity__Data) {
-            var2 = ((HorseBaseEntity__Data)var1).type;
-            var3 = ((HorseBaseEntity__Data)var1).variant & 0xFF | this.random.nextInt(5) << 8;
+        int var4 = 0;
+        if (var2 instanceof HorseBaseEntity__Data) {
+            var3 = ((HorseBaseEntity__Data)var2).type;
+            var4 = ((HorseBaseEntity__Data)var2).variant & 0xFF | this.random.nextInt(5) << 8;
         } else {
             if (this.random.nextInt(10) == 0) {
-                var2 = 1;
+                var3 = 1;
             } else {
-                int var4 = this.random.nextInt(7);
-                int var5 = this.random.nextInt(5);
-                var2 = 0;
-                var3 = var4 | var5 << 8;
+                int var5 = this.random.nextInt(7);
+                int var6 = this.random.nextInt(5);
+                var3 = 0;
+                var4 = var5 | var6 << 8;
             }
 
-            var1 = new HorseBaseEntity__Data(var2, var3);
+            var2 = new HorseBaseEntity__Data(var3, var4);
         }
 
-        this.setType(var2);
-        this.setVariant(var3);
+        this.setType(var3);
+        this.setVariant(var4);
         if (this.random.nextInt(5) == 0) {
             this.setBreedingAge(-24000);
         }
 
-        if (var2 != 4 && var2 != 3) {
+        if (var3 != 4 && var3 != 3) {
             this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(this.getChildHealthBonus());
-            if (var2 == 0) {
+            if (var3 == 0) {
                 this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(this.getMovementSpeedBonus());
             } else {
                 this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.175F);
@@ -1265,14 +1266,14 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
             this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.2F);
         }
 
-        if (var2 != 2 && var2 != 1) {
+        if (var3 != 2 && var3 != 1) {
             this.getAttribute(JUMP_STRENGTH_ATTRIBUTE).setBase(this.getChildJumpStrengthBonus());
         } else {
             this.getAttribute(JUMP_STRENGTH_ATTRIBUTE).setBase(0.5);
         }
 
         this.setHealth(this.getMaxHealth());
-        return var1;
+        return var2;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1290,11 +1291,6 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
         return this.lastEatingAnimationProgress + (this.eatingAnimationProgress - this.lastEatingAnimationProgress) * var1;
     }
 
-    @Override
-    protected boolean aiEnabled() {
-        return true;
-    }
-
     public void setJumpStrength(int var1) {
         if (this.isSaddled()) {
             if (var1 < 0) {
@@ -1308,6 +1304,21 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
                 this.jumpStrength = 1.0F;
             } else {
                 this.jumpStrength = 0.4F + 0.4F * var1 / 90.0F;
+            }
+        }
+    }
+
+    @Override
+    public void updateRiderPositon() {
+        super.updateRiderPositon();
+        if (this.lastAngryAnimationProgress > 0.0F) {
+            float var1 = MathHelper.sin(this.bodyYaw * (float) Math.PI / 180.0F);
+            float var2 = MathHelper.cos(this.bodyYaw * (float) Math.PI / 180.0F);
+            float var3 = 0.7F * this.lastAngryAnimationProgress;
+            float var4 = 0.15F * this.lastAngryAnimationProgress;
+            this.rider.setPosition(this.x + var3 * var1, this.y + this.getMountHeight() + this.rider.getRideHeight() + var4, this.z - var3 * var2);
+            if (this.rider instanceof LivingEntity) {
+                ((LivingEntity)this.rider).bodyYaw = this.bodyYaw;
             }
         }
     }
@@ -1345,21 +1356,6 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
         }
     }
 
-    @Override
-    public void updateRiderPositon() {
-        super.updateRiderPositon();
-        if (this.lastAngryAnimationProgress > 0.0F) {
-            float var1 = MathHelper.sin(this.bodyYaw * (float) Math.PI / 180.0F);
-            float var2 = MathHelper.cos(this.bodyYaw * (float) Math.PI / 180.0F);
-            float var3 = 0.7F * this.lastAngryAnimationProgress;
-            float var4 = 0.15F * this.lastAngryAnimationProgress;
-            this.rider.setPosition(this.x + var3 * var1, this.y + this.getMountHeight() + this.rider.getRideHeight() + var4, this.z - var3 * var2);
-            if (this.rider instanceof LivingEntity) {
-                ((LivingEntity)this.rider).bodyYaw = this.bodyYaw;
-            }
-        }
-    }
-
     private float getChildHealthBonus() {
         return 15.0F + this.random.nextInt(8) + this.random.nextInt(9);
     }
@@ -1379,6 +1375,11 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     @Override
     public boolean isClimbing() {
         return false;
+    }
+
+    @Override
+    public float getEyeHeight() {
+        return this.height;
     }
 }
 

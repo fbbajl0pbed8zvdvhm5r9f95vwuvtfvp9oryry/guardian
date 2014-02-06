@@ -42,7 +42,7 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRender(double var1) {
-        double var3 = this.shape.getAverageSideLength() * 4.0;
+        double var3 = this.getShape().getAverageSideLength() * 4.0;
         var3 *= 64.0;
         return var1 < var3 * var3;
     }
@@ -56,7 +56,6 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         this.y -= 0.1F;
         this.z = this.z - MathHelper.sin(this.yaw / 180.0F * (float) Math.PI) * 0.16F;
         this.setPosition(this.x, this.y, this.z);
-        this.eyeHeight = 0.0F;
         float var3 = 0.4F;
         this.velocityX = -MathHelper.sin(this.yaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.pitch / 180.0F * (float) Math.PI) * var3;
         this.velocityZ = MathHelper.cos(this.yaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.pitch / 180.0F * (float) Math.PI) * var3;
@@ -69,7 +68,6 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         this.ticksInBlock = 0;
         this.setSize(0.25F, 0.25F);
         this.setPosition(var2, var4, var6);
-        this.eyeHeight = 0.0F;
     }
 
     protected float getPower() {
@@ -142,7 +140,7 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
 
         if (!this.world.isClient) {
             Entity var4 = null;
-            List var5 = this.world.getEntities(this, this.shape.expanded(this.velocityX, this.velocityY, this.velocityZ).grown(1.0, 1.0, 1.0));
+            List var5 = this.world.getEntities(this, this.getShape().expanded(this.velocityX, this.velocityY, this.velocityZ).grown(1.0, 1.0, 1.0));
             double var6 = 0.0;
             LivingEntity var8 = this.getThrower();
 
@@ -150,7 +148,7 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
                 Entity var10 = (Entity)var5.get(var9);
                 if (var10.hasCollision() && (var10 != var8 || this.ticksInAir >= 5)) {
                     float var11 = 0.3F;
-                    Box var12 = var10.shape.grown(var11, var11, var11);
+                    Box var12 = var10.getShape().grown(var11, var11, var11);
                     HitResult var13 = var12.clip(var1, var2);
                     if (var13 != null) {
                         double var14 = var1.distanceTo(var13.facePos);
@@ -279,12 +277,6 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         if (this.throwerName != null && this.throwerName.length() == 0) {
             this.throwerName = null;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public float getShadowHeightOffset() {
-        return 0.0F;
     }
 
     public LivingEntity getThrower() {

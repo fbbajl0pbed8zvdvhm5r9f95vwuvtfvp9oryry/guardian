@@ -144,5 +144,10 @@ public class InfestedBlock extends Block {
             var3.add(new ItemStack(var1, 1, var4));
         }
     }
+
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
 }
 

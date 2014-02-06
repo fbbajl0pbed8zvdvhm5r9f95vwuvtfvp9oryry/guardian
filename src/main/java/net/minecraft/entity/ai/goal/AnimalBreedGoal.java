@@ -58,7 +58,7 @@ public class AnimalBreedGoal extends Goal {
 
     private AnimalEntity findMate() {
         float var1 = 8.0F;
-        List var2 = this.world.getEntitiesOfType(this.animal.getClass(), this.animal.shape.grown(var1, var1, var1));
+        List var2 = this.world.getEntitiesOfType(this.animal.getClass(), this.animal.getShape().grown(var1, var1, var1));
         double var3 = Double.MAX_VALUE;
         AnimalEntity var5 = null;
 

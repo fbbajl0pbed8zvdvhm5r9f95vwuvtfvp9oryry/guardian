@@ -103,7 +103,7 @@ public class CauldronBlock extends Block {
     public void onEntityCollision(World var1, BlockPos var2, Entity var3) {
         int var4 = getLevel(var1.getBlockMetadata(var2));
         float var5 = var2.getY() + (6.0F + 3 * var4) / 16.0F;
-        if (!var1.isClient && var3.isOnFire() && var4 > 0 && var3.shape.minY <= var5) {
+        if (!var1.isClient && var3.isOnFire() && var4 > 0 && var3.getShape().minY <= var5) {
             var3.extinguish();
             this.setLevel(var1, var2, var4 - 1);
         }

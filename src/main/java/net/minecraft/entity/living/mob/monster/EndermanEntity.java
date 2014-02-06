@@ -3,13 +3,17 @@ package net.minecraft.entity.living.mob.monster;
 import java.util.UUID;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.ai.goal.LookAroundGoal;
+import net.minecraft.entity.ai.goal.LookAtEntityGoal;
+import net.minecraft.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.entity.ai.goal.RevengeGoal;
+import net.minecraft.entity.ai.goal.SwimGoal;
+import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.EntityDamageSource;
 import net.minecraft.entity.damage.ProjectileDamageSource;
 import net.minecraft.entity.living.attribute.AttributeModifier;
-import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -17,24 +21,29 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class EndermanEntity extends MonsterEntity {
     private static final UUID ATTACK_SPEED_BOOST_UUID = UUID.fromString("020E0DFB-87AE-4653-9556-831010E291A0");
-    private static final AttributeModifier ATTACK_SPEED_BOOST = new AttributeModifier(ATTACK_SPEED_BOOST_UUID, "Attacking speed boost", 6.2F, 0)
+    private static final AttributeModifier ATTACK_SPEED_BOOST = new AttributeModifier(ATTACK_SPEED_BOOST_UUID, "Attacking speed boost", 0.15F, 0)
         .setSerialized(false);
     private static boolean[] HOLDABLE_BLOCKS = new boolean[256];
-    private int targetFarAwayTicks;
-    private int ticksSinceCreepySound;
-    private Entity lastTarget;
     private boolean attackedByPlayer;
 
     public EndermanEntity(World var1) {
         super(var1);
         this.setSize(0.6F, 2.9F);
         this.stepHeight = 1.0F;
+        this.goalSelector.addGoal(0, new SwimGoal(this));
+        this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.0, false));
+        this.goalSelector.addGoal(7, new WanderAroundGoal(this, 1.0));
+        this.goalSelector.addGoal(8, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
+        this.goalSelector.addGoal(8, new LookAroundGoal(this));
+        this.goalSelector.addGoal(10, new EndermanEntity__PlaceBlockGoal(this));
+        this.goalSelector.addGoal(11, new EndermanEntity__PickUpBlockGoal(this));
+        this.targetSelector.addGoal(1, new RevengeGoal(this, false));
+        this.targetSelector.addGoal(2, new EndermanEntity__LookAtPlayerGoal(this));
     }
 
     @Override
@@ -43,6 +52,7 @@ public class EndermanEntity extends MonsterEntity {
         this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(40.0);
         this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.3F);
         this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(7.0);
+        this.getAttribute(EntityAttributes.FOLLOW_RANGE).setBase(64.0);
     }
 
     @Override
@@ -74,29 +84,6 @@ public class EndermanEntity extends MonsterEntity {
         this.setCarriedBlockMetadata(var1.getShort("carriedData"));
     }
 
-    @Override
-    protected Entity findTarget() {
-        PlayerEntity var1 = this.world.getNearestPlayerToAttack(this, 64.0);
-        if (var1 != null) {
-            if (this.isLookedAtBy(var1)) {
-                this.attackedByPlayer = true;
-                if (this.ticksSinceCreepySound == 0) {
-                    this.world.playSound(var1.x, var1.y, var1.z, "mob.endermen.stare", 1.0F, 1.0F);
-                }
-
-                if (this.ticksSinceCreepySound++ == 5) {
-                    this.ticksSinceCreepySound = 0;
-                    this.setAngry(true);
-                    return var1;
-                }
-            } else {
-                this.ticksSinceCreepySound = 0;
-            }
-        }
-
-        return null;
-    }
-
     private boolean isLookedAtBy(PlayerEntity var1) {
         ItemStack var2 = var1.inventory.armor[3];
         if (var2 != null && var2.getItem() == Item.byBlock(Blocks.PUMPKIN)) {
@@ -104,7 +91,7 @@ public class EndermanEntity extends MonsterEntity {
         }
 
         Vec3d var3 = var1.getRotationVec(1.0F).normalize();
-        Vec3d var4 = new Vec3d(this.x - var1.x, this.shape.minY + this.height / 2.0F - (var1.y + var1.getEyeHeight()), this.z - var1.z);
+        Vec3d var4 = new Vec3d(this.x - var1.x, this.getShape().minY + this.height / 2.0F - (var1.y + var1.getEyeHeight()), this.z - var1.z);
         double var5 = var4.length();
         var4 = var4.normalize();
         double var7 = var3.dot(var4);
@@ -112,105 +99,52 @@ public class EndermanEntity extends MonsterEntity {
     }
 
     @Override
+    public float getEyeHeight() {
+        return 2.55F;
+    }
+
+    @Override
     public void mobTick() {
+        if (this.world.isClient) {
+            for (int var1 = 0; var1 < 2; var1++) {
+                this.world
+                    .addParticle(
+                        "portal",
+                        this.x + (this.random.nextDouble() - 0.5) * this.width,
+                        this.y + this.random.nextDouble() * this.height - 0.25,
+                        this.z + (this.random.nextDouble() - 0.5) * this.width,
+                        (this.random.nextDouble() - 0.5) * 2.0,
+                        -this.random.nextDouble(),
+                        (this.random.nextDouble() - 0.5) * 2.0
+                    );
+            }
+        }
+
+        this.jumping = false;
+        super.mobTick();
+    }
+
+    @Override
+    protected void serverTickAi() {
         if (this.isInWaterOrRain()) {
             this.takeDamage(DamageSource.DROWN, 1.0F);
-        }
-
-        if (this.lastTarget != this.walkTarget) {
-            EntityAttributeInstance var1 = this.getAttribute(EntityAttributes.MOVEMENT_SPEED);
-            var1.removeModifier(ATTACK_SPEED_BOOST);
-            if (this.walkTarget != null) {
-                var1.addModifier(ATTACK_SPEED_BOOST);
-            }
-        }
-
-        this.lastTarget = this.walkTarget;
-        if (!this.world.isClient && this.world.getGameRules().getBoolean("mobGriefing")) {
-            if (this.getCarriedBlock().getMaterial() == Material.AIR) {
-                if (this.random.nextInt(20) == 0) {
-                    int var7 = MathHelper.floor(this.x - 2.0 + this.random.nextDouble() * 4.0);
-                    int var2 = MathHelper.floor(this.y + this.random.nextDouble() * 3.0);
-                    int var3 = MathHelper.floor(this.z - 2.0 + this.random.nextDouble() * 4.0);
-                    BlockPos var4 = new BlockPos(var7, var2, var3);
-                    Block var5 = this.world.getBlock(var4);
-                    if (HOLDABLE_BLOCKS[Block.getId(var5)]) {
-                        this.setCarriedBlock(var5);
-                        this.setCarriedBlockMetadata(this.world.getBlockMetadata(var4));
-                        this.world.setBlock(var4, Blocks.AIR);
-                    }
-                }
-            } else if (this.random.nextInt(2000) == 0) {
-                int var8 = MathHelper.floor(this.x - 1.0 + this.random.nextDouble() * 2.0);
-                int var11 = MathHelper.floor(this.y + this.random.nextDouble() * 2.0);
-                int var12 = MathHelper.floor(this.z - 1.0 + this.random.nextDouble() * 2.0);
-                BlockPos var13 = new BlockPos(var8, var11, var12);
-                Block var14 = this.world.getBlock(var13);
-                Block var6 = this.world.getBlock(var13.down());
-                if (var14.getMaterial() == Material.AIR && var6.getMaterial() != Material.AIR && var6.isCube()) {
-                    this.world.setBlockWithMetadata(var13, this.getCarriedBlock(), this.getCarriedBlockMetadata(), 3);
-                    this.setCarriedBlock(Blocks.AIR);
-                }
-            }
-        }
-
-        for (int var9 = 0; var9 < 2; var9++) {
-            this.world
-                .addParticle(
-                    "portal",
-                    this.x + (this.random.nextDouble() - 0.5) * this.width,
-                    this.y + this.random.nextDouble() * this.height - 0.25,
-                    this.z + (this.random.nextDouble() - 0.5) * this.width,
-                    (this.random.nextDouble() - 0.5) * 2.0,
-                    -this.random.nextDouble(),
-                    (this.random.nextDouble() - 0.5) * 2.0
-                );
-        }
-
-        if (this.world.isSunny() && !this.world.isClient) {
-            float var10 = this.getBrightness(1.0F);
-            if (var10 > 0.5F && this.world.hasSkyAccess(new BlockPos(this)) && this.random.nextFloat() * 30.0F < (var10 - 0.4F) * 2.0F) {
-                this.walkTarget = null;
-                this.setAngry(false);
-                this.attackedByPlayer = false;
-                this.teleport();
-            }
-        }
-
-        if (this.isInWaterOrRain() || this.isOnFire()) {
-            this.walkTarget = null;
-            this.setAngry(false);
-            this.attackedByPlayer = false;
-            this.teleport();
         }
 
         if (this.isAngry() && !this.attackedByPlayer && this.random.nextInt(100) == 0) {
             this.setAngry(false);
         }
 
-        this.jumping = false;
-        if (this.walkTarget != null) {
-            this.lookAt(this.walkTarget, 100.0F, 100.0F);
-        }
-
-        if (!this.world.isClient && this.isAlive()) {
-            if (this.walkTarget != null) {
-                if (this.walkTarget instanceof PlayerEntity && this.isLookedAtBy((PlayerEntity)this.walkTarget)) {
-                    if (this.walkTarget.squaredDistanceTo(this) < 16.0) {
-                        this.teleport();
-                    }
-
-                    this.targetFarAwayTicks = 0;
-                } else if (this.walkTarget.squaredDistanceTo(this) > 256.0 && this.targetFarAwayTicks++ >= 30 && this.teleportTo(this.walkTarget)) {
-                    this.targetFarAwayTicks = 0;
-                }
-            } else {
+        if (this.world.isSunny()) {
+            float var1 = this.getBrightness(1.0F);
+            if (var1 > 0.5F && this.world.hasSkyAccess(new BlockPos(this)) && this.random.nextFloat() * 30.0F < (var1 - 0.4F) * 2.0F) {
+                this.setAttackTarget(null);
                 this.setAngry(false);
-                this.targetFarAwayTicks = 0;
+                this.attackedByPlayer = false;
+                this.teleport();
             }
         }
 
-        super.mobTick();
+        super.serverTickAi();
     }
 
     protected boolean teleport() {
@@ -221,7 +155,7 @@ public class EndermanEntity extends MonsterEntity {
     }
 
     protected boolean teleportTo(Entity var1) {
-        Vec3d var2 = new Vec3d(this.x - var1.x, this.shape.minY + this.height / 2.0F - var1.y + var1.getEyeHeight(), this.z - var1.z);
+        Vec3d var2 = new Vec3d(this.x - var1.x, this.getShape().minY + this.height / 2.0F - var1.y + var1.getEyeHeight(), this.z - var1.z);
         var2 = var2.normalize();
         double var3 = 16.0;
         double var5 = this.x + (this.random.nextDouble() - 0.5) * 8.0 - var2.x * var3;
@@ -254,8 +188,8 @@ public class EndermanEntity extends MonsterEntity {
             }
 
             if (var15) {
-                this.setPosition(this.x, this.y, this.z);
-                if (this.world.getCollisions(this, this.shape).isEmpty() && !this.world.containsLiquid(this.shape)) {
+                super.teleport(this.x, this.y, this.z);
+                if (this.world.getCollisions(this, this.getShape()).isEmpty() && !this.world.containsLiquid(this.getShape())) {
                     var13 = true;
                 }
             }

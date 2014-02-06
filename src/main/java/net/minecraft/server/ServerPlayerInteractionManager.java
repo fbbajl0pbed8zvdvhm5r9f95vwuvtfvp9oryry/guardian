@@ -1,7 +1,7 @@
 package net.minecraft.server;
 
 import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
+import net.minecraft.block.ChestBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.material.Material;
@@ -258,13 +258,14 @@ public class ServerPlayerInteractionManager {
         if (this.gameMode == WorldSettings__GameMode.SPECTATOR) {
             BlockEntity var12 = var2.getBlockEntity(var4);
             if (var12 instanceof LockableMenuProvider) {
-                LockableMenuProvider var13 = (LockableMenuProvider)var12;
-                if (var13 instanceof ChestBlockEntity) {
-                    var13 = Blocks.CHEST.getInventory(var2, var4);
+                Block var13 = var2.getBlock(var4);
+                LockableMenuProvider var14 = (LockableMenuProvider)var12;
+                if (var14 instanceof ChestBlockEntity && var13 instanceof ChestBlock) {
+                    var14 = ((ChestBlock)var13).getInventory(var2, var4);
                 }
 
-                if (var13 != null) {
-                    var1.openLockableMenu(var13);
+                if (var14 != null) {
+                    var1.openChestMenu(var14);
                     return true;
                 }
             } else if (var12 instanceof Inventory) {

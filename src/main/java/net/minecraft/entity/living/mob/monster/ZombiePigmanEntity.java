@@ -1,6 +1,5 @@
 package net.minecraft.entity.living.mob.monster;
 
-import java.util.List;
 import java.util.UUID;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
@@ -13,15 +12,15 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 
 public class ZombiePigmanEntity extends ZombieEntity {
     private static final UUID ATTACKING_SPEED_BOOST_ID = UUID.fromString("49455A49-7EC5-45BA-B886-3B90B23A1718");
-    private static final AttributeModifier ATTACKING_SPEED_BOOST = new AttributeModifier(ATTACKING_SPEED_BOOST_ID, "Attacking speed boost", 0.45, 0)
+    private static final AttributeModifier ATTACKING_SPEED_BOOST = new AttributeModifier(ATTACKING_SPEED_BOOST_ID, "Attacking speed boost", 0.05, 0)
         .setSerialized(false);
     private int angerValue;
     private int angerSoundDelay;
-    private Entity angerTarget;
 
     public ZombiePigmanEntity(World var1) {
         super(var1);
@@ -29,42 +28,49 @@ public class ZombiePigmanEntity extends ZombieEntity {
     }
 
     @Override
+    protected void initMoveGoals() {
+        this.targetSelector.addGoal(1, new ZombiePigmanEntity__RevengeGoal(this));
+    }
+
+    @Override
     protected void initAttributes() {
         super.initAttributes();
         this.getAttribute(REINFORCEMENTS_ATTRIBUTE).setBase(0.0);
-        this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.5);
+        this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.25);
         this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(5.0);
     }
 
     @Override
-    protected boolean aiEnabled() {
-        return false;
+    public void tick() {
+        super.tick();
     }
 
     @Override
-    public void tick() {
-        if (this.angerTarget != this.walkTarget && !this.world.isClient) {
-            EntityAttributeInstance var1 = this.getAttribute(EntityAttributes.MOVEMENT_SPEED);
-            var1.removeModifier(ATTACKING_SPEED_BOOST);
-            if (this.walkTarget != null) {
+    protected void serverTickAi() {
+        EntityAttributeInstance var1 = this.getAttribute(EntityAttributes.MOVEMENT_SPEED);
+        if (this.isAngry()) {
+            if (!var1.hasModifier(ATTACKING_SPEED_BOOST)) {
                 var1.addModifier(ATTACKING_SPEED_BOOST);
             }
+
+            this.angerValue--;
+        } else if (var1.hasModifier(ATTACKING_SPEED_BOOST)) {
+            var1.removeModifier(ATTACKING_SPEED_BOOST);
         }
 
-        this.angerTarget = this.walkTarget;
         if (this.angerSoundDelay > 0 && --this.angerSoundDelay == 0) {
             this.playSound("mob.zombiepig.zpigangry", this.getSoundVolume() * 2.0F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) * 1.8F);
         }
 
-        super.tick();
+        super.serverTickAi();
     }
 
     @Override
     public boolean canSpawn() {
         return this.world.getDifficulty() != Difficulty.PEACEFUL
-            && this.world.isUnobstructed(this.shape)
-            && this.world.getCollisions(this, this.shape).isEmpty()
-            && !this.world.containsLiquid(this.shape);
+            && this.world.isUnobstructed(this.getShape())
+            && this.world.getCollisions(this, this.getShape()).isEmpty()
+            && !this.world.containsLiquid(this.getShape());
     }
 
     @Override
@@ -80,11 +86,6 @@ public class ZombiePigmanEntity extends ZombieEntity {
     }
 
     @Override
-    protected Entity findTarget() {
-        return this.angerValue == 0 ? null : super.findTarget();
-    }
-
-    @Override
     public boolean takeDamage(DamageSource var1, float var2) {
         if (this.isInvulnerable(var1)) {
             return false;
@@ -92,16 +93,6 @@ public class ZombiePigmanEntity extends ZombieEntity {
 
         Entity var3 = var1.getAttacker();
         if (var3 instanceof PlayerEntity) {
-            List var4 = this.world.getEntities(this, this.shape.grown(32.0, 32.0, 32.0));
-
-            for (int var5 = 0; var5 < var4.size(); var5++) {
-                Entity var6 = (Entity)var4.get(var5);
-                if (var6 instanceof ZombiePigmanEntity) {
-                    ZombiePigmanEntity var7 = (ZombiePigmanEntity)var6;
-                    var7.getAngryTo(var3);
-                }
-            }
-
             this.getAngryTo(var3);
         }
 
@@ -109,9 +100,12 @@ public class ZombiePigmanEntity extends ZombieEntity {
     }
 
     private void getAngryTo(Entity var1) {
-        this.walkTarget = var1;
         this.angerValue = 400 + this.random.nextInt(400);
         this.angerSoundDelay = this.random.nextInt(40);
+    }
+
+    public boolean isAngry() {
+        return this.angerValue > 0;
     }
 
     @Override
@@ -155,15 +149,15 @@ public class ZombiePigmanEntity extends ZombieEntity {
     }
 
     @Override
-    protected void addRandomEquipment() {
+    protected void addRandomEquipment(LocalDifficulty var1) {
         this.setEquipment(0, new ItemStack(Items.GOLDEN_SWORD));
     }
 
     @Override
-    public EntityData initialize(EntityData var1) {
-        super.initialize(var1);
+    public EntityData initialize(LocalDifficulty var1, EntityData var2) {
+        super.initialize(var1, var2);
         this.setType(false);
-        return var1;
+        return var2;
     }
 }
 

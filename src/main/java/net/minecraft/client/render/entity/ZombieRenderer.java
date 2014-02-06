@@ -1,8 +1,10 @@
 package net.minecraft.client.render.entity;
 
+import com.google.common.collect.Lists;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.entity.layer.ArmorLayer;
+import net.minecraft.client.render.entity.layer.ItemInHandLayer;
 import net.minecraft.client.render.entity.layer.ZombieVillagerArmorLayer;
 import net.minecraft.client.render.model.entity.HumanoidModel;
 import net.minecraft.client.render.model.entity.ZombieModel;
@@ -14,16 +16,20 @@ import net.minecraft.entity.living.mob.monster.ZombieEntity;
 public class ZombieRenderer extends UndeadMobRenderer {
     private static final Identifier ZOMBIE_LOCATION = new Identifier("textures/entity/zombie/zombie.png");
     private static final Identifier ZOMBIE_VILLAGER_LOCATION = new Identifier("textures/entity/zombie/zombie_villager.png");
-    private final HumanoidModel zombieModel;
-    private final ZombieVillagerModel zombieVillagerModel;
-    protected ArmorLayer zombieArmorLayer;
-    protected ZombieVillagerArmorLayer zombieVillagerArmorLayer = new ZombieVillagerArmorLayer(this);
+    private final HumanoidModel zombieModel = this.model;
+    private final ZombieVillagerModel zombieVillagerModel = new ZombieVillagerModel();
+    private final List zombieVillagerModel2;
+    private final List zombieVillagerModel3;
 
     public ZombieRenderer(EntityRenderDispatcher var1) {
         super(var1, new ZombieModel(), 0.5F, 1.0F);
-        this.zombieModel = this.model;
-        this.zombieArmorLayer = this.armorLayer;
-        this.zombieVillagerModel = new ZombieVillagerModel();
+        this.addLayer(new ItemInHandLayer(this));
+        ZombieRenderer__89382189 var2 = new ZombieRenderer__89382189(this, this);
+        this.addLayer(var2);
+        this.zombieVillagerModel3 = Lists.newArrayList(this.layers);
+        this.removeLayer(var2);
+        this.addLayer(new ZombieVillagerArmorLayer(this));
+        this.zombieVillagerModel2 = Lists.newArrayList(this.layers);
     }
 
     public void render(ZombieEntity var1, double var2, double var4, double var6, float var8, float var9) {
@@ -38,10 +44,10 @@ public class ZombieRenderer extends UndeadMobRenderer {
     private void updateModels(ZombieEntity var1) {
         if (var1.isVillager()) {
             this.model = this.zombieVillagerModel;
-            this.armorLayer = this.zombieVillagerArmorLayer;
+            this.layers = this.zombieVillagerModel2;
         } else {
             this.model = this.zombieModel;
-            this.armorLayer = this.zombieArmorLayer;
+            this.layers = this.zombieVillagerModel3;
         }
 
         this.model = (HumanoidModel)this.model;

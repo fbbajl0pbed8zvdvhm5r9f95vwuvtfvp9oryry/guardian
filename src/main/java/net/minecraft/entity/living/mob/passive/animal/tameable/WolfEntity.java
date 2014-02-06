@@ -79,11 +79,6 @@ public class WolfEntity extends TameableEntity {
     }
 
     @Override
-    public boolean aiEnabled() {
-        return true;
-    }
-
-    @Override
     public void setAttackTarget(LivingEntity var1) {
         super.setAttackTarget(var1);
         if (var1 == null) {
@@ -179,10 +174,6 @@ public class WolfEntity extends TameableEntity {
             this.headRollAngle = this.headRollAngle + (0.0F - this.headRollAngle) * 0.4F;
         }
 
-        if (this.isBegging()) {
-            this.lookTimer = 10;
-        }
-
         if (this.isInWaterOrRain()) {
             this.wet = true;
             this.shaking = false;
@@ -203,7 +194,7 @@ public class WolfEntity extends TameableEntity {
             }
 
             if (this.shakeProgress > 0.4F) {
-                float var1 = (float)this.shape.minY;
+                float var1 = (float)this.getShape().minY;
                 int var2 = (int)(MathHelper.sin((this.shakeProgress - 0.4F) * (float) Math.PI) * 7.0F);
 
                 for (int var3 = 0; var3 < var2; var3++) {
@@ -319,7 +310,6 @@ public class WolfEntity extends TameableEntity {
                 this.sitGoal.setEnabledWithOwner(!this.isSitting());
                 this.jumping = false;
                 this.setPath(null);
-                this.setWalkTarget(null);
                 this.setAttackTarget(null);
             }
         } else if (var2 != null && var2.getItem() == Items.BONE && !this.isAngry()) {

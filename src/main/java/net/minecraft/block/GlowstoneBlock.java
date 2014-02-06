@@ -33,5 +33,10 @@ public class GlowstoneBlock extends Block {
     public MapColor getMapColor(int var1) {
         return MapColor.SAND;
     }
+
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
 }
 

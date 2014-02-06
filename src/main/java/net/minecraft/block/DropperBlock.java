@@ -73,5 +73,16 @@ public class DropperBlock extends DispenserBlock {
             }
         }
     }
+
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataForRendering() {
+        return Direction.SOUTH.getId();
+    }
 }
 

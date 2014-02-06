@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
-enum BlockRenderer__AdjacencyData {
+public enum BlockRenderer__AdjacencyData {
     DOWN(
         new Direction[]{Direction.WEST, Direction.EAST, Direction.NORTH, Direction.SOUTH},
         0.5F,
@@ -205,13 +205,13 @@ enum BlockRenderer__AdjacencyData {
         }
     );
 
-    private final Direction[] corners;
-    private final float weight;
-    private final boolean nonCubicWeight;
-    private final BlockRenderer__SizeData[] vertex1Weights;
-    private final BlockRenderer__SizeData[] vertex2Weights;
-    private final BlockRenderer__SizeData[] vertex3Weights;
-    private final BlockRenderer__SizeData[] vertex4Weights;
+    protected final Direction[] corners;
+    protected final float weight;
+    protected final boolean nonCubicWeight;
+    protected final BlockRenderer__SizeData[] vertex1Weights;
+    protected final BlockRenderer__SizeData[] vertex2Weights;
+    protected final BlockRenderer__SizeData[] vertex3Weights;
+    protected final BlockRenderer__SizeData[] vertex4Weights;
     private static final BlockRenderer__AdjacencyData[] ALL = new BlockRenderer__AdjacencyData[6];
 
     BlockRenderer__AdjacencyData(

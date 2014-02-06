@@ -33,5 +33,10 @@ public class GlassBlock extends TransparentBlock {
     protected boolean hasSilkTouchDrops() {
         return true;
     }
+
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
 }
 

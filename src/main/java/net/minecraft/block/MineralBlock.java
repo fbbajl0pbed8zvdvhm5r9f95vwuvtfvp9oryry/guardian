@@ -17,5 +17,10 @@ public class MineralBlock extends Block {
     public MapColor getMapColor(int var1) {
         return this.color;
     }
+
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
 }
 

@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.util.math.Box;
 
@@ -33,12 +34,16 @@ public class RevengeGoal extends TrackTargetGoal {
                     new Box(this.mob.x, this.mob.y, this.mob.z, this.mob.x + 1.0, this.mob.y + 1.0, this.mob.z + 1.0).grown(var1, 10.0, var1)
                 )) {
                 if (this.mob != var5 && var5.getAttackTarget() == null && !var5.isInSameTeam(this.mob.getAttacker())) {
-                    var5.setAttackTarget(this.mob.getAttacker());
+                    this.setMobEntityTarget(var5, this.mob.getAttacker());
                 }
             }
         }
 
         super.start();
+    }
+
+    protected void setMobEntityTarget(PathFinderMobEntity var1, LivingEntity var2) {
+        var1.setAttackTarget(var2);
     }
 }
 

@@ -127,7 +127,7 @@ public class Explosion {
                     var16 /= var44;
                     var18 /= var44;
                     var20 /= var44;
-                    double var45 = this.world.getBlockDensity(var11, var13.shape);
+                    double var45 = this.world.getBlockDensity(var11, var13.getShape());
                     double var26 = (1.0 - var40) * var45;
                     var13.takeDamage(DamageSource.explosion(this), (int)((var26 * var26 + var26) / 2.0 * 8.0 * var30 + 1.0));
                     double var28 = ProtectionEnchantment.modifyExplosionDamage(var13, var26);

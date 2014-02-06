@@ -109,5 +109,10 @@ public class JukeboxBlock extends BlockWithBlockEntity {
         ItemStack var4 = ((JukeboxBlock__JukeboxBlockEntity)var1.getBlockEntity(var2)).getRecord();
         return var4 == null ? 0 : Item.getId(var4.getItem()) + 1 - Item.getId(Items.RECORD_13);
     }
+
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
 }
 

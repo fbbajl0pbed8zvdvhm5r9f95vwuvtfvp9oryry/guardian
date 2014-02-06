@@ -33,7 +33,7 @@ public class ChickenEntity extends AnimalEntity {
 
     public ChickenEntity(World var1) {
         super(var1);
-        this.setSize(0.3F, 0.7F);
+        this.setSize(0.4F, 0.7F);
         this.layEggCooldown = this.random.nextInt(6000) + 6000;
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(1, new EscapeDangerGoal(this, 1.4));
@@ -46,8 +46,8 @@ public class ChickenEntity extends AnimalEntity {
     }
 
     @Override
-    public boolean aiEnabled() {
-        return true;
+    public float getEyeHeight() {
+        return 0.85F;
     }
 
     @Override

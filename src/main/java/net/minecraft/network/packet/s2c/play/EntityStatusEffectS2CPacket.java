@@ -12,6 +12,7 @@ public class EntityStatusEffectS2CPacket extends Packet {
     private byte effect;
     private byte amplifier;
     private int duration;
+    private byte flags;
 
     public EntityStatusEffectS2CPacket() {
     }
@@ -25,6 +26,8 @@ public class EntityStatusEffectS2CPacket extends Packet {
         } else {
             this.duration = var2.getDuration();
         }
+
+        this.flags = (byte)(var2.hasParticles() ? 1 : 0);
     }
 
     @Override
@@ -33,6 +36,7 @@ public class EntityStatusEffectS2CPacket extends Packet {
         this.effect = var1.readByte();
         this.amplifier = var1.readByte();
         this.duration = var1.readVarInt();
+        this.flags = var1.readByte();
     }
 
     @Override
@@ -41,6 +45,7 @@ public class EntityStatusEffectS2CPacket extends Packet {
         var1.writeByte(this.effect);
         var1.writeByte(this.amplifier);
         var1.writeVarInt(this.duration);
+        var1.writeByte(this.flags);
     }
 
     @Environment(EnvType.CLIENT)
@@ -70,6 +75,11 @@ public class EntityStatusEffectS2CPacket extends Packet {
     @Environment(EnvType.CLIENT)
     public int getDuration() {
         return this.duration;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean getParticles() {
+        return this.flags != 0;
     }
 }
 

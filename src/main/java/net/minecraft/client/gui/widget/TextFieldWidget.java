@@ -67,7 +67,7 @@ public class TextFieldWidget extends GuiElement {
         String var3 = SharedConstants.stripInvalidChars(var1);
         int var4 = this.selectionStart < this.selectionEnd ? this.selectionStart : this.selectionEnd;
         int var5 = this.selectionStart < this.selectionEnd ? this.selectionEnd : this.selectionStart;
-        int var6 = this.maxLength - this.text.length() - (var4 - this.selectionEnd);
+        int var6 = this.maxLength - this.text.length() - (var4 - var5);
         int var7 = 0;
         if (this.text.length() > 0) {
             var2 = var2 + this.text.substring(0, var4);

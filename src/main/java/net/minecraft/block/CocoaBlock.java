@@ -45,8 +45,7 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
     @Override
     public void tick(World var1, BlockPos var2, Random var3) {
         if (!this.isSupported(var1, var2)) {
-            this.dropItems(var1, var2, var1.getBlockMetadata(var2), 0);
-            var1.setBlockWithMetadata(var2, Blocks.AIR, 0, 2);
+            this.breakCocao(var1, var2);
         } else if (var1.random.nextInt(5) == 0) {
             int var4 = var1.getBlockMetadata(var2);
             int var5 = getNextGrowthStage(var4);
@@ -132,9 +131,13 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
     @Override
     public void neighborChanged(World var1, BlockPos var2, Block var3) {
         if (!this.isSupported(var1, var2)) {
-            this.dropItems(var1, var2, var1.getBlockMetadata(var2), 0);
-            var1.setBlockWithMetadata(var2, Blocks.AIR, 0, 2);
+            this.breakCocao(var1, var2);
         }
+    }
+
+    private void breakCocao(World var1, BlockPos var2) {
+        var1.setBlockWithMetadata(var2, Blocks.AIR, 0, 3);
+        this.dropItems(var1, var2, var1.getBlockMetadata(var2), 0);
     }
 
     public static int getNextGrowthStage(int var0) {
@@ -154,22 +157,15 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Item getPickItem(World var1, BlockPos var2) {
-        return Items.DYE;
-    }
-
     @Override
     public int getPickItemMetadata(World var1, BlockPos var2) {
         return 3;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public boolean canGrow(World var1, BlockPos var2, boolean var3) {
-        int var4 = var1.getBlockMetadata(var2);
-        int var5 = getNextGrowthStage(var4);
-        return var5 < 2;
+    public Item getPickItem(World var1, BlockPos var2) {
+        return Items.DYE;
     }
 
     @Environment(EnvType.CLIENT)
@@ -180,6 +176,13 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
         for (int var2 = 0; var2 < this.cocoaSprite.length; var2++) {
             this.cocoaSprite[var2] = var1.registerSprite(this.getSpriteName() + "_stage_" + var2);
         }
+    }
+
+    @Override
+    public boolean canGrow(World var1, BlockPos var2, boolean var3) {
+        int var4 = var1.getBlockMetadata(var2);
+        int var5 = getNextGrowthStage(var4);
+        return var5 < 2;
     }
 
     @Override

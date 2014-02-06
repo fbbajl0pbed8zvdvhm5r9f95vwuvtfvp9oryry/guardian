@@ -114,7 +114,14 @@ public class ChatScreen extends Screen {
     }
 
     public void sendMessage(String var1) {
-        this.minecraft.gui.getChat().addRecentMessage(var1);
+        this.sendMessage(var1, true);
+    }
+
+    public void sendMessage(String var1, boolean var2) {
+        if (var2) {
+            this.minecraft.gui.getChat().addRecentMessage(var1);
+        }
+
         this.minecraft.player.sendChat(var1);
     }
 
@@ -172,7 +179,7 @@ public class ChatScreen extends Screen {
                     } else if (var5.getAction() == ClickEvent__Action.SUGGEST_COMMAND) {
                         this.chatField.setText(var5.getValue());
                     } else if (var5.getAction() == ClickEvent__Action.RUN_COMMAND) {
-                        this.sendMessage(var5.getValue());
+                        this.sendMessage(var5.getValue(), false);
                     } else if (var5.getAction() == ClickEvent__Action.TWITCH_USER_INFO) {
                         ChatUserInfo var9 = this.minecraft.getTwitchStream().m_98822256(var5.getValue());
                         if (var9 != null) {

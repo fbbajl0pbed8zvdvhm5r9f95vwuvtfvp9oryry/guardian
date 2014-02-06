@@ -27,6 +27,7 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 
 public class SheepEntity extends AnimalEntity {
@@ -67,11 +68,6 @@ public class SheepEntity extends AnimalEntity {
         this.goalSelector.addGoal(8, new LookAroundGoal(this));
         this.inventory.setItem(0, new ItemStack(Items.DYE, 1, 0));
         this.inventory.setItem(1, new ItemStack(Items.DYE, 1, 0));
-    }
-
-    @Override
-    protected boolean aiEnabled() {
-        return true;
     }
 
     @Override
@@ -256,10 +252,10 @@ public class SheepEntity extends AnimalEntity {
     }
 
     @Override
-    public EntityData initialize(EntityData var1) {
-        var1 = super.initialize(var1);
+    public EntityData initialize(LocalDifficulty var1, EntityData var2) {
+        var2 = super.initialize(var1, var2);
         this.setColor(pickColor(this.world.random));
-        return var1;
+        return var2;
     }
 
     private int getColorForOffspring(AnimalEntity var1, AnimalEntity var2) {
@@ -280,6 +276,11 @@ public class SheepEntity extends AnimalEntity {
 
     private int getColorMetadata(AnimalEntity var1) {
         return 15 - ((SheepEntity)var1).getColor();
+    }
+
+    @Override
+    public float getEyeHeight() {
+        return 0.95F * this.height;
     }
 }
 

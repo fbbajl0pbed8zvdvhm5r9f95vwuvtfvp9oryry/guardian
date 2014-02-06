@@ -154,6 +154,11 @@ public class PumpkinBlock extends HorizontalFacingBlock {
         var1.setBlockMetadata(var2, var5, 2);
     }
 
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {

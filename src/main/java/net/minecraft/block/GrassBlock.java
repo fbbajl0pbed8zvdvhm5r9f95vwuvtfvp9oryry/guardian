@@ -182,6 +182,11 @@ public class GrassBlock extends Block implements Fertilizable {
         }
     }
 
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {

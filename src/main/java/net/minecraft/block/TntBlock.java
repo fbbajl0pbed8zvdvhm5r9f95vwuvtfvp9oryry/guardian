@@ -113,6 +113,11 @@ public class TntBlock extends Block {
         return false;
     }
 
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {

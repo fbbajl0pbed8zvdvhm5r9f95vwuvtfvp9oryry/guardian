@@ -267,6 +267,11 @@ public abstract class AbstractLeavesBlock extends TranslucentBlock {
 
     public abstract String[] getVariants();
 
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {

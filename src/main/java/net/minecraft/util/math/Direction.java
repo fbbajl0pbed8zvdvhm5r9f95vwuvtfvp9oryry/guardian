@@ -3,14 +3,16 @@ package net.minecraft.util.math;
 import com.google.common.collect.Maps;
 import java.util.Map;
 import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 public enum Direction {
-    DOWN(0, 1, -1, "Down", Direction__AxisDirection.NEGATIVE, Direction__Axis.Y),
-    UP(1, 0, -1, "Up", Direction__AxisDirection.POSITIVE, Direction__Axis.Y),
-    NORTH(2, 3, 2, "North", Direction__AxisDirection.NEGATIVE, Direction__Axis.Z),
-    SOUTH(3, 2, 0, "South", Direction__AxisDirection.POSITIVE, Direction__Axis.Z),
-    WEST(4, 5, 1, "West", Direction__AxisDirection.NEGATIVE, Direction__Axis.X),
-    EAST(5, 4, 3, "East", Direction__AxisDirection.POSITIVE, Direction__Axis.X);
+    DOWN(0, 1, -1, "Down", Direction__AxisDirection.NEGATIVE, Direction__Axis.Y, new Vec3i(0, -1, 0)),
+    UP(1, 0, -1, "Up", Direction__AxisDirection.POSITIVE, Direction__Axis.Y, new Vec3i(0, 1, 0)),
+    NORTH(2, 3, 2, "North", Direction__AxisDirection.NEGATIVE, Direction__Axis.Z, new Vec3i(0, 0, -1)),
+    SOUTH(3, 2, 0, "South", Direction__AxisDirection.POSITIVE, Direction__Axis.Z, new Vec3i(0, 0, 1)),
+    WEST(4, 5, 1, "West", Direction__AxisDirection.NEGATIVE, Direction__Axis.X, new Vec3i(-1, 0, 0)),
+    EAST(5, 4, 3, "East", Direction__AxisDirection.POSITIVE, Direction__Axis.X, new Vec3i(1, 0, 0));
 
     private final int id;
     private final int opposite;
@@ -18,17 +20,19 @@ public enum Direction {
     private final String key;
     private final Direction__Axis axis;
     private final Direction__AxisDirection axisDir;
+    private final Vec3i normal;
     private static final Direction[] ALL = new Direction[6];
     private static final Direction[] BY_ID_HORIZONTAL = new Direction[4];
     private static final Map BY_KEY = Maps.newHashMap();
 
-    Direction(int var3, int var4, int var5, String var6, Direction__AxisDirection var7, Direction__Axis var8) {
+    Direction(int var3, int var4, int var5, String var6, Direction__AxisDirection var7, Direction__Axis var8, Vec3i var9) {
         this.id = var3;
         this.idHorizontal = var5;
         this.opposite = var4;
         this.key = var6;
         this.axis = var8;
         this.axisDir = var7;
+        this.normal = var9;
     }
 
     public int getId() {
@@ -97,6 +101,11 @@ public enum Direction {
         return this.axis;
     }
 
+    @Environment(EnvType.CLIENT)
+    public static Direction byKey(String var0) {
+        return var0 == null ? null : (Direction)BY_KEY.get(var0.toLowerCase());
+    }
+
     public static Direction byId(int var0) {
         return ALL[MathHelper.abs(var0 % ALL.length)];
     }
@@ -127,6 +136,11 @@ public enum Direction {
 
             BY_KEY.put(var3.getKey().toLowerCase(), var3);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Vec3i getNormal() {
+        return this.normal;
     }
 }
 

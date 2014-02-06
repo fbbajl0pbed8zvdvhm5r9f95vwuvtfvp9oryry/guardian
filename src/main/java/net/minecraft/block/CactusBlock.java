@@ -85,7 +85,7 @@ public class CactusBlock extends Block {
 
     @Override
     public int getRenderType() {
-        return 13;
+        return 43;
     }
 
     @Override

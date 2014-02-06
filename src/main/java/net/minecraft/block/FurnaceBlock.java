@@ -127,7 +127,7 @@ public class FurnaceBlock extends BlockWithBlockEntity {
 
         FurnaceBlockEntity var8 = (FurnaceBlockEntity)var1.getBlockEntity(var2);
         if (var8 != null) {
-            var3.openLockableMenu(var8);
+            var3.openChestMenu(var8);
         }
 
         return true;
@@ -232,10 +232,21 @@ public class FurnaceBlock extends BlockWithBlockEntity {
         return InventoryMenu.getAnalogSignal((Inventory)var1.getBlockEntity(var2));
     }
 
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public Item getPickItem(World var1, BlockPos var2) {
         return Item.byBlock(Blocks.FURNACE);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataForRendering() {
+        return Direction.SOUTH.getId();
     }
 }
 

@@ -49,8 +49,8 @@ public class ItemRenderer extends EntityRenderer {
             TextureUtil.m_23274534(false, false, 1.0F);
             this.random.setSeed(187L);
             GL11.glPushMatrix();
-            float var12 = MathHelper.sin((var1.age + var9) / 10.0F + var1.bobOffset) * 0.1F + 0.1F;
-            float var13 = ((var1.age + var9) / 20.0F + var1.bobOffset) * (180.0F / (float)Math.PI);
+            float var12 = MathHelper.sin((var1.getAge() + var9) / 10.0F + var1.bobOffset) * 0.1F + 0.1F;
+            float var13 = ((var1.getAge() + var9) / 20.0F + var1.bobOffset) * (180.0F / (float)Math.PI);
             byte var14 = 1;
             if (!forceRotation) {
                 if (var10.size > 40) {
@@ -63,38 +63,39 @@ public class ItemRenderer extends EntityRenderer {
                     var14 = 2;
                 }
 
-                GL11.glTranslatef((float)var2, (float)var4 + var12, (float)var6);
+                float var15 = 0.125F;
+                GL11.glTranslatef((float)var2, (float)var4 + var12 + 0.125F, (float)var6);
             }
 
             GL11.glEnable(32826);
-            Block var15 = Block.byItem(var11);
-            boolean var16 = var15.getRenderLayer() == BlockLayer.TRANSLUCENT;
+            Block var25 = Block.byItem(var11);
+            boolean var16 = var25.getRenderLayer() == BlockLayer.TRANSLUCENT;
             if (var16) {
                 GL11.glAlphaFunc(516, 0.1F);
                 GL11.glEnable(3042);
                 GLX.blendFuncSeparate(770, 771, 1, 0);
             }
 
-            if (var10.getAtlasType() == 0 && var11 instanceof BlockItem && BlockRenderDispatcher.isItem3d(var15.getRenderType())) {
+            if (var10.getAtlasType() == 0 && var11 instanceof BlockItem && BlockRenderDispatcher.INSTANCE.isItem3d(var25, var10.getMetadata())) {
                 if (forceRotation) {
                     GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
                 } else {
                     GL11.glRotatef(var13, 0.0F, 1.0F, 0.0F);
                 }
 
-                float var25 = 0.25F;
-                GL11.glScalef(var25, var25, var25);
+                float var26 = 0.25F;
+                GL11.glScalef(var26, var26, var26);
 
-                for (int var26 = 0; var26 < var14; var26++) {
+                for (int var27 = 0; var27 < var14; var27++) {
                     GL11.glPushMatrix();
-                    if (var26 > 0) {
-                        float var27 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.2F / var25;
-                        float var28 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.2F / var25;
-                        float var29 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.2F / var25;
-                        GL11.glTranslatef(var27, var28, var29);
+                    if (var27 > 0) {
+                        float var28 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.2F / var26;
+                        float var29 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.2F / var26;
+                        float var30 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.2F / var26;
+                        GL11.glTranslatef(var28, var29, var30);
                     }
 
-                    BlockRenderDispatcher.INSTANCE.renderAsItem(var15, var10.getMetadata(), 1.0F);
+                    BlockRenderDispatcher.INSTANCE.renderAsItem(var25, var10.getMetadata(), 1.0F);
                     GL11.glPopMatrix();
                 }
             } else {
@@ -121,17 +122,17 @@ public class ItemRenderer extends EntityRenderer {
                         var21 = (var22 & 0xFF) / 255.0F;
                     }
 
-                    Sprite var30 = var11.getSprite(var10.getMetadata(), var18);
-                    if (var30 == null) {
+                    Sprite var31 = var11.getSprite(var10.getMetadata(), var18);
+                    if (var31 == null) {
                         TextureManager var23 = Minecraft.getInstance().getTextureManager();
                         Identifier var24 = var23.getAtlas(var1.getItem().getAtlasType());
-                        var30 = ((TextureAtlas)var23.get(var24)).getSprite("missingno");
+                        var31 = ((TextureAtlas)var23.get(var24)).getSprite("missingno");
                     }
 
                     if (this.dispatcher.options.fancyGraphics) {
-                        this.render(var30, var19, var20, var21, var1);
+                        this.render(var31, var19, var20, var21, var1);
                     } else {
-                        this.render(var30, var19, var20, var21, var14);
+                        this.render(var31, var19, var20, var21, var14);
                     }
                 }
             }
@@ -259,7 +260,7 @@ public class ItemRenderer extends EntityRenderer {
     public void renderGuiItem(TextRenderer var1, TextureManager var2, ItemStack var3, int var4, int var5) {
         int var6 = var3.getMetadata();
         Sprite var7 = var3.getSprite();
-        if (var3.getAtlasType() == 0 && BlockRenderDispatcher.isItem3d(Block.byItem(var3.getItem()).getRenderType())) {
+        if (var3.getAtlasType() == 0 && BlockRenderDispatcher.INSTANCE.isItem3d(Block.byItem(var3.getItem()), var6)) {
             var2.bind(TextureAtlas.BLOCKS_LOCATION);
             Block var16 = Block.byItem(var3.getItem());
             GL11.glEnable(3008);
@@ -289,7 +290,7 @@ public class ItemRenderer extends EntityRenderer {
 
             GL11.glRotatef(-90.0F, 0.0F, 1.0F, 0.0F);
             if (var16.getRenderType() != -1) {
-                BlockRenderer var25 = BlockRenderDispatcher.INSTANCE.getRenderer(var16);
+                BlockRenderer var25 = BlockRenderDispatcher.INSTANCE.getRenderer(var16, var6);
                 var25.updateColor = this.useCustomDisplayColor;
                 var25.tesselateAsItem(var16, var6, 1.0F);
                 var25.updateColor = true;

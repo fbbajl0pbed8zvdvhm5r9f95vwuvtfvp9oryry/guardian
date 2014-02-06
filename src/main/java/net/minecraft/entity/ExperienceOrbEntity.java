@@ -22,7 +22,6 @@ public class ExperienceOrbEntity extends Entity {
     public ExperienceOrbEntity(World var1, double var2, double var4, double var6, int var8) {
         super(var1);
         this.setSize(0.5F, 0.5F);
-        this.eyeHeight = this.height / 2.0F;
         this.setPosition(var2, var4, var6);
         this.yaw = (float)(Math.random() * 360.0);
         this.velocityX = (float)(Math.random() * 0.2F - 0.1F) * 2.0F;
@@ -39,7 +38,6 @@ public class ExperienceOrbEntity extends Entity {
     public ExperienceOrbEntity(World var1) {
         super(var1);
         this.setSize(0.25F, 0.25F);
-        this.eyeHeight = this.height / 2.0F;
     }
 
     @Override
@@ -87,7 +85,7 @@ public class ExperienceOrbEntity extends Entity {
             this.playSound("random.fizz", 0.4F, 2.0F + this.random.nextFloat() * 0.4F);
         }
 
-        this.pushAwayFrom(this.x, (this.shape.minY + this.shape.maxY) / 2.0, this.z);
+        this.pushAwayFrom(this.x, (this.getShape().minY + this.getShape().maxY) / 2.0, this.z);
         double var1 = 8.0;
         if (this.lastTargetUpdateTick < this.renderTicks - 20 + this.getNetworkId() % 100) {
             if (this.igniter == null || this.igniter.squaredDistanceTo(this) > var1 * var1) {
@@ -114,7 +112,7 @@ public class ExperienceOrbEntity extends Entity {
         this.move(this.velocityX, this.velocityY, this.velocityZ);
         float var13 = 0.98F;
         if (this.onGround) {
-            var13 = this.world.getBlock(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.shape.minY) - 1, MathHelper.floor(this.z))).slipperiness
+            var13 = this.world.getBlock(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.getShape().minY) - 1, MathHelper.floor(this.z))).slipperiness
                 * 0.98F;
         }
 
@@ -134,7 +132,7 @@ public class ExperienceOrbEntity extends Entity {
 
     @Override
     public boolean checkWaterCollisions() {
-        return this.world.applyLiquidDrag(this.shape, Material.WATER, this);
+        return this.world.applyLiquidDrag(this.getShape(), Material.WATER, this);
     }
 
     @Override

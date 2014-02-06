@@ -1,5 +1,6 @@
 package net.minecraft.server.integrated;
 
+import com.google.common.collect.Lists;
 import java.io.File;
 import java.io.IOException;
 import net.fabricmc.api.EnvType;
@@ -7,6 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.encryption.EncryptionUtils;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.DemoServerWorld;
 import net.minecraft.server.world.ReadOnlyServerWorld;
 import net.minecraft.server.world.ServerWorld;
@@ -93,7 +95,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean init() {
-        LOGGER.info("Starting integrated minecraft server version 14w05b");
+        LOGGER.info("Starting integrated minecraft server version 14w06a");
         this.setOnlineMode(false);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
@@ -248,6 +250,10 @@ public class IntegratedServer extends MinecraftServer {
         if (this.pinger != null) {
             this.pinger.interrupt();
             this.pinger = null;
+        }
+
+        for (ServerPlayerEntity var3 : Lists.newArrayList(this.getPlayerManager().players)) {
+            this.getPlayerManager().remove(var3);
         }
     }
 

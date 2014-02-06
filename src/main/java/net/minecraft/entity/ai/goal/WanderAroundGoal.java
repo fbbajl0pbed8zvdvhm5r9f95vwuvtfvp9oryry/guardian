@@ -10,10 +10,16 @@ public class WanderAroundGoal extends Goal {
     private double targetY;
     private double targetZ;
     private double speed;
+    private int interval;
 
     public WanderAroundGoal(PathFinderMobEntity var1, double var2) {
+        this(var1, var2, 120);
+    }
+
+    public WanderAroundGoal(PathFinderMobEntity var1, double var2, int var4) {
         this.entity = var1;
         this.speed = var2;
+        this.interval = var4;
         this.setControls(1);
     }
 
@@ -23,7 +29,7 @@ public class WanderAroundGoal extends Goal {
             return false;
         }
 
-        if (this.entity.getRandom().nextInt(120) != 0) {
+        if (this.entity.getRandom().nextInt(this.interval) != 0) {
             return false;
         }
 

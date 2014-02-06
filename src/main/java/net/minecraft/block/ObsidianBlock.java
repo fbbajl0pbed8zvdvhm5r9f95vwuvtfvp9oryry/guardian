@@ -26,5 +26,10 @@ public class ObsidianBlock extends Block {
     public MapColor getMapColor(int var1) {
         return MapColor.SPRUCE;
     }
+
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
 }
 

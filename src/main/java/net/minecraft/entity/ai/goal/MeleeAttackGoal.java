@@ -8,7 +8,7 @@ import net.minecraft.world.World;
 
 public class MeleeAttackGoal extends Goal {
     World world;
-    PathFinderMobEntity entity;
+    protected PathFinderMobEntity entity;
     int attackCooldown;
     double speed;
     boolean pauseWhenMobIdle;
@@ -78,8 +78,8 @@ public class MeleeAttackGoal extends Goal {
     public void tick() {
         LivingEntity var1 = this.entity.getAttackTarget();
         this.entity.getLookControl().setLookatValues(var1, 30.0F, 30.0F);
-        double var2 = this.entity.squaredDistanceTo(var1.x, var1.shape.minY, var1.z);
-        double var4 = this.entity.width * 2.0F * (this.entity.width * 2.0F) + var1.width;
+        double var2 = this.entity.squaredDistanceTo(var1.x, var1.getShape().minY, var1.z);
+        double var4 = this.getReach(var1);
         this.updateCountdownTicks--;
         if ((this.pauseWhenMobIdle || this.entity.getMobVisibilityCache().canSee(var1))
             && this.updateCountdownTicks <= 0
@@ -89,7 +89,7 @@ public class MeleeAttackGoal extends Goal {
                     || this.entity.getRandom().nextFloat() < 0.05F
             )) {
             this.targetX = var1.x;
-            this.targetY = var1.shape.minY;
+            this.targetY = var1.getShape().minY;
             this.targetZ = var1.z;
             this.updateCountdownTicks = 4 + this.entity.getRandom().nextInt(7);
             if (var2 > 1024.0) {
@@ -112,6 +112,10 @@ public class MeleeAttackGoal extends Goal {
 
             this.entity.tryDamage(var1);
         }
+    }
+
+    protected double getReach(LivingEntity var1) {
+        return this.entity.width * 2.0F * (this.entity.width * 2.0F) + var1.width;
     }
 }
 

@@ -51,7 +51,7 @@ public class HopperMinecartEntity extends InventoryMinecartEntity implements Hop
     @Override
     public boolean interact(PlayerEntity var1) {
         if (!this.world.isClient) {
-            var1.openLockableMenu(this);
+            var1.openChestMenu(this);
         }
 
         return true;
@@ -113,7 +113,7 @@ public class HopperMinecartEntity extends InventoryMinecartEntity implements Hop
             return true;
         }
 
-        List var1 = this.world.getEntitiesOfType(ItemEntity.class, this.shape.grown(0.25, 0.0, 0.25), EntityFilter.ALIVE);
+        List var1 = this.world.getEntitiesOfType(ItemEntity.class, this.getShape().grown(0.25, 0.0, 0.25), EntityFilter.ALIVE);
         if (var1.size() > 0) {
             HopperBlockEntity.pickUpItem(this, (ItemEntity)var1.get(0));
         }

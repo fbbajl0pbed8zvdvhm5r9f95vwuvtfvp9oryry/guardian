@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
-enum BlockRenderer__BlockFace {
+public enum BlockRenderer__BlockFace {
     DOWN(
         new BlockRenderer__BlockFace__Vertex(Direction.WEST, Direction.DOWN, Direction.SOUTH, 2, null),
         new BlockRenderer__BlockFace__Vertex(Direction.WEST, Direction.DOWN, Direction.NORTH, 0, null),
@@ -44,10 +44,10 @@ enum BlockRenderer__BlockFace {
     );
 
     private static final BlockRenderer__BlockFace[] ALL = new BlockRenderer__BlockFace[6];
-    private final BlockRenderer__BlockFace__Vertex vertex1;
-    private final BlockRenderer__BlockFace__Vertex vertex2;
-    private final BlockRenderer__BlockFace__Vertex vertex3;
-    private final BlockRenderer__BlockFace__Vertex vertex4;
+    protected final BlockRenderer__BlockFace__Vertex vertex1;
+    protected final BlockRenderer__BlockFace__Vertex vertex2;
+    protected final BlockRenderer__BlockFace__Vertex vertex3;
+    protected final BlockRenderer__BlockFace__Vertex vertex4;
 
     public static BlockRenderer__BlockFace byDirection(Direction var0) {
         return ALL[var0.getId()];

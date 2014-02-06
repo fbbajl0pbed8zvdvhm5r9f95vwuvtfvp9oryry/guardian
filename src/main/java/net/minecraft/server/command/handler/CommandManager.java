@@ -37,6 +37,7 @@ import net.minecraft.server.command.TestForCommand;
 import net.minecraft.server.command.TimeCommand;
 import net.minecraft.server.command.ToggleDownfallCommand;
 import net.minecraft.server.command.TpCommand;
+import net.minecraft.server.command.TriggerCommand;
 import net.minecraft.server.command.WeatherCommand;
 import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.server.command.source.CommandSource;
@@ -89,6 +90,7 @@ public class CommandManager extends CommandRegistry implements CommandListener {
         this.register(new SpreadPlayersCommand());
         this.register(new PlaySoundCommand());
         this.register(new ScoreboardCommand());
+        this.register(new TriggerCommand());
         this.register(new AchievementCommand());
         this.register(new SummonCommand());
         this.register(new SetBlockCommand());

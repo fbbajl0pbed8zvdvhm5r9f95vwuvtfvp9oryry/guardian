@@ -42,12 +42,15 @@ public class GoalSelector {
     }
 
     public void tick() {
+        this.profiler.push("goalSetup");
         ArrayList var1 = Lists.newArrayList();
         if (this.ticks++ % this.constantThree == 0) {
             for (GoalSelector__Entry var3 : this.goals) {
+                this.profiler.push(var3.goal.getClass().getSimpleName());
                 boolean var4 = this.activeGoals.contains(var3);
                 if (var4) {
                     if (this.canUse(var3) && this.canContinue(var3)) {
+                        this.profiler.pop();
                         continue;
                     }
 
@@ -58,20 +61,23 @@ public class GoalSelector {
                 if (this.canUse(var3) && var3.goal.canStart()) {
                     var1.add(var3);
                     this.activeGoals.add(var3);
+                    this.profiler.pop();
+                } else {
+                    this.profiler.pop();
                 }
             }
         } else {
-            Iterator var5 = this.activeGoals.iterator();
-
-            while (var5.hasNext()) {
+            for (Iterator var5 = this.activeGoals.iterator(); var5.hasNext(); this.profiler.pop()) {
                 GoalSelector__Entry var8 = (GoalSelector__Entry)var5.next();
-                if (!var8.goal.shouldContinue()) {
+                this.profiler.push(var8.goal.getClass().getSimpleName());
+                if (!this.canContinue(var8)) {
                     var8.goal.stop();
                     var5.remove();
                 }
             }
         }
 
+        this.profiler.pop();
         this.profiler.push("goalStart");
 
         for (GoalSelector__Entry var9 : var1) {
@@ -84,37 +90,31 @@ public class GoalSelector {
         this.profiler.push("goalTick");
 
         for (GoalSelector__Entry var10 : this.activeGoals) {
+            this.profiler.push(var10.goal.getClass().getSimpleName());
             var10.goal.tick();
+            this.profiler.pop();
         }
 
         this.profiler.pop();
     }
 
     private boolean canContinue(GoalSelector__Entry var1) {
-        this.profiler.push("canContinue");
-        boolean var2 = var1.goal.shouldContinue();
-        this.profiler.pop();
-        return var2;
+        return var1.goal.shouldContinue();
     }
 
     private boolean canUse(GoalSelector__Entry var1) {
-        this.profiler.push("canUse");
-
         for (GoalSelector__Entry var3 : this.goals) {
             if (var3 != var1) {
                 if (var1.priority >= var3.priority) {
                     if (this.activeGoals.contains(var3) && !this.differentControlBits(var1, var3)) {
-                        this.profiler.pop();
                         return false;
                     }
                 } else if (this.activeGoals.contains(var3) && !var3.goal.canStop()) {
-                    this.profiler.pop();
                     return false;
                 }
             }
         }
 
-        this.profiler.pop();
         return true;
     }
 

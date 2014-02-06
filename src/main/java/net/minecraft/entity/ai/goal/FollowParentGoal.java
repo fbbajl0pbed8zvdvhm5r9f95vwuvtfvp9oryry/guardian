@@ -20,7 +20,7 @@ public class FollowParentGoal extends Goal {
             return false;
         }
 
-        List var1 = this.childAnimal.world.getEntitiesOfType(this.childAnimal.getClass(), this.childAnimal.shape.grown(8.0, 4.0, 8.0));
+        List var1 = this.childAnimal.world.getEntitiesOfType(this.childAnimal.getClass(), this.childAnimal.getShape().grown(8.0, 4.0, 8.0));
         AnimalEntity var2 = null;
         double var3 = Double.MAX_VALUE;
 

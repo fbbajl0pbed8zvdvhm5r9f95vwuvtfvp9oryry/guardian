@@ -52,7 +52,7 @@ public class ItemInHandLayer implements EntityRenderLayer {
             }
 
             Item var20 = var9.getItem();
-            if (var20 instanceof BlockItem && BlockRenderDispatcher.isItem3d(Block.byItem(var20).getRenderType())) {
+            if (var20 instanceof BlockItem && BlockRenderDispatcher.INSTANCE.isItem3d(Block.byItem(var20), var9.getMetadata())) {
                 GL11.glTranslatef(0.0F, 0.1875F, -0.3125F);
                 GL11.glRotatef(20.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);

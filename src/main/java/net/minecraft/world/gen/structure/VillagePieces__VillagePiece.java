@@ -127,7 +127,7 @@ abstract class VillagePieces__VillagePiece extends StructurePiece {
                 this.villageCount++;
                 VillagerEntity var11 = new VillagerEntity(var1);
                 var11.setPositionAndAngles(var8 + 0.5, var9, var10 + 0.5, 0.0F, 0.0F);
-                var11.initialize(null);
+                var11.initialize(var1.getLocalDifficulty(new BlockPos(var11)), null);
                 var11.setProfession(this.getVillagerProfession(var7, var11.getProfession()));
                 var1.addEntity(var11);
             }

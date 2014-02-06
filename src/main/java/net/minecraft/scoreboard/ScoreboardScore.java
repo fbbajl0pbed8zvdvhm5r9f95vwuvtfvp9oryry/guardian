@@ -9,6 +9,7 @@ public class ScoreboardScore {
     private final ScoreboardObjective objective;
     private final String owner;
     private int score;
+    private boolean locked;
 
     public ScoreboardScore(Scoreboard var1, ScoreboardObjective var2, String var3) {
         this.scoreboard = var1;
@@ -62,6 +63,14 @@ public class ScoreboardScore {
 
     public Scoreboard getScoreboard() {
         return this.scoreboard;
+    }
+
+    public boolean isLocked() {
+        return this.locked;
+    }
+
+    public void setLocked(boolean var1) {
+        this.locked = var1;
     }
 
     public void setToTotalOf(List var1) {

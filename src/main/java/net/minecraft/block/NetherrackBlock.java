@@ -14,5 +14,10 @@ public class NetherrackBlock extends Block {
     public MapColor getMapColor(int var1) {
         return MapColor.NETHER;
     }
+
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
 }
 

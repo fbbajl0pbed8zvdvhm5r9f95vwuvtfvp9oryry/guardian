@@ -10,7 +10,6 @@ public class PlayerMoveC2SPacket extends Packet {
     protected double x;
     protected double minY;
     protected double z;
-    protected double y;
     protected float yaw;
     protected float pitch;
     protected boolean onGround;
@@ -49,10 +48,6 @@ public class PlayerMoveC2SPacket extends Packet {
 
     public double getZ() {
         return this.z;
-    }
-
-    public double getY() {
-        return this.y;
     }
 
     public float getYaw() {

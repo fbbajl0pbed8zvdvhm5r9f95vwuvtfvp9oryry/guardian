@@ -3,7 +3,6 @@ package net.minecraft.client.render.entity.layer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.SheepRenderer;
-import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.entity.SheepFurModel;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
@@ -13,7 +12,7 @@ import org.lwjgl.opengl.GL11;
 public class SheepFurLayer implements EntityRenderLayer {
     private static final Identifier SHEEP_FUR_LOCATION = new Identifier("textures/entity/sheep/sheep_fur.png");
     private final SheepRenderer parent;
-    private final Model model = new SheepFurModel();
+    private final SheepFurModel model = new SheepFurModel();
 
     public SheepFurLayer(SheepRenderer var1) {
         this.parent = var1;
@@ -39,6 +38,7 @@ public class SheepFurLayer implements EntityRenderLayer {
             }
 
             this.model.copyPropertiesFrom(this.parent.getModel());
+            this.model.prepare(var1, var2, var3, var4);
             this.model.render(var1, var2, var3, var5, var6, var7, var8);
         }
     }

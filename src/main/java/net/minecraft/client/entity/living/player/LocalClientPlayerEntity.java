@@ -34,7 +34,6 @@ import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.inventory.Inventory;
-import net.minecraft.inventory.menu.LockableMenuProvider;
 import net.minecraft.inventory.menu.MenuProvider;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -153,31 +152,33 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
 
         if (this.isCamera()) {
             double var3 = this.x - this.sentX;
-            double var5 = this.shape.minY - this.sentY;
+            double var5 = this.getShape().minY - this.sentY;
             double var7 = this.z - this.sentZ;
             double var9 = this.yaw - this.sentYaw;
             double var11 = this.pitch - this.sentPitch;
             boolean var13 = var3 * var3 + var5 * var5 + var7 * var7 > 9.0E-4 || this.ticksSinceSentPosition >= 20;
             boolean var14 = var9 != 0.0 || var11 != 0.0;
-            if (this.vehicle != null) {
-                this.networkHandler
-                    .sendPacket(new PlayerMoveC2SPacket__PositionAndAngles(this.velocityX, -999.0, -999.0, this.velocityZ, this.yaw, this.pitch, this.onGround));
-                var13 = false;
-            } else if (var13 && var14) {
-                this.networkHandler
-                    .sendPacket(new PlayerMoveC2SPacket__PositionAndAngles(this.x, this.shape.minY, this.y, this.z, this.yaw, this.pitch, this.onGround));
-            } else if (var13) {
-                this.networkHandler.sendPacket(new PlayerMoveC2SPacket__Position(this.x, this.shape.minY, this.y, this.z, this.onGround));
-            } else if (var14) {
-                this.networkHandler.sendPacket(new PlayerMoveC2SPacket__Angles(this.yaw, this.pitch, this.onGround));
+            if (this.vehicle == null) {
+                if (var13 && var14) {
+                    this.networkHandler
+                        .sendPacket(new PlayerMoveC2SPacket__PositionAndAngles(this.x, this.getShape().minY, this.z, this.yaw, this.pitch, this.onGround));
+                } else if (var13) {
+                    this.networkHandler.sendPacket(new PlayerMoveC2SPacket__Position(this.x, this.getShape().minY, this.z, this.onGround));
+                } else if (var14) {
+                    this.networkHandler.sendPacket(new PlayerMoveC2SPacket__Angles(this.yaw, this.pitch, this.onGround));
+                } else {
+                    this.networkHandler.sendPacket(new PlayerMoveC2SPacket(this.onGround));
+                }
             } else {
-                this.networkHandler.sendPacket(new PlayerMoveC2SPacket(this.onGround));
+                this.networkHandler
+                    .sendPacket(new PlayerMoveC2SPacket__PositionAndAngles(this.velocityX, -999.0, this.velocityZ, this.yaw, this.pitch, this.onGround));
+                var13 = false;
             }
 
             this.ticksSinceSentPosition++;
             if (var13) {
                 this.sentX = this.x;
-                this.sentY = this.shape.minY;
+                this.sentY = this.getShape().minY;
                 this.sentZ = this.z;
                 this.ticksSinceSentPosition = 0;
             }
@@ -388,7 +389,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
 
     @Override
     public void playSound(String var1, float var2, float var3) {
-        this.world.playSound(this.x, this.y - this.eyeHeight, this.z, var1, var2, var3, false);
+        this.world.playSound(this.x, this.y, this.z, var1, var2, var3, false);
     }
 
     @Override
@@ -430,12 +431,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
 
     @Override
     public void openChestMenu(Inventory var1) {
-        this.minecraft.openScreen(new ChestScreen(this.inventory, var1));
-    }
-
-    @Override
-    public void openLockableMenu(LockableMenuProvider var1) {
-        String var2 = var1.getMenuType();
+        String var2 = var1 instanceof MenuProvider ? ((MenuProvider)var1).getMenuType() : "minecraft:container";
         if ("minecraft:chest".equals(var2)) {
             this.minecraft.openScreen(new ChestScreen(this.inventory, var1));
         } else if ("minecraft:hopper".equals(var2)) {
@@ -446,7 +442,9 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             this.minecraft.openScreen(new BrewingStandScreen(this.inventory, var1));
         } else if ("minecraft:beacon".equals(var2)) {
             this.minecraft.openScreen(new BeaconScreen(this.inventory, var1));
-        } else if ("minecraft:dispenser".equals(var2) || "minecraft:dropper".equals(var2)) {
+        } else if (!"minecraft:dispenser".equals(var2) && !"minecraft:dropper".equals(var2)) {
+            this.minecraft.openScreen(new ChestScreen(this.inventory, var1));
+        } else {
             this.minecraft.openScreen(new DispenserScreen(this.inventory, var1));
         }
     }
@@ -495,8 +493,8 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    public void aiTick() {
-        super.aiTick();
+    public void serverTickAi() {
+        super.serverTickAi();
         if (this.isCamera()) {
             this.sidewaysSpeed = this.input.movementSideways;
             this.forwardSpeed = this.input.movementForward;
@@ -571,14 +569,10 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             this.doubleTapSprintTime = 0;
         }
 
-        if (this.input.sneaking && this.eyeHeightSneakOffset < 0.2F) {
-            this.eyeHeightSneakOffset = 0.2F;
-        }
-
-        this.pushAwayFrom(this.x - this.width * 0.35, this.shape.minY + 0.5, this.z + this.width * 0.35);
-        this.pushAwayFrom(this.x - this.width * 0.35, this.shape.minY + 0.5, this.z - this.width * 0.35);
-        this.pushAwayFrom(this.x + this.width * 0.35, this.shape.minY + 0.5, this.z - this.width * 0.35);
-        this.pushAwayFrom(this.x + this.width * 0.35, this.shape.minY + 0.5, this.z + this.width * 0.35);
+        this.pushAwayFrom(this.x - this.width * 0.35, this.getShape().minY + 0.5, this.z + this.width * 0.35);
+        this.pushAwayFrom(this.x - this.width * 0.35, this.getShape().minY + 0.5, this.z - this.width * 0.35);
+        this.pushAwayFrom(this.x + this.width * 0.35, this.getShape().minY + 0.5, this.z - this.width * 0.35);
+        this.pushAwayFrom(this.x + this.width * 0.35, this.getShape().minY + 0.5, this.z + this.width * 0.35);
         boolean var5 = this.getHungerManager().getFoodLevel() > 6.0F || this.abilities.canFly;
         if (this.onGround
             && !var2

@@ -34,11 +34,6 @@ public class CowEntity extends AnimalEntity {
     }
 
     @Override
-    public boolean aiEnabled() {
-        return true;
-    }
-
-    @Override
     protected void initAttributes() {
         super.initAttributes();
         this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(10.0);
@@ -112,6 +107,11 @@ public class CowEntity extends AnimalEntity {
 
     public CowEntity makeChild(PassiveEntity var1) {
         return new CowEntity(this.world);
+    }
+
+    @Override
+    public float getEyeHeight() {
+        return 1.3F;
     }
 }
 

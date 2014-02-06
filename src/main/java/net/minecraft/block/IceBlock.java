@@ -82,5 +82,10 @@ public class IceBlock extends TransparentBlock {
     public int getPistonMoveBehavior() {
         return 0;
     }
+
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
 }
 

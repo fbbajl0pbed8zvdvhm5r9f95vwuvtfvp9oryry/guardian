@@ -10,8 +10,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.Window;
+import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.LightType;
 import net.minecraft.world.chunk.WorldChunk;
 import org.lwjgl.opengl.GL11;
@@ -68,35 +70,41 @@ public class DebugOverlay extends GuiElement {
     }
 
     protected List getGameInfo() {
-        BlockPos var1 = new BlockPos(this.minecraft.getCamera().x, this.minecraft.getCamera().shape.minY, this.minecraft.getCamera().z);
-        Direction var2 = this.minecraft.player.getHorizontalFacing();
-        ArrayList var3 = Lists.newArrayList(
-            "Minecraft 14w05b (" + this.minecraft.fpsDebugInfo + ")",
+        BlockPos var1 = new BlockPos(this.minecraft.getCamera().x, this.minecraft.getCamera().getShape().minY, this.minecraft.getCamera().z);
+        Entity var2 = this.minecraft.getCamera();
+        Direction var3 = var2.getHorizontalFacing();
+        ArrayList var4 = Lists.newArrayList(
+            "Minecraft 14w06a (" + this.minecraft.fpsDebugInfo + ")",
             this.minecraft.worldRenderer.getChunkDebugInfo(),
             this.minecraft.worldRenderer.getEntityDebugInfo(),
             "P: " + this.minecraft.particleManager.getDebugInfo() + ". T: " + this.minecraft.world.getDebugInfo(),
             this.minecraft.world.getChunkSourceDebugInfo(),
             "",
-            String.format("Feet: %.3f %.5f %.3f", this.minecraft.getCamera().x, this.minecraft.getCamera().shape.minY, this.minecraft.getCamera().z),
+            String.format("XYZ: %.3f / %.5f / %.3f", this.minecraft.getCamera().x, this.minecraft.getCamera().getShape().minY, this.minecraft.getCamera().z),
             String.format("Block: %d %d %d", var1.getX(), var1.getY(), var1.getZ()),
             String.format(
                 "Chunk: %d %d %d in %d %d %d", var1.getX() & 15, var1.getY() & 15, var1.getZ() & 15, var1.getX() >> 4, var1.getY() >> 4, var1.getZ() >> 4
             ),
-            "Facing: " + var2
+            String.format("Facing: %s (%.1f / %.1f)", var3, MathHelper.wrapDegrees(var2.yaw), MathHelper.wrapDegrees(var2.pitch))
         );
         if (this.minecraft.world != null && this.minecraft.world.isChunkLoaded(var1)) {
-            WorldChunk var4 = this.minecraft.world.getChunk(var1);
-            var3.add("Biome: " + var4.getBiome(var1, this.minecraft.world.getBiomeSource()).name);
-            var3.add(
-                "Light: " + var4.getLight(var1, 0) + " (" + var4.getLight(LightType.SKY, var1) + " sky, " + var4.getLight(LightType.BLOCK, var1) + " block)"
+            WorldChunk var5 = this.minecraft.world.getChunk(var1);
+            var4.add("Biome: " + var5.getBiome(var1, this.minecraft.world.getBiomeSource()).name);
+            var4.add(
+                "Light: " + var5.getLight(var1, 0) + " (" + var5.getLight(LightType.SKY, var1) + " sky, " + var5.getLight(LightType.BLOCK, var1) + " block)"
+            );
+            var4.add(
+                String.format(
+                    "Local Difficulty: %.2f (Day %d)", this.minecraft.world.getLocalDifficulty(var1).get(), this.minecraft.world.getTimeOfDay() / 24000L
+                )
             );
         }
 
         if (this.minecraft.gameRenderer != null && this.minecraft.gameRenderer.hasShader()) {
-            var3.add("Shader: " + this.minecraft.gameRenderer.getShader().getName());
+            var4.add("Shader: " + this.minecraft.gameRenderer.getShader().getName());
         }
 
-        return var3;
+        return var4;
     }
 
     protected List getSystemInfo() {

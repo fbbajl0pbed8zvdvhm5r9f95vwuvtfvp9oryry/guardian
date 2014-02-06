@@ -108,7 +108,7 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
 
     @Override
     public int getRenderType() {
-        return 6;
+        return 43;
     }
 
     protected Item getSeedItem() {

@@ -25,7 +25,7 @@ public class FollowGolemGoal extends Goal {
             return false;
         }
 
-        List var1 = this.villager.world.getEntitiesOfType(IronGolemEntity.class, this.villager.shape.grown(6.0, 2.0, 6.0));
+        List var1 = this.villager.world.getEntitiesOfType(IronGolemEntity.class, this.villager.getShape().grown(6.0, 2.0, 6.0));
         if (var1.isEmpty()) {
             return false;
         }

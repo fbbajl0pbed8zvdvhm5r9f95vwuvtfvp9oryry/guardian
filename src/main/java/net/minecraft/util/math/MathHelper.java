@@ -239,6 +239,23 @@ public class MathHelper {
         return log2DeBruijn(var0) - (isPowerOfTwo(var0) ? 0 : 1);
     }
 
+    public static int roundUp(int var0, int var1) {
+        if (var1 == 0) {
+            return 0;
+        }
+
+        if (var0 == 0) {
+            return var1;
+        }
+
+        if (var0 < 0) {
+            var1 *= -1;
+        }
+
+        int var2 = var0 % var1;
+        return var2 == 0 ? var0 : var0 + var1 - var2;
+    }
+
     static {
         for (int var0 = 0; var0 < 65536; var0++) {
             SINE_TABLE[var0] = (float)Math.sin(var0 * Math.PI * 2.0 / 65536.0);

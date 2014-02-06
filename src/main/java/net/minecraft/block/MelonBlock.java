@@ -46,6 +46,11 @@ public class MelonBlock extends Block {
         return var3;
     }
 
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {

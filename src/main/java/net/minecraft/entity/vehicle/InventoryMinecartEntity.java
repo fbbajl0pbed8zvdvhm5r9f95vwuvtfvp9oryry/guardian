@@ -208,7 +208,7 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
     @Override
     public boolean interact(PlayerEntity var1) {
         if (!this.world.isClient) {
-            var1.openLockableMenu(this);
+            var1.openChestMenu(this);
         }
 
         return true;

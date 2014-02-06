@@ -50,18 +50,13 @@ public class IronGolemEntity extends GolemEntity {
         this.goalSelector.addGoal(8, new LookAroundGoal(this));
         this.targetSelector.addGoal(1, new TrackIronGolemTargetGoal(this));
         this.targetSelector.addGoal(2, new RevengeGoal(this, false));
-        this.targetSelector.addGoal(3, new ActiveTargetGoal(this, MobEntity.class, 0, false, true, Monster.FILTER));
+        this.targetSelector.addGoal(3, new ActiveTargetGoal(this, MobEntity.class, 10, false, true, Monster.FILTER));
     }
 
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
         this.syncedData.register(16, (byte)0);
-    }
-
-    @Override
-    public boolean aiEnabled() {
-        return true;
     }
 
     @Override
@@ -114,7 +109,7 @@ public class IronGolemEntity extends GolemEntity {
 
         if (this.velocityX * this.velocityX + this.velocityZ * this.velocityZ > 2.5000003E-7F && this.random.nextInt(5) == 0) {
             int var1 = MathHelper.floor(this.x);
-            int var2 = MathHelper.floor(this.y - 0.2F - this.eyeHeight);
+            int var2 = MathHelper.floor(this.y - 0.2F);
             int var3 = MathHelper.floor(this.z);
             Block var4 = this.world.getBlock(new BlockPos(var1, var2, var3));
             if (var4.getMaterial() != Material.AIR) {
@@ -122,7 +117,7 @@ public class IronGolemEntity extends GolemEntity {
                     .addParticle(
                         "blockcrack_" + Block.getId(var4) + "_" + this.world.getBlockMetadata(new BlockPos(var1, var2, var3)),
                         this.x + (this.random.nextFloat() - 0.5) * this.width,
-                        this.shape.minY + 0.1,
+                        this.getShape().minY + 0.1,
                         this.z + (this.random.nextFloat() - 0.5) * this.width,
                         4.0 * (this.random.nextFloat() - 0.5),
                         0.5,

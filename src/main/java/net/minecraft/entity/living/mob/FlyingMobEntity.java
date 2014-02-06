@@ -35,7 +35,7 @@ public abstract class FlyingMobEntity extends MobEntity {
         } else {
             float var3 = 0.91F;
             if (this.onGround) {
-                var3 = this.world.getBlock(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.shape.minY) - 1, MathHelper.floor(this.z))).slipperiness
+                var3 = this.world.getBlock(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.getShape().minY) - 1, MathHelper.floor(this.z))).slipperiness
                     * 0.91F;
             }
 
@@ -43,7 +43,7 @@ public abstract class FlyingMobEntity extends MobEntity {
             this.updateVelocity(var1, var2, this.onGround ? 0.1F * var4 : 0.02F);
             var3 = 0.91F;
             if (this.onGround) {
-                var3 = this.world.getBlock(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.shape.minY) - 1, MathHelper.floor(this.z))).slipperiness
+                var3 = this.world.getBlock(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.getShape().minY) - 1, MathHelper.floor(this.z))).slipperiness
                     * 0.91F;
             }
 

@@ -24,5 +24,10 @@ public class SoulSandBlock extends Block {
         var3.velocityX *= 0.4;
         var3.velocityZ *= 0.4;
     }
+
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
 }
 

@@ -32,9 +32,9 @@ public class AddMobS2CPacket extends Packet {
     public AddMobS2CPacket(LivingEntity var1) {
         this.id = var1.getNetworkId();
         this.type = (byte)Entities.getId(var1);
-        this.x = var1.size.roundCoordinate(var1.x);
+        this.x = MathHelper.floor(var1.x * 32.0);
         this.y = MathHelper.floor(var1.y * 32.0);
-        this.z = var1.size.roundCoordinate(var1.z);
+        this.z = MathHelper.floor(var1.z * 32.0);
         this.yaw = (byte)(var1.yaw * 256.0F / 360.0F);
         this.pitch = (byte)(var1.pitch * 256.0F / 360.0F);
         this.headYaw = (byte)(var1.headYaw * 256.0F / 360.0F);

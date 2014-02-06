@@ -14,5 +14,10 @@ public class HardenedClayBlock extends Block {
     public MapColor getMapColor(int var1) {
         return MapColor.ORANGE;
     }
+
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
 }
 

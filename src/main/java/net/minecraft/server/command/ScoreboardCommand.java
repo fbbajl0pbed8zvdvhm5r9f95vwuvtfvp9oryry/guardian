@@ -42,143 +42,182 @@ public class ScoreboardCommand extends AbstractCommand {
 
     @Override
     public void run(CommandSource var1, String[] var2) {
-        if (var2.length >= 1) {
-            if (var2[0].equalsIgnoreCase("objectives")) {
-                if (var2.length == 1) {
-                    throw new IncorrectUsageException("commands.scoreboard.objectives.usage");
-                }
-
-                if (var2[1].equalsIgnoreCase("list")) {
-                    this.listObjectives(var1);
-                } else if (var2[1].equalsIgnoreCase("add")) {
-                    if (var2.length < 4) {
-                        throw new IncorrectUsageException("commands.scoreboard.objectives.add.usage");
-                    }
-
-                    this.addObjective(var1, var2, 2);
-                } else if (var2[1].equalsIgnoreCase("remove")) {
-                    if (var2.length != 3) {
-                        throw new IncorrectUsageException("commands.scoreboard.objectives.remove.usage");
-                    }
-
-                    this.removeObjective(var1, var2[2]);
-                } else {
-                    if (!var2[1].equalsIgnoreCase("setdisplay")) {
+        if (!this.runWildcard(var1, var2)) {
+            if (var2.length >= 1) {
+                if (var2[0].equalsIgnoreCase("objectives")) {
+                    if (var2.length == 1) {
                         throw new IncorrectUsageException("commands.scoreboard.objectives.usage");
                     }
 
-                    if (var2.length != 3 && var2.length != 4) {
-                        throw new IncorrectUsageException("commands.scoreboard.objectives.setdisplay.usage");
+                    if (var2[1].equalsIgnoreCase("list")) {
+                        this.listObjectives(var1);
+                    } else if (var2[1].equalsIgnoreCase("add")) {
+                        if (var2.length < 4) {
+                            throw new IncorrectUsageException("commands.scoreboard.objectives.add.usage");
+                        }
+
+                        this.addObjective(var1, var2, 2);
+                    } else if (var2[1].equalsIgnoreCase("remove")) {
+                        if (var2.length != 3) {
+                            throw new IncorrectUsageException("commands.scoreboard.objectives.remove.usage");
+                        }
+
+                        this.removeObjective(var1, var2[2]);
+                    } else {
+                        if (!var2[1].equalsIgnoreCase("setdisplay")) {
+                            throw new IncorrectUsageException("commands.scoreboard.objectives.usage");
+                        }
+
+                        if (var2.length != 3 && var2.length != 4) {
+                            throw new IncorrectUsageException("commands.scoreboard.objectives.setdisplay.usage");
+                        }
+
+                        this.setDisplayObjective(var1, var2, 2);
                     }
 
-                    this.setDisplayObjective(var1, var2, 2);
+                    return;
                 }
 
-                return;
-            }
-
-            if (var2[0].equalsIgnoreCase("players")) {
-                if (var2.length == 1) {
-                    throw new IncorrectUsageException("commands.scoreboard.players.usage");
-                }
-
-                if (var2[1].equalsIgnoreCase("list")) {
-                    if (var2.length > 3) {
-                        throw new IncorrectUsageException("commands.scoreboard.players.list.usage");
-                    }
-
-                    this.listPlayers(var1, var2, 2);
-                } else if (var2[1].equalsIgnoreCase("add")) {
-                    if (var2.length != 5) {
-                        throw new IncorrectUsageException("commands.scoreboard.players.add.usage");
-                    }
-
-                    this.setScore(var1, var2, 2);
-                } else if (var2[1].equalsIgnoreCase("remove")) {
-                    if (var2.length != 5) {
-                        throw new IncorrectUsageException("commands.scoreboard.players.remove.usage");
-                    }
-
-                    this.setScore(var1, var2, 2);
-                } else if (var2[1].equalsIgnoreCase("set")) {
-                    if (var2.length != 5) {
-                        throw new IncorrectUsageException("commands.scoreboard.players.set.usage");
-                    }
-
-                    this.setScore(var1, var2, 2);
-                } else {
-                    if (!var2[1].equalsIgnoreCase("reset")) {
+                if (var2[0].equalsIgnoreCase("players")) {
+                    if (var2.length == 1) {
                         throw new IncorrectUsageException("commands.scoreboard.players.usage");
                     }
 
-                    if (var2.length != 3) {
-                        throw new IncorrectUsageException("commands.scoreboard.players.reset.usage");
+                    if (var2[1].equalsIgnoreCase("list")) {
+                        if (var2.length > 3) {
+                            throw new IncorrectUsageException("commands.scoreboard.players.list.usage");
+                        }
+
+                        this.listPlayers(var1, var2, 2);
+                    } else if (var2[1].equalsIgnoreCase("add")) {
+                        if (var2.length != 5) {
+                            throw new IncorrectUsageException("commands.scoreboard.players.add.usage");
+                        }
+
+                        this.setScore(var1, var2, 2);
+                    } else if (var2[1].equalsIgnoreCase("remove")) {
+                        if (var2.length != 5) {
+                            throw new IncorrectUsageException("commands.scoreboard.players.remove.usage");
+                        }
+
+                        this.setScore(var1, var2, 2);
+                    } else if (var2[1].equalsIgnoreCase("set")) {
+                        if (var2.length != 5) {
+                            throw new IncorrectUsageException("commands.scoreboard.players.set.usage");
+                        }
+
+                        this.setScore(var1, var2, 2);
+                    } else if (var2[1].equalsIgnoreCase("reset")) {
+                        if (var2.length != 3 && var2.length != 4) {
+                            throw new IncorrectUsageException("commands.scoreboard.players.reset.usage");
+                        }
+
+                        this.resetScore(var1, var2, 2);
+                    } else {
+                        if (!var2[1].equalsIgnoreCase("enable")) {
+                            throw new IncorrectUsageException("commands.scoreboard.players.usage");
+                        }
+
+                        if (var2.length != 4) {
+                            throw new IncorrectUsageException("commands.scoreboard.players.enable.usage");
+                        }
+
+                        this.enableTrigger(var1, var2, 2);
                     }
 
-                    this.resetScore(var1, var2, 2);
+                    return;
                 }
 
-                return;
-            }
-
-            if (var2[0].equalsIgnoreCase("teams")) {
-                if (var2.length == 1) {
-                    throw new IncorrectUsageException("commands.scoreboard.teams.usage");
-                }
-
-                if (var2[1].equalsIgnoreCase("list")) {
-                    if (var2.length > 3) {
-                        throw new IncorrectUsageException("commands.scoreboard.teams.list.usage");
-                    }
-
-                    this.listTeams(var1, var2, 2);
-                } else if (var2[1].equalsIgnoreCase("add")) {
-                    if (var2.length < 3) {
-                        throw new IncorrectUsageException("commands.scoreboard.teams.add.usage");
-                    }
-
-                    this.addTeam(var1, var2, 2);
-                } else if (var2[1].equalsIgnoreCase("remove")) {
-                    if (var2.length != 3) {
-                        throw new IncorrectUsageException("commands.scoreboard.teams.remove.usage");
-                    }
-
-                    this.removeTeam(var1, var2, 2);
-                } else if (var2[1].equalsIgnoreCase("empty")) {
-                    if (var2.length != 3) {
-                        throw new IncorrectUsageException("commands.scoreboard.teams.empty.usage");
-                    }
-
-                    this.emptyTeam(var1, var2, 2);
-                } else if (var2[1].equalsIgnoreCase("join")) {
-                    if (var2.length < 4 && (var2.length != 3 || !(var1 instanceof PlayerEntity))) {
-                        throw new IncorrectUsageException("commands.scoreboard.teams.join.usage");
-                    }
-
-                    this.joinTeam(var1, var2, 2);
-                } else if (var2[1].equalsIgnoreCase("leave")) {
-                    if (var2.length < 3 && !(var1 instanceof PlayerEntity)) {
-                        throw new IncorrectUsageException("commands.scoreboard.teams.leave.usage");
-                    }
-
-                    this.leaveTeam(var1, var2, 2);
-                } else {
-                    if (!var2[1].equalsIgnoreCase("option")) {
+                if (var2[0].equalsIgnoreCase("teams")) {
+                    if (var2.length == 1) {
                         throw new IncorrectUsageException("commands.scoreboard.teams.usage");
                     }
 
-                    if (var2.length != 4 && var2.length != 5) {
-                        throw new IncorrectUsageException("commands.scoreboard.teams.option.usage");
+                    if (var2[1].equalsIgnoreCase("list")) {
+                        if (var2.length > 3) {
+                            throw new IncorrectUsageException("commands.scoreboard.teams.list.usage");
+                        }
+
+                        this.listTeams(var1, var2, 2);
+                    } else if (var2[1].equalsIgnoreCase("add")) {
+                        if (var2.length < 3) {
+                            throw new IncorrectUsageException("commands.scoreboard.teams.add.usage");
+                        }
+
+                        this.addTeam(var1, var2, 2);
+                    } else if (var2[1].equalsIgnoreCase("remove")) {
+                        if (var2.length != 3) {
+                            throw new IncorrectUsageException("commands.scoreboard.teams.remove.usage");
+                        }
+
+                        this.removeTeam(var1, var2, 2);
+                    } else if (var2[1].equalsIgnoreCase("empty")) {
+                        if (var2.length != 3) {
+                            throw new IncorrectUsageException("commands.scoreboard.teams.empty.usage");
+                        }
+
+                        this.emptyTeam(var1, var2, 2);
+                    } else if (var2[1].equalsIgnoreCase("join")) {
+                        if (var2.length < 4 && (var2.length != 3 || !(var1 instanceof PlayerEntity))) {
+                            throw new IncorrectUsageException("commands.scoreboard.teams.join.usage");
+                        }
+
+                        this.joinTeam(var1, var2, 2);
+                    } else if (var2[1].equalsIgnoreCase("leave")) {
+                        if (var2.length < 3 && !(var1 instanceof PlayerEntity)) {
+                            throw new IncorrectUsageException("commands.scoreboard.teams.leave.usage");
+                        }
+
+                        this.leaveTeam(var1, var2, 2);
+                    } else {
+                        if (!var2[1].equalsIgnoreCase("option")) {
+                            throw new IncorrectUsageException("commands.scoreboard.teams.usage");
+                        }
+
+                        if (var2.length != 4 && var2.length != 5) {
+                            throw new IncorrectUsageException("commands.scoreboard.teams.option.usage");
+                        }
+
+                        this.updateTeam(var1, var2, 2);
                     }
 
-                    this.updateTeam(var1, var2, 2);
+                    return;
                 }
+            }
 
-                return;
+            throw new IncorrectUsageException("commands.scoreboard.usage");
+        }
+    }
+
+    private boolean runWildcard(CommandSource var1, String[] var2) {
+        boolean var3 = false;
+
+        for (int var4 = 0; var4 < var2.length; var4++) {
+            if (this.hasTargetSelectorAt(var2, var4) && "*".equals(var2[var4])) {
+                var3 = true;
+                break;
             }
         }
 
-        throw new IncorrectUsageException("commands.scoreboard.usage");
+        if (!var3) {
+            return false;
+        }
+
+        String[] var8 = new String[var2.length];
+
+        for (String var6 : this.getScoreboard().getScoreOwners()) {
+            for (int var7 = 0; var7 < var2.length; var7++) {
+                if ("*".equals(var2[var7])) {
+                    var8[var7] = var6;
+                } else {
+                    var8[var7] = var2[var7];
+                }
+            }
+
+            this.run(var1, var8);
+        }
+
+        return true;
     }
 
     protected Scoreboard getScoreboard() {
@@ -303,6 +342,7 @@ public class ScoreboardCommand extends AbstractCommand {
                         throw new IncorrectUsageException("commands.scoreboard.teams.option.noValue", var5, listArgs(Formatting.getNames(true, false)));
                     }
 
+                    var4.setColor(var7);
                     var4.setPrefix(var7.toString());
                     var4.setSuffix(Formatting.RESET.toString());
                 } else if (var5.equalsIgnoreCase("friendlyfire")) {
@@ -546,8 +586,27 @@ public class ScoreboardCommand extends AbstractCommand {
     protected void resetScore(CommandSource var1, String[] var2, int var3) {
         Scoreboard var4 = this.getScoreboard();
         String var5 = parsePlayerName(var1, var2[var3++]);
-        var4.removeScores(var5);
-        sendSuccess(var1, this, "commands.scoreboard.players.reset.success", var5);
+        if (var2.length > var3) {
+            ScoreboardObjective var6 = this.getObjective(var2[var3++], false);
+            var4.removeScore(var5, var6);
+            sendSuccess(var1, this, "commands.scoreboard.players.resetscore.success", var6.getName(), var5);
+        } else {
+            var4.removeScore(var5, null);
+            sendSuccess(var1, this, "commands.scoreboard.players.reset.success", var5);
+        }
+    }
+
+    protected void enableTrigger(CommandSource var1, String[] var2, int var3) {
+        Scoreboard var4 = this.getScoreboard();
+        String var5 = parsePlayerName(var1, var2[var3++]);
+        ScoreboardObjective var6 = this.getObjective(var2[var3++], false);
+        if (var6.getCriterion() != ScoreboardCriterion.TRIGGER) {
+            throw new CommandException("commands.scoreboard.players.enable.noTrigger", var6.getName());
+        }
+
+        ScoreboardScore var7 = var4.getScore(var5, var6);
+        var7.setLocked(false);
+        sendSuccess(var1, this, "commands.scoreboard.players.enable.success", var6.getName(), var5);
     }
 
     @Override
@@ -581,11 +640,22 @@ public class ScoreboardCommand extends AbstractCommand {
             }
         } else if (var2[0].equalsIgnoreCase("players")) {
             if (var2.length == 2) {
-                return suggestMatching(var2, "set", "add", "remove", "reset", "list");
+                return suggestMatching(var2, "set", "add", "remove", "reset", "list", "enable");
             }
 
-            if (!var2[1].equalsIgnoreCase("set") && !var2[1].equalsIgnoreCase("add") && !var2[1].equalsIgnoreCase("remove")) {
-                if ((var2[1].equalsIgnoreCase("reset") || var2[1].equalsIgnoreCase("list")) && var2.length == 3) {
+            if (!var2[1].equalsIgnoreCase("set")
+                && !var2[1].equalsIgnoreCase("add")
+                && !var2[1].equalsIgnoreCase("remove")
+                && !var2[1].equalsIgnoreCase("reset")) {
+                if (var2[1].equalsIgnoreCase("enable")) {
+                    if (var2.length == 3) {
+                        return suggestMatching(var2, MinecraftServer.getInstance().getPlayerNames());
+                    }
+
+                    if (var2.length == 4) {
+                        return suggestMatching(var2, this.getTriggers());
+                    }
+                } else if (var2[1].equalsIgnoreCase("list") && var2.length == 3) {
                     return suggestMatching(var2, this.getScoreboard().getScoreOwners());
                 }
             } else {
@@ -655,6 +725,19 @@ public class ScoreboardCommand extends AbstractCommand {
         }
 
         return var3;
+    }
+
+    protected List getTriggers() {
+        Collection var1 = this.getScoreboard().getObjectives();
+        ArrayList var2 = Lists.newArrayList();
+
+        for (ScoreboardObjective var4 : var1) {
+            if (var4.getCriterion() == ScoreboardCriterion.TRIGGER) {
+                var2.add(var4.getName());
+            }
+        }
+
+        return var2;
     }
 
     @Override

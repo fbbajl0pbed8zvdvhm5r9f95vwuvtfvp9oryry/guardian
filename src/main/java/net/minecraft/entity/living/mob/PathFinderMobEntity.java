@@ -6,13 +6,8 @@ import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.WanderThroughVillageGoal;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.living.attribute.AttributeModifier;
-import net.minecraft.entity.living.attribute.EntityAttributeInstance;
-import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
-import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public abstract class PathFinderMobEntity extends MobEntity {
@@ -20,9 +15,6 @@ public abstract class PathFinderMobEntity extends MobEntity {
     public static final AttributeModifier FLEEING_SPEED_BONUS = new AttributeModifier(FLEEING_SPEED_BONUS_UUID, "Fleeing speed bonus", 2.0, 2)
         .setSerialized(false);
     private Path path;
-    protected Entity walkTarget;
-    protected boolean stoppedMoving;
-    protected int fastMovementCooldown;
     private BlockPos pos = BlockPos.ORIGIN;
     private float villageRadius = -1.0F;
     private Goal goToWalkTargetGoal = new WanderThroughVillageGoal(this, 1.0);
@@ -32,162 +24,13 @@ public abstract class PathFinderMobEntity extends MobEntity {
         super(var1);
     }
 
-    protected boolean hasStoppedMoving() {
-        return false;
-    }
-
-    @Override
-    protected void aiTick() {
-        this.world.profiler.push("ai");
-        if (this.fastMovementCooldown > 0 && --this.fastMovementCooldown == 0) {
-            EntityAttributeInstance var1 = this.getAttribute(EntityAttributes.MOVEMENT_SPEED);
-            var1.removeModifier(FLEEING_SPEED_BONUS);
-        }
-
-        this.stoppedMoving = this.hasStoppedMoving();
-        float var21 = 16.0F;
-        if (this.walkTarget == null) {
-            this.walkTarget = this.findTarget();
-            if (this.walkTarget != null) {
-                this.path = this.world.findPath(this, this.walkTarget, var21, true, false, false, true);
-            }
-        } else if (this.walkTarget.isAlive()) {
-            float var2 = this.walkTarget.distanceTo(this);
-            if (this.canSee(this.walkTarget)) {
-                this.targetInSight(this.walkTarget, var2);
-            }
-        } else {
-            this.walkTarget = null;
-        }
-
-        if (this.walkTarget instanceof ServerPlayerEntity && ((ServerPlayerEntity)this.walkTarget).interactionManager.isCreative()) {
-            this.walkTarget = null;
-        }
-
-        this.world.profiler.pop();
-        if (this.stoppedMoving || this.walkTarget == null || this.path != null && this.random.nextInt(20) != 0) {
-            if (!this.stoppedMoving
-                && (this.path == null && this.random.nextInt(180) == 0 || this.random.nextInt(120) == 0 || this.fastMovementCooldown > 0)
-                && this.farFromPlayerTicks < 100) {
-                this.updateWanderingPath();
-            }
-        } else {
-            this.path = this.world.findPath(this, this.walkTarget, var21, true, false, false, true);
-        }
-
-        int var22 = MathHelper.floor(this.shape.minY + 0.5);
-        boolean var3 = this.isInWater();
-        boolean var4 = this.isInLava();
-        this.pitch = 0.0F;
-        if (this.path != null && this.random.nextInt(100) != 0) {
-            this.world.profiler.push("followpath");
-            Vec3d var5 = this.path.getCurrentPos(this);
-            double var6 = this.width * 2.0F;
-
-            while (var5 != null && var5.squaredDistanceTo(this.x, var5.y, this.z) < var6 * var6) {
-                this.path.advance();
-                if (this.path.isDone()) {
-                    var5 = null;
-                    this.path = null;
-                } else {
-                    var5 = this.path.getCurrentPos(this);
-                }
-            }
-
-            this.jumping = false;
-            if (var5 != null) {
-                double var8 = var5.x - this.x;
-                double var10 = var5.z - this.z;
-                double var12 = var5.y - var22;
-                float var14 = (float)(Math.atan2(var10, var8) * 180.0 / (float) Math.PI) - 90.0F;
-                float var15 = MathHelper.wrapDegrees(var14 - this.yaw);
-                this.forwardSpeed = (float)this.getAttribute(EntityAttributes.MOVEMENT_SPEED).get();
-                if (var15 > 30.0F) {
-                    var15 = 30.0F;
-                }
-
-                if (var15 < -30.0F) {
-                    var15 = -30.0F;
-                }
-
-                this.yaw += var15;
-                if (this.stoppedMoving && this.walkTarget != null) {
-                    double var16 = this.walkTarget.x - this.x;
-                    double var18 = this.walkTarget.z - this.z;
-                    float var20 = this.yaw;
-                    this.yaw = (float)(Math.atan2(var18, var16) * 180.0 / (float) Math.PI) - 90.0F;
-                    var15 = (var20 - this.yaw + 90.0F) * (float) Math.PI / 180.0F;
-                    this.sidewaysSpeed = -MathHelper.sin(var15) * this.forwardSpeed * 1.0F;
-                    this.forwardSpeed = MathHelper.cos(var15) * this.forwardSpeed * 1.0F;
-                }
-
-                if (var12 > 0.0) {
-                    this.jumping = true;
-                }
-            }
-
-            if (this.walkTarget != null) {
-                this.lookAt(this.walkTarget, 30.0F, 30.0F);
-            }
-
-            if (this.collidingHorizontally && !this.hasPath()) {
-                this.jumping = true;
-            }
-
-            if (this.random.nextFloat() < 0.8F && (var3 || var4)) {
-                this.jumping = true;
-            }
-
-            this.world.profiler.pop();
-        } else {
-            super.aiTick();
-            this.path = null;
-        }
-    }
-
-    protected void updateWanderingPath() {
-        this.world.profiler.push("stroll");
-        boolean var1 = false;
-        int var2 = -1;
-        int var3 = -1;
-        int var4 = -1;
-        float var5 = -99999.0F;
-
-        for (int var6 = 0; var6 < 10; var6++) {
-            int var7 = MathHelper.floor(this.x + this.random.nextInt(13) - 6.0);
-            int var8 = MathHelper.floor(this.y + this.random.nextInt(7) - 3.0);
-            int var9 = MathHelper.floor(this.z + this.random.nextInt(13) - 6.0);
-            float var10 = this.getPathfindingFavor(new BlockPos(var7, var8, var9));
-            if (var10 > var5) {
-                var5 = var10;
-                var2 = var7;
-                var3 = var8;
-                var4 = var9;
-                var1 = true;
-            }
-        }
-
-        if (var1) {
-            this.path = this.world.findPath(this, new BlockPos(var2, var3, var4), 10.0F, true, false, false, true);
-        }
-
-        this.world.profiler.pop();
-    }
-
-    protected void targetInSight(Entity var1, float var2) {
-    }
-
     public float getPathfindingFavor(BlockPos var1) {
         return 0.0F;
     }
 
-    protected Entity findTarget() {
-        return null;
-    }
-
     @Override
     public boolean canSpawn() {
-        return super.canSpawn() && this.getPathfindingFavor(new BlockPos(this.x, this.shape.minY, this.z)) >= 0.0F;
+        return super.canSpawn() && this.getPathfindingFavor(new BlockPos(this.x, this.getShape().minY, this.z)) >= 0.0F;
     }
 
     public boolean hasPath() {
@@ -196,14 +39,6 @@ public abstract class PathFinderMobEntity extends MobEntity {
 
     public void setPath(Path var1) {
         this.path = var1;
-    }
-
-    public Entity getWalkTarget() {
-        return this.walkTarget;
-    }
-
-    public void setWalkTarget(Entity var1) {
-        this.walkTarget = var1;
     }
 
     public boolean isInVillage() {

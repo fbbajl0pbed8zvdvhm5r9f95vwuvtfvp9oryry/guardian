@@ -287,13 +287,14 @@ public class ClientPlayerInteractionManager {
         float var9 = (float)var6.z - var4.getZ();
         boolean var10 = false;
         if (this.gameMode != WorldSettings__GameMode.SPECTATOR) {
-            if ((!var1.isSneaking() || var1.getDisplayItemInHand() == null) && var2.getBlock(var4).use(var2, var4, var1, var5, var7, var8, var9)) {
+            Block var11 = var2.getBlock(var4);
+            if ((!var1.isSneaking() || var1.getDisplayItemInHand() == null) && var11.use(var2, var4, var1, var5, var7, var8, var9)) {
                 var10 = true;
             }
 
             if (!var10 && var3 != null && var3.getItem() instanceof BlockItem) {
-                BlockItem var11 = (BlockItem)var3.getItem();
-                if (!var11.onPlace(var2, var4, var5, var1, var3)) {
+                BlockItem var12 = (BlockItem)var3.getItem();
+                if (!var12.onPlace(var2, var4, var5, var1, var3)) {
                     return false;
                 }
             }
@@ -306,10 +307,10 @@ public class ClientPlayerInteractionManager {
             return false;
         } else if (this.gameMode.isCreative()) {
             int var14 = var3.getMetadata();
-            int var12 = var3.size;
+            int var15 = var3.size;
             boolean var13 = var3.useOn(var1, var2, var4, var5, var7, var8, var9);
             var3.setDamage(var14);
-            var3.size = var12;
+            var3.size = var15;
             return var13;
         } else {
             return var3.useOn(var1, var2, var4, var5, var7, var8, var9);
@@ -350,13 +351,9 @@ public class ClientPlayerInteractionManager {
     }
 
     public boolean interactEntity(PlayerEntity var1, Entity var2) {
-        if (this.gameMode == WorldSettings__GameMode.SPECTATOR) {
-            return false;
-        }
-
         this.updateSelectedHotbarSlot();
         this.networkHandler.sendPacket(new PlayerInteractEntityC2SPacket(var2, PlayerInteractEntityC2SPacket__Action.INTERACT));
-        return var1.interact(var2);
+        return this.gameMode != WorldSettings__GameMode.SPECTATOR && var1.interact(var2);
     }
 
     public ItemStack clickSlot(int var1, int var2, int var3, int var4, PlayerEntity var5) {

@@ -37,7 +37,7 @@ public class TorchBlock extends Block {
 
     @Override
     public int getRenderType() {
-        return 2;
+        return 43;
     }
 
     private boolean canSitOnTop(World var1, BlockPos var2) {

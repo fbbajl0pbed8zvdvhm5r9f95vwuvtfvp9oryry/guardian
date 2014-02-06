@@ -32,7 +32,7 @@ public class TestForCommand extends AbstractCommand {
             NbtCompound var4 = null;
             if (var2.length >= 2) {
                 try {
-                    NbtElement var5 = SnbtParser.parse(var2[1]);
+                    NbtElement var5 = SnbtParser.parse(parseString(var2, 1));
                     if (!(var5 instanceof NbtCompound)) {
                         throw new CommandException("commands.testfor.tagError", "Not a valid tag");
                     }

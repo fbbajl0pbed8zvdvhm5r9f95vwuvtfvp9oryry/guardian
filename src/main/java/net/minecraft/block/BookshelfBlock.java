@@ -31,5 +31,10 @@ public class BookshelfBlock extends Block {
     public Item getDropItem(int var1, Random var2, int var3) {
         return Items.BOOK;
     }
+
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
 }
 

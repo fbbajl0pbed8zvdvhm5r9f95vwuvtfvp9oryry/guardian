@@ -29,7 +29,7 @@ public class DamageTracker {
     public void prepareForNextDamage() {
         this.clearFallLocation();
         if (this.entity.isClimbing()) {
-            Block var1 = this.entity.world.getBlock(new BlockPos(this.entity.x, this.entity.shape.minY, this.entity.z));
+            Block var1 = this.entity.world.getBlock(new BlockPos(this.entity.x, this.entity.getShape().minY, this.entity.z));
             if (var1 == Blocks.LADDER) {
                 this.nextFallLocation = "ladder";
             } else if (var1 == Blocks.VINE) {

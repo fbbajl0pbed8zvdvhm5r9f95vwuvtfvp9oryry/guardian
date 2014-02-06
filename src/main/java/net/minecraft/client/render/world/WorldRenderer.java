@@ -2,6 +2,8 @@ package net.minecraft.client.render.world;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.google.gson.JsonSyntaxException;
+import java.io.IOException;
 import java.nio.Buffer;
 import java.nio.IntBuffer;
 import java.util.ArrayList;
@@ -18,6 +20,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.particle.BarrierParticle;
 import net.minecraft.client.entity.particle.BlockDustParticle;
 import net.minecraft.client.entity.particle.BlockParticle;
 import net.minecraft.client.entity.particle.CloudParticle;
@@ -48,13 +51,16 @@ import net.minecraft.client.entity.particle.WaterSplashParticle;
 import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.OpenGlCapabilities;
+import net.minecraft.client.render.PostChain;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
+import net.minecraft.client.render.pipeline.RenderTarget;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.platform.MemoryTracker;
+import net.minecraft.client.render.shaders.ProgramManager;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.client.render.texture.TextureAtlas;
@@ -122,6 +128,8 @@ public class WorldRenderer implements WorldEventListener {
     private Sprite[] miningProgressSprites;
     private boolean shouldRebuildStaticEntities;
     private int glCallList;
+    private RenderTarget entityOutlineRenderTarget;
+    private PostChain entityOutline;
     private int lastViewDistance = -1;
     private int entityRenderCooldown = 2;
     private int entityCount;
@@ -208,6 +216,52 @@ public class WorldRenderer implements WorldEventListener {
         GL11.glEndList();
     }
 
+    public void loadEntityOutline() {
+        if (GLX.usePostProcess) {
+            if (ProgramManager.getInstance() == null) {
+                ProgramManager.createInstance();
+            }
+
+            Identifier var1 = new Identifier("shaders/post/entity_outline.json");
+
+            try {
+                this.entityOutline = new PostChain(
+                    this.minecraft.getTextureManager(), this.minecraft.getResourceManager(), this.minecraft.getRenderTarget(), var1
+                );
+                this.entityOutline.resize(this.minecraft.width, this.minecraft.height);
+                this.entityOutlineRenderTarget = this.entityOutline.getTempTarget("final");
+            } catch (IOException var3) {
+                LOGGER.warn("Failed to load shader: " + var1, var3);
+                this.entityOutline = null;
+                this.entityOutlineRenderTarget = null;
+            } catch (JsonSyntaxException var4) {
+                LOGGER.warn("Failed to load shader: " + var1, var4);
+                this.entityOutline = null;
+                this.entityOutlineRenderTarget = null;
+            }
+        } else {
+            this.entityOutline = null;
+            this.entityOutlineRenderTarget = null;
+        }
+    }
+
+    public void renderEntityOutlines() {
+        if (this.shouldRenderEntityOutlines()) {
+            GL11.glEnable(3042);
+            GLX.blendFuncSeparate(770, 771, 0, 1);
+            this.entityOutlineRenderTarget.draw(this.minecraft.width, this.minecraft.height, false);
+            GL11.glDisable(3042);
+        }
+    }
+
+    protected boolean shouldRenderEntityOutlines() {
+        return this.entityOutlineRenderTarget != null
+            && this.entityOutline != null
+            && this.minecraft.player != null
+            && this.minecraft.player.isSpectator()
+            && this.minecraft.options.spectatorOutlinesKey.isPressed();
+    }
+
     private void renderStars() {
         Random var1 = new Random(10842L);
         Tesselator var2 = Tesselator.INSTANCE;
@@ -273,7 +327,6 @@ public class WorldRenderer implements WorldEventListener {
         this.prevCameraChunkY = -9999;
         this.prevCameraChunkZ = -9999;
         EntityRenderDispatcher.INSTANCE.setWorld(var1);
-        BlockRenderDispatcher.INSTANCE.setWorld(var1);
         this.world = var1;
         if (var1 != null) {
             var1.addEventListener(this);
@@ -351,6 +404,14 @@ public class WorldRenderer implements WorldEventListener {
         }
     }
 
+    public void onResolutionChanged(int var1, int var2) {
+        if (GLX.usePostProcess) {
+            if (this.entityOutline != null) {
+                this.entityOutline.resize(var1, var2);
+            }
+        }
+    }
+
     public void renderEntities(Entity var1, Culler var2, float var3) {
         if (this.entityRenderCooldown > 0) {
             this.entityRenderCooldown--;
@@ -410,26 +471,58 @@ public class WorldRenderer implements WorldEventListener {
                 }
             }
 
-            this.world.profiler.swap("entities");
+            if (this.shouldRenderEntityOutlines()) {
+                GL11.glDepthFunc(519);
+                GL11.glDisable(2912);
+                this.entityOutlineRenderTarget.clear();
+                this.entityOutlineRenderTarget.bindWrite(false);
+                this.world.profiler.swap("entityOutlines");
+                Lighting.turnOff();
+                EntityRenderDispatcher.INSTANCE.setSolidRender(true);
 
-            for (int var23 = 0; var23 < var17.size(); var23++) {
-                Entity var25 = (Entity)var17.get(var23);
-                boolean var20 = var25.shouldRender(var4, var6, var8)
-                    && (var25.ignoreCameraFrustum || var2.isVisible(var25.shape) || var25.rider == this.minecraft.player);
-                if (!var20 && var25 instanceof MobEntity) {
-                    MobEntity var21 = (MobEntity)var25;
-                    if (var21.isLeashed() && var21.getLeashHolder() != null) {
-                        Entity var22 = var21.getLeashHolder();
-                        var20 = var2.isVisible(var22.shape);
+                for (int var23 = 0; var23 < var17.size(); var23++) {
+                    Entity var26 = (Entity)var17.get(var23);
+                    boolean var20 = this.minecraft.getCamera() instanceof LivingEntity && ((LivingEntity)this.minecraft.getCamera()).isSleeping();
+                    boolean var21 = var26.shouldRender(var4, var6, var8)
+                        && (var26.ignoreCameraFrustum || var2.isVisible(var26.getShape()) || var26.rider == this.minecraft.player)
+                        && var26 instanceof PlayerEntity;
+                    if ((var26 != this.minecraft.getCamera() || this.minecraft.options.perspective != 0 || var20) && var21) {
+                        EntityRenderDispatcher.INSTANCE.render(var26, var3);
                     }
                 }
 
-                if (var20) {
-                    boolean var26 = this.minecraft.getCamera() instanceof LivingEntity ? ((LivingEntity)this.minecraft.getCamera()).isSleeping() : false;
-                    if ((var25 != this.minecraft.getCamera() || this.minecraft.options.perspective != 0 || var26)
-                        && this.world.isChunkLoaded(new BlockPos(var25))) {
+                EntityRenderDispatcher.INSTANCE.setSolidRender(false);
+                Lighting.turnOn();
+                GL11.glDepthMask(false);
+                this.entityOutline.process(var3);
+                GL11.glDepthMask(true);
+                this.minecraft.getRenderTarget().bindWrite(false);
+                GL11.glEnable(2912);
+                GL11.glDepthFunc(515);
+                GL11.glEnable(2929);
+                GL11.glEnable(3008);
+            }
+
+            this.world.profiler.swap("entities");
+
+            for (int var24 = 0; var24 < var17.size(); var24++) {
+                Entity var27 = (Entity)var17.get(var24);
+                boolean var28 = var27.shouldRender(var4, var6, var8)
+                    && (var27.ignoreCameraFrustum || var2.isVisible(var27.getShape()) || var27.rider == this.minecraft.player);
+                if (!var28 && var27 instanceof MobEntity) {
+                    MobEntity var29 = (MobEntity)var27;
+                    if (var29.isLeashed() && var29.getLeashHolder() != null) {
+                        Entity var22 = var29.getLeashHolder();
+                        var28 = var2.isVisible(var22.getShape());
+                    }
+                }
+
+                if (var28) {
+                    boolean var30 = this.minecraft.getCamera() instanceof LivingEntity ? ((LivingEntity)this.minecraft.getCamera()).isSleeping() : false;
+                    if ((var27 != this.minecraft.getCamera() || this.minecraft.options.perspective != 0 || var30)
+                        && this.world.isChunkLoaded(new BlockPos(var27))) {
                         this.renderedEntityCount++;
-                        EntityRenderDispatcher.INSTANCE.render(var25, var3);
+                        EntityRenderDispatcher.INSTANCE.render(var27, var3);
                     }
                 }
             }
@@ -437,8 +530,8 @@ public class WorldRenderer implements WorldEventListener {
             this.world.profiler.swap("blockentities");
             Lighting.turnOn();
 
-            for (int var24 = 0; var24 < this.blockEntitiesToBeRendered.size(); var24++) {
-                BlockEntityRenderDispatcher.INSTANCE.render((BlockEntity)this.blockEntitiesToBeRendered.get(var24), var3);
+            for (int var25 = 0; var25 < this.blockEntitiesToBeRendered.size(); var25++) {
+                BlockEntityRenderDispatcher.INSTANCE.render((BlockEntity)this.blockEntitiesToBeRendered.get(var25), var3);
             }
 
             this.minecraft.gameRenderer.disableLightMap(var3);
@@ -1447,7 +1540,7 @@ public class WorldRenderer implements WorldEventListener {
                 } else {
                     Block var19 = this.world.getBlock(var12);
                     if (var19.getMaterial() != Material.AIR) {
-                        BlockRenderDispatcher.INSTANCE.renderMiningProgress(var19, var12, this.miningProgressSprites[var11.getProgress()]);
+                        BlockRenderDispatcher.INSTANCE.renderMiningProgress(var19, var12, this.miningProgressSprites[var11.getProgress()], this.world);
                     }
                 }
             }
@@ -1769,6 +1862,8 @@ public class WorldRenderer implements WorldEventListener {
                     int var33 = Integer.parseInt(var29[2]);
                     var21 = new BlockDustParticle(this.world, var2, var4, var6, var8, var10, var12, var31, var33).updateColor(var33);
                 }
+            } else if (var1.equals("barrier")) {
+                var21 = new BarrierParticle(this.world, var2, var4, var6, Item.byBlock(Blocks.BARRIER));
             }
 
             if (var21 != null) {

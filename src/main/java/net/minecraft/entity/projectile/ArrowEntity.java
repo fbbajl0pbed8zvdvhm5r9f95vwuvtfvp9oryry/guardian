@@ -50,7 +50,6 @@ public class ArrowEntity extends Entity implements Dispensable {
         this.viewDistanceScaling = 10.0;
         this.setSize(0.5F, 0.5F);
         this.setPosition(var2, var4, var6);
-        this.eyeHeight = 0.0F;
     }
 
     public ArrowEntity(World var1, LivingEntity var2, LivingEntity var3, float var4, float var5) {
@@ -63,7 +62,7 @@ public class ArrowEntity extends Entity implements Dispensable {
 
         this.y = var2.y + var2.getEyeHeight() - 0.1F;
         double var6 = var3.x - var2.x;
-        double var8 = var3.shape.minY + var3.height / 3.0F - this.y;
+        double var8 = var3.getShape().minY + var3.height / 3.0F - this.y;
         double var10 = var3.z - var2.z;
         double var12 = MathHelper.sqrt(var6 * var6 + var10 * var10);
         if (!(var12 < 1.0E-7)) {
@@ -72,7 +71,6 @@ public class ArrowEntity extends Entity implements Dispensable {
             double var16 = var6 / var12;
             double var18 = var10 / var12;
             this.setPositionAndAngles(var2.x + var16, this.y, var2.z + var18, var14, var15);
-            this.eyeHeight = 0.0F;
             float var20 = (float)(var12 * 0.2F);
             this.dispense(var6, var8 + var20, var10, var4, var5);
         }
@@ -92,7 +90,6 @@ public class ArrowEntity extends Entity implements Dispensable {
         this.y -= 0.1F;
         this.z = this.z - MathHelper.sin(this.yaw / 180.0F * (float) Math.PI) * 0.16F;
         this.setPosition(this.x, this.y, this.z);
-        this.eyeHeight = 0.0F;
         this.velocityX = -MathHelper.sin(this.yaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.pitch / 180.0F * (float) Math.PI);
         this.velocityZ = MathHelper.cos(this.yaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.pitch / 180.0F * (float) Math.PI);
         this.velocityY = -MathHelper.sin(this.pitch / 180.0F * (float) Math.PI);
@@ -199,14 +196,14 @@ public class ArrowEntity extends Entity implements Dispensable {
             }
 
             Entity var6 = null;
-            List var7 = this.world.getEntities(this, this.shape.expanded(this.velocityX, this.velocityY, this.velocityZ).grown(1.0, 1.0, 1.0));
+            List var7 = this.world.getEntities(this, this.getShape().expanded(this.velocityX, this.velocityY, this.velocityZ).grown(1.0, 1.0, 1.0));
             double var8 = 0.0;
 
             for (int var10 = 0; var10 < var7.size(); var10++) {
                 Entity var11 = (Entity)var7.get(var10);
                 if (var11.hasCollision() && (var11 != this.shooter || this.inAirTicks >= 5)) {
                     float var12 = 0.3F;
-                    Box var13 = var11.shape.grown(var12, var12, var12);
+                    Box var13 = var11.getShape().grown(var12, var12, var12);
                     HitResult var14 = var13.clip(var18, var4);
                     if (var14 != null) {
                         double var15 = var18.distanceTo(var14.facePos);
@@ -448,12 +445,6 @@ public class ArrowEntity extends Entity implements Dispensable {
 
     public void setDamage(double var1) {
         this.damage = var1;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public float getShadowHeightOffset() {
-        return 0.0F;
     }
 
     public double getDamage() {

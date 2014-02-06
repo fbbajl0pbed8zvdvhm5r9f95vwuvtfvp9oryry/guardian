@@ -4,7 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.material.Material;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.texture.Sprite;
@@ -60,7 +59,7 @@ public abstract class EntityRenderer {
         float var13 = 0.5F;
         float var14 = 0.0F;
         float var15 = var1.height / var11;
-        float var16 = (float)(var1.y - var1.shape.minY);
+        float var16 = (float)(var1.y - var1.getShape().minY);
         GL11.glRotatef(-this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
         GL11.glTranslatef(0.0F, 0.0F, -0.3F + (int)var15 * 0.02F);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
@@ -113,7 +112,7 @@ public abstract class EntityRenderer {
         }
 
         double var34 = var1.prevX + (var1.x - var1.prevX) * var9;
-        double var14 = var1.prevY + (var1.y - var1.prevY) * var9 + var1.getShadowHeightOffset();
+        double var14 = var1.prevY + (var1.y - var1.prevY) * var9;
         double var16 = var1.prevZ + (var1.z - var1.prevZ) * var9;
         int var18 = MathHelper.floor(var34 - var11);
         int var19 = MathHelper.floor(var34 + var11);
@@ -129,10 +128,8 @@ public abstract class EntityRenderer {
 
         for (BlockPos var32 : BlockPos.iterateRegion(new BlockPos(var18, var20, var22), new BlockPos(var19, var21, var23))) {
             Block var33 = var10.getBlock(var32.down());
-            if (var33.getMaterial() != Material.AIR && var10.getRawBrightness(var32) > 3) {
-                this.renderShadowOnBlock(
-                    var33, var2, var4 + var1.getShadowHeightOffset(), var6, var32, var8, var11, var24, var26 + var1.getShadowHeightOffset(), var28
-                );
+            if (var33.getRenderType() != -1 && var10.getRawBrightness(var32) > 3) {
+                this.renderShadowOnBlock(var33, var2, var4, var6, var32, var8, var11, var24, var26, var28);
             }
         }
 

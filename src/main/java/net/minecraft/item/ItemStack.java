@@ -47,6 +47,8 @@ public final class ItemStack {
     private ItemFrameEntity itemFrame;
     private Block cachedMineBlockOverride = null;
     private boolean cachedMineBlockOverrideResult = false;
+    private Block cachedPlaceOnBlockOverride = null;
+    private boolean cachedPlaceOnBlockOverrideResult = false;
 
     public ItemStack(Block var1) {
         this(var1, 1);
@@ -454,14 +456,21 @@ public final class ItemStack {
 
         var3.add(var4);
         this.item.addHoverText(this, var1, var3, var2);
+        int var14 = 0;
         if (this.hasNbt()) {
-            NbtList var13 = this.getEnchantments();
-            if (var13 != null) {
-                for (int var15 = 0; var15 < var13.size(); var15++) {
-                    short var7 = var13.getCompound(var15).getShort("id");
-                    short var8 = var13.getCompound(var15).getShort("lvl");
-                    if (Enchantment.byId(var7) != null) {
-                        var3.add(Enchantment.byId(var7).getName(var8));
+            if (this.nbt.contains("HideFlags", 99)) {
+                var14 = this.nbt.getInt("HideFlags");
+            }
+
+            if ((var14 & 1) == 0) {
+                NbtList var15 = this.getEnchantments();
+                if (var15 != null) {
+                    for (int var7 = 0; var7 < var15.size(); var7++) {
+                        short var8 = var15.getCompound(var7).getShort("id");
+                        short var9 = var15.getCompound(var7).getShort("lvl");
+                        if (Enchantment.byId(var8) != null) {
+                            var3.add(Enchantment.byId(var8).getName(var9));
+                        }
                     }
                 }
             }
@@ -477,71 +486,88 @@ public final class ItemStack {
                 }
 
                 if (var16.getType("Lore") == 9) {
-                    NbtList var19 = var16.getList("Lore", 8);
-                    if (var19.size() > 0) {
-                        for (int var22 = 0; var22 < var19.size(); var22++) {
-                            var3.add(Formatting.DARK_PURPLE + "" + Formatting.ITALIC + var19.getString(var22));
+                    NbtList var18 = var16.getList("Lore", 8);
+                    if (var18.size() > 0) {
+                        for (int var22 = 0; var22 < var18.size(); var22++) {
+                            var3.add(Formatting.DARK_PURPLE + "" + Formatting.ITALIC + var18.getString(var22));
                         }
                     }
                 }
             }
         }
 
-        Multimap var14 = this.getAttributeModifiers();
-        if (!var14.isEmpty()) {
+        Multimap var17 = this.getAttributeModifiers();
+        if (!var17.isEmpty() && (var14 & 2) == 0) {
             var3.add("");
 
-            for (Entry var20 : var14.entries()) {
-                AttributeModifier var23 = (AttributeModifier)var20.getValue();
-                double var9 = var23.get();
-                if (var23.getId() == Item.ATTACK_DAMAGE_MODIFIER_UUID) {
-                    var9 += EnchantmentHelper.modifyDamage(this, MobType.UNDEFINED);
+            for (Entry var23 : var17.entries()) {
+                AttributeModifier var26 = (AttributeModifier)var23.getValue();
+                double var10 = var26.get();
+                if (var26.getId() == Item.ATTACK_DAMAGE_MODIFIER_UUID) {
+                    var10 += EnchantmentHelper.modifyDamage(this, MobType.UNDEFINED);
                 }
 
-                double var11;
-                if (var23.getOperation() != 1 && var23.getOperation() != 2) {
-                    var11 = var9;
+                double var12;
+                if (var26.getOperation() != 1 && var26.getOperation() != 2) {
+                    var12 = var10;
                 } else {
-                    var11 = var9 * 100.0;
+                    var12 = var10 * 100.0;
                 }
 
-                if (var9 > 0.0) {
+                if (var10 > 0.0) {
                     var3.add(
                         Formatting.BLUE
                             + I18n.translate(
-                                "attribute.modifier.plus." + var23.getOperation(),
-                                MODIFIER_FORMAT.format(var11),
-                                I18n.translate("attribute.name." + (String)var20.getKey())
+                                "attribute.modifier.plus." + var26.getOperation(),
+                                MODIFIER_FORMAT.format(var12),
+                                I18n.translate("attribute.name." + (String)var23.getKey())
                             )
                     );
-                } else if (var9 < 0.0) {
-                    var11 *= -1.0;
+                } else if (var10 < 0.0) {
+                    var12 *= -1.0;
                     var3.add(
                         Formatting.RED
                             + I18n.translate(
-                                "attribute.modifier.take." + var23.getOperation(),
-                                MODIFIER_FORMAT.format(var11),
-                                I18n.translate("attribute.name." + (String)var20.getKey())
+                                "attribute.modifier.take." + var26.getOperation(),
+                                MODIFIER_FORMAT.format(var12),
+                                I18n.translate("attribute.name." + (String)var23.getKey())
                             )
                     );
                 }
             }
         }
 
-        if (this.hasNbt() && this.getNbt().getBoolean("Unbreakable")) {
+        if (this.hasNbt() && this.getNbt().getBoolean("Unbreakable") && (var14 & 4) == 0) {
             var3.add(Formatting.BLUE + I18n.translate("item.unbreakable"));
         }
 
-        if (this.hasNbt() && this.nbt.contains("CanDestroy", 9)) {
-            NbtList var18 = this.nbt.getList("CanDestroy", 8);
-            if (var18.size() > 0) {
+        if (this.hasNbt() && this.nbt.contains("CanDestroy", 9) && (var14 & 8) == 0) {
+            NbtList var20 = this.nbt.getList("CanDestroy", 8);
+            if (var20.size() > 0) {
                 var3.add("");
                 var3.add(Formatting.GRAY + I18n.translate("item.canBreak"));
 
-                for (int var21 = 0; var21 < var18.size(); var21++) {
-                    Block var24 = Block.byKey(var18.getString(var21));
-                    if (var24 != null) {
-                        var3.add(Formatting.DARK_GRAY + var24.getName());
+                for (int var24 = 0; var24 < var20.size(); var24++) {
+                    Block var27 = Block.byKey(var20.getString(var24));
+                    if (var27 != null) {
+                        var3.add(Formatting.DARK_GRAY + var27.getName());
+                    } else {
+                        var3.add(Formatting.DARK_GRAY + "missingno");
+                    }
+                }
+            }
+        }
+
+        if (this.hasNbt() && this.nbt.contains("CanPlaceOn", 9) && (var14 & 16) == 0) {
+            NbtList var21 = this.nbt.getList("CanPlaceOn", 8);
+            if (var21.size() > 0) {
+                var3.add("");
+                var3.add(Formatting.GRAY + I18n.translate("item.canPlace"));
+
+                for (int var25 = 0; var25 < var21.size(); var25++) {
+                    Block var28 = Block.byKey(var21.getString(var25));
+                    if (var28 != null) {
+                        var3.add(Formatting.DARK_GRAY + var28.getName());
                     } else {
                         var3.add(Formatting.DARK_GRAY + "missingno");
                     }
@@ -680,6 +706,28 @@ public final class ItemStack {
         }
 
         this.cachedMineBlockOverrideResult = false;
+        return false;
+    }
+
+    public boolean hasPlaceOnBlockOverride(Block var1) {
+        if (var1 == this.cachedPlaceOnBlockOverride) {
+            return this.cachedPlaceOnBlockOverrideResult;
+        }
+
+        this.cachedPlaceOnBlockOverride = var1;
+        if (this.hasNbt() && this.nbt.contains("CanPlaceOn", 9)) {
+            NbtList var2 = this.nbt.getList("CanPlaceOn", 8);
+
+            for (int var3 = 0; var3 < var2.size(); var3++) {
+                Block var4 = Block.byKey(var2.getString(var3));
+                if (var4 == var1) {
+                    this.cachedPlaceOnBlockOverrideResult = true;
+                    return true;
+                }
+            }
+        }
+
+        this.cachedPlaceOnBlockOverrideResult = false;
         return false;
     }
 }

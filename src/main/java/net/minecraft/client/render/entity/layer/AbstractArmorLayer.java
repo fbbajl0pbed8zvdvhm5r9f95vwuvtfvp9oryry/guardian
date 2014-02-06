@@ -43,26 +43,9 @@ public abstract class AbstractArmorLayer implements EntityRenderLayer {
         return false;
     }
 
-    public void clearColor() {
-        this.setColor(1.0F, 1.0F, 1.0F, 1.0F);
-        this.hasColor = false;
-    }
-
-    public void setColor(float var1, float var2, float var3, float var4) {
-        this.hasColor = true;
-        this.alpha = var4;
-        this.red = var1;
-        this.green = var2;
-        this.blue = var3;
-    }
-
     private void renderArmor(LivingEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8, int var9) {
         ItemStack var10 = this.getArmor(var1, var9);
         if (var10 != null && var10.getItem() instanceof ArmorItem) {
-            if (this.hasColor) {
-                LivingEntityRenderer.m_57727841();
-            }
-
             ArmorItem var11 = (ArmorItem)var10.getItem();
             Model var12 = this.getModel(var9);
             var12.copyPropertiesFrom(this.parent.getModel());
@@ -88,10 +71,6 @@ public abstract class AbstractArmorLayer implements EntityRenderLayer {
                 default:
                     if (!this.hasColor && var10.hasEnchantments()) {
                         this.renderEnchantmentGlint(var1, var12, var2, var3, var4, var5, var6, var7, var8);
-                    }
-
-                    if (this.hasColor) {
-                        LivingEntityRenderer.m_62732139();
                     }
             }
         }

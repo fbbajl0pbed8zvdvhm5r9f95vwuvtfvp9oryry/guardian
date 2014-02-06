@@ -38,7 +38,6 @@ public class BoatEntity extends Entity {
         super(var1);
         this.blocksBuilding = true;
         this.setSize(1.5F, 0.6F);
-        this.eyeHeight = this.height / 2.0F;
     }
 
     @Override
@@ -55,12 +54,12 @@ public class BoatEntity extends Entity {
 
     @Override
     public Box getCollisionAgainstShape(Entity var1) {
-        return var1.shape;
+        return var1.getShape();
     }
 
     @Override
     public Box getCollisionShape() {
-        return this.shape;
+        return this.getShape();
     }
 
     @Override
@@ -70,7 +69,7 @@ public class BoatEntity extends Entity {
 
     public BoatEntity(World var1, double var2, double var4, double var6) {
         this(var1);
-        this.setPosition(var2, var4 + this.eyeHeight, var6);
+        this.setPosition(var2, var4, var6);
         this.velocityX = 0.0;
         this.velocityY = 0.0;
         this.velocityZ = 0.0;
@@ -145,9 +144,9 @@ public class BoatEntity extends Entity {
         double var2 = 0.0;
 
         for (int var4 = 0; var4 < var1; var4++) {
-            double var5 = this.shape.minY + (this.shape.maxY - this.shape.minY) * (var4 + 0) / var1 - 0.125;
-            double var7 = this.shape.minY + (this.shape.maxY - this.shape.minY) * (var4 + 1) / var1 - 0.125;
-            Box var9 = new Box(this.shape.minX, var5, this.shape.minZ, this.shape.maxX, var7, this.shape.maxZ);
+            double var5 = this.getShape().minY + (this.getShape().maxY - this.getShape().minY) * (var4 + 0) / var1 - 0.125;
+            double var7 = this.getShape().minY + (this.getShape().maxY - this.getShape().minY) * (var4 + 1) / var1 - 0.125;
+            Box var9 = new Box(this.getShape().minX, var5, this.getShape().minZ, this.getShape().maxX, var7, this.getShape().maxZ);
             if (this.world.containsLiquid(var9, Material.WATER)) {
                 var2 += 1.0 / var1;
             }
@@ -299,7 +298,7 @@ public class BoatEntity extends Entity {
             this.yaw = (float)(this.yaw + var42);
             this.setRotation(this.yaw, this.pitch);
             if (!this.world.isClient) {
-                List var16 = this.world.getEntities(this, this.shape.grown(0.2F, 0.0, 0.2F));
+                List var16 = this.world.getEntities(this, this.getShape().grown(0.2F, 0.0, 0.2F));
                 if (var16 != null && !var16.isEmpty()) {
                     for (int var45 = 0; var45 < var16.size(); var45++) {
                         Entity var18 = (Entity)var16.get(var45);
@@ -379,12 +378,6 @@ public class BoatEntity extends Entity {
         }
 
         return true;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public float getShadowHeightOffset() {
-        return 0.0F;
     }
 
     @Override

@@ -6,6 +6,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.entity.particle.BlockParticle;
 import net.minecraft.client.entity.particle.Particle;
@@ -163,6 +164,9 @@ public class ParticleManager {
     public void addBlockMiningParticles(BlockPos var1, Block var2, int var3) {
         if (var2.getMaterial() != Material.AIR) {
             byte var4 = 4;
+            if (var2.getRenderType() == -1) {
+                var2 = Blocks.REDSTONE_BLOCK;
+            }
 
             for (int var5 = 0; var5 < var4; var5++) {
                 for (int var6 = 0; var6 < var4; var6++) {

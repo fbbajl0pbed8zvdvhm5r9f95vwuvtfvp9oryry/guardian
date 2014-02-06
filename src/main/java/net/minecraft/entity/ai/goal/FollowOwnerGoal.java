@@ -77,7 +77,7 @@ public class FollowOwnerGoal extends Goal {
                         if (!(this.pet.squaredDistanceTo(this.owner) < 144.0)) {
                             int var1 = MathHelper.floor(this.owner.x) - 2;
                             int var2 = MathHelper.floor(this.owner.z) - 2;
-                            int var3 = MathHelper.floor(this.owner.shape.minY);
+                            int var3 = MathHelper.floor(this.owner.getShape().minY);
 
                             for (int var4 = 0; var4 <= 4; var4++) {
                                 for (int var5 = 0; var5 <= 4; var5++) {

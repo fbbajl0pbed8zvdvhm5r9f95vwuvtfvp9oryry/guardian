@@ -61,7 +61,7 @@ public class ProjectileAttackGoal extends Goal {
 
     @Override
     public void tick() {
-        double var1 = this.mob.squaredDistanceTo(this.target.x, this.target.shape.minY, this.target.z);
+        double var1 = this.mob.squaredDistanceTo(this.target.x, this.target.getShape().minY, this.target.z);
         boolean var3 = this.mob.getMobVisibilityCache().canSee(this.target);
         if (var3) {
             this.seenTargetTicks++;

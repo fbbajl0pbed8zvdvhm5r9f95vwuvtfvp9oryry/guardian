@@ -74,7 +74,7 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
 
         BrewingStandBlockEntity var8 = (BrewingStandBlockEntity)var1.getBlockEntity(var2);
         if (var8 != null) {
-            var3.openLockableMenu(var8);
+            var3.openChestMenu(var8);
         }
 
         return true;

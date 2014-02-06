@@ -88,6 +88,10 @@ public class CraftingResultSlot extends InventorySlot {
         if (var1.getItem() == Item.byBlock(Blocks.BOOKSHELF)) {
             this.player.incrementStat(Achievements.CRAFT_BOOKSHELF, 1);
         }
+
+        if (var1.getItem() == Items.GOLDEN_APPLE && var1.getMetadata() == 1) {
+            this.player.incrementStat(Achievements.EAT_ENCHANTED_GOLDEN_APPLE, 1);
+        }
     }
 
     @Override

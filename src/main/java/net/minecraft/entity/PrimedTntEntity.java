@@ -1,7 +1,5 @@
 package net.minecraft.entity;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
@@ -14,7 +12,6 @@ public class PrimedTntEntity extends Entity {
         super(var1);
         this.blocksBuilding = true;
         this.setSize(0.98F, 0.98F);
-        this.eyeHeight = this.height / 2.0F;
     }
 
     public PrimedTntEntity(World var1, double var2, double var4, double var6, LivingEntity var8) {
@@ -84,12 +81,6 @@ public class PrimedTntEntity extends Entity {
     @Override
     protected void readCustomNbt(NbtCompound var1) {
         this.fuseTimer = var1.getByte("Fuse");
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public float getShadowHeightOffset() {
-        return 0.0F;
     }
 
     public LivingEntity getIgniter() {

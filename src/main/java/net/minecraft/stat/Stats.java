@@ -75,15 +75,20 @@ public class Stats {
             }
         }
 
-        for (ItemStack var6 : SmeltingManager.getInstance().getRecipes().values()) {
-            var0.add(var6.getItem());
+        for (ItemStack var7 : SmeltingManager.getInstance().getRecipes().values()) {
+            var0.add(var7.getItem());
         }
 
-        for (Item var7 : var0) {
-            if (var7 != null) {
-                int var3 = Item.getId(var7);
-                ITEMS_CRAFTED[var3] = new ItemStat("stat.craftItem." + var3, new TranslatableText("stat.craftItem", new ItemStack(var7).getDisplayName()), var7)
-                    .register();
+        for (Item var8 : var0) {
+            if (var8 != null) {
+                int var3 = Item.getId(var8);
+                String var4 = translationKey(var8);
+                if (var4 != null) {
+                    ITEMS_CRAFTED[var3] = new ItemStat(
+                            "stat.craftItem.", var4, new TranslatableText("stat.craftItem", new ItemStack(var8).getDisplayName()), var8
+                        )
+                        .register();
+                }
             }
         }
 
@@ -92,14 +97,16 @@ public class Stats {
 
     private static void initBlocksMinedStats() {
         for (Block var1 : Block.REGISTRY) {
-            if (Item.byBlock(var1) != null) {
-                int var2 = Block.getId(var1);
-                if (var1.hasStats()) {
-                    BLOCKS_MINED[var2] = new ItemStat(
-                            "stat.mineBlock." + var2, new TranslatableText("stat.mineBlock", new ItemStack(var1).getDisplayName()), Item.byBlock(var1)
+            Item var2 = Item.byBlock(var1);
+            if (var2 != null) {
+                int var3 = Block.getId(var1);
+                String var4 = translationKey(var2);
+                if (var4 != null && var1.hasStats()) {
+                    BLOCKS_MINED[var3] = new ItemStat(
+                            "stat.mineBlock.", var4, new TranslatableText("stat.mineBlock", new ItemStack(var1).getDisplayName()), var2
                         )
                         .register();
-                    MINED.add((ItemStat)BLOCKS_MINED[var2]);
+                    MINED.add((ItemStat)BLOCKS_MINED[var3]);
                 }
             }
         }
@@ -111,10 +118,13 @@ public class Stats {
         for (Item var1 : Item.REGISTRY) {
             if (var1 != null) {
                 int var2 = Item.getId(var1);
-                ITEMS_USED[var2] = new ItemStat("stat.useItem." + var2, new TranslatableText("stat.useItem", new ItemStack(var1).getDisplayName()), var1)
-                    .register();
-                if (!(var1 instanceof BlockItem)) {
-                    USED.add((ItemStat)ITEMS_USED[var2]);
+                String var3 = translationKey(var1);
+                if (var3 != null) {
+                    ITEMS_USED[var2] = new ItemStat("stat.useItem.", var3, new TranslatableText("stat.useItem", new ItemStack(var1).getDisplayName()), var1)
+                        .register();
+                    if (!(var1 instanceof BlockItem)) {
+                        USED.add((ItemStat)ITEMS_USED[var2]);
+                    }
                 }
             }
         }
@@ -126,9 +136,10 @@ public class Stats {
         for (Item var1 : Item.REGISTRY) {
             if (var1 != null) {
                 int var2 = Item.getId(var1);
-                if (var1.isDamageable()) {
+                String var3 = translationKey(var1);
+                if (var3 != null && var1.isDamageable()) {
                     ITEMS_BROKEN[var2] = new ItemStat(
-                            "stat.breakItem." + var2, new TranslatableText("stat.breakItem", new ItemStack(var1).getDisplayName()), var1
+                            "stat.breakItem.", var3, new TranslatableText("stat.breakItem", new ItemStack(var1).getDisplayName()), var1
                         )
                         .register();
                 }
@@ -136,6 +147,11 @@ public class Stats {
         }
 
         mergeBlockStats(ITEMS_BROKEN);
+    }
+
+    private static String translationKey(Item var0) {
+        String var1 = Item.REGISTRY.getKey(var0);
+        return var1 != null ? var1.replace(':', '.') : null;
     }
 
     private static void mergeBlockStats(Stat[] var0) {

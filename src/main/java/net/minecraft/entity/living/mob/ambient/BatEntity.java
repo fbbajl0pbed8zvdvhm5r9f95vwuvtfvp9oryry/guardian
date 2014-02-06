@@ -83,11 +83,6 @@ public class BatEntity extends AmbientMobEntity {
     }
 
     @Override
-    protected boolean aiEnabled() {
-        return true;
-    }
-
-    @Override
     public void tick() {
         super.tick();
         if (this.isRoosting()) {
@@ -191,7 +186,7 @@ public class BatEntity extends AmbientMobEntity {
 
     @Override
     public boolean canSpawn() {
-        BlockPos var1 = new BlockPos(this.x, this.shape.minY, this.z);
+        BlockPos var1 = new BlockPos(this.x, this.getShape().minY, this.z);
         if (var1.getY() >= 63) {
             return false;
         }
@@ -209,6 +204,11 @@ public class BatEntity extends AmbientMobEntity {
 
     private boolean isTodayAroundHalloween(Calendar var1) {
         return var1.get(2) + 1 == 10 && var1.get(5) >= 20 || var1.get(2) + 1 == 11 && var1.get(5) <= 3;
+    }
+
+    @Override
+    public float getEyeHeight() {
+        return this.height / 2.0F;
     }
 }
 

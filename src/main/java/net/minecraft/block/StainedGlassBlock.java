@@ -74,5 +74,10 @@ public class StainedGlassBlock extends TransparentBlock {
     public boolean isCube() {
         return false;
     }
+
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
 }
 

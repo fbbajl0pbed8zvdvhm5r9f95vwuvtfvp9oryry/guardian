@@ -105,5 +105,10 @@ public class DirtBlock extends Block {
 
         return var3;
     }
+
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
 }
 

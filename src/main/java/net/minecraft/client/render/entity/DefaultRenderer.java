@@ -15,7 +15,7 @@ public class DefaultRenderer extends EntityRenderer {
     @Override
     public void render(Entity var1, double var2, double var4, double var6, float var8, float var9) {
         GL11.glPushMatrix();
-        renderShape(var1.shape, var2 - var1.prevX, var4 - var1.prevY, var6 - var1.prevZ);
+        renderShape(var1.getShape(), var2 - var1.prevX, var4 - var1.prevY, var6 - var1.prevZ);
         GL11.glPopMatrix();
     }
 

@@ -74,5 +74,10 @@ public class OreBlock extends Block {
     public int getDropItemMetadata(int var1) {
         return this == Blocks.LAPIS_ORE ? 4 : 0;
     }
+
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
 }
 

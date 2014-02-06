@@ -28,7 +28,7 @@ public class PathFinder {
     }
 
     public Path findPath(Entity var1, Entity var2, float var3) {
-        return this.findPath(var1, var2.x, var2.shape.minY, var2.z, var3);
+        return this.findPath(var1, var2.x, var2.getShape().minY, var2.z, var3);
     }
 
     public Path findPath(Entity var1, BlockPos var2, float var3) {
@@ -41,7 +41,7 @@ public class PathFinder {
         boolean var9 = this.canFloat;
         int var10;
         if (this.canSwim && var1.isInWater()) {
-            var10 = (int)var1.shape.minY;
+            var10 = (int)var1.getShape().minY;
             Block var11 = this.world.getBlock(new BlockPos(MathHelper.floor(var1.x), var10, MathHelper.floor(var1.z)));
 
             while (var11 == Blocks.FLOWING_WATER || var11 == Blocks.WATER) {
@@ -51,10 +51,10 @@ public class PathFinder {
             var9 = this.canFloat;
             this.canFloat = false;
         } else {
-            var10 = MathHelper.floor(var1.shape.minY + 0.5);
+            var10 = MathHelper.floor(var1.getShape().minY + 0.5);
         }
 
-        PathNode var15 = this.getOrAddNode(MathHelper.floor(var1.shape.minX), var10, MathHelper.floor(var1.shape.minZ));
+        PathNode var15 = this.getOrAddNode(MathHelper.floor(var1.getShape().minX), var10, MathHelper.floor(var1.getShape().minZ));
         PathNode var12 = this.getOrAddNode(MathHelper.floor(var2 - var1.width / 2.0F), MathHelper.floor(var4), MathHelper.floor(var6 - var1.width / 2.0F));
         PathNode var13 = new PathNode(MathHelper.floor(var1.width + 1.0F), MathHelper.floor(var1.height + 1.0F), MathHelper.floor(var1.width + 1.0F));
         Path var14 = this.buildPath(var1, var15, var12, var13, var8);

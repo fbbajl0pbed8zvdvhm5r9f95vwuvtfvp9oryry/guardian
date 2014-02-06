@@ -42,6 +42,7 @@ import net.minecraft.entity.living.mob.monster.EndermanEntity;
 import net.minecraft.entity.living.mob.monster.SpiderEntity;
 import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -297,6 +298,8 @@ public class GameRenderer implements ResourceReloadListener {
             if (this.shaderEffect != null) {
                 this.shaderEffect.resize(var1, var2);
             }
+
+            this.minecraft.worldRenderer.onResolutionChanged(var1, var2);
         }
     }
 
@@ -331,14 +334,14 @@ public class GameRenderer implements ResourceReloadListener {
                 float var11 = 1.0F;
                 List var12 = this.minecraft
                     .world
-                    .getEntities(var2, var2.shape.expanded(var8.x * var3, var8.y * var3, var8.z * var3).grown(var11, var11, var11));
+                    .getEntities(var2, var2.getShape().expanded(var8.x * var3, var8.y * var3, var8.z * var3).grown(var11, var11, var11));
                 double var13 = var5;
 
                 for (int var15 = 0; var15 < var12.size(); var15++) {
                     Entity var16 = (Entity)var12.get(var15);
                     if (var16.hasCollision()) {
                         float var17 = var16.getPickRadius();
-                        Box var18 = var16.shape.grown(var17, var17, var17);
+                        Box var18 = var16.getShape().grown(var17, var17, var17);
                         HitResult var19 = var18.clip(var7, var9);
                         if (var18.contains(var7)) {
                             if (0.0 < var13 || var13 == 0.0) {
@@ -456,9 +459,9 @@ public class GameRenderer implements ResourceReloadListener {
 
     private void transformCamera(float var1) {
         Entity var2 = this.minecraft.getCamera();
-        float var3 = var2.eyeHeight - 1.62F;
+        float var3 = var2.getEyeHeight();
         double var4 = var2.lastX + (var2.x - var2.lastX) * var1;
-        double var6 = var2.lastY + (var2.y - var2.lastY) * var1 - var3;
+        double var6 = var2.lastY + (var2.y - var2.lastY) * var1 + var3;
         double var8 = var2.lastZ + (var2.z - var2.lastZ) * var1;
         GL11.glRotatef(this.newCamRoll + (this.oldCamRoll - this.newCamRoll) * var1, 0.0F, 0.0F, 1.0F);
         if (var2 instanceof LivingEntity && ((LivingEntity)var2).isSleeping()) {
@@ -540,9 +543,9 @@ public class GameRenderer implements ResourceReloadListener {
             }
         }
 
-        GL11.glTranslatef(0.0F, var3, 0.0F);
+        GL11.glTranslatef(0.0F, -var3, 0.0F);
         var4 = var2.lastX + (var2.x - var2.lastX) * var1;
-        var6 = var2.lastY + (var2.y - var2.lastY) * var1 - var3;
+        var6 = var2.lastY + (var2.y - var2.lastY) * var1 + var3;
         var8 = var2.lastZ + (var2.z - var2.lastZ) * var1;
         this.thiccFog = this.minecraft.worldRenderer.hasThiccFog(var4, var6, var8, var1);
     }
@@ -871,6 +874,7 @@ public class GameRenderer implements ResourceReloadListener {
                 }
 
                 if (GLX.usePostProcess) {
+                    this.minecraft.worldRenderer.renderEntityOutlines();
                     if (this.shaderEffect != null && this.shadersEnabled) {
                         GL11.glMatrixMode(5890);
                         GL11.glPushMatrix();
@@ -951,9 +955,9 @@ public class GameRenderer implements ResourceReloadListener {
                 BlockPos var15 = this.minecraft.crosshairTarget.getPos();
                 Block var16 = this.minecraft.world.getBlock(var15);
                 if (this.minecraft.interactionManager.getGameMode() == WorldSettings__GameMode.SPECTATOR) {
-                    var13 = var16.hasBlockEntity();
+                    var13 = var16.hasBlockEntity() && this.minecraft.world.getBlockEntity(var15) instanceof Inventory;
                 } else {
-                    var13 = var14 != null && var14.hasMineBlockOverride(var16);
+                    var13 = var14 != null && (var14.hasMineBlockOverride(var16) || var14.hasPlaceOnBlockOverride(var16));
                 }
             }
         }
@@ -1140,6 +1144,7 @@ public class GameRenderer implements ResourceReloadListener {
                     GL11.glMatrixMode(5888);
                     GL11.glLoadIdentity();
                     this.transformCamera(var1);
+                    GL11.glTranslatef(0.0F, var4.getEyeHeight(), 0.0F);
                     WorldRenderer.renderOutline(new Box(0.0, 0.0, 0.0, 0.005, 1.0E-4, 1.0E-4), -65536);
                     WorldRenderer.renderOutline(new Box(0.0, 0.0, 0.0, 1.0E-4, 0.0033, 1.0E-4), -16711936);
                     WorldRenderer.renderOutline(new Box(0.0, 0.0, 0.0, 1.0E-4, 1.0E-4, 0.005), -16776961);

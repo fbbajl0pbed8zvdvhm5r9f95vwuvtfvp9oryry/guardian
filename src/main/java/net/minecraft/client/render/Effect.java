@@ -29,7 +29,6 @@ import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GL13;
 
 @Environment(EnvType.CLIENT)
 public class Effect {
@@ -157,7 +156,7 @@ public class Effect {
 
         for (int var1 = 0; var1 < this.samplerLocations.size(); var1++) {
             if (this.samplerMap.get(this.samplerNames.get(var1)) != null) {
-                GL13.glActiveTexture(33984 + var1);
+                GLX.activeTexture(GLX.GL_TEXTURE0 + var1);
                 GL11.glBindTexture(3553, 0);
             }
         }
@@ -183,7 +182,7 @@ public class Effect {
 
         for (int var1 = 0; var1 < this.samplerLocations.size(); var1++) {
             if (this.samplerMap.get(this.samplerNames.get(var1)) != null) {
-                GL13.glActiveTexture(33984 + var1);
+                GLX.activeTexture(GLX.GL_TEXTURE0 + var1);
                 GL11.glEnable(3553);
                 Object var2 = this.samplerMap.get(this.samplerNames.get(var1));
                 int var3 = -1;

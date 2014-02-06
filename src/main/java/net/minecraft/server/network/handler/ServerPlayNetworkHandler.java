@@ -165,11 +165,14 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
         ServerWorld var2 = this.server.getWorld(this.player.dimension);
         this.moved = true;
         if (!this.player.leavingTheEnd) {
+            double var3 = this.player.x;
+            double var5 = this.player.y;
+            double var7 = this.player.z;
             if (!this.teleported) {
-                double var3 = var1.getX() - this.teleportTargetX;
-                double var5 = var1.getMinY() - this.teleportTargetY;
-                double var7 = var1.getZ() - this.teleportTargetZ;
-                if (var3 * var3 + var5 * var5 + var7 * var7 < 0.25) {
+                double var9 = var1.getX() - this.teleportTargetX;
+                double var11 = var1.getMinY() - this.teleportTargetY;
+                double var13 = var1.getZ() - this.teleportTargetZ;
+                if (var9 * var9 + var11 * var11 + var13 * var13 < 0.25) {
                     this.teleported = true;
                 }
             }
@@ -177,21 +180,20 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
             if (this.teleported) {
                 this.requestedTeleportTime = this.ticks;
                 if (this.player.vehicle != null) {
-                    float var34 = this.player.yaw;
-                    float var4 = this.player.pitch;
+                    float var40 = this.player.yaw;
+                    float var10 = this.player.pitch;
                     this.player.vehicle.updateRiderPositon();
-                    double var36 = this.player.x;
-                    double var38 = this.player.y;
-                    double var39 = this.player.z;
+                    double var42 = this.player.x;
+                    double var44 = this.player.y;
+                    double var45 = this.player.z;
                     if (var1.hasAngles()) {
-                        var34 = var1.getYaw();
-                        var4 = var1.getPitch();
+                        var40 = var1.getYaw();
+                        var10 = var1.getPitch();
                     }
 
                     this.player.onGround = var1.getOnGround();
                     this.player.tickPlayer();
-                    this.player.eyeHeightSneakOffset = 0.0F;
-                    this.player.updatePositionAndAngles(var36, var38, var39, var34, var4);
+                    this.player.updatePositionAndAngles(var42, var44, var45, var40, var10);
                     if (this.player.vehicle != null) {
                         this.player.vehicle.updateRiderPositon();
                     }
@@ -214,100 +216,92 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
                     return;
                 }
 
-                double var33 = this.player.y;
+                double var39 = this.player.y;
                 this.teleportTargetX = this.player.x;
                 this.teleportTargetY = this.player.y;
                 this.teleportTargetZ = this.player.z;
-                double var35 = this.player.x;
-                double var37 = this.player.y;
-                double var9 = this.player.z;
-                float var11 = this.player.yaw;
-                float var12 = this.player.pitch;
-                if (var1.hasPos() && var1.getMinY() == -999.0 && var1.getY() == -999.0) {
+                double var41 = this.player.x;
+                double var43 = this.player.y;
+                double var15 = this.player.z;
+                float var17 = this.player.yaw;
+                float var18 = this.player.pitch;
+                if (var1.hasPos() && var1.getMinY() == -999.0) {
                     var1.setHasPos(false);
                 }
 
                 if (var1.hasPos()) {
-                    var35 = var1.getX();
-                    var37 = var1.getMinY();
-                    var9 = var1.getZ();
-                    double var13 = var1.getY() - var1.getMinY();
-                    if (!this.player.isSleeping() && (var13 > 1.65 || var13 < 0.1)) {
-                        this.disconnect("Illegal stance");
-                        LOGGER.warn(this.player.getName() + " had an illegal stance: " + var13);
-                        return;
-                    }
-
-                    if (Math.abs(var1.getX()) > 3.2E7 || Math.abs(var1.getZ()) > 3.2E7) {
+                    var41 = var1.getX();
+                    var43 = var1.getMinY();
+                    var15 = var1.getZ();
+                    if (Math.abs(var1.getX()) > 3.0E7 || Math.abs(var1.getZ()) > 3.0E7) {
                         this.disconnect("Illegal position");
                         return;
                     }
                 }
 
                 if (var1.hasAngles()) {
-                    var11 = var1.getYaw();
-                    var12 = var1.getPitch();
+                    var17 = var1.getYaw();
+                    var18 = var1.getPitch();
                 }
 
                 this.player.tickPlayer();
-                this.player.eyeHeightSneakOffset = 0.0F;
-                this.player.updatePositionAndAngles(this.teleportTargetX, this.teleportTargetY, this.teleportTargetZ, var11, var12);
+                this.player.updatePositionAndAngles(this.teleportTargetX, this.teleportTargetY, this.teleportTargetZ, var17, var18);
                 if (!this.teleported) {
                     return;
                 }
 
-                double var40 = var35 - this.player.x;
-                double var15 = var37 - this.player.y;
-                double var17 = var9 - this.player.z;
-                double var19 = Math.min(Math.abs(var40), Math.abs(this.player.velocityX));
-                double var21 = Math.min(Math.abs(var15), Math.abs(this.player.velocityY));
-                double var23 = Math.min(Math.abs(var17), Math.abs(this.player.velocityZ));
-                double var25 = var19 * var19 + var21 * var21 + var23 * var23;
-                if (var25 > 100.0 && (!this.server.isSingleplayer() || !this.server.getUsername().equals(this.player.getName()))) {
+                double var19 = var41 - this.player.x;
+                double var21 = var43 - this.player.y;
+                double var23 = var15 - this.player.z;
+                double var25 = Math.min(Math.abs(var19), Math.abs(this.player.velocityX));
+                double var27 = Math.min(Math.abs(var21), Math.abs(this.player.velocityY));
+                double var29 = Math.min(Math.abs(var23), Math.abs(this.player.velocityZ));
+                double var31 = var25 * var25 + var27 * var27 + var29 * var29;
+                if (var31 > 100.0 && (!this.server.isSingleplayer() || !this.server.getUsername().equals(this.player.getName()))) {
                     LOGGER.warn(
-                        this.player.getName() + " moved too quickly! " + var40 + "," + var15 + "," + var17 + " (" + var19 + ", " + var21 + ", " + var23 + ")"
+                        this.player.getName() + " moved too quickly! " + var19 + "," + var21 + "," + var23 + " (" + var25 + ", " + var27 + ", " + var29 + ")"
                     );
                     this.teleport(this.teleportTargetX, this.teleportTargetY, this.teleportTargetZ, this.player.yaw, this.player.pitch);
                     return;
                 }
 
-                float var27 = 0.0625F;
-                boolean var28 = var2.getCollisions(this.player, this.player.shape.contract(var27, var27, var27)).isEmpty();
-                if (this.player.onGround && !var1.getOnGround() && var15 > 0.0) {
+                float var33 = 0.0625F;
+                boolean var34 = var2.getCollisions(this.player, this.player.getShape().contract(var33, var33, var33)).isEmpty();
+                if (this.player.onGround && !var1.getOnGround() && var21 > 0.0) {
                     this.player.jump();
                 }
 
-                this.player.move(var40, var15, var17);
+                this.player.move(var19, var21, var23);
                 this.player.onGround = var1.getOnGround();
-                this.player.tickNonRidingMovementRelatedStats(var40, var15, var17);
-                double var29 = var15;
-                var40 = var35 - this.player.x;
-                var15 = var37 - this.player.y;
-                if (var15 > -0.5 || var15 < 0.5) {
-                    var15 = 0.0;
+                double var35 = var21;
+                var19 = var41 - this.player.x;
+                var21 = var43 - this.player.y;
+                if (var21 > -0.5 || var21 < 0.5) {
+                    var21 = 0.0;
                 }
 
-                var17 = var9 - this.player.z;
-                var25 = var40 * var40 + var15 * var15 + var17 * var17;
-                boolean var31 = false;
-                if (var25 > 0.0625 && !this.player.isSleeping() && !this.player.interactionManager.isCreative()) {
-                    var31 = true;
+                var23 = var15 - this.player.z;
+                var31 = var19 * var19 + var21 * var21 + var23 * var23;
+                boolean var37 = false;
+                if (var31 > 0.0625 && !this.player.isSleeping() && !this.player.interactionManager.isCreative()) {
+                    var37 = true;
                     LOGGER.warn(this.player.getName() + " moved wrongly!");
                 }
 
-                this.player.updatePositionAndAngles(var35, var37, var9, var11, var12);
+                this.player.updatePositionAndAngles(var41, var43, var15, var17, var18);
+                this.player.tickNonRidingMovementRelatedStats(this.player.x - var3, this.player.y - var5, this.player.z - var7);
                 if (!this.player.noClip) {
-                    boolean var32 = var2.getCollisions(this.player, this.player.shape.contract(var27, var27, var27)).isEmpty();
-                    if (var28 && (var31 || !var32) && !this.player.isSleeping()) {
-                        this.teleport(this.teleportTargetX, this.teleportTargetY, this.teleportTargetZ, var11, var12);
+                    boolean var38 = var2.getCollisions(this.player, this.player.getShape().contract(var33, var33, var33)).isEmpty();
+                    if (var34 && (var37 || !var38) && !this.player.isSleeping()) {
+                        this.teleport(this.teleportTargetX, this.teleportTargetY, this.teleportTargetZ, var17, var18);
                         return;
                     }
                 }
 
-                Box var45 = this.player.shape.grown(var27, var27, var27).expanded(0.0, -0.55, 0.0);
-                if (this.server.isFlightEnabled() || this.player.abilities.canFly || var2.containsNonAir(var45)) {
+                Box var50 = this.player.getShape().grown(var33, var33, var33).expanded(0.0, -0.55, 0.0);
+                if (this.server.isFlightEnabled() || this.player.abilities.canFly || var2.containsNonAir(var50)) {
                     this.floatingTime = 0;
-                } else if (var29 >= -0.03125) {
+                } else if (var35 >= -0.03125) {
                     this.floatingTime++;
                     if (this.floatingTime > 80) {
                         LOGGER.warn(this.player.getName() + " was kicked for floating too long!");
@@ -318,7 +312,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
 
                 this.player.onGround = var1.getOnGround();
                 this.server.getPlayerManager().move(this.player);
-                this.player.handleFall(this.player.y - var33, var1.getOnGround());
+                this.player.handleFall(this.player.y - var39, var1.getOnGround());
             } else if (this.ticks - this.requestedTeleportTime > 20) {
                 this.teleport(this.teleportTargetX, this.teleportTargetY, this.teleportTargetZ, this.player.yaw, this.player.pitch);
             }

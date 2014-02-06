@@ -121,6 +121,10 @@ public class WorldChunk {
         return var1 == this.chunkX && var2 == this.chunkZ;
     }
 
+    public int getHeight(BlockPos var1) {
+        return this.getHeight(var1.getX() & 15, var1.getZ() & 15);
+    }
+
     public int getHeight(int var1, int var2) {
         return this.heightMap[var2 << 4 | var1];
     }
@@ -720,13 +724,13 @@ public class WorldChunk {
 
             for (int var9 = 0; var9 < var8.size(); var9++) {
                 Entity var10 = (Entity)var8.get(var9);
-                if (var10 != var1 && var10.shape.intersects(var2) && (var4 == null || var4.apply(var10))) {
+                if (var10 != var1 && var10.getShape().intersects(var2) && (var4 == null || var4.apply(var10))) {
                     var3.add(var10);
                     Entity[] var11 = var10.getParts();
                     if (var11 != null) {
                         for (int var12 = 0; var12 < var11.length; var12++) {
                             var10 = var11[var12];
-                            if (var10 != var1 && var10.shape.intersects(var2) && (var4 == null || var4.apply(var10))) {
+                            if (var10 != var1 && var10.getShape().intersects(var2) && (var4 == null || var4.apply(var10))) {
                                 var3.add(var10);
                             }
                         }
@@ -747,7 +751,7 @@ public class WorldChunk {
 
             for (int var9 = 0; var9 < var8.size(); var9++) {
                 Entity var10 = (Entity)var8.get(var9);
-                if (var1.isAssignableFrom(var10.getClass()) && var10.shape.intersects(var2) && (var4 == null || var4.apply(var10))) {
+                if (var1.isAssignableFrom(var10.getClass()) && var10.getShape().intersects(var2) && (var4 == null || var4.apply(var10))) {
                     var3.add(var10);
                 }
             }

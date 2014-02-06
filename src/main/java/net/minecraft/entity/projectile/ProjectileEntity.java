@@ -41,7 +41,7 @@ public abstract class ProjectileEntity extends Entity {
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRender(double var1) {
-        double var3 = this.shape.getAverageSideLength() * 4.0;
+        double var3 = this.getShape().getAverageSideLength() * 4.0;
         var3 *= 64.0;
         return var1 < var3 * var3;
     }
@@ -63,7 +63,6 @@ public abstract class ProjectileEntity extends Entity {
         this.setSize(1.0F, 1.0F);
         this.setPositionAndAngles(var2.x, var2.y, var2.z, var2.yaw, var2.pitch);
         this.setPosition(this.x, this.y, this.z);
-        this.eyeHeight = 0.0F;
         this.velocityX = this.velocityY = this.velocityZ = 0.0;
         var3 += this.random.nextGaussian() * 0.4;
         var5 += this.random.nextGaussian() * 0.4;
@@ -109,14 +108,14 @@ public abstract class ProjectileEntity extends Entity {
             }
 
             Entity var4 = null;
-            List var5 = this.world.getEntities(this, this.shape.expanded(this.velocityX, this.velocityY, this.velocityZ).grown(1.0, 1.0, 1.0));
+            List var5 = this.world.getEntities(this, this.getShape().expanded(this.velocityX, this.velocityY, this.velocityZ).grown(1.0, 1.0, 1.0));
             double var6 = 0.0;
 
             for (int var8 = 0; var8 < var5.size(); var8++) {
                 Entity var9 = (Entity)var5.get(var8);
                 if (var9.hasCollision() && (!var9.is(this.shooter) || this.inAirTicks >= 25)) {
                     float var10 = 0.3F;
-                    Box var11 = var9.shape.grown(var10, var10, var10);
+                    Box var11 = var9.getShape().grown(var10, var10, var10);
                     HitResult var12 = var11.clip(var1, var2);
                     if (var12 != null) {
                         double var13 = var1.distanceTo(var12.facePos);
@@ -268,12 +267,6 @@ public abstract class ProjectileEntity extends Entity {
         } else {
             return false;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public float getShadowHeightOffset() {
-        return 0.0F;
     }
 
     @Override

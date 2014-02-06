@@ -46,7 +46,7 @@ public class AttackGoal extends Goal {
     public void tick() {
         this.mob.getLookControl().setLookatValues(this.target, 30.0F, 30.0F);
         double var1 = this.mob.width * 2.0F * (this.mob.width * 2.0F);
-        double var3 = this.mob.squaredDistanceTo(this.target.x, this.target.shape.minY, this.target.z);
+        double var3 = this.mob.squaredDistanceTo(this.target.x, this.target.getShape().minY, this.target.z);
         double var5 = 0.8;
         if (var3 > var1 && var3 < 16.0) {
             var5 = 1.33;

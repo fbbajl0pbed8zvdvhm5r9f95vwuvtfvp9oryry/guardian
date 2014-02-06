@@ -71,9 +71,9 @@ public class FlowerPotRenderer extends BlockRenderer {
                     var3.color(var6, var7, var8);
                 }
 
-                if (var20 == 1) {
+                if (var20 == 43) {
                     this.tesselateCross(this.getSprite(var19, Direction.DOWN, var18), var29, var30, var13, 0.75F);
-                } else if (var20 == 13) {
+                } else if (var20 == 43) {
                     this.renderFaceAlways = true;
                     float var24 = 0.125F;
                     this.prepare(0.5F - var24, 0.0, 0.5F - var24, 0.5F + var24, 0.25, 0.5F + var24);

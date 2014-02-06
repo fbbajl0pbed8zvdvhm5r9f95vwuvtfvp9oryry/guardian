@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
-enum BlockRenderer__SizeData {
+public enum BlockRenderer__SizeData {
     DOWN(Direction.DOWN, false),
     UP(Direction.UP, false),
     NORTH(Direction.NORTH, false),
@@ -19,7 +19,7 @@ enum BlockRenderer__SizeData {
     FLIP_WEST(Direction.WEST, true),
     FLIP_EAST(Direction.EAST, true);
 
-    private final int shape;
+    protected final int shape;
 
     BlockRenderer__SizeData(Direction var3, boolean var4) {
         this.shape = var3.getId() + (var4 ? Direction.values().length : 0);

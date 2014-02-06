@@ -98,7 +98,7 @@ public class HopperBlock extends BlockWithBlockEntity {
 
         HopperBlockEntity var8 = getHopperBlockEntity(var1, var2);
         if (var8 != null) {
-            var3.openLockableMenu(var8);
+            var3.openChestMenu(var8);
         }
 
         return true;

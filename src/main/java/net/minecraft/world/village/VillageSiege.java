@@ -132,7 +132,7 @@ public class VillageSiege {
         ZombieEntity var2;
         try {
             var2 = new ZombieEntity(this.world);
-            var2.initialize(null);
+            var2.initialize(this.world.getLocalDifficulty(new BlockPos(var2)), null);
             var2.setType(false);
         } catch (Exception var4) {
             var4.printStackTrace();

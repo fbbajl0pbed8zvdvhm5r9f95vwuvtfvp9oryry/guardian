@@ -28,6 +28,7 @@ import net.minecraft.item.Items;
 import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 
 public class OcelotEntity extends TameableEntity {
@@ -35,7 +36,7 @@ public class OcelotEntity extends TameableEntity {
 
     public OcelotEntity(World var1) {
         super(var1);
-        this.setSize(0.6F, 0.8F);
+        this.setSize(0.6F, 0.7F);
         this.getNavigation().setCanFloat(true);
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(2, this.sitGoal);
@@ -80,11 +81,6 @@ public class OcelotEntity extends TameableEntity {
     @Override
     protected boolean canDespawn() {
         return !this.isTamed() && this.ticks > 2400;
-    }
-
-    @Override
-    public boolean aiEnabled() {
-        return true;
     }
 
     @Override
@@ -246,8 +242,10 @@ public class OcelotEntity extends TameableEntity {
             return false;
         }
 
-        if (this.world.isUnobstructed(this.shape) && this.world.getCollisions(this, this.shape).isEmpty() && !this.world.containsLiquid(this.shape)) {
-            BlockPos var1 = new BlockPos(this.x, this.shape.minY, this.z);
+        if (this.world.isUnobstructed(this.getShape())
+            && this.world.getCollisions(this, this.getShape()).isEmpty()
+            && !this.world.containsLiquid(this.getShape())) {
+            BlockPos var1 = new BlockPos(this.x, this.getShape().minY, this.z);
             if (var1.getY() < 63) {
                 return false;
             }
@@ -271,18 +269,18 @@ public class OcelotEntity extends TameableEntity {
     }
 
     @Override
-    public EntityData initialize(EntityData var1) {
-        var1 = super.initialize(var1);
+    public EntityData initialize(LocalDifficulty var1, EntityData var2) {
+        var2 = super.initialize(var1, var2);
         if (this.world.random.nextInt(7) == 0) {
-            for (int var2 = 0; var2 < 2; var2++) {
-                OcelotEntity var3 = new OcelotEntity(this.world);
-                var3.setPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
-                var3.setBreedingAge(-24000);
-                this.world.addEntity(var3);
+            for (int var3 = 0; var3 < 2; var3++) {
+                OcelotEntity var4 = new OcelotEntity(this.world);
+                var4.setPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
+                var4.setBreedingAge(-24000);
+                this.world.addEntity(var4);
             }
         }
 
-        return var1;
+        return var2;
     }
 }
 

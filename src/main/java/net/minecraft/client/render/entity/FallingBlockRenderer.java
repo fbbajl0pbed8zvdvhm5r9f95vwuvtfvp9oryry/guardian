@@ -37,28 +37,24 @@ public class FallingBlockRenderer extends EntityRenderer {
             this.bindTexture(var1);
             GL11.glDisable(2896);
             if (var11 instanceof AnvilBlock) {
-                BlockRenderDispatcher.INSTANCE.pushWorld(var10);
-                AnvilRenderer var16 = (AnvilRenderer)BlockRenderDispatcher.INSTANCE.getRenderer(Blocks.ANVIL);
+                AnvilRenderer var16 = (AnvilRenderer)BlockRenderDispatcher.INSTANCE.getRenderer(Blocks.ANVIL, var1.metadata);
                 Tesselator var17 = Tesselator.INSTANCE;
                 var17.begin();
-                var17.offset(-var13 - 0.5F, -var14 - 0.5F, -var15 - 0.5F);
-                var16.tesselateAnvil((AnvilBlock)var11, var12, var1.metadata);
+                var17.offset(-var13 - 0.5F, -var14, -var15 - 0.5F);
+                var16.tesselateAnvil((AnvilBlock)var11, var12, var10, var1.metadata);
                 var17.offset(0.0, 0.0, 0.0);
                 var17.end();
-                BlockRenderDispatcher.INSTANCE.popWorld();
             } else if (var11 instanceof DragonEggBlock) {
-                BlockRenderDispatcher.INSTANCE.pushWorld(var10);
-                DragonEggRenderer var18 = (DragonEggRenderer)BlockRenderDispatcher.INSTANCE.getRenderer(Blocks.DRAGON_EGG);
+                DragonEggRenderer var18 = (DragonEggRenderer)BlockRenderDispatcher.INSTANCE.getRenderer(Blocks.DRAGON_EGG, var1.metadata);
                 Tesselator var19 = Tesselator.INSTANCE;
                 var19.begin();
-                var19.offset(-var13 - 0.5F, -var14 - 0.5F, -var15 - 0.5F);
+                var19.offset(-var13 - 0.5F, -var14, -var15 - 0.5F);
                 var18.tesselateDragonEgg((DragonEggBlock)var11, var12);
                 var19.offset(0.0, 0.0, 0.0);
                 var19.end();
-                BlockRenderDispatcher.INSTANCE.popWorld();
             } else if (var11.getRenderType() != -1) {
-                BlockRenderDispatcher.INSTANCE.getRenderer(var11).prepare(var11);
-                BlockRenderDispatcher.INSTANCE.getRenderer(var11).tesselateFallingBlock(var11, var10, var12, var1.metadata);
+                BlockRenderDispatcher.INSTANCE.getRenderer(var11, var1.metadata).prepare(var11);
+                BlockRenderDispatcher.INSTANCE.getRenderer(var11, var1.metadata).tesselateFallingBlock(var11, var10, var12, var1.metadata);
             }
 
             GL11.glEnable(2896);

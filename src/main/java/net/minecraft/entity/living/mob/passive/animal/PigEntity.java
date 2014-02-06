@@ -43,11 +43,6 @@ public class PigEntity extends AnimalEntity {
     }
 
     @Override
-    public boolean aiEnabled() {
-        return true;
-    }
-
-    @Override
     protected void initAttributes() {
         super.initAttributes();
         this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(10.0);
