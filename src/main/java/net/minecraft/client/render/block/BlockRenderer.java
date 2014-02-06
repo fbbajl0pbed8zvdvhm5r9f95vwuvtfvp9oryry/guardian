@@ -37,6 +37,7 @@ public class BlockRenderer {
     protected boolean maxAmbientOcclusion;
     private final Minecraft minecraft;
     protected boolean ambientOcclusion;
+    protected boolean disableAmbientOcclusion = false;
     protected final BlockRenderer__AmbientOcclusionFace ambientOcclusionFace = new BlockRenderer__AmbientOcclusionFace(this);
     protected int vertex1Brightness;
     protected int vertex2Brightness;
@@ -320,7 +321,7 @@ public class BlockRenderer {
             var6 = var9;
         }
 
-        return Minecraft.isAmbientOcclusionEnabled() && var1.getLight() == 0
+        return Minecraft.isAmbientOcclusionEnabled() && var1.getLight() == 0 && !this.disableAmbientOcclusion
             ? this.tesselateWithAmbientOcclusion(var1, var2, var4, var5, var6, !this.maxAmbientOcclusion)
             : this.tesselateWithoutAmbientOcclusion(var1, var2, var4, var5, var6);
     }

@@ -109,6 +109,7 @@ public class EntityRenderDispatcher {
     public double cameraY;
     public double cameraZ;
     private boolean solidRender = false;
+    public static boolean renderShadow = true;
     public static boolean renderHitboxes;
 
     private EntityRenderDispatcher() {

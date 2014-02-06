@@ -5,7 +5,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FlowerPotBlock;
-import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.FlowerPotBlockEntity;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.texture.Sprite;
@@ -52,10 +51,10 @@ public class FlowerPotRenderer extends BlockRenderer {
         this.tesselateFace(var29, var30, var13 - 0.5 + var15, var5, Direction.SOUTH);
         this.tesselateFace(var29, var30, var13 + 0.5 - var15, var5, Direction.NORTH);
         this.tesselateFace(var29, var30 - 0.5 + var15 + 0.1875, var13, this.getTopSprite(Blocks.DIRT), Direction.UP);
-        BlockEntity var16 = this.world.getBlockEntity(var2);
+        FlowerPotBlockEntity var16 = (FlowerPotBlockEntity)this.world.getBlockEntity(var2);
         if (var16 != null && var16 instanceof FlowerPotBlockEntity) {
-            Item var17 = ((FlowerPotBlockEntity)var16).getPlant();
-            int var18 = ((FlowerPotBlockEntity)var16).getMetadata();
+            Item var17 = var16.getPlant();
+            int var18 = var16.getMetadata();
             if (var17 instanceof BlockItem) {
                 Block var19 = Block.byItem(var17);
                 int var20 = var19.getRenderType();
@@ -71,9 +70,7 @@ public class FlowerPotRenderer extends BlockRenderer {
                     var3.color(var6, var7, var8);
                 }
 
-                if (var20 == 43) {
-                    this.tesselateCross(this.getSprite(var19, Direction.DOWN, var18), var29, var30, var13, 0.75F);
-                } else if (var20 == 43) {
+                if (var19 == Blocks.CACTUS) {
                     this.renderFaceAlways = true;
                     float var24 = 0.125F;
                     this.prepare(0.5F - var24, 0.0, 0.5F - var24, 0.5F + var24, 0.25, 0.5F + var24);
@@ -84,6 +81,8 @@ public class FlowerPotRenderer extends BlockRenderer {
                     this.tesselateBlock(var19, var2);
                     this.renderFaceAlways = false;
                     this.prepare(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
+                } else {
+                    this.tesselateCross(this.getSprite(var19, Direction.DOWN, var18), var29, var30, var13, 0.75F);
                 }
 
                 var3.addOffset(-var21 / 16.0F, -var22 / 16.0F, -var23 / 16.0F);

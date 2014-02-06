@@ -11,6 +11,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.ComparatorRenderer;
 import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.client.resource.model.BakedModel;
 import net.minecraft.util.crash.CrashException;
@@ -30,6 +31,9 @@ public class BlockRenderDispatcher {
     public static BlockRenderDispatcher INSTANCE = new BlockRenderDispatcher();
     private List renderers = Lists.newArrayList();
     private BlockModelRenderer modelRenderer = new BlockModelRenderer();
+    private BakedModel model;
+    private Sprite sprite = null;
+    private boolean missingModel = false;
 
     private BlockRenderDispatcher() {
         this.register(0, new BlockRenderer());
@@ -182,6 +186,8 @@ public class BlockRenderDispatcher {
         this.registerModel(Blocks.TORCH, 5, var2);
         this.registerModel(Blocks.REDSTONE_TORCH, 5, var2);
         this.registerModel(Blocks.UNLIT_REDSTONE_TORCH, 5, var2);
+        this.sprite = ((TextureAtlas)Minecraft.getInstance().getTextureManager().get(TextureAtlas.BLOCKS_LOCATION)).getSprite("missingno");
+        this.model = loadModel(var1, "missingno");
     }
 
     private void registerColoredBlockModels(Block var1, BakedModel var2) {
@@ -199,7 +205,12 @@ public class BlockRenderDispatcher {
         if (var5 != -1) {
             BlockRenderer var6 = this.getRenderer(var1, var4.getBlockMetadata(var2));
             var6.setWorld(var4);
-            var6.setForcedSprite(var3);
+            if (this.missingModel) {
+                var6.setForcedSprite(this.sprite);
+            } else {
+                var6.setForcedSprite(var3);
+            }
+
             var6.tesselateInWorld(var1, var2);
             var6.clearForcedSprite();
         }
@@ -233,7 +244,14 @@ public class BlockRenderDispatcher {
     public BlockRenderer getRenderer(Block var1, int var2) {
         int var3 = var1.getRenderType();
         if (var3 == 43) {
-            this.modelRenderer.setModel((BakedModel)MODEL_REGISTRY.get(this.getReference(var1, var2)));
+            BakedModel var4 = (BakedModel)MODEL_REGISTRY.get(this.getReference(var1, var2));
+            this.missingModel = var4 == null;
+            if (this.missingModel) {
+                this.modelRenderer.setModel(this.model);
+            } else {
+                this.modelRenderer.setModel(var4);
+            }
+
             return this.modelRenderer;
         } else {
             return (BlockRenderer)this.renderers.get(var1.getRenderType());
@@ -254,8 +272,17 @@ public class BlockRenderDispatcher {
 
         try {
             BlockRenderer var6 = this.getRenderer(var1, var5);
+            if (this.missingModel) {
+                var6.setForcedSprite(this.sprite);
+            }
+
             var6.setWorld(var3);
-            return var6.tesselateInWorld(var1, var2);
+            boolean var10 = var6.tesselateInWorld(var1, var2);
+            if (this.missingModel) {
+                var6.clearForcedSprite();
+            }
+
+            return var10;
         } catch (Throwable var9) {
             CrashReport var7 = CrashReport.of(var9, "Tesselating block in world");
             CrashReportCategory var8 = var7.addCategory("Block being tesselated");
@@ -267,7 +294,15 @@ public class BlockRenderDispatcher {
     public void renderAsItem(Block var1, int var2, float var3) {
         int var4 = var1.getRenderType();
         if (var4 != -1 && (var4 < this.renderers.size() || var4 == 43)) {
-            this.getRenderer(var1, var2).tesselateAsItem(var1, var2, var3);
+            BlockRenderer var5 = this.getRenderer(var1, var2);
+            if (this.missingModel) {
+                var5.setForcedSprite(this.sprite);
+            }
+
+            var5.tesselateAsItem(var1, var2, var3);
+            if (this.missingModel) {
+                var5.clearForcedSprite();
+            }
         }
     }
 

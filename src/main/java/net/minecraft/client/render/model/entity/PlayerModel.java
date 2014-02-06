@@ -92,6 +92,11 @@ public class PlayerModel extends HumanoidModel {
         copyRotation(this.leftArm, this.leftSleeve);
         copyRotation(this.rightArm, this.rightSleeve);
         copyRotation(this.body, this.jacket);
+        if (var7.isSneaking()) {
+            this.cape.y = 2.0F;
+        } else {
+            this.cape.y = 0.0F;
+        }
     }
 
     public void renderRightArm() {

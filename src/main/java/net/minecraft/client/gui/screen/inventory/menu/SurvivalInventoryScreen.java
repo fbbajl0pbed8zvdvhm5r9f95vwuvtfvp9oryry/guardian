@@ -84,7 +84,9 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen {
         var5.lastHeadYaw = var5.yaw;
         GL11.glTranslatef(0.0F, 0.0F, 0.0F);
         EntityRenderDispatcher.INSTANCE.cameraYaw = 180.0F;
+        EntityRenderDispatcher.renderShadow = false;
         EntityRenderDispatcher.INSTANCE.render(var5, 0.0, 0.0, 0.0, 0.0F, 1.0F);
+        EntityRenderDispatcher.renderShadow = true;
         var5.bodyYaw = var6;
         var5.yaw = var7;
         var5.pitch = var8;

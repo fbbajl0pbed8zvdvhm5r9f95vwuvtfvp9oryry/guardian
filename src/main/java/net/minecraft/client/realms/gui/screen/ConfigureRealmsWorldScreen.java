@@ -170,7 +170,7 @@ public class ConfigureRealmsWorldScreen extends Screen {
 
     private void openWorld() {
         Session var1 = this.minecraft.getSession();
-        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "14w06a", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "14w06b", Minecraft.getInstance().getNetworkProxy());
 
         try {
             Boolean var3 = var2.open(this.server.id);
@@ -188,7 +188,7 @@ public class ConfigureRealmsWorldScreen extends Screen {
 
     private void close() {
         Session var1 = this.minecraft.getSession();
-        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "14w06a", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "14w06b", Minecraft.getInstance().getNetworkProxy());
 
         try {
             boolean var3 = var2.close(this.server.id);
@@ -217,7 +217,7 @@ public class ConfigureRealmsWorldScreen extends Screen {
         if (var2 == 3) {
             if (var1) {
                 Session var3 = this.minecraft.getSession();
-                RealmsClient var4 = new RealmsClient(var3.getSessionId(), var3.getUsername(), "14w06a", Minecraft.getInstance().getNetworkProxy());
+                RealmsClient var4 = new RealmsClient(var3.getSessionId(), var3.getUsername(), "14w06b", Minecraft.getInstance().getNetworkProxy());
 
                 try {
                     var4.deleteInvite(this.server.id, this.playerName);

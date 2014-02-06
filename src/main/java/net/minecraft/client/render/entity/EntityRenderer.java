@@ -244,7 +244,7 @@ public abstract class EntityRenderer {
     }
 
     public void postRender(Entity var1, double var2, double var4, double var6, float var8, float var9) {
-        if (this.dispatcher.options.fancyGraphics && this.shadowSize > 0.0F && !var1.isInvisible()) {
+        if (this.dispatcher.options.fancyGraphics && this.shadowSize > 0.0F && !var1.isInvisible() && EntityRenderDispatcher.renderShadow) {
             double var10 = this.dispatcher.squaredDistanceToCamera(var1.x, var1.y, var1.z);
             float var12 = (float)((1.0 - var10 / 256.0) * this.shadowDarkness);
             if (var12 > 0.0F) {

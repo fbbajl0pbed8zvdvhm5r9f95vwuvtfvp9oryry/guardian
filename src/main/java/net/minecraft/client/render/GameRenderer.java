@@ -810,7 +810,7 @@ public class GameRenderer implements ResourceReloadListener {
         }
     }
 
-    private float getNightVisionScale(PlayerEntity var1, float var2) {
+    private float getNightVisionScale(LivingEntity var1, float var2) {
         int var3 = var1.getEffectInstance(StatusEffect.NIGHTVISION).getDuration();
         return var3 > 200 ? 1.0F : 0.7F + MathHelper.sin((var3 - var2) * (float) Math.PI * 0.2F) * 0.3F;
     }
@@ -1498,7 +1498,7 @@ public class GameRenderer implements ResourceReloadListener {
         }
 
         if (var3 instanceof LivingEntity && ((LivingEntity)var3).hasStatusEffect(StatusEffect.NIGHTVISION)) {
-            float var32 = this.getNightVisionScale(this.minecraft.player, var1);
+            float var32 = this.getNightVisionScale((LivingEntity)var3, var1);
             float var17 = 1.0F / this.fogRed;
             if (var17 > 1.0F / this.fogGreen) {
                 var17 = 1.0F / this.fogGreen;

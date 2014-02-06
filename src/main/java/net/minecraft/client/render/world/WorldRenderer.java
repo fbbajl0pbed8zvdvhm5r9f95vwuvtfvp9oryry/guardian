@@ -65,6 +65,7 @@ import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureManager;
+import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
@@ -1448,54 +1449,71 @@ public class WorldRenderer implements WorldEventListener {
                 Collections.sort(var6, var4);
             }
 
-            for (int var16 = var6.size() - 1; var16 >= 0; var16--) {
-                RenderChunk var18 = (RenderChunk)var6.get(var16);
-                var18.compile(var1);
-                var18.dirty = false;
+            for (int var18 = var6.size() - 1; var18 >= 0; var18--) {
+                RenderChunk var20 = (RenderChunk)var6.get(var18);
+
+                try {
+                    var20.compile(var1);
+                } catch (Throwable var17) {
+                    CrashReport var26 = CrashReport.of(var17, "Rebuilding primary chunks");
+                    CrashReportCategory var13 = var26.addCategory("Chunk being rebuilt");
+                    var13.add("Renderchunk location", new WorldRenderer__14597591(this, var20));
+                    throw new CrashException(var26);
+                }
+
+                var20.dirty = false;
             }
         }
 
         this.world.profiler.pop();
-        int var17 = 0;
+        int var19 = 0;
         this.world.profiler.push("rebuild");
 
-        for (int var19 = var3 - 1; var19 >= 0; var19--) {
-            RenderChunk var22 = var5[var19];
-            if (var22 != null) {
-                if (!var22.visible && var19 != var3 - 1) {
-                    var5[var19] = null;
+        for (int var21 = var3 - 1; var21 >= 0; var21--) {
+            RenderChunk var24 = var5[var21];
+            if (var24 != null) {
+                if (!var24.visible && var21 != var3 - 1) {
+                    var5[var21] = null;
                     var5[0] = null;
                     break;
                 }
 
-                var5[var19].compile(var1);
-                var5[var19].dirty = false;
-                var17++;
+                try {
+                    var24.compile(var1);
+                } catch (Throwable var16) {
+                    CrashReport var28 = CrashReport.of(var16, "Rebuilding secondary chunks");
+                    CrashReportCategory var14 = var28.addCategory("Chunk being rebuilt");
+                    var14.add("Renderchunk location", new WorldRenderer__07196886(this, var24));
+                    throw new CrashException(var28);
+                }
+
+                var24.dirty = false;
+                var19++;
             }
         }
 
         this.world.profiler.pop();
         this.world.profiler.push("cleanup");
-        int var20 = 0;
-        int var23 = 0;
+        int var22 = 0;
+        int var25 = 0;
 
-        for (int var24 = this.dirtyChunks.size(); var20 != var24; var20++) {
-            RenderChunk var13 = (RenderChunk)this.dirtyChunks.get(var20);
-            if (var13 != null) {
-                boolean var14 = false;
+        for (int var27 = this.dirtyChunks.size(); var22 != var27; var22++) {
+            RenderChunk var29 = (RenderChunk)this.dirtyChunks.get(var22);
+            if (var29 != null) {
+                boolean var30 = false;
 
-                for (int var15 = 0; var15 < var3 && !var14; var15++) {
-                    if (var13 == var5[var15]) {
-                        var14 = true;
+                for (int var15 = 0; var15 < var3 && !var30; var15++) {
+                    if (var29 == var5[var15]) {
+                        var30 = true;
                     }
                 }
 
-                if (!var14) {
-                    if (var23 != var20) {
-                        this.dirtyChunks.set(var23, var13);
+                if (!var30) {
+                    if (var25 != var22) {
+                        this.dirtyChunks.set(var25, var29);
                     }
 
-                    var23++;
+                    var25++;
                 }
             }
         }
@@ -1503,12 +1521,12 @@ public class WorldRenderer implements WorldEventListener {
         this.world.profiler.pop();
         this.world.profiler.push("trim");
 
-        while (--var20 >= var23) {
-            this.dirtyChunks.remove(var20);
+        while (--var22 >= var25) {
+            this.dirtyChunks.remove(var22);
         }
 
         this.world.profiler.pop();
-        return var7 == var8 + var17;
+        return var7 == var8 + var19;
     }
 
     public void renderMiningProgress(Tesselator var1, Entity var2, float var3) {
@@ -1525,6 +1543,7 @@ public class WorldRenderer implements WorldEventListener {
             GL11.glAlphaFunc(516, 0.1F);
             GL11.glEnable(3008);
             var1.begin();
+            var1.format(DefaultVertexFormat.BLOCK);
             var1.offset(-var4, -var6, -var8);
             var1.uncolored();
             Iterator var10 = this.miningProgress.values().iterator();

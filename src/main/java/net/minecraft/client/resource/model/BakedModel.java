@@ -47,7 +47,7 @@ public class BakedModel {
 
             for (int var10 = 0; var10 < var18.size(); var10++) {
                 JsonObject var11 = var18.get(var10).getAsJsonObject();
-                var9[this.m_71428945(JsonUtils.getString(var11, "cullFacing").toLowerCase())]++;
+                var9[this.m_71428945(JsonUtils.getStringOrDefault(var11, "cullFacing", "none").toLowerCase())]++;
             }
 
             for (int var19 = 0; var19 < this.faces.length; var19++) {
@@ -58,7 +58,7 @@ public class BakedModel {
 
             for (int var20 = 0; var20 < var18.size(); var20++) {
                 JsonObject var21 = var18.get(var20).getAsJsonObject();
-                int var12 = this.m_71428945(JsonUtils.getString(var21, "cullFacing").toLowerCase());
+                int var12 = this.m_71428945(JsonUtils.getStringOrDefault(var21, "cullFacing", "none").toLowerCase());
                 this.faces[var12][var9[var12]] = new BakedModel__Quad(this, var21);
                 var9[var12]++;
             }
@@ -74,6 +74,10 @@ public class BakedModel {
     private int m_71428945(String var1) {
         Direction var2 = Direction.byKey(var1);
         return var2 == null ? Direction.values().length : var2.getId();
+    }
+
+    public final String getId() {
+        return this.id;
     }
 
     public BakedModel__Quad[] getQuads(int var1) {

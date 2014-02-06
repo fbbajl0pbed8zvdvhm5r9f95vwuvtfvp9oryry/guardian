@@ -14,7 +14,9 @@ public class SlimeRenderer extends BlockRenderer {
         double var3 = 0.1875;
         this.renderFaceAlways = true;
         this.prepare(0.1875, 0.1875, 0.1875, 0.8125, 0.8125, 0.8125);
+        this.disableAmbientOcclusion = true;
         this.tesselateBlock(var1, var2);
+        this.disableAmbientOcclusion = false;
         this.renderFaceAlways = false;
         this.prepare(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
         this.tesselateBlock(var1, var2);

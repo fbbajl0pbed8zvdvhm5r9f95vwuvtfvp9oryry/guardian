@@ -60,14 +60,19 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
     protected void canSurviveOrBreak(World var1, BlockPos var2) {
         if (!this.canSurvive(var1, var2)) {
             int var3 = var1.getBlockMetadata(var2);
-            if (!isBottomHalf(var3)) {
-                this.dropItems(var1, var2, var3, 0);
-                if (var1.getBlock(var2.up()) == this) {
-                    var1.setBlockWithMetadata(var2.up(), Blocks.AIR, 0, 2);
-                }
+            boolean var4 = isBottomHalf(var3);
+            BlockPos var5 = var4 ? var2 : var2.up();
+            BlockPos var6 = var4 ? var2.down() : var2;
+            if (var1.getBlock(var5) == this) {
+                var1.setBlockWithMetadata(var5, Blocks.AIR, 0, 3);
             }
 
-            var1.setBlockWithMetadata(var2, Blocks.AIR, 0, 2);
+            if (var1.getBlock(var6) == this) {
+                var1.setBlockWithMetadata(var6, Blocks.AIR, 0, 3);
+                if (!var4) {
+                    this.dropItems(var1, var6, var3, 0);
+                }
+            }
         }
     }
 
