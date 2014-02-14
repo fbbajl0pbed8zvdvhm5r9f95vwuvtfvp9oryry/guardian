@@ -659,6 +659,11 @@ public class Block {
         REGISTRY.register(165, "slime", new SlimeBlock().setKey("slime"));
         REGISTRY.register(166, "barrier", new BarrierBlock().setKey("barrier"));
         REGISTRY.register(
+            167,
+            "iron_trapdoor",
+            new TrapdoorBlock(Material.IRON).setStrength(5.0F).setSounds(METAL_SOUNDS).setKey("ironTrapdoor").disableStats().setSpriteName("iron_trapdoor")
+        );
+        REGISTRY.register(
             170,
             "hay_block",
             new HayBlock()
@@ -767,6 +772,11 @@ public class Block {
         }
 
         return this;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getMetadataForModel(WorldView var1, BlockPos var2) {
+        return var1.getBlockMetadata(var2);
     }
 
     protected Block setUnbreakable() {

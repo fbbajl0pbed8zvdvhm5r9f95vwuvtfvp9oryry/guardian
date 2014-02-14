@@ -49,7 +49,7 @@ public class Camera {
 
     public static Vec3d getPos(Entity var0, double var1) {
         double var3 = var0.lastX + (var0.x - var0.lastX) * var1;
-        double var5 = var0.lastY + (var0.y - var0.lastY) * var1 + var0.getEyeHeight();
+        double var5 = var0.lastY + (var0.y - var0.lastY) * var1;
         double var7 = var0.lastZ + (var0.z - var0.lastZ) * var1;
         double var9 = var3 + offset.x * 1.0;
         double var11 = var5 + offset.y * 1.0;
@@ -62,7 +62,7 @@ public class Camera {
         BlockPos var4 = new BlockPos(var3);
         Block var5 = var0.getBlock(var4);
         if (var5.getMaterial().isLiquid()) {
-            float var6 = LiquidBlock.getHeightLoss(var0.getBlockMetadata(var4)) - 0.11111111F;
+            float var6 = LiquidBlock.getHeightLoss(var0.getBlockMetadata(var4)) + 0.11111111F;
             float var7 = var4.getY() + 1 - var6;
             if (var3.y >= var7) {
                 var5 = var0.getBlock(var4.up());

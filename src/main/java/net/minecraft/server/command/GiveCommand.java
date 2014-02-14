@@ -65,9 +65,21 @@ public class GiveCommand extends AbstractCommand {
             }
         }
 
-        ItemEntity var11 = var3.dropItem(var7, false);
-        var11.setNoPickUpDelay();
-        var11.setOwner(var3.getName());
+        boolean var11 = var3.inventory.addItem(var7);
+        if (var11) {
+            var3.world.playSound(var3, "random.pop", 0.2F, ((var3.getRandom().nextFloat() - var3.getRandom().nextFloat()) * 0.7F + 1.0F) * 2.0F);
+        }
+
+        if (var11 && var7.size <= 0) {
+            var7.size = 1;
+            ItemEntity var13 = var3.dropItem(var7, false);
+            var13.makeFakeItem();
+        } else {
+            ItemEntity var12 = var3.dropItem(var7, false);
+            var12.setNoPickUpDelay();
+            var12.setOwner(var3.getName());
+        }
+
         sendSuccess(var1, this, "commands.give.success", var7.getDisplayName(), var5, var3.getName());
     }
 

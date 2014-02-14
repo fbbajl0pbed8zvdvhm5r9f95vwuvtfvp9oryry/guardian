@@ -46,12 +46,14 @@ public class OpenToLanScreen extends Screen {
         if (var1.id == 102) {
             this.minecraft.openScreen(this.parent);
         } else if (var1.id == 104) {
-            if (this.gameMode.equals("survival")) {
+            if (this.gameMode.equals("spectator")) {
                 this.gameMode = "creative";
             } else if (this.gameMode.equals("creative")) {
                 this.gameMode = "adventure";
-            } else {
+            } else if (this.gameMode.equals("adventure")) {
                 this.gameMode = "survival";
+            } else {
+                this.gameMode = "spectator";
             }
 
             this.updateButtonTexts();

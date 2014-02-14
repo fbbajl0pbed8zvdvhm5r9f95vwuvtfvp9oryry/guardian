@@ -242,7 +242,9 @@ public class Item {
             new FoodItem(4, 0.1F, true).setStatusEffect(StatusEffect.HUNGER.id, 30, 0, 0.8F).setKey("rottenFlesh").setSpriteName("rotten_flesh")
         );
         REGISTRY.register(368, "ender_pearl", new EnderPearlItem().setKey("enderPearl").setSpriteName("ender_pearl"));
-        REGISTRY.register(369, "blaze_rod", new Item().setKey("blazeRod").setCreativeModeTab(CreativeModeTab.MATERIALS).setSpriteName("blaze_rod"));
+        REGISTRY.register(
+            369, "blaze_rod", new Item().setKey("blazeRod").setCreativeModeTab(CreativeModeTab.MATERIALS).setSpriteName("blaze_rod").setHandheld()
+        );
         REGISTRY.register(
             370,
             "ghast_tear",

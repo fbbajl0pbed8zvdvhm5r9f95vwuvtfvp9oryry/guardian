@@ -152,6 +152,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         this.worlds = new ServerWorld[3];
         this.worldTickTimes = new long[this.worlds.length][100];
         WorldStorage var7 = this.worldStorageSource.get(var1, true);
+        this.findResourcePack(this.getWorldSaveName(), var7);
         WorldData var9 = var7.loadData();
         WorldSettings var8;
         if (var9 == null) {
@@ -234,6 +235,13 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         this.clearProgress();
     }
 
+    protected void findResourcePack(String var1, WorldStorage var2) {
+        File var3 = new File(var2.getDirectory(), "resources.zip");
+        if (var3.isFile()) {
+            this.setResourcePack("level://" + var1 + "/" + var3.getName());
+        }
+    }
+
     public abstract boolean shouldGenerateStructures();
 
     public abstract WorldSettings__GameMode getDefaultGameMode();
@@ -305,13 +313,13 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         return this.serverIp;
     }
 
+    public boolean isRunning() {
+        return this.running;
+    }
+
     @Environment(EnvType.SERVER)
     public void setServerIp(String var1) {
         this.serverIp = var1;
-    }
-
-    public boolean isRunning() {
-        return this.running;
     }
 
     public void stop() {
@@ -325,7 +333,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
                 long var1 = getTimeMillis();
                 long var51 = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus__Version("14w06b", 10));
+                this.status.setVersion(new ServerStatus__Version("14w07a", 11));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -541,6 +549,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         this.tickables.add(var1);
     }
 
+    public void start() {
+        new MinecraftServer__98761130(this, "Server thread").start();
+    }
+
     @Environment(EnvType.SERVER)
     public static void main(String[] var0) {
         Bootstrap.init();
@@ -619,10 +631,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         }
     }
 
-    public void start() {
-        new MinecraftServer__98761130(this, "Server thread").start();
-    }
-
     public File getFile(String var1) {
         return new File(this.getRunDir(), var1);
     }
@@ -649,6 +657,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         return this.serverIp;
     }
 
+    public String getGameVersion() {
+        return "14w07a";
+    }
+
     @Environment(EnvType.SERVER)
     public int getPort() {
         return this.serverPort;
@@ -657,10 +669,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     @Environment(EnvType.SERVER)
     public String getMotd() {
         return this.motd;
-    }
-
-    public String getGameVersion() {
-        return "14w06b";
     }
 
     public int getPlayerCount() {
@@ -678,6 +686,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     @Environment(EnvType.SERVER)
     public String getPlugins() {
         return "";
+    }
+
+    public String getServerModName() {
+        return "vanilla";
     }
 
     @Environment(EnvType.SERVER)
@@ -702,10 +714,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         if (this.isDebuggingEnabled()) {
             LOGGER.info(var1);
         }
-    }
-
-    public String getServerModName() {
-        return "vanilla";
     }
 
     public CrashReport populateCrashReport(CrashReport var1) {
@@ -780,13 +788,13 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         return this.serverPort;
     }
 
-    public String getUsername() {
-        return this.username;
-    }
-
     @Environment(EnvType.SERVER)
     public void setServerPort(int var1) {
         this.serverPort = var1;
+    }
+
+    public String getUsername() {
+        return this.username;
     }
 
     public void setUsername(String var1) {
@@ -805,10 +813,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         this.worldSaveName = var1;
     }
 
-    public void setKeyPair(KeyPair var1) {
-        this.keyPair = var1;
-    }
-
     @Environment(EnvType.CLIENT)
     public void setWorldName(String var1) {
         this.worldName = var1;
@@ -817,6 +821,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     @Environment(EnvType.CLIENT)
     public String getWorldName() {
         return this.worldName;
+    }
+
+    public void setKeyPair(KeyPair var1) {
+        this.keyPair = var1;
     }
 
     public void setDifficulty(Difficulty var1) {
@@ -876,7 +884,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         return this.resourcePackUrl;
     }
 
-    @Environment(EnvType.SERVER)
     public void setResourcePack(String var1) {
         this.resourcePackUrl = var1;
     }

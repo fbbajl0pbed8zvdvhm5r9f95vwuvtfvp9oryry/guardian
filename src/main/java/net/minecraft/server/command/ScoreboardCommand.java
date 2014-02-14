@@ -14,6 +14,7 @@ import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
+import net.minecraft.scoreboard.team.AbstractTeam__Visibility;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
@@ -113,16 +114,28 @@ public class ScoreboardCommand extends AbstractCommand {
                         }
 
                         this.resetScore(var1, var2, 2);
-                    } else {
-                        if (!var2[1].equalsIgnoreCase("enable")) {
-                            throw new IncorrectUsageException("commands.scoreboard.players.usage");
-                        }
-
+                    } else if (var2[1].equalsIgnoreCase("enable")) {
                         if (var2.length != 4) {
                             throw new IncorrectUsageException("commands.scoreboard.players.enable.usage");
                         }
 
                         this.enableTrigger(var1, var2, 2);
+                    } else if (var2[1].equalsIgnoreCase("test")) {
+                        if (var2.length != 5 && var2.length != 6) {
+                            throw new IncorrectUsageException("commands.scoreboard.players.test.usage");
+                        }
+
+                        this.testScore(var1, var2, 2);
+                    } else {
+                        if (!var2[1].equalsIgnoreCase("operation")) {
+                            throw new IncorrectUsageException("commands.scoreboard.players.usage");
+                        }
+
+                        if (var2.length != 7) {
+                            throw new IncorrectUsageException("commands.scoreboard.players.operation.usage");
+                        }
+
+                        this.modifyScore(var1, var2, 2);
                     }
 
                     return;
@@ -190,34 +203,45 @@ public class ScoreboardCommand extends AbstractCommand {
     }
 
     private boolean runWildcard(CommandSource var1, String[] var2) {
-        boolean var3 = false;
+        int var3 = -1;
 
         for (int var4 = 0; var4 < var2.length; var4++) {
             if (this.hasTargetSelectorAt(var2, var4) && "*".equals(var2[var4])) {
-                var3 = true;
-                break;
+                if (var3 >= 0) {
+                    throw new CommandException("commands.scoreboard.noMultiWildcard");
+                }
+
+                var3 = var4;
             }
         }
 
-        if (!var3) {
+        if (var3 < 0) {
             return false;
         }
 
-        String[] var8 = new String[var2.length];
+        Collection var12 = this.getScoreboard().getScoreOwners();
+        String var5 = var2[var3];
+        ArrayList var6 = Lists.newArrayList();
 
-        for (String var6 : this.getScoreboard().getScoreOwners()) {
-            for (int var7 = 0; var7 < var2.length; var7++) {
-                if ("*".equals(var2[var7])) {
-                    var8[var7] = var6;
-                } else {
-                    var8[var7] = var2[var7];
-                }
+        for (String var8 : var12) {
+            var2[var3] = var8;
+
+            try {
+                this.run(var1, var2);
+                var6.add(var8);
+            } catch (CommandException var11) {
+                TranslatableText var10 = new TranslatableText(var11.getMessage(), var11.getArgs());
+                var10.getStyle().setColor(Formatting.RED);
+                var1.sendMessage(var10);
             }
-
-            this.run(var1, var8);
         }
 
-        return true;
+        var2[var3] = var5;
+        if (var6.size() == 0) {
+            throw new IncorrectUsageException("commands.scoreboard.allMatchesFailed");
+        } else {
+            return true;
+        }
     }
 
     protected Scoreboard getScoreboard() {
@@ -322,14 +346,19 @@ public class ScoreboardCommand extends AbstractCommand {
         Team var4 = this.getTeam(var2[var3++]);
         if (var4 != null) {
             String var5 = var2[var3++].toLowerCase();
-            if (!var5.equalsIgnoreCase("color") && !var5.equalsIgnoreCase("friendlyfire") && !var5.equalsIgnoreCase("seeFriendlyInvisibles")) {
+            if (!var5.equalsIgnoreCase("color")
+                && !var5.equalsIgnoreCase("friendlyfire")
+                && !var5.equalsIgnoreCase("seeFriendlyInvisibles")
+                && !var5.equalsIgnoreCase("nametagVisibility")) {
                 throw new IncorrectUsageException("commands.scoreboard.teams.option.usage");
             }
 
             if (var2.length == 4) {
                 if (var5.equalsIgnoreCase("color")) {
                     throw new IncorrectUsageException("commands.scoreboard.teams.option.noValue", var5, listArgs(Formatting.getNames(true, false)));
-                } else if (!var5.equalsIgnoreCase("friendlyfire") && !var5.equalsIgnoreCase("seeFriendlyInvisibles")) {
+                } else if (!var5.equalsIgnoreCase("friendlyfire")
+                    && !var5.equalsIgnoreCase("seeFriendlyInvisibles")
+                    && !var5.equalsIgnoreCase("nametagVisibility")) {
                     throw new IncorrectUsageException("commands.scoreboard.teams.option.usage");
                 } else {
                     throw new IncorrectUsageException("commands.scoreboard.teams.option.noValue", var5, listArgs(Arrays.asList("true", "false")));
@@ -357,6 +386,13 @@ public class ScoreboardCommand extends AbstractCommand {
                     }
 
                     var4.setShowFriendlyInvisibles(var6.equalsIgnoreCase("true"));
+                } else if (var5.equalsIgnoreCase("nametagVisibility")) {
+                    AbstractTeam__Visibility var11 = AbstractTeam__Visibility.byKey(var6);
+                    if (var11 == null) {
+                        throw new IncorrectUsageException("commands.scoreboard.teams.option.noValue", var5, listArgs(AbstractTeam__Visibility.getKeys()));
+                    }
+
+                    var4.setNameTagVisibility(var11);
                 }
 
                 sendSuccess(var1, this, "commands.scoreboard.teams.option.success", var5, var4.getName(), var6);
@@ -609,6 +645,60 @@ public class ScoreboardCommand extends AbstractCommand {
         sendSuccess(var1, this, "commands.scoreboard.players.enable.success", var6.getName(), var5);
     }
 
+    protected void testScore(CommandSource var1, String[] var2, int var3) {
+        Scoreboard var4 = this.getScoreboard();
+        String var5 = parsePlayerName(var1, var2[var3++]);
+        ScoreboardObjective var6 = this.getObjective(var2[var3++], false);
+        if (!var4.hasScore(var5, var6)) {
+            throw new CommandException("commands.scoreboard.players.test.notFound", var6.getName(), var5);
+        }
+
+        int var7 = var2[var3].equals("*") ? Integer.MIN_VALUE : parseInt(var2[var3]);
+        int var8 = ++var3 < var2.length && !var2[var3].equals("*") ? parseInt(var2[var3], var7) : Integer.MAX_VALUE;
+        ScoreboardScore var9 = var4.getScore(var5, var6);
+        if (var9.get() >= var7 && var9.get() <= var8) {
+            sendSuccess(var1, this, "commands.scoreboard.players.test.success", var9.get(), var7, var8);
+        } else {
+            throw new CommandException("commands.scoreboard.players.test.failed", var9.get(), var7, var8);
+        }
+    }
+
+    protected void modifyScore(CommandSource var1, String[] var2, int var3) {
+        Scoreboard var4 = this.getScoreboard();
+        String var5 = parsePlayerName(var1, var2[var3++]);
+        ScoreboardObjective var6 = this.getObjective(var2[var3++], true);
+        String var7 = var2[var3++];
+        String var8 = parsePlayerName(var1, var2[var3++]);
+        ScoreboardObjective var9 = this.getObjective(var2[var3++], false);
+        ScoreboardScore var10 = var4.getScore(var5, var6);
+        if (!var4.hasScore(var8, var9)) {
+            throw new CommandException("commands.scoreboard.players.operation.notFound", var9.getName(), var8);
+        }
+
+        ScoreboardScore var11 = var4.getScore(var8, var9);
+        if (var7.equals("+=")) {
+            var10.set(var10.get() + var11.get());
+        } else if (var7.equals("-=")) {
+            var10.set(var10.get() - var11.get());
+        } else if (var7.equals("*=")) {
+            var10.set(var10.get() * var11.get());
+        } else if (var7.equals("/=")) {
+            if (var11.get() != 0) {
+                var10.set(var10.get() / var11.get());
+            }
+        } else {
+            if (!var7.equals("%=")) {
+                throw new CommandException("commands.scoreboard.players.operation.invalidOperation", var7);
+            }
+
+            if (var11.get() != 0) {
+                var10.set(var10.get() % var11.get());
+            }
+        }
+
+        sendSuccess(var1, this, "commands.scoreboard.players.operation.success");
+    }
+
     @Override
     public List getSuggestions(CommandSource var1, String[] var2) {
         if (var2.length == 1) {
@@ -631,7 +721,7 @@ public class ScoreboardCommand extends AbstractCommand {
                 }
             } else if (var2[1].equalsIgnoreCase("setdisplay")) {
                 if (var2.length == 3) {
-                    return suggestMatching(var2, "list", "sidebar", "belowName");
+                    return suggestMatching(var2, Scoreboard.getDisplayLocations());
                 }
 
                 if (var2.length == 4) {
@@ -640,7 +730,7 @@ public class ScoreboardCommand extends AbstractCommand {
             }
         } else if (var2[0].equalsIgnoreCase("players")) {
             if (var2.length == 2) {
-                return suggestMatching(var2, "set", "add", "remove", "reset", "list", "enable");
+                return suggestMatching(var2, "set", "add", "remove", "reset", "list", "enable", "test", "operation");
             }
 
             if (!var2[1].equalsIgnoreCase("set")
@@ -655,7 +745,29 @@ public class ScoreboardCommand extends AbstractCommand {
                     if (var2.length == 4) {
                         return suggestMatching(var2, this.getTriggers());
                     }
-                } else if (var2[1].equalsIgnoreCase("list") && var2.length == 3) {
+                } else if (!var2[1].equalsIgnoreCase("list") && !var2[1].equalsIgnoreCase("test")) {
+                    if (var2[1].equalsIgnoreCase("operation")) {
+                        if (var2.length == 3) {
+                            return suggestMatching(var2, this.getScoreboard().getScoreOwners());
+                        }
+
+                        if (var2.length == 4) {
+                            return suggestMatching(var2, this.getObjectives(true));
+                        }
+
+                        if (var2.length == 5) {
+                            return suggestMatching(var2, "+=", "-=", "*=", "/=", "%=");
+                        }
+
+                        if (var2.length == 6) {
+                            return suggestMatching(var2, MinecraftServer.getInstance().getPlayerNames());
+                        }
+
+                        if (var2.length == 7) {
+                            return suggestMatching(var2, this.getObjectives(false));
+                        }
+                    }
+                } else if (var2.length == 3) {
                     return suggestMatching(var2, this.getScoreboard().getScoreOwners());
                 }
             } else {
@@ -692,12 +804,16 @@ public class ScoreboardCommand extends AbstractCommand {
                         }
 
                         if (var2.length == 4) {
-                            return suggestMatching(var2, "color", "friendlyfire", "seeFriendlyInvisibles");
+                            return suggestMatching(var2, "color", "friendlyfire", "seeFriendlyInvisibles", "nametagVisibility");
                         }
 
                         if (var2.length == 5) {
                             if (var2[3].equalsIgnoreCase("color")) {
                                 return suggestMatching(var2, Formatting.getNames(true, false));
+                            }
+
+                            if (var2[3].equalsIgnoreCase("nametagVisibility")) {
+                                return suggestMatching(var2, AbstractTeam__Visibility.getKeys());
                             }
 
                             if (var2[3].equalsIgnoreCase("friendlyfire") || var2[3].equalsIgnoreCase("seeFriendlyInvisibles")) {
@@ -743,7 +859,7 @@ public class ScoreboardCommand extends AbstractCommand {
     @Override
     public boolean hasTargetSelectorAt(String[] var1, int var2) {
         if (var1[0].equalsIgnoreCase("players")) {
-            return var2 == 2;
+            return var1.length > 1 && var1[1].equalsIgnoreCase("operation") ? var2 == 2 || var2 == 5 : var2 == 2;
         } else {
             return !var1[0].equalsIgnoreCase("teams") ? false : var2 == 2 || var2 == 3;
         }

@@ -205,7 +205,7 @@ public class PathFinder {
                     BlockPos var13 = new BlockPos(var10, var11, var12);
                     Block var14 = var0.world.getBlock(var13);
                     if (var14.getMaterial() != Material.AIR) {
-                        if (var14 == Blocks.TRAPDOOR) {
+                        if (var14 == Blocks.TRAPDOOR || var14 == Blocks.IRON_TRAPDOOR) {
                             var8 = true;
                         } else if (var14 != Blocks.FLOWING_WATER && var14 != Blocks.WATER) {
                             if (!var7 && var14 == Blocks.WOODEN_DOOR) {
@@ -229,7 +229,7 @@ public class PathFinder {
                                 return -3;
                             }
 
-                            if (var14 == Blocks.TRAPDOOR) {
+                            if (var14 == Blocks.TRAPDOOR || var14 == Blocks.IRON_TRAPDOOR) {
                                 return -4;
                             }
 

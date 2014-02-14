@@ -1,6 +1,7 @@
 package net.minecraft.client.twitch;
 
 import com.google.common.collect.Maps;
+import com.mojang.authlib.properties.Property;
 import java.util.Map;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
@@ -62,7 +63,7 @@ public class Twitch implements BroadcastController__Listener, TwitchChat__Listen
     private TwitchStream__ErrorReason errorReason = TwitchStream__ErrorReason.ERROR;
     private static boolean f_13007754;
 
-    public Twitch(Minecraft var1, String var2) {
+    public Twitch(Minecraft var1, Property var2) {
         this.minecraft = var1;
         this.broadcastController = new BroadcastController();
         this.chat = new TwitchChat();
@@ -71,7 +72,7 @@ public class Twitch implements BroadcastController__Listener, TwitchChat__Listen
         this.broadcastController.m_71163364("nmt37qblda36pvonovdkbopzfzw3wlq");
         this.chat.m_10249476("nmt37qblda36pvonovdkbopzfzw3wlq");
         this.title.getStyle().setColor(Formatting.DARK_PURPLE);
-        if (Strings.isNotEmpty(var2) && GLX.useFramebufferObjects) {
+        if (var2 != null && Strings.isNotEmpty(var2.getValue()) && GLX.useFramebufferObjects) {
             Twitch__46965782 var3 = new Twitch__46965782(this, "Twitch authenticator", var2);
             var3.setDaemon(true);
             var3.start();

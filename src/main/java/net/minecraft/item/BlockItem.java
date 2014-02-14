@@ -5,9 +5,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -64,6 +66,7 @@ public class BlockItem extends Item {
             int var11 = this.block.getPlacementMetadata(var3, var4, var5, var6, var7, var8, var10);
             if (var3.setBlockWithMetadata(var4, this.block, var11, 3)) {
                 if (var3.getBlock(var4) == this.block) {
+                    setBlockNbt(var3, var4, var1);
                     this.block.onPlaced(var3, var4, var2, var1);
                     this.block.onPlaced(var3, var4, var11);
                 }
@@ -85,9 +88,24 @@ public class BlockItem extends Item {
         }
     }
 
-    @Override
-    public String getTranslationKey(ItemStack var1) {
-        return this.block.getTranslationKey();
+    public static void setBlockNbt(World var0, BlockPos var1, ItemStack var2) {
+        if (var2.hasNbt() && var2.getNbt().contains("BlockEntityTag", 10)) {
+            BlockEntity var3 = var0.getBlockEntity(var1);
+            if (var3 != null) {
+                NbtCompound var4 = new NbtCompound();
+                NbtCompound var5 = (NbtCompound)var4.copy();
+                var3.writeNbt(var4);
+                NbtCompound var6 = (NbtCompound)var2.getNbt().get("BlockEntityTag");
+                var4.merge(var6);
+                var4.putInt("x", var1.getX());
+                var4.putInt("y", var1.getY());
+                var4.putInt("z", var1.getZ());
+                if (!var4.equals(var5)) {
+                    var3.readNbt(var4);
+                    var3.markDirty();
+                }
+            }
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -100,6 +118,11 @@ public class BlockItem extends Item {
         }
 
         return var1.canPlace(this.block, var2, false, var3, null, var5);
+    }
+
+    @Override
+    public String getTranslationKey(ItemStack var1) {
+        return this.block.getTranslationKey();
     }
 
     @Override

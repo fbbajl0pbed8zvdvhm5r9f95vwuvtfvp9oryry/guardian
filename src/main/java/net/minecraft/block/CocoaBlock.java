@@ -34,12 +34,9 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
     }
 
     @Environment(EnvType.CLIENT)
-    public Sprite setSprite(int var1) {
-        if (var1 < 0 || var1 >= this.cocoaSprite.length) {
-            var1 = this.cocoaSprite.length - 1;
-        }
-
-        return this.cocoaSprite[var1];
+    @Override
+    public Sprite getSprite(WorldView var1, BlockPos var2, Direction var3) {
+        return this.cocoaSprite[getNextGrowthStage(var1.getBlockMetadata(var2))];
     }
 
     @Override
@@ -64,7 +61,7 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
 
     @Override
     public int getRenderType() {
-        return 28;
+        return 43;
     }
 
     @Override

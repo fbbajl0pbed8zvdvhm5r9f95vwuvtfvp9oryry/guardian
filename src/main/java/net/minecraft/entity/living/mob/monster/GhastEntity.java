@@ -43,6 +43,14 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
     }
 
     @Override
+    public void tick() {
+        super.tick();
+        if (!this.world.isClient && this.world.getDifficulty() == Difficulty.PEACEFUL) {
+            this.remove();
+        }
+    }
+
+    @Override
     public boolean takeDamage(DamageSource var1, float var2) {
         if (this.isInvulnerable(var1)) {
             return false;

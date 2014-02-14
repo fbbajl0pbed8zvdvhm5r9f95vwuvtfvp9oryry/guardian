@@ -165,6 +165,7 @@ public class Blocks {
     public static final Block DROPPER;
     public static final Block STAINED_HARDENED_CLAY;
     public static final Block BARRIER;
+    public static final Block IRON_TRAPDOOR;
     public static final Block HAY;
     public static final Block CARPET;
     public static final Block HARDENED_CLAY;
@@ -344,6 +345,7 @@ public class Blocks {
         DROPPER = (Block)Block.REGISTRY.get("dropper");
         STAINED_HARDENED_CLAY = (Block)Block.REGISTRY.get("stained_hardened_clay");
         BARRIER = (Block)Block.REGISTRY.get("barrier");
+        IRON_TRAPDOOR = (Block)Block.REGISTRY.get("iron_trapdoor");
         HAY = (Block)Block.REGISTRY.get("hay_block");
         CARPET = (Block)Block.REGISTRY.get("carpet");
         HARDENED_CLAY = (Block)Block.REGISTRY.get("hardened_clay");

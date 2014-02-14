@@ -51,6 +51,9 @@ public class HttpTexture extends SimpleTexture {
 
     public void setImage(BufferedImage var1) {
         this.image = var1;
+        if (this.processor != null) {
+            this.processor.onTextureDownloaded();
+        }
     }
 
     @Override
@@ -66,7 +69,7 @@ public class HttpTexture extends SimpleTexture {
                 try {
                     this.image = ImageIO.read(this.fle);
                     if (this.processor != null) {
-                        this.image = this.processor.process(this.image);
+                        this.setImage(this.processor.process(this.image));
                     }
                 } catch (IOException var3) {
                     LOGGER.error("Couldn't load skin " + this.fle, var3);
@@ -82,11 +85,6 @@ public class HttpTexture extends SimpleTexture {
         this.downloader = new HttpTexture__34366662(this, "Texture Downloader #" + threadIdCounter.incrementAndGet());
         this.downloader.setDaemon(true);
         this.downloader.start();
-    }
-
-    public boolean isUploaded() {
-        this.upload();
-        return this.uploaded;
     }
 }
 

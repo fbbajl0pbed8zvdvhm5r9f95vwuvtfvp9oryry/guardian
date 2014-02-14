@@ -53,6 +53,7 @@ public class IntegratedServer extends MinecraftServer {
         this.worlds = new ServerWorld[3];
         this.worldTickTimes = new long[this.worlds.length][100];
         WorldStorage var7 = this.getWorldStorageSource().get(var1, true);
+        this.findResourcePack(this.getWorldSaveName(), var7);
         WorldData var8 = var7.loadData();
         if (var8 == null) {
             var8 = new WorldData(this.settings, var2);
@@ -95,7 +96,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean init() {
-        LOGGER.info("Starting integrated minecraft server version 14w06b");
+        LOGGER.info("Starting integrated minecraft server version 14w07a");
         this.setOnlineMode(false);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);

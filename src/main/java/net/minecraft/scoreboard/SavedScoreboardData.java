@@ -4,6 +4,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
+import net.minecraft.scoreboard.team.AbstractTeam__Visibility;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.text.Formatting;
 import net.minecraft.world.saveddata.SavedData;
@@ -66,6 +67,13 @@ public class SavedScoreboardData extends SavedData {
                 var4.setShowFriendlyInvisibles(var3.getBoolean("SeeFriendlyInvisibles"));
             }
 
+            if (var3.contains("NameTagVisibility", 8)) {
+                AbstractTeam__Visibility var5 = AbstractTeam__Visibility.byKey(var3.getString("NameTagVisibility"));
+                if (var5 != null) {
+                    var4.setNameTagVisibility(var5);
+                }
+            }
+
             this.readTeamMembersFromNbt(var4, var3.getList("Players", 8));
         }
     }
@@ -77,7 +85,7 @@ public class SavedScoreboardData extends SavedData {
     }
 
     protected void readDisplaySlotsFromNbt(NbtCompound var1) {
-        for (int var2 = 0; var2 < 3; var2++) {
+        for (int var2 = 0; var2 < 19; var2++) {
             if (var1.contains("slot_" + var2, 8)) {
                 String var3 = var1.getString("slot_" + var2);
                 ScoreboardObjective var4 = this.scoreboard.getObjective(var3);
@@ -134,6 +142,7 @@ public class SavedScoreboardData extends SavedData {
             var5.putString("Suffix", var4.getSuffix());
             var5.putBoolean("AllowFriendlyFire", var4.allowFriendlyFire());
             var5.putBoolean("SeeFriendlyInvisibles", var4.showFriendlyInvisibles());
+            var5.putString("NameTagVisibility", var4.getNameTagVisibility().key);
             NbtList var6 = new NbtList();
 
             for (String var8 : var4.getMembers()) {
@@ -151,7 +160,7 @@ public class SavedScoreboardData extends SavedData {
         NbtCompound var2 = new NbtCompound();
         boolean var3 = false;
 
-        for (int var4 = 0; var4 < 3; var4++) {
+        for (int var4 = 0; var4 < 19; var4++) {
             ScoreboardObjective var5 = this.scoreboard.getDisplayObjective(var4);
             if (var5 != null) {
                 var2.putString("slot_" + var4, var5.getName());

@@ -808,7 +808,7 @@ public abstract class Entity {
         int var6 = MathHelper.floor(this.z);
         Block var7 = this.world.getBlock(new BlockPos(var4, var5, var6));
         if (var7.getMaterial() == var1) {
-            float var8 = LiquidBlock.getHeightLoss(this.world.getBlockMetadata(new BlockPos(var4, var5, var6))) - 0.11111111F;
+            float var8 = LiquidBlock.getHeightLoss(this.world.getBlockMetadata(new BlockPos(var4, var5, var6))) + 0.11111111F;
             float var9 = var5 + 1 - var8;
             return var2 < var9;
         } else {

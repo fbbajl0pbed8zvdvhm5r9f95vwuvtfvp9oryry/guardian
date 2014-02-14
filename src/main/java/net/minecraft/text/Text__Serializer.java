@@ -28,12 +28,12 @@ public class Text__Serializer implements JsonDeserializer, JsonSerializer {
                 JsonArray var11 = var1.getAsJsonArray();
                 Text var12 = null;
 
-                for (JsonElement var16 : var11) {
-                    Text var17 = this.deserialize(var16, var16.getClass(), var3);
+                for (JsonElement var17 : var11) {
+                    Text var18 = this.deserialize(var17, var17.getClass(), var3);
                     if (var12 == null) {
-                        var12 = var17;
+                        var12 = var18;
                     } else {
-                        var12.append(var17);
+                        var12.append(var18);
                     }
                 }
 
@@ -46,11 +46,7 @@ public class Text__Serializer implements JsonDeserializer, JsonSerializer {
             BaseText var5;
             if (var4.has("text")) {
                 var5 = new LiteralText(var4.get("text").getAsString());
-            } else {
-                if (!var4.has("translate")) {
-                    throw new JsonParseException("Don't know how to turn " + var1.toString() + " into a Component");
-                }
-
+            } else if (var4.has("translate")) {
                 String var6 = var4.get("translate").getAsString();
                 if (var4.has("with")) {
                     JsonArray var7 = var4.getAsJsonArray("with");
@@ -70,16 +66,27 @@ public class Text__Serializer implements JsonDeserializer, JsonSerializer {
                 } else {
                     var5 = new TranslatableText(var6);
                 }
+            } else {
+                if (!var4.has("score")) {
+                    throw new JsonParseException("Don't know how to turn " + var1.toString() + " into a Component");
+                }
+
+                JsonObject var13 = var4.getAsJsonObject("score");
+                if (!var13.has("name") || !var13.has("objective")) {
+                    throw new JsonParseException("A score component needs a least a name and an objective");
+                }
+
+                var5 = new ScoreText(var13.get("name").getAsString(), var13.get("objective").getAsString());
             }
 
             if (var4.has("extra")) {
-                JsonArray var13 = var4.getAsJsonArray("extra");
-                if (var13.size() <= 0) {
+                JsonArray var14 = var4.getAsJsonArray("extra");
+                if (var14.size() <= 0) {
                     throw new JsonParseException("Unexpected empty array of components");
                 }
 
-                for (int var15 = 0; var15 < var13.size(); var15++) {
-                    var5.append(this.deserialize(var13.get(var15), var2, var3));
+                for (int var16 = 0; var16 < var14.size(); var16++) {
+                    var5.append(this.deserialize(var14.get(var16), var2, var3));
                 }
             }
 
@@ -121,26 +128,32 @@ public class Text__Serializer implements JsonDeserializer, JsonSerializer {
 
         if (var1 instanceof LiteralText) {
             var4.addProperty("text", ((LiteralText)var1).getRawString());
-        } else {
-            if (!(var1 instanceof TranslatableText)) {
-                throw new IllegalArgumentException("Don't know how to serialize " + var1 + " as a Component");
-            }
-
+        } else if (var1 instanceof TranslatableText) {
             TranslatableText var11 = (TranslatableText)var1;
             var4.addProperty("translate", var11.getKey());
             if (var11.getArgs() != null && var11.getArgs().length > 0) {
-                JsonArray var12 = new JsonArray();
+                JsonArray var13 = new JsonArray();
 
                 for (Object var10 : var11.getArgs()) {
                     if (var10 instanceof Text) {
-                        var12.add(this.serialize((Text)var10, var10.getClass(), var3));
+                        var13.add(this.serialize((Text)var10, var10.getClass(), var3));
                     } else {
-                        var12.add(new JsonPrimitive(String.valueOf(var10)));
+                        var13.add(new JsonPrimitive(String.valueOf(var10)));
                     }
                 }
 
-                var4.add("with", var12);
+                var4.add("with", var13);
             }
+        } else {
+            if (!(var1 instanceof ScoreText)) {
+                throw new IllegalArgumentException("Don't know how to serialize " + var1 + " as a Component");
+            }
+
+            ScoreText var12 = (ScoreText)var1;
+            JsonObject var14 = new JsonObject();
+            var14.addProperty("name", var12.getOwner());
+            var14.addProperty("objective", var12.getObjective());
+            var4.add("score", var14);
         }
 
         return var4;

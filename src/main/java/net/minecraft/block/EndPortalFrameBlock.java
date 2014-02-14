@@ -32,8 +32,10 @@ public class EndPortalFrameBlock extends Block {
     public Sprite getSprite(Direction var1, int var2) {
         if (var1 == Direction.UP) {
             return this.spriteTop;
+        } else if (var1 == Direction.DOWN) {
+            return Blocks.END_STONE.getSprite(var1);
         } else {
-            return var1 == Direction.DOWN ? Blocks.END_STONE.getSprite(var1) : this.sprite;
+            return var1 == Direction.SOUTH ? this.spriteEye : this.sprite;
         }
     }
 
@@ -45,11 +47,6 @@ public class EndPortalFrameBlock extends Block {
         this.spriteEye = var1.registerSprite(this.getSpriteName() + "_eye");
     }
 
-    @Environment(EnvType.CLIENT)
-    public Sprite getEye() {
-        return this.spriteEye;
-    }
-
     @Override
     public boolean isSolidRender() {
         return false;
@@ -57,7 +54,7 @@ public class EndPortalFrameBlock extends Block {
 
     @Override
     public int getRenderType() {
-        return 26;
+        return 43;
     }
 
     @Override

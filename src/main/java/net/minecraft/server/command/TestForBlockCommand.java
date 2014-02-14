@@ -6,6 +6,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtException;
+import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.SnbtParser;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
@@ -88,7 +89,7 @@ public class TestForBlockCommand extends AbstractCommand {
 
                 NbtCompound var11 = new NbtCompound();
                 var15.writeNbt(var11);
-                if (!matchesNbt(var7, var11)) {
+                if (!matchesNbt(var7, var11, true)) {
                     throw new CommandException("commands.testforblock.failed.nbt", var3.getX(), var3.getY(), var3.getZ());
                 }
             }
@@ -99,7 +100,7 @@ public class TestForBlockCommand extends AbstractCommand {
         }
     }
 
-    public static boolean matchesNbt(NbtElement var0, NbtElement var1) {
+    public static boolean matchesNbt(NbtElement var0, NbtElement var1, boolean var2) {
         if (var0 == var1) {
             return true;
         }
@@ -117,12 +118,33 @@ public class TestForBlockCommand extends AbstractCommand {
         }
 
         if (var0 instanceof NbtCompound) {
-            NbtCompound var2 = (NbtCompound)var0;
-            NbtCompound var3 = (NbtCompound)var1;
+            NbtCompound var9 = (NbtCompound)var0;
+            NbtCompound var10 = (NbtCompound)var1;
 
-            for (String var5 : var2.getKeys()) {
-                NbtElement var6 = var2.get(var5);
-                if (!matchesNbt(var6, var3.get(var5))) {
+            for (String var12 : var9.getKeys()) {
+                NbtElement var13 = var9.get(var12);
+                if (!matchesNbt(var13, var10.get(var12), var2)) {
+                    return false;
+                }
+            }
+
+            return true;
+        } else if (var0 instanceof NbtList && var2) {
+            NbtList var3 = (NbtList)var0;
+            NbtList var4 = (NbtList)var1;
+
+            for (int var5 = 0; var5 < var3.size(); var5++) {
+                NbtElement var6 = var3.getElement(var5);
+                boolean var7 = false;
+
+                for (int var8 = 0; var8 < var4.size(); var8++) {
+                    if (matchesNbt(var6, var4.getElement(var8), var2)) {
+                        var7 = true;
+                        break;
+                    }
+                }
+
+                if (!var7) {
                     return false;
                 }
             }

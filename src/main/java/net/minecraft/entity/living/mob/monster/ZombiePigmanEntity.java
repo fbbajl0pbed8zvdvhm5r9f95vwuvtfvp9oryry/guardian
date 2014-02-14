@@ -36,7 +36,7 @@ public class ZombiePigmanEntity extends ZombieEntity {
     protected void initAttributes() {
         super.initAttributes();
         this.getAttribute(REINFORCEMENTS_ATTRIBUTE).setBase(0.0);
-        this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.25);
+        this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.23F);
         this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(5.0);
     }
 
@@ -48,7 +48,7 @@ public class ZombiePigmanEntity extends ZombieEntity {
     @Override
     protected void serverTickAi() {
         EntityAttributeInstance var1 = this.getAttribute(EntityAttributes.MOVEMENT_SPEED);
-        if (this.isAngry()) {
+        if (this.isAngry() && !this.isBaby()) {
             if (!var1.hasModifier(ATTACKING_SPEED_BOOST)) {
                 var1.addModifier(ATTACKING_SPEED_BOOST);
             }

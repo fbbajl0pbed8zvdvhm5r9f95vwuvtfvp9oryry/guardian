@@ -41,7 +41,7 @@ public class CommandBlockScreen extends Screen {
         this.input.setMaxLength(32767);
         this.input.setFocused(true);
         this.input.setText(this.executor.getCommand());
-        this.output = new TextFieldWidget(this.textRenderer, this.width / 2 - 150, 135, 300, 20);
+        this.output = new TextFieldWidget(this.textRenderer, this.width / 2 - 150, 150, 300, 20);
         this.output.setMaxLength(32767);
         this.output.setEditable(false);
         this.output.setText(this.executor.getCommand());
@@ -113,8 +113,10 @@ public class CommandBlockScreen extends Screen {
         );
         this.drawString(this.textRenderer, I18n.translate("advMode.randomPlayer"), this.width / 2 - 150, var4 + var5++ * this.textRenderer.fontHeight, 10526880);
         this.drawString(this.textRenderer, I18n.translate("advMode.allPlayers"), this.width / 2 - 150, var4 + var5++ * this.textRenderer.fontHeight, 10526880);
+        this.drawString(this.textRenderer, I18n.translate("advMode.allEntities"), this.width / 2 - 150, var4 + var5++ * this.textRenderer.fontHeight, 10526880);
+        this.drawString(this.textRenderer, "", this.width / 2 - 150, var4 + var5++ * this.textRenderer.fontHeight, 10526880);
         if (this.output.getText().length() > 0) {
-            var4 += var5 * this.textRenderer.fontHeight + 20;
+            var4 += var5 * this.textRenderer.fontHeight + 16;
             this.drawString(this.textRenderer, I18n.translate("advMode.previousOutput"), this.width / 2 - 150, var4, 10526880);
             this.output.render();
         }

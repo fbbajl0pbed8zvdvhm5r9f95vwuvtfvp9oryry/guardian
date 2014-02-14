@@ -37,11 +37,11 @@ public class BlockDataCommand extends AbstractCommand {
             }
 
             BlockEntity var5 = var4.getBlockEntity(var3);
-            NbtCompound var6 = new NbtCompound();
             if (var5 == null) {
                 throw new CommandException("commands.blockdata.notValid");
             }
 
+            NbtCompound var6 = new NbtCompound();
             var5.writeNbt(var6);
             NbtCompound var7 = (NbtCompound)var6.copy();
 
@@ -62,7 +62,7 @@ public class BlockDataCommand extends AbstractCommand {
             var6.putInt("y", var3.getY());
             var6.putInt("z", var3.getZ());
             if (var6.equals(var7)) {
-                throw new CommandException("commands.blockdata.failed");
+                throw new CommandException("commands.blockdata.failed", var6.toString());
             }
 
             var5.readNbt(var6);

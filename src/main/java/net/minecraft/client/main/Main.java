@@ -1,15 +1,14 @@
 package net.minecraft.client.main;
 
-import com.google.common.collect.HashMultimap;
-import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.mojang.authlib.properties.PropertyMap;
+import com.mojang.authlib.properties.PropertyMap.Serializer;
 import java.io.File;
-import java.lang.reflect.Type;
 import java.net.Authenticator;
 import java.net.InetSocketAddress;
 import java.net.Proxy;
+import java.net.Proxy.Type;
 import java.util.List;
-import java.util.Map;
-import java.util.Map.Entry;
 import joptsimple.ArgumentAcceptingOptionSpec;
 import joptsimple.NonOptionArgumentSpec;
 import joptsimple.OptionParser;
@@ -18,12 +17,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Session;
-import net.minecraft.unmapped.C_15498949;
 
 @Environment(EnvType.CLIENT)
 public class Main {
-    private static final Type f_12427561 = new C_15498949();
-
     public static void main(String[] var0) {
         System.setProperty("java.net.preferIPv4Stack", "true");
         OptionParser var1 = new OptionParser();
@@ -55,7 +51,7 @@ public class Main {
         Proxy var24 = Proxy.NO_PROXY;
         if (var23 != null) {
             try {
-                var24 = new Proxy(java.net.Proxy.Type.SOCKS, new InetSocketAddress(var23, var21.valueOf(var8)));
+                var24 = new Proxy(Type.SOCKS, new InetSocketAddress(var23, var21.valueOf(var8)));
             } catch (Exception var41) {
             }
         }
@@ -71,19 +67,17 @@ public class Main {
         boolean var29 = var21.has("fullscreen");
         boolean var30 = var21.has("demo");
         String var31 = var21.valueOf(var14);
-        HashMultimap var32 = HashMultimap.create();
-
-        for (Entry var34 : new Gson().<Map>fromJson(var21.valueOf(var17), f_12427561).entrySet()) {
-            var32.putAll(var34.getKey(), (Iterable)var34.getValue());
-        }
-
-        File var42 = var21.valueOf(var4);
-        File var43 = var21.has(var5) ? var21.valueOf(var5) : new File(var42, "assets/");
-        File var35 = var21.has(var6) ? var21.valueOf(var6) : new File(var42, "resourcepacks/");
+        PropertyMap var32 = new GsonBuilder()
+            .registerTypeAdapter(PropertyMap.class, new Serializer())
+            .create()
+            .fromJson(var21.valueOf(var17), PropertyMap.class);
+        File var33 = var21.valueOf(var4);
+        File var34 = var21.has(var5) ? var21.valueOf(var5) : new File(var33, "assets/");
+        File var35 = var21.has(var6) ? var21.valueOf(var6) : new File(var33, "resourcepacks/");
         String var36 = var21.has(var12) ? (String)var12.value(var21) : (String)var11.value(var21);
         String var37 = var21.has(var18) ? (String)var18.value(var21) : null;
         Session var38 = new Session((String)var11.value(var21), var36, (String)var13.value(var21), (String)var19.value(var21));
-        Minecraft var39 = new Minecraft(var38, var27, var28, var29, var30, var42, var43, var35, var24, var31, var32, var37);
+        Minecraft var39 = new Minecraft(var38, var27, var28, var29, var30, var33, var34, var35, var24, var31, var32, var37);
         String var40 = var21.valueOf(var2);
         if (var40 != null) {
             var39.setStartupServer(var40, var21.valueOf(var3));

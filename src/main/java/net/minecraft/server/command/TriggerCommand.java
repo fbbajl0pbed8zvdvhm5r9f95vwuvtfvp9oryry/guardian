@@ -3,6 +3,7 @@ package net.minecraft.server.command;
 import com.google.common.collect.Lists;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.entity.Entity;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
@@ -31,37 +32,44 @@ public class TriggerCommand extends AbstractCommand {
 
     @Override
     public void run(CommandSource var1, String[] var2) {
-        if (!(var1 instanceof ServerPlayerEntity)) {
-            throw new CommandException("commands.trigger.invalidPlayer");
+        ServerPlayerEntity var3;
+        if (var1 instanceof ServerPlayerEntity) {
+            var3 = (ServerPlayerEntity)var1;
+        } else {
+            Entity var4 = var1.asEntity();
+            if (!(var4 instanceof ServerPlayerEntity)) {
+                throw new CommandException("commands.trigger.invalidPlayer");
+            }
+
+            var3 = (ServerPlayerEntity)var4;
         }
 
         if (var2.length >= 3) {
-            Scoreboard var3 = MinecraftServer.getInstance().getWorld(0).getScoreboard();
-            ScoreboardObjective var4 = var3.getObjective(var2[0]);
-            if (var4 != null && var4.getCriterion() == ScoreboardCriterion.TRIGGER) {
-                int var5 = parseInt(var2[2]);
-                ServerPlayerEntity var6 = asPlayer(var1);
-                if (!var3.hasScore(var6.getName(), var4)) {
+            Scoreboard var8 = MinecraftServer.getInstance().getWorld(0).getScoreboard();
+            ScoreboardObjective var5 = var8.getObjective(var2[0]);
+            if (var5 != null && var5.getCriterion() == ScoreboardCriterion.TRIGGER) {
+                int var6 = parseInt(var2[2]);
+                if (!var8.hasScore(var3.getName(), var5)) {
                     throw new CommandException("commands.trigger.invalidObjective", var2[0]);
                 }
 
-                ScoreboardScore var7 = var3.getScore(var6.getName(), var4);
+                ScoreboardScore var7 = var8.getScore(var3.getName(), var5);
                 if (var7.isLocked()) {
                     throw new CommandException("commands.trigger.disabled", var2[0]);
                 }
 
                 if ("set".equals(var2[1])) {
-                    var7.set(var5);
+                    var7.set(var6);
                 } else {
                     if (!"add".equals(var2[1])) {
                         throw new CommandException("commands.trigger.invalidMode", var2[1]);
                     }
 
-                    var7.increase(var5);
+                    var7.increase(var6);
                 }
 
                 var7.setLocked(true);
-                if (var6.interactionManager.isCreative()) {
+                if (var3.interactionManager.isCreative()) {
                     sendSuccess(var1, this, "commands.trigger.success", var2[0], var2[1], var2[2]);
                 }
             } else {

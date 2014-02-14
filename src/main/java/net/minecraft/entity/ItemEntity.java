@@ -116,7 +116,7 @@ public class ItemEntity extends Entity {
         }
     }
 
-    public boolean mergeWith(ItemEntity var1) {
+    private boolean mergeWith(ItemEntity var1) {
         if (var1 == this) {
             return false;
         }
@@ -124,40 +124,44 @@ public class ItemEntity extends Entity {
         if (var1.isAlive() && this.isAlive()) {
             ItemStack var2 = this.getItem();
             ItemStack var3 = var1.getItem();
-            if (var3.getItem() != var2.getItem()) {
+            if (this.pickUpDelay != 32767 && var1.pickUpDelay != 32767) {
+                if (var3.getItem() != var2.getItem()) {
+                    return false;
+                }
+
+                if (var3.hasNbt() ^ var2.hasNbt()) {
+                    return false;
+                }
+
+                if (var3.hasNbt() && !var3.getNbt().equals(var2.getNbt())) {
+                    return false;
+                }
+
+                if (var3.getItem() == null) {
+                    return false;
+                }
+
+                if (var3.getItem().hasCustomData() && var3.getMetadata() != var2.getMetadata()) {
+                    return false;
+                }
+
+                if (var3.size < var2.size) {
+                    return var1.mergeWith(this);
+                }
+
+                if (var3.size + var2.size > var3.getMaxSize()) {
+                    return false;
+                }
+
+                var3.size = var3.size + var2.size;
+                var1.pickUpDelay = Math.max(var1.pickUpDelay, this.pickUpDelay);
+                var1.age = Math.min(var1.age, this.age);
+                var1.setItem(var3);
+                this.remove();
+                return true;
+            } else {
                 return false;
             }
-
-            if (var3.hasNbt() ^ var2.hasNbt()) {
-                return false;
-            }
-
-            if (var3.hasNbt() && !var3.getNbt().equals(var2.getNbt())) {
-                return false;
-            }
-
-            if (var3.getItem() == null) {
-                return false;
-            }
-
-            if (var3.getItem().hasCustomData() && var3.getMetadata() != var2.getMetadata()) {
-                return false;
-            }
-
-            if (var3.size < var2.size) {
-                return var1.mergeWith(this);
-            }
-
-            if (var3.size + var2.size > var3.getMaxSize()) {
-                return false;
-            }
-
-            var3.size = var3.size + var2.size;
-            var1.pickUpDelay = Math.max(var1.pickUpDelay, this.pickUpDelay);
-            var1.age = Math.min(var1.age, this.age);
-            var1.setItem(var3);
-            this.remove();
-            return true;
         } else {
             return false;
         }
@@ -344,6 +348,10 @@ public class ItemEntity extends Entity {
         this.pickUpDelay = 0;
     }
 
+    public void setNeverPickUp() {
+        this.pickUpDelay = 32767;
+    }
+
     public void setPickUpDelay(int var1) {
         this.pickUpDelay = var1;
     }
@@ -354,6 +362,11 @@ public class ItemEntity extends Entity {
 
     public void setNeverDespawn() {
         this.age = -6000;
+    }
+
+    public void makeFakeItem() {
+        this.setNeverPickUp();
+        this.age = 5999;
     }
 }
 

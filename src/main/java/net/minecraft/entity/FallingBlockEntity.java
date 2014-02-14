@@ -78,6 +78,11 @@ public class FallingBlockEntity extends Entity {
             this.lastZ = this.z;
             if (this.fallingTicks++ == 0) {
                 BlockPos var1 = new BlockPos(this);
+                if (this.world.getBlock(var1) != this.block) {
+                    this.remove();
+                    return;
+                }
+
                 this.world.removeBlock(var1);
             }
 

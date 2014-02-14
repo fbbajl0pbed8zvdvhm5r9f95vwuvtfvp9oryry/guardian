@@ -24,7 +24,7 @@ public class SlimeBlock extends TransparentBlock {
 
     @Override
     public int getRenderType() {
-        return 42;
+        return 43;
     }
 
     @Override

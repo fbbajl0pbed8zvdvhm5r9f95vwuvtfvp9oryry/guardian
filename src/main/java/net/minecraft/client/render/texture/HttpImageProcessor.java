@@ -7,5 +7,7 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 public interface HttpImageProcessor {
     BufferedImage process(BufferedImage bufferedImage);
+
+    void onTextureDownloaded();
 }
 

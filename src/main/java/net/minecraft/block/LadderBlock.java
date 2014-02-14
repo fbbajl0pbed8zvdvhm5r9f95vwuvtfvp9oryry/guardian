@@ -68,7 +68,7 @@ public class LadderBlock extends Block {
 
     @Override
     public int getRenderType() {
-        return 8;
+        return 43;
     }
 
     @Override

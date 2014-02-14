@@ -23,6 +23,7 @@ public class WorldData {
     private int dimension;
     private String name;
     private int version;
+    private int clearWeatherTime;
     private boolean raining;
     private int rainTime;
     private boolean thundering;
@@ -81,6 +82,7 @@ public class WorldData {
         this.sizeOnDisk = var1.getLong("SizeOnDisk");
         this.name = var1.getString("LevelName");
         this.version = var1.getInt("version");
+        this.clearWeatherTime = var1.getInt("clearWeatherTime");
         this.rainTime = var1.getInt("rainTime");
         this.raining = var1.getBoolean("raining");
         this.thunderTime = var1.getInt("thunderTime");
@@ -189,6 +191,7 @@ public class WorldData {
         var1.putLong("LastPlayed", MinecraftServer.getTimeMillis());
         var1.putString("LevelName", this.name);
         var1.putInt("version", this.version);
+        var1.putInt("clearWeatherTime", this.clearWeatherTime);
         var1.putInt("rainTime", this.rainTime);
         var1.putBoolean("raining", this.raining);
         var1.putInt("thunderTime", this.thunderTime);
@@ -288,6 +291,14 @@ public class WorldData {
     @Environment(EnvType.CLIENT)
     public long getLastPlayed() {
         return this.lastPlayed;
+    }
+
+    public int getClearWeatherTime() {
+        return this.clearWeatherTime;
+    }
+
+    public void setClearWeatherTime(int var1) {
+        this.clearWeatherTime = var1;
     }
 
     public boolean isThundering() {
