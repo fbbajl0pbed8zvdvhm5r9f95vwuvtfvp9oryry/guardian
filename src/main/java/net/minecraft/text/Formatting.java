@@ -91,6 +91,20 @@ public enum Formatting {
         return var0 == null ? null : (Formatting)BY_NAME.get(condenseName(var0));
     }
 
+    public static Formatting byId(int var0) {
+        if (var0 < 0) {
+            return RESET;
+        }
+
+        for (Formatting var4 : values()) {
+            if (var4.getId() == var0) {
+                return var4;
+            }
+        }
+
+        return null;
+    }
+
     public static Collection getNames(boolean var0, boolean var1) {
         ArrayList var2 = Lists.newArrayList();
 

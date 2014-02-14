@@ -464,6 +464,11 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon, M
     }
 
     @Override
+    public void discard() {
+        this.remove();
+    }
+
+    @Override
     protected void tickPostDeath() {
         this.ticksSinceDeath++;
         if (this.ticksSinceDeath >= 180 && this.ticksSinceDeath <= 200) {

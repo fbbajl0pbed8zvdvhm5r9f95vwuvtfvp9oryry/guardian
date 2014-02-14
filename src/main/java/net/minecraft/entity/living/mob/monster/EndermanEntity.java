@@ -280,7 +280,7 @@ public class EndermanEntity extends MonsterEntity {
         if (var1 instanceof ProjectileDamageSource) {
             this.attackedByPlayer = false;
 
-            for (int var3 = 0; var3 < 64; var3++) {
+            for (int var4 = 0; var4 < 64; var4++) {
                 if (this.teleport()) {
                     return true;
                 }
@@ -288,7 +288,12 @@ public class EndermanEntity extends MonsterEntity {
 
             return false;
         } else {
-            return super.takeDamage(var1, var2);
+            boolean var3 = super.takeDamage(var1, var2);
+            if (var1.bypassesArmor() && this.random.nextInt(10) == 0) {
+                this.teleport();
+            }
+
+            return var3;
         }
     }
 

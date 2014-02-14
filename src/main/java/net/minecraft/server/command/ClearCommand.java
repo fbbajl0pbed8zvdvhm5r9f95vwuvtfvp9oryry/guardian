@@ -32,7 +32,7 @@ public class ClearCommand extends AbstractCommand {
     public void run(CommandSource var1, String[] var2) {
         ServerPlayerEntity var3 = var2.length == 0 ? asPlayer(var1) : parsePlayer(var1, var2[0]);
         Item var4 = var2.length >= 2 ? parseItem(var1, var2[1]) : null;
-        int var5 = var2.length >= 3 ? parseInt(var2[2], 0) : -1;
+        int var5 = var2.length >= 3 ? parseInt(var2[2], -1) : -1;
         int var6 = var2.length >= 4 ? parseInt(var2[3], -1) : -1;
         NbtCompound var7 = null;
         if (var2.length >= 5) {

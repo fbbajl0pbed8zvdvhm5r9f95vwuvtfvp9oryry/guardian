@@ -7,9 +7,10 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DragonEggBlock;
 import net.minecraft.client.render.block.AnvilRenderer;
+import net.minecraft.client.render.block.BlockModelRenderer;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
-import net.minecraft.client.render.block.DragonEggRenderer;
 import net.minecraft.client.render.texture.TextureAtlas;
+import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.FallingBlockEntity;
@@ -41,15 +42,18 @@ public class FallingBlockRenderer extends EntityRenderer {
                 Tesselator var17 = Tesselator.INSTANCE;
                 var17.begin();
                 var17.offset(-var13 - 0.5F, -var14, -var15 - 0.5F);
+                var16.setWorld(var10);
                 var16.tesselateAnvil((AnvilBlock)var11, var12, var10, var1.metadata);
                 var17.offset(0.0, 0.0, 0.0);
                 var17.end();
             } else if (var11 instanceof DragonEggBlock) {
-                DragonEggRenderer var18 = (DragonEggRenderer)BlockRenderDispatcher.INSTANCE.getRenderer(Blocks.DRAGON_EGG, var1.metadata);
+                BlockModelRenderer var18 = (BlockModelRenderer)BlockRenderDispatcher.INSTANCE.getRenderer(Blocks.DRAGON_EGG, var1.metadata);
                 Tesselator var19 = Tesselator.INSTANCE;
                 var19.begin();
+                var19.format(DefaultVertexFormat.BLOCK);
                 var19.offset(-var13 - 0.5F, -var14, -var15 - 0.5F);
-                var18.tesselateDragonEgg((DragonEggBlock)var11, var12);
+                var18.setWorld(var10);
+                var18.tesselateBlock(var11, var12);
                 var19.offset(0.0, 0.0, 0.0);
                 var19.end();
             } else if (var11.getRenderType() != -1) {

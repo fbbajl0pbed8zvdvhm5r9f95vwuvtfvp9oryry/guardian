@@ -54,6 +54,10 @@ public class CommandBlock extends BlockWithBlockEntity {
 
     @Override
     public boolean use(World var1, BlockPos var2, PlayerEntity var3, Direction var4, float var5, float var6, float var7) {
+        if (!var3.abilities.creativeMode) {
+            return false;
+        }
+
         CommandBlockBlockEntity var8 = (CommandBlockBlockEntity)var1.getBlockEntity(var2);
         if (var8 != null) {
             var3.openSignEditor(var8);

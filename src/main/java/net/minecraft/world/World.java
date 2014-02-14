@@ -1754,16 +1754,23 @@ public abstract class World implements WorldView {
     protected void tickWeather() {
         if (!this.dimension.hasNoSky()) {
             if (!this.isClient) {
-                int var1 = this.data.getThunderTime();
-                if (var1 <= 0) {
+                int var1 = this.data.getClearWeatherTime();
+                if (var1 > 0) {
+                    this.data.setClearWeatherTime(--var1);
+                    this.data.setThunderTime(this.data.isThundering() ? 1 : 2);
+                    this.data.setRainTime(this.data.isRaining() ? 1 : 2);
+                }
+
+                int var2 = this.data.getThunderTime();
+                if (var2 <= 0) {
                     if (this.data.isThundering()) {
                         this.data.setThunderTime(this.random.nextInt(12000) + 3600);
                     } else {
                         this.data.setThunderTime(this.random.nextInt(168000) + 12000);
                     }
                 } else {
-                    this.data.setThunderTime(--var1);
-                    if (var1 <= 0) {
+                    this.data.setThunderTime(--var2);
+                    if (var2 <= 0) {
                         this.data.setThundering(!this.data.isThundering());
                     }
                 }
@@ -1776,16 +1783,16 @@ public abstract class World implements WorldView {
                 }
 
                 this.thunder = MathHelper.clamp(this.thunder, 0.0F, 1.0F);
-                int var2 = this.data.getRainTime();
-                if (var2 <= 0) {
+                int var3 = this.data.getRainTime();
+                if (var3 <= 0) {
                     if (this.data.isRaining()) {
                         this.data.setRainTime(this.random.nextInt(12000) + 12000);
                     } else {
                         this.data.setRainTime(this.random.nextInt(168000) + 12000);
                     }
                 } else {
-                    this.data.setRainTime(--var2);
-                    if (var2 <= 0) {
+                    this.data.setRainTime(--var3);
+                    if (var3 <= 0) {
                         this.data.setRaining(!this.data.isRaining());
                     }
                 }

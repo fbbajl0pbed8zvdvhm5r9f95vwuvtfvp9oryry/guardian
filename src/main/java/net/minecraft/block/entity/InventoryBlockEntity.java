@@ -9,7 +9,7 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 
 public abstract class InventoryBlockEntity extends BlockEntity implements MenuProvider, LockableMenuProvider {
-    private InventoryLock lock = null;
+    private InventoryLock lock = InventoryLock.NONE;
 
     @Override
     public void readNbt(NbtCompound var1) {

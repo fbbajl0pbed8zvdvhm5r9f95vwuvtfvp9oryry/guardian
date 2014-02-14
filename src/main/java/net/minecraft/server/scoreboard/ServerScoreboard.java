@@ -155,7 +155,7 @@ public class ServerScoreboard extends Scoreboard {
         ArrayList var2 = Lists.newArrayList();
         var2.add(new ScoreboardObjectiveS2CPacket(var1, 0));
 
-        for (int var3 = 0; var3 < 3; var3++) {
+        for (int var3 = 0; var3 < 19; var3++) {
             if (this.getDisplayObjective(var3) == var1) {
                 var2.add(new ScoreboardDisplayS2CPacket(var3, var1));
             }
@@ -184,7 +184,7 @@ public class ServerScoreboard extends Scoreboard {
         ArrayList var2 = Lists.newArrayList();
         var2.add(new ScoreboardObjectiveS2CPacket(var1, 1));
 
-        for (int var3 = 0; var3 < 3; var3++) {
+        for (int var3 = 0; var3 < 19; var3++) {
             if (this.getDisplayObjective(var3) == var1) {
                 var2.add(new ScoreboardDisplayS2CPacket(var3, var1));
             }
@@ -208,7 +208,7 @@ public class ServerScoreboard extends Scoreboard {
     public int getDisplaySlot(ScoreboardObjective var1) {
         int var2 = 0;
 
-        for (int var3 = 0; var3 < 3; var3++) {
+        for (int var3 = 0; var3 < 19; var3++) {
             if (this.getDisplayObjective(var3) == var1) {
                 var2++;
             }

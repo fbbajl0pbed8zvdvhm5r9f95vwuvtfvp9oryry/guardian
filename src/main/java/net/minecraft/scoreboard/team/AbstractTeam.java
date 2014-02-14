@@ -16,5 +16,8 @@ public abstract class AbstractTeam {
     public abstract boolean showFriendlyInvisibles();
 
     public abstract boolean allowFriendlyFire();
+
+    @Environment(EnvType.CLIENT)
+    public abstract AbstractTeam__Visibility getNameTagVisibility();
 }
 

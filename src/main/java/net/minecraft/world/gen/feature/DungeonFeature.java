@@ -96,7 +96,7 @@ public class DungeonFeature extends Feature {
                         int var20 = 0;
 
                         for (Direction var24 : Direction__Plane.HORIZONTAL.get()) {
-                            if (var1.getBlock(var3.offset(var24)).getMaterial().isSolid()) {
+                            if (var1.getBlock(var35.offset(var24)).getMaterial().isSolid()) {
                                 var20++;
                             }
                         }

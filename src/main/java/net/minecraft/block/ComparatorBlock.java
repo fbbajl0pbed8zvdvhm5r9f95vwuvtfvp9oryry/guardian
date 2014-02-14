@@ -142,6 +142,10 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
 
     @Override
     public boolean use(World var1, BlockPos var2, PlayerEntity var3, Direction var4, float var5, float var6, float var7) {
+        if (!var3.abilities.canModifyWorld) {
+            return false;
+        }
+
         int var8 = var1.getBlockMetadata(var2);
         boolean var9 = this.powered | (var8 & 8) != 0;
         boolean var10 = !this.isInCompareMode(var8);

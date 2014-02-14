@@ -38,16 +38,13 @@ public class BlockRenderDispatcher {
     private BlockRenderDispatcher() {
         this.register(0, new BlockRenderer());
         this.register(35, new AnvilRenderer());
-        this.register(34, new BeaconRenderer());
         this.register(14, new BedRenderer());
         this.register(25, new BrewingStandRenderer());
         this.register(24, new CauldronRenderer());
-        this.register(28, new CocoaRenderer());
         this.register(37, new ComparatorRenderer());
         this.register(36, new DiodeRenderer());
         this.register(7, new DoorRenderer());
         this.register(40, new DoublePlantRenderer());
-        this.register(27, new DragonEggRenderer());
         this.register(22, new AnimatedBlockEntityRenderer());
         this.register(11, new FenceRenderer());
         this.register(21, new FenceGateRenderer());
@@ -55,24 +52,20 @@ public class BlockRenderDispatcher {
         this.register(33, new FlowerPotRenderer());
         this.register(38, new HopperRenderer());
         this.register(18, new PaneBlockRenderer());
-        this.register(8, new LadderRenderer());
         this.register(12, new LeverRenderer());
         this.register(23, new LilyPadRenderer());
         this.register(16, new PistonBaseRenderer());
         this.register(17, new PistonHeadRenderer());
-        this.register(26, new EndPortalFrameRenderer());
         this.register(39, new QuartzRenderer());
         this.register(9, new RailRenderer());
         this.register(5, new RedstoneWireRenderer());
         this.register(15, new RepeaterRenderer());
-        this.register(42, new SlimeRenderer());
         this.register(10, new StairsRenderer());
         this.register(19, new StemRenderer());
         this.register(31, new AxisBlockRenderer());
         this.register(41, new StainedGlassPaneRenderer());
         this.register(30, new TripwireRenderer());
         this.register(29, new TripwireHookRenderer());
-        this.register(20, new VineRenderer());
         this.register(32, new WallRenderer());
         this.register(4, new LiquidRenderer());
         this.registerModels();
@@ -85,8 +78,9 @@ public class BlockRenderDispatcher {
         this.registerColoredBlockModels(Blocks.BROWN_MUSHROOM, var2);
         this.registerColoredBlockModels(Blocks.SAPLING, var2);
         this.registerColoredBlockModels(Blocks.DEADBUSH, var2);
-        this.registerColoredBlockModels(Blocks.REEDS, var2);
         this.registerColoredBlockModels(Blocks.WEB, var2);
+        var2 = loadModel(var1, "sugarcane");
+        this.registerColoredBlockModels(Blocks.REEDS, var2);
         var2 = loadModel(var1, "cactus");
         this.registerColoredBlockModels(Blocks.CACTUS, var2);
         var2 = loadModel(var1, "crop");
@@ -104,6 +98,64 @@ public class BlockRenderDispatcher {
         var2 = loadModel(var1, "leaves");
         this.registerColoredBlockModels(Blocks.LEAVES, var2);
         this.registerColoredBlockModels(Blocks.LEAVES2, var2);
+        this.registerModel(Blocks.COCOA, 0, loadModel(var1, "cocoa0south"));
+        this.registerModel(Blocks.COCOA, 1, loadModel(var1, "cocoa0west"));
+        this.registerModel(Blocks.COCOA, 2, loadModel(var1, "cocoa0north"));
+        this.registerModel(Blocks.COCOA, 3, loadModel(var1, "cocoa0east"));
+        this.registerModel(Blocks.COCOA, 4, loadModel(var1, "cocoa1south"));
+        this.registerModel(Blocks.COCOA, 5, loadModel(var1, "cocoa1west"));
+        this.registerModel(Blocks.COCOA, 6, loadModel(var1, "cocoa1north"));
+        this.registerModel(Blocks.COCOA, 7, loadModel(var1, "cocoa1east"));
+        this.registerModel(Blocks.COCOA, 8, loadModel(var1, "cocoa2south"));
+        this.registerModel(Blocks.COCOA, 9, loadModel(var1, "cocoa2west"));
+        this.registerModel(Blocks.COCOA, 10, loadModel(var1, "cocoa2north"));
+        this.registerModel(Blocks.COCOA, 11, loadModel(var1, "cocoa2east"));
+        this.registerColoredBlockModels(Blocks.BEACON, loadModel(var1, "beacon"));
+        this.registerColoredBlockModels(Blocks.DRAGON_EGG, loadModel(var1, "dragonegg"));
+        this.registerColoredBlockModels(Blocks.SLIME, loadModel(var1, "slimeblock"));
+        this.registerModel(Blocks.LADDER, 2, loadModel(var1, "ladder2"));
+        this.registerModel(Blocks.LADDER, 3, loadModel(var1, "ladder3"));
+        this.registerModel(Blocks.LADDER, 4, loadModel(var1, "ladder4"));
+        this.registerModel(Blocks.LADDER, 5, loadModel(var1, "ladder5"));
+        this.registerModel(Blocks.END_PORTAL_FRAME, 0, loadModel(var1, "endportal0"));
+        this.registerModel(Blocks.END_PORTAL_FRAME, 1, loadModel(var1, "endportal1"));
+        this.registerModel(Blocks.END_PORTAL_FRAME, 2, loadModel(var1, "endportal2"));
+        this.registerModel(Blocks.END_PORTAL_FRAME, 3, loadModel(var1, "endportal3"));
+        this.registerModel(Blocks.END_PORTAL_FRAME, 4, loadModel(var1, "endportal4"));
+        this.registerModel(Blocks.END_PORTAL_FRAME, 5, loadModel(var1, "endportal5"));
+        this.registerModel(Blocks.END_PORTAL_FRAME, 6, loadModel(var1, "endportal6"));
+        this.registerModel(Blocks.END_PORTAL_FRAME, 7, loadModel(var1, "endportal7"));
+        this.registerModel(Blocks.VINE, 1, loadModel(var1, "vine1"));
+        this.registerModel(Blocks.VINE, 2, loadModel(var1, "vine2"));
+        this.registerModel(Blocks.VINE, 3, loadModel(var1, "vine3"));
+        this.registerModel(Blocks.VINE, 4, loadModel(var1, "vine4"));
+        this.registerModel(Blocks.VINE, 5, loadModel(var1, "vine5"));
+        this.registerModel(Blocks.VINE, 6, loadModel(var1, "vine6"));
+        this.registerModel(Blocks.VINE, 7, loadModel(var1, "vine7"));
+        this.registerModel(Blocks.VINE, 8, loadModel(var1, "vine8"));
+        this.registerModel(Blocks.VINE, 9, loadModel(var1, "vine9"));
+        this.registerModel(Blocks.VINE, 10, loadModel(var1, "vine10"));
+        this.registerModel(Blocks.VINE, 11, loadModel(var1, "vine11"));
+        this.registerModel(Blocks.VINE, 12, loadModel(var1, "vine12"));
+        this.registerModel(Blocks.VINE, 13, loadModel(var1, "vine13"));
+        this.registerModel(Blocks.VINE, 14, loadModel(var1, "vine14"));
+        this.registerModel(Blocks.VINE, 15, loadModel(var1, "vine15"));
+        this.registerModel(Blocks.VINE, 16, loadModel(var1, "vine16"));
+        this.registerModel(Blocks.VINE, 17, loadModel(var1, "vine17"));
+        this.registerModel(Blocks.VINE, 18, loadModel(var1, "vine18"));
+        this.registerModel(Blocks.VINE, 19, loadModel(var1, "vine19"));
+        this.registerModel(Blocks.VINE, 20, loadModel(var1, "vine20"));
+        this.registerModel(Blocks.VINE, 21, loadModel(var1, "vine21"));
+        this.registerModel(Blocks.VINE, 22, loadModel(var1, "vine22"));
+        this.registerModel(Blocks.VINE, 23, loadModel(var1, "vine23"));
+        this.registerModel(Blocks.VINE, 24, loadModel(var1, "vine24"));
+        this.registerModel(Blocks.VINE, 25, loadModel(var1, "vine25"));
+        this.registerModel(Blocks.VINE, 26, loadModel(var1, "vine26"));
+        this.registerModel(Blocks.VINE, 27, loadModel(var1, "vine27"));
+        this.registerModel(Blocks.VINE, 28, loadModel(var1, "vine28"));
+        this.registerModel(Blocks.VINE, 29, loadModel(var1, "vine29"));
+        this.registerModel(Blocks.VINE, 30, loadModel(var1, "vine30"));
+        this.registerModel(Blocks.VINE, 31, loadModel(var1, "vine31"));
         var2 = loadModel(var1, "cube");
         this.registerColoredBlockModels(Blocks.STONE, var2);
         this.registerColoredBlockModels(Blocks.DIRT, var2);
@@ -183,8 +235,11 @@ public class BlockRenderDispatcher {
         this.registerModel(Blocks.REDSTONE_TORCH, 4, var2);
         this.registerModel(Blocks.UNLIT_REDSTONE_TORCH, 4, var2);
         var2 = loadModel(var1, "torch5");
+        this.registerModel(Blocks.TORCH, 0, var2);
         this.registerModel(Blocks.TORCH, 5, var2);
+        this.registerModel(Blocks.REDSTONE_TORCH, 0, var2);
         this.registerModel(Blocks.REDSTONE_TORCH, 5, var2);
+        this.registerModel(Blocks.UNLIT_REDSTONE_TORCH, 0, var2);
         this.registerModel(Blocks.UNLIT_REDSTONE_TORCH, 5, var2);
         this.sprite = ((TextureAtlas)Minecraft.getInstance().getTextureManager().get(TextureAtlas.BLOCKS_LOCATION)).getSprite("missingno");
         this.model = loadModel(var1, "missingno");
@@ -203,7 +258,7 @@ public class BlockRenderDispatcher {
     public void renderMiningProgress(Block var1, BlockPos var2, Sprite var3, WorldView var4) {
         int var5 = var1.getRenderType();
         if (var5 != -1) {
-            BlockRenderer var6 = this.getRenderer(var1, var4.getBlockMetadata(var2));
+            BlockRenderer var6 = this.getRenderer(var1, var1.getMetadataForModel(var4, var2));
             var6.setWorld(var4);
             if (this.missingModel) {
                 var6.setForcedSprite(this.sprite);
@@ -229,7 +284,7 @@ public class BlockRenderDispatcher {
     public void renderMovingBlock(Block var1, BlockPos var2, WorldView var3) {
         int var4 = var1.getRenderType();
         if (var4 != -1) {
-            BlockRenderer var5 = this.getRenderer(var1, var3.getBlockMetadata(var2));
+            BlockRenderer var5 = this.getRenderer(var1, var1.getMetadataForModel(var3, var2));
             var5.setWorld(var3);
             var5.renderFaceAlways = true;
             var5.tesselateInWorld(var1, var2);
@@ -259,7 +314,7 @@ public class BlockRenderDispatcher {
     }
 
     private int getReference(Block var1, int var2) {
-        return Block.getId(var1) << 4 | var2;
+        return var2 << 12 | Block.getId(var1);
     }
 
     public boolean render(Block var1, BlockPos var2, WorldView var3) {
@@ -271,7 +326,7 @@ public class BlockRenderDispatcher {
         int var5 = var3.getBlockMetadata(var2);
 
         try {
-            BlockRenderer var6 = this.getRenderer(var1, var5);
+            BlockRenderer var6 = this.getRenderer(var1, var1.getMetadataForModel(var3, var2));
             if (this.missingModel) {
                 var6.setForcedSprite(this.sprite);
             }
@@ -321,7 +376,7 @@ public class BlockRenderDispatcher {
     public boolean isItem3d(Block var1, int var2) {
         int var3 = var1.getRenderType();
         if (var3 == 43) {
-            BakedModel var4 = (BakedModel)MODEL_REGISTRY.get(Block.getId(var1) << 4 | var2);
+            BakedModel var4 = (BakedModel)MODEL_REGISTRY.get(this.getReference(var1, var2));
             return var4 != null ? var4.isGui3d() : false;
         } else if (var3 == 0) {
             return true;
@@ -333,23 +388,15 @@ public class BlockRenderDispatcher {
             return true;
         } else if (var3 == 11) {
             return true;
-        } else if (var3 == 27) {
-            return true;
         } else if (var3 == 22) {
             return true;
         } else if (var3 == 21) {
             return true;
         } else if (var3 == 16) {
             return true;
-        } else if (var3 == 26) {
-            return true;
         } else if (var3 == 32) {
             return true;
-        } else if (var3 == 34) {
-            return true;
         } else if (var3 == 35) {
-            return true;
-        } else if (var3 == 42) {
             return true;
         } else {
             return var3 == -1 ? false : false;

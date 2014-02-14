@@ -139,7 +139,7 @@ public class PlayerInventory implements Inventory {
             if (var7 != null
                 && (var1 == null || var7.getItem() == var1)
                 && (var2 <= -1 || var7.getMetadata() == var2)
-                && (var4 == null || TestForBlockCommand.matchesNbt(var4, var7.getNbt()))) {
+                && (var4 == null || TestForBlockCommand.matchesNbt(var4, var7.getNbt(), true))) {
                 int var8 = var3 <= 0 ? var7.size : Math.min(var3 - var5, var7.size);
                 var5 += var8;
                 if (var3 != 0) {
@@ -160,7 +160,7 @@ public class PlayerInventory implements Inventory {
             if (var11 != null
                 && (var1 == null || var11.getItem() == var1)
                 && (var2 <= -1 || var11.getMetadata() == var2)
-                && (var4 == null || TestForBlockCommand.matchesNbt(var4, var11.getNbt()))) {
+                && (var4 == null || TestForBlockCommand.matchesNbt(var4, var11.getNbt(), false))) {
                 int var12 = var3 <= 0 ? var11.size : Math.min(var3 - var5, var11.size);
                 var5 += var12;
                 if (var3 != 0) {
@@ -185,7 +185,7 @@ public class PlayerInventory implements Inventory {
                 return var5;
             }
 
-            if (var4 != null && !TestForBlockCommand.matchesNbt(var4, this.cursorItem.getNbt())) {
+            if (var4 != null && !TestForBlockCommand.matchesNbt(var4, this.cursorItem.getNbt(), false)) {
                 return var5;
             }
 

@@ -33,6 +33,7 @@ import net.minecraft.item.BookAndQuillItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.WrittenBookItem;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtString;
 import net.minecraft.network.Connection;
 import net.minecraft.network.NetworkProtocol;
@@ -702,10 +703,26 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
         if (this.player.interactionManager.isCreative()) {
             boolean var2 = var1.getSlotId() < 0;
             ItemStack var3 = var1.getItem();
-            boolean var4 = var1.getSlotId() >= 1 && var1.getSlotId() < 36 + PlayerInventory.getHotbarSize();
-            boolean var5 = var3 == null || var3.getItem() != null;
-            boolean var6 = var3 == null || var3.getMetadata() >= 0 && var3.size <= 64 && var3.size > 0;
-            if (var4 && var5 && var6) {
+            if (var3 != null && var3.hasNbt() && var3.getNbt().contains("BlockEntityTag", 10)) {
+                NbtCompound var4 = var3.getNbt().getCompound("BlockEntityTag");
+                if (var4.contains("x") && var4.contains("y") && var4.contains("z")) {
+                    BlockPos var5 = new BlockPos(var4.getInt("x"), var4.getInt("y"), var4.getInt("z"));
+                    BlockEntity var6 = this.player.world.getBlockEntity(var5);
+                    if (var6 != null) {
+                        NbtCompound var7 = new NbtCompound();
+                        var6.writeNbt(var7);
+                        var7.remove("x");
+                        var7.remove("y");
+                        var7.remove("z");
+                        var3.addToNbt("BlockEntityTag", var7);
+                    }
+                }
+            }
+
+            boolean var8 = var1.getSlotId() >= 1 && var1.getSlotId() < 36 + PlayerInventory.getHotbarSize();
+            boolean var9 = var3 == null || var3.getItem() != null;
+            boolean var10 = var3 == null || var3.getMetadata() >= 0 && var3.size <= 64 && var3.size > 0;
+            if (var8 && var9 && var10) {
                 if (var3 == null) {
                     this.player.playerMenu.setItem(var1.getSlotId(), null);
                 } else {
@@ -713,11 +730,11 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
                 }
 
                 this.player.playerMenu.setSynced(this.player, true);
-            } else if (var2 && var5 && var6 && this.dropItemCooldown < 200) {
+            } else if (var2 && var9 && var10 && this.dropItemCooldown < 200) {
                 this.dropItemCooldown += 20;
-                ItemEntity var7 = this.player.dropItem(var3, true);
-                if (var7 != null) {
-                    var7.resetAge();
+                ItemEntity var11 = this.player.dropItem(var3, true);
+                if (var11 != null) {
+                    var11.resetAge();
                 }
             }
         }

@@ -139,30 +139,42 @@ public class TargetSelector {
                     var30.add(new TargetSelector__3098759(var6, var7, var31, var8, var32));
                 }
 
-                EntityFilter var33 = ChainedEntityFilter.and(EntityFilter.ALIVE, var30);
+                if (var4.containsKey("rym") || var4.containsKey("ry")) {
+                    int var33 = wrapDegrees(parseInt(var4, "rym", 0));
+                    int var36 = wrapDegrees(parseInt(var4, "ry", 359));
+                    var30.add(new TargetSelector__1850345(var33, var36));
+                }
+
+                if (var4.containsKey("rxm") || var4.containsKey("rx")) {
+                    int var34 = wrapDegrees(parseInt(var4, "rxm", 0));
+                    int var37 = wrapDegrees(parseInt(var4, "rx", 359));
+                    var30.add(new TargetSelector__2897779(var34, var37));
+                }
+
+                EntityFilter var35 = ChainedEntityFilter.and(EntityFilter.ALIVE, var30);
                 if (var6 != null) {
                     if (var9 >= 0 || var10 >= 0 || var11 >= 0) {
-                        Box var35 = new Box(var6.getX(), var6.getY(), var6.getZ(), var6.getX() + var9 + 1, var6.getY() + var10 + 1, var6.getZ() + var11 + 1);
-                        var27.addAll(var29.getEntitiesOfType(var2, var35, var33));
+                        Box var39 = new Box(var6.getX(), var6.getY(), var6.getZ(), var6.getX() + var9 + 1, var6.getY() + var10 + 1, var6.getZ() + var11 + 1);
+                        var27.addAll(var29.getEntitiesOfType(var2, var39, var35));
                     } else if (var8 >= 0) {
-                        Box var34 = new Box(
+                        Box var38 = new Box(
                             var6.getX() - var8, var6.getY() - var8, var6.getZ() - var8, var6.getX() + var8 + 1, var6.getY() + var8 + 1, var6.getZ() + var8 + 1
                         );
-                        var27.addAll(var29.getEntitiesOfType(var2, var34, var33));
+                        var27.addAll(var29.getEntitiesOfType(var2, var38, var35));
                     } else if (var5.equals("a")) {
                         var27.addAll(var29.getPlayers(var2, var30));
                     } else {
-                        var27.addAll(var29.getEntities(var2, var33));
+                        var27.addAll(var29.getEntities(var2, var35));
                     }
                 } else if (var5.equals("a")) {
                     var27.addAll(var29.getPlayers(var2, var30));
                 } else {
-                    var27.addAll(var29.getEntities(var2, var33));
+                    var27.addAll(var29.getEntities(var2, var35));
                 }
             }
         }
 
-        if (!var5.equals("p") && !var5.equals("a")) {
+        if (!var5.equals("p") && !var5.equals("a") && !var5.equals("e")) {
             if (var5.equals("r")) {
                 Collections.shuffle(var27);
             }
@@ -179,6 +191,19 @@ public class TargetSelector {
         }
 
         return var27;
+    }
+
+    public static int wrapDegrees(int var0) {
+        var0 %= 360;
+        if (var0 >= 160) {
+            var0 -= 360;
+        }
+
+        if (var0 < 0) {
+            var0 += 360;
+        }
+
+        return var0;
     }
 
     private static BlockPos parsePos(Map var0, BlockPos var1) {

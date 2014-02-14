@@ -1,0 +1,52 @@
+package net.minecraft.server.command;
+
+import net.minecraft.entity.Entity;
+import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.text.Text;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
+
+class ExecuteCommand__9697597 implements CommandSource {
+    ExecuteCommand__9697597(ExecuteCommand var1, Entity var2, CommandSource var3, BlockPos var4) {
+        this.f_2344733 = var1;
+        this.f_1201508 = var2;
+        this.f_0123421 = var3;
+        this.f_2416844 = var4;
+    }
+
+    @Override
+    public String getName() {
+        return this.f_1201508.getName();
+    }
+
+    @Override
+    public Text getDisplayName() {
+        return this.f_1201508.getDisplayName();
+    }
+
+    @Override
+    public void sendMessage(Text var1) {
+        this.f_0123421.sendMessage(var1);
+    }
+
+    @Override
+    public boolean canUseCommand(int var1, String var2) {
+        return this.f_0123421.canUseCommand(var1, var2);
+    }
+
+    @Override
+    public BlockPos getCommandSourceBlockPos() {
+        return this.f_2416844;
+    }
+
+    @Override
+    public World getCommandSourceWorld() {
+        return this.f_1201508.world;
+    }
+
+    @Override
+    public Entity asEntity() {
+        return this.f_1201508;
+    }
+}
+

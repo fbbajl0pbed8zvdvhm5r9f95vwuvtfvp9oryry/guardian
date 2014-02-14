@@ -121,7 +121,7 @@ public class DragonEggBlock extends Block {
 
     @Override
     public int getRenderType() {
-        return 27;
+        return 43;
     }
 
     @Environment(EnvType.CLIENT)

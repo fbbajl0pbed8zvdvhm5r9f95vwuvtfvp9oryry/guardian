@@ -27,34 +27,34 @@ public class TestForCommand extends AbstractCommand {
 
     @Override
     public void run(CommandSource var1, String[] var2) {
-        if (var2.length >= 1 && var2.length <= 2) {
-            Entity var3 = parseEntity(var1, var2[0]);
-            NbtCompound var4 = null;
-            if (var2.length >= 2) {
-                try {
-                    NbtElement var5 = SnbtParser.parse(parseString(var2, 1));
-                    if (!(var5 instanceof NbtCompound)) {
-                        throw new CommandException("commands.testfor.tagError", "Not a valid tag");
-                    }
-
-                    var4 = (NbtCompound)var5;
-                } catch (NbtException var6) {
-                    throw new CommandException("commands.testfor.tagError", var6.getMessage());
-                }
-            }
-
-            if (var4 != null) {
-                NbtCompound var7 = new NbtCompound();
-                var3.writeNbtWithoutId(var7);
-                if (!TestForBlockCommand.matchesNbt(var4, var7)) {
-                    throw new CommandException("commands.testfor.failure", var3.getName());
-                }
-            }
-
-            sendSuccess(var1, this, "commands.testfor.success", var3.getName());
-        } else {
+        if (var2.length < 1) {
             throw new IncorrectUsageException("commands.testfor.usage");
         }
+
+        Entity var3 = parseEntity(var1, var2[0]);
+        NbtCompound var4 = null;
+        if (var2.length >= 2) {
+            try {
+                NbtElement var5 = SnbtParser.parse(parseString(var2, 1));
+                if (!(var5 instanceof NbtCompound)) {
+                    throw new CommandException("commands.testfor.tagError", "Not a valid tag");
+                }
+
+                var4 = (NbtCompound)var5;
+            } catch (NbtException var6) {
+                throw new CommandException("commands.testfor.tagError", var6.getMessage());
+            }
+        }
+
+        if (var4 != null) {
+            NbtCompound var7 = new NbtCompound();
+            var3.writeNbtWithoutId(var7);
+            if (!TestForBlockCommand.matchesNbt(var4, var7, true)) {
+                throw new CommandException("commands.testfor.failure", var3.getName());
+            }
+        }
+
+        sendSuccess(var1, this, "commands.testfor.success", var3.getName());
     }
 
     @Override

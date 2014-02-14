@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.scoreboard.team.AbstractTeam__Visibility;
 import net.minecraft.scoreboard.team.Team;
 
 public class TeamS2CPacket extends Packet {
@@ -14,6 +15,8 @@ public class TeamS2CPacket extends Packet {
     private String displayName = "";
     private String prefix = "";
     private String suffix = "";
+    private String nameTagVisibility = AbstractTeam__Visibility.ALWAYS.key;
+    private int color = -1;
     private Collection members = Lists.newArrayList();
     private int action;
     private int flags;
@@ -29,6 +32,8 @@ public class TeamS2CPacket extends Packet {
             this.prefix = var1.getPrefix();
             this.suffix = var1.getSuffix();
             this.flags = var1.packFriendlyFlags();
+            this.nameTagVisibility = var1.getNameTagVisibility().key;
+            this.color = var1.getColor().getId();
         }
 
         if (var2 == 0) {
@@ -59,6 +64,8 @@ public class TeamS2CPacket extends Packet {
             this.prefix = var1.readString(16);
             this.suffix = var1.readString(16);
             this.flags = var1.readByte();
+            this.nameTagVisibility = var1.readString(32);
+            this.color = var1.readByte();
         }
 
         if (this.action == 0 || this.action == 3 || this.action == 4) {
@@ -79,6 +86,8 @@ public class TeamS2CPacket extends Packet {
             var1.writeString(this.prefix);
             var1.writeString(this.suffix);
             var1.writeByte(this.flags);
+            var1.writeString(this.nameTagVisibility);
+            var1.writeByte(this.color);
         }
 
         if (this.action == 0 || this.action == 3 || this.action == 4) {
@@ -127,6 +136,16 @@ public class TeamS2CPacket extends Packet {
     @Environment(EnvType.CLIENT)
     public int getFlags() {
         return this.flags;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getColor() {
+        return this.color;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getNameTagVisibility() {
+        return this.nameTagVisibility;
     }
 }
 

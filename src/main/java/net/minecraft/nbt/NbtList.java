@@ -140,6 +140,10 @@ public class NbtList extends NbtElement {
         }
     }
 
+    public NbtElement getElement(int var1) {
+        return var1 >= 0 && var1 < this.elements.size() ? (NbtElement)this.elements.get(var1) : new NbtEnd();
+    }
+
     public int size() {
         return this.elements.size();
     }

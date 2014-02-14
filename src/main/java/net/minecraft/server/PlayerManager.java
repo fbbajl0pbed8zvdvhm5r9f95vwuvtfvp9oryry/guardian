@@ -151,7 +151,7 @@ public abstract class PlayerManager {
             var2.networkHandler.sendPacket(new TeamS2CPacket(var5, 0));
         }
 
-        for (int var9 = 0; var9 < 3; var9++) {
+        for (int var9 = 0; var9 < 19; var9++) {
             ScoreboardObjective var10 = var1.getDisplayObjective(var9);
             if (var10 != null && !var3.contains(var10)) {
                 for (Packet var8 : var1.createStartDisplayingObjectivePackets(var10)) {

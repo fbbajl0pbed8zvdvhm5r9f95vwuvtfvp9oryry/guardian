@@ -7,6 +7,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.entity.layer.EntityRenderLayer;
 import net.minecraft.client.render.model.Model;
@@ -16,6 +17,8 @@ import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.scoreboard.team.AbstractTeam;
+import net.minecraft.scoreboard.team.AbstractTeam__Visibility;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.text.Formatting;
 import net.minecraft.util.math.MathHelper;
@@ -402,7 +405,28 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
     }
 
     protected boolean shouldRenderNameTag(LivingEntity var1) {
-        return Minecraft.isDisplayGui() && var1 != this.dispatcher.camera && !var1.isInvisibleTo(Minecraft.getInstance().player) && var1.rider == null;
+        LocalClientPlayerEntity var2 = Minecraft.getInstance().player;
+        if (var1 instanceof PlayerEntity && !var2.isSpectator()) {
+            AbstractTeam var3 = var1.getScoreboardTeam();
+            AbstractTeam var4 = var2.getScoreboardTeam();
+            if (var3 != null) {
+                AbstractTeam__Visibility var5 = var3.getNameTagVisibility();
+                switch (var5) {
+                    case ALWAYS:
+                        return true;
+                    case NEVER:
+                        return false;
+                    case HIDE_FOR_OTHER_TEAMS:
+                        return var4 == null || var3.isAlliedTo(var4);
+                    case HIDE_FOR_OWN_TEAM:
+                        return var4 == null || !var3.isAlliedTo(var4);
+                    default:
+                        return true;
+                }
+            }
+        }
+
+        return Minecraft.isDisplayGui() && var1 != this.dispatcher.camera && !var1.isInvisibleTo(var2) && var1.rider == null;
     }
 
     protected void renderNameTag(LivingEntity var1, double var2, double var4, double var6, String var8, float var9, double var10) {

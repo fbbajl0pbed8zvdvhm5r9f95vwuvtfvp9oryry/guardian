@@ -9,14 +9,16 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
 import net.minecraft.scoreboard.team.Team;
+import net.minecraft.text.Formatting;
 
 public class Scoreboard {
     private final Map objectivesByName = Maps.newHashMap();
     private final Map objectivesByCriterion = Maps.newHashMap();
     private final Map scores = Maps.newHashMap();
-    private final ScoreboardObjective[] displayObjectives = new ScoreboardObjective[3];
+    private final ScoreboardObjective[] displayObjectives = new ScoreboardObjective[19];
     private final Map teamsByName = Maps.newHashMap();
     private final Map teamsByMember = Maps.newHashMap();
+    private static String[] displayLocations = null;
 
     public ScoreboardObjective getObjective(String var1) {
         return (ScoreboardObjective)this.objectivesByName.get(var1);
@@ -134,7 +136,7 @@ public class Scoreboard {
     public void removeObjective(ScoreboardObjective var1) {
         this.objectivesByName.remove(var1.getName());
 
-        for (int var2 = 0; var2 < 3; var2++) {
+        for (int var2 = 0; var2 < 19; var2++) {
             if (this.getDisplayObjective(var2) == var1) {
                 this.setDisplayObjective(var2, null);
             }
@@ -268,6 +270,13 @@ public class Scoreboard {
             case 2:
                 return "belowName";
             default:
+                if (var0 >= 3 && var0 <= 18) {
+                    Formatting var1 = Formatting.byId(var0 - 3);
+                    if (var1 != null && var1 != Formatting.RESET) {
+                        return "sidebar.team." + var1.getName();
+                    }
+                }
+
                 return null;
         }
     }
@@ -275,11 +284,37 @@ public class Scoreboard {
     public static int getDisplaySlot(String var0) {
         if (var0.equalsIgnoreCase("list")) {
             return 0;
-        } else if (var0.equalsIgnoreCase("sidebar")) {
-            return 1;
-        } else {
-            return var0.equalsIgnoreCase("belowName") ? 2 : -1;
         }
+
+        if (var0.equalsIgnoreCase("sidebar")) {
+            return 1;
+        }
+
+        if (var0.equalsIgnoreCase("belowName")) {
+            return 2;
+        }
+
+        if (var0.startsWith("sidebar.team.")) {
+            String var1 = var0.substring("sidebar.team.".length());
+            Formatting var2 = Formatting.byName(var1);
+            if (var2 != null && var2.getId() >= 0) {
+                return var2.getId() + 3;
+            }
+        }
+
+        return -1;
+    }
+
+    public static String[] getDisplayLocations() {
+        if (displayLocations == null) {
+            displayLocations = new String[19];
+
+            for (int var0 = 0; var0 < 19; var0++) {
+                displayLocations[var0] = getDisplayLocation(var0);
+            }
+        }
+
+        return displayLocations;
     }
 }
 

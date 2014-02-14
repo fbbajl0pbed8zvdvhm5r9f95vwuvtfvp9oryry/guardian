@@ -6,6 +6,7 @@ import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.block.BlockLayer;
+import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -53,7 +54,17 @@ public class BeaconBlock extends BlockWithBlockEntity {
 
     @Override
     public int getRenderType() {
-        return 34;
+        return 43;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Sprite getSprite(Direction var1, int var2) {
+        if (var1 == Direction.UP) {
+            return Blocks.GLASS.getSprite(var1);
+        } else {
+            return var1 == Direction.DOWN ? Blocks.OBSIDIAN.getSprite(var1) : this.sprite;
+        }
     }
 
     @Environment(EnvType.CLIENT)

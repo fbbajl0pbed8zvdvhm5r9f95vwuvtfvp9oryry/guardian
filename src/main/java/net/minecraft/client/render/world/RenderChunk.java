@@ -170,7 +170,6 @@ public class RenderChunk {
                     }
 
                     if (!var10) {
-                        break;
                     }
                 }
             }

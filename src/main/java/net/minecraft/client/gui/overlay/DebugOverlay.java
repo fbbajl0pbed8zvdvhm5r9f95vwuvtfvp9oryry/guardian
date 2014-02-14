@@ -14,6 +14,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.HitResult__Type;
 import net.minecraft.world.LightType;
 import net.minecraft.world.chunk.WorldChunk;
 import org.lwjgl.opengl.GL11;
@@ -74,7 +75,7 @@ public class DebugOverlay extends GuiElement {
         Entity var2 = this.minecraft.getCamera();
         Direction var3 = var2.getHorizontalFacing();
         ArrayList var4 = Lists.newArrayList(
-            "Minecraft 14w06b (" + this.minecraft.fpsDebugInfo + ")",
+            "Minecraft 14w07a (" + this.minecraft.fpsDebugInfo + ")",
             this.minecraft.worldRenderer.getChunkDebugInfo(),
             this.minecraft.worldRenderer.getEntityDebugInfo(),
             "P: " + this.minecraft.particleManager.getDebugInfo() + ". T: " + this.minecraft.world.getDebugInfo(),
@@ -102,6 +103,13 @@ public class DebugOverlay extends GuiElement {
 
         if (this.minecraft.gameRenderer != null && this.minecraft.gameRenderer.hasShader()) {
             var4.add("Shader: " + this.minecraft.gameRenderer.getShader().getName());
+        }
+
+        if (this.minecraft.crosshairTarget != null
+            && this.minecraft.crosshairTarget.type == HitResult__Type.BLOCK
+            && this.minecraft.crosshairTarget.getPos() != null) {
+            BlockPos var6 = this.minecraft.crosshairTarget.getPos();
+            var4.add(String.format("Looking at: %d %d %d", var6.getX(), var6.getY(), var6.getZ()));
         }
 
         return var4;

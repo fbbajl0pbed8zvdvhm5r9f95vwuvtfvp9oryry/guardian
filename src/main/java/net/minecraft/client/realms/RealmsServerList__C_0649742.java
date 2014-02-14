@@ -23,7 +23,7 @@ class RealmsServerList__C_0649742 implements Runnable {
         try {
             Session var1 = Minecraft.getInstance().getSession();
             if (var1 != null) {
-                RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "14w06b", Minecraft.getInstance().getNetworkProxy());
+                RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "14w07a", Minecraft.getInstance().getNetworkProxy());
                 RealmsServerList.m_4486933(this.f_9442729, var2.payumentUnused());
                 RealmsServerList.m_5435696(this.f_9442729).put(C_8759485.f_8304575.toString(), true);
             }

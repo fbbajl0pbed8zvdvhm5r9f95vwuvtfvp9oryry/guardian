@@ -25,7 +25,7 @@ public class DoorItem extends Item {
 
         var4 = var4.offset(var5);
         Block var9 = this.material == Material.WOOD ? Blocks.WOODEN_DOOR : Blocks.IRON_DOOR;
-        if (!var2.canUseItemOn(var4, var5, var1) || !var2.canUseItemOn(var4.up(), var5, var1)) {
+        if (!var2.canUseItemOn(var4, var5, var1)) {
             return false;
         }
 

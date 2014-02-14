@@ -34,6 +34,7 @@ public class Bootstrap {
         DispenserBlock.BEHAVIORS.put(Item.byBlock(Blocks.TNT), new Bootstrap__8418764());
         DispenserBlock.BEHAVIORS.put(Items.SKULL, new Bootstrap__8541361());
         DispenserBlock.BEHAVIORS.put(Item.byBlock(Blocks.PUMPKIN), new Bootstrap__1930394());
+        DispenserBlock.BEHAVIORS.put(Item.byBlock(Blocks.COMMAND_BLOCK), new Bootstrap__4565217());
     }
 
     public static void init() {

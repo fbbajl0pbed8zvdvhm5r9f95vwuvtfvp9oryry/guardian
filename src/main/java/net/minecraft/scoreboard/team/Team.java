@@ -17,13 +17,13 @@ public class Team extends AbstractTeam {
     private String suffix = "";
     private boolean allowFriendlyFire = true;
     private boolean showFriendlyInvisibles = true;
-    private Formatting color;
+    private AbstractTeam__Visibility nameTagVisibility = AbstractTeam__Visibility.ALWAYS;
+    private Formatting color = Formatting.RESET;
 
     public Team(Scoreboard var1, String var2) {
         this.scoreboard = var1;
         this.name = var2;
         this.displayName = var2;
-        this.color = Formatting.RESET;
     }
 
     @Override
@@ -100,6 +100,16 @@ public class Team extends AbstractTeam {
 
     public void setShowFriendlyInvisibles(boolean var1) {
         this.showFriendlyInvisibles = var1;
+        this.scoreboard.onTeamUpdated(this);
+    }
+
+    @Override
+    public AbstractTeam__Visibility getNameTagVisibility() {
+        return this.nameTagVisibility;
+    }
+
+    public void setNameTagVisibility(AbstractTeam__Visibility var1) {
+        this.nameTagVisibility = var1;
         this.scoreboard.onTeamUpdated(this);
     }
 

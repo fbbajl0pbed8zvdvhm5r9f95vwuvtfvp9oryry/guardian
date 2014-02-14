@@ -21,6 +21,10 @@ public class RepeaterBlock extends DiodeBlock {
 
     @Override
     public boolean use(World var1, BlockPos var2, PlayerEntity var3, Direction var4, float var5, float var6, float var7) {
+        if (!var3.abilities.canModifyWorld) {
+            return false;
+        }
+
         int var8 = var1.getBlockMetadata(var2);
         int var9 = (var8 & 12) >> 2;
         var9 = var9 + 1 << 2 & 12;

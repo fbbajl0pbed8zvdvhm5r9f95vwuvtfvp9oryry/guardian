@@ -1,7 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
 import com.mojang.authlib.GameProfile;
-import com.mojang.authlib.ProfileProperty;
+import com.mojang.authlib.properties.Property;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -52,7 +52,7 @@ public class AddPlayerS2CPacket extends Packet {
             String var4 = var1.readString(32767);
             String var5 = var1.readString(32767);
             String var6 = var1.readString(32767);
-            this.profile.getProperties().put(var4, new ProfileProperty(var4, var5, var6));
+            this.profile.getProperties().put(var4, new Property(var4, var5, var6));
         }
 
         this.x = var1.readInt();
@@ -71,7 +71,7 @@ public class AddPlayerS2CPacket extends Packet {
         var1.writeString(this.profile.getName());
         var1.writeVarInt(this.profile.getProperties().size());
 
-        for (ProfileProperty var3 : this.profile.getProperties().values()) {
+        for (Property var3 : this.profile.getProperties().values()) {
             var1.writeString(var3.getName());
             var1.writeString(var3.getValue());
             var1.writeString(var3.getSignature());

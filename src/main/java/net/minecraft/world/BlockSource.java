@@ -1,5 +1,6 @@
 package net.minecraft.world;
 
+import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.util.math.BlockPos;
 
@@ -35,6 +36,11 @@ public class BlockSource implements IBlockSource {
     @Override
     public BlockPos getPos() {
         return this.pos;
+    }
+
+    @Override
+    public Block getBlock() {
+        return this.world.getBlock(this.pos);
     }
 
     @Override

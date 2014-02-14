@@ -7,6 +7,7 @@ import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import java.io.ByteArrayInputStream;
 import java.io.DataInputStream;
+import java.io.File;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
@@ -175,10 +176,12 @@ import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
+import net.minecraft.scoreboard.team.AbstractTeam__Visibility;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.achievement.AchievementStat;
 import net.minecraft.stat.achievement.Achievements;
+import net.minecraft.text.Formatting;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.StringUtils;
 import net.minecraft.text.Text;
@@ -512,7 +515,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         }
 
         var2.updatePositionAndAngles(var3, var5, var7, var9, var10);
-        this.connection.send(new PlayerMoveC2SPacket__PositionAndAngles(var2.x, var2.getShape().minY, var2.z, var1.getYaw(), var1.getPitch(), false));
+        this.connection.send(new PlayerMoveC2SPacket__PositionAndAngles(var2.x, var2.getShape().minY, var2.z, var2.yaw, var2.pitch, false));
         if (!this.started) {
             this.minecraft.player.lastX = this.minecraft.player.x;
             this.minecraft.player.lastY = this.minecraft.player.y;
@@ -1182,6 +1185,17 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             this.minecraft.player.setServerBrand(new String(var1.getData(), Charsets.UTF_8));
         } else if ("MC|RPack".equals(var1.getChannel())) {
             String var12 = new String(var1.getData(), Charsets.UTF_8);
+            if (var12.startsWith("level://")) {
+                String var13 = var12.substring("level://".length());
+                File var14 = new File(this.minecraft.gameDir, "saves");
+                File var15 = new File(var14, var13);
+                if (var15.isFile()) {
+                    this.minecraft.getResourcePacks().applyServerPack(var15, false);
+                }
+
+                return;
+            }
+
             if (this.minecraft.options.serverTextures) {
                 if (this.minecraft.getCurrentServerEntry() != null && this.minecraft.getCurrentServerEntry().acceptTextures()) {
                     this.minecraft.getResourcePacks().downloadServerPack(var12);
@@ -1257,7 +1271,12 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             var3.setDisplayName(var1.getDisplayName());
             var3.setPrefix(var1.getPrefix());
             var3.setSuffix(var1.getSuffix());
+            var3.setColor(Formatting.byId(var1.getColor()));
             var3.unpackFriendlyFlags(var1.getFlags());
+            AbstractTeam__Visibility var4 = AbstractTeam__Visibility.byKey(var1.getNameTagVisibility());
+            if (var4 != null) {
+                var3.setNameTagVisibility(var4);
+            }
         }
 
         if (var1.getAction() == 0 || var1.getAction() == 3) {
@@ -1267,8 +1286,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         }
 
         if (var1.getAction() == 4) {
-            for (String var7 : var1.getMembers()) {
-                var2.removeMemberFromTeam(var7, var3);
+            for (String var8 : var1.getMembers()) {
+                var2.removeMemberFromTeam(var8, var3);
             }
         }
 
