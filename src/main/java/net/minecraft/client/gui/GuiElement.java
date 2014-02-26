@@ -117,6 +117,18 @@ public class GuiElement {
         var9.end();
     }
 
+    public void drawTexture(float var1, float var2, int var3, int var4, int var5, int var6) {
+        float var7 = 0.00390625F;
+        float var8 = 0.00390625F;
+        Tesselator var9 = Tesselator.INSTANCE;
+        var9.begin();
+        var9.vertex(var1 + 0.0F, var2 + var6, this.drawOffset, (var3 + 0) * var7, (var4 + var6) * var8);
+        var9.vertex(var1 + var5, var2 + var6, this.drawOffset, (var3 + var5) * var7, (var4 + var6) * var8);
+        var9.vertex(var1 + var5, var2 + 0.0F, this.drawOffset, (var3 + var5) * var7, (var4 + 0) * var8);
+        var9.vertex(var1 + 0.0F, var2 + 0.0F, this.drawOffset, (var3 + 0) * var7, (var4 + 0) * var8);
+        var9.end();
+    }
+
     public void drawSprite(int var1, int var2, Sprite var3, int var4, int var5) {
         Tesselator var6 = Tesselator.INSTANCE;
         var6.begin();

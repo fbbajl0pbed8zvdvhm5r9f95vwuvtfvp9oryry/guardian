@@ -28,5 +28,10 @@ public class HealthCriterion extends GenericCriterion {
     public boolean isReadOnly() {
         return true;
     }
+
+    @Override
+    public ScoreboardCriterion__RenderType getRenderType() {
+        return ScoreboardCriterion__RenderType.HEARTS;
+    }
 }
 

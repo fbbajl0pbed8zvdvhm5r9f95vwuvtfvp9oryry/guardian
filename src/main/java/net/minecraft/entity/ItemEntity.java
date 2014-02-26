@@ -50,6 +50,7 @@ public class ItemEntity extends Entity {
     public ItemEntity(World var1) {
         super(var1);
         this.setSize(0.25F, 0.25F);
+        this.setItem(new ItemStack(Blocks.AIR, 0));
     }
 
     @Override

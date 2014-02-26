@@ -803,14 +803,13 @@ public abstract class Entity {
 
     public boolean isSubmergedIn(Material var1) {
         double var2 = this.y + this.getEyeHeight();
-        int var4 = MathHelper.floor(this.x);
-        int var5 = MathHelper.floor(MathHelper.floor(var2));
-        int var6 = MathHelper.floor(this.z);
-        Block var7 = this.world.getBlock(new BlockPos(var4, var5, var6));
-        if (var7.getMaterial() == var1) {
-            float var8 = LiquidBlock.getHeightLoss(this.world.getBlockMetadata(new BlockPos(var4, var5, var6))) + 0.11111111F;
-            float var9 = var5 + 1 - var8;
-            return var2 < var9;
+        BlockPos var4 = new BlockPos(this.x, var2, this.z);
+        Block var5 = this.world.getBlock(var4);
+        if (var5.getMaterial() == var1) {
+            float var6 = LiquidBlock.getHeightLoss(this.world.getBlockMetadata(var4)) - 0.11111111F;
+            float var7 = var4.getY() + 1 - var6;
+            boolean var8 = var2 < var7;
+            return !var8 && this instanceof PlayerEntity ? false : var8;
         } else {
             return false;
         }

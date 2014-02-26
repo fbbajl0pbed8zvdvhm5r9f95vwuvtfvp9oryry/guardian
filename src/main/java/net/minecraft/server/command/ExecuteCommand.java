@@ -42,7 +42,10 @@ public class ExecuteCommand extends AbstractCommand {
         CommandHandler var14 = MinecraftServer.getInstance().getCommandHandler();
 
         try {
-            var14.run(var13, var11);
+            int var15 = var14.run(var13, var11);
+            if (var15 < 1) {
+                throw new CommandException("commands.execute.allInvocationsFailed", var11);
+            }
         } catch (Throwable var16) {
             throw new CommandException("commands.execute.failed", var11, var3.getName());
         }

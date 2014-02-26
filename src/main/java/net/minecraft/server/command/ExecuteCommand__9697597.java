@@ -1,6 +1,7 @@
 package net.minecraft.server.command;
 
 import net.minecraft.entity.Entity;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
@@ -47,6 +48,12 @@ class ExecuteCommand__9697597 implements CommandSource {
     @Override
     public Entity asEntity() {
         return this.f_1201508;
+    }
+
+    @Override
+    public boolean sendCommandSuccessToOps() {
+        MinecraftServer var1 = MinecraftServer.getInstance();
+        return var1 == null || var1.worlds[0].getGameRules().getBoolean("commandBlockOutput");
     }
 }
 

@@ -55,5 +55,7 @@ public interface ScoreboardCriterion {
     int countScore(List list);
 
     boolean isReadOnly();
+
+    ScoreboardCriterion__RenderType getRenderType();
 }
 

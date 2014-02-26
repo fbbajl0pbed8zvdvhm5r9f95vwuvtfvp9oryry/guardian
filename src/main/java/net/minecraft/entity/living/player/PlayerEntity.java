@@ -1685,6 +1685,11 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         return var2 != null && var2.hasCustomHoverName() ? var2.getHoverName().equals(var1.getKey()) : false;
     }
 
+    @Override
+    public boolean sendCommandSuccessToOps() {
+        return true;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean isModelPartVisible(PlayerModelPart var1) {
         return (this.getSyncedData().getByte(10) & var1.getFlag()) == var1.getFlag();

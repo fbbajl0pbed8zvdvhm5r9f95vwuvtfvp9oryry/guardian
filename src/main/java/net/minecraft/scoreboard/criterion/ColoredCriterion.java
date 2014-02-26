@@ -25,5 +25,10 @@ public class ColoredCriterion implements ScoreboardCriterion {
     public boolean isReadOnly() {
         return false;
     }
+
+    @Override
+    public ScoreboardCriterion__RenderType getRenderType() {
+        return ScoreboardCriterion__RenderType.INTEGER;
+    }
 }
 
