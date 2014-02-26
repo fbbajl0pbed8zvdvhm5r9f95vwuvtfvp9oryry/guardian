@@ -1220,12 +1220,14 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         if (var1.getAction() == 0) {
             ScoreboardObjective var3 = var2.createObjective(var1.getName(), ScoreboardCriterion.DUMMY);
             var3.setDisplayName(var1.getDisplayName());
+            var3.setRenderType(var1.getRenderType());
         } else {
             ScoreboardObjective var4 = var2.getObjective(var1.getName());
             if (var1.getAction() == 1) {
                 var2.removeObjective(var4);
             } else if (var1.getAction() == 2) {
                 var4.setDisplayName(var1.getDisplayName());
+                var4.setRenderType(var1.getRenderType());
             }
         }
     }

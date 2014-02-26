@@ -134,7 +134,8 @@ public final class ItemStack {
     }
 
     public NbtCompound writeNbt(NbtCompound var1) {
-        var1.putString("id", Item.REGISTRY.getKey(this.item));
+        String var2 = Item.REGISTRY.getKey(this.item);
+        var1.putString("id", var2 == null ? "minecraft:air" : var2);
         var1.putByte("Count", (byte)this.size);
         var1.putShort("Damage", (short)this.metadata);
         if (this.nbt != null) {

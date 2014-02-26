@@ -41,7 +41,6 @@ import net.minecraft.server.command.ToggleDownfallCommand;
 import net.minecraft.server.command.TpCommand;
 import net.minecraft.server.command.TriggerCommand;
 import net.minecraft.server.command.WeatherCommand;
-import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.dedicated.command.BanCommand;
 import net.minecraft.server.dedicated.command.BanIpCommand;
@@ -130,7 +129,7 @@ public class CommandManager extends CommandRegistry implements CommandListener {
     public void sendSuccess(CommandSource var1, Command var2, int var3, String var4, Object... var5) {
         boolean var6 = true;
         MinecraftServer var7 = MinecraftServer.getInstance();
-        if (var1 instanceof CommandExecutor && !var7.worlds[0].getGameRules().getBoolean("commandBlockOutput")) {
+        if (!var1.sendCommandSuccessToOps()) {
             var6 = false;
         }
 

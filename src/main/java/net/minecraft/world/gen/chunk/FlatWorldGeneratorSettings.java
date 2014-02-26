@@ -45,7 +45,7 @@ public class FlatWorldGeneratorSettings {
     @Override
     public String toString() {
         StringBuilder var1 = new StringBuilder();
-        var1.append(2);
+        var1.append(3);
         var1.append(";");
 
         for (int var2 = 0; var2 < this.layers.size(); var2++) {
@@ -93,68 +93,86 @@ public class FlatWorldGeneratorSettings {
         return var1.toString();
     }
 
-    private static FlatWorldLayer parseLayer(String var0, int var1) {
-        String[] var2 = var0.split("x", 2);
-        int var3 = 1;
+    private static FlatWorldLayer parseLayer(int var0, String var1, int var2) {
+        String[] var3 = var0 >= 3 ? var1.split("\\*", 2) : var1.split("x", 2);
+        int var4 = 1;
         int var5 = 0;
-        if (var2.length == 2) {
+        if (var3.length == 2) {
             try {
-                var3 = Integer.parseInt(var2[0]);
-                if (var1 + var3 >= 256) {
-                    var3 = 256 - var1;
+                var4 = Integer.parseInt(var3[0]);
+                if (var2 + var4 >= 256) {
+                    var4 = 256 - var2;
                 }
 
-                if (var3 < 0) {
-                    var3 = 0;
+                if (var4 < 0) {
+                    var4 = 0;
                 }
-            } catch (Throwable var7) {
+            } catch (Throwable var8) {
                 return null;
             }
         }
 
-        int var4;
+        Block var6 = null;
+
         try {
-            String var6 = var2[var2.length - 1];
-            var2 = var6.split(":", 2);
-            var4 = Integer.parseInt(var2[0]);
-            if (var2.length > 1) {
-                var5 = Integer.parseInt(var2[1]);
+            String var7 = var3[var3.length - 1];
+            if (var0 < 3) {
+                var3 = var7.split(":", 2);
+                if (var3.length > 1) {
+                    var5 = Integer.parseInt(var3[1]);
+                }
+
+                var6 = Block.byId(Integer.parseInt(var3[0]));
+            } else {
+                var3 = var7.split(":", 3);
+                var6 = var3.length > 1 ? Block.byKey(var3[0] + ":" + var3[1]) : null;
+                if (var6 != null) {
+                    var5 = var3.length > 2 ? Integer.parseInt(var3[2]) : 0;
+                } else {
+                    var6 = Block.byKey(var3[0]);
+                    if (var6 != null) {
+                        var5 = var3.length > 1 ? Integer.parseInt(var3[1]) : 0;
+                    }
+                }
+
+                if (var6 == null) {
+                    return null;
+                }
             }
 
-            if (Block.byId(var4) == Blocks.AIR) {
-                var4 = 0;
+            if (var6 == Blocks.AIR) {
                 var5 = 0;
             }
 
             if (var5 < 0 || var5 > 15) {
                 var5 = 0;
             }
-        } catch (Throwable var8) {
+        } catch (Throwable var9) {
             return null;
         }
 
-        FlatWorldLayer var10 = new FlatWorldLayer(var3, Block.byId(var4), var5);
-        var10.setY(var1);
-        return var10;
+        FlatWorldLayer var13 = new FlatWorldLayer(var0, var4, var6, var5);
+        var13.setY(var2);
+        return var13;
     }
 
-    private static List getLayers(String var0) {
-        if (var0 != null && var0.length() >= 1) {
-            ArrayList var1 = Lists.newArrayList();
-            String[] var2 = var0.split(",");
-            int var3 = 0;
+    private static List getLayers(int var0, String var1) {
+        if (var1 != null && var1.length() >= 1) {
+            ArrayList var2 = Lists.newArrayList();
+            String[] var3 = var1.split(",");
+            int var4 = 0;
 
-            for (String var7 : var2) {
-                FlatWorldLayer var8 = parseLayer(var7, var3);
-                if (var8 == null) {
+            for (String var8 : var3) {
+                FlatWorldLayer var9 = parseLayer(var0, var8, var4);
+                if (var9 == null) {
                     return null;
                 }
 
-                var1.add(var8);
-                var3 += var8.getSize();
+                var2.add(var9);
+                var4 += var9.getSize();
             }
 
-            return var1;
+            return var2;
         } else {
             return null;
         }
@@ -167,10 +185,10 @@ public class FlatWorldGeneratorSettings {
 
         String[] var1 = var0.split(";", -1);
         int var2 = var1.length == 1 ? 0 : MathHelper.parseInt(var1[0], 0);
-        if (var2 >= 0 && var2 <= 2) {
+        if (var2 >= 0 && var2 <= 3) {
             FlatWorldGeneratorSettings var3 = new FlatWorldGeneratorSettings();
             int var4 = var1.length == 1 ? 0 : 1;
-            List var5 = getLayers(var1[var4++]);
+            List var5 = getLayers(var2, var1[var4++]);
             if (var5 != null && !var5.isEmpty()) {
                 var3.getLayers().addAll(var5);
                 var3.processLayers();

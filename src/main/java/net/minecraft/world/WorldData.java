@@ -9,6 +9,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.gen.WorldGeneratorType;
 
 public class WorldData {
+    public static final Difficulty DEFAULT_DIFFICULTY = Difficulty.NORMAL;
     private long seed;
     private WorldGeneratorType generatorType = WorldGeneratorType.DEFAULT;
     private String generatorOptions = "";
@@ -121,6 +122,7 @@ public class WorldData {
     public WorldData(WorldSettings var1, String var2) {
         this.setSettings(var1);
         this.name = var2;
+        this.difficulty = DEFAULT_DIFFICULTY;
         this.initialized = false;
     }
 

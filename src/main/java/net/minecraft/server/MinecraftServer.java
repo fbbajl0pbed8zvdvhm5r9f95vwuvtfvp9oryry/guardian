@@ -333,7 +333,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
                 long var1 = getTimeMillis();
                 long var51 = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus__Version("14w07a", 11));
+                this.status.setVersion(new ServerStatus__Version("14w08a", 12));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -658,7 +658,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     public String getGameVersion() {
-        return "14w07a";
+        return "14w08a";
     }
 
     @Environment(EnvType.SERVER)
@@ -1120,6 +1120,11 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         }
 
         return null;
+    }
+
+    @Override
+    public boolean sendCommandSuccessToOps() {
+        return true;
     }
 }
 

@@ -118,6 +118,12 @@ public abstract class CommandExecutor implements CommandSource {
         }
     }
 
+    @Override
+    public boolean sendCommandSuccessToOps() {
+        MinecraftServer var1 = MinecraftServer.getInstance();
+        return var1 == null || var1.worlds[0].getGameRules().getBoolean("commandBlockOutput");
+    }
+
     public abstract void markDirty();
 
     @Environment(EnvType.CLIENT)

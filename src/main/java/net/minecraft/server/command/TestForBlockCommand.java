@@ -132,6 +132,9 @@ public class TestForBlockCommand extends AbstractCommand {
         } else if (var0 instanceof NbtList && var2) {
             NbtList var3 = (NbtList)var0;
             NbtList var4 = (NbtList)var1;
+            if (var3.size() == 0) {
+                return var4.size() == 0;
+            }
 
             for (int var5 = 0; var5 < var3.size(); var5++) {
                 NbtElement var6 = var3.getElement(var5);

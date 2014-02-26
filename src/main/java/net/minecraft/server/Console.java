@@ -56,5 +56,10 @@ public class Console implements CommandSource {
     public Entity asEntity() {
         return null;
     }
+
+    @Override
+    public boolean sendCommandSuccessToOps() {
+        return true;
+    }
 }
 

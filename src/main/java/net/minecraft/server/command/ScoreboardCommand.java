@@ -767,8 +767,14 @@ public class ScoreboardCommand extends AbstractCommand {
                             return suggestMatching(var2, this.getObjectives(false));
                         }
                     }
-                } else if (var2.length == 3) {
-                    return suggestMatching(var2, this.getScoreboard().getScoreOwners());
+                } else {
+                    if (var2.length == 3) {
+                        return suggestMatching(var2, this.getScoreboard().getScoreOwners());
+                    }
+
+                    if (var2.length == 4 && var2[1].equalsIgnoreCase("test")) {
+                        return suggestMatching(var2, this.getObjectives(false));
+                    }
                 }
             } else {
                 if (var2.length == 3) {

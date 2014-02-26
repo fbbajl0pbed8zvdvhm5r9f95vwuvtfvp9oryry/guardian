@@ -77,6 +77,9 @@ public class Text__Serializer implements JsonDeserializer, JsonSerializer {
                 }
 
                 var5 = new ScoreText(var13.get("name").getAsString(), var13.get("objective").getAsString());
+                if (var13.has("value")) {
+                    ((ScoreText)var5).setValue(var13.get("value").getAsString());
+                }
             }
 
             if (var4.has("extra")) {
@@ -153,6 +156,7 @@ public class Text__Serializer implements JsonDeserializer, JsonSerializer {
             JsonObject var14 = new JsonObject();
             var14.addProperty("name", var12.getOwner());
             var14.addProperty("objective", var12.getObjective());
+            var14.addProperty("value", var12.getContent());
             var4.add("score", var14);
         }
 

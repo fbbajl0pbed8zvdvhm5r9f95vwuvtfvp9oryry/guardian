@@ -406,7 +406,7 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
 
     protected boolean shouldRenderNameTag(LivingEntity var1) {
         LocalClientPlayerEntity var2 = Minecraft.getInstance().player;
-        if (var1 instanceof PlayerEntity && !var2.isSpectator()) {
+        if (var1 instanceof PlayerEntity && var1 != var2 && !var2.isSpectator()) {
             AbstractTeam var3 = var1.getScoreboardTeam();
             AbstractTeam var4 = var2.getScoreboardTeam();
             if (var3 != null) {

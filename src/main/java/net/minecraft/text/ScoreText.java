@@ -8,6 +8,7 @@ import net.minecraft.server.MinecraftServer;
 public class ScoreText extends BaseText {
     private final String owner;
     private final String objective;
+    private String value = "?";
 
     public ScoreText(String var1, String var2) {
         this.owner = var1;
@@ -22,20 +23,30 @@ public class ScoreText extends BaseText {
         return this.objective;
     }
 
+    public void setValue(String var1) {
+        this.value = var1;
+    }
+
     @Override
     public String getContent() {
-        Scoreboard var1 = MinecraftServer.getInstance().getWorld(0).getScoreboard();
-        ScoreboardObjective var2 = var1.getObjective(this.objective);
-        if (var1.hasScore(this.owner, var2)) {
-            ScoreboardScore var3 = var1.getScore(this.owner, var2);
-            return String.format("%d", var3.get());
-        } else {
-            return "?";
+        MinecraftServer var1 = MinecraftServer.getInstance();
+        if (var1 != null) {
+            Scoreboard var2 = var1.getWorld(0).getScoreboard();
+            ScoreboardObjective var3 = var2.getObjective(this.objective);
+            if (var2.hasScore(this.owner, var3)) {
+                ScoreboardScore var4 = var2.getScore(this.owner, var3);
+                return String.format("%d", var4.get());
+            }
+
+            this.value = "?";
         }
+
+        return this.value;
     }
 
     public ScoreText copy() {
         ScoreText var1 = new ScoreText(this.owner, this.objective);
+        var1.setValue(this.value);
         var1.setStyle(this.getStyle().deepCopy());
 
         for (Text var3 : this.getSiblings()) {

@@ -3,19 +3,25 @@ package net.minecraft.world.gen.chunk;
 import net.minecraft.block.Block;
 
 public class FlatWorldLayer {
+    private final int biomeId;
     private Block block;
     private int size = 1;
     private int metadata;
     private int y;
 
     public FlatWorldLayer(int var1, Block var2) {
-        this.size = var1;
-        this.block = var2;
+        this(3, var1, var2);
     }
 
-    public FlatWorldLayer(int var1, Block var2, int var3) {
-        this(var1, var2);
-        this.metadata = var3;
+    public FlatWorldLayer(int var1, int var2, Block var3) {
+        this.biomeId = var1;
+        this.size = var2;
+        this.block = var3;
+    }
+
+    public FlatWorldLayer(int var1, int var2, Block var3, int var4) {
+        this(var1, var2, var3);
+        this.metadata = var4;
     }
 
     public int getSize() {
@@ -40,9 +46,17 @@ public class FlatWorldLayer {
 
     @Override
     public String toString() {
-        String var1 = Integer.toString(Block.getId(this.block));
-        if (this.size > 1) {
-            var1 = this.size + "x" + var1;
+        String var1;
+        if (this.biomeId >= 3) {
+            var1 = Block.REGISTRY.getKey(this.block);
+            if (this.size > 1) {
+                var1 = this.size + "*" + var1;
+            }
+        } else {
+            var1 = Integer.toString(Block.getId(this.block));
+            if (this.size > 1) {
+                var1 = this.size + "x" + var1;
+            }
         }
 
         if (this.metadata > 0) {

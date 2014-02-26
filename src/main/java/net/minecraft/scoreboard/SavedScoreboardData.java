@@ -4,6 +4,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
+import net.minecraft.scoreboard.criterion.ScoreboardCriterion__RenderType;
 import net.minecraft.scoreboard.team.AbstractTeam__Visibility;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.text.Formatting;
@@ -100,6 +101,7 @@ public class SavedScoreboardData extends SavedData {
             ScoreboardCriterion var4 = (ScoreboardCriterion)ScoreboardCriterion.BY_NAME.get(var3.getString("CriteriaName"));
             ScoreboardObjective var5 = this.scoreboard.createObjective(var3.getString("Name"), var4);
             var5.setDisplayName(var3.getString("DisplayName"));
+            var5.setRenderType(ScoreboardCriterion__RenderType.byKey(var3.getString("RenderType")));
         }
     }
 
@@ -181,6 +183,7 @@ public class SavedScoreboardData extends SavedData {
             var5.putString("Name", var4.getName());
             var5.putString("CriteriaName", var4.getCriterion().getName());
             var5.putString("DisplayName", var4.getDisplayName());
+            var5.putString("RenderType", var4.getRenderType().getKey());
             var1.addElement(var5);
         }
 

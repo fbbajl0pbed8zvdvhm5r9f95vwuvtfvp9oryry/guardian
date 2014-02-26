@@ -19,5 +19,7 @@ public interface CommandSource {
     World getCommandSourceWorld();
 
     Entity asEntity();
+
+    boolean sendCommandSuccessToOps();
 }
 
