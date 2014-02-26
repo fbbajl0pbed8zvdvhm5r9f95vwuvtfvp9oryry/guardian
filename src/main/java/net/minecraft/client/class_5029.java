@@ -37,12 +37,11 @@ public class class_5029 extends Screen {
     private long field_22734 = -1L;
     private ButtonWidget field_22735;
     private ButtonWidget field_22736;
-    private ButtonWidget field_22738;
     private ButtonWidget field_22737;
+    private ButtonWidget field_22738;
     private String field_22739;
     private boolean field_22721;
     private List field_22722 = Lists.newArrayList();
-    private volatile int field_22951 = 0;
     private volatile int field_22723 = 0;
     private int field_22724;
     private boolean field_22725 = false;
@@ -71,21 +70,21 @@ public class class_5029 extends Screen {
             .add(this.field_22737 = new ButtonWidget(1, this.field_22535 / 2 - 154, this.field_22536 - 52, 154, 20, I18n.translate("mco.selectServer.play")));
         this.field_22537
             .add(this.field_22736 = new ButtonWidget(5, this.field_22535 / 2 + 6, this.field_22536 - 52, 154, 20, I18n.translate("mco.selectServer.leave")));
-        String var1 = this.field_22951 > 0 ? I18n.translate("mco.selectServer.create") : I18n.translate("mco.selectServer.buy");
         this.field_22537
             .add(
                 this.field_22735 = new ButtonWidget(3, this.field_22535 / 2 - 154, this.field_22536 - 28, 102, 20, I18n.translate("mco.selectServer.configure"))
             );
-        this.field_22537.add(this.field_22738 = new ButtonWidget(2, this.field_22535 / 2 - 48, this.field_22536 - 28, 102, 20, var1));
+        this.field_22537
+            .add(this.field_22738 = new ButtonWidget(2, this.field_22535 / 2 - 48, this.field_22536 - 28, 102, 20, I18n.translate("mco.selectServer.buy")));
         this.field_22537.add(new ButtonWidget(0, this.field_22535 / 2 + 58, this.field_22536 - 28, 102, 20, I18n.translate("gui.cancel")));
-        class_5067 var2 = this.method_22117(this.field_22734);
-        this.field_22737.field_22511 = var2 != null && var2.field_22854.equals(class_5070.OPEN.name()) && !var2.field_22858;
-        this.field_22735.field_22511 = var2 != null
-            && !var2.field_22854.equals(class_5070.ADMIN_LOCK.name())
-            && var2.field_22855.equals(this.field_22534.getSession().getUsername());
-        this.field_22736.field_22511 = var2 != null
-            && !var2.field_22854.equals(class_5070.ADMIN_LOCK.name())
-            && !var2.field_22855.equals(this.field_22534.getSession().getUsername());
+        class_5067 var1 = this.method_22117(this.field_22734);
+        this.field_22737.field_22511 = var1 != null && var1.field_22854 == class_5070.OPEN && !var1.field_22858;
+        this.field_22735.field_22511 = var1 != null
+            && var1.field_22854 != class_5070.ADMIN_LOCK
+            && var1.field_22855.equals(this.field_22534.getSession().getUsername());
+        this.field_22736.field_22511 = var1 != null
+            && var1.field_22854 != class_5070.ADMIN_LOCK
+            && !var1.field_22855.equals(this.field_22534.getSession().getUsername());
     }
 
     @Override
@@ -107,16 +106,11 @@ public class class_5029 extends Screen {
             this.field_22722 = var1;
         }
 
-        if (field_22729.method_22208(class_5043.UNUSED_TOKENS)) {
-            this.field_22951 = field_22729.method_22415();
-        }
-
         if (field_22729.method_22208(class_5043.PENDING_INVITE)) {
             this.field_22723 = field_22729.method_22216();
         }
 
         field_22729.method_22211();
-        this.field_22738.field_22510 = this.field_22951 > 0 ? I18n.translate("mco.selectServer.create") : I18n.translate("mco.selectServer.buy");
     }
 
     @Override
@@ -138,7 +132,7 @@ public class class_5029 extends Screen {
                 this.field_22534.setScreen(this.field_22732);
             } else if (var1.id == 2) {
                 this.method_22166();
-                this.field_22534.setScreen(this.field_22951 > 0 ? new class_5012(this) : new class_5006(this));
+                this.field_22534.setScreen(new class_5006(this));
             } else if (var1.id == 4) {
                 this.method_22168();
             } else {
@@ -228,7 +222,7 @@ public class class_5029 extends Screen {
 
     private class_5067 method_22132(long var1) {
         Session var3 = this.field_22534.getSession();
-        class_5058 var4 = new class_5058(var3.getSessionId(), var3.getUsername(), "1.7.4", MinecraftClient.getInstance().getNetworkProxy());
+        class_5058 var4 = new class_5058(var3.getSessionId(), var3.getUsername(), "1.7.5", MinecraftClient.getInstance().getNetworkProxy());
 
         try {
             return var4.method_22257(var1);
@@ -331,34 +325,53 @@ public class class_5029 extends Screen {
     private void method_22136(int var1, int var2) {
         int var3 = this.field_22723;
         boolean var4 = this.method_22142(var1, var2);
+        int var5 = this.field_22535 / 2 + 58;
+        byte var6 = 12;
+        if (var3 != 0) {
+            float var7 = 0.25F + (1.0F + MathHelper.sin(this.field_22724 * 0.5F)) * 0.25F;
+            int var8 = 0xFF000000 | (int)(var7 * 64.0F) << 16 | (int)(var7 * 64.0F) << 8 | (int)(var7 * 64.0F) << 0;
+            this.method_21879(var5 - 2, 10, var5 + 18, 30, var8, var8);
+            var8 = 0xFF000000 | (int)(var7 * 255.0F) << 16 | (int)(var7 * 255.0F) << 8 | (int)(var7 * 255.0F) << 0;
+            this.method_21879(var5 - 2, 10, var5 + 18, 11, var8, var8);
+            this.method_21879(var5 - 2, 10, var5 - 1, 30, var8, var8);
+            this.method_21879(var5 + 17, 10, var5 + 18, 30, var8, var8);
+            this.method_21879(var5 - 2, 29, var5 + 18, 30, var8, var8);
+        }
+
         this.field_22534.getTextureManager().bindTexture(field_22727);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GL11.glPushMatrix();
-        this.method_21883(this.field_22535 / 2 + 58, 12, var4 ? 166 : 182, 22, 16, 16);
+        this.method_21883(var5, 12, var4 ? 166 : 182, 22, 16, 16);
         GL11.glPopMatrix();
         if (var3 != 0) {
-            int var5 = 198 + (Math.min(var3, 6) - 1) * 8;
-            int var6 = (int)(Math.max(0.0F, Math.max(MathHelper.sin((10 + this.field_22724) * 0.57F), MathHelper.cos(this.field_22724 * 0.35F))) * -6.0F);
+            int var12 = 198 + (Math.min(var3, 6) - 1) * 8;
+            int var15 = (int)(Math.max(0.0F, Math.max(MathHelper.sin((10 + this.field_22724) * 0.57F), MathHelper.cos(this.field_22724 * 0.35F))) * -6.0F);
             this.field_22534.getTextureManager().bindTexture(field_22727);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             GL11.glPushMatrix();
-            this.method_21883(this.field_22535 / 2 + 58 + 4, 16 + var6, var5, 22, 8, 8);
+            this.method_21883(var5 + 4, 16 + var15, var12, 22, 8, 8);
             GL11.glPopMatrix();
         }
 
-        if (var4) {
-            int var9 = var1 + 12;
-            int var10 = var2 - 12;
-            String var7;
-            if (var3 != 0) {
-                var7 = I18n.translate("mco.invites.pending");
-            } else {
-                var7 = I18n.translate("mco.invites.nopending");
+        boolean var13 = var4 || var3 != 0;
+        if (var13) {
+            int var16 = var1 + 12;
+            int var9 = var2 - 12;
+            if (!var4) {
+                var16 = var5 + 22;
+                var9 = 12;
             }
 
-            int var8 = this.field_22540.getStringWidth(var7);
-            this.method_21879(var9 - 3, var10 - 3, var9 + var8 + 3, var10 + 8 + 3, -1073741824, -1073741824);
-            this.field_22540.method_956(var7, var9, var10, -1);
+            String var10;
+            if (var3 != 0) {
+                var10 = I18n.translate("mco.invites.pending");
+            } else {
+                var10 = I18n.translate("mco.invites.nopending");
+            }
+
+            int var11 = this.field_22540.getStringWidth(var10);
+            this.method_21879(var16 - 3, var9 - 3, var16 + var11 + 3, var9 + 8 + 3, -1073741824, -1073741824);
+            this.field_22540.method_956(var10, var16, var9, -1);
         }
     }
 

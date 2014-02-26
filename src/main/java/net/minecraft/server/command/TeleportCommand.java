@@ -48,13 +48,13 @@ public class TeleportCommand extends AbstractCommand {
                 }
 
                 if (var14.world != var3.world) {
-                    method_2890(var1, "commands.tp.notSameDimension");
+                    run(var1, this, "commands.tp.notSameDimension");
                     return;
                 }
 
                 var3.startRiding(null);
                 var3.networkHandler.requestTeleport(var14.x, var14.y, var14.z, var14.yaw, var14.pitch);
-                method_2890(var1, "commands.tp.success", var3.getTranslationKey(), var14.getTranslationKey());
+                run(var1, this, "commands.tp.success", var3.getTranslationKey(), var14.getTranslationKey());
             }
         } else if (var3.world != null) {
             int var4 = var2.length - 3;
@@ -63,7 +63,7 @@ public class TeleportCommand extends AbstractCommand {
             double var9 = method_6332(var1, var3.z, var2[var4++]);
             var3.startRiding(null);
             var3.method_2577(var5, var7, var9);
-            method_2890(var1, "commands.tp.success.coordinates", var3.getTranslationKey(), var5, var7, var9);
+            run(var1, this, "commands.tp.success.coordinates", var3.getTranslationKey(), var5, var7, var9);
         }
     }
 

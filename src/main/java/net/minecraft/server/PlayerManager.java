@@ -525,7 +525,7 @@ public abstract class PlayerManager {
 
     public List method_5296(BlockPos var1, int var2, int var3, int var4, int var5, int var6, int var7, Map var8, String var9, String var10, World var11) {
         if (this.players.isEmpty()) {
-            return null;
+            return Collections.emptyList();
         }
 
         List var12 = new ArrayList();

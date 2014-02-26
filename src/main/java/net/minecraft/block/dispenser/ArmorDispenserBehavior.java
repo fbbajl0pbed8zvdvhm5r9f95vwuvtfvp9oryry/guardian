@@ -18,7 +18,7 @@ final class ArmorDispenserBehavior extends ItemDispenserBehavior {
         int var4 = var1.getBlockX() + var3.getOffsetX();
         int var5 = var1.getBlockY() + var3.getOffsetY();
         int var6 = var1.getBlockZ() + var3.getOffsetZ();
-        Box var7 = Box.method_22400().method_22403(var4, var5, var6, var4 + 1, var5 + 1, var6 + 1);
+        Box var7 = Box.of(var4, var5, var6, var4 + 1, var5 + 1, var6 + 1);
         List var8 = var1.getWorld().getEntitiesInBox(LivingEntity.class, var7, new CanPickUpItemEntityPredicate(var2));
         if (var8.size() > 0) {
             LivingEntity var9 = (LivingEntity)var8.get(0);

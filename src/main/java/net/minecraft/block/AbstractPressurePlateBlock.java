@@ -123,7 +123,7 @@ public abstract class AbstractPressurePlateBlock extends Block {
 
     protected Box method_4730(int var1, int var2, int var3) {
         float var4 = 0.125F;
-        return Box.method_22400().method_22403(var1 + var4, var2, var3 + var4, var1 + 1 - var4, var2 + 0.25, var3 + 1 - var4);
+        return Box.of(var1 + var4, var2, var3 + var4, var1 + 1 - var4, var2 + 0.25, var3 + 1 - var4);
     }
 
     @Override

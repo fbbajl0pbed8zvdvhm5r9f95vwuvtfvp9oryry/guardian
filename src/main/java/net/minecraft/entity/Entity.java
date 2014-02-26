@@ -1280,6 +1280,14 @@ public abstract class Entity {
                 this.vehicle.rider = null;
             }
 
+            if (var1 != null) {
+                for (Entity var2 = var1.vehicle; var2 != null; var2 = var2.vehicle) {
+                    if (var2 == this) {
+                        return;
+                    }
+                }
+            }
+
             this.vehicle = var1;
             var1.rider = this;
         }

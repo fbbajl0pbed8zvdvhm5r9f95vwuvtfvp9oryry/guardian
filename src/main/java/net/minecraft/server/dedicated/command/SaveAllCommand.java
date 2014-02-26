@@ -53,11 +53,11 @@ public class SaveAllCommand extends AbstractCommand {
                 var1.sendMessage(new TranslatableText("commands.save.flushEnd"));
             }
         } catch (WorldSaveException var7) {
-            method_2890(var1, "commands.save.failed", var7.getMessage());
+            run(var1, this, "commands.save.failed", var7.getMessage());
             return;
         }
 
-        method_2890(var1, "commands.save.success");
+        run(var1, this, "commands.save.success");
     }
 }
 

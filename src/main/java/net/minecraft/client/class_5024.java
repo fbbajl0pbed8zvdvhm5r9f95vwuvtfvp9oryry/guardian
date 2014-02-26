@@ -49,11 +49,6 @@ class class_5024 extends class_5021 {
     }
 
     @Override
-    protected boolean method_22413(int var1) {
-        return false;
-    }
-
-    @Override
     protected int method_22065() {
         return this.method_22056() * 36;
     }

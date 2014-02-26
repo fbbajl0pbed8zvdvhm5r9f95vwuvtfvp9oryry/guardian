@@ -13,7 +13,6 @@ import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_5023;
 import net.minecraft.class_5041;
 import net.minecraft.class_5043;
 import org.apache.logging.log4j.LogManager;
@@ -27,14 +26,11 @@ public class class_5039 {
     private volatile boolean field_22765;
     private class_5042 field_22766 = new class_5042(this, null);
     private class_5041 field_22767 = new class_5041(this, null);
-    private class_5023 field_22952 = new class_5023(this, null);
     private Set field_22768 = Sets.newHashSet();
     private List field_22769 = Lists.newArrayList();
     private int field_22770;
-    private int field_22953;
     private ScheduledFuture field_22771;
-    private ScheduledFuture field_22954;
-    private ScheduledFuture field_22955;
+    private ScheduledFuture field_22772;
     private Map field_22773 = new ConcurrentHashMap(class_5043.values().length);
 
     public class_5039() {
@@ -72,10 +68,6 @@ public class class_5039 {
         return this.field_22770;
     }
 
-    public int method_22415() {
-        return this.field_22953;
-    }
-
     public synchronized void method_22217() {
         this.field_22765 = true;
         this.method_22220();
@@ -83,15 +75,13 @@ public class class_5039 {
 
     private void method_22219() {
         this.field_22771 = this.field_22764.scheduleAtFixedRate(this.field_22766, 0L, 60L, TimeUnit.SECONDS);
-        this.field_22954 = this.field_22764.scheduleAtFixedRate(this.field_22767, 0L, 10L, TimeUnit.SECONDS);
-        this.field_22955 = this.field_22764.scheduleAtFixedRate(this.field_22952, 0L, 10L, TimeUnit.SECONDS);
+        this.field_22772 = this.field_22764.scheduleAtFixedRate(this.field_22767, 0L, 10L, TimeUnit.SECONDS);
     }
 
     private void method_22220() {
         try {
             this.field_22771.cancel(false);
-            this.field_22954.cancel(false);
-            this.field_22955.cancel(false);
+            this.field_22772.cancel(false);
         } catch (Exception var2) {
             field_22763.error("Failed to cancel Realms tasks");
         }
@@ -119,7 +109,7 @@ public class class_5039 {
     }
 
     private void method_22214(List var1) {
-        Collections.sort(var1, new class_5069(this, MinecraftClient.getInstance().getSession().getUsername(), null));
+        Collections.sort(var1, new class_5069(MinecraftClient.getInstance().getSession().getUsername()));
     }
 
     private boolean method_22221() {

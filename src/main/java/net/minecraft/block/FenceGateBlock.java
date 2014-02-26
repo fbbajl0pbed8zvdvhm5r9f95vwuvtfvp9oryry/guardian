@@ -38,8 +38,8 @@ public class FenceGateBlock extends FacingBlock {
             return null;
         } else {
             return var5 != 2 && var5 != 0
-                ? Box.method_22400().method_22403(var2 + 0.375F, var3, var4, var2 + 0.625F, var3 + 1.5F, var4 + 1)
-                : Box.method_22400().method_22403(var2, var3, var4 + 0.375F, var2 + 1, var3 + 1.5F, var4 + 0.625F);
+                ? Box.of(var2 + 0.375F, var3, var4, var2 + 0.625F, var3 + 1.5F, var4 + 1)
+                : Box.of(var2, var3, var4 + 0.375F, var2 + 1, var3 + 1.5F, var4 + 0.625F);
         }
     }
 

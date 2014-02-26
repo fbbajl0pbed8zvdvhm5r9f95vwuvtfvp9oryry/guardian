@@ -35,7 +35,7 @@ public class PardonIpCommand extends AbstractCommand {
             Matcher var3 = BanIpCommand.field_2725.matcher(var2[0]);
             if (var3.matches()) {
                 MinecraftServer.getServer().getPlayerManager().method_2008().method_22391(var2[0]);
-                method_2890(var1, "commands.unbanip.success", var2[0]);
+                run(var1, this, "commands.unbanip.success", var2[0]);
             } else {
                 throw new SyntaxException("commands.unbanip.invalid");
             }

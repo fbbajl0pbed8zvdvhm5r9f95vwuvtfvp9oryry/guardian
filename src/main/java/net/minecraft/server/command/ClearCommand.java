@@ -43,7 +43,7 @@ public class ClearCommand extends AbstractCommand {
             throw new CommandException("commands.clear.failure", var3.getTranslationKey());
         }
 
-        method_2890(var1, "commands.clear.success", var3.getTranslationKey(), var6);
+        run(var1, this, "commands.clear.success", var3.getTranslationKey(), var6);
     }
 
     @Override

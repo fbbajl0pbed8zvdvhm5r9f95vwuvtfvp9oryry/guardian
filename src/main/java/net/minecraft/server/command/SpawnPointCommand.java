@@ -35,7 +35,7 @@ public class SpawnPointCommand extends AbstractCommand {
                 int var7 = getClampedInt(var1, var2[var4++], 0, 256);
                 int var8 = getClampedInt(var1, var2[var4++], -var5, var5);
                 var3.method_4573(new BlockPos(var6, var7, var8), true);
-                method_2890(var1, "commands.spawnpoint.success", var3.getTranslationKey(), var6, var7, var8);
+                run(var1, this, "commands.spawnpoint.success", var3.getTranslationKey(), var6, var7, var8);
             }
         } else {
             if (var2.length > 1) {
@@ -44,7 +44,7 @@ public class SpawnPointCommand extends AbstractCommand {
 
             BlockPos var12 = var3.getPosition();
             var3.method_4573(var12, true);
-            method_2890(var1, "commands.spawnpoint.success", var3.getTranslationKey(), var12.x, var12.y, var12.z);
+            run(var1, this, "commands.spawnpoint.success", var3.getTranslationKey(), var12.x, var12.y, var12.z);
         }
     }
 

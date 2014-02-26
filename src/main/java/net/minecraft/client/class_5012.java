@@ -15,6 +15,7 @@ import org.lwjgl.input.Keyboard;
 @Environment(EnvType.CLIENT)
 public class class_5012 extends class_5053 {
     private static final Logger field_22598 = LogManager.getLogger();
+    private final long field_22599;
     private Screen field_22600;
     private TextFieldWidget field_22601;
     private String field_22602;
@@ -25,9 +26,10 @@ public class class_5012 extends class_5053 {
     private String field_22607 = "You must enter a name!";
     private class_5081 field_22608;
 
-    public class_5012(Screen var1) {
+    public class_5012(long var1, Screen var3) {
         super.field_22537 = Collections.synchronizedList(new ArrayList());
-        this.field_22600 = var1;
+        this.field_22599 = var1;
+        this.field_22600 = var3;
     }
 
     @Override
@@ -74,14 +76,14 @@ public class class_5012 extends class_5053 {
             } else if (var1.id == field_22603) {
                 this.method_22038();
             } else if (var1.id == field_22605) {
-                this.field_22534.setScreen(new class_5022(this, this.field_22608));
+                this.field_22534.setScreen(new class_5022(this, this.field_22608, false));
             }
         }
     }
 
     private void method_22038() {
         if (this.method_22039()) {
-            class_5013 var1 = new class_5013(this, this.field_22601.getText(), this.field_22608);
+            class_5013 var1 = new class_5013(this, this.field_22599, this.field_22601.getText(), this.field_22608);
             class_5019 var2 = new class_5019(this.field_22534, this.field_22600, var1);
             var2.method_22044();
             this.field_22534.setScreen(var2);

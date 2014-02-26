@@ -201,7 +201,7 @@ public class EntityNavigation {
     }
 
     private Vec3d getPos() {
-        return this.world.method_22399().method_22408(this.mob.x, this.method_2793(), this.mob.z);
+        return Vec3d.of(this.mob.x, this.method_2793(), this.mob.z);
     }
 
     private int method_2793() {

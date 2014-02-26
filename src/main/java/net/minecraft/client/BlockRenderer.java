@@ -1286,14 +1286,14 @@ public class BlockRenderer {
         float var23 = 0.0625F;
         float var24 = 0.0625F;
         float var25 = 0.625F;
-        var22[0] = this.world.method_22399().method_22408(-var23, 0.0, -var24);
-        var22[1] = this.world.method_22399().method_22408(var23, 0.0, -var24);
-        var22[2] = this.world.method_22399().method_22408(var23, 0.0, var24);
-        var22[3] = this.world.method_22399().method_22408(-var23, 0.0, var24);
-        var22[4] = this.world.method_22399().method_22408(-var23, var25, -var24);
-        var22[5] = this.world.method_22399().method_22408(var23, var25, -var24);
-        var22[6] = this.world.method_22399().method_22408(var23, var25, var24);
-        var22[7] = this.world.method_22399().method_22408(-var23, var25, var24);
+        var22[0] = Vec3d.of(-var23, 0.0, -var24);
+        var22[1] = Vec3d.of(var23, 0.0, -var24);
+        var22[2] = Vec3d.of(var23, 0.0, var24);
+        var22[3] = Vec3d.of(-var23, 0.0, var24);
+        var22[4] = Vec3d.of(-var23, var25, -var24);
+        var22[5] = Vec3d.of(var23, var25, -var24);
+        var22[6] = Vec3d.of(var23, var25, var24);
+        var22[7] = Vec3d.of(-var23, var25, var24);
 
         for (int var26 = 0; var26 < 8; var26++) {
             if (var7) {
@@ -1451,14 +1451,14 @@ public class BlockRenderer {
         float var27 = 0.046875F;
         float var28 = 0.046875F;
         float var29 = 0.3125F;
-        var26[0] = this.world.method_22399().method_22408(-var27, 0.0, -var28);
-        var26[1] = this.world.method_22399().method_22408(var27, 0.0, -var28);
-        var26[2] = this.world.method_22399().method_22408(var27, 0.0, var28);
-        var26[3] = this.world.method_22399().method_22408(-var27, 0.0, var28);
-        var26[4] = this.world.method_22399().method_22408(-var27, var29, -var28);
-        var26[5] = this.world.method_22399().method_22408(var27, var29, -var28);
-        var26[6] = this.world.method_22399().method_22408(var27, var29, var28);
-        var26[7] = this.world.method_22399().method_22408(-var27, var29, var28);
+        var26[0] = Vec3d.of(-var27, 0.0, -var28);
+        var26[1] = Vec3d.of(var27, 0.0, -var28);
+        var26[2] = Vec3d.of(var27, 0.0, var28);
+        var26[3] = Vec3d.of(-var27, 0.0, var28);
+        var26[4] = Vec3d.of(-var27, var29, -var28);
+        var26[5] = Vec3d.of(var27, var29, -var28);
+        var26[6] = Vec3d.of(var27, var29, var28);
+        var26[7] = Vec3d.of(-var27, var29, var28);
 
         for (int var30 = 0; var30 < 8; var30++) {
             var26[var30].z += 0.0625;
@@ -1554,14 +1554,14 @@ public class BlockRenderer {
         float var61 = 0.09375F;
         float var39 = 0.09375F;
         float var40 = 0.03125F;
-        var26[0] = this.world.method_22399().method_22408(-var61, 0.0, -var39);
-        var26[1] = this.world.method_22399().method_22408(var61, 0.0, -var39);
-        var26[2] = this.world.method_22399().method_22408(var61, 0.0, var39);
-        var26[3] = this.world.method_22399().method_22408(-var61, 0.0, var39);
-        var26[4] = this.world.method_22399().method_22408(-var61, var40, -var39);
-        var26[5] = this.world.method_22399().method_22408(var61, var40, -var39);
-        var26[6] = this.world.method_22399().method_22408(var61, var40, var39);
-        var26[7] = this.world.method_22399().method_22408(-var61, var40, var39);
+        var26[0] = Vec3d.of(-var61, 0.0, -var39);
+        var26[1] = Vec3d.of(var61, 0.0, -var39);
+        var26[2] = Vec3d.of(var61, 0.0, var39);
+        var26[3] = Vec3d.of(-var61, 0.0, var39);
+        var26[4] = Vec3d.of(-var61, var40, -var39);
+        var26[5] = Vec3d.of(var61, var40, -var39);
+        var26[6] = Vec3d.of(var61, var40, var39);
+        var26[7] = Vec3d.of(-var61, var40, var39);
 
         for (int var41 = 0; var41 < 8; var41++) {
             var26[var41].z += 0.21875;

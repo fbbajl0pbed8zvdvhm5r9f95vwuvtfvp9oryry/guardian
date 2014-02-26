@@ -91,7 +91,7 @@ public class SpreadPlayersCommand extends AbstractCommand {
         class_1598[] var19 = this.method_5553(var10, var9 ? this.method_5551(var2) : var2.size(), var11, var13, var15, var17);
         int var20 = this.method_5550(var3, var4, var8, var10, var11, var13, var15, var17, var19, var9);
         double var21 = this.method_5552(var2, var8, var19, var9);
-        method_2890(var1, "commands.spreadplayers.success." + (var9 ? "teams" : "players"), var19.length, var3.field_6263, var3.field_6264);
+        run(var1, this, "commands.spreadplayers.success." + (var9 ? "teams" : "players"), var19.length, var3.field_6263, var3.field_6264);
         if (var19.length > 1) {
             var1.sendMessage(new TranslatableText("commands.spreadplayers.info." + (var9 ? "teams" : "players"), String.format("%.2f", var21), var20));
         }

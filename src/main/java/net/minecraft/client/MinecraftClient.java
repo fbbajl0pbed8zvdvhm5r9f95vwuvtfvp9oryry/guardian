@@ -139,7 +139,6 @@ import net.minecraft.util.crash.provider.client.ResourcePackProvider;
 import net.minecraft.util.crash.provider.client.TickingScreenNameProvider;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResultType;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.class_840;
@@ -348,7 +347,7 @@ public class MinecraftClient implements Snoopable {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.7.4");
+        Display.setTitle("Minecraft 1.7.5");
         LOGGER.info("LWJGL Version: " + Sys.getVersion());
         OperatingSystem var1 = Util.method_6318();
         if (var1 != OperatingSystem.OSX) {
@@ -729,11 +728,6 @@ public class MinecraftClient implements Snoopable {
     }
 
     private void runGameLoop() {
-        Box.method_22400().method_22402();
-        if (this.world != null) {
-            this.world.method_22399().method_22407();
-        }
-
         this.profiler.push("root");
         if (Display.isCreated() && Display.isCloseRequested()) {
             this.scheduleStop();
@@ -880,8 +874,6 @@ public class MinecraftClient implements Snoopable {
 
         try {
             System.gc();
-            Box.method_22400().method_22404();
-            this.world.method_22399().method_22409();
         } catch (Throwable var3) {
         }
 

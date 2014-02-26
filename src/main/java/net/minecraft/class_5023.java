@@ -3,35 +3,31 @@ package net.minecraft;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.class_5039;
+import net.minecraft.client.class_5022;
 import net.minecraft.client.class_5058;
 import net.minecraft.client.class_5084;
 import net.minecraft.client.util.Session;
 
 @Environment(EnvType.CLIENT)
 class class_5023 implements Runnable {
-    private class_5023(class_5039 var1) {
+    class_5023(class_5022 var1, boolean var2) {
         this.field_22692 = var1;
+        this.field_22691 = var2;
     }
 
     @Override
     public void run() {
-        if (class_5039.method_22205(this.field_22692)) {
-            this.method_22416();
-        }
-    }
+        Session var1 = class_5022.method_22073(this.field_22692).getSession();
+        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.5", MinecraftClient.getInstance().getNetworkProxy());
 
-    private void method_22416() {
         try {
-            Session var1 = MinecraftClient.getInstance().getSession();
-            if (var1 != null) {
-                class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.4", MinecraftClient.getInstance().getNetworkProxy());
-                class_5039.method_22414(this.field_22692, var2.method_22418());
-                class_5039.method_22212(this.field_22692).put(class_5043.UNUSED_TOKENS.toString(), true);
+            if (this.field_22691) {
+                class_5022.method_22076(this.field_22692, var2.method_22274().field_22903);
+            } else {
+                class_5022.method_22076(this.field_22692, var2.method_22271().field_22903);
             }
-        } catch (class_5084 var3) {
-            class_5039.method_22218().error("Couldn't get token count", var3);
-            class_5039.method_22414(this.field_22692, 0);
+        } catch (class_5084 var4) {
+            class_5022.method_22082().error("Couldn't fetch templates");
         }
     }
 }

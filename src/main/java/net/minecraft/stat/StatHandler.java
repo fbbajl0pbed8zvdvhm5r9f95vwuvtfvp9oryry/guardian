@@ -1,6 +1,6 @@
 package net.minecraft.stat;
 
-import java.util.HashMap;
+import com.google.common.collect.Maps;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -10,7 +10,7 @@ import net.minecraft.util.JsonElementProvider;
 import net.minecraft.util.JsonIntSerializable;
 
 public class StatHandler {
-    protected final Map stats = new HashMap();
+    protected final Map stats = Maps.newConcurrentMap();
 
     public boolean hasAchievement(Achievement var1) {
         return this.getStatLevel(var1) > 0;

@@ -584,7 +584,7 @@ public abstract class AbstractMinecartEntity extends Entity {
                 var3 += 0.5;
             }
 
-            return this.world.method_22399().method_22408(var1, var3, var5);
+            return Vec3d.of(var1, var3, var5);
         } else {
             return null;
         }
@@ -701,10 +701,8 @@ public abstract class AbstractMinecartEntity extends Entity {
                     if (var1 instanceof AbstractMinecartEntity) {
                         double var10 = var1.x - this.x;
                         double var12 = var1.z - this.z;
-                        Vec3d var14 = this.world.method_22399().method_22408(var10, 0.0, var12).normalize();
-                        Vec3d var15 = this.world
-                            .method_22399()
-                            .method_22408(MathHelper.cos(this.yaw * (float) Math.PI / 180.0F), 0.0, MathHelper.sin(this.yaw * (float) Math.PI / 180.0F))
+                        Vec3d var14 = Vec3d.of(var10, 0.0, var12).normalize();
+                        Vec3d var15 = Vec3d.of(MathHelper.cos(this.yaw * (float) Math.PI / 180.0F), 0.0, MathHelper.sin(this.yaw * (float) Math.PI / 180.0F))
                             .normalize();
                         double var16 = Math.abs(var14.dotProduct(var15));
                         if (var16 < 0.8F) {

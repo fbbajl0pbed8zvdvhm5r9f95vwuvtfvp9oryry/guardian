@@ -53,7 +53,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         class_2096 var1 = new class_2096(this, "Server console handler");
         var1.setDaemon(true);
         var1.start();
-        LOGGER.info("Starting minecraft server version 1.7.4");
+        LOGGER.info("Starting minecraft server version 1.7.5");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -353,6 +353,11 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         super.setPlayerIdleTimeout(var1);
         this.abstractPropertiesHandler.set("player-idle-timeout", var1);
         this.saveAbstractPropertiesHandler();
+    }
+
+    @Override
+    public boolean shouldBroadcastRconToOps() {
+        return this.abstractPropertiesHandler.getBooleanOrDefault("broadcast-rcon-to-ops", true);
     }
 
     @Override

@@ -30,9 +30,7 @@ public class RevengeGoal extends TrackTargetGoal {
                 .world
                 .getEntitiesInBox(
                     this.mob.getClass(),
-                    Box.method_22400()
-                        .method_22403(this.mob.x, this.mob.y, this.mob.z, this.mob.x + 1.0, this.mob.y + 1.0, this.mob.z + 1.0)
-                        .expand(var1, 10.0, var1)
+                    Box.of(this.mob.x, this.mob.y, this.mob.z, this.mob.x + 1.0, this.mob.y + 1.0, this.mob.z + 1.0).expand(var1, 10.0, var1)
                 )) {
                 if (this.mob != var5 && var5.getTarget() == null && !var5.isInSameTeam(this.mob.getAttacker())) {
                     var5.setTarget(this.mob.getAttacker());

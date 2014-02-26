@@ -85,8 +85,7 @@ public abstract class SpawnerBlockEntityBehavior {
                     int var4 = this.getWorld()
                         .getEntitiesInBox(
                             var13.getClass(),
-                            Box.method_22400()
-                                .method_22403(this.getX(), this.getY(), this.getZ(), this.getX() + 1, this.getY() + 1, this.getZ() + 1)
+                            Box.of(this.getX(), this.getY(), this.getZ(), this.getX() + 1, this.getY() + 1, this.getZ() + 1)
                                 .expand(this.spawnRange * 2, 4.0, this.spawnRange * 2)
                         )
                         .size();

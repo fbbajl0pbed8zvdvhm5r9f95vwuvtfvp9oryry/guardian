@@ -61,7 +61,7 @@ public class ConnectScreen extends Screen {
     @Override
     public void method_21947() {
         this.field_22537.clear();
-        this.field_22537.add(new ButtonWidget(0, this.field_22535 / 2 - 100, this.field_22536 / 4 + 120 + 12, I18n.translate("gui.cancel")));
+        this.field_22537.add(new ButtonWidget(0, this.field_22535 / 2 - 100, this.field_22536 / 2 + 50, I18n.translate("gui.cancel")));
     }
 
     @Override

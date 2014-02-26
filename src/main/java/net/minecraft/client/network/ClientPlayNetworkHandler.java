@@ -1183,21 +1183,23 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
                     TraderOfferList var6 = TraderOfferList.fromPacket(new PacketByteBuf(var2));
                     var5.setTraderOfferList(var6);
                 }
-            } catch (IOException var7) {
-                LOGGER.error("Couldn't load trade info", var7);
+            } catch (IOException var10) {
+                LOGGER.error("Couldn't load trade info", var10);
+            } finally {
+                var2.release();
             }
         } else if ("MC|Brand".equals(var1.getChannel())) {
             this.client.field_3805.method_5711(new String(var1.getPayload(), Charsets.UTF_8));
         } else if ("MC|RPack".equals(var1.getChannel())) {
-            String var8 = new String(var1.getPayload(), Charsets.UTF_8);
+            String var12 = new String(var1.getPayload(), Charsets.UTF_8);
             if (this.client.options.field_22910) {
                 if (this.client.getCurrentServerEntry() != null && this.client.getCurrentServerEntry().acceptedResourcePack()) {
-                    this.client.getResourcePackLoader().method_7036(var8);
+                    this.client.getResourcePackLoader().method_7036(var12);
                 } else if (this.client.getCurrentServerEntry() == null || this.client.getCurrentServerEntry().shouldAskForResourcePack()) {
                     this.client
                         .setScreen(
                             new ConfirmScreen(
-                                new class_1846(this, var8),
+                                new class_1846(this, var12),
                                 I18n.translate("multiplayer.texturePrompt.line1"),
                                 I18n.translate("multiplayer.texturePrompt.line2"),
                                 0

@@ -33,9 +33,7 @@ public class LeadItem extends Item {
         LeashKnotEntity var5 = LeashKnotEntity.method_6104(var1, var2, var3, var4);
         boolean var6 = false;
         double var7 = 7.0;
-        List var9 = var1.getEntitiesInBox(
-            MobEntity.class, Box.method_22400().method_22403(var2 - var7, var3 - var7, var4 - var7, var2 + var7, var3 + var7, var4 + var7)
-        );
+        List var9 = var1.getEntitiesInBox(MobEntity.class, Box.of(var2 - var7, var3 - var7, var4 - var7, var2 + var7, var3 + var7, var4 + var7));
         if (var9 != null) {
             for (MobEntity var11 : var9) {
                 if (var11.isLeashed() && var11.getLeashOwner() == var0) {

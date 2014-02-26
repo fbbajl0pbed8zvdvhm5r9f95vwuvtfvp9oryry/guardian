@@ -49,14 +49,14 @@ public class CactusBlock extends Block {
     @Override
     public Box getBoundingBox(World var1, int var2, int var3, int var4) {
         float var5 = 0.0625F;
-        return Box.method_22400().method_22403(var2 + var5, var3, var4 + var5, var2 + 1 - var5, var3 + 1 - var5, var4 + 1 - var5);
+        return Box.of(var2 + var5, var3, var4 + var5, var2 + 1 - var5, var3 + 1 - var5, var4 + 1 - var5);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public Box getRenderBoundingBox(World var1, int var2, int var3, int var4) {
         float var5 = 0.0625F;
-        return Box.method_22400().method_22403(var2 + var5, var3, var4 + var5, var2 + 1 - var5, var3 + 1, var4 + 1 - var5);
+        return Box.of(var2 + var5, var3, var4 + var5, var2 + 1 - var5, var3 + 1, var4 + 1 - var5);
     }
 
     @Environment(EnvType.CLIENT)

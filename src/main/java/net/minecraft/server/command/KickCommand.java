@@ -41,9 +41,9 @@ public class KickCommand extends AbstractCommand {
 
             var3.networkHandler.disconnect(var4);
             if (var5) {
-                method_2890(var1, "commands.kick.success.reason", var3.getTranslationKey(), var4);
+                run(var1, this, "commands.kick.success.reason", var3.getTranslationKey(), var4);
             } else {
-                method_2890(var1, "commands.kick.success", var3.getTranslationKey());
+                run(var1, this, "commands.kick.success", var3.getTranslationKey());
             }
         } else {
             throw new IncorrectUsageException("commands.kick.usage");

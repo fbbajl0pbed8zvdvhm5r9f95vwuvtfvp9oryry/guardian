@@ -210,13 +210,13 @@ public class FishingBobberEntity extends Entity {
                 this.field_4070++;
             }
 
-            Vec3d var26 = this.world.method_22399().method_22408(this.x, this.y, this.z);
-            Vec3d var2 = this.world.method_22399().method_22408(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
+            Vec3d var26 = Vec3d.of(this.x, this.y, this.z);
+            Vec3d var2 = Vec3d.of(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
             BlockHitResult var3 = this.world.rayTrace(var26, var2);
-            var26 = this.world.method_22399().method_22408(this.x, this.y, this.z);
-            var2 = this.world.method_22399().method_22408(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
+            var26 = Vec3d.of(this.x, this.y, this.z);
+            var2 = Vec3d.of(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
             if (var3 != null) {
-                var2 = this.world.method_22399().method_22408(var3.pos.x, var3.pos.y, var3.pos.z);
+                var2 = Vec3d.of(var3.pos.x, var3.pos.y, var3.pos.z);
             }
 
             Entity var4 = null;
@@ -288,8 +288,7 @@ public class FishingBobberEntity extends Entity {
                 for (int var36 = 0; var36 < var34; var36++) {
                     double var14 = this.boundingBox.minY + (this.boundingBox.maxY - this.boundingBox.minY) * (var36 + 0) / var34 - 0.125 + 0.125;
                     double var16 = this.boundingBox.minY + (this.boundingBox.maxY - this.boundingBox.minY) * (var36 + 1) / var34 - 0.125 + 0.125;
-                    Box var18 = Box.method_22400()
-                        .method_22403(this.boundingBox.minX, var14, this.boundingBox.minZ, this.boundingBox.maxX, var16, this.boundingBox.maxZ);
+                    Box var18 = Box.of(this.boundingBox.minX, var14, this.boundingBox.minZ, this.boundingBox.maxX, var16, this.boundingBox.maxZ);
                     if (this.world.containsBlockWithMaterial(var18, Material.WATER)) {
                         var35 += 1.0 / var34;
                     }

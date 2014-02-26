@@ -27,7 +27,7 @@ public class FarmlandBlock extends Block {
 
     @Override
     public Box getBoundingBox(World var1, int var2, int var3, int var4) {
-        return Box.method_22400().method_22403(var2 + 0, var3 + 0, var4 + 0, var2 + 1, var3 + 1, var4 + 1);
+        return Box.of(var2 + 0, var3 + 0, var4 + 0, var2 + 1, var3 + 1, var4 + 1);
     }
 
     @Override

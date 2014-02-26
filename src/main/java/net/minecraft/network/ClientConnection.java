@@ -20,6 +20,7 @@ import java.util.Queue;
 import javax.crypto.SecretKey;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_1968;
 import net.minecraft.client.class_1959;
 import net.minecraft.client.class_1960;
 import net.minecraft.network.encryption.PacketDecryptor;
@@ -37,12 +38,14 @@ public class ClientConnection extends SimpleChannelInboundHandler {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final Marker MARKER_NETWORK = MarkerManager.getMarker("NETWORK");
     public static final Marker MARKER_NETWORK_PACKETS = MarkerManager.getMarker("NETWORK_PACKETS", MARKER_NETWORK);
+    public static final Marker field_8420 = MarkerManager.getMarker("NETWORK_STAT", MARKER_NETWORK);
     public static final AttributeKey ATTR_KEY_PROTOCOL = new AttributeKey("protocol");
     public static final AttributeKey ATTR_RECEIVABLE_PACKETS = new AttributeKey("receivable_packets");
     public static final AttributeKey ATTR_SENDABLE_PACKETS = new AttributeKey("sendable_packets");
     public static final NioEventLoopGroup field_8424 = new NioEventLoopGroup(
         0, new ThreadFactoryBuilder().setNameFormat("Netty Client IO #%d").setDaemon(true).build()
     );
+    public static final class_1968 field_8425 = new class_1968();
     private final boolean isClient;
     private final Queue field_8428 = Queues.newConcurrentLinkedQueue();
     private final Queue packetQueue = Queues.newConcurrentLinkedQueue();

@@ -48,7 +48,6 @@ import net.minecraft.util.crash.provider.server.PlayerCountProvider;
 import net.minecraft.util.crash.provider.server.ProfilerLocationProvider;
 import net.minecraft.util.crash.provider.server.ServerVec3dPoolSizeProvider;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.snooper.Snoopable;
@@ -241,6 +240,8 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
 
     public abstract int getOpPermissionLevel();
 
+    public abstract boolean shouldBroadcastRconToOps();
+
     protected void logProgress(String var1, int var2) {
         this.progressType = var1;
         this.progress = var2;
@@ -302,13 +303,13 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
         return this.serverIp;
     }
 
+    public boolean isRunning() {
+        return this.running;
+    }
+
     @Environment(EnvType.SERVER)
     public void setServerIp(String var1) {
         this.serverIp = var1;
-    }
-
-    public boolean isRunning() {
-        return this.running;
     }
 
     public void stopRunning() {
@@ -322,7 +323,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
                 long var1 = getTimeMillis();
                 long var51 = 0L;
                 this.serverMetadata.setDescription(new LiteralText(this.motd));
-                this.serverMetadata.method_8073(new class_2085("1.7.4", 4));
+                this.serverMetadata.method_8073(new class_2085("1.7.5", 4));
                 this.setServerMeta(this.serverMetadata);
 
                 while (this.running) {
@@ -404,8 +405,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
                 ImageIO.write(var4, "PNG", new ByteBufOutputStream(var3));
                 ByteBuf var5 = Base64.encode(var3);
                 var1.setFavicon("data:image/png;base64," + var5.toString(Charsets.UTF_8));
-            } catch (Exception var6) {
-                LOGGER.error("Couldn't load server icon", var6);
+            } catch (Exception var9) {
+                LOGGER.error("Couldn't load server icon", var9);
+            } finally {
+                var3.release();
             }
         }
     }
@@ -422,7 +425,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
 
     public void setupWorld() {
         long var1 = System.nanoTime();
-        Box.method_22400().method_22402();
         this.ticks++;
         if (this.profiling) {
             this.profiling = false;
@@ -478,7 +480,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
                 ServerWorld var4 = this.worlds[var1];
                 this.profiler.push(var4.getLevelProperties().getLevelName());
                 this.profiler.push("pools");
-                var4.method_22399().method_22407();
                 this.profiler.pop();
                 if (this.ticks % 20 == 0) {
                     this.profiler.push("timeSync");
@@ -538,6 +539,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
     @Environment(EnvType.SERVER)
     public void addTickable(Tickable var1) {
         this.tickables.add(var1);
+    }
+
+    public void startServerThread() {
+        new class_739(this, "Server thread").start();
     }
 
     @Environment(EnvType.SERVER)
@@ -618,10 +623,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
         }
     }
 
-    public void startServerThread() {
-        new class_739(this, "Server thread").start();
-    }
-
     public File getFile(String var1) {
         return new File(this.getRunDirectory(), var1);
     }
@@ -648,6 +649,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
         return this.serverIp;
     }
 
+    public String getVersion() {
+        return "1.7.5";
+    }
+
     @Environment(EnvType.SERVER)
     public int getPort() {
         return this.serverPort;
@@ -656,10 +661,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
     @Environment(EnvType.SERVER)
     public String getMotd() {
         return this.motd;
-    }
-
-    public String getVersion() {
-        return "1.7.4";
     }
 
     public int getCurrentPlayerCount() {
@@ -677,6 +678,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
     @Environment(EnvType.SERVER)
     public String method_2026() {
         return "";
+    }
+
+    public String getServerModName() {
+        return "vanilla";
     }
 
     @Environment(EnvType.SERVER)
@@ -701,10 +706,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
         if (this.isDebuggingEnabled()) {
             LOGGER.info(var1);
         }
-    }
-
-    public String getServerModName() {
-        return "vanilla";
     }
 
     public CrashReport populateCrashReport(CrashReport var1) {
@@ -783,13 +784,13 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
         return this.serverPort;
     }
 
-    public String getUserName() {
-        return this.userName;
-    }
-
     @Environment(EnvType.SERVER)
     public void setServerPort(int var1) {
         this.serverPort = var1;
+    }
+
+    public String getUserName() {
+        return this.userName;
     }
 
     public void setUserName(String var1) {
@@ -808,10 +809,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
         this.levelName = var1;
     }
 
-    public void setKeyPair(KeyPair var1) {
-        this.keyPair = var1;
-    }
-
     @Environment(EnvType.CLIENT)
     public void setServerName(String var1) {
         this.displayName = var1;
@@ -820,6 +817,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
     @Environment(EnvType.CLIENT)
     public String getServerName() {
         return this.displayName;
+    }
+
+    public void setKeyPair(KeyPair var1) {
+        this.keyPair = var1;
     }
 
     public void setDifficulty(Difficulty var1) {
@@ -1012,13 +1013,13 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
         return this.networkIo;
     }
 
-    public boolean hasGui() {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isLoading() {
         return this.loading;
+    }
+
+    public boolean hasGui() {
+        return false;
     }
 
     public abstract String openToLAN(GameMode mode, boolean cheats);
@@ -1031,14 +1032,14 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
         this.profiling = true;
     }
 
-    @Override
-    public BlockPos getPosition() {
-        return new BlockPos(0, 0, 0);
-    }
-
     @Environment(EnvType.CLIENT)
     public Snooper getSnooper() {
         return this.snooper;
+    }
+
+    @Override
+    public BlockPos getPosition() {
+        return new BlockPos(0, 0, 0);
     }
 
     @Override

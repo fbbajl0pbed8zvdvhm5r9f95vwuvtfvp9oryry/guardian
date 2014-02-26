@@ -34,9 +34,9 @@ final class class_1959 extends ChannelInitializer {
         var1.pipeline()
             .addLast("timeout", new ReadTimeoutHandler(20))
             .addLast("splitter", new SplitterHandler())
-            .addLast("decoder", new DecoderHandler())
+            .addLast("decoder", new DecoderHandler(ClientConnection.field_8425))
             .addLast("prepender", new SizePrepender())
-            .addLast("encoder", new PacketEncoder())
+            .addLast("encoder", new PacketEncoder(ClientConnection.field_8425))
             .addLast("packet_handler", this.field_8441);
     }
 }

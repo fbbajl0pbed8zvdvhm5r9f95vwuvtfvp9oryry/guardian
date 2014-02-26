@@ -23,27 +23,32 @@ class class_1851 extends SimpleChannelInboundHandler {
     public void channelActive(ChannelHandlerContext var1) {
         super.channelActive(var1);
         ByteBuf var2 = Unpooled.buffer();
-        var2.writeByte(254);
-        var2.writeByte(1);
-        var2.writeByte(250);
-        char[] var3 = "MC|PingHost".toCharArray();
-        var2.writeShort(var3.length);
 
-        for (char var7 : var3) {
-            var2.writeChar(var7);
+        try {
+            var2.writeByte(254);
+            var2.writeByte(1);
+            var2.writeByte(250);
+            char[] var3 = "MC|PingHost".toCharArray();
+            var2.writeShort(var3.length);
+
+            for (char var7 : var3) {
+                var2.writeChar(var7);
+            }
+
+            var2.writeShort(7 + 2 * this.field_7945.field_7942.getAddress().length());
+            var2.writeByte(127);
+            var3 = this.field_7945.field_7942.getAddress().toCharArray();
+            var2.writeShort(var3.length);
+
+            for (char var15 : var3) {
+                var2.writeChar(var15);
+            }
+
+            var2.writeInt(this.field_7945.field_7942.getPort());
+            var1.channel().writeAndFlush(var2).addListener(ChannelFutureListener.CLOSE_ON_FAILURE);
+        } finally {
+            var2.release();
         }
-
-        var2.writeShort(7 + 2 * this.field_7945.field_7942.getAddress().length());
-        var2.writeByte(127);
-        var3 = this.field_7945.field_7942.getAddress().toCharArray();
-        var2.writeShort(var3.length);
-
-        for (char var12 : var3) {
-            var2.writeChar(var12);
-        }
-
-        var2.writeInt(this.field_7945.field_7942.getPort());
-        var1.channel().writeAndFlush(var2).addListener(ChannelFutureListener.CLOSE_ON_FAILURE);
     }
 
     protected void channelRead0(ChannelHandlerContext var1, ByteBuf var2) {

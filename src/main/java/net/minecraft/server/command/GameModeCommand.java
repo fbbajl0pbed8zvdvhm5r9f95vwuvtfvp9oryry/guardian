@@ -35,9 +35,9 @@ public class GameModeCommand extends AbstractCommand {
             var4.fallDistance = 0.0F;
             TranslatableText var5 = new TranslatableText("gameMode." + var3.getGameModeName());
             if (var4 != var1) {
-                method_2886(var1, 1, "commands.gamemode.success.other", var4.getTranslationKey(), var5);
+                run(var1, this, 1, "commands.gamemode.success.other", var4.getTranslationKey(), var5);
             } else {
-                method_2886(var1, 1, "commands.gamemode.success.self", var5);
+                run(var1, this, 1, "commands.gamemode.success.self", var5);
             }
         } else {
             throw new IncorrectUsageException("commands.gamemode.usage");

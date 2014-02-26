@@ -22,11 +22,11 @@ public class BlockHitResult {
         this.y = var2;
         this.z = var3;
         this.side = var4;
-        this.pos = var5.field_22943.method_22408(var5.x, var5.y, var5.z);
+        this.pos = Vec3d.of(var5.x, var5.y, var5.z);
     }
 
     public BlockHitResult(Entity var1) {
-        this(var1, var1.world.method_22399().method_22408(var1.x, var1.y, var1.z));
+        this(var1, Vec3d.of(var1.x, var1.y, var1.z));
     }
 
     public BlockHitResult(Entity var1, Vec3d var2) {

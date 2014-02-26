@@ -299,7 +299,7 @@ public class EntityRenderDispatcher {
         GL11.glDisable(2884);
         GL11.glDisable(3042);
         float var10 = var1.width / 2.0F;
-        Box var11 = Box.method_22400().method_22403(var2 - var10, var4, var6 - var10, var2 + var10, var4 + var1.height, var6 + var10);
+        Box var11 = Box.of(var2 - var10, var4, var6 - var10, var2 + var10, var4 + var1.height, var6 + var10);
         WorldRenderer.method_6886(var11, 16777215);
         GL11.glEnable(3553);
         GL11.glEnable(2896);

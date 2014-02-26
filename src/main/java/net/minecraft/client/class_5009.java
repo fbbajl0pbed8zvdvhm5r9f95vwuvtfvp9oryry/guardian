@@ -3,6 +3,8 @@ package net.minecraft.client;
 import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5025;
+import net.minecraft.class_5054;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -23,15 +25,15 @@ public class class_5009 extends Screen {
     private int field_22591;
     private int field_22592 = -1;
     private String field_22593;
-    private ButtonWidget field_22912;
-    private ButtonWidget field_22575;
     private ButtonWidget field_22594;
     private ButtonWidget field_22595;
     private ButtonWidget field_22913;
     private ButtonWidget field_22914;
+    private ButtonWidget field_22575;
     private ButtonWidget field_22576;
     private ButtonWidget field_22577;
     private boolean field_22578;
+    private ButtonWidget field_22912;
 
     public class_5009(Screen var1, class_5067 var2) {
         this.field_22586 = var1;
@@ -49,28 +51,30 @@ public class class_5009 extends Screen {
         this.field_22591 = this.field_22535 / 2 + 2;
         Keyboard.enableRepeatEvents(true);
         this.field_22537.clear();
-        if (this.field_22587.field_22854.equals("CLOSED")) {
-            this.field_22537
-                .add(
-                    this.field_22912 = new ButtonWidget(
-                        0, this.field_22589, this.method_21992(12), this.field_22590 - 8, 20, I18n.translate("mco.configure.world.buttons.open")
-                    )
-                );
+        if (this.field_22587.field_22854 == class_5070.CLOSED) {
+            this.field_22912 = new ButtonWidget(
+                0, this.field_22589, this.method_21992(12), this.field_22590 - 8, 20, I18n.translate("mco.configure.world.buttons.open")
+            );
+            this.field_22537.add(this.field_22912);
             this.field_22912.field_22511 = !this.field_22587.field_22858;
         } else {
-            this.field_22537
-                .add(
-                    this.field_22575 = new ButtonWidget(
-                        1, this.field_22589, this.method_21992(12), this.field_22590 - 8, 20, I18n.translate("mco.configure.world.buttons.close")
-                    )
-                );
-            this.field_22575.field_22511 = !this.field_22587.field_22858;
+            this.field_22912 = new ButtonWidget(
+                1, this.field_22589, this.method_21992(12), this.field_22590 - 8, 20, I18n.translate("mco.configure.world.buttons.close")
+            );
+            this.field_22537.add(this.field_22912);
+            this.field_22912.field_22511 = !this.field_22587.field_22858;
         }
 
         this.field_22537
             .add(
+                this.field_22575 = new ButtonWidget(
+                    8, this.field_22591, this.method_21992(7), this.field_22590, 20, I18n.translate("mco.configure.world.buttons.startMiniGame")
+                )
+            );
+        this.field_22537
+            .add(
                 this.field_22576 = new ButtonWidget(
-                    7, this.field_22591, this.method_21992(7), this.field_22590, 20, I18n.translate("mco.configure.world.buttons.subscription")
+                    7, this.field_22591, this.method_21992(9), this.field_22590, 20, I18n.translate("mco.configure.world.buttons.subscription")
                 )
             );
         this.field_22537
@@ -82,7 +86,7 @@ public class class_5009 extends Screen {
         this.field_22537
             .add(
                 this.field_22577 = new ButtonWidget(
-                    8, this.field_22591, this.method_21992(5), this.field_22590 / 2 - 2, 20, I18n.translate("mco.configure.world.buttons.backup")
+                    9, this.field_22591, this.method_21992(5), this.field_22590 / 2 - 2, 20, I18n.translate("mco.configure.world.buttons.backup")
                 )
             );
         this.field_22537
@@ -123,8 +127,15 @@ public class class_5009 extends Screen {
         this.field_22594.field_22511 = !this.field_22587.field_22858;
         this.field_22595.field_22511 = !this.field_22587.field_22858;
         this.field_22913.field_22511 = !this.field_22587.field_22858;
+        this.field_22575.field_22511 = !this.field_22587.field_22858;
         this.field_22914.field_22511 = !this.field_22587.field_22858 && this.field_22592 >= 0;
-        this.field_22577.field_22511 = !this.field_22587.field_22858;
+        boolean var1 = this.field_22587.field_22859;
+        if (var1) {
+            this.field_22575.field_22510 = I18n.translate("mco.configure.world.buttons.modifyMiniGame");
+            this.field_22594.field_22511 = false;
+            this.field_22595.field_22511 = false;
+            this.field_22577.field_22511 = false;
+        }
     }
 
     private int method_21992(int var1) {
@@ -159,23 +170,29 @@ public class class_5009 extends Screen {
                 this.method_22031();
             } else if (var1.id == 6) {
                 this.field_22534.setScreen(new class_5051(this, this.field_22587));
+            } else if (var1.id == 8) {
+                if (this.field_22587.field_22859) {
+                    this.field_22534.setScreen(new class_5025(this, this.field_22587));
+                } else {
+                    this.field_22534.setScreen(new class_5054(this, this.field_22587));
+                }
             } else if (var1.id == 7) {
                 this.field_22534.setScreen(new class_5056(this, this.field_22587));
-            } else if (var1.id == 8) {
-                this.field_22534.setScreen(new class_5002(this, this.field_22587.field_22850));
+            } else if (var1.id == 9) {
+                this.field_22534.setScreen(new class_5002(this, this.field_22587.field_22850, this.field_22587.field_22858));
             }
         }
     }
 
     private void method_22029() {
         Session var1 = this.field_22534.getSession();
-        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.4", MinecraftClient.getInstance().getNetworkProxy());
+        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.5", MinecraftClient.getInstance().getNetworkProxy());
 
         try {
             Boolean var3 = var2.method_22284(this.field_22587.field_22850);
             if (var3) {
                 this.field_22578 = true;
-                this.field_22587.field_22854 = "OPEN";
+                this.field_22587.field_22854 = class_5070.OPEN;
                 this.method_21947();
             }
         } catch (class_5084 var4) {
@@ -187,13 +204,13 @@ public class class_5009 extends Screen {
 
     private void method_22030() {
         Session var1 = this.field_22534.getSession();
-        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.4", MinecraftClient.getInstance().getNetworkProxy());
+        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.5", MinecraftClient.getInstance().getNetworkProxy());
 
         try {
             boolean var3 = var2.method_22287(this.field_22587.field_22850);
             if (var3) {
                 this.field_22578 = true;
-                this.field_22587.field_22854 = "CLOSED";
+                this.field_22587.field_22854 = class_5070.CLOSED;
                 this.method_21947();
             }
         } catch (class_5084 var4) {
@@ -216,7 +233,7 @@ public class class_5009 extends Screen {
         if (var2 == 3) {
             if (var1) {
                 Session var3 = this.field_22534.getSession();
-                class_5058 var4 = new class_5058(var3.getSessionId(), var3.getUsername(), "1.7.4", MinecraftClient.getInstance().getNetworkProxy());
+                class_5058 var4 = new class_5058(var3.getSessionId(), var3.getUsername(), "1.7.5", MinecraftClient.getInstance().getNetworkProxy());
 
                 try {
                     var4.method_22258(this.field_22587.field_22850, this.field_22593);
@@ -229,9 +246,7 @@ public class class_5009 extends Screen {
             }
 
             this.field_22534.setScreen(new class_5009(this.field_22586, this.field_22587));
-        }
-
-        if (var2 == 1) {
+        } else if (var2 == 1) {
             if (var1) {
                 this.method_22030();
             }
@@ -270,7 +285,7 @@ public class class_5009 extends Screen {
             return "Expired";
         }
 
-        String var1 = this.field_22587.field_22854.toLowerCase();
+        String var1 = this.field_22587.field_22854.name().toLowerCase();
         return Character.toUpperCase(var1.charAt(0)) + var1.substring(1);
     }
 }

@@ -249,7 +249,7 @@ public class TitleScreen extends Screen {
 
     private void method_21953() {
         Session var1 = this.field_22534.getSession();
-        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.4", MinecraftClient.getInstance().getNetworkProxy());
+        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.5", MinecraftClient.getInstance().getNetworkProxy());
 
         try {
             if (var2.method_22267()) {
@@ -453,7 +453,7 @@ public class TitleScreen extends Screen {
         GL11.glScalef(var8, var8, var8);
         this.method_21881(this.field_22540, this.splashText, 0, -8, -256);
         GL11.glPopMatrix();
-        String var9 = "Minecraft 1.7.4";
+        String var9 = "Minecraft 1.7.5";
         if (this.field_22534.isDemo()) {
             var9 = var9 + " Demo";
         }

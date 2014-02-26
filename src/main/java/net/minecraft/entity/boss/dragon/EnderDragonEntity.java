@@ -196,10 +196,10 @@ public class EnderDragonEntity extends MobEntity implements BossBarProvider, Mul
                     var13 = -50.0;
                 }
 
-                Vec3d var15 = this.world.method_22399().method_22408(this.field_3742 - this.x, this.field_3751 - this.y, this.field_3752 - this.z).normalize();
-                Vec3d var51 = this.world
-                    .method_22399()
-                    .method_22408(MathHelper.sin(this.yaw * (float) Math.PI / 180.0F), this.velocityY, -MathHelper.cos(this.yaw * (float) Math.PI / 180.0F))
+                Vec3d var15 = Vec3d.of(this.field_3742 - this.x, this.field_3751 - this.y, this.field_3752 - this.z).normalize();
+                Vec3d var51 = Vec3d.of(
+                        MathHelper.sin(this.yaw * (float) Math.PI / 180.0F), this.velocityY, -MathHelper.cos(this.yaw * (float) Math.PI / 180.0F)
+                    )
                     .normalize();
                 float var17 = (float)(var51.dotProduct(var15) + 0.5) / 1.5F;
                 if (var17 < 0.0F) {
@@ -224,7 +224,7 @@ public class EnderDragonEntity extends MobEntity implements BossBarProvider, Mul
                     this.move(this.velocityX, this.velocityY, this.velocityZ);
                 }
 
-                Vec3d var23 = this.world.method_22399().method_22408(this.velocityX, this.velocityY, this.velocityZ).normalize();
+                Vec3d var23 = Vec3d.of(this.velocityX, this.velocityY, this.velocityZ).normalize();
                 float var24 = (float)(var23.dotProduct(var51) + 1.0) / 2.0F;
                 var24 = 0.8F + 0.15F * var24;
                 this.velocityX *= var24;

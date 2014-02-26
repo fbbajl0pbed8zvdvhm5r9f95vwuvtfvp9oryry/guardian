@@ -2,7 +2,6 @@ package net.minecraft.world;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_5093;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.world.biome.Biome;
@@ -17,7 +16,7 @@ public interface BlockView {
 
     int getBlockData(int x, int y, int z);
 
-    class_5093 method_22399();
+    int getStrongRedstonePower(int x, int y, int z, int direction);
 
     @Environment(EnvType.CLIENT)
     boolean isAir(int x, int y, int z);
@@ -30,7 +29,5 @@ public interface BlockView {
 
     @Environment(EnvType.CLIENT)
     boolean isEmpty();
-
-    int getStrongRedstonePower(int x, int y, int z, int direction);
 }
 

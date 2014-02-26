@@ -815,75 +815,108 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketListener {
     @Override
     public void onCustomPayload(CustomPayloadC2SPacket var1) {
         if ("MC|BEdit".equals(var1.getChannel())) {
+            PacketByteBuf var44 = new PacketByteBuf(Unpooled.wrappedBuffer(var1.method_7981()));
+
             try {
-                ItemStack var2 = new PacketByteBuf(Unpooled.wrappedBuffer(var1.method_7981())).readItemStack();
-                if (!WritableBookItem.isValid(var2.getNbt())) {
+                ItemStack var49 = var44.readItemStack();
+                if (var49 == null) {
+                    return;
+                }
+
+                if (!WritableBookItem.isValid(var49.getNbt())) {
                     throw new IOException("Invalid book tag!");
                 }
 
-                ItemStack var3 = this.player.inventory.getMainHandStack();
-                if (var2.getItem() == Items.WRITABLE_BOOK && var2.getItem() == var3.getItem()) {
-                    var3.putSubNbt("pages", var2.getNbt().getList("pages", 8));
+                ItemStack var53 = this.player.inventory.getMainHandStack();
+                if (var53 != null) {
+                    if (var49.getItem() == Items.WRITABLE_BOOK && var49.getItem() == var53.getItem()) {
+                        var53.putSubNbt("pages", var49.getNbt().getList("pages", 8));
+                    }
+
+                    return;
                 }
-            } catch (Exception var12) {
-                LOGGER.error("Couldn't handle book info", var12);
+            } catch (Exception var36) {
+                LOGGER.error("Couldn't handle book info", var36);
+                return;
+            } finally {
+                var44.release();
             }
+
+            return;
         } else if ("MC|BSign".equals(var1.getChannel())) {
+            PacketByteBuf var43 = new PacketByteBuf(Unpooled.wrappedBuffer(var1.method_7981()));
+
             try {
-                ItemStack var13 = new PacketByteBuf(Unpooled.wrappedBuffer(var1.method_7981())).readItemStack();
-                if (!WrittenBookItem.isValid(var13.getNbt())) {
+                ItemStack var48 = var43.readItemStack();
+                if (var48 == null) {
+                    return;
+                }
+
+                if (!WrittenBookItem.isValid(var48.getNbt())) {
                     throw new IOException("Invalid book tag!");
                 }
 
-                ItemStack var18 = this.player.inventory.getMainHandStack();
-                if (var13.getItem() == Items.WRITTEN_BOOK && var18.getItem() == Items.WRITABLE_BOOK) {
-                    var18.putSubNbt("author", new NbtString(this.player.getTranslationKey()));
-                    var18.putSubNbt("title", new NbtString(var13.getNbt().getString("title")));
-                    var18.putSubNbt("pages", var13.getNbt().getList("pages", 8));
-                    var18.setItem(Items.WRITTEN_BOOK);
+                ItemStack var52 = this.player.inventory.getMainHandStack();
+                if (var52 != null) {
+                    if (var48.getItem() == Items.WRITTEN_BOOK && var52.getItem() == Items.WRITABLE_BOOK) {
+                        var52.putSubNbt("author", new NbtString(this.player.getTranslationKey()));
+                        var52.putSubNbt("title", new NbtString(var48.getNbt().getString("title")));
+                        var52.putSubNbt("pages", var48.getNbt().getList("pages", 8));
+                        var52.setItem(Items.WRITTEN_BOOK);
+                    }
+
+                    return;
                 }
-            } catch (Exception var11) {
-                LOGGER.error("Couldn't sign book", var11);
+            } catch (Exception var38) {
+                LOGGER.error("Couldn't sign book", var38);
+                return;
+            } finally {
+                var43.release();
             }
+
+            return;
         } else if ("MC|TrSel".equals(var1.getChannel())) {
             try {
-                DataInputStream var14 = new DataInputStream(new ByteArrayInputStream(var1.method_7981()));
-                int var19 = var14.readInt();
+                DataInputStream var2 = new DataInputStream(new ByteArrayInputStream(var1.method_7981()));
+                int var3 = var2.readInt();
                 ScreenHandler var4 = this.player.openScreenHandler;
                 if (var4 instanceof VillagerScreenHandler) {
-                    ((VillagerScreenHandler)var4).setRecipeIndex(var19);
+                    ((VillagerScreenHandler)var4).setRecipeIndex(var3);
                 }
-            } catch (Exception var10) {
-                LOGGER.error("Couldn't select trade", var10);
+            } catch (Exception var35) {
+                LOGGER.error("Couldn't select trade", var35);
             }
         } else if ("MC|AdvCdm".equals(var1.getChannel())) {
             if (!this.server.areCommandBlocksEnabled()) {
                 this.player.sendMessage(new TranslatableText("advMode.notEnabled"));
             } else if (this.player.canUseCommand(2, "") && this.player.abilities.creativeMode) {
+                PacketByteBuf var40 = new PacketByteBuf(Unpooled.wrappedBuffer(var1.method_7981()));
+
                 try {
-                    PacketByteBuf var15 = new PacketByteBuf(Unpooled.wrappedBuffer(var1.method_7981()));
-                    byte var20 = var15.readByte();
-                    CommandBlockExecutor var23 = null;
-                    if (var20 == 0) {
-                        BlockEntity var5 = this.player.world.getBlockEntity(var15.readInt(), var15.readInt(), var15.readInt());
+                    byte var45 = var40.readByte();
+                    CommandBlockExecutor var50 = null;
+                    if (var45 == 0) {
+                        BlockEntity var5 = this.player.world.getBlockEntity(var40.readInt(), var40.readInt(), var40.readInt());
                         if (var5 instanceof CommandBlockBlockEntity) {
-                            var23 = ((CommandBlockBlockEntity)var5).getCommandExecutor();
+                            var50 = ((CommandBlockBlockEntity)var5).getCommandExecutor();
                         }
-                    } else if (var20 == 1) {
-                        Entity var25 = this.player.world.getEntityById(var15.readInt());
-                        if (var25 instanceof CommandBlockMinecartEntity) {
-                            var23 = ((CommandBlockMinecartEntity)var25).getCommandExecutor();
+                    } else if (var45 == 1) {
+                        Entity var54 = this.player.world.getEntityById(var40.readInt());
+                        if (var54 instanceof CommandBlockMinecartEntity) {
+                            var50 = ((CommandBlockMinecartEntity)var54).getCommandExecutor();
                         }
                     }
 
-                    String var26 = var15.readString(var15.readableBytes());
-                    if (var23 != null) {
-                        var23.setCommand(var26);
-                        var23.markDirty();
-                        this.player.sendMessage(new TranslatableText("advMode.setCommand.success", var26));
+                    String var55 = var40.readString(var40.readableBytes());
+                    if (var50 != null) {
+                        var50.setCommand(var55);
+                        var50.markDirty();
+                        this.player.sendMessage(new TranslatableText("advMode.setCommand.success", var55));
                     }
-                } catch (Exception var9) {
-                    LOGGER.error("Couldn't set command block", var9);
+                } catch (Exception var33) {
+                    LOGGER.error("Couldn't set command block", var33);
+                } finally {
+                    var40.release();
                 }
             } else {
                 this.player.sendMessage(new TranslatableText("advMode.notAllowed"));
@@ -891,31 +924,31 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketListener {
         } else if ("MC|Beacon".equals(var1.getChannel())) {
             if (this.player.openScreenHandler instanceof BeaconScreenHandler) {
                 try {
-                    DataInputStream var16 = new DataInputStream(new ByteArrayInputStream(var1.method_7981()));
-                    int var21 = var16.readInt();
-                    int var24 = var16.readInt();
-                    BeaconScreenHandler var27 = (BeaconScreenHandler)this.player.openScreenHandler;
-                    Slot var6 = var27.getSlot(0);
+                    DataInputStream var41 = new DataInputStream(new ByteArrayInputStream(var1.method_7981()));
+                    int var46 = var41.readInt();
+                    int var51 = var41.readInt();
+                    BeaconScreenHandler var56 = (BeaconScreenHandler)this.player.openScreenHandler;
+                    Slot var6 = var56.getSlot(0);
                     if (var6.hasStack()) {
                         var6.takeStack(1);
-                        BeaconBlockEntity var7 = var27.method_4590();
-                        var7.setPrimary(var21);
-                        var7.setSecondary(var24);
+                        BeaconBlockEntity var7 = var56.method_4590();
+                        var7.setPrimary(var46);
+                        var7.setSecondary(var51);
                         var7.markDirty();
                     }
-                } catch (Exception var8) {
-                    LOGGER.error("Couldn't set beacon", var8);
+                } catch (Exception var32) {
+                    LOGGER.error("Couldn't set beacon", var32);
                 }
             }
         } else if ("MC|ItemName".equals(var1.getChannel()) && this.player.openScreenHandler instanceof AnvilScreenHandler) {
-            AnvilScreenHandler var17 = (AnvilScreenHandler)this.player.openScreenHandler;
+            AnvilScreenHandler var42 = (AnvilScreenHandler)this.player.openScreenHandler;
             if (var1.method_7981() != null && var1.method_7981().length >= 1) {
-                String var22 = SharedConstants.stripInvalidChars(new String(var1.method_7981(), Charsets.UTF_8));
-                if (var22.length() <= 30) {
-                    var17.rename(var22);
+                String var47 = SharedConstants.stripInvalidChars(new String(var1.method_7981(), Charsets.UTF_8));
+                if (var47.length() <= 30) {
+                    var42.rename(var47);
                 }
             } else {
-                var17.rename("");
+                var42.rename("");
             }
         }
     }

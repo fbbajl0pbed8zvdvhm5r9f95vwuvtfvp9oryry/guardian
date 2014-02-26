@@ -242,7 +242,7 @@ public class ScoreboardCommand extends AbstractCommand {
             var6.method_4884(var4, var7);
         }
 
-        method_2890(var1, "commands.scoreboard.objectives.add.success", var4);
+        run(var1, this, "commands.scoreboard.objectives.add.success", var4);
     }
 
     protected void method_5308(CommandSource var1, String[] var2, int var3) {
@@ -275,7 +275,7 @@ public class ScoreboardCommand extends AbstractCommand {
             var5.addTeam(var4);
         }
 
-        method_2890(var1, "commands.scoreboard.teams.add.success", var4);
+        run(var1, this, "commands.scoreboard.teams.add.success", var4);
     }
 
     protected void method_5311(CommandSource var1, String[] var2, int var3) {
@@ -318,7 +318,7 @@ public class ScoreboardCommand extends AbstractCommand {
                     var4.setShowFriendlyInvisibles(var6.equalsIgnoreCase("true"));
                 }
 
-                method_2890(var1, "commands.scoreboard.teams.option.success", var5, var4.getName(), var6);
+                run(var1, this, "commands.scoreboard.teams.option.success", var5, var4.getName(), var6);
             }
         }
     }
@@ -328,7 +328,7 @@ public class ScoreboardCommand extends AbstractCommand {
         Team var5 = this.method_5304(var2[var3++]);
         if (var5 != null) {
             var4.removeTeam(var5);
-            method_2890(var1, "commands.scoreboard.teams.remove.success", var5.getName());
+            run(var1, this, "commands.scoreboard.teams.remove.success", var5.getName());
         }
     }
 
@@ -391,7 +391,7 @@ public class ScoreboardCommand extends AbstractCommand {
         }
 
         if (!var6.isEmpty()) {
-            method_2890(var1, "commands.scoreboard.teams.join.success", var6.size(), var5, concat(var6.toArray(new String[0])));
+            run(var1, this, "commands.scoreboard.teams.join.success", var6.size(), var5, concat(var6.toArray(new String[0])));
         }
 
         if (!var7.isEmpty()) {
@@ -422,7 +422,7 @@ public class ScoreboardCommand extends AbstractCommand {
         }
 
         if (!var5.isEmpty()) {
-            method_2890(var1, "commands.scoreboard.teams.leave.success", var5.size(), concat(var5.toArray(new String[0])));
+            run(var1, this, "commands.scoreboard.teams.leave.success", var5.size(), concat(var5.toArray(new String[0])));
         }
 
         if (!var6.isEmpty()) {
@@ -443,7 +443,7 @@ public class ScoreboardCommand extends AbstractCommand {
                 var4.removePlayerFromTeam(var8, var5);
             }
 
-            method_2890(var1, "commands.scoreboard.teams.empty.success", var6.size(), var5.getName());
+            run(var1, this, "commands.scoreboard.teams.empty.success", var6.size(), var5.getName());
         }
     }
 
@@ -451,7 +451,7 @@ public class ScoreboardCommand extends AbstractCommand {
         Scoreboard var3 = this.method_5309();
         ScoreboardObjective var4 = this.method_5305(var2, false);
         var3.removeObjective(var4);
-        method_2890(var1, "commands.scoreboard.objectives.remove.success", var2);
+        run(var1, this, "commands.scoreboard.objectives.remove.success", var2);
     }
 
     protected void method_5310(CommandSource var1) {
@@ -487,9 +487,9 @@ public class ScoreboardCommand extends AbstractCommand {
 
         var4.setObjectiveSlot(var6, var7);
         if (var7 != null) {
-            method_2890(var1, "commands.scoreboard.objectives.setdisplay.successSet", Scoreboard.getDisplaySlotName(var6), var7.getName());
+            run(var1, this, "commands.scoreboard.objectives.setdisplay.successSet", Scoreboard.getDisplaySlotName(var6), var7.getName());
         } else {
-            method_2890(var1, "commands.scoreboard.objectives.setdisplay.successCleared", Scoreboard.getDisplaySlotName(var6));
+            run(var1, this, "commands.scoreboard.objectives.setdisplay.successCleared", Scoreboard.getDisplaySlotName(var6));
         }
     }
 
@@ -541,14 +541,14 @@ public class ScoreboardCommand extends AbstractCommand {
             var9.decrementScore(var7);
         }
 
-        method_2890(var1, "commands.scoreboard.players.set.success", var6.getName(), var5, var9.getScore());
+        run(var1, this, "commands.scoreboard.players.set.success", var6.getName(), var5, var9.getScore());
     }
 
     protected void method_5321(CommandSource var1, String[] var2, int var3) {
         Scoreboard var4 = this.method_5309();
         String var5 = method_5468(var1, var2[var3++]);
         var4.method_4893(var5);
-        method_2890(var1, "commands.scoreboard.players.reset.success", var5);
+        run(var1, this, "commands.scoreboard.players.reset.success", var5);
     }
 
     @Override

@@ -48,7 +48,7 @@ public class BeaconBlockEntity extends BlockEntity implements Inventory {
                 var3 = 1;
             }
 
-            Box var4 = Box.method_22400().method_22403(this.x, this.y, this.z, this.x + 1, this.y + 1, this.z + 1).expand(var1, var1, var1);
+            Box var4 = Box.of(this.x, this.y, this.z, this.x + 1, this.y + 1, this.z + 1).expand(var1, var1, var1);
             var4.maxY = this.world.getMaxBuildHeight();
             List var5 = this.world.getEntitiesInBox(PlayerEntity.class, var4);
 
@@ -103,9 +103,7 @@ public class BeaconBlockEntity extends BlockEntity implements Inventory {
 
         if (!this.world.isClient && this.levels == 4 && var1 < this.levels) {
             for (PlayerEntity var9 : this.world
-                .getEntitiesInBox(
-                    PlayerEntity.class, Box.method_22400().method_22403(this.x, this.y, this.z, this.x, this.y - 4, this.z).expand(10.0, 5.0, 10.0)
-                )) {
+                .getEntitiesInBox(PlayerEntity.class, Box.of(this.x, this.y, this.z, this.x, this.y - 4, this.z).expand(10.0, 5.0, 10.0))) {
                 var9.incrementStat(AchievementsAndCriterions.FULL_BEACON);
             }
         }

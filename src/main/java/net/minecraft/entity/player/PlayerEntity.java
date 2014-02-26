@@ -307,10 +307,10 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
 
         if (var1.getUseAction() == UseAction.EAT) {
             for (int var3 = 0; var3 < var2; var3++) {
-                Vec3d var4 = this.world.method_22399().method_22408((this.random.nextFloat() - 0.5) * 0.1, Math.random() * 0.1 + 0.1, 0.0);
+                Vec3d var4 = Vec3d.of((this.random.nextFloat() - 0.5) * 0.1, Math.random() * 0.1 + 0.1, 0.0);
                 var4.rotateX(-this.pitch * (float) Math.PI / 180.0F);
                 var4.rotateY(-this.yaw * (float) Math.PI / 180.0F);
-                Vec3d var5 = this.world.method_22399().method_22408((this.random.nextFloat() - 0.5) * 0.3, -this.random.nextFloat() * 0.6 - 0.3, 0.6);
+                Vec3d var5 = Vec3d.of((this.random.nextFloat() - 0.5) * 0.3, -this.random.nextFloat() * 0.6 - 0.3, 0.6);
                 var5.rotateX(-this.pitch * (float) Math.PI / 180.0F);
                 var5.rotateY(-this.yaw * (float) Math.PI / 180.0F);
                 var5 = var5.add(this.x, this.y + this.getEyeHeight(), this.z);
@@ -1042,10 +1042,7 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
 
             double var4 = 8.0;
             double var6 = 5.0;
-            List var8 = this.world
-                .getEntitiesInBox(
-                    HostileEntity.class, Box.method_22400().method_22403(var1 - var4, var2 - var6, var3 - var4, var1 + var4, var2 + var6, var3 + var4)
-                );
+            List var8 = this.world.getEntitiesInBox(HostileEntity.class, Box.of(var1 - var4, var2 - var6, var3 - var4, var1 + var4, var2 + var6, var3 + var4));
             if (!var8.isEmpty()) {
                 return CanSleepEnum.NOT_SAFE;
             }

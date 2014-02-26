@@ -84,15 +84,14 @@ public class BufferBuilder {
             this.field_1796 = Box.of(var1 - var4, var2 - var4, var3 - var4, var1 + 16 + var4, var2 + 16 + var4, var3 + 16 + var4);
             GL11.glNewList(this.field_1803 + 2, 4864);
             ItemRenderer.method_1526(
-                Box.method_22400()
-                    .method_22403(
-                        this.field_1787 - var4,
-                        this.field_1788 - var4,
-                        this.field_1789 - var4,
-                        this.field_1787 + 16 + var4,
-                        this.field_1788 + 16 + var4,
-                        this.field_1789 + 16 + var4
-                    )
+                Box.of(
+                    this.field_1787 - var4,
+                    this.field_1788 - var4,
+                    this.field_1789 - var4,
+                    this.field_1787 + 16 + var4,
+                    this.field_1788 + 16 + var4,
+                    this.field_1789 + 16 + var4
+                )
             );
             GL11.glEndList();
             this.enableTexture();

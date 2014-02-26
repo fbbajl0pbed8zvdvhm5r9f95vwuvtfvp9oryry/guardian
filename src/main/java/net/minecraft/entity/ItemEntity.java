@@ -292,15 +292,7 @@ public class ItemEntity extends Entity {
 
     public ItemStack getItemStack() {
         ItemStack var1 = this.getDataTracker().getStack(10);
-        if (var1 == null) {
-            if (this.world != null) {
-                LOGGER.error("Item entity " + this.getEntityId() + " has no item?!");
-            }
-
-            return new ItemStack(Blocks.STONE);
-        } else {
-            return var1;
-        }
+        return var1 == null ? new ItemStack(Blocks.STONE) : var1;
     }
 
     public void setItemStack(ItemStack var1) {

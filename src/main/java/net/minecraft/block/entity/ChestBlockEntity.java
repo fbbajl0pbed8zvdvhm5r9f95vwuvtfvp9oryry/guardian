@@ -227,6 +227,10 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
     }
 
     private boolean method_4804(int var1, int var2, int var3) {
+        if (this.world == null) {
+            return false;
+        }
+
         Block var4 = this.world.getBlock(var1, var2, var3);
         return var4 instanceof ChestBlock && ((ChestBlock)var4).type == this.getChestType();
     }
@@ -242,8 +246,7 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
 
             for (PlayerEntity var4 : this.world
                 .getEntitiesInBox(
-                    PlayerEntity.class,
-                    Box.method_22400().method_22403(this.x - var1, this.y - var1, this.z - var1, this.x + 1 + var1, this.y + 1 + var1, this.z + 1 + var1)
+                    PlayerEntity.class, Box.of(this.x - var1, this.y - var1, this.z - var1, this.x + 1 + var1, this.y + 1 + var1, this.z + 1 + var1)
                 )) {
                 if (var4.openScreenHandler instanceof ChestScreenHandler) {
                     Inventory var5 = ((ChestScreenHandler)var4.openScreenHandler).getInventory();

@@ -173,7 +173,9 @@ public abstract class StructureFeature extends Carver {
                             int var7 = var6.getInt("ChunkX");
                             int var8 = var6.getInt("ChunkZ");
                             GeneratorConfig var9 = StructurePieceManager.getGeneratorConfigFromNbt(var6, var1);
-                            this.config.put(ChunkPos.getIdFromCoords(var7, var8), var9);
+                            if (var9 != null) {
+                                this.config.put(ChunkPos.getIdFromCoords(var7, var8), var9);
+                            }
                         }
                     }
                 }

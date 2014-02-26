@@ -33,7 +33,7 @@ public class SaveOnCommand extends AbstractCommand {
         }
 
         if (var4) {
-            method_2890(var1, "commands.save.enabled");
+            run(var1, this, "commands.save.enabled");
         } else {
             throw new CommandException("commands.save-on.alreadyOn");
         }

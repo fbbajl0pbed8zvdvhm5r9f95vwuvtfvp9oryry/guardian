@@ -10,7 +10,6 @@ import java.util.Random;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_5093;
 import net.minecraft.block.AbstractFluidBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -89,7 +88,6 @@ public abstract class World implements BlockView {
     public final VillageState villageState;
     protected final ZombieSiegeManager zombieSiegeManager = new ZombieSiegeManager(this);
     public final Profiler profiler;
-    private final class_5093 field_22934 = new class_5093(300, 2000);
     private final Calendar calender = Calendar.getInstance();
     protected Scoreboard scoreboard = new Scoreboard();
     public boolean isClient;
@@ -825,7 +823,7 @@ public abstract class World implements BlockView {
                     var1.z = var21;
                 }
 
-                Vec3d var36 = this.method_22399().method_22408(var1.x, var1.y, var1.z);
+                Vec3d var36 = Vec3d.of(var1.x, var1.y, var1.z);
                 var9 = (int)(var36.x = MathHelper.floor(var1.x));
                 if (var35 == 5) {
                     var9--;
@@ -1143,7 +1141,7 @@ public abstract class World implements BlockView {
             var13 = var13 * (1.0F - var23) + 1.0F * var23;
         }
 
-        return this.method_22399().method_22408(var11, var12, var13);
+        return Vec3d.of(var11, var12, var13);
     }
 
     public float getSkyAngle(float var1) {
@@ -1204,7 +1202,7 @@ public abstract class World implements BlockView {
             var6 = var6 * var10 + var15 * (1.0F - var10);
         }
 
-        return this.method_22399().method_22408(var4, var5, var6);
+        return Vec3d.of(var4, var5, var6);
     }
 
     @Environment(EnvType.CLIENT)
@@ -1599,7 +1597,7 @@ public abstract class World implements BlockView {
         }
 
         boolean var10 = false;
-        Vec3d var11 = this.method_22399().method_22408(0.0, 0.0, 0.0);
+        Vec3d var11 = Vec3d.of(0.0, 0.0, 0.0);
 
         for (int var12 = var4; var12 < var5; var12++) {
             for (int var13 = var6; var13 < var7; var13++) {
@@ -1695,25 +1693,29 @@ public abstract class World implements BlockView {
         double var3 = 1.0 / ((var2.maxX - var2.minX) * 2.0 + 1.0);
         double var5 = 1.0 / ((var2.maxY - var2.minY) * 2.0 + 1.0);
         double var7 = 1.0 / ((var2.maxZ - var2.minZ) * 2.0 + 1.0);
-        int var9 = 0;
-        int var10 = 0;
+        if (!(var3 < 0.0) && !(var5 < 0.0) && !(var7 < 0.0)) {
+            int var9 = 0;
+            int var10 = 0;
 
-        for (float var11 = 0.0F; var11 <= 1.0F; var11 = (float)(var11 + var3)) {
-            for (float var12 = 0.0F; var12 <= 1.0F; var12 = (float)(var12 + var5)) {
-                for (float var13 = 0.0F; var13 <= 1.0F; var13 = (float)(var13 + var7)) {
-                    double var14 = var2.minX + (var2.maxX - var2.minX) * var11;
-                    double var16 = var2.minY + (var2.maxY - var2.minY) * var12;
-                    double var18 = var2.minZ + (var2.maxZ - var2.minZ) * var13;
-                    if (this.rayTrace(this.method_22399().method_22408(var14, var16, var18), var1) == null) {
-                        var9++;
+            for (float var11 = 0.0F; var11 <= 1.0F; var11 = (float)(var11 + var3)) {
+                for (float var12 = 0.0F; var12 <= 1.0F; var12 = (float)(var12 + var5)) {
+                    for (float var13 = 0.0F; var13 <= 1.0F; var13 = (float)(var13 + var7)) {
+                        double var14 = var2.minX + (var2.maxX - var2.minX) * var11;
+                        double var16 = var2.minY + (var2.maxY - var2.minY) * var12;
+                        double var18 = var2.minZ + (var2.maxZ - var2.minZ) * var13;
+                        if (this.rayTrace(Vec3d.of(var14, var16, var18), var1) == null) {
+                            var9++;
+                        }
+
+                        var10++;
                     }
-
-                    var10++;
                 }
             }
-        }
 
-        return (float)var9 / var10;
+            return (float)var9 / var10;
+        } else {
+            return 0.0F;
+        }
     }
 
     public boolean method_3638(PlayerEntity var1, int var2, int var3, int var4, int var5) {
@@ -2764,11 +2766,6 @@ public abstract class World implements BlockView {
         }
     }
 
-    @Override
-    public class_5093 method_22399() {
-        return this.field_22934;
-    }
-
     public Calendar getCalenderInstance() {
         if (this.getLastUpdateTime() % 600L == 0L) {
             this.calender.setTimeInMillis(MinecraftServer.getTimeMillis());
@@ -2777,12 +2774,12 @@ public abstract class World implements BlockView {
         return this.calender;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void addFireworkParticle(double var1, double var3, double var5, double var7, double var9, double var11, NbtCompound var13) {
-    }
-
     public Scoreboard getScoreboard() {
         return this.scoreboard;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void addFireworkParticle(double var1, double var3, double var5, double var7, double var9, double var11, NbtCompound var13) {
     }
 
     public void method_4725(int var1, int var2, int var3, Block var4) {

@@ -74,7 +74,7 @@ public class Village {
             int var9 = var2 + this.world.random.nextInt(6) - 3;
             int var10 = var3 + this.world.random.nextInt(16) - 8;
             if (this.method_2814(var8, var9, var10) && this.method_2820(var8, var9, var10, var4, var5, var6)) {
-                return this.world.method_22399().method_22408(var8, var9, var10);
+                return Vec3d.of(var8, var9, var10);
             }
         }
 
@@ -106,15 +106,14 @@ public class Village {
         List var1 = this.world
             .getEntitiesInBox(
                 IronGolemEntity.class,
-                Box.method_22400()
-                    .method_22403(
-                        this.field_3672.x - this.radius,
-                        this.field_3672.y - 4,
-                        this.field_3672.z - this.radius,
-                        this.field_3672.x + this.radius,
-                        this.field_3672.y + 4,
-                        this.field_3672.z + this.radius
-                    )
+                Box.of(
+                    this.field_3672.x - this.radius,
+                    this.field_3672.y - 4,
+                    this.field_3672.z - this.radius,
+                    this.field_3672.x + this.radius,
+                    this.field_3672.y + 4,
+                    this.field_3672.z + this.radius
+                )
             );
         this.golems = var1.size();
     }
@@ -123,15 +122,14 @@ public class Village {
         List var1 = this.world
             .getEntitiesInBox(
                 VillagerEntity.class,
-                Box.method_22400()
-                    .method_22403(
-                        this.field_3672.x - this.radius,
-                        this.field_3672.y - 4,
-                        this.field_3672.z - this.radius,
-                        this.field_3672.x + this.radius,
-                        this.field_3672.y + 4,
-                        this.field_3672.z + this.radius
-                    )
+                Box.of(
+                    this.field_3672.x - this.radius,
+                    this.field_3672.y - 4,
+                    this.field_3672.z - this.radius,
+                    this.field_3672.x + this.radius,
+                    this.field_3672.y + 4,
+                    this.field_3672.z + this.radius
+                )
             );
         this.populationSize = var1.size();
         if (this.populationSize == 0) {

@@ -53,7 +53,7 @@ public class TheEndDimension extends Dimension {
         var5 *= var4 * 0.0F + 0.15F;
         var6 *= var4 * 0.0F + 0.15F;
         var7 *= var4 * 0.0F + 0.15F;
-        return this.world.method_22399().method_22408(var5, var6, var7);
+        return Vec3d.of(var5, var6, var7);
     }
 
     @Environment(EnvType.CLIENT)

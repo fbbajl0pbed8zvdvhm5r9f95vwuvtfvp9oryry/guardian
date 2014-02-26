@@ -33,7 +33,7 @@ public class SetWorldSpawnCommand extends AbstractCommand {
             int var5 = getClampedInt(var1, var2[var3++], 0, 256);
             int var6 = getClampedInt(var1, var2[var3++], -30000000, 30000000);
             var1.getWorld().setSpawnPos(var4, var5, var6);
-            method_2890(var1, "commands.setworldspawn.success", var4, var5, var6);
+            run(var1, this, "commands.setworldspawn.success", var4, var5, var6);
         } else {
             if (var2.length != 0) {
                 throw new IncorrectUsageException("commands.setworldspawn.usage");
@@ -41,7 +41,7 @@ public class SetWorldSpawnCommand extends AbstractCommand {
 
             BlockPos var10 = getAsPlayer(var1).getPosition();
             var1.getWorld().setSpawnPos(var10.x, var10.y, var10.z);
-            method_2890(var1, "commands.setworldspawn.success", var10.x, var10.y, var10.z);
+            run(var1, this, "commands.setworldspawn.success", var10.x, var10.y, var10.z);
         }
     }
 }

@@ -700,10 +700,10 @@ public abstract class LivingEntity extends Entity {
         this.playSound("random.break", 0.8F, 0.8F + this.world.random.nextFloat() * 0.4F);
 
         for (int var2 = 0; var2 < 5; var2++) {
-            Vec3d var3 = this.world.method_22399().method_22408((this.random.nextFloat() - 0.5) * 0.1, Math.random() * 0.1 + 0.1, 0.0);
+            Vec3d var3 = Vec3d.of((this.random.nextFloat() - 0.5) * 0.1, Math.random() * 0.1 + 0.1, 0.0);
             var3.rotateX(-this.pitch * (float) Math.PI / 180.0F);
             var3.rotateY(-this.yaw * (float) Math.PI / 180.0F);
-            Vec3d var4 = this.world.method_22399().method_22408((this.random.nextFloat() - 0.5) * 0.3, -this.random.nextFloat() * 0.6 - 0.3, 0.6);
+            Vec3d var4 = Vec3d.of((this.random.nextFloat() - 0.5) * 0.3, -this.random.nextFloat() * 0.6 - 0.3, 0.6);
             var4.rotateX(-this.pitch * (float) Math.PI / 180.0F);
             var4.rotateY(-this.yaw * (float) Math.PI / 180.0F);
             var4 = var4.add(this.x, this.y + this.getEyeHeight(), this.z);
@@ -1504,12 +1504,7 @@ public abstract class LivingEntity extends Entity {
     }
 
     public boolean canSee(Entity var1) {
-        return this.world
-                .rayTrace(
-                    this.world.method_22399().method_22408(this.x, this.y + this.getEyeHeight(), this.z),
-                    this.world.method_22399().method_22408(var1.x, var1.y + var1.getEyeHeight(), var1.z)
-                )
-            == null;
+        return this.world.rayTrace(Vec3d.of(this.x, this.y + this.getEyeHeight(), this.z), Vec3d.of(var1.x, var1.y + var1.getEyeHeight(), var1.z)) == null;
     }
 
     @Override
@@ -1523,7 +1518,7 @@ public abstract class LivingEntity extends Entity {
             float var9 = MathHelper.sin(-this.yaw * (float) (Math.PI / 180.0) - (float) Math.PI);
             float var10 = -MathHelper.cos(-this.pitch * (float) (Math.PI / 180.0));
             float var11 = MathHelper.sin(-this.pitch * (float) (Math.PI / 180.0));
-            return this.world.method_22399().method_22408(var9 * var10, var11, var8 * var10);
+            return Vec3d.of(var9 * var10, var11, var8 * var10);
         } else {
             float var2 = this.prevPitch + (this.pitch - this.prevPitch) * var1;
             float var3 = this.prevYaw + (this.yaw - this.prevYaw) * var1;
@@ -1531,7 +1526,7 @@ public abstract class LivingEntity extends Entity {
             float var5 = MathHelper.sin(-var3 * (float) (Math.PI / 180.0) - (float) Math.PI);
             float var6 = -MathHelper.cos(-var2 * (float) (Math.PI / 180.0));
             float var7 = MathHelper.sin(-var2 * (float) (Math.PI / 180.0));
-            return this.world.method_22399().method_22408(var5 * var6, var7, var4 * var6);
+            return Vec3d.of(var5 * var6, var7, var4 * var6);
         }
     }
 
@@ -1548,13 +1543,13 @@ public abstract class LivingEntity extends Entity {
     @Environment(EnvType.CLIENT)
     public Vec3d method_8372(float var1) {
         if (var1 == 1.0F) {
-            return this.world.method_22399().method_22408(this.x, this.y, this.z);
+            return Vec3d.of(this.x, this.y, this.z);
         }
 
         double var2 = this.prevX + (this.x - this.prevX) * var1;
         double var4 = this.prevY + (this.y - this.prevY) * var1;
         double var6 = this.prevZ + (this.z - this.prevZ) * var1;
-        return this.world.method_22399().method_22408(var2, var4, var6);
+        return Vec3d.of(var2, var4, var6);
     }
 
     @Environment(EnvType.CLIENT)

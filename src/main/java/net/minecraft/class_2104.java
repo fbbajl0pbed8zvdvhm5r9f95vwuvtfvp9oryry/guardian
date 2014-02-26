@@ -35,9 +35,9 @@ class class_2104 extends ChannelInitializer {
             .addLast("timeout", new ReadTimeoutHandler(30))
             .addLast("legacy_query", new LegacyQueryHandler(this.field_8908))
             .addLast("splitter", new SplitterHandler())
-            .addLast("decoder", new DecoderHandler())
+            .addLast("decoder", new DecoderHandler(ClientConnection.field_8425))
             .addLast("prepender", new SizePrepender())
-            .addLast("encoder", new PacketEncoder());
+            .addLast("encoder", new PacketEncoder(ClientConnection.field_8425));
         ClientConnection var2 = new ClientConnection(false);
         ServerNetworkIo.method_8144(this.field_8908).add(var2);
         var1.pipeline().addLast("packet_handler", var2);

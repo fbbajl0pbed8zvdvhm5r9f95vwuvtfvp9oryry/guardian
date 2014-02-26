@@ -87,7 +87,7 @@ public class PlaySoundCommand extends AbstractCommand {
             var5.networkHandler.sendPacket(new PlaySoundIdS2CPacket(var4, var6, var8, var10, (float)var12, (float)var14));
         }
 
-        method_2890(var1, "commands.playsound.success", var4, var5.getTranslationKey());
+        run(var1, this, "commands.playsound.success", var4, var5.getTranslationKey());
     }
 
     @Override

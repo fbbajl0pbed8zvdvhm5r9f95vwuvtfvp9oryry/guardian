@@ -57,8 +57,6 @@ public abstract class class_5021 {
 
     protected abstract boolean method_22057(int i);
 
-    protected abstract boolean method_22413(int i);
-
     protected int method_22065() {
         return this.method_22056() * this.field_22666 + this.field_22682;
     }
@@ -109,6 +107,9 @@ public abstract class class_5021 {
         }
     }
 
+    public void method_22060(int var1, int var2, int var3, int var4) {
+    }
+
     public void method_22059(int var1, int var2, float var3) {
         this.field_22667 = var1;
         this.field_22668 = var2;
@@ -116,46 +117,48 @@ public abstract class class_5021 {
         int var4 = this.method_22056();
         int var5 = this.method_22071();
         int var6 = var5 + 6;
+        boolean var7 = false;
         if (Mouse.isButtonDown(0)) {
             if (this.field_22675 == -1.0F) {
-                boolean var16 = true;
+                boolean var17 = true;
                 if (var2 >= this.field_22664 && var2 <= this.field_22665) {
-                    int var8 = this.field_22669 / 2 - 110;
-                    int var9 = this.field_22669 / 2 + 110;
-                    int var10 = var2 - this.field_22664 - this.field_22682 + (int)this.field_22677 - 4;
-                    int var11 = var10 / this.field_22666;
-                    if (var1 >= var8 && var1 <= var9 && var11 >= 0 && var10 >= 0 && var11 < var4) {
-                        boolean var12 = var11 == this.field_22678 && MinecraftClient.getTime() - this.field_22679 < 250L;
-                        this.method_22063(var11, var12);
-                        this.field_22678 = var11;
+                    int var9 = this.field_22669 / 2 - 110;
+                    int var10 = this.field_22669 / 2 + 110;
+                    int var11 = var2 - this.field_22664 - this.field_22682 + (int)this.field_22677 - 4;
+                    int var12 = var11 / this.field_22666;
+                    if (var1 >= var9 && var1 <= var10 && var12 >= 0 && var11 >= 0 && var12 < var4) {
+                        boolean var13 = var12 == this.field_22678 && MinecraftClient.getTime() - this.field_22679 < 250L;
+                        this.method_22063(var12, var13);
+                        var7 = true;
+                        this.field_22678 = var12;
                         this.field_22679 = MinecraftClient.getTime();
-                    } else if (var1 >= var8 && var1 <= var9 && var10 < 0) {
-                        this.method_22058(var1 - var8, var2 - this.field_22664 + (int)this.field_22677 - 4);
-                        var16 = false;
+                    } else if (var1 >= var9 && var1 <= var10 && var11 < 0) {
+                        this.method_22058(var1 - var9, var2 - this.field_22664 + (int)this.field_22677 - 4);
+                        var17 = false;
                     }
 
                     if (var1 >= var5 && var1 <= var6) {
                         this.field_22676 = -1.0F;
-                        int var23 = this.method_22070();
-                        if (var23 < 1) {
-                            var23 = 1;
+                        int var24 = this.method_22070();
+                        if (var24 < 1) {
+                            var24 = 1;
                         }
 
-                        int var13 = (int)((float)((this.field_22665 - this.field_22664) * (this.field_22665 - this.field_22664)) / this.method_22065());
-                        if (var13 < 32) {
-                            var13 = 32;
+                        int var14 = (int)((float)((this.field_22665 - this.field_22664) * (this.field_22665 - this.field_22664)) / this.method_22065());
+                        if (var14 < 32) {
+                            var14 = 32;
                         }
 
-                        if (var13 > this.field_22665 - this.field_22664 - 8) {
-                            var13 = this.field_22665 - this.field_22664 - 8;
+                        if (var14 > this.field_22665 - this.field_22664 - 8) {
+                            var14 = this.field_22665 - this.field_22664 - 8;
                         }
 
-                        this.field_22676 = this.field_22676 / ((float)(this.field_22665 - this.field_22664 - var13) / var23);
+                        this.field_22676 = this.field_22676 / ((float)(this.field_22665 - this.field_22664 - var14) / var24);
                     } else {
                         this.field_22676 = 1.0F;
                     }
 
-                    if (var16) {
+                    if (var17) {
                         this.field_22675 = var2;
                     } else {
                         this.field_22675 = -2.0F;
@@ -169,15 +172,15 @@ public abstract class class_5021 {
             }
         } else {
             while (!this.field_22663.options.touchscreen && Mouse.next()) {
-                int var7 = Mouse.getEventDWheel();
-                if (var7 != 0) {
-                    if (var7 > 0) {
-                        var7 = -1;
-                    } else if (var7 < 0) {
-                        var7 = 1;
+                int var8 = Mouse.getEventDWheel();
+                if (var8 != 0) {
+                    if (var8 > 0) {
+                        var8 = -1;
+                    } else if (var8 < 0) {
+                        var8 = 1;
                     }
 
-                    this.field_22677 = this.field_22677 + var7 * this.field_22666 / 2;
+                    this.field_22677 = this.field_22677 + var8 * this.field_22666 / 2;
                 }
             }
 
@@ -187,68 +190,56 @@ public abstract class class_5021 {
         this.method_22072();
         GL11.glDisable(2896);
         GL11.glDisable(2912);
-        Tessellator var17 = Tessellator.INSTANCE;
+        Tessellator var18 = Tessellator.INSTANCE;
         this.field_22663.getTextureManager().bindTexture(DrawableHelper.field_22503);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        float var18 = 32.0F;
-        var17.begin();
-        var17.color(2105376);
-        var17.vertex(this.field_22672, this.field_22665, 0.0, this.field_22672 / var18, (this.field_22665 + (int)this.field_22677) / var18);
-        var17.vertex(this.field_22671, this.field_22665, 0.0, this.field_22671 / var18, (this.field_22665 + (int)this.field_22677) / var18);
-        var17.vertex(this.field_22671, this.field_22664, 0.0, this.field_22671 / var18, (this.field_22664 + (int)this.field_22677) / var18);
-        var17.vertex(this.field_22672, this.field_22664, 0.0, this.field_22672 / var18, (this.field_22664 + (int)this.field_22677) / var18);
-        var17.end();
-        int var19 = this.field_22669 / 2 - 92 - 16;
-        int var20 = this.field_22664 + 4 - (int)this.field_22677;
+        float var19 = 32.0F;
+        var18.begin();
+        var18.color(2105376);
+        var18.vertex(this.field_22672, this.field_22665, 0.0, this.field_22672 / var19, (this.field_22665 + (int)this.field_22677) / var19);
+        var18.vertex(this.field_22671, this.field_22665, 0.0, this.field_22671 / var19, (this.field_22665 + (int)this.field_22677) / var19);
+        var18.vertex(this.field_22671, this.field_22664, 0.0, this.field_22671 / var19, (this.field_22664 + (int)this.field_22677) / var19);
+        var18.vertex(this.field_22672, this.field_22664, 0.0, this.field_22672 / var19, (this.field_22664 + (int)this.field_22677) / var19);
+        var18.end();
+        int var20 = this.field_22669 / 2 - 92 - 16;
+        int var21 = this.field_22664 + 4 - (int)this.field_22677;
         if (this.field_22681) {
-            this.method_22062(var19, var20, var17);
+            this.method_22062(var20, var21, var18);
         }
 
-        for (int var21 = 0; var21 < var4; var21++) {
-            int var24 = var20 + var21 * this.field_22666 + this.field_22682;
-            int var26 = this.field_22666 - 4;
-            if (var24 <= this.field_22665 && var24 + var26 >= this.field_22664) {
-                if (this.field_22680 && this.method_22413(var21)) {
-                    int var14 = this.field_22669 / 2 - 110;
-                    int var15 = this.field_22669 / 2 + 110;
+        for (int var22 = 0; var22 < var4; var22++) {
+            int var25 = var21 + var22 * this.field_22666 + this.field_22682;
+            int var27 = this.field_22666 - 4;
+            if (var25 <= this.field_22665 && var25 + var27 >= this.field_22664) {
+                if (this.field_22680 && this.method_22057(var22)) {
+                    int var15 = this.field_22669 / 2 - 110;
+                    int var16 = this.field_22669 / 2 + 110;
                     GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
                     GL11.glDisable(3553);
-                    var17.begin();
-                    var17.color(0);
-                    var17.vertex(var14, var24 + var26 + 2, 0.0, 0.0, 1.0);
-                    var17.vertex(var15, var24 + var26 + 2, 0.0, 1.0, 1.0);
-                    var17.vertex(var15, var24 - 2, 0.0, 1.0, 0.0);
-                    var17.vertex(var14, var24 - 2, 0.0, 0.0, 0.0);
-                    var17.end();
+                    var18.begin();
+                    var18.color(8421504);
+                    var18.vertex(var15, var25 + var27 + 2, 0.0, 0.0, 1.0);
+                    var18.vertex(var16, var25 + var27 + 2, 0.0, 1.0, 1.0);
+                    var18.vertex(var16, var25 - 2, 0.0, 1.0, 0.0);
+                    var18.vertex(var15, var25 - 2, 0.0, 0.0, 0.0);
+                    var18.color(0);
+                    var18.vertex(var15 + 1, var25 + var27 + 1, 0.0, 0.0, 1.0);
+                    var18.vertex(var16 - 1, var25 + var27 + 1, 0.0, 1.0, 1.0);
+                    var18.vertex(var16 - 1, var25 - 1, 0.0, 1.0, 0.0);
+                    var18.vertex(var15 + 1, var25 - 1, 0.0, 0.0, 0.0);
+                    var18.end();
                     GL11.glEnable(3553);
                 }
 
-                if (this.field_22680 && this.method_22057(var21)) {
-                    int var28 = this.field_22669 / 2 - 110;
-                    int var30 = this.field_22669 / 2 + 110;
-                    GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-                    GL11.glDisable(3553);
-                    var17.begin();
-                    var17.color(8421504);
-                    var17.vertex(var28, var24 + var26 + 2, 0.0, 0.0, 1.0);
-                    var17.vertex(var30, var24 + var26 + 2, 0.0, 1.0, 1.0);
-                    var17.vertex(var30, var24 - 2, 0.0, 1.0, 0.0);
-                    var17.vertex(var28, var24 - 2, 0.0, 0.0, 0.0);
-                    var17.color(0);
-                    var17.vertex(var28 + 1, var24 + var26 + 1, 0.0, 0.0, 1.0);
-                    var17.vertex(var30 - 1, var24 + var26 + 1, 0.0, 1.0, 1.0);
-                    var17.vertex(var30 - 1, var24 - 1, 0.0, 1.0, 0.0);
-                    var17.vertex(var28 + 1, var24 - 1, 0.0, 0.0, 0.0);
-                    var17.end();
-                    GL11.glEnable(3553);
+                this.method_22061(var22, var20, var25, var27, var18);
+                if (var7) {
+                    this.method_22060(var20, var25, var1, var2);
                 }
-
-                this.method_22061(var21, var19, var24, var26, var17);
             }
         }
 
         GL11.glDisable(2929);
-        byte var22 = 4;
+        byte var23 = 4;
         this.method_22069(0, this.field_22664, 255, 255);
         this.method_22069(this.field_22665, this.field_22670, 255, 255);
         GL11.glEnable(3042);
@@ -256,59 +247,59 @@ public abstract class class_5021 {
         GL11.glDisable(3008);
         GL11.glShadeModel(7425);
         GL11.glDisable(3553);
-        var17.begin();
-        var17.color(0, 0);
-        var17.vertex(this.field_22672, this.field_22664 + var22, 0.0, 0.0, 1.0);
-        var17.vertex(this.field_22671, this.field_22664 + var22, 0.0, 1.0, 1.0);
-        var17.color(0, 255);
-        var17.vertex(this.field_22671, this.field_22664, 0.0, 1.0, 0.0);
-        var17.vertex(this.field_22672, this.field_22664, 0.0, 0.0, 0.0);
-        var17.end();
-        var17.begin();
-        var17.color(0, 255);
-        var17.vertex(this.field_22672, this.field_22665, 0.0, 0.0, 1.0);
-        var17.vertex(this.field_22671, this.field_22665, 0.0, 1.0, 1.0);
-        var17.color(0, 0);
-        var17.vertex(this.field_22671, this.field_22665 - var22, 0.0, 1.0, 0.0);
-        var17.vertex(this.field_22672, this.field_22665 - var22, 0.0, 0.0, 0.0);
-        var17.end();
-        int var25 = this.method_22070();
-        if (var25 > 0) {
-            int var27 = (this.field_22665 - this.field_22664) * (this.field_22665 - this.field_22664) / this.method_22065();
-            if (var27 < 32) {
-                var27 = 32;
+        var18.begin();
+        var18.color(0, 0);
+        var18.vertex(this.field_22672, this.field_22664 + var23, 0.0, 0.0, 1.0);
+        var18.vertex(this.field_22671, this.field_22664 + var23, 0.0, 1.0, 1.0);
+        var18.color(0, 255);
+        var18.vertex(this.field_22671, this.field_22664, 0.0, 1.0, 0.0);
+        var18.vertex(this.field_22672, this.field_22664, 0.0, 0.0, 0.0);
+        var18.end();
+        var18.begin();
+        var18.color(0, 255);
+        var18.vertex(this.field_22672, this.field_22665, 0.0, 0.0, 1.0);
+        var18.vertex(this.field_22671, this.field_22665, 0.0, 1.0, 1.0);
+        var18.color(0, 0);
+        var18.vertex(this.field_22671, this.field_22665 - var23, 0.0, 1.0, 0.0);
+        var18.vertex(this.field_22672, this.field_22665 - var23, 0.0, 0.0, 0.0);
+        var18.end();
+        int var26 = this.method_22070();
+        if (var26 > 0) {
+            int var28 = (this.field_22665 - this.field_22664) * (this.field_22665 - this.field_22664) / this.method_22065();
+            if (var28 < 32) {
+                var28 = 32;
             }
 
-            if (var27 > this.field_22665 - this.field_22664 - 8) {
-                var27 = this.field_22665 - this.field_22664 - 8;
+            if (var28 > this.field_22665 - this.field_22664 - 8) {
+                var28 = this.field_22665 - this.field_22664 - 8;
             }
 
-            int var29 = (int)this.field_22677 * (this.field_22665 - this.field_22664 - var27) / var25 + this.field_22664;
+            int var29 = (int)this.field_22677 * (this.field_22665 - this.field_22664 - var28) / var26 + this.field_22664;
             if (var29 < this.field_22664) {
                 var29 = this.field_22664;
             }
 
-            var17.begin();
-            var17.color(0, 255);
-            var17.vertex(var5, this.field_22665, 0.0, 0.0, 1.0);
-            var17.vertex(var6, this.field_22665, 0.0, 1.0, 1.0);
-            var17.vertex(var6, this.field_22664, 0.0, 1.0, 0.0);
-            var17.vertex(var5, this.field_22664, 0.0, 0.0, 0.0);
-            var17.end();
-            var17.begin();
-            var17.color(8421504, 255);
-            var17.vertex(var5, var29 + var27, 0.0, 0.0, 1.0);
-            var17.vertex(var6, var29 + var27, 0.0, 1.0, 1.0);
-            var17.vertex(var6, var29, 0.0, 1.0, 0.0);
-            var17.vertex(var5, var29, 0.0, 0.0, 0.0);
-            var17.end();
-            var17.begin();
-            var17.color(12632256, 255);
-            var17.vertex(var5, var29 + var27 - 1, 0.0, 0.0, 1.0);
-            var17.vertex(var6 - 1, var29 + var27 - 1, 0.0, 1.0, 1.0);
-            var17.vertex(var6 - 1, var29, 0.0, 1.0, 0.0);
-            var17.vertex(var5, var29, 0.0, 0.0, 0.0);
-            var17.end();
+            var18.begin();
+            var18.color(0, 255);
+            var18.vertex(var5, this.field_22665, 0.0, 0.0, 1.0);
+            var18.vertex(var6, this.field_22665, 0.0, 1.0, 1.0);
+            var18.vertex(var6, this.field_22664, 0.0, 1.0, 0.0);
+            var18.vertex(var5, this.field_22664, 0.0, 0.0, 0.0);
+            var18.end();
+            var18.begin();
+            var18.color(8421504, 255);
+            var18.vertex(var5, var29 + var28, 0.0, 0.0, 1.0);
+            var18.vertex(var6, var29 + var28, 0.0, 1.0, 1.0);
+            var18.vertex(var6, var29, 0.0, 1.0, 0.0);
+            var18.vertex(var5, var29, 0.0, 0.0, 0.0);
+            var18.end();
+            var18.begin();
+            var18.color(12632256, 255);
+            var18.vertex(var5, var29 + var28 - 1, 0.0, 0.0, 1.0);
+            var18.vertex(var6 - 1, var29 + var28 - 1, 0.0, 1.0, 1.0);
+            var18.vertex(var6 - 1, var29, 0.0, 1.0, 0.0);
+            var18.vertex(var5, var29, 0.0, 0.0, 0.0);
+            var18.end();
         }
 
         this.method_22066(var1, var2);

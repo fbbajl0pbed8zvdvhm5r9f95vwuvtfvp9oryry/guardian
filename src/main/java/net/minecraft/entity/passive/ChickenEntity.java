@@ -142,7 +142,7 @@ public class ChickenEntity extends AnimalEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound var1) {
         super.readCustomDataFromNbt(var1);
-        var1.putBoolean("IsChickenJockey", this.jockey);
+        this.jockey = var1.getBoolean("IsChickenJockey");
     }
 
     @Override
@@ -153,7 +153,7 @@ public class ChickenEntity extends AnimalEntity {
     @Override
     public void writeCustomDataToNbt(NbtCompound var1) {
         super.writeCustomDataToNbt(var1);
-        this.jockey = var1.getBoolean("IsChickenJockey");
+        var1.putBoolean("IsChickenJockey", this.jockey);
     }
 
     @Override

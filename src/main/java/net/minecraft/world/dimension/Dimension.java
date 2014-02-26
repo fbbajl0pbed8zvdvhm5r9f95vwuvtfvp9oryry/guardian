@@ -124,7 +124,7 @@ public abstract class Dimension {
         var4 *= var3 * 0.94F + 0.06F;
         var5 *= var3 * 0.94F + 0.06F;
         var6 *= var3 * 0.91F + 0.09F;
-        return this.world.method_22399().method_22408(var4, var5, var6);
+        return Vec3d.of(var4, var5, var6);
     }
 
     public boolean containsWorldSpawn() {

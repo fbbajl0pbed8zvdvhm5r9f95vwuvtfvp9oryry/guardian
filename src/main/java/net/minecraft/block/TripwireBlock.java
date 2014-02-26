@@ -154,15 +154,14 @@ public class TripwireBlock extends Block {
         boolean var7 = false;
         List var8 = var1.getEntitiesIn(
             null,
-            Box.method_22400()
-                .method_22403(
-                    var2 + this.boundingBoxMinX,
-                    var3 + this.boundingBoxMinY,
-                    var4 + this.boundingBoxMinZ,
-                    var2 + this.boundingBoxMaxX,
-                    var3 + this.boundingBoxMaxY,
-                    var4 + this.boundingBoxMaxZ
-                )
+            Box.of(
+                var2 + this.boundingBoxMinX,
+                var3 + this.boundingBoxMinY,
+                var4 + this.boundingBoxMinZ,
+                var2 + this.boundingBoxMaxX,
+                var3 + this.boundingBoxMaxY,
+                var4 + this.boundingBoxMaxZ
+            )
         );
         if (!var8.isEmpty()) {
             for (Entity var10 : var8) {

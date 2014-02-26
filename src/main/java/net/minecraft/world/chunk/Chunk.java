@@ -561,7 +561,7 @@ public class Chunk {
         int var2 = MathHelper.floor(var1.x / 16.0);
         int var3 = MathHelper.floor(var1.z / 16.0);
         if (var2 != this.chunkX || var3 != this.chunkZ) {
-            LOGGER.error("Wrong location! " + var1);
+            LOGGER.warn("Wrong location! " + var1 + " (at " + var2 + ", " + var3 + " instead of " + this.chunkX + ", " + this.chunkZ + ")");
             Thread.dumpStack();
         }
 

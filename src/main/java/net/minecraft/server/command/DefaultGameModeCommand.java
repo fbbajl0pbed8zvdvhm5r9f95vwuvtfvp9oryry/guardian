@@ -23,7 +23,7 @@ public class DefaultGameModeCommand extends GameModeCommand {
         if (var2.length > 0) {
             GameMode var3 = this.method_3540(var1, var2[0]);
             this.method_3461(var3);
-            method_2890(var1, "commands.defaultgamemode.success", new TranslatableText("gameMode." + var3.getGameModeName()));
+            run(var1, this, "commands.defaultgamemode.success", new TranslatableText("gameMode." + var3.getGameModeName()));
         } else {
             throw new IncorrectUsageException("commands.defaultgamemode.usage");
         }

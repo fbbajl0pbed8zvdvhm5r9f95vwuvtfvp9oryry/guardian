@@ -71,9 +71,7 @@ public class LeashKnotEntity extends AbstractDecorationEntity {
         if (var2 != null && var2.getItem() == Items.LEAD && !this.world.isClient) {
             double var4 = 7.0;
             List var6 = this.world
-                .getEntitiesInBox(
-                    MobEntity.class, Box.method_22400().method_22403(this.x - var4, this.y - var4, this.z - var4, this.x + var4, this.y + var4, this.z + var4)
-                );
+                .getEntitiesInBox(MobEntity.class, Box.of(this.x - var4, this.y - var4, this.z - var4, this.x + var4, this.y + var4, this.z + var4));
             if (var6 != null) {
                 for (MobEntity var8 : var6) {
                     if (var8.isLeashed() && var8.getLeashOwner() == var1) {
@@ -89,10 +87,7 @@ public class LeashKnotEntity extends AbstractDecorationEntity {
             if (var1.abilities.creativeMode) {
                 double var9 = 7.0;
                 List var10 = this.world
-                    .getEntitiesInBox(
-                        MobEntity.class,
-                        Box.method_22400().method_22403(this.x - var9, this.y - var9, this.z - var9, this.x + var9, this.y + var9, this.z + var9)
-                    );
+                    .getEntitiesInBox(MobEntity.class, Box.of(this.x - var9, this.y - var9, this.z - var9, this.x + var9, this.y + var9, this.z + var9));
                 if (var10 != null) {
                     for (MobEntity var12 : var10) {
                         if (var12.isLeashed() && var12.getLeashOwner() == this) {
@@ -119,9 +114,7 @@ public class LeashKnotEntity extends AbstractDecorationEntity {
     }
 
     public static LeashKnotEntity method_6104(World var0, int var1, int var2, int var3) {
-        List var4 = var0.getEntitiesInBox(
-            LeashKnotEntity.class, Box.method_22400().method_22403(var1 - 1.0, var2 - 1.0, var3 - 1.0, var1 + 1.0, var2 + 1.0, var3 + 1.0)
-        );
+        List var4 = var0.getEntitiesInBox(LeashKnotEntity.class, Box.of(var1 - 1.0, var2 - 1.0, var3 - 1.0, var1 + 1.0, var2 + 1.0, var3 + 1.0));
         if (var4 != null) {
             for (LeashKnotEntity var6 : var4) {
                 if (var6.field_5329 == var1 && var6.field_5330 == var2 && var6.field_5331 == var3) {

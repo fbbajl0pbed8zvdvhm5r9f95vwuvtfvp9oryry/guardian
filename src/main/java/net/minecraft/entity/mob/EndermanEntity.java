@@ -96,13 +96,11 @@ public class EndermanEntity extends HostileEntity {
         }
 
         Vec3d var3 = var1.method_6146(1.0F).normalize();
-        Vec3d var4 = this.world
-            .method_22399()
-            .method_22408(this.x - var1.x, this.boundingBox.minY + this.height / 2.0F - (var1.y + var1.getEyeHeight()), this.z - var1.z);
+        Vec3d var4 = Vec3d.of(this.x - var1.x, this.boundingBox.minY + this.height / 2.0F - (var1.y + var1.getEyeHeight()), this.z - var1.z);
         double var5 = var4.length();
         var4 = var4.normalize();
         double var7 = var3.dotProduct(var4);
-        return var7 > 1.0 - 0.025 / var5 ? var1.canSee(this) : false;
+        return var7 > 1.0 - 0.025 / var5 && var1.canSee(this);
     }
 
     @Override
@@ -215,9 +213,7 @@ public class EndermanEntity extends HostileEntity {
     }
 
     protected boolean teleportTo(Entity var1) {
-        Vec3d var2 = this.world
-            .method_22399()
-            .method_22408(this.x - var1.x, this.boundingBox.minY + this.height / 2.0F - var1.y + var1.getEyeHeight(), this.z - var1.z);
+        Vec3d var2 = Vec3d.of(this.x - var1.x, this.boundingBox.minY + this.height / 2.0F - var1.y + var1.getEyeHeight(), this.z - var1.z);
         var2 = var2.normalize();
         double var3 = 16.0;
         double var5 = this.x + (this.random.nextDouble() - 0.5) * 8.0 - var2.x * var3;

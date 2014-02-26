@@ -35,15 +35,14 @@ public class SnowLayerBlock extends Block {
     public Box getBoundingBox(World var1, int var2, int var3, int var4) {
         int var5 = var1.getBlockData(var2, var3, var4) & 7;
         float var6 = 0.125F;
-        return Box.method_22400()
-            .method_22403(
-                var2 + this.boundingBoxMinX,
-                var3 + this.boundingBoxMinY,
-                var4 + this.boundingBoxMinZ,
-                var2 + this.boundingBoxMaxX,
-                var3 + var5 * var6,
-                var4 + this.boundingBoxMaxZ
-            );
+        return Box.of(
+            var2 + this.boundingBoxMinX,
+            var3 + this.boundingBoxMinY,
+            var4 + this.boundingBoxMinZ,
+            var2 + this.boundingBoxMaxX,
+            var3 + var5 * var6,
+            var4 + this.boundingBoxMaxZ
+        );
     }
 
     @Override

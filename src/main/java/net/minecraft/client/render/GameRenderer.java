@@ -489,11 +489,11 @@ public class GameRenderer implements ResourceReloadListener {
                     BlockHitResult var24 = this.client
                         .world
                         .rayTrace(
-                            this.client.world.method_22399().method_22408(var4 + var21, var6 + var22, var8 + var23),
-                            this.client.world.method_22399().method_22408(var4 - var14 + var21 + var23, var6 - var18 + var22, var8 - var16 + var23)
+                            Vec3d.of(var4 + var21, var6 + var22, var8 + var23),
+                            Vec3d.of(var4 - var14 + var21 + var23, var6 - var18 + var22, var8 - var16 + var23)
                         );
                     if (var24 != null) {
-                        double var25 = var24.pos.distanceTo(this.client.world.method_22399().method_22408(var4, var6, var8));
+                        double var25 = var24.pos.distanceTo(Vec3d.of(var4, var6, var8));
                         if (var25 < var30) {
                             var30 = var25;
                         }
@@ -1362,9 +1362,7 @@ public class GameRenderer implements ResourceReloadListener {
         this.fogGreen = (float)var9.y;
         this.fogBlue = (float)var9.z;
         if (this.client.options.viewDistance >= 4) {
-            Vec3d var10 = MathHelper.sin(var2.getSkyAngleRadians(var1)) > 0.0F
-                ? var2.method_22399().method_22408(-1.0, 0.0, 0.0)
-                : var2.method_22399().method_22408(1.0, 0.0, 0.0);
+            Vec3d var10 = MathHelper.sin(var2.getSkyAngleRadians(var1)) > 0.0F ? Vec3d.of(-1.0, 0.0, 0.0) : Vec3d.of(1.0, 0.0, 0.0);
             float var11 = (float)var3.method_6146(var1).dotProduct(var10);
             if (var11 < 0.0F) {
                 var11 = 0.0F;

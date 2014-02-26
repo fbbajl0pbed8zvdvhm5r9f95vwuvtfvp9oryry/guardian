@@ -63,7 +63,7 @@ public class RandomVectorGenerator {
             }
         }
 
-        return var5 ? var0.world.method_22399().method_22408(var6, var7, var8) : null;
+        return var5 ? Vec3d.of(var6, var7, var8) : null;
     }
 }
 

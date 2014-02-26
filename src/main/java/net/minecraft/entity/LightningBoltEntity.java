@@ -77,9 +77,7 @@ public class LightningBoltEntity extends WeatherEntity {
             } else {
                 double var6 = 3.0;
                 List var7 = this.world
-                    .getEntitiesIn(
-                        this, Box.method_22400().method_22403(this.x - var6, this.y - var6, this.z - var6, this.x + var6, this.y + 6.0 + var6, this.z + var6)
-                    );
+                    .getEntitiesIn(this, Box.of(this.x - var6, this.y - var6, this.z - var6, this.x + var6, this.y + 6.0 + var6, this.z + var6));
 
                 for (int var4 = 0; var4 < var7.size(); var4++) {
                     Entity var5 = (Entity)var7.get(var4);

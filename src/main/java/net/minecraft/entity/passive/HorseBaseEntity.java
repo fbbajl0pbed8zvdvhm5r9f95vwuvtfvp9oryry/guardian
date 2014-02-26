@@ -1004,7 +1004,7 @@ public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryList
 
     @Override
     public void travel(float var1, float var2) {
-        if (this.rider != null && this.isSaddled()) {
+        if (this.rider != null && this.rider instanceof LivingEntity && this.isSaddled()) {
             this.prevYaw = this.yaw = this.rider.yaw;
             this.pitch = this.rider.pitch * 0.5F;
             this.setRotation(this.yaw, this.pitch);

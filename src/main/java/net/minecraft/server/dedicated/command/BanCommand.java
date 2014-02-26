@@ -44,7 +44,7 @@ public class BanCommand extends AbstractCommand {
                 var3.networkHandler.disconnect("You are banned from this server.");
             }
 
-            method_2890(var1, "commands.ban.success", var2[0]);
+            run(var1, this, "commands.ban.success", var2[0]);
         } else {
             throw new IncorrectUsageException("commands.ban.usage");
         }

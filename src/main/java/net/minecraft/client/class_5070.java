@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 public enum class_5070 {
     CLOSED,
     OPEN,
-    ADMIN_LOCK;
+    ADMIN_LOCK,
+    UNINITIALIZED;
 }
 

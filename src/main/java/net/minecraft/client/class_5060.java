@@ -2,6 +2,7 @@ package net.minecraft.client;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.Proxy;
 import java.net.URL;
@@ -62,9 +63,13 @@ public abstract class class_5060 {
     public String method_22300() {
         try {
             this.method_22303();
-            String var1 = this.method_22292() >= 400
-                ? this.method_22293(this.field_22837.getErrorStream())
-                : this.method_22293(this.field_22837.getInputStream());
+            String var1 = null;
+            if (this.method_22292() >= 400) {
+                var1 = this.method_22293(this.field_22837.getErrorStream());
+            } else {
+                var1 = this.method_22293(this.field_22837.getInputStream());
+            }
+
             this.method_22308();
             return var1;
         } catch (IOException var2) {
@@ -77,13 +82,14 @@ public abstract class class_5060 {
             return "";
         }
 
-        StringBuilder var2 = new StringBuilder();
+        InputStreamReader var2 = new InputStreamReader(var1, "UTF-8");
+        StringBuilder var3 = new StringBuilder();
 
-        for (int var3 = var1.read(); var3 != -1; var3 = var1.read()) {
-            var2.append((char)var3);
+        for (int var4 = var2.read(); var4 != -1; var4 = var2.read()) {
+            var3.append((char)var4);
         }
 
-        return var2.toString();
+        return var3.toString();
     }
 
     private void method_22308() {
@@ -127,7 +133,7 @@ public abstract class class_5060 {
     protected abstract class_5060 method_22305();
 
     public static class_5060 method_22294(String var0) {
-        return new class_5062(var0, 5000, 10000);
+        return new class_5062(var0, 5000, 60000);
     }
 
     public static class_5060 method_22295(String var0, int var1, int var2) {
@@ -135,19 +141,15 @@ public abstract class class_5060 {
     }
 
     public static class_5060 method_22302(String var0, String var1) {
-        return new class_5063(var0, var1.getBytes(), 5000, 10000);
-    }
-
-    public static class_5060 method_22419(String var0, String var1, int var2, int var3) {
-        return new class_5063(var0, var1.getBytes(), var2, var3);
+        return new class_5063(var0, var1.getBytes(), 5000, 60000);
     }
 
     public static class_5060 method_22298(String var0) {
-        return new class_5061(var0, 5000, 10000);
+        return new class_5061(var0, 5000, 60000);
     }
 
     public static class_5060 method_22304(String var0, String var1) {
-        return new class_5064(var0, var1.getBytes(), 5000, 10000);
+        return new class_5064(var0, var1.getBytes(), 5000, 60000);
     }
 
     public static class_5060 method_22299(String var0, String var1, int var2, int var3) {

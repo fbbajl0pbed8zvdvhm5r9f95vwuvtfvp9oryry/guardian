@@ -328,13 +328,13 @@ public abstract class AbstractCommand implements Command {
         return false;
     }
 
-    public static void method_2890(CommandSource var0, String var1, Object... var2) {
-        method_2886(var0, 0, var1, var2);
+    public static void run(CommandSource var0, Command var1, String var2, Object... var3) {
+        run(var0, var1, 0, var2, var3);
     }
 
-    public static void method_2886(CommandSource var0, int var1, String var2, Object... var3) {
+    public static void run(CommandSource var0, Command var1, int var2, String var3, Object... var4) {
         if (commandProvider != null) {
-            commandProvider.method_2767(var0, var1, var2, var3);
+            commandProvider.run(var0, var1, var2, var3, var4);
         }
     }
 

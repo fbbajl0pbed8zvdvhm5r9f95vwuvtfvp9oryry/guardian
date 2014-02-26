@@ -85,7 +85,7 @@ public class class_5051 extends class_5053 {
                 String var3 = I18n.translate("mco.configure.world.reset.question.line2");
                 this.field_22534.setScreen(new class_5017(this, class_5018.WARNING, var2, var3, 1));
             } else if (var1.id == field_22802) {
-                this.field_22534.setScreen(new class_5022(this, this.field_22803));
+                this.field_22534.setScreen(new class_5022(this, this.field_22803, false));
             }
         }
     }

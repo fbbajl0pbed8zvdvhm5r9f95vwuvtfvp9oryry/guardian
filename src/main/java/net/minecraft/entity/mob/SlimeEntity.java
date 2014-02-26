@@ -55,7 +55,12 @@ public class SlimeEntity extends MobEntity implements Monster {
     @Override
     public void readCustomDataFromNbt(NbtCompound var1) {
         super.readCustomDataFromNbt(var1);
-        this.setSize(var1.getInt("Size") + 1);
+        int var2 = var1.getInt("Size");
+        if (var2 < 0) {
+            var2 = 0;
+        }
+
+        this.setSize(var2 + 1);
     }
 
     protected String method_3090() {

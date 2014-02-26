@@ -3,9 +3,13 @@ package net.minecraft.client;
 import com.google.gson.JsonObject;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5086;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class class_5081 extends class_5080 {
+    private static final Logger field_22902 = LogManager.getLogger();
     public String field_22898;
     public String field_22899;
     public String field_22900;
@@ -15,11 +19,12 @@ public class class_5081 extends class_5080 {
         class_5081 var1 = new class_5081();
 
         try {
-            var1.field_22898 = var0.get("id").getAsString();
-            var1.field_22899 = var0.get("name").getAsString();
-            var1.field_22900 = var0.get("version").getAsString();
-            var1.field_22901 = var0.get("author").getAsString();
-        } catch (IllegalArgumentException var3) {
+            var1.field_22898 = class_5086.method_22350("id", var0, "");
+            var1.field_22899 = class_5086.method_22350("name", var0, "");
+            var1.field_22900 = class_5086.method_22350("version", var0, "");
+            var1.field_22901 = class_5086.method_22350("author", var0, "");
+        } catch (Exception var3) {
+            field_22902.error("Could not parse WorldTemplate: " + var3.getMessage());
         }
 
         return var1;

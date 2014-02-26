@@ -20,9 +20,9 @@ public class PublishCommand extends AbstractCommand {
     public void execute(CommandSource var1, String[] var2) {
         String var3 = MinecraftServer.getServer().openToLAN(GameMode.SURVIVAL, false);
         if (var3 != null) {
-            method_2890(var1, "commands.publish.started", var3);
+            run(var1, this, "commands.publish.started", var3);
         } else {
-            method_2890(var1, "commands.publish.failed");
+            run(var1, this, "commands.publish.failed");
         }
     }
 }

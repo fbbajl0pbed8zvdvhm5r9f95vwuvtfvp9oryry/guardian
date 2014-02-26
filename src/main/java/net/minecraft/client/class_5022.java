@@ -4,6 +4,7 @@ import java.util.Collections;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5023;
 import net.minecraft.class_5047;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -21,10 +22,12 @@ public class class_5022 extends Screen {
     private class_5024 field_22687;
     private int field_22688 = -1;
     private ButtonWidget field_22689;
+    private boolean field_22690;
 
-    public class_5022(class_5053 var1, class_5081 var2) {
+    public class_5022(class_5053 var1, class_5081 var2, boolean var3) {
         this.field_22684 = var1;
         this.field_22685 = var2;
+        this.field_22690 = var3;
     }
 
     @Override
@@ -32,7 +35,8 @@ public class class_5022 extends Screen {
         Keyboard.enableRepeatEvents(true);
         this.field_22537.clear();
         this.field_22687 = new class_5024(this);
-        class_5047.field_22791.submit(new class_5094(this));
+        boolean var1 = this.field_22690;
+        class_5047.field_22791.submit(new class_5023(this, var1));
         this.method_22084();
     }
 
@@ -74,7 +78,14 @@ public class class_5022 extends Screen {
     public void method_21925(int var1, int var2, float var3) {
         this.method_21946();
         this.field_22687.method_22059(var1, var2, var3);
-        this.method_21881(this.field_22540, I18n.translate("mco.template.title"), this.field_22535 / 2, 20, 16777215);
+        String var4 = "";
+        if (this.field_22690) {
+            var4 = I18n.translate("mco.template.title.minigame");
+        } else {
+            var4 = I18n.translate("mco.template.title");
+        }
+
+        this.method_21881(this.field_22540, var4, this.field_22535 / 2, 20, 16777215);
         super.method_21925(var1, var2, var3);
     }
 }

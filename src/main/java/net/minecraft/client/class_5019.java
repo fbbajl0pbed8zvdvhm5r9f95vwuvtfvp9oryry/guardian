@@ -72,7 +72,12 @@ public class class_5019 extends Screen {
     @Override
     public void method_21947() {
         this.field_22660.method_22055();
-        this.field_22537.add(new ButtonWidget(666, this.field_22535 / 2 - this.field_22661 / 2, 170, this.field_22661, 20, I18n.translate("gui.cancel")));
+        this.field_22537
+            .add(
+                new ButtonWidget(
+                    666, this.field_22535 / 2 - this.field_22661 / 2, this.field_22536 / 2 + 50, this.field_22661, 20, I18n.translate("gui.cancel")
+                )
+            );
     }
 
     @Override

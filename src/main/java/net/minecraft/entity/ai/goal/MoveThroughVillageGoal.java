@@ -50,9 +50,7 @@ public class MoveThroughVillageGoal extends Goal {
             return true;
         }
 
-        Vec3d var3 = RandomVectorGenerator.method_2800(
-            this.mob, 10, 7, this.mob.world.method_22399().method_22408(this.target.field_3661, this.target.field_3662, this.target.field_3663)
-        );
+        Vec3d var3 = RandomVectorGenerator.method_2800(this.mob, 10, 7, Vec3d.of(this.target.field_3661, this.target.field_3662, this.target.field_3663));
         if (var3 == null) {
             return false;
         }

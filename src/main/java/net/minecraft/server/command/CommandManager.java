@@ -1,8 +1,10 @@
 package net.minecraft.server.command;
 
 import net.minecraft.command.AbstractCommand;
+import net.minecraft.command.Command;
 import net.minecraft.command.CommandProvider;
 import net.minecraft.command.CommandSource;
+import net.minecraft.command.class_1794;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.dedicated.command.BanCommand;
@@ -71,6 +73,7 @@ public class CommandManager extends CommandRegistry implements CommandProvider {
             this.registerCommand(new ListCommand());
             this.registerCommand(new WhitelistCommand());
             this.registerCommand(new SetIdleTimeoutCommand());
+            this.registerCommand(new class_1794());
         } else {
             this.registerCommand(new PublishCommand());
         }
@@ -79,29 +82,32 @@ public class CommandManager extends CommandRegistry implements CommandProvider {
     }
 
     @Override
-    public void method_2767(CommandSource var1, int var2, String var3, Object... var4) {
-        boolean var5 = true;
+    public void run(CommandSource var1, Command var2, int var3, String var4, Object... var5) {
+        boolean var6 = true;
         if (var1 instanceof CommandBlockExecutor && !MinecraftServer.getServer().worlds[0].getGameRules().getBoolean("commandBlockOutput")) {
-            var5 = false;
+            var6 = false;
         }
 
-        TranslatableText var6 = new TranslatableText("chat.type.admin", var1.getTranslationKey(), new TranslatableText(var3, var4));
-        var6.getStyle().setFormatting(Formatting.GRAY);
-        var6.getStyle().setItalic(true);
-        if (var5) {
-            for (ServerPlayerEntity var8 : MinecraftServer.getServer().getPlayerManager().players) {
-                if (var8 != var1 && MinecraftServer.getServer().getPlayerManager().method_8232(var8.getTranslationKey())) {
-                    var8.sendMessage(var6);
+        TranslatableText var7 = new TranslatableText("chat.type.admin", var1.getTranslationKey(), new TranslatableText(var4, var5));
+        var7.getStyle().setFormatting(Formatting.GRAY);
+        var7.getStyle().setItalic(true);
+        if (var6) {
+            for (ServerPlayerEntity var9 : MinecraftServer.getServer().getPlayerManager().players) {
+                if (var9 != var1
+                    && MinecraftServer.getServer().getPlayerManager().method_8232(var9.getTranslationKey())
+                    && var2.isAccessible(var9)
+                    && (!(var1 instanceof Console) || MinecraftServer.getServer().shouldBroadcastRconToOps())) {
+                    var9.sendMessage(var7);
                 }
             }
         }
 
         if (var1 != MinecraftServer.getServer()) {
-            MinecraftServer.getServer().sendMessage(var6);
+            MinecraftServer.getServer().sendMessage(var7);
         }
 
-        if ((var2 & 1) != 1) {
-            var1.sendMessage(new TranslatableText(var3, var4));
+        if ((var3 & 1) != 1) {
+            var1.sendMessage(new TranslatableText(var4, var5));
         }
     }
 }

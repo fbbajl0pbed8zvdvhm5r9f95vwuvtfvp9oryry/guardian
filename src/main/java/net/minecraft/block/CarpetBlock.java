@@ -32,15 +32,14 @@ public class CarpetBlock extends Block {
     public Box getBoundingBox(World var1, int var2, int var3, int var4) {
         byte var5 = 0;
         float var6 = 0.0625F;
-        return Box.method_22400()
-            .method_22403(
-                var2 + this.boundingBoxMinX,
-                var3 + this.boundingBoxMinY,
-                var4 + this.boundingBoxMinZ,
-                var2 + this.boundingBoxMaxX,
-                var3 + var5 * var6,
-                var4 + this.boundingBoxMaxZ
-            );
+        return Box.of(
+            var2 + this.boundingBoxMinX,
+            var3 + this.boundingBoxMinY,
+            var4 + this.boundingBoxMinZ,
+            var2 + this.boundingBoxMaxX,
+            var3 + var5 * var6,
+            var4 + this.boundingBoxMaxZ
+        );
     }
 
     @Override

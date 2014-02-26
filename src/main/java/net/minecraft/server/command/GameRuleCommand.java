@@ -32,9 +32,9 @@ public class GameRuleCommand extends AbstractCommand {
             GameRuleManager var9 = this.method_4124();
             if (var9.contains(var7)) {
                 var9.setGameRule(var7, var8);
-                method_2890(var1, "commands.gamerule.success");
+                run(var1, this, "commands.gamerule.success");
             } else {
-                method_2890(var1, "commands.gamerule.norule", var7);
+                run(var1, this, "commands.gamerule.norule", var7);
             }
         } else if (var2.length == 1) {
             String var6 = var2[0];
@@ -43,7 +43,7 @@ public class GameRuleCommand extends AbstractCommand {
                 String var5 = var4.getString(var6);
                 var1.sendMessage(new LiteralText(var6).append(" = ").append(var5));
             } else {
-                method_2890(var1, "commands.gamerule.norule", var6);
+                run(var1, this, "commands.gamerule.norule", var6);
             }
         } else if (var2.length == 0) {
             GameRuleManager var3 = this.method_4124();

@@ -64,7 +64,7 @@ public class EscapeSunlightGoal extends Goal {
             int var4 = MathHelper.floor(this.mob.boundingBox.minY + var1.nextInt(6) - 3.0);
             int var5 = MathHelper.floor(this.mob.z + var1.nextInt(20) - 10.0);
             if (!this.world.isAboveHighestBlock(var3, var4, var5) && this.mob.method_2683(var3, var4, var5) < 0.0F) {
-                return this.world.method_22399().method_22408(var3, var4, var5);
+                return Vec3d.of(var3, var4, var5);
             }
         }
 

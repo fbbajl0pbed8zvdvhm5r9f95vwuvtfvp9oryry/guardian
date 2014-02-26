@@ -9,15 +9,21 @@ import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-@Environment(EnvType.SERVER)
 public class Console implements CommandSource {
     public static final Console INSTANCE = new Console();
     private StringBuffer text = new StringBuffer();
 
+    @Environment(EnvType.SERVER)
     public void destroy() {
         this.text.setLength(0);
     }
 
+    @Override
+    public Text getName() {
+        return new LiteralText(this.getTranslationKey());
+    }
+
+    @Environment(EnvType.SERVER)
     public String getTextAsString() {
         return this.text.toString();
     }
@@ -28,8 +34,8 @@ public class Console implements CommandSource {
     }
 
     @Override
-    public Text getName() {
-        return new LiteralText(this.getTranslationKey());
+    public boolean canUseCommand(int var1, String var2) {
+        return true;
     }
 
     @Override
@@ -38,18 +44,13 @@ public class Console implements CommandSource {
     }
 
     @Override
-    public boolean canUseCommand(int var1, String var2) {
-        return true;
+    public World getWorld() {
+        return MinecraftServer.getServer().getWorld();
     }
 
     @Override
     public BlockPos getPosition() {
         return new BlockPos(0, 0, 0);
-    }
-
-    @Override
-    public World getWorld() {
-        return MinecraftServer.getServer().getWorld();
     }
 }
 

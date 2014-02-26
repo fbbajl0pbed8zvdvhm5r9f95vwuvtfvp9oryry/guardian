@@ -26,7 +26,7 @@ public class SetIdleTimeoutCommand extends AbstractCommand {
         if (var2.length == 1) {
             int var3 = method_2888(var1, var2[0], 0);
             MinecraftServer.getServer().setPlayerIdleTimeout(var3);
-            method_2890(var1, "commands.setidletimeout.success", var3);
+            run(var1, this, "commands.setidletimeout.success", var3);
         } else {
             throw new IncorrectUsageException("commands.setidletimeout.usage");
         }

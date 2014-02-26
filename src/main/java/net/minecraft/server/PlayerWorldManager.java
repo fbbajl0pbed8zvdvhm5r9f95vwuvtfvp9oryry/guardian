@@ -57,6 +57,11 @@ public class PlayerWorldManager {
         }
     }
 
+    public boolean method_8116(int var1, int var2) {
+        long var3 = var1 + 2147483647L | var2 + 2147483647L << 32;
+        return this.playerInstancesById.get(var3) != null;
+    }
+
     private ChunkPlayerManager method_2107(int var1, int var2, boolean var3) {
         long var4 = var1 + 2147483647L | var2 + 2147483647L << 32;
         ChunkPlayerManager var6 = (ChunkPlayerManager)this.playerInstancesById.get(var4);

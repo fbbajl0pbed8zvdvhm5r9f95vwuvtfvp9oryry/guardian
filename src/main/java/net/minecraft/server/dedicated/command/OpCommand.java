@@ -27,7 +27,7 @@ public class OpCommand extends AbstractCommand {
     public void execute(CommandSource var1, String[] var2) {
         if (var2.length == 1 && var2[0].length() > 0) {
             MinecraftServer.getServer().getPlayerManager().method_8223(var2[0]);
-            method_2890(var1, "commands.op.success", var2[0]);
+            run(var1, this, "commands.op.success", var2[0]);
         } else {
             throw new IncorrectUsageException("commands.op.usage");
         }

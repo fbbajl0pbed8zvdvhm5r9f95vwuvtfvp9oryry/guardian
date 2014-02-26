@@ -270,15 +270,14 @@ public abstract class AbstractButtonBlock extends Block {
         this.method_4162(var5);
         List var9 = var1.getEntitiesInBox(
             AbstractArrowEntity.class,
-            Box.method_22400()
-                .method_22403(
-                    var2 + this.boundingBoxMinX,
-                    var3 + this.boundingBoxMinY,
-                    var4 + this.boundingBoxMinZ,
-                    var2 + this.boundingBoxMaxX,
-                    var3 + this.boundingBoxMaxY,
-                    var4 + this.boundingBoxMaxZ
-                )
+            Box.of(
+                var2 + this.boundingBoxMinX,
+                var3 + this.boundingBoxMinY,
+                var4 + this.boundingBoxMinZ,
+                var2 + this.boundingBoxMaxX,
+                var3 + this.boundingBoxMaxY,
+                var4 + this.boundingBoxMaxZ
+            )
         );
         boolean var8 = !var9.isEmpty();
         if (var8 && !var7) {

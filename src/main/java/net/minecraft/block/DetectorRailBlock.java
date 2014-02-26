@@ -74,7 +74,7 @@ public class DetectorRailBlock extends AbstractRailBlock {
         boolean var7 = false;
         float var8 = 0.125F;
         List var9 = var1.getEntitiesInBox(
-            AbstractMinecartEntity.class, Box.method_22400().method_22403(var2 + var8, var3, var4 + var8, var2 + 1 - var8, var3 + 1 - var8, var4 + 1 - var8)
+            AbstractMinecartEntity.class, Box.of(var2 + var8, var3, var4 + var8, var2 + 1 - var8, var3 + 1 - var8, var4 + 1 - var8)
         );
         if (!var9.isEmpty()) {
             var7 = true;
@@ -117,8 +117,7 @@ public class DetectorRailBlock extends AbstractRailBlock {
         if ((var1.getBlockData(var2, var3, var4) & 8) > 0) {
             float var6 = 0.125F;
             List var7 = var1.getEntitiesInBox(
-                CommandBlockMinecartEntity.class,
-                Box.method_22400().method_22403(var2 + var6, var3, var4 + var6, var2 + 1 - var6, var3 + 1 - var6, var4 + 1 - var6)
+                CommandBlockMinecartEntity.class, Box.of(var2 + var6, var3, var4 + var6, var2 + 1 - var6, var3 + 1 - var6, var4 + 1 - var6)
             );
             if (var7.size() > 0) {
                 return ((CommandBlockMinecartEntity)var7.get(0)).getCommandExecutor().getSuccessCount();
@@ -126,7 +125,7 @@ public class DetectorRailBlock extends AbstractRailBlock {
 
             List var8 = var1.getEntitiesInBox(
                 AbstractMinecartEntity.class,
-                Box.method_22400().method_22403(var2 + var6, var3, var4 + var6, var2 + 1 - var6, var3 + 1 - var6, var4 + 1 - var6),
+                Box.of(var2 + var6, var3, var4 + var6, var2 + 1 - var6, var3 + 1 - var6, var4 + 1 - var6),
                 EntityPredicate.VALID_INVENTORIES
             );
             if (var8.size() > 0) {

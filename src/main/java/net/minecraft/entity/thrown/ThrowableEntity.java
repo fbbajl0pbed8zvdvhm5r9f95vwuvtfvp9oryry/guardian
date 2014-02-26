@@ -130,13 +130,13 @@ public abstract class ThrowableEntity extends Entity implements Projectile {
             this.field_4079++;
         }
 
-        Vec3d var1 = this.world.method_22399().method_22408(this.x, this.y, this.z);
-        Vec3d var2 = this.world.method_22399().method_22408(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
+        Vec3d var1 = Vec3d.of(this.x, this.y, this.z);
+        Vec3d var2 = Vec3d.of(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
         BlockHitResult var3 = this.world.rayTrace(var1, var2);
-        var1 = this.world.method_22399().method_22408(this.x, this.y, this.z);
-        var2 = this.world.method_22399().method_22408(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
+        var1 = Vec3d.of(this.x, this.y, this.z);
+        var2 = Vec3d.of(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
         if (var3 != null) {
-            var2 = this.world.method_22399().method_22408(var3.pos.x, var3.pos.y, var3.pos.z);
+            var2 = Vec3d.of(var3.pos.x, var3.pos.y, var3.pos.z);
         }
 
         if (!this.world.isClient) {

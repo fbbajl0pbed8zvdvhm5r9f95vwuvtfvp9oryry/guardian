@@ -98,8 +98,8 @@ public class Explosion {
         int var33 = MathHelper.floor(this.y + this.power + 1.0);
         int var7 = MathHelper.floor(this.z - this.power - 1.0);
         int var35 = MathHelper.floor(this.z + this.power + 1.0);
-        List var9 = this.world.getEntitiesIn(this.causingEntity, Box.method_22400().method_22403(var29, var31, var7, var30, var33, var35));
-        Vec3d var37 = this.world.method_22399().method_22408(this.x, this.y, this.z);
+        List var9 = this.world.getEntitiesIn(this.causingEntity, Box.of(var29, var31, var7, var30, var33, var35));
+        Vec3d var37 = Vec3d.of(this.x, this.y, this.z);
 
         for (int var11 = 0; var11 < var9.size(); var11++) {
             Entity var38 = (Entity)var9.get(var11);
@@ -121,7 +121,7 @@ public class Explosion {
                     var38.velocityY += var41 * var27;
                     var38.velocityZ += var43 * var27;
                     if (var38 instanceof PlayerEntity) {
-                        this.affectedPlayers.put((PlayerEntity)var38, this.world.method_22399().method_22408(var39 * var47, var41 * var47, var43 * var47));
+                        this.affectedPlayers.put((PlayerEntity)var38, Vec3d.of(var39 * var47, var41 * var47, var43 * var47));
                     }
                 }
             }

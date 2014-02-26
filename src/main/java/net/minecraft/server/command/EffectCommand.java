@@ -41,7 +41,7 @@ public class EffectCommand extends AbstractCommand {
             }
 
             var3.clearStatusEffects();
-            method_2890(var1, "commands.effect.success.removed.all", var3.getTranslationKey());
+            run(var1, this, "commands.effect.success.removed.all", var3.getTranslationKey());
         } else {
             int var4 = method_2888(var1, var2[1], 1);
             int var5 = 600;
@@ -76,8 +76,9 @@ public class EffectCommand extends AbstractCommand {
                 }
 
                 var3.method_6149(var4);
-                method_2890(
+                run(
                     var1,
+                    this,
                     "commands.effect.success.removed",
                     new TranslatableText(StatusEffect.STATUS_EFFECTS[var4].getTranslationKey()),
                     var3.getTranslationKey()
@@ -85,7 +86,7 @@ public class EffectCommand extends AbstractCommand {
             } else {
                 StatusEffectInstance var8 = new StatusEffectInstance(var4, var5, var7);
                 var3.addStatusEffect(var8);
-                method_2890(var1, "commands.effect.success", new TranslatableText(var8.getTranslationKey()), var4, var7, var3.getTranslationKey(), var6);
+                run(var1, this, "commands.effect.success", new TranslatableText(var8.getTranslationKey()), var4, var7, var3.getTranslationKey(), var6);
             }
         }
     }

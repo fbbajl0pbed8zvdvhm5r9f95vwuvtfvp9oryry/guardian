@@ -37,14 +37,14 @@ public class TimeCommand extends AbstractCommand {
                 }
 
                 this.method_14(var1, var4);
-                method_2890(var1, "commands.time.set", var4);
+                run(var1, this, "commands.time.set", var4);
                 return;
             }
 
             if (var2[0].equals("add")) {
                 int var3 = method_2888(var1, var2[1], 0);
                 this.method_15(var1, var3);
-                method_2890(var1, "commands.time.added", var3);
+                run(var1, this, "commands.time.added", var3);
                 return;
             }
         }

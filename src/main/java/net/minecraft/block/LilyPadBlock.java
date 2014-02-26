@@ -33,15 +33,14 @@ public class LilyPadBlock extends PlantBlock {
 
     @Override
     public Box getBoundingBox(World var1, int var2, int var3, int var4) {
-        return Box.method_22400()
-            .method_22403(
-                var2 + this.boundingBoxMinX,
-                var3 + this.boundingBoxMinY,
-                var4 + this.boundingBoxMinZ,
-                var2 + this.boundingBoxMaxX,
-                var3 + this.boundingBoxMaxY,
-                var4 + this.boundingBoxMaxZ
-            );
+        return Box.of(
+            var2 + this.boundingBoxMinX,
+            var3 + this.boundingBoxMinY,
+            var4 + this.boundingBoxMinZ,
+            var2 + this.boundingBoxMaxX,
+            var3 + this.boundingBoxMaxY,
+            var4 + this.boundingBoxMaxZ
+        );
     }
 
     @Environment(EnvType.CLIENT)

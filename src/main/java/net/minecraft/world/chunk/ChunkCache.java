@@ -2,7 +2,6 @@ package net.minecraft.world.chunk;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_5093;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
@@ -105,8 +104,8 @@ public class ChunkCache implements BlockView {
     }
 
     @Override
-    public class_5093 method_22399() {
-        return this.world.method_22399();
+    public int getStrongRedstonePower(int var1, int var2, int var3, int var4) {
+        return this.getBlock(var1, var2, var3).getStrongRedstonePower(this, var1, var2, var3, var4);
     }
 
     @Environment(EnvType.CLIENT)
@@ -192,11 +191,6 @@ public class ChunkCache implements BlockView {
     @Override
     public int getMaxBuildHeight() {
         return 256;
-    }
-
-    @Override
-    public int getStrongRedstonePower(int var1, int var2, int var3, int var4) {
-        return this.getBlock(var1, var2, var3).getStrongRedstonePower(this, var1, var2, var3, var4);
     }
 }
 

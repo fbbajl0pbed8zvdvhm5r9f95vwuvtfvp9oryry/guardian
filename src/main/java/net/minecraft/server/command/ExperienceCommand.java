@@ -51,10 +51,10 @@ public class ExperienceCommand extends AbstractCommand {
         if (var5) {
             if (var7) {
                 var3.incrementXp(-var6);
-                method_2890(var1, "commands.xp.success.negative.levels", var6, var3.getTranslationKey());
+                run(var1, this, "commands.xp.success.negative.levels", var6, var3.getTranslationKey());
             } else {
                 var3.incrementXp(var6);
-                method_2890(var1, "commands.xp.success.levels", var6, var3.getTranslationKey());
+                run(var1, this, "commands.xp.success.levels", var6, var3.getTranslationKey());
             }
         } else {
             if (var7) {
@@ -62,7 +62,7 @@ public class ExperienceCommand extends AbstractCommand {
             }
 
             var3.addExperience(var6);
-            method_2890(var1, "commands.xp.success", var6, var3.getTranslationKey());
+            run(var1, this, "commands.xp.success", var6, var3.getTranslationKey());
         }
     }
 

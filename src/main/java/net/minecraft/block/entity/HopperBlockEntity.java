@@ -428,9 +428,7 @@ public class HopperBlockEntity extends BlockEntity implements HopperProvider {
     }
 
     public static ItemEntity method_4820(World var0, double var1, double var3, double var5) {
-        List var7 = var0.getEntitiesInBox(
-            ItemEntity.class, Box.method_22400().method_22403(var1, var3, var5, var1 + 1.0, var3 + 1.0, var5 + 1.0), EntityPredicate.VALID_ENTITY
-        );
+        List var7 = var0.getEntitiesInBox(ItemEntity.class, Box.of(var1, var3, var5, var1 + 1.0, var3 + 1.0, var5 + 1.0), EntityPredicate.VALID_ENTITY);
         return var7.size() > 0 ? (ItemEntity)var7.get(0) : null;
     }
 
@@ -451,9 +449,7 @@ public class HopperBlockEntity extends BlockEntity implements HopperProvider {
         }
 
         if (var7 == null) {
-            List var13 = var0.getEntitiesIn(
-                null, Box.method_22400().method_22403(var1, var3, var5, var1 + 1.0, var3 + 1.0, var5 + 1.0), EntityPredicate.VALID_INVENTORIES
-            );
+            List var13 = var0.getEntitiesIn(null, Box.of(var1, var3, var5, var1 + 1.0, var3 + 1.0, var5 + 1.0), EntityPredicate.VALID_INVENTORIES);
             if (var13 != null && var13.size() > 0) {
                 var7 = (Inventory)var13.get(var0.random.nextInt(var13.size()));
             }

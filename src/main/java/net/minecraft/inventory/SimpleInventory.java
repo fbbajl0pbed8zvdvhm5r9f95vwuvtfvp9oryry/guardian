@@ -33,7 +33,7 @@ public class SimpleInventory implements Inventory {
 
     @Override
     public ItemStack getInvStack(int var1) {
-        return this.inventory[var1];
+        return var1 >= 0 && var1 < this.inventory.length ? this.inventory[var1] : null;
     }
 
     @Override

@@ -2,9 +2,10 @@ package net.minecraft.world.chunk;
 
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.entity.EntityCategory;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ProgressListener;
@@ -22,7 +23,7 @@ import org.apache.logging.log4j.Logger;
 
 public class ServerChunkProvider implements ChunkProvider {
     private static final Logger LOGGER = LogManager.getLogger();
-    private Set chunksToUnload = new HashSet();
+    private Set chunksToUnload = Collections.newSetFromMap(new ConcurrentHashMap());
     private Chunk empty;
     private ChunkProvider chunkGenerator;
     private ChunkStorage chunkWriter;
@@ -41,6 +42,10 @@ public class ServerChunkProvider implements ChunkProvider {
     @Override
     public boolean chunkExists(int var1, int var2) {
         return this.chunkStorage.contains(ChunkPos.getIdFromCoords(var1, var2));
+    }
+
+    public List getChunks() {
+        return this.chunks;
     }
 
     public void scheduleUnload(int var1, int var2) {

@@ -90,7 +90,7 @@ public class SetBlockCommand extends AbstractCommand {
                 }
             }
 
-            method_2890(var1, "commands.setblock.success");
+            run(var1, this, "commands.setblock.success");
         } else {
             throw new IncorrectUsageException("commands.setblock.usage");
         }

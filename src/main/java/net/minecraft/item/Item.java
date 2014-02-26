@@ -903,7 +903,7 @@ public class Item {
         double var7 = var2.prevX + (var2.x - var2.prevX) * var4;
         double var9 = var2.prevY + (var2.y - var2.prevY) * var4 + 1.62 - var2.heightOffset;
         double var11 = var2.prevZ + (var2.z - var2.prevZ) * var4;
-        Vec3d var13 = var1.method_22399().method_22408(var7, var9, var11);
+        Vec3d var13 = Vec3d.of(var7, var9, var11);
         float var14 = MathHelper.cos(-var6 * (float) (Math.PI / 180.0) - (float) Math.PI);
         float var15 = MathHelper.sin(-var6 * (float) (Math.PI / 180.0) - (float) Math.PI);
         float var16 = -MathHelper.cos(-var5 * (float) (Math.PI / 180.0));

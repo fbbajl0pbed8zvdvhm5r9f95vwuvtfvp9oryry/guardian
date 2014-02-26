@@ -51,7 +51,7 @@ public class AchievementCommand extends AbstractCommand {
                         var4.incrementStat(var6);
                     }
 
-                    method_2890(var1, "commands.achievement.give.success.all", var4.getTranslationKey());
+                    run(var1, this, "commands.achievement.give.success.all", var4.getTranslationKey());
                 } else {
                     if (var3 instanceof Achievement) {
                         Achievement var9 = (Achievement)var3;
@@ -68,7 +68,7 @@ public class AchievementCommand extends AbstractCommand {
                     }
 
                     var4.incrementStat(var3);
-                    method_2890(var1, "commands.achievement.give.success.one", var4.getTranslationKey(), var3.method_8281());
+                    run(var1, this, "commands.achievement.give.success.one", var4.getTranslationKey(), var3.method_8281());
                 }
 
                 return;

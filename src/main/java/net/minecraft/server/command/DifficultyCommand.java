@@ -29,7 +29,7 @@ public class DifficultyCommand extends AbstractCommand {
         if (var2.length > 0) {
             Difficulty var3 = this.method_6540(var1, var2[0]);
             MinecraftServer.getServer().setDifficulty(var3);
-            method_2890(var1, "commands.difficulty.success", new TranslatableText(var3.getName()));
+            run(var1, this, "commands.difficulty.success", new TranslatableText(var3.getName()));
         } else {
             throw new IncorrectUsageException("commands.difficulty.usage");
         }

@@ -605,13 +605,16 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
         this.networkHandler.sendPacket(new OpenScreenS2CPacket(this.screenHandlerSyncId, 6, var2 == null ? "" : var2, var3.getInvSize(), var2 != null));
         TraderOfferList var4 = var1.getOffers(this);
         if (var4 != null) {
+            PacketByteBuf var5 = new PacketByteBuf(Unpooled.buffer());
+
             try {
-                PacketByteBuf var5 = new PacketByteBuf(Unpooled.buffer());
                 var5.writeInt(this.screenHandlerSyncId);
                 var4.toPacket(var5);
                 this.networkHandler.sendPacket(new CustomPayloadS2CPacket("MC|TrList", var5));
-            } catch (IOException var6) {
-                LOGGER.error("Couldn't send trade list", var6);
+            } catch (IOException var10) {
+                LOGGER.error("Couldn't send trade list", var10);
+            } finally {
+                var5.release();
             }
         }
     }

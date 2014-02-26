@@ -146,7 +146,7 @@ public class BoatEntity extends Entity {
         for (int var4 = 0; var4 < var1; var4++) {
             double var5 = this.boundingBox.minY + (this.boundingBox.maxY - this.boundingBox.minY) * (var4 + 0) / var1 - 0.125;
             double var7 = this.boundingBox.minY + (this.boundingBox.maxY - this.boundingBox.minY) * (var4 + 1) / var1 - 0.125;
-            Box var9 = Box.method_22400().method_22403(this.boundingBox.minX, var5, this.boundingBox.minZ, this.boundingBox.maxX, var7, this.boundingBox.maxZ);
+            Box var9 = Box.of(this.boundingBox.minX, var5, this.boundingBox.minZ, this.boundingBox.maxX, var7, this.boundingBox.maxZ);
             if (this.world.containsBlockWithMaterial(var9, Material.WATER)) {
                 var2 += 1.0 / var1;
             }
