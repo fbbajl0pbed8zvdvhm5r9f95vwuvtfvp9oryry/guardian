@@ -86,7 +86,6 @@ public class VineBlock extends Block {
         return false;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
@@ -205,14 +204,6 @@ public class VineBlock extends Block {
         return true;
     }
 
-    @Override
-    public void neighborChanged(World var1, BlockPos var2, Block var3) {
-        if (!var1.isClient && !this.hasConnections(var1, var2)) {
-            this.dropItems(var1, var2, var1.getBlockMetadata(var2), 0);
-            var1.removeBlock(var2);
-        }
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public int getColor() {
@@ -229,6 +220,14 @@ public class VineBlock extends Block {
     @Override
     public int getColor(WorldView var1, BlockPos var2) {
         return var1.getBiome(var2).getFoliageColor(var2);
+    }
+
+    @Override
+    public void neighborChanged(World var1, BlockPos var2, Block var3) {
+        if (!var1.isClient && !this.hasConnections(var1, var2)) {
+            this.dropItems(var1, var2, var1.getBlockMetadata(var2), 0);
+            var1.removeBlock(var2);
+        }
     }
 
     @Override

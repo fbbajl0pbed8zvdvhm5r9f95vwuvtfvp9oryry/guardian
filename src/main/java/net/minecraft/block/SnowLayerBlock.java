@@ -21,7 +21,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class SnowLayerBlock extends Block {
-    private static final List MODEL_VARIANTS = Lists.newArrayList("height2", "height4", "height6", "height8", "height10", "height12", "height14");
+    private static final List MODEL_VARIANTS = Lists.newArrayList("height2", "height4", "height6", "height8", "height10", "height12", "height14", "height16");
 
     protected SnowLayerBlock() {
         super(Material.SNOW_LAYER);
@@ -66,7 +66,6 @@ public class SnowLayerBlock extends Block {
         return 43;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;

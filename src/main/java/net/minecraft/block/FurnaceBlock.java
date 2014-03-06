@@ -88,10 +88,23 @@ public class FurnaceBlock extends BlockWithBlockEntity {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
+    }
+
+    @Override
+    public boolean use(World var1, BlockPos var2, PlayerEntity var3, Direction var4, float var5, float var6, float var7) {
+        if (var1.isClient) {
+            return true;
+        }
+
+        FurnaceBlockEntity var8 = (FurnaceBlockEntity)var1.getBlockEntity(var2);
+        if (var8 != null) {
+            var3.openChestMenu(var8);
+        }
+
+        return true;
     }
 
     @Environment(EnvType.CLIENT)
@@ -126,20 +139,6 @@ public class FurnaceBlock extends BlockWithBlockEntity {
                 var1.addParticle("flame", var5 + var9, var6, var7 + var8, 0.0, 0.0, 0.0);
             }
         }
-    }
-
-    @Override
-    public boolean use(World var1, BlockPos var2, PlayerEntity var3, Direction var4, float var5, float var6, float var7) {
-        if (var1.isClient) {
-            return true;
-        }
-
-        FurnaceBlockEntity var8 = (FurnaceBlockEntity)var1.getBlockEntity(var2);
-        if (var8 != null) {
-            var3.openChestMenu(var8);
-        }
-
-        return true;
     }
 
     public static void updateLitState(boolean var0, World var1, BlockPos var2) {
@@ -241,15 +240,15 @@ public class FurnaceBlock extends BlockWithBlockEntity {
         return InventoryMenu.getAnalogSignal((Inventory)var1.getBlockEntity(var2));
     }
 
-    @Override
-    public int getRenderType() {
-        return 43;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public Item getPickItem(World var1, BlockPos var2) {
         return Item.byBlock(Blocks.FURNACE);
+    }
+
+    @Override
+    public int getRenderType() {
+        return 43;
     }
 
     @Environment(EnvType.CLIENT)

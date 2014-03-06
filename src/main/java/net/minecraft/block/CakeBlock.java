@@ -79,10 +79,14 @@ public class CakeBlock extends Block {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
+    }
+
+    @Override
+    public boolean isCube() {
+        return false;
     }
 
     @Environment(EnvType.CLIENT)
@@ -92,11 +96,6 @@ public class CakeBlock extends Block {
         this.spriteInner = var1.registerSprite(this.getSpriteName() + "_inner");
         this.spriteTop = var1.registerSprite(this.getSpriteName() + "_top");
         this.spriteBottom = var1.registerSprite(this.getSpriteName() + "_bottom");
-    }
-
-    @Override
-    public boolean isCube() {
-        return false;
     }
 
     @Override
@@ -153,15 +152,15 @@ public class CakeBlock extends Block {
         return null;
     }
 
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public Item getPickItem(World var1, BlockPos var2) {
         return Items.CAKE;
-    }
-
-    @Override
-    public int getRenderType() {
-        return 43;
     }
 
     @Environment(EnvType.CLIENT)

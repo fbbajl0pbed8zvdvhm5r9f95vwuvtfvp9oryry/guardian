@@ -33,7 +33,7 @@ public class StoneSlabBlock extends SlabBlock {
         "quartz_upper"
     );
     private static final List SINGLE_MODEL_VARIANTS = Lists.newArrayList(
-        "stone", "sandstone", "wood_old", "cobble", "brick", "stone_brick", "nether_brick", "quartz"
+        "stone", "sandstone", "wood_old", "cobble", "brick", "stone_brick", "nether_brick", "quartz", "allstone"
     );
     public static final String[] VARIANTS = new String[]{"stone", "sand", "wood", "cobble", "brick", "smoothStoneBrick", "netherBrick", "quartz"};
     @Environment(EnvType.CLIENT)
@@ -71,10 +71,14 @@ public class StoneSlabBlock extends SlabBlock {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return this.doubleSlab ? SINGLE_MODEL_VARIANTS : DOUBLE_MODEL_VARIANTS;
+    }
+
+    @Override
+    public Item getDropItem(int var1, Random var2, int var3) {
+        return Item.byBlock(Blocks.STONE_SLAB);
     }
 
     @Environment(EnvType.CLIENT)
@@ -82,11 +86,6 @@ public class StoneSlabBlock extends SlabBlock {
     public void registerSprites(SpriteRegistry var1) {
         this.sprite = var1.registerSprite("stone_slab_top");
         this.topSprite = var1.registerSprite("stone_slab_side");
-    }
-
-    @Override
-    public Item getDropItem(int var1, Random var2, int var3) {
-        return Item.byBlock(Blocks.STONE_SLAB);
     }
 
     @Override

@@ -55,7 +55,6 @@ public class RepeaterBlock extends DiodeBlock {
         super(var1);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
@@ -94,15 +93,15 @@ public class RepeaterBlock extends DiodeBlock {
         return Items.REPEATER;
     }
 
-    @Override
-    public int getRenderType() {
-        return 43;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public Item getPickItem(World var1, BlockPos var2) {
         return Items.REPEATER;
+    }
+
+    @Override
+    public int getRenderType() {
+        return 43;
     }
 
     @Override
@@ -113,6 +112,12 @@ public class RepeaterBlock extends DiodeBlock {
     @Override
     protected boolean isValidSideInput(Block var1) {
         return isDiode(var1);
+    }
+
+    @Override
+    public void onRemoved(World var1, BlockPos var2, Block var3, int var4) {
+        super.onRemoved(var1, var2, var3, var4);
+        this.updateNeighbors(var1, var2);
     }
 
     @Environment(EnvType.CLIENT)
@@ -159,12 +164,6 @@ public class RepeaterBlock extends DiodeBlock {
 
             var1.addParticle("reddust", var6 + var12, var8, var10 + var14, 0.0, 0.0, 0.0);
         }
-    }
-
-    @Override
-    public void onRemoved(World var1, BlockPos var2, Block var3, int var4) {
-        super.onRemoved(var1, var2, var3, var4);
-        this.updateNeighbors(var1, var2);
     }
 }
 

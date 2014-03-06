@@ -128,7 +128,6 @@ public class Block {
         return this.getMaterial().getColor();
     }
 
-    @Environment(EnvType.CLIENT)
     public List getModelVariants() {
         return DEFAULT_MODEL_VARIANTS;
     }
@@ -747,13 +746,13 @@ public class Block {
         return this;
     }
 
+    public boolean isSolid() {
+        return this.material.isSolidBlocking() && this.isCube() && !this.isSignalSource();
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean blocksAmbientLight() {
         return this.material.blocksMovement() && this.isCube();
-    }
-
-    public boolean isSolid() {
-        return this.material.isSolidBlocking() && this.isCube() && !this.isSignalSource();
     }
 
     public boolean isViewBlocking() {
@@ -812,6 +811,10 @@ public class Block {
         this.maxZ = var6;
     }
 
+    public boolean isFaceSolid(WorldView var1, BlockPos var2, Direction var3) {
+        return var1.getBlock(var2).getMaterial().isSolid();
+    }
+
     @Environment(EnvType.CLIENT)
     public int getLightColor(WorldView var1, BlockPos var2) {
         Block var3 = var1.getBlock(var2);
@@ -839,17 +842,6 @@ public class Block {
             return true;
         } else {
             return var3 == Direction.EAST && this.maxX < 1.0 ? true : !var1.getBlock(var2).isSolidRender();
-        }
-    }
-
-    public boolean isFaceSolid(WorldView var1, BlockPos var2, Direction var3) {
-        return var1.getBlock(var2).getMaterial().isSolid();
-    }
-
-    public void addCollisions(World var1, BlockPos var2, Box var3, List var4, Entity var5) {
-        Box var6 = this.getCollisionShape(var1, var2);
-        if (var6 != null && var3.intersects(var6)) {
-            var4.add(var6);
         }
     }
 
@@ -890,6 +882,13 @@ public class Block {
         );
     }
 
+    public void addCollisions(World var1, BlockPos var2, Box var3, List var4, Entity var5) {
+        Box var6 = this.getCollisionShape(var1, var2);
+        if (var6 != null && var3.intersects(var6)) {
+            var4.add(var6);
+        }
+    }
+
     public Box getCollisionShape(World var1, BlockPos var2) {
         return new Box(
             var2.getX() + this.minX,
@@ -916,11 +915,11 @@ public class Block {
     public void tick(World var1, BlockPos var2, Random var3) {
     }
 
-    public void onBroken(World var1, BlockPos var2, int var3) {
-    }
-
     @Environment(EnvType.CLIENT)
     public void randomDisplayTick(World var1, BlockPos var2, Random var3) {
+    }
+
+    public void onBroken(World var1, BlockPos var2, int var3) {
     }
 
     public void neighborChanged(World var1, BlockPos var2, Block var3) {
@@ -1108,13 +1107,13 @@ public class Block {
     public void onExploded(World var1, BlockPos var2, Explosion var3) {
     }
 
+    public boolean canBePlaced(World var1, BlockPos var2, Direction var3, ItemStack var4) {
+        return this.canBePlaced(var1, var2, var3);
+    }
+
     @Environment(EnvType.CLIENT)
     public BlockLayer getRenderLayer() {
         return BlockLayer.SOLID;
-    }
-
-    public boolean canBePlaced(World var1, BlockPos var2, Direction var3, ItemStack var4) {
-        return this.canBePlaced(var1, var2, var3);
     }
 
     public boolean canBePlaced(World var1, BlockPos var2, Direction var3) {
@@ -1170,10 +1169,6 @@ public class Block {
         return this.maxZ;
     }
 
-    public int getSignal(WorldView var1, BlockPos var2, Direction var3) {
-        return 0;
-    }
-
     @Environment(EnvType.CLIENT)
     public int getColor() {
         return 16777215;
@@ -1187,6 +1182,10 @@ public class Block {
     @Environment(EnvType.CLIENT)
     public int getColor(WorldView var1, BlockPos var2) {
         return 16777215;
+    }
+
+    public int getSignal(WorldView var1, BlockPos var2, Direction var3) {
+        return 0;
     }
 
     public boolean isSignalSource() {
@@ -1271,26 +1270,31 @@ public class Block {
         return this.material.getPistonMoveBehavior();
     }
 
-    public void onFallenOn(World var1, BlockPos var2, Entity var3, float var4) {
-        var3.takeFallDamage(var4, 1.0F);
-    }
-
     @Environment(EnvType.CLIENT)
     public float getAmbientOcclusionLight() {
         return this.blocksAmbientLight() ? 0.2F : 1.0F;
+    }
+
+    public void onFallenOn(World var1, BlockPos var2, Entity var3, float var4) {
+        var3.takeFallDamage(var4, 1.0F);
     }
 
     public void beforeCollision(World var1, Entity var2) {
         var2.velocityY = 0.0;
     }
 
+    @Environment(EnvType.CLIENT)
+    public Item getPickItem(World var1, BlockPos var2) {
+        return Item.byBlock(this);
+    }
+
     public int getPickItemMetadata(World var1, BlockPos var2) {
         return this.getDropItemMetadata(var1.getBlockMetadata(var2));
     }
 
-    @Environment(EnvType.CLIENT)
-    public Item getPickItem(World var1, BlockPos var2) {
-        return Item.byBlock(this);
+    public Block setCreativeModeTab(CreativeModeTab var1) {
+        this.creativeModeTab = var1;
+        return this;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1303,11 +1307,6 @@ public class Block {
         return this.creativeModeTab;
     }
 
-    public Block setCreativeModeTab(CreativeModeTab var1) {
-        this.creativeModeTab = var1;
-        return this;
-    }
-
     public void beforeMinedByPlayer(World var1, BlockPos var2, int var3, PlayerEntity var4) {
     }
 
@@ -1317,13 +1316,13 @@ public class Block {
     public void randomPrecipitationTick(World var1, BlockPos var2) {
     }
 
+    public boolean acceptsImmediateTicks() {
+        return true;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean hasPickItemMetadata() {
         return false;
-    }
-
-    public boolean acceptsImmediateTicks() {
-        return true;
     }
 
     public boolean shouldDropItemsOnExplosion(Explosion var1) {

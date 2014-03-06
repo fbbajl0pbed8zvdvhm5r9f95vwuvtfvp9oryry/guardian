@@ -37,7 +37,6 @@ public class TrapdoorBlock extends Block {
         return false;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;

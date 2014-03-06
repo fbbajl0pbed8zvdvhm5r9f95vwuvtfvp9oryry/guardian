@@ -42,10 +42,14 @@ public class Leaves2Block extends AbstractLeavesBlock {
         return (var2 & 3) == 1 ? this.sprites[this.spriteIndex][1] : this.sprites[this.spriteIndex][0];
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
+    }
+
+    @Override
+    public String[] getVariants() {
+        return VARIANTS;
     }
 
     @Environment(EnvType.CLIENT)
@@ -65,11 +69,6 @@ public class Leaves2Block extends AbstractLeavesBlock {
                 this.sprites[var2][var3] = var1.registerSprite(BLOCK_IDS[var2][var3]);
             }
         }
-    }
-
-    @Override
-    public String[] getVariants() {
-        return VARIANTS;
     }
 }
 

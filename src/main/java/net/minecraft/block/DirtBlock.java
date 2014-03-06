@@ -69,7 +69,6 @@ public class DirtBlock extends Block {
         return this.sprite;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
@@ -89,6 +88,16 @@ public class DirtBlock extends Block {
         return super.getSilkTouchDrop(var1);
     }
 
+    @Override
+    public int getPickItemMetadata(World var1, BlockPos var2) {
+        int var3 = var1.getBlockMetadata(var2);
+        if (var3 == 1 || var3 > 2) {
+            var3 = 0;
+        }
+
+        return var3;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
@@ -102,16 +111,6 @@ public class DirtBlock extends Block {
         super.registerSprites(var1);
         this.spriteTop = var1.registerSprite(this.getSpriteName() + "_" + "podzol_top");
         this.spriteSide = var1.registerSprite(this.getSpriteName() + "_" + "podzol_side");
-    }
-
-    @Override
-    public int getPickItemMetadata(World var1, BlockPos var2) {
-        int var3 = var1.getBlockMetadata(var2);
-        if (var3 == 1) {
-            var3 = 0;
-        }
-
-        return var3;
     }
 
     @Override

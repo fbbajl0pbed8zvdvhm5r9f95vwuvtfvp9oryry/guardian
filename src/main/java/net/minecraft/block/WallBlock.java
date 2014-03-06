@@ -68,7 +68,6 @@ public class WallBlock extends Block {
         return var2 == 1 ? Blocks.MOSSY_COBBLESTONE.getSprite(var1) : Blocks.COBBLESTONE.getSprite(var1);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
@@ -150,16 +149,16 @@ public class WallBlock extends Block {
         }
     }
 
-    @Override
-    public int getDropItemMetadata(int var1) {
-        return var1;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
         var3.add(new ItemStack(var1, 1, 0));
         var3.add(new ItemStack(var1, 1, 1));
+    }
+
+    @Override
+    public int getDropItemMetadata(int var1) {
+        return var1;
     }
 
     @Environment(EnvType.CLIENT)

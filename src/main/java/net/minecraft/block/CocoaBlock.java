@@ -44,7 +44,6 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
         return this.cocoaSprite[getNextGrowthStage(var1.getBlockMetadata(var2))];
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
@@ -91,13 +90,6 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
         return super.getCollisionShape(var1, var2);
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Box getOutlineShape(World var1, BlockPos var2) {
-        this.updateShape(var1, var2);
-        return super.getOutlineShape(var1, var2);
-    }
-
     @Override
     public void updateShape(WorldView var1, BlockPos var2) {
         int var3 = var1.getBlockMetadata(var2);
@@ -119,6 +111,13 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
             case EAST:
                 this.setShape((15.0F - var6) / 16.0F, (12.0F - var7) / 16.0F, (8.0F - var8) / 16.0F, 0.9375F, 0.75F, (8.0F + var8) / 16.0F);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Box getOutlineShape(World var1, BlockPos var2) {
+        this.updateShape(var1, var2);
+        return super.getOutlineShape(var1, var2);
     }
 
     @Override
@@ -165,15 +164,22 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Item getPickItem(World var1, BlockPos var2) {
+        return Items.DYE;
+    }
+
     @Override
     public int getPickItemMetadata(World var1, BlockPos var2) {
         return 3;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, BlockPos var2) {
-        return Items.DYE;
+    public boolean canGrow(World var1, BlockPos var2, boolean var3) {
+        int var4 = var1.getBlockMetadata(var2);
+        int var5 = getNextGrowthStage(var4);
+        return var5 < 2;
     }
 
     @Environment(EnvType.CLIENT)
@@ -184,13 +190,6 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
         for (int var2 = 0; var2 < this.cocoaSprite.length; var2++) {
             this.cocoaSprite[var2] = var1.registerSprite(this.getSpriteName() + "_stage_" + var2);
         }
-    }
-
-    @Override
-    public boolean canGrow(World var1, BlockPos var2, boolean var3) {
-        int var4 = var1.getBlockMetadata(var2);
-        int var5 = getNextGrowthStage(var4);
-        return var5 < 2;
     }
 
     @Override

@@ -63,7 +63,6 @@ public class FarmlandBlock extends Block {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;

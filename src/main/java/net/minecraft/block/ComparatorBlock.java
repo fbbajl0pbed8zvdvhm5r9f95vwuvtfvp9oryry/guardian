@@ -88,7 +88,6 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;

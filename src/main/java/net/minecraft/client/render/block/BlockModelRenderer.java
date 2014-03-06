@@ -255,12 +255,16 @@ public class BlockModelRenderer extends BlockRenderer {
 
         for (BakedQuad var23 : this.model.getQuads(var3)) {
             Sprite var25 = var9;
-            if (var25 == null) {
-                var25 = this.getSprite(var1, this.world, var2, var23.getNormal());
-            } else if (var23.isOverlay() && fancyGraphics && !this.hasForcedSprite()) {
+            if (var23.isOverlay() && fancyGraphics && !this.hasForcedSprite()) {
                 var25 = var1.getModelSprite(this.world, var2, var23.getNormal());
-            } else if (var23.isOverlay() && !fancyGraphics) {
-                continue;
+            } else {
+                if (var23.isOverlay() && !fancyGraphics) {
+                    continue;
+                }
+
+                if (var25 == null) {
+                    var25 = this.getSprite(var1, this.world, var2, var23.getNormal());
+                }
             }
 
             if (var25 != null) {

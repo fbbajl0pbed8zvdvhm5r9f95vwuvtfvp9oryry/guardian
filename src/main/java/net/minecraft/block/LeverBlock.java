@@ -48,7 +48,6 @@ public class LeverBlock extends Block {
         return var1 == Direction.DOWN ? Blocks.COBBLESTONE.getSprite(var1) : this.sprite;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;

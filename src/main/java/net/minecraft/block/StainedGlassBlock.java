@@ -32,7 +32,6 @@ public class StainedGlassBlock extends TransparentBlock {
         return TEXTURES[var2 % TEXTURES.length];
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
@@ -41,11 +40,6 @@ public class StainedGlassBlock extends TransparentBlock {
     @Override
     public int getDropItemMetadata(int var1) {
         return var1;
-    }
-
-    @Override
-    public int getBaseDropCount(Random var1) {
-        return 0;
     }
 
     @Environment(EnvType.CLIENT)
@@ -73,6 +67,11 @@ public class StainedGlassBlock extends TransparentBlock {
         for (int var2 = 0; var2 < TEXTURES.length; var2++) {
             TEXTURES[var2] = var1.registerSprite(this.getSpriteName() + "_" + DyeItem.COLOR_NAMES[getColorFromId(var2)]);
         }
+    }
+
+    @Override
+    public int getBaseDropCount(Random var1) {
+        return 0;
     }
 
     @Override

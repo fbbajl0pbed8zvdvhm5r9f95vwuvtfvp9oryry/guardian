@@ -41,10 +41,14 @@ public class EndPortalFrameBlock extends Block {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
+    }
+
+    @Override
+    public boolean isSolidRender() {
+        return false;
     }
 
     @Environment(EnvType.CLIENT)
@@ -53,11 +57,6 @@ public class EndPortalFrameBlock extends Block {
         this.sprite = var1.registerSprite(this.getSpriteName() + "_side");
         this.spriteTop = var1.registerSprite(this.getSpriteName() + "_top");
         this.spriteEye = var1.registerSprite(this.getSpriteName() + "_eye");
-    }
-
-    @Override
-    public boolean isSolidRender() {
-        return false;
     }
 
     @Override

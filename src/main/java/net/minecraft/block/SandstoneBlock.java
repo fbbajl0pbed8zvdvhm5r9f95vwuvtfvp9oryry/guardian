@@ -46,7 +46,6 @@ public class SandstoneBlock extends Block {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
@@ -55,11 +54,6 @@ public class SandstoneBlock extends Block {
     @Override
     public int getDropItemMetadata(int var1) {
         return var1;
-    }
-
-    @Override
-    public int getRenderType() {
-        return 43;
     }
 
     @Environment(EnvType.CLIENT)
@@ -81,6 +75,11 @@ public class SandstoneBlock extends Block {
 
         this.topSprite = var1.registerSprite(this.getSpriteName() + "_top");
         this.bottomSprite = var1.registerSprite(this.getSpriteName() + "_bottom");
+    }
+
+    @Override
+    public int getRenderType() {
+        return 43;
     }
 }
 

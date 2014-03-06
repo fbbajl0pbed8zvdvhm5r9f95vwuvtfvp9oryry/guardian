@@ -25,7 +25,20 @@ import net.minecraft.world.gen.feature.SpruceTreeFeature;
 import net.minecraft.world.gen.feature.TreeFeature;
 
 public class SaplingBlock extends PlantBlock implements Fertilizable {
-    private static final List MODEL_VARIANTS = Lists.newArrayList("oak", "spruce", "birch", "jungle", "acacia", "dark_oak");
+    private static final List MODEL_VARIANTS = Lists.newArrayList(
+        "oak_stage0",
+        "spruce_stage0",
+        "birch_stage0",
+        "jungle_stage0",
+        "acacia_stage0",
+        "dark_oak_stage0",
+        "oak_stage1",
+        "spruce_stage1",
+        "birch_stage1",
+        "jungle_stage1",
+        "acacia_stage1",
+        "dark_oak_stage1"
+    );
     public static final String[] VARIANTS = new String[]{"oak", "spruce", "birch", "jungle", "acacia", "roofed_oak"};
     private static final Sprite[] SPRITES = new Sprite[VARIANTS.length];
 
@@ -52,7 +65,6 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
         return SPRITES[MathHelper.clamp(var2, 0, 5)];
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
@@ -176,6 +188,11 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
         return MathHelper.clamp(var1 & 7, 0, 5);
     }
 
+    @Override
+    public boolean canGrow(World var1, BlockPos var2, boolean var3) {
+        return true;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
@@ -193,11 +210,6 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
         for (int var2 = 0; var2 < SPRITES.length; var2++) {
             SPRITES[var2] = var1.registerSprite(this.getSpriteName() + "_" + VARIANTS[var2]);
         }
-    }
-
-    @Override
-    public boolean canGrow(World var1, BlockPos var2, boolean var3) {
-        return true;
     }
 
     @Override

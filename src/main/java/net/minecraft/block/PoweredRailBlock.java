@@ -38,17 +38,9 @@ public class PoweredRailBlock extends AbstractRailBlock {
         return (var2 & 8) == 0 ? this.sprite : this.sprite;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerSprites(SpriteRegistry var1) {
-        super.registerSprites(var1);
-        this.sprite = var1.registerSprite(this.getSpriteName() + "_powered");
     }
 
     protected boolean isPoweredByConnectedRails(World var1, BlockPos var2, int var3, boolean var4, int var5) {
@@ -124,6 +116,13 @@ public class PoweredRailBlock extends AbstractRailBlock {
         return this.isPoweredByRail(var1, new BlockPos(var7, var8, var9), var4, var5, var6)
             ? true
             : var10 && this.isPoweredByRail(var1, new BlockPos(var7, var8 - 1, var9), var4, var5, var6);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        super.registerSprites(var1);
+        this.sprite = var1.registerSprite(this.getSpriteName() + "_powered");
     }
 
     protected boolean isPoweredByRail(World var1, BlockPos var2, boolean var3, int var4, int var5) {

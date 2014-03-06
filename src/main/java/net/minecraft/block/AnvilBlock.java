@@ -67,10 +67,16 @@ public class AnvilBlock extends FallingBlock {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
+    }
+
+    @Override
+    public void onPlaced(World var1, BlockPos var2, LivingEntity var3, ItemStack var4) {
+        Direction var5 = Direction.byIdHorizontal(((MathHelper.floor(var3.yaw * 4.0F / 360.0F + 0.5) & 3) + 1) % 4);
+        int var6 = this.getDamage(var1.getBlockMetadata(var2));
+        var1.setBlockMetadata(var2, var5.getOpposite().getIdHorizontal() | this.getMetadata(var6), 2);
     }
 
     @Environment(EnvType.CLIENT)
@@ -82,13 +88,6 @@ public class AnvilBlock extends FallingBlock {
         for (int var2 = 0; var2 < this.topSprites.length; var2++) {
             this.topSprites[var2] = var1.registerSprite(TOP_SPRITE_NAMES[var2]);
         }
-    }
-
-    @Override
-    public void onPlaced(World var1, BlockPos var2, LivingEntity var3, ItemStack var4) {
-        Direction var5 = Direction.byIdHorizontal(((MathHelper.floor(var3.yaw * 4.0F / 360.0F + 0.5) & 3) + 1) % 4);
-        int var6 = this.getDamage(var1.getBlockMetadata(var2));
-        var1.setBlockMetadata(var2, var5.getOpposite().getIdHorizontal() | this.getMetadata(var6), 2);
     }
 
     private int getMetadata(int var1) {
@@ -133,17 +132,17 @@ public class AnvilBlock extends FallingBlock {
         return Direction.byIdHorizontal(var1 & this.facingMask);
     }
 
+    @Override
+    protected void beforeStartFalling(FallingBlockEntity var1) {
+        var1.setHurtingEntities(true);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
         var3.add(new ItemStack(var1, 1, 0));
         var3.add(new ItemStack(var1, 1, 1));
         var3.add(new ItemStack(var1, 1, 2));
-    }
-
-    @Override
-    protected void beforeStartFalling(FallingBlockEntity var1) {
-        var1.setHurtingEntities(true);
     }
 
     @Override
