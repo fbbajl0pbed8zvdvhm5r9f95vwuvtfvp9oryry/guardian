@@ -3,6 +3,7 @@ package net.minecraft.item;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.stat.Stats;
 import net.minecraft.world.World;
 
 public class BookAndQuillItem extends Item {
@@ -13,6 +14,7 @@ public class BookAndQuillItem extends Item {
     @Override
     public ItemStack startUsing(ItemStack var1, World var2, PlayerEntity var3) {
         var3.openEditBookScreen(var1);
+        var3.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
         return var1;
     }
 

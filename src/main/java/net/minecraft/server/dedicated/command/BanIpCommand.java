@@ -3,7 +3,7 @@ package net.minecraft.server.dedicated.command;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import net.minecraft.server.BanEntry;
+import net.minecraft.server.IpBanEntry;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.AbstractCommand;
 import net.minecraft.server.command.exception.IncorrectUsageException;
@@ -67,12 +67,7 @@ public class BanIpCommand extends AbstractCommand {
     }
 
     protected void banIp(CommandSource var1, String var2, String var3) {
-        BanEntry var4 = new BanEntry(var2);
-        var4.setSource(var1.getName());
-        if (var3 != null) {
-            var4.setReason(var3);
-        }
-
+        IpBanEntry var4 = new IpBanEntry(var2, null, var1.getName(), null, var3);
         MinecraftServer.getInstance().getPlayerManager().getIpBans().add(var4);
         List var5 = MinecraftServer.getInstance().getPlayerManager().getAtIp(var2);
         String[] var6 = new String[var5.size()];

@@ -3,6 +3,7 @@ package net.minecraft.client.gui.screen.options;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.ConfirmScreen;
+import net.minecraft.client.gui.screen.ConfirmationListener;
 import net.minecraft.client.gui.screen.ResourcePacksScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.SkinCustomizationScreen;
@@ -23,7 +24,7 @@ import net.minecraft.text.TranslatableText;
 import net.minecraft.world.Difficulty;
 
 @Environment(EnvType.CLIENT)
-public class OptionsScreen extends Screen {
+public class OptionsScreen extends Screen implements ConfirmationListener {
     private static final GameOptions__Option[] RENDER_OPTIONS = new GameOptions__Option[]{GameOptions__Option.FOV};
     private final Screen parent;
     private final GameOptions options;

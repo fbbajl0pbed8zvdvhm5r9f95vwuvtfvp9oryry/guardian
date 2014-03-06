@@ -1,7 +1,10 @@
 package net.minecraft.entity.ai.pathing;
 
+import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.FenceBlock;
+import net.minecraft.block.WallBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.Int2ObjectHashMap;
@@ -220,12 +223,12 @@ public class PathFinder {
                         }
 
                         int var15 = var14.getRenderType();
-                        if (var0.world.getBlock(var13).getRenderType() == 9) {
-                            if (var0.world.getBlock(var9).getRenderType() != 9 && var0.world.getBlock(var9.down()).getRenderType() != 9) {
+                        if (var0.world.getBlock(var13) instanceof AbstractRailBlock) {
+                            if (!(var0.world.getBlock(var9) instanceof AbstractRailBlock) && !(var0.world.getBlock(var9.down()) instanceof AbstractRailBlock)) {
                                 return -3;
                             }
                         } else if (!var14.canWalkThrough(var0.world, var13) && (!var6 || var14 != Blocks.WOODEN_DOOR)) {
-                            if (var15 == 11 || var14 == Blocks.FENCE_GATE || var15 == 32) {
+                            if (var14 instanceof FenceBlock || var14 == Blocks.FENCE_GATE || var14 instanceof WallBlock) {
                                 return -3;
                             }
 

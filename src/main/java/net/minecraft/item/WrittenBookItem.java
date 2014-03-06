@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.stat.Stats;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.StringUtils;
 import net.minecraft.world.World;
@@ -62,6 +63,7 @@ public class WrittenBookItem extends Item {
     @Override
     public ItemStack startUsing(ItemStack var1, World var2, PlayerEntity var3) {
         var3.openEditBookScreen(var1);
+        var3.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
         return var1;
     }
 

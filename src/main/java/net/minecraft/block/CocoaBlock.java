@@ -1,5 +1,7 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
+import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -19,6 +21,9 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
+    private static final List MODEL_VARIANTS = Lists.newArrayList(
+        "age0_s", "age0_w", "age0_n", "age0_e", "age1_s", "age1_w", "age1_n", "age1_e", "age2_s", "age2_w", "age2_n", "age2_e"
+    );
     @Environment(EnvType.CLIENT)
     private Sprite[] cocoaSprite;
 
@@ -37,6 +42,12 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
     @Override
     public Sprite getSprite(WorldView var1, BlockPos var2, Direction var3) {
         return this.cocoaSprite[getNextGrowthStage(var1.getBlockMetadata(var2))];
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     @Override

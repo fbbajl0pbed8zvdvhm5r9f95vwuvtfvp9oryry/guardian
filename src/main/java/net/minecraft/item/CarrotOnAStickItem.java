@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.mob.passive.animal.PigEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.stat.Stats;
 import net.minecraft.world.World;
 
 public class CarrotOnAStickItem extends Item {
@@ -40,6 +41,7 @@ public class CarrotOnAStickItem extends Item {
             }
         }
 
+        var3.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
         return var1;
     }
 }

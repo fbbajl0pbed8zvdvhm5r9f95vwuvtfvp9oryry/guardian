@@ -7,6 +7,7 @@ import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.FishingBobberEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.stat.Stats;
 import net.minecraft.world.World;
 
 public class FishingRodItem extends Item {
@@ -44,6 +45,7 @@ public class FishingRodItem extends Item {
             }
 
             var3.swingArm();
+            var3.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
         }
 
         return var1;

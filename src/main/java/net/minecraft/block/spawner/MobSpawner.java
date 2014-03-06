@@ -103,7 +103,7 @@ public abstract class MobSpawner {
                     MobEntity var12 = var14 instanceof MobEntity ? (MobEntity)var14 : null;
                     var14.setPositionAndAngles(var15, var8, var10, this.getWorld().random.nextFloat() * 360.0F, 0.0F);
                     if (var12 == null || var12.canSpawn()) {
-                        this.prepareEntityForSpawning(var14);
+                        this.prepareEntityForSpawning(var14, true);
                         this.getWorld().doEvent(2004, var1, 0);
                         if (var12 != null) {
                             var12.animateSpawn();
@@ -120,50 +120,50 @@ public abstract class MobSpawner {
         }
     }
 
-    private Entity prepareEntityForSpawning(Entity var1) {
+    private Entity prepareEntityForSpawning(Entity var1, boolean var2) {
         if (this.getNextEntry() != null) {
-            NbtCompound var2 = new NbtCompound();
-            var1.writeNbtIfNotMount(var2);
+            NbtCompound var3 = new NbtCompound();
+            var1.writeNbtIfNotMount(var3);
 
-            for (String var4 : MobSpawner__Entry.m_8531554(this.getNextEntry()).getKeys()) {
-                NbtElement var5 = MobSpawner__Entry.m_8531554(this.getNextEntry()).get(var4);
-                var2.put(var4, var5.copy());
+            for (String var5 : MobSpawner__Entry.m_8531554(this.getNextEntry()).getKeys()) {
+                NbtElement var6 = MobSpawner__Entry.m_8531554(this.getNextEntry()).get(var5);
+                var3.put(var5, var6.copy());
             }
 
-            var1.readNbt(var2);
-            if (var1.world != null) {
+            var1.readNbt(var3);
+            if (var1.world != null && var2) {
                 var1.world.addEntity(var1);
             }
 
-            Entity var10 = var1;
+            Entity var11 = var1;
 
-            while (var2.contains("Riding", 10)) {
-                NbtCompound var11 = var2.getCompound("Riding");
-                Entity var12 = Entities.createSilently(var11.getString("id"), var1.world);
-                if (var12 != null) {
-                    NbtCompound var6 = new NbtCompound();
-                    var12.writeNbtIfNotMount(var6);
+            while (var3.contains("Riding", 10)) {
+                NbtCompound var12 = var3.getCompound("Riding");
+                Entity var13 = Entities.createSilently(var12.getString("id"), var1.world);
+                if (var13 != null) {
+                    NbtCompound var7 = new NbtCompound();
+                    var13.writeNbtIfNotMount(var7);
 
-                    for (String var8 : var11.getKeys()) {
-                        NbtElement var9 = var11.get(var8);
-                        var6.put(var8, var9.copy());
+                    for (String var9 : var12.getKeys()) {
+                        NbtElement var10 = var12.get(var9);
+                        var7.put(var9, var10.copy());
                     }
 
-                    var12.readNbt(var6);
-                    var12.setPositionAndAngles(var10.x, var10.y, var10.z, var10.yaw, var10.pitch);
-                    if (var1.world != null) {
-                        var1.world.addEntity(var12);
+                    var13.readNbt(var7);
+                    var13.setPositionAndAngles(var11.x, var11.y, var11.z, var11.yaw, var11.pitch);
+                    if (var1.world != null && var2) {
+                        var1.world.addEntity(var13);
                     }
 
-                    var10.startRiding(var12);
+                    var11.startRiding(var13);
                 }
 
-                var10 = var12;
-                var2 = var11;
+                var11 = var13;
+                var3 = var12;
             }
-        } else if (var1 instanceof LivingEntity && var1.world != null) {
+        } else if (var1 instanceof LivingEntity && var1.world != null && var2) {
             ((MobEntity)var1).initialize(var1.world.getLocalDifficulty(new BlockPos(var1)), null);
-            this.getWorld().addEntity(var1);
+            var1.world.addEntity(var1);
         }
 
         return var1;
@@ -253,7 +253,7 @@ public abstract class MobSpawner {
         if (this.displayEntity == null) {
             Entity var2 = Entities.createSilently(this.getType(), var1);
             if (var2 != null) {
-                var2 = this.prepareEntityForSpawning(var2);
+                var2 = this.prepareEntityForSpawning(var2, false);
                 this.displayEntity = var2;
             }
         }

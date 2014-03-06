@@ -1,6 +1,7 @@
 package net.minecraft.item;
 
 import net.minecraft.block.Block;
+import net.minecraft.block.FenceBlock;
 import net.minecraft.entity.decoration.LeadKnotEntity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -17,7 +18,7 @@ public class LeadItem extends Item {
     @Override
     public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
         Block var9 = var3.getBlock(var4);
-        if (var9.getRenderType() == 11) {
+        if (var9 instanceof FenceBlock) {
             if (var3.isClient) {
                 return true;
             }

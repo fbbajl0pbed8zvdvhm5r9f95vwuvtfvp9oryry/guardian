@@ -1,5 +1,7 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
+import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -38,6 +40,12 @@ public class TorchBlock extends Block {
     @Override
     public int getRenderType() {
         return 43;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return Lists.newArrayList("standing", "wall_n", "wall_s", "wall_e", "wall_w");
     }
 
     private boolean canSitOnTop(World var1, BlockPos var2) {

@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.ColoredBlock;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
 import net.minecraft.entity.ai.goal.AttackWithOwnerGoal;
 import net.minecraft.entity.ai.goal.FollowOwnerGoal;
@@ -23,6 +24,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.monster.CreeperEntity;
 import net.minecraft.entity.living.mob.monster.GhastEntity;
+import net.minecraft.entity.living.mob.monster.SkeletonEntity;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
@@ -63,7 +65,8 @@ public class WolfEntity extends TameableEntity {
         this.targetSelector.addGoal(1, new AttackWithOwnerGoal(this));
         this.targetSelector.addGoal(2, new OwnerHurtGoal(this));
         this.targetSelector.addGoal(3, new RevengeGoal(this, true));
-        this.targetSelector.addGoal(4, new UntamedActiveTargetGoal(this, SheepEntity.class, 200, false));
+        this.targetSelector.addGoal(4, new UntamedActiveTargetGoal(this, SheepEntity.class, false));
+        this.targetSelector.addGoal(5, new ActiveTargetGoal(this, SkeletonEntity.class, false));
         this.setTamed(false);
     }
 
@@ -306,7 +309,7 @@ public class WolfEntity extends TameableEntity {
                 }
             }
 
-            if (var1.getName().equalsIgnoreCase(this.getOwnerName()) && !this.world.isClient && !this.isBreedingItem(var2)) {
+            if (this.isOwner(var1) && !this.world.isClient && !this.isBreedingItem(var2)) {
                 this.sitGoal.setEnabledWithOwner(!this.isSitting());
                 this.jumping = false;
                 this.setPath(null);
@@ -328,7 +331,7 @@ public class WolfEntity extends TameableEntity {
                     this.setAttackTarget(null);
                     this.sitGoal.setEnabledWithOwner(true);
                     this.setHealth(20.0F);
-                    this.setOwnerName(var1.getName());
+                    this.setOwnerName(var1.getUuid().toString());
                     this.addTamingParticles(true);
                     this.world.doEntityEvent(this, (byte)7);
                 } else {

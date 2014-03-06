@@ -46,7 +46,7 @@ public class SignItem extends Item {
 
         var1.size--;
         SignBlockEntity var11 = (SignBlockEntity)var3.getBlockEntity(var4);
-        if (var11 != null) {
+        if (var11 != null && !BlockItem.setBlockNbt(var3, var4, var1)) {
             var2.openSignEditor(var11);
         }
 

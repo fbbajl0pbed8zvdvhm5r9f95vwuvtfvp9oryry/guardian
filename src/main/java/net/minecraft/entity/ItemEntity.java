@@ -125,7 +125,11 @@ public class ItemEntity extends Entity {
         if (var1.isAlive() && this.isAlive()) {
             ItemStack var2 = this.getItem();
             ItemStack var3 = var1.getItem();
-            if (this.pickUpDelay != 32767 && var1.pickUpDelay != 32767) {
+            if (this.pickUpDelay == 32767 || var1.pickUpDelay == 32767) {
+                return false;
+            }
+
+            if (this.age != -32768 && var1.age != -32768) {
                 if (var3.getItem() != var2.getItem()) {
                     return false;
                 }

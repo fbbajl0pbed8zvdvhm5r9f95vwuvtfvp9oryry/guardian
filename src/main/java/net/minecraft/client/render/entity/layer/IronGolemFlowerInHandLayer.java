@@ -3,6 +3,7 @@ package net.minecraft.client.render.entity.layer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.entity.IronGolemRenderer;
 import net.minecraft.client.render.model.entity.IronGolemModel;
@@ -21,20 +22,21 @@ public class IronGolemFlowerInHandLayer implements EntityRenderLayer {
 
     public void render(IronGolemEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
         if (var1.getLookingAtVillagerTicks() != 0) {
+            BlockRenderDispatcher var9 = Minecraft.getInstance().getBlockRenderDispatcher();
             GL11.glEnable(32826);
             GL11.glPushMatrix();
             GL11.glRotatef(5.0F + 180.0F * ((IronGolemModel)this.parent.getModel()).rightArm.rotationX / (float) Math.PI, 1.0F, 0.0F, 0.0F);
             GL11.glTranslatef(-0.6875F, 1.25F, -0.9375F);
             GL11.glRotatef(90.0F, 1.0F, 0.0F, 0.0F);
-            float var9 = 0.8F;
-            GL11.glScalef(var9, -var9, var9);
-            int var10 = var1.getLightLevel(var4);
-            int var11 = var10 % 65536;
-            int var12 = var10 / 65536;
-            GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var11 / 1.0F, var12 / 1.0F);
+            float var10 = 0.8F;
+            GL11.glScalef(var10, -var10, var10);
+            int var11 = var1.getLightLevel(var4);
+            int var12 = var11 % 65536;
+            int var13 = var11 / 65536;
+            GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var12 / 1.0F, var13 / 1.0F);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.parent.bindTexture(TextureAtlas.BLOCKS_LOCATION);
-            BlockRenderDispatcher.INSTANCE.renderAsItem(Blocks.RED_FLOWER, 0, 1.0F);
+            var9.renderAsItem(Blocks.RED_FLOWER, 0, 1.0F);
             GL11.glPopMatrix();
             GL11.glDisable(32826);
         }

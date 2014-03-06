@@ -70,11 +70,11 @@ public class FurnaceResultSlot extends InventorySlot {
 
         this.removeAmount = 0;
         if (var1.getItem() == Items.IRON_INGOT) {
-            this.player.incrementStat(Achievements.GET_IRON_INGOT, 1);
+            this.player.incrementStat(Achievements.GET_IRON_INGOT);
         }
 
         if (var1.getItem() == Items.COOKED_FISH) {
-            this.player.incrementStat(Achievements.COOK_FISH, 1);
+            this.player.incrementStat(Achievements.COOK_FISH);
         }
     }
 }

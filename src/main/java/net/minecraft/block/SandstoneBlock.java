@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -12,6 +13,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.Direction;
 
 public class SandstoneBlock extends Block {
+    private static final List MODEL_VARIANTS = Lists.newArrayList("normal", "chiseled", "smooth");
     public static final String[] VARIANTS = new String[]{"default", "chiseled", "smooth"};
     private static final String[] SPRITE_NAMES = new String[]{"normal", "carved", "smooth"};
     @Environment(EnvType.CLIENT)
@@ -42,6 +44,12 @@ public class SandstoneBlock extends Block {
         } else {
             return this.topSprite;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     @Override

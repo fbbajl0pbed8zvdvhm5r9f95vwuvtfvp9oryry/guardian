@@ -2,19 +2,37 @@ package net.minecraft.client.twitch;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import tv.twitch.chat.ChatMessage;
+import tv.twitch.ErrorCode;
+import tv.twitch.chat.ChatRawMessage;
+import tv.twitch.chat.ChatTokenizedMessage;
 import tv.twitch.chat.ChatUserInfo;
 
 @Environment(EnvType.CLIENT)
 public interface TwitchChat__Listener {
-    void m_4514519(ChatMessage[] chatMessages);
+    void chatInitializationCallback(ErrorCode errorCode);
 
-    void m_3369385(ChatUserInfo[] chatUserInfos, ChatUserInfo[] chatUserInfos2, ChatUserInfo[] chatUserInfos3);
+    void chatShutdownCallback(ErrorCode errorCode);
 
-    void m_3048532();
+    void prepareChatEmoticonDataCallback();
 
-    void m_6864119();
+    void m_2003643();
 
-    void m_6242895();
+    void chatStateChanged(TwitchChat__State twitchChat__State);
+
+    void m_2764991(String string, ChatTokenizedMessage[] chatTokenizedMessages);
+
+    void m_1947729(String string, ChatRawMessage[] chatRawMessages);
+
+    void chatChannelUserChangeCallback(String string, ChatUserInfo[] chatUserInfos, ChatUserInfo[] chatUserInfos2, ChatUserInfo[] chatUserInfos3);
+
+    void joinedChannel(String string);
+
+    void leftChannel(String string);
+
+    void chatCleared(String string, String string2);
+
+    void m_6004964(String string);
+
+    void m_2088486(String string);
 }
 

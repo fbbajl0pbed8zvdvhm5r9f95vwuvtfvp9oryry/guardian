@@ -232,7 +232,7 @@ public class RealmsMainScreen extends Screen {
 
     private RealmsServer getOwnWorld(long var1) {
         Session var3 = this.minecraft.getSession();
-        RealmsClient var4 = new RealmsClient(var3.getSessionId(), var3.getUsername(), "14w08a", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var4 = new RealmsClient(var3.getSessionId(), var3.getUsername(), "14w10a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             return var4.createServer(var1);

@@ -1,11 +1,10 @@
 package net.minecraft.server.dedicated.command;
 
-import com.google.common.collect.Lists;
-import java.util.ArrayList;
+import com.mojang.authlib.GameProfile;
 import java.util.List;
-import java.util.Set;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.AbstractCommand;
+import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.text.LiteralText;
@@ -30,14 +29,15 @@ public class WhitelistCommand extends AbstractCommand {
     @Override
     public void run(CommandSource var1, String[] var2) {
         if (var2.length >= 1) {
+            MinecraftServer var3 = MinecraftServer.getInstance();
             if (var2[0].equals("on")) {
-                MinecraftServer.getInstance().getPlayerManager().setEnforceWhitelist(true);
+                var3.getPlayerManager().setEnforceWhitelist(true);
                 sendSuccess(var1, this, "commands.whitelist.enabled");
                 return;
             }
 
             if (var2[0].equals("off")) {
-                MinecraftServer.getInstance().getPlayerManager().setEnforceWhitelist(false);
+                var3.getPlayerManager().setEnforceWhitelist(false);
                 sendSuccess(var1, this, "commands.whitelist.disabled");
                 return;
             }
@@ -45,13 +45,11 @@ public class WhitelistCommand extends AbstractCommand {
             if (var2[0].equals("list")) {
                 var1.sendMessage(
                     new TranslatableText(
-                        "commands.whitelist.list",
-                        MinecraftServer.getInstance().getPlayerManager().getWhitelist().size(),
-                        MinecraftServer.getInstance().getPlayerManager().getSavedIds().length
+                        "commands.whitelist.list", var3.getPlayerManager().getWhitelistNames().length, var3.getPlayerManager().getSavedIds().length
                     )
                 );
-                Set var3 = MinecraftServer.getInstance().getPlayerManager().getWhitelist();
-                var1.sendMessage(new LiteralText(listArgs(var3.toArray(new String[var3.size()]))));
+                String[] var6 = var3.getPlayerManager().getWhitelistNames();
+                var1.sendMessage(new LiteralText(listArgs(var6)));
                 return;
             }
 
@@ -60,7 +58,12 @@ public class WhitelistCommand extends AbstractCommand {
                     throw new IncorrectUsageException("commands.whitelist.add.usage");
                 }
 
-                MinecraftServer.getInstance().getPlayerManager().addToWhitelist(var2[1]);
+                GameProfile var5 = var3.getGameProfileCache().get(var2[1]);
+                if (var5 == null) {
+                    throw new CommandException("commands.whitelist.add.failed", var2[1]);
+                }
+
+                var3.getPlayerManager().addToWhitelist(var5);
                 sendSuccess(var1, this, "commands.whitelist.add.success", var2[1]);
                 return;
             }
@@ -70,13 +73,18 @@ public class WhitelistCommand extends AbstractCommand {
                     throw new IncorrectUsageException("commands.whitelist.remove.usage");
                 }
 
-                MinecraftServer.getInstance().getPlayerManager().removeFromWhitelist(var2[1]);
+                GameProfile var4 = var3.getPlayerManager().getWhitelist().getProfile(var2[1]);
+                if (var4 == null) {
+                    throw new CommandException("commands.whitelist.remove.failed", var2[1]);
+                }
+
+                var3.getPlayerManager().removeFromWhitelist(var4);
                 sendSuccess(var1, this, "commands.whitelist.remove.success", var2[1]);
                 return;
             }
 
             if (var2[0].equals("reload")) {
-                MinecraftServer.getInstance().getPlayerManager().reloadWhitelist();
+                var3.getPlayerManager().reloadWhitelist();
                 sendSuccess(var1, this, "commands.whitelist.reloaded");
                 return;
             }
@@ -92,22 +100,12 @@ public class WhitelistCommand extends AbstractCommand {
         }
 
         if (var2.length == 2) {
-            if (var2[0].equals("add")) {
-                String[] var3 = MinecraftServer.getInstance().getPlayerManager().getSavedIds();
-                ArrayList var4 = Lists.newArrayList();
-                String var5 = var2[var2.length - 1];
-
-                for (String var9 : var3) {
-                    if (doesStringStartWith(var5, var9) && !MinecraftServer.getInstance().getPlayerManager().getWhitelist().contains(var9)) {
-                        var4.add(var9);
-                    }
-                }
-
-                return var4;
+            if (var2[0].equals("remove")) {
+                return suggestMatching(var2, MinecraftServer.getInstance().getPlayerManager().getWhitelistNames());
             }
 
-            if (var2[0].equals("remove")) {
-                return suggestMatching(var2, MinecraftServer.getInstance().getPlayerManager().getWhitelist());
+            if (var2[0].equals("add")) {
+                return suggestMatching(var2, MinecraftServer.getInstance().getGameProfileCache().getNames());
             }
         }
 

@@ -1,12 +1,17 @@
 package net.minecraft.entity.living.mob.passive.animal.tameable;
 
+import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.ai.goal.SitGoal;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.scoreboard.team.AbstractTeam;
+import net.minecraft.server.UserConverter;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.util.Utils;
 import net.minecraft.world.World;
 
 public abstract class TameableEntity extends AnimalEntity implements Tameable {
@@ -27,9 +32,9 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
     public void writeCustomNbt(NbtCompound var1) {
         super.writeCustomNbt(var1);
         if (this.getOwnerName() == null) {
-            var1.putString("Owner", "");
+            var1.putString("OwnerUUID", "");
         } else {
-            var1.putString("Owner", this.getOwnerName());
+            var1.putString("OwnerUUID", this.getOwnerName());
         }
 
         var1.putBoolean("Sitting", this.isSitting());
@@ -38,7 +43,14 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
     @Override
     public void readCustomNbt(NbtCompound var1) {
         super.readCustomNbt(var1);
-        String var2 = var1.getString("Owner");
+        String var2 = "";
+        if (var1.contains("OwnerUUID", 8)) {
+            var2 = var1.getString("OwnerUUID");
+        } else {
+            String var3 = var1.getString("Owner");
+            var2 = UserConverter.convertMobOwner(var3);
+        }
+
         if (var2.length() > 0) {
             this.setOwnerName(var2);
             this.setTamed(true);
@@ -119,7 +131,12 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
     }
 
     public LivingEntity getOwner() {
-        return this.world.getPlayer(this.getOwnerName());
+        UUID var1 = Utils.getUuidFromString(this.getOwnerName());
+        return var1 == null ? null : this.world.getPlayer(var1);
+    }
+
+    public boolean isOwner(LivingEntity var1) {
+        return var1 == this.getOwner();
     }
 
     public SitGoal getSitGoal() {
@@ -156,6 +173,18 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
         }
 
         return super.isInSameTeam(var1);
+    }
+
+    @Override
+    public void die(DamageSource var1) {
+        if (!this.world.isClient
+            && this.world.getGameRules().getBoolean("showDeathMessages")
+            && this.hasCustomName()
+            && this.getOwner() instanceof ServerPlayerEntity) {
+            ((ServerPlayerEntity)this.getOwner()).sendMessage(this.getDamageTracker().getDeathMessage());
+        }
+
+        super.die(var1);
     }
 }
 

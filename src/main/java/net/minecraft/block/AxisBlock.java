@@ -1,5 +1,7 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
@@ -11,6 +13,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public abstract class AxisBlock extends Block {
+    private static final List MODEL_VARIANTS = Lists.newArrayList("upright", "side_n", "side_e");
     @Environment(EnvType.CLIENT)
     protected Sprite topSprite;
 
@@ -20,7 +23,13 @@ public abstract class AxisBlock extends Block {
 
     @Override
     public int getRenderType() {
-        return 31;
+        return 43;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     @Override
@@ -44,20 +53,16 @@ public abstract class AxisBlock extends Block {
         return var8 | var9;
     }
 
+    @Override
+    public int getDropItemMetadata(int var1) {
+        return var1 & 3;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(Direction var1, int var2) {
-        int var3 = var2 & 12;
-        int var4 = var2 & 3;
-        if (var3 != 0 || var1 != Direction.UP && var1 != Direction.DOWN) {
-            if (var3 != 4 || var1 != Direction.EAST && var1 != Direction.WEST) {
-                return var3 != 8 || var1 != Direction.NORTH && var1 != Direction.SOUTH ? this.getSideSprite(var4) : this.getTopSprite(var4);
-            } else {
-                return this.getTopSprite(var4);
-            }
-        } else {
-            return this.getTopSprite(var4);
-        }
+        int var3 = var2 & 3;
+        return var1 != Direction.UP && var1 != Direction.DOWN ? this.getSideSprite(var3) : this.getTopSprite(var3);
     }
 
     @Environment(EnvType.CLIENT)
@@ -66,11 +71,6 @@ public abstract class AxisBlock extends Block {
     @Environment(EnvType.CLIENT)
     protected Sprite getTopSprite(int var1) {
         return this.topSprite;
-    }
-
-    @Override
-    public int getDropItemMetadata(int var1) {
-        return var1 & 3;
     }
 
     public int getAxis(int var1) {

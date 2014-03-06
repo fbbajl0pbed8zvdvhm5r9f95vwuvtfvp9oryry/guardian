@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -13,6 +14,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class LilyPadBlock extends PlantBlock {
+    private static final List MODEL_VARIANTS = Lists.newArrayList("rot0", "rot1", "rot2", "rot3");
+
     protected LilyPadBlock() {
         float var1 = 0.5F;
         float var2 = 0.015625F;
@@ -22,7 +25,13 @@ public class LilyPadBlock extends PlantBlock {
 
     @Override
     public int getRenderType() {
-        return 23;
+        return 43;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     @Override

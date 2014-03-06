@@ -18,6 +18,7 @@ public class Team extends AbstractTeam {
     private boolean allowFriendlyFire = true;
     private boolean showFriendlyInvisibles = true;
     private AbstractTeam__Visibility nameTagVisibility = AbstractTeam__Visibility.ALWAYS;
+    private AbstractTeam__Visibility deathMessageVisibility = AbstractTeam__Visibility.ALWAYS;
     private Formatting color = Formatting.RESET;
 
     public Team(Scoreboard var1, String var2) {
@@ -44,6 +45,7 @@ public class Team extends AbstractTeam {
         this.scoreboard.onTeamUpdated(this);
     }
 
+    @Override
     public Collection getMembers() {
         return this.members;
     }
@@ -108,8 +110,18 @@ public class Team extends AbstractTeam {
         return this.nameTagVisibility;
     }
 
+    @Override
+    public AbstractTeam__Visibility getDeathMessageVisibility() {
+        return this.deathMessageVisibility;
+    }
+
     public void setNameTagVisibility(AbstractTeam__Visibility var1) {
         this.nameTagVisibility = var1;
+        this.scoreboard.onTeamUpdated(this);
+    }
+
+    public void setDeathMessageVisibility(AbstractTeam__Visibility var1) {
+        this.deathMessageVisibility = var1;
         this.scoreboard.onTeamUpdated(this);
     }
 

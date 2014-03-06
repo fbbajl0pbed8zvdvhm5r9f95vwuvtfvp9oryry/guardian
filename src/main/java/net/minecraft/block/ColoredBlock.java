@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -14,6 +15,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.Direction;
 
 public class ColoredBlock extends Block {
+    private static final List MODEL_VARIANTS = Lists.newArrayList(
+        "black", "red", "green", "brown", "blue", "purple", "cyan", "silver", "gray", "pink", "lime", "yellow", "light_blue", "magenta", "orange", "white"
+    );
     @Environment(EnvType.CLIENT)
     private Sprite[] blockSprite;
 
@@ -26,6 +30,12 @@ public class ColoredBlock extends Block {
     @Override
     public Sprite getSprite(Direction var1, int var2) {
         return this.blockSprite[var2 % this.blockSprite.length];
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     @Override

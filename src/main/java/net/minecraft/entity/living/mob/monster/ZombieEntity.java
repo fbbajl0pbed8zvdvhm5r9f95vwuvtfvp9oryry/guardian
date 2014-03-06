@@ -45,7 +45,7 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 
 public class ZombieEntity extends MonsterEntity {
-    protected static final EntityAttribute REINFORCEMENTS_ATTRIBUTE = new RangedEntityAttribute("zombie.spawnReinforcements", 0.0, 0.0, 1.0)
+    protected static final EntityAttribute REINFORCEMENTS_ATTRIBUTE = new RangedEntityAttribute(null, "zombie.spawnReinforcements", 0.0, 0.0, 1.0)
         .setDisplayName("Spawn Reinforcements Chance");
     private static final UUID BABY_SPEED_ID = UUID.fromString("B9766B59-9566-4402-BC1F-2EE2A276D836");
     private static final AttributeModifier BABY_SPEED_BOOST_MODIFIER = new AttributeModifier(BABY_SPEED_ID, "Baby speed boost", 0.5, 1);

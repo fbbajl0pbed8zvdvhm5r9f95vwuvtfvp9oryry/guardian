@@ -1,5 +1,7 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.texture.Sprite;
@@ -9,6 +11,9 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class RailBlock extends AbstractRailBlock {
+    private static final List MODEL_VARIANTS = Lists.newArrayList(
+        "flat_ns", "flat_ew", "raised_e", "raised_w", "raised_n", "raised_s", "corner_se", "corner_sw", "corner_nw", "corner_ne"
+    );
     @Environment(EnvType.CLIENT)
     private Sprite turnedSprite;
 
@@ -20,6 +25,12 @@ public class RailBlock extends AbstractRailBlock {
     @Override
     public Sprite getSprite(Direction var1, int var2) {
         return var2 >= 6 ? this.turnedSprite : this.sprite;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     @Environment(EnvType.CLIENT)

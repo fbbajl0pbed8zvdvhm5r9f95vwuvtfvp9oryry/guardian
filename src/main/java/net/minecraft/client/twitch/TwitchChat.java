@@ -1,137 +1,43 @@
 package net.minecraft.client.twitch;
 
-import com.google.common.collect.Lists;
-import java.util.LinkedList;
-import java.util.List;
+import java.util.HashMap;
+import java.util.HashSet;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import tv.twitch.AuthToken;
+import tv.twitch.Core;
 import tv.twitch.ErrorCode;
+import tv.twitch.StandardCoreAPI;
 import tv.twitch.chat.Chat;
-import tv.twitch.chat.ChatChannelInfo;
-import tv.twitch.chat.ChatEvent;
-import tv.twitch.chat.ChatMessageList;
-import tv.twitch.chat.ChatTokenizedMessage;
-import tv.twitch.chat.ChatUserList;
-import tv.twitch.chat.IChatCallbacks;
+import tv.twitch.chat.ChatEmoticonData;
+import tv.twitch.chat.ChatTokenizationOption;
+import tv.twitch.chat.IChatAPIListener;
 import tv.twitch.chat.StandardChatAPI;
 
 @Environment(EnvType.CLIENT)
-public class TwitchChat implements IChatCallbacks {
+public class TwitchChat {
     private static final Logger LOGGER = LogManager.getLogger();
     protected TwitchChat__Listener listener = null;
     protected String userName = "";
-    protected String f_1390588 = "";
     protected String f_1978774 = "";
     protected String f_6107685 = "";
+    protected Core core = null;
     protected Chat chat = null;
-    protected boolean f_0082588 = false;
-    protected boolean f_8125812 = false;
-    protected TwitchChat__ChannelState f_8186354 = TwitchChat__ChannelState.f_2779556;
+    protected TwitchChat__State state = TwitchChat__State.UNINITIALIZED;
     protected AuthToken authToken = new AuthToken();
-    protected List f_5250160 = Lists.newArrayList();
-    protected LinkedList f_4740035 = new LinkedList();
+    protected HashMap channelListeners = new HashMap();
     protected int f_9201714 = 128;
-    protected boolean f_4535017 = false;
-    protected boolean f_5187920 = false;
-
-    @Override
-    public void chatStatusCallback(ErrorCode var1) {
-        if (!ErrorCode.succeeded(var1)) {
-            this.f_8186354 = TwitchChat__ChannelState.DISCONNECTED;
-        }
-    }
-
-    @Override
-    public void chatChannelMembershipCallback(ChatEvent var1, ChatChannelInfo var2) {
-        switch (var1) {
-            case TTV_CHAT_JOINED_CHANNEL:
-                this.f_8186354 = TwitchChat__ChannelState.CONNECTED;
-                this.m_9636830();
-                break;
-            case TTV_CHAT_LEFT_CHANNEL:
-                this.f_8186354 = TwitchChat__ChannelState.DISCONNECTED;
-        }
-    }
-
-    @Override
-    public void chatChannelUserChangeCallback(ChatUserList var1, ChatUserList var2, ChatUserList var3) {
-        for (int var4 = 0; var4 < var2.userList.length; var4++) {
-            int var5 = this.f_5250160.indexOf(var2.userList[var4]);
-            if (var5 >= 0) {
-                this.f_5250160.remove(var5);
-            }
-        }
-
-        for (int var7 = 0; var7 < var3.userList.length; var7++) {
-            int var9 = this.f_5250160.indexOf(var3.userList[var7]);
-            if (var9 >= 0) {
-                this.f_5250160.remove(var9);
-            }
-
-            this.f_5250160.add(var3.userList[var7]);
-        }
-
-        for (int var8 = 0; var8 < var1.userList.length; var8++) {
-            this.f_5250160.add(var1.userList[var8]);
-        }
-
-        try {
-            if (this.listener != null) {
-                this.listener.m_3369385(var1.userList, var2.userList, var3.userList);
-            }
-        } catch (Exception var6) {
-            this.error(var6.toString());
-        }
-    }
-
-    @Override
-    public void chatQueryChannelUsersCallback(ChatUserList var1) {
-    }
-
-    @Override
-    public void chatChannelMessageCallback(ChatMessageList var1) {
-        for (int var2 = 0; var2 < var1.messageList.length; var2++) {
-            this.f_4740035.addLast(var1.messageList[var2]);
-        }
-
-        try {
-            if (this.listener != null) {
-                this.listener.m_4514519(var1.messageList);
-            }
-        } catch (Exception var3) {
-            this.error(var3.toString());
-        }
-
-        while (this.f_4740035.size() > this.f_9201714) {
-            this.f_4740035.removeFirst();
-        }
-    }
-
-    @Override
-    public void chatClearCallback(String var1) {
-        this.m_6366538();
-    }
-
-    @Override
-    public void emoticonDataDownloadCallback(ErrorCode var1) {
-        if (ErrorCode.succeeded(var1)) {
-            this.m_4173772();
-        }
-    }
-
-    @Override
-    public void chatChannelTokenizedMessageCallback(ChatTokenizedMessage[] var1) {
-    }
+    protected TwitchChat__Tokenization f_2510962 = TwitchChat__Tokenization.NONE;
+    protected TwitchChat__Tokenization tokenization = TwitchChat__Tokenization.NONE;
+    protected ChatEmoticonData emoticonData = null;
+    protected int f_2954995 = 500;
+    protected int f_6131852 = 2000;
+    protected IChatAPIListener apiListener = new TwitchChat__8504831(this);
 
     public void setListener(TwitchChat__Listener var1) {
         this.listener = var1;
-    }
-
-    public boolean m_6205318() {
-        return this.f_8186354 == TwitchChat__ChannelState.CONNECTED;
     }
 
     public void setAuthToken(AuthToken var1) {
@@ -146,165 +52,232 @@ public class TwitchChat implements IChatCallbacks {
         this.userName = var1;
     }
 
-    public TwitchChat__ChannelState getChannelState() {
-        return this.f_8186354;
+    public TwitchChat__State getState() {
+        return this.state;
+    }
+
+    public boolean isChannelConnected(String var1) {
+        if (!this.channelListeners.containsKey(var1)) {
+            return false;
+        }
+
+        TwitchChat__ChannelListener var2 = (TwitchChat__ChannelListener)this.channelListeners.get(var1);
+        return var2.getState() == TwitchChat__ChannelState.CONNECTED;
+    }
+
+    public TwitchChat__ChannelState getChannelState(String var1) {
+        if (!this.channelListeners.containsKey(var1)) {
+            return TwitchChat__ChannelState.DISCONNECTED;
+        }
+
+        TwitchChat__ChannelListener var2 = (TwitchChat__ChannelListener)this.channelListeners.get(var1);
+        return var2.getState();
     }
 
     public TwitchChat() {
+        this.core = Core.getInstance();
+        if (this.core == null) {
+            this.core = new Core(new StandardCoreAPI());
+        }
+
         this.chat = new Chat(new StandardChatAPI());
     }
 
-    public boolean connectChannel(String var1) {
-        this.m_0340763();
-        this.f_8125812 = false;
-        this.f_1390588 = var1;
-        return this.m_8915250(var1);
-    }
-
-    public boolean m_0340763() {
-        if (this.f_8186354 == TwitchChat__ChannelState.CONNECTED || this.f_8186354 == TwitchChat__ChannelState.CONNECTING) {
-            ErrorCode var1 = this.chat.disconnect();
-            if (ErrorCode.failed(var1)) {
-                String var2 = ErrorCode.getString(var1);
-                this.error(String.format("Error disconnecting: %s", var2));
-                return false;
-            }
-
-            this.m_3102626();
-        } else if (this.f_8186354 == TwitchChat__ChannelState.DISCONNECTED) {
-            this.m_3102626();
+    public boolean m_0094708() {
+        if (this.state != TwitchChat__State.UNINITIALIZED) {
+            return false;
         }
 
-        return this.m_7988517();
-    }
+        this.setState(TwitchChat__State.INITIALIZING);
+        ErrorCode var1 = this.core.initialize(this.f_1978774, null);
+        if (ErrorCode.failed(var1)) {
+            this.setState(TwitchChat__State.UNINITIALIZED);
+            String var5 = ErrorCode.getString(var1);
+            this.error(String.format("Error initializing Twitch sdk: %s", var5));
+            return false;
+        }
 
-    protected boolean m_8915250(String var1) {
-        if (this.f_0082588) {
+        this.tokenization = this.f_2510962;
+        HashSet var2 = new HashSet();
+        switch (this.f_2510962) {
+            case NONE:
+                var2.add(ChatTokenizationOption.TTV_CHAT_TOKENIZATION_OPTION_NONE);
+                break;
+            case URL:
+                var2.add(ChatTokenizationOption.TTV_CHAT_TOKENIZATION_OPTION_EMOTICON_URLS);
+                break;
+            case TEXTURE_ATLAS:
+                var2.add(ChatTokenizationOption.TTV_CHAT_TOKENIZATION_OPTION_EMOTICON_TEXTURES);
+        }
+
+        var1 = this.chat.initialize(var2, this.apiListener);
+        if (ErrorCode.failed(var1)) {
+            this.core.shutdown();
+            this.setState(TwitchChat__State.UNINITIALIZED);
+            String var3 = ErrorCode.getString(var1);
+            this.error(String.format("Error initializing Twitch chat: %s", var3));
             return false;
         } else {
-            ErrorCode var2 = this.chat.initialize(var1, false);
-            if (ErrorCode.failed(var2)) {
-                String var3 = ErrorCode.getString(var2);
-                this.error(String.format("Error initializing chat: %s", var3));
-                this.m_3102626();
-                return false;
-            } else {
-                this.f_0082588 = true;
-                this.chat.setChatCallbacks(this);
-                this.f_8186354 = TwitchChat__ChannelState.f_2517828;
-                return true;
-            }
+            this.setState(TwitchChat__State.INITIALIZED);
+            return true;
         }
     }
 
-    protected boolean m_7988517() {
-        if (this.f_0082588) {
+    public boolean connectChannel(String var1) {
+        return this.connectChannel(var1, false);
+    }
+
+    protected boolean connectChannel(String var1, boolean var2) {
+        if (this.state != TwitchChat__State.INITIALIZED) {
+            return false;
+        }
+
+        if (this.channelListeners.containsKey(var1)) {
+            this.error("Already in channel: " + var1);
+            return false;
+        }
+
+        if (var1 != null && !var1.equals("")) {
+            TwitchChat__ChannelListener var3 = new TwitchChat__ChannelListener(this, var1);
+            this.channelListeners.put(var1, var3);
+            boolean var4 = var3.connect(var2);
+            if (!var4) {
+                this.channelListeners.remove(var1);
+            }
+
+            return var4;
+        } else {
+            return false;
+        }
+    }
+
+    public boolean disconnectChannel(String var1) {
+        if (this.state != TwitchChat__State.INITIALIZED) {
+            return false;
+        } else if (!this.channelListeners.containsKey(var1)) {
+            this.error("Not in channel: " + var1);
+            return false;
+        } else {
+            TwitchChat__ChannelListener var2 = (TwitchChat__ChannelListener)this.channelListeners.get(var1);
+            return var2.disconnect();
+        }
+    }
+
+    public boolean m_7988517() {
+        if (this.state != TwitchChat__State.INITIALIZED) {
+            return false;
+        } else {
             ErrorCode var1 = this.chat.shutdown();
             if (ErrorCode.failed(var1)) {
                 String var2 = ErrorCode.getString(var1);
                 this.error(String.format("Error shutting down chat: %s", var2));
                 return false;
-            }
-        }
-
-        this.f_8186354 = TwitchChat__ChannelState.f_2779556;
-        this.f_0082588 = false;
-        this.m_9573757();
-        this.chat.setChatCallbacks(null);
-        return true;
-    }
-
-    public void update() {
-        if (this.f_0082588) {
-            ErrorCode var1 = this.chat.flushEvents();
-            if (ErrorCode.failed(var1)) {
-                String var2 = ErrorCode.getString(var1);
-                this.error(String.format("Error flushing chat events: %s", var2));
-            }
-
-            switch (this.f_8186354) {
-                case f_2779556:
-                case CONNECTING:
-                case CONNECTED:
-                default:
-                    break;
-                case f_2517828:
-                    if (this.f_8125812) {
-                        var1 = this.chat.connectAnonymous();
-                    } else {
-                        var1 = this.chat.connect(this.f_1390588, this.authToken.data);
-                    }
-
-                    if (ErrorCode.failed(var1)) {
-                        String var4 = ErrorCode.getString(var1);
-                        this.error(String.format("Error connecting: %s", var4));
-                        this.m_7988517();
-                        this.m_3102626();
-                    } else {
-                        this.f_8186354 = TwitchChat__ChannelState.CONNECTING;
-                        this.m_8315139();
-                    }
-                    break;
-                case DISCONNECTED:
-                    this.m_0340763();
-            }
-        }
-    }
-
-    public boolean m_9568383(String var1) {
-        if (this.f_8186354 != TwitchChat__ChannelState.CONNECTED) {
-            return false;
-        } else {
-            ErrorCode var2 = this.chat.sendMessage(var1);
-            if (ErrorCode.failed(var2)) {
-                String var3 = ErrorCode.getString(var2);
-                this.error(String.format("Error sending chat message: %s", var3));
-                return false;
             } else {
+                this.clearEmoticonData();
+                this.setState(TwitchChat__State.SHUTTING_DOWN);
                 return true;
             }
         }
     }
 
-    public void m_6366538() {
-        this.f_4740035.clear();
-
-        try {
-            if (this.listener != null) {
-                this.listener.m_6242895();
+    public void shutdown() {
+        if (this.getState() != TwitchChat__State.UNINITIALIZED) {
+            this.m_7988517();
+            if (this.getState() == TwitchChat__State.SHUTTING_DOWN) {
+                while (this.getState() != TwitchChat__State.UNINITIALIZED) {
+                    try {
+                        Thread.sleep(200L);
+                        this.update();
+                    } catch (InterruptedException var2) {
+                    }
+                }
             }
-        } catch (Exception var2) {
-            this.error(var2.toString());
         }
     }
 
-    protected void m_9636830() {
-        try {
-            if (this.listener != null) {
-                this.listener.m_3048532();
+    public void update() {
+        if (this.state != TwitchChat__State.UNINITIALIZED) {
+            ErrorCode var1 = this.chat.flushEvents();
+            if (ErrorCode.failed(var1)) {
+                String var2 = ErrorCode.getString(var1);
+                this.error(String.format("Error flushing chat events: %s", var2));
             }
-        } catch (Exception var2) {
-            this.error(var2.toString());
         }
     }
 
-    protected void m_3102626() {
-        try {
-            if (this.listener != null) {
-                this.listener.m_6864119();
-            }
-        } catch (Exception var2) {
-            this.error(var2.toString());
+    public boolean m_3680703(String var1, String var2) {
+        if (this.state != TwitchChat__State.INITIALIZED) {
+            return false;
+        } else if (!this.channelListeners.containsKey(var1)) {
+            this.error("Not in channel: " + var1);
+            return false;
+        } else {
+            TwitchChat__ChannelListener var3 = (TwitchChat__ChannelListener)this.channelListeners.get(var1);
+            return var3.sendMessage(var2);
         }
     }
 
-    protected void m_8315139() {
+    protected void setState(TwitchChat__State var1) {
+        if (var1 != this.state) {
+            this.state = var1;
+
+            try {
+                if (this.listener != null) {
+                    this.listener.chatStateChanged(var1);
+                }
+            } catch (Exception var3) {
+                this.error(var3.toString());
+            }
+        }
     }
 
-    protected void m_4173772() {
+    protected void downloadEmoticonData() {
+        if (this.tokenization != TwitchChat__Tokenization.NONE) {
+            if (this.emoticonData == null) {
+                ErrorCode var1 = this.chat.downloadEmoticonData();
+                if (ErrorCode.failed(var1)) {
+                    String var2 = ErrorCode.getString(var1);
+                    this.error(String.format("Error trying to download emoticon data: %s", var2));
+                }
+            }
+        }
     }
 
-    protected void m_9573757() {
+    protected void prepareEmoticonData() {
+        if (this.emoticonData == null) {
+            this.emoticonData = new ChatEmoticonData();
+            ErrorCode var1 = this.chat.getEmoticonData(this.emoticonData);
+            if (ErrorCode.succeeded(var1)) {
+                try {
+                    if (this.listener != null) {
+                        this.listener.prepareChatEmoticonDataCallback();
+                    }
+                } catch (Exception var3) {
+                    this.error(var3.toString());
+                }
+            } else {
+                this.error("Error preparing emoticon data: " + ErrorCode.getString(var1));
+            }
+        }
+    }
+
+    protected void clearEmoticonData() {
+        if (this.emoticonData != null) {
+            ErrorCode var1 = this.chat.clearEmoticonData();
+            if (ErrorCode.succeeded(var1)) {
+                this.emoticonData = null;
+
+                try {
+                    if (this.listener != null) {
+                        this.listener.m_2003643();
+                    }
+                } catch (Exception var3) {
+                    this.error(var3.toString());
+                }
+            } else {
+                this.error("Error clearing emoticon data: " + ErrorCode.getString(var1));
+            }
+        }
     }
 
     protected void error(String var1) {

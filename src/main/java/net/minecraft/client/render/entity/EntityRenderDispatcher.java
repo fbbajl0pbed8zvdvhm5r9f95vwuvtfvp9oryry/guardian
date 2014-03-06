@@ -303,12 +303,24 @@ public class EntityRenderDispatcher {
         GL11.glDisable(2884);
         GL11.glDisable(3042);
         float var10 = var1.width / 2.0F;
-        Box var11 = new Box(var2 - var10, var4, var6 - var10, var2 + var10, var4 + var1.height, var6 + var10);
-        WorldRenderer.renderOutline(var11, 16777215);
-        float var12 = 0.01F;
-        WorldRenderer.renderOutline(
-            new Box(var2 - var10, var4 + var1.getEyeHeight() - 0.01F, var6 - var10, var2 + var10, var4 + var1.getEyeHeight() + 0.01F, var6 + var10), 16711680
+        Box var11 = var1.getShape();
+        Box var12 = new Box(
+            var11.minX - var1.x + var2,
+            var11.minY - var1.y + var4,
+            var11.minZ - var1.z + var6,
+            var11.maxX - var1.x + var2,
+            var11.maxY - var1.y + var4,
+            var11.maxZ - var1.z + var6
         );
+        WorldRenderer.renderOutline(var12, 16777215);
+        if (var1 instanceof LivingEntity) {
+            float var13 = 0.01F;
+            WorldRenderer.renderOutline(
+                new Box(var2 - var10, var4 + var1.getEyeHeight() - 0.01F, var6 - var10, var2 + var10, var4 + var1.getEyeHeight() + 0.01F, var6 + var10),
+                16711680
+            );
+        }
+
         GL11.glEnable(3553);
         GL11.glEnable(2896);
         GL11.glEnable(2884);

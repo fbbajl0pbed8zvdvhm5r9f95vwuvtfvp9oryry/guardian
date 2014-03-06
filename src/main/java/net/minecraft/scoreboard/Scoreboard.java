@@ -103,10 +103,15 @@ public class Scoreboard {
                 this.onScoresRemoved(var1);
             }
         } else {
-            Map var5 = (Map)this.scores.get(var1);
-            if (var5 != null) {
-                ScoreboardScore var4 = (ScoreboardScore)var5.remove(var2);
-                if (var4 != null) {
+            Map var6 = (Map)this.scores.get(var1);
+            if (var6 != null) {
+                ScoreboardScore var4 = (ScoreboardScore)var6.remove(var2);
+                if (var6.size() < 1) {
+                    Map var5 = (Map)this.scores.remove(var1);
+                    if (var5 != null) {
+                        this.onScoresRemoved(var1);
+                    }
+                } else if (var4 != null) {
                     this.onScoreRemoved(var1, var2);
                 }
             }

@@ -20,7 +20,7 @@ public class NbtByte extends NbtElement__Number {
 
     @Override
     void read(DataInput var1, int var2, NbtReadLimiter var3) {
-        var3.read(8);
+        var3.read(8L);
         this.value = var1.readByte();
     }
 

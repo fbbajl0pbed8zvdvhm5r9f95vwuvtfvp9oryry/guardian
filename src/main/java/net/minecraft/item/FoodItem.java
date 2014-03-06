@@ -3,6 +3,7 @@ package net.minecraft.item;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.stat.Stats;
 import net.minecraft.world.World;
 
 public class FoodItem extends Item {
@@ -33,6 +34,7 @@ public class FoodItem extends Item {
         var3.getHungerManager().add(this, var1);
         var2.playSound((Entity)var3, "random.burp", 0.5F, var2.random.nextFloat() * 0.1F + 0.9F);
         this.addEatEffects(var1, var2, var3);
+        var3.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
         return var1;
     }
 

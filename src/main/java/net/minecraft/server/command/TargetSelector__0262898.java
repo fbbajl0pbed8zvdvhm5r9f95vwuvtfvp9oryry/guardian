@@ -7,6 +7,7 @@ import net.minecraft.entity.EntityFilter;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 
 final class TargetSelector__0262898 implements EntityFilter {
@@ -16,11 +17,7 @@ final class TargetSelector__0262898 implements EntityFilter {
 
     @Override
     public boolean apply(Entity var1) {
-        if (!(var1 instanceof ServerPlayerEntity)) {
-            return false;
-        }
-
-        ServerPlayerEntity var2 = (ServerPlayerEntity)var1;
+        Scoreboard var2 = MinecraftServer.getInstance().getWorld(0).getScoreboard();
 
         for (Entry var4 : this.f_2685109.entrySet()) {
             String var5 = (String)var4.getKey();
@@ -30,13 +27,17 @@ final class TargetSelector__0262898 implements EntityFilter {
                 var5 = var5.substring(0, var5.length() - 4);
             }
 
-            Scoreboard var7 = var2.getScoreboard();
-            ScoreboardObjective var8 = var7.getObjective(var5);
-            if (var8 == null) {
+            ScoreboardObjective var7 = var2.getObjective(var5);
+            if (var7 == null) {
                 return false;
             }
 
-            ScoreboardScore var9 = var2.getScoreboard().getScore(var2.getName(), var8);
+            String var8 = var1 instanceof ServerPlayerEntity ? var1.getName() : var1.getUuid().toString();
+            if (!var2.hasScore(var8, var7)) {
+                return false;
+            }
+
+            ScoreboardScore var9 = var2.getScore(var8, var7);
             int var10 = var9.get();
             if (var10 < (Integer)var4.getValue() && var6) {
                 return false;

@@ -75,6 +75,13 @@ public class SavedScoreboardData extends SavedData {
                 }
             }
 
+            if (var3.contains("DeathMessageVisibility", 8)) {
+                AbstractTeam__Visibility var6 = AbstractTeam__Visibility.byKey(var3.getString("DeathMessageVisibility"));
+                if (var6 != null) {
+                    var4.setDeathMessageVisibility(var6);
+                }
+            }
+
             this.readTeamMembersFromNbt(var4, var3.getList("Players", 8));
         }
     }
@@ -99,9 +106,11 @@ public class SavedScoreboardData extends SavedData {
         for (int var2 = 0; var2 < var1.size(); var2++) {
             NbtCompound var3 = var1.getCompound(var2);
             ScoreboardCriterion var4 = (ScoreboardCriterion)ScoreboardCriterion.BY_NAME.get(var3.getString("CriteriaName"));
-            ScoreboardObjective var5 = this.scoreboard.createObjective(var3.getString("Name"), var4);
-            var5.setDisplayName(var3.getString("DisplayName"));
-            var5.setRenderType(ScoreboardCriterion__RenderType.byKey(var3.getString("RenderType")));
+            if (var4 != null) {
+                ScoreboardObjective var5 = this.scoreboard.createObjective(var3.getString("Name"), var4);
+                var5.setDisplayName(var3.getString("DisplayName"));
+                var5.setRenderType(ScoreboardCriterion__RenderType.byKey(var3.getString("RenderType")));
+            }
         }
     }
 
@@ -145,6 +154,7 @@ public class SavedScoreboardData extends SavedData {
             var5.putBoolean("AllowFriendlyFire", var4.allowFriendlyFire());
             var5.putBoolean("SeeFriendlyInvisibles", var4.showFriendlyInvisibles());
             var5.putString("NameTagVisibility", var4.getNameTagVisibility().key);
+            var5.putString("DeathMessageVisibility", var4.getDeathMessageVisibility().key);
             NbtList var6 = new NbtList();
 
             for (String var8 : var4.getMembers()) {
@@ -179,12 +189,14 @@ public class SavedScoreboardData extends SavedData {
         NbtList var1 = new NbtList();
 
         for (ScoreboardObjective var4 : this.scoreboard.getObjectives()) {
-            NbtCompound var5 = new NbtCompound();
-            var5.putString("Name", var4.getName());
-            var5.putString("CriteriaName", var4.getCriterion().getName());
-            var5.putString("DisplayName", var4.getDisplayName());
-            var5.putString("RenderType", var4.getRenderType().getKey());
-            var1.addElement(var5);
+            if (var4.getCriterion() != null) {
+                NbtCompound var5 = new NbtCompound();
+                var5.putString("Name", var4.getName());
+                var5.putString("CriteriaName", var4.getCriterion().getName());
+                var5.putString("DisplayName", var4.getDisplayName());
+                var5.putString("RenderType", var4.getRenderType().getKey());
+                var1.addElement(var5);
+            }
         }
 
         return var1;
@@ -194,12 +206,14 @@ public class SavedScoreboardData extends SavedData {
         NbtList var1 = new NbtList();
 
         for (ScoreboardScore var4 : this.scoreboard.getScores()) {
-            NbtCompound var5 = new NbtCompound();
-            var5.putString("Name", var4.getOwner());
-            var5.putString("Objective", var4.getObjective().getName());
-            var5.putInt("Score", var4.get());
-            var5.putBoolean("Locked", var4.isLocked());
-            var1.addElement(var5);
+            if (var4.getObjective() != null) {
+                NbtCompound var5 = new NbtCompound();
+                var5.putString("Name", var4.getOwner());
+                var5.putString("Objective", var4.getObjective().getName());
+                var5.putInt("Score", var4.get());
+                var5.putBoolean("Locked", var4.isLocked());
+                var1.addElement(var5);
+            }
         }
 
         return var1;

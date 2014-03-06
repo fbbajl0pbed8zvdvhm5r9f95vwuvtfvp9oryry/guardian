@@ -1,6 +1,7 @@
 package net.minecraft.item;
 
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.stat.Stats;
 import net.minecraft.world.World;
 import net.minecraft.world.map.SavedMapData;
 
@@ -30,6 +31,7 @@ public class EmptyMapItem extends NetworkSyncedItem {
             var3.dropItem(var4, false);
         }
 
+        var3.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
         return var1;
     }
 }

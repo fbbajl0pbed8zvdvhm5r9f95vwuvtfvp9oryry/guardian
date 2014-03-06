@@ -38,7 +38,8 @@ import tv.twitch.broadcast.IngestList;
 import tv.twitch.broadcast.IngestServer;
 import tv.twitch.broadcast.StreamInfo;
 import tv.twitch.broadcast.VideoParams;
-import tv.twitch.chat.ChatMessage;
+import tv.twitch.chat.ChatRawMessage;
+import tv.twitch.chat.ChatTokenizedMessage;
 import tv.twitch.chat.ChatUserInfo;
 import tv.twitch.chat.ChatUserMode;
 import tv.twitch.chat.ChatUserSubscription;
@@ -49,6 +50,7 @@ public class Twitch implements BroadcastController__Listener, TwitchChat__Listen
     public static final Marker MARKER = MarkerManager.getMarker("STREAM");
     private final BroadcastController broadcastController;
     private final TwitchChat chat;
+    private String channel;
     private final Minecraft minecraft;
     private final Text title = new LiteralText("Twitch");
     private final Map chatUserInfo = Maps.newHashMap();
@@ -82,31 +84,33 @@ public class Twitch implements BroadcastController__Listener, TwitchChat__Listen
     @Override
     public void shutdown() {
         LOGGER.debug(MARKER, "Shutdown streaming");
-        this.broadcastController.m_2775427();
-        this.chat.m_7988517();
+        this.broadcastController.shutdown();
+        this.chat.shutdown();
     }
 
     @Override
     public void update() {
         int var1 = this.minecraft.options.streamChatEnabled;
-        TwitchChat__ChannelState var2 = this.chat.getChannelState();
+        boolean var2 = this.channel != null && this.chat.isChannelConnected(this.channel);
+        boolean var3 = this.chat.getState() == TwitchChat__State.INITIALIZED
+            && (this.channel == null || this.chat.getChannelState(this.channel) == TwitchChat__ChannelState.DISCONNECTED);
         if (var1 == 2) {
-            if (var2 == TwitchChat__ChannelState.CONNECTED) {
+            if (var2) {
                 LOGGER.debug(MARKER, "Disconnecting from twitch chat per user options");
-                this.chat.m_0340763();
+                this.chat.disconnectChannel(this.channel);
             }
         } else if (var1 == 1) {
-            if ((var2 == TwitchChat__ChannelState.DISCONNECTED || var2 == TwitchChat__ChannelState.f_2779556) && this.broadcastController.isLoggedIn()) {
+            if (var3 && this.broadcastController.isLoggedIn()) {
                 LOGGER.debug(MARKER, "Connecting to twitch chat per user options");
                 this.connectChannel();
             }
         } else if (var1 == 0) {
-            if ((var2 == TwitchChat__ChannelState.DISCONNECTED || var2 == TwitchChat__ChannelState.f_2779556) && this.isBroadcasting()) {
+            if (var2 && !this.isBroadcasting()) {
+                LOGGER.debug(MARKER, "Disconnecting from twitch chat as user is no longer streaming");
+                this.chat.disconnectChannel(this.channel);
+            } else if (var3 && this.isBroadcasting()) {
                 LOGGER.debug(MARKER, "Connecting to twitch chat as user is streaming");
                 this.connectChannel();
-            } else if (var2 == TwitchChat__ChannelState.CONNECTED && !this.isBroadcasting()) {
-                LOGGER.debug(MARKER, "Disconnecting from twitch chat as user is no longer streaming");
-                this.chat.m_0340763();
             }
         }
 
@@ -115,12 +119,12 @@ public class Twitch implements BroadcastController__Listener, TwitchChat__Listen
     }
 
     protected void connectChannel() {
-        TwitchChat__ChannelState var1 = this.chat.getChannelState();
+        TwitchChat__State var1 = this.chat.getState();
         String var2 = this.broadcastController.getChannelInfo().name;
-        if (var1 == TwitchChat__ChannelState.f_2779556) {
-            this.chat.m_8915250(var2);
-            this.chat.f_1390588 = var2;
-        } else if (var1 == TwitchChat__ChannelState.DISCONNECTED) {
+        this.channel = var2;
+        if (var1 != TwitchChat__State.INITIALIZED) {
+            LOGGER.warn("Invalid twitch chat state {}", new Object[]{var1});
+        } else if (this.chat.getChannelState(this.channel) == TwitchChat__ChannelState.DISCONNECTED) {
             this.chat.connectChannel(var2);
         } else {
             LOGGER.warn("Invalid twitch chat state {}", new Object[]{var1});
@@ -397,7 +401,7 @@ public class Twitch implements BroadcastController__Listener, TwitchChat__Listen
     }
 
     @Override
-    public void m_6945775(IngestTester var1, IngestTester__State var2) {
+    public void ingestStateChanged(IngestTester var1, IngestTester__State var2) {
         LOGGER.debug(MARKER, "Ingest test state changed to {}", var2);
         if (var2 == IngestTester__State.FINISHED) {
             this.f_1738353 = true;
@@ -445,34 +449,56 @@ public class Twitch implements BroadcastController__Listener, TwitchChat__Listen
     }
 
     @Override
-    public void m_4514519(ChatMessage[] var1) {
-        for (ChatMessage var5 : var1) {
-            this.m_7782418(var5.userName, var5);
-            if (this.m_0254204(var5.modes, var5.subscriptions, this.minecraft.options.streamChatUserFilter)) {
-                LiteralText var6 = new LiteralText(var5.userName);
-                TranslatableText var7 = new TranslatableText(
-                    "chat.stream." + (var5.action ? "emote" : "text"), this.title, var6, Formatting.strip(var5.message)
+    public void chatInitializationCallback(ErrorCode var1) {
+        if (ErrorCode.failed(var1)) {
+            LOGGER.error(MARKER, "Chat failed to initialize");
+        }
+    }
+
+    @Override
+    public void chatShutdownCallback(ErrorCode var1) {
+        if (ErrorCode.failed(var1)) {
+            LOGGER.error(MARKER, "Chat failed to shutdown");
+        }
+    }
+
+    @Override
+    public void chatStateChanged(TwitchChat__State var1) {
+    }
+
+    @Override
+    public void m_1947729(String var1, ChatRawMessage[] var2) {
+        for (ChatRawMessage var6 : var2) {
+            this.m_7782418(var6.userName, var6);
+            if (this.m_0254204(var6.modes, var6.subscriptions, this.minecraft.options.streamChatUserFilter)) {
+                LiteralText var7 = new LiteralText(var6.userName);
+                TranslatableText var8 = new TranslatableText(
+                    "chat.stream." + (var6.action ? "emote" : "text"), this.title, var7, Formatting.strip(var6.message)
                 );
-                if (var5.action) {
-                    var7.getStyle().setItalic(true);
+                if (var6.action) {
+                    var8.getStyle().setItalic(true);
                 }
 
-                LiteralText var8 = new LiteralText("");
-                var8.append(new TranslatableText("stream.userinfo.chatTooltip"));
+                LiteralText var9 = new LiteralText("");
+                var9.append(new TranslatableText("stream.userinfo.chatTooltip"));
 
-                for (Text var10 : TwitchUserInfoScreen.m_0317031(var5.modes, var5.subscriptions, null)) {
-                    var8.append("\n");
-                    var8.append(var10);
+                for (Text var11 : TwitchUserInfoScreen.m_0317031(var6.modes, var6.subscriptions, null)) {
+                    var9.append("\n");
+                    var9.append(var11);
                 }
 
-                var6.getStyle().setHoverEvent(new HoverEvent(HoverEvent__Action.SHOW_TEXT, var8));
-                var6.getStyle().setClickEvent(new ClickEvent(ClickEvent__Action.TWITCH_USER_INFO, var5.userName));
-                this.minecraft.gui.getChat().addMessage(var7);
+                var7.getStyle().setHoverEvent(new HoverEvent(HoverEvent__Action.SHOW_TEXT, var9));
+                var7.getStyle().setClickEvent(new ClickEvent(ClickEvent__Action.TWITCH_USER_INFO, var6.userName));
+                this.minecraft.gui.getChat().addMessage(var8);
             }
         }
     }
 
-    private void m_7782418(String var1, ChatMessage var2) {
+    @Override
+    public void m_2764991(String var1, ChatTokenizedMessage[] var2) {
+    }
+
+    private void m_7782418(String var1, ChatRawMessage var2) {
         ChatUserInfo var3 = (ChatUserInfo)this.chatUserInfo.get(var1);
         if (var3 == null) {
             var3 = new ChatUserInfo();
@@ -482,7 +508,6 @@ public class Twitch implements BroadcastController__Listener, TwitchChat__Listen
 
         var3.subscriptions = var2.subscriptions;
         var3.modes = var2.modes;
-        var3.emoticonSet = var2.emoticonSet;
         var3.nameColorARGB = var2.nameColorARGB;
     }
 
@@ -503,43 +528,59 @@ public class Twitch implements BroadcastController__Listener, TwitchChat__Listen
     }
 
     @Override
-    public void m_3369385(ChatUserInfo[] var1, ChatUserInfo[] var2, ChatUserInfo[] var3) {
-        for (ChatUserInfo var7 : var2) {
-            this.chatUserInfo.remove(var7.displayName);
+    public void chatChannelUserChangeCallback(String var1, ChatUserInfo[] var2, ChatUserInfo[] var3, ChatUserInfo[] var4) {
+        for (ChatUserInfo var8 : var3) {
+            this.chatUserInfo.remove(var8.displayName);
         }
 
-        for (ChatUserInfo var14 : var3) {
-            this.chatUserInfo.put(var14.displayName, var14);
-        }
-
-        for (ChatUserInfo var15 : var1) {
+        for (ChatUserInfo var15 : var4) {
             this.chatUserInfo.put(var15.displayName, var15);
+        }
+
+        for (ChatUserInfo var16 : var2) {
+            this.chatUserInfo.put(var16.displayName, var16);
         }
     }
 
     @Override
-    public void m_3048532() {
+    public void joinedChannel(String var1) {
         LOGGER.debug(MARKER, "Chat connected");
     }
 
     @Override
-    public void m_6864119() {
+    public void leftChannel(String var1) {
         LOGGER.debug(MARKER, "Chat disconnected");
         this.chatUserInfo.clear();
     }
 
     @Override
-    public void m_6242895() {
+    public void chatCleared(String var1, String var2) {
+    }
+
+    @Override
+    public void prepareChatEmoticonDataCallback() {
+    }
+
+    @Override
+    public void m_2003643() {
+    }
+
+    @Override
+    public void m_6004964(String var1) {
+    }
+
+    @Override
+    public void m_2088486(String var1) {
     }
 
     @Override
     public boolean m_5700177() {
-        return this.chat.m_6205318() && this.chat.f_1390588.equals(this.broadcastController.getChannelInfo().name);
+        return this.channel != null && this.channel.equals(this.broadcastController.getChannelInfo().name);
     }
 
     @Override
     public String getChannel() {
-        return this.chat.f_1390588;
+        return this.channel;
     }
 
     @Override
@@ -549,7 +590,7 @@ public class Twitch implements BroadcastController__Listener, TwitchChat__Listen
 
     @Override
     public void m_7694443(String var1) {
-        this.chat.m_9568383(var1);
+        this.chat.m_3680703(this.channel, var1);
     }
 
     @Override

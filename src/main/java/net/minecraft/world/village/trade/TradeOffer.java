@@ -12,6 +12,7 @@ public class TradeOffer {
     private ItemStack result;
     private int uses;
     private int maxUses;
+    private boolean rewardXp;
 
     public TradeOffer(NbtCompound var1) {
         this.readNbt(var1);
@@ -27,6 +28,7 @@ public class TradeOffer {
         this.result = var3;
         this.uses = var4;
         this.maxUses = var5;
+        this.rewardXp = true;
     }
 
     public TradeOffer(ItemStack var1, ItemStack var2) {
@@ -78,6 +80,10 @@ public class TradeOffer {
         this.uses = this.maxUses;
     }
 
+    public boolean rewardXp() {
+        return this.rewardXp;
+    }
+
     public void readNbt(NbtCompound var1) {
         NbtCompound var2 = var1.getCompound("buy");
         this.primaryPayment = ItemStack.fromNbt(var2);
@@ -96,6 +102,12 @@ public class TradeOffer {
         } else {
             this.maxUses = 7;
         }
+
+        if (var1.contains("rewardExp", 1)) {
+            this.rewardXp = var1.getBoolean("rewardExp");
+        } else {
+            this.rewardXp = true;
+        }
     }
 
     public NbtCompound toNbt() {
@@ -108,6 +120,7 @@ public class TradeOffer {
 
         var1.putInt("uses", this.uses);
         var1.putInt("maxUses", this.maxUses);
+        var1.putBoolean("rewardExp", this.rewardXp);
         return var1;
     }
 }

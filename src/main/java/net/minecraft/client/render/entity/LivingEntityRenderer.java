@@ -122,20 +122,22 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
             this.model.prepare(var1, var17, var16, var9);
             this.model.setupAnimation(var17, var16, var22, var12, var21, 0.0625F, var1);
             if (this.solidRender) {
-                boolean var18 = this.setupSolidState(var1);
+                boolean var23 = this.setupSolidState(var1);
                 this.renderModel(var1, var17, var16, var22, var12, var21, 0.0625F);
-                if (var18) {
+                if (var23) {
                     this.tearDownSolidState();
                 }
             } else {
-                boolean var23 = this.setupOverlayColor(var1, var9);
+                boolean var18 = this.setupOverlayColor(var1, var9);
                 this.renderModel(var1, var17, var16, var22, var12, var21, 0.0625F);
-                if (var23) {
+                if (var18) {
                     this.tearDownOverlayColor();
                 }
 
                 GL11.glDepthMask(true);
-                this.renderLayers(var1, var17, var16, var9, var22, var12, var21, 0.0625F);
+                if (!(var1 instanceof PlayerEntity) || !((PlayerEntity)var1).isSpectator()) {
+                    this.renderLayers(var1, var17, var16, var9, var22, var12, var21, 0.0625F);
+                }
             }
 
             GL11.glDisable(32826);
@@ -430,11 +432,7 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
     }
 
     protected void renderNameTag(LivingEntity var1, double var2, double var4, double var6, String var8, float var9, double var10) {
-        if (var1.isSleeping()) {
-            this.renderNameTag(var1, var8, var2, var4 - 1.5, var6, 64);
-        } else {
-            this.renderNameTag(var1, var8, var2, var4, var6, 64);
-        }
+        this.renderNameTag(var1, var8, var2, var4, var6, 64);
     }
 
     public void setSolidRender(boolean var1) {

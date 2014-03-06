@@ -483,16 +483,16 @@ public class FishingBobberEntity extends Entity {
         var4 = MathHelper.clamp(var4, 0.0F, 1.0F);
         var5 = MathHelper.clamp(var5, 0.0F, 1.0F);
         if (var1 < var4) {
-            this.thrower.incrementStat(Stats.JUNK_FISHED, 1);
+            this.thrower.incrementStat(Stats.JUNK_FISHED);
             return ((FishingLootEntry)WeightedPicker.pick(this.random, JUNK_LOOT)).getItem(this.random);
         } else {
             var1 -= var4;
             if (var1 < var5) {
-                this.thrower.incrementStat(Stats.TREASURE_FISHED, 1);
+                this.thrower.incrementStat(Stats.TREASURE_FISHED);
                 return ((FishingLootEntry)WeightedPicker.pick(this.random, TREASURE_LOOT)).getItem(this.random);
             } else {
                 var1 -= var5;
-                this.thrower.incrementStat(Stats.FISH_CAUGHT, 1);
+                this.thrower.incrementStat(Stats.FISH_CAUGHT);
                 return ((FishingLootEntry)WeightedPicker.pick(this.random, FISH_LOOT)).getItem(this.random);
             }
         }

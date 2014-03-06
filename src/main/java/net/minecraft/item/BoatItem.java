@@ -5,6 +5,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
+import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -81,6 +82,8 @@ public class BoatItem extends Item {
             if (!var3.abilities.creativeMode) {
                 var1.size--;
             }
+
+            var3.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
         }
 
         return var1;

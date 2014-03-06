@@ -12,7 +12,6 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -38,6 +37,7 @@ import net.minecraft.network.packet.s2c.play.SpawnPointS2CPacket;
 import net.minecraft.network.packet.s2c.play.TeamS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldTimeS2CPacket;
 import net.minecraft.scoreboard.ScoreboardObjective;
+import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.network.handler.ServerPlayNetworkHandler;
@@ -58,15 +58,19 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public abstract class PlayerManager {
+    public static final File PLAYER_BANS_FILE = new File("banned-players.json");
+    public static final File IP_BANS_FILE = new File("banned-ips.json");
+    public static final File OPS_FILE = new File("ops.json");
+    public static final File WHITELIST_FILE = new File("whitelist.json");
     private static final Logger LOGGER = LogManager.getLogger();
     private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd 'at' HH:mm:ss z");
     private final MinecraftServer server;
     public final List players = Lists.newArrayList();
     public final Map playersByUuid = Maps.newHashMap();
-    private final BanList bans = new BanList(new File("banned-players.txt"));
-    private final BanList ipBans = new BanList(new File("banned-ips.txt"));
-    private final Set ops = Sets.newHashSet();
-    private final Set whitelist = Sets.newHashSet();
+    private final PlayerBans bans = new PlayerBans(PLAYER_BANS_FILE);
+    private final IpBans ipBans = new IpBans(IP_BANS_FILE);
+    private final Ops ops = new Ops(OPS_FILE);
+    private final Whitelist whitelist = new Whitelist(WHITELIST_FILE);
     private final Map stats = Maps.newHashMap();
     private PlayerDataStorage dataStorage;
     private boolean enforceWhitelist;
@@ -197,7 +201,7 @@ public abstract class PlayerManager {
 
     protected void save(ServerPlayerEntity var1) {
         this.dataStorage.savePlayerData(var1);
-        ServerPlayerStats var2 = (ServerPlayerStats)this.stats.get(var1.getName());
+        ServerPlayerStats var2 = (ServerPlayerStats)this.stats.get(var1.getUuid());
         if (var2 != null) {
             var2.save();
         }
@@ -234,35 +238,32 @@ public abstract class PlayerManager {
         var2.getChunkMap().removePlayer(var1);
         this.players.remove(var1);
         this.playersByUuid.remove(var1.getUuid());
-        this.stats.remove(var1.getName());
+        this.stats.remove(var1.getUuid());
         this.sendPacket(new PlayerInfoS2CPacket(var1.getName(), false, 9999));
     }
 
     public String canLogin(SocketAddress var1, GameProfile var2) {
-        if (this.bans.isBanned(var2.getName())) {
-            BanEntry var8 = (BanEntry)this.bans.getBans().get(var2.getName());
-            String var9 = "You are banned from this server!\nReason: " + var8.getReason();
-            if (var8.getExpirationDate() != null) {
-                var9 = var9 + "\nYour ban will be removed on " + DATE_FORMAT.format(var8.getExpirationDate());
+        if (this.bans.isBanned(var2)) {
+            PlayerBanEntry var5 = (PlayerBanEntry)this.bans.get(var2);
+            String var6 = "You are banned from this server!\nReason: " + var5.getReason();
+            if (var5.getExpirationDate() != null) {
+                var6 = var6 + "\nYour ban will be removed on " + DATE_FORMAT.format(var5.getExpirationDate());
             }
 
-            return var9;
+            return var6;
         } else {
-            if (!this.isWhitelisted(var2.getName())) {
+            if (!this.isWhitelisted(var2)) {
                 return "You are not white-listed on this server!";
             }
 
-            String var3 = var1.toString();
-            var3 = var3.substring(var3.indexOf("/") + 1);
-            var3 = var3.substring(0, var3.indexOf(":"));
-            if (this.ipBans.isBanned(var3)) {
-                BanEntry var4 = (BanEntry)this.ipBans.getBans().get(var3);
-                String var5 = "Your IP address is banned from this server!\nReason: " + var4.getReason();
-                if (var4.getExpirationDate() != null) {
-                    var5 = var5 + "\nYour ban will be removed on " + DATE_FORMAT.format(var4.getExpirationDate());
+            if (this.ipBans.isBanned(var1)) {
+                IpBanEntry var3 = this.ipBans.get(var1);
+                String var4 = "Your IP address is banned from this server!\nReason: " + var3.getReason();
+                if (var3.getExpirationDate() != null) {
+                    var4 = var4 + "\nYour ban will be removed on " + DATE_FORMAT.format(var3.getExpirationDate());
                 }
 
-                return var5;
+                return var4;
             } else {
                 return this.players.size() >= this.maxPlayerCount ? "The server is full!" : null;
             }
@@ -270,27 +271,28 @@ public abstract class PlayerManager {
     }
 
     public ServerPlayerEntity createForLogin(GameProfile var1) {
-        ArrayList var2 = Lists.newArrayList();
+        UUID var2 = PlayerEntity.getUuid(var1);
+        ArrayList var3 = Lists.newArrayList();
 
-        for (int var3 = 0; var3 < this.players.size(); var3++) {
-            ServerPlayerEntity var4 = (ServerPlayerEntity)this.players.get(var3);
-            if (var4.getName().equalsIgnoreCase(var1.getName())) {
-                var2.add(var4);
+        for (int var4 = 0; var4 < this.players.size(); var4++) {
+            ServerPlayerEntity var5 = (ServerPlayerEntity)this.players.get(var4);
+            if (var5.getUuid().equals(var2)) {
+                var3.add(var5);
             }
         }
 
-        for (ServerPlayerEntity var7 : var2) {
-            var7.networkHandler.disconnect("You logged in from another location");
+        for (ServerPlayerEntity var8 : var3) {
+            var8.networkHandler.disconnect("You logged in from another location");
         }
 
-        ServerPlayerInteractionManager var6;
+        ServerPlayerInteractionManager var7;
         if (this.server.isDemo()) {
-            var6 = new DemoServerPlayerInteractionManager(this.server.getWorld(0));
+            var7 = new DemoServerPlayerInteractionManager(this.server.getWorld(0));
         } else {
-            var6 = new ServerPlayerInteractionManager(this.server.getWorld(0));
+            var7 = new ServerPlayerInteractionManager(this.server.getWorld(0));
         }
 
-        return new ServerPlayerEntity(this.server, this.server.getWorld(0), var1, var6);
+        return new ServerPlayerEntity(this.server, this.server.getWorld(0), var1, var7);
     }
 
     public ServerPlayerEntity respawn(ServerPlayerEntity var1, int var2, boolean var3) {
@@ -457,6 +459,32 @@ public abstract class PlayerManager {
         }
     }
 
+    public void sendMessageToTeamMembers(PlayerEntity var1, Text var2) {
+        AbstractTeam var3 = var1.getScoreboardTeam();
+        if (var3 != null) {
+            for (String var6 : var3.getMembers()) {
+                ServerPlayerEntity var7 = this.get(var6);
+                if (var7 != null && var7 != var1) {
+                    var7.sendMessage(var2);
+                }
+            }
+        }
+    }
+
+    public void sendMessageToNonTeamMembers(PlayerEntity var1, Text var2) {
+        AbstractTeam var3 = var1.getScoreboardTeam();
+        if (var3 == null) {
+            this.sendSystemMessage(var2);
+        } else {
+            for (int var4 = 0; var4 < this.players.size(); var4++) {
+                ServerPlayerEntity var5 = (ServerPlayerEntity)this.players.get(var4);
+                if (var5.getScoreboardTeam() != var3) {
+                    var5.sendMessage(var2);
+                }
+            }
+        }
+    }
+
     public String listNames() {
         String var1 = "";
 
@@ -481,30 +509,39 @@ public abstract class PlayerManager {
         return var1;
     }
 
-    public BanList getBans() {
+    public GameProfile[] getProfiles() {
+        GameProfile[] var1 = new GameProfile[this.players.size()];
+
+        for (int var2 = 0; var2 < this.players.size(); var2++) {
+            var1[var2] = ((ServerPlayerEntity)this.players.get(var2)).getGameProfile();
+        }
+
+        return var1;
+    }
+
+    public PlayerBans getBans() {
         return this.bans;
     }
 
-    public BanList getIpBans() {
+    public IpBans getIpBans() {
         return this.ipBans;
     }
 
-    public void addOp(String var1) {
-        this.ops.add(var1.toLowerCase());
+    public void addOp(GameProfile var1) {
+        this.ops.add(new OpEntry(var1, this.server.getOpPermissionLevel()));
     }
 
-    public void removeOp(String var1) {
-        this.ops.remove(var1.toLowerCase());
+    public void removeOp(GameProfile var1) {
+        this.ops.remove(var1);
     }
 
-    public boolean isWhitelisted(String var1) {
-        var1 = var1.trim().toLowerCase();
+    public boolean isWhitelisted(GameProfile var1) {
         return !this.enforceWhitelist || this.ops.contains(var1) || this.whitelist.contains(var1);
     }
 
-    public boolean isOp(String var1) {
-        return this.ops.contains(var1.trim().toLowerCase())
-            || this.server.isSingleplayer() && this.server.worlds[0].getData().allowCommands() && this.server.getUsername().equalsIgnoreCase(var1)
+    public boolean isOp(GameProfile var1) {
+        return this.ops.contains(var1)
+            || this.server.isSingleplayer() && this.server.worlds[0].getData().allowCommands() && this.server.getUsername().equalsIgnoreCase(var1.getName())
             || this.allowCommands;
     }
 
@@ -542,20 +579,28 @@ public abstract class PlayerManager {
         }
     }
 
-    public void addToWhitelist(String var1) {
-        this.whitelist.add(var1);
+    public void addToWhitelist(GameProfile var1) {
+        this.whitelist.add(new WhitelistEntry(var1));
     }
 
-    public void removeFromWhitelist(String var1) {
+    public void removeFromWhitelist(GameProfile var1) {
         this.whitelist.remove(var1);
     }
 
-    public Set getWhitelist() {
+    public Whitelist getWhitelist() {
         return this.whitelist;
     }
 
-    public Set getOps() {
+    public String[] getWhitelistNames() {
+        return this.whitelist.getNames();
+    }
+
+    public Ops getOps() {
         return this.ops;
+    }
+
+    public String[] getOpNames() {
+        return this.ops.getNames();
     }
 
     public void reloadWhitelist() {
@@ -657,15 +702,25 @@ public abstract class PlayerManager {
         this.sendMessage(var1, true);
     }
 
-    public ServerPlayerStats getStats(String var1) {
-        ServerPlayerStats var2 = (ServerPlayerStats)this.stats.get(var1);
-        if (var2 == null) {
-            var2 = new ServerPlayerStats(this.server, new File(this.server.getWorld(0).getStorage().getDirectory(), "stats/" + var1 + ".json"));
-            var2.load();
-            this.stats.put(var1, var2);
+    public ServerPlayerStats getStats(PlayerEntity var1) {
+        UUID var2 = var1.getUuid();
+        ServerPlayerStats var3 = (ServerPlayerStats)this.stats.get(var2);
+        if (var3 == null) {
+            File var4 = new File(this.server.getWorld(0).getStorage().getDirectory(), "stats");
+            File var5 = new File(var4, var2.toString() + ".json");
+            if (!var5.exists()) {
+                File var6 = new File(var4, var1.getName() + ".json");
+                if (var6.exists() && var6.isFile()) {
+                    var6.renameTo(var5);
+                }
+            }
+
+            var3 = new ServerPlayerStats(this.server, var5);
+            var3.load();
+            this.stats.put(var2, var3);
         }
 
-        return var2;
+        return var3;
     }
 
     public void updateViewDistance(int var1) {

@@ -1,5 +1,7 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
+import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -20,6 +22,20 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class DoorBlock extends Block {
+    private static final List MODEL_VARIANTS = Lists.newArrayList(
+        "closed_east",
+        "closed_south",
+        "closed_west",
+        "closed_north",
+        "lh_open_east",
+        "lh_open_south",
+        "lh_open_west",
+        "lh_open_north",
+        "rh_open_east",
+        "rh_open_south",
+        "rh_open_west",
+        "rh_open_north"
+    );
     @Environment(EnvType.CLIENT)
     private Sprite[] spriteUpper;
     @Environment(EnvType.CLIENT)
@@ -40,26 +56,13 @@ public class DoorBlock extends Block {
     public Sprite getSprite(WorldView var1, BlockPos var2, Direction var3) {
         if (var3 != Direction.UP && var3 != Direction.DOWN) {
             int var4 = getCombinedMetadata(var1, var2);
-            Direction var5 = getFacing(var4 & 3);
-            boolean var6 = (var4 & 4) != 0;
-            boolean var7 = false;
-            boolean var8 = (var4 & 8) != 0;
-            if (var6) {
-                if (var5.counterClockwiseY() == var3) {
-                    var7 = true;
-                }
-            } else {
-                if (var5 == var3) {
-                    var7 = true;
-                }
-
-                if ((var4 & 16) != 0) {
-                    var7 = !var7;
-                }
+            boolean var5 = (var4 & 16) != 0;
+            if ((var4 & 4) != 0) {
+                var5 = !var5;
             }
 
-            int var9 = var7 ? 1 : 0;
-            return var8 ? this.spriteUpper[var9] : this.spriteLower[var9];
+            int var6 = var5 ? 1 : 0;
+            return (var4 & 8) != 0 ? this.spriteUpper[var6] : this.spriteLower[var6];
         } else {
             return this.spriteLower[0];
         }
@@ -94,7 +97,13 @@ public class DoorBlock extends Block {
 
     @Override
     public int getRenderType() {
-        return 7;
+        return 43;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     @Environment(EnvType.CLIENT)

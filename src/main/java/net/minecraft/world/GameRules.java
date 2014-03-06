@@ -17,6 +17,7 @@ public class GameRules {
         this.add("naturalRegeneration", "true");
         this.add("doDaylightCycle", "true");
         this.add("logAdminCommands", "true");
+        this.add("showDeathMessages", "true");
     }
 
     public void add(String var1, String var2) {

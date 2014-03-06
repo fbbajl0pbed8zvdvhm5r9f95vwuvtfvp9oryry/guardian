@@ -10,7 +10,7 @@ import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)
 public class ConfirmScreen extends Screen {
-    protected Screen listener;
+    protected ConfirmationListener listener;
     protected String title;
     private String description;
     private final List descriptionLines = Lists.newArrayList();
@@ -19,7 +19,7 @@ public class ConfirmScreen extends Screen {
     protected int id;
     private int buttonEnableTimer;
 
-    public ConfirmScreen(Screen var1, String var2, String var3, int var4) {
+    public ConfirmScreen(ConfirmationListener var1, String var2, String var3, int var4) {
         this.listener = var1;
         this.title = var2;
         this.description = var3;
@@ -28,7 +28,7 @@ public class ConfirmScreen extends Screen {
         this.abortText = I18n.translate("gui.no");
     }
 
-    public ConfirmScreen(Screen var1, String var2, String var3, String var4, String var5, int var6) {
+    public ConfirmScreen(ConfirmationListener var1, String var2, String var3, String var4, String var5, int var6) {
         this.listener = var1;
         this.title = var2;
         this.description = var3;

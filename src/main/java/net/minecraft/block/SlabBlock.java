@@ -63,6 +63,11 @@ public abstract class SlabBlock extends Block {
     }
 
     @Override
+    public int getRenderType() {
+        return 43;
+    }
+
+    @Override
     public int getPlacementMetadata(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7) {
         if (this.doubleSlab) {
             return var7;

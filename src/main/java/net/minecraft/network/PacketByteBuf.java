@@ -18,6 +18,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtReadLimiter;
+import net.minecraft.text.Text;
+import net.minecraft.text.Text__Serializer;
 import net.minecraft.util.math.BlockPos;
 
 public class PacketByteBuf extends ByteBuf {
@@ -45,6 +47,14 @@ public class PacketByteBuf extends ByteBuf {
 
     public void writeBlockPos(BlockPos var1) {
         this.writeLong(var1.toLong());
+    }
+
+    public Text readText() {
+        return Text__Serializer.fromJson(this.readString(32767));
+    }
+
+    public void writeText(Text var1) {
+        this.writeString(Text__Serializer.toJson(var1));
     }
 
     public int readVarInt() {
@@ -99,7 +109,7 @@ public class PacketByteBuf extends ByteBuf {
 
         byte[] var2 = new byte[var1];
         this.readBytes(var2);
-        return NbtIo.read(var2, new NbtReadLimiter(2097152));
+        return NbtIo.read(var2, new NbtReadLimiter(2097152L));
     }
 
     public void writeItem(ItemStack var1) {

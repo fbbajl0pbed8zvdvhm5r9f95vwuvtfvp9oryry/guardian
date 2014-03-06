@@ -207,59 +207,6 @@ public class BlockRenderer {
         return this.tesselateBlock(var1, var2);
     }
 
-    protected void tesselateTorch(Block var1, double var2, double var4, double var6, double var8, double var10, int var12) {
-        Tesselator var13 = Tesselator.INSTANCE;
-        Sprite var14 = this.getSprite(var1, Direction.DOWN, var12);
-        if (this.hasForcedSprite()) {
-            var14 = this.forcedSprite;
-        }
-
-        double var15 = var14.getUMin();
-        double var17 = var14.getVMin();
-        double var19 = var14.getUMax();
-        double var21 = var14.getVMax();
-        double var23 = var14.getU(7.0);
-        double var25 = var14.getV(6.0);
-        double var27 = var14.getU(9.0);
-        double var29 = var14.getV(8.0);
-        double var31 = var14.getU(7.0);
-        double var33 = var14.getV(13.0);
-        double var35 = var14.getU(9.0);
-        double var37 = var14.getV(15.0);
-        var2 += 0.5;
-        var6 += 0.5;
-        double var39 = var2 - 0.5;
-        double var41 = var2 + 0.5;
-        double var43 = var6 - 0.5;
-        double var45 = var6 + 0.5;
-        double var47 = 0.0625;
-        double var49 = 0.625;
-        var13.vertex(var2 + var8 * (1.0 - var49) - var47, var4 + var49, var6 + var10 * (1.0 - var49) - var47, var23, var25);
-        var13.vertex(var2 + var8 * (1.0 - var49) - var47, var4 + var49, var6 + var10 * (1.0 - var49) + var47, var23, var29);
-        var13.vertex(var2 + var8 * (1.0 - var49) + var47, var4 + var49, var6 + var10 * (1.0 - var49) + var47, var27, var29);
-        var13.vertex(var2 + var8 * (1.0 - var49) + var47, var4 + var49, var6 + var10 * (1.0 - var49) - var47, var27, var25);
-        var13.vertex(var2 + var47 + var8, var4, var6 - var47 + var10, var35, var33);
-        var13.vertex(var2 + var47 + var8, var4, var6 + var47 + var10, var35, var37);
-        var13.vertex(var2 - var47 + var8, var4, var6 + var47 + var10, var31, var37);
-        var13.vertex(var2 - var47 + var8, var4, var6 - var47 + var10, var31, var33);
-        var13.vertex(var2 - var47, var4 + 1.0, var43, var15, var17);
-        var13.vertex(var2 - var47 + var8, var4 + 0.0, var43 + var10, var15, var21);
-        var13.vertex(var2 - var47 + var8, var4 + 0.0, var45 + var10, var19, var21);
-        var13.vertex(var2 - var47, var4 + 1.0, var45, var19, var17);
-        var13.vertex(var2 + var47, var4 + 1.0, var45, var15, var17);
-        var13.vertex(var2 + var8 + var47, var4 + 0.0, var45 + var10, var15, var21);
-        var13.vertex(var2 + var8 + var47, var4 + 0.0, var43 + var10, var19, var21);
-        var13.vertex(var2 + var47, var4 + 1.0, var43, var19, var17);
-        var13.vertex(var39, var4 + 1.0, var6 + var47, var15, var17);
-        var13.vertex(var39 + var8, var4 + 0.0, var6 + var47 + var10, var15, var21);
-        var13.vertex(var41 + var8, var4 + 0.0, var6 + var47 + var10, var19, var21);
-        var13.vertex(var41, var4 + 1.0, var6 + var47, var19, var17);
-        var13.vertex(var41, var4 + 1.0, var6 - var47, var15, var17);
-        var13.vertex(var41 + var8, var4 + 0.0, var6 - var47 + var10, var15, var21);
-        var13.vertex(var39 + var8, var4 + 0.0, var6 - var47 + var10, var19, var21);
-        var13.vertex(var39, var4 + 1.0, var6 - var47, var19, var17);
-    }
-
     public void tesselateCross(Sprite var1, double var2, double var4, double var6, float var8) {
         Tesselator var9 = Tesselator.INSTANCE;
         if (this.hasForcedSprite()) {

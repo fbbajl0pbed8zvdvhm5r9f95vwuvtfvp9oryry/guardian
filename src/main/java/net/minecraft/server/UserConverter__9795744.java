@@ -1,0 +1,64 @@
+package net.minecraft.server;
+
+import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.ProfileLookupCallback;
+import com.mojang.authlib.yggdrasil.ProfileNotFoundException;
+import java.io.File;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.server.dedicated.DedicatedServer;
+
+@Environment(EnvType.SERVER)
+final class UserConverter__9795744 implements ProfileLookupCallback {
+    UserConverter__9795744(DedicatedServer var1, File var2, File var3, File var4, String[] var5) {
+        this.f_3030994 = var1;
+        this.f_9418380 = var2;
+        this.f_0020287 = var3;
+        this.f_1894337 = var4;
+        this.f_2647049 = var5;
+    }
+
+    @Override
+    public void onProfileLookupSucceeded(GameProfile var1) {
+        this.f_3030994.getGameProfileCache().add(var1);
+        this.convertPlayerFile(this.f_9418380, this.getPlayerFileName(var1), var1.getId());
+    }
+
+    @Override
+    public void onProfileLookupFailed(GameProfile var1, Exception var2) {
+        UserConverter.m_6886248().warn("Could not lookup user uuid for " + var1.getName(), var2);
+        if (var2 instanceof ProfileNotFoundException) {
+            String var3 = this.getPlayerFileName(var1);
+            this.convertPlayerFile(this.f_0020287, var3, var3);
+        } else {
+            throw new UserConverter__ConversionException("Could not request user " + var1.getName() + " from backend systems", var2, null);
+        }
+    }
+
+    private void convertPlayerFile(File var1, String var2, String var3) {
+        File var4 = new File(this.f_1894337, var2 + ".dat");
+        File var5 = new File(var1, var3 + ".dat");
+        UserConverter.m_1707778(var1);
+        if (!var4.renameTo(var5)) {
+            throw new UserConverter__ConversionException("Could not convert file for " + var2, null);
+        }
+    }
+
+    private String getPlayerFileName(GameProfile var1) {
+        String var2 = null;
+
+        for (int var3 = 0; var3 < this.f_2647049.length; var3++) {
+            if (this.f_2647049[var3] != null && this.f_2647049[var3].equalsIgnoreCase(var1.getName())) {
+                var2 = this.f_2647049[var3];
+                break;
+            }
+        }
+
+        if (var2 == null) {
+            throw new UserConverter__ConversionException("Could not find the filename for " + var1.getName() + " anymore", null);
+        } else {
+            return var2;
+        }
+    }
+}
+

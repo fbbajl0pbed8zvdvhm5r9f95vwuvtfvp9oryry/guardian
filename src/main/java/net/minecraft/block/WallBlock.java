@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -16,6 +17,41 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class WallBlock extends Block {
+    protected static final List MODEL_VARIANTS = Lists.newArrayList(
+        "inventory",
+        "none",
+        "n",
+        "e",
+        "s",
+        "w",
+        "ne",
+        "es",
+        "sw",
+        "nw",
+        "ns",
+        "ew",
+        "nse",
+        "sew",
+        "swn",
+        "new",
+        "nsew",
+        "mossy_none",
+        "mossy_n",
+        "mossy_e",
+        "mossy_s",
+        "mossy_w",
+        "mossy_ne",
+        "mossy_es",
+        "mossy_sw",
+        "mossy_nw",
+        "mossy_ns",
+        "mossy_ew",
+        "mossy_nse",
+        "mossy_sew",
+        "mossy_swn",
+        "mossy_new",
+        "mossy_nsew"
+    );
     public static final String[] VARIANTS = new String[]{"normal", "mossy"};
 
     public WallBlock(Block var1) {
@@ -32,9 +68,15 @@ public class WallBlock extends Block {
         return var2 == 1 ? Blocks.MOSSY_COBBLESTONE.getSprite(var1) : Blocks.COBBLESTONE.getSprite(var1);
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
+    }
+
     @Override
     public int getRenderType() {
-        return 32;
+        return 43;
     }
 
     @Override

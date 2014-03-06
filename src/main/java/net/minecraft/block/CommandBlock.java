@@ -58,9 +58,10 @@ public class CommandBlock extends BlockWithBlockEntity {
             return false;
         }
 
-        CommandBlockBlockEntity var8 = (CommandBlockBlockEntity)var1.getBlockEntity(var2);
-        if (var8 != null) {
-            var3.openSignEditor(var8);
+        BlockEntity var8 = var1.getBlockEntity(var2);
+        CommandBlockBlockEntity var9 = var8 instanceof CommandBlockBlockEntity ? (CommandBlockBlockEntity)var8 : null;
+        if (var9 != null) {
+            var3.openSignEditor(var9);
         }
 
         return true;

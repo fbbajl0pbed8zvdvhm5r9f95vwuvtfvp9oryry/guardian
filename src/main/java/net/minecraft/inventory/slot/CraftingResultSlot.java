@@ -50,47 +50,47 @@ public class CraftingResultSlot extends InventorySlot {
         var1.onResult(this.player.world, this.player, this.removeAmount);
         this.removeAmount = 0;
         if (var1.getItem() == Item.byBlock(Blocks.CRAFTING_TABLE)) {
-            this.player.incrementStat(Achievements.CRAFT_CRAFTING_TABLE, 1);
+            this.player.incrementStat(Achievements.CRAFT_CRAFTING_TABLE);
         }
 
         if (var1.getItem() instanceof PickaxeItem) {
-            this.player.incrementStat(Achievements.CRAFT_PICKAXE, 1);
+            this.player.incrementStat(Achievements.CRAFT_PICKAXE);
         }
 
         if (var1.getItem() == Item.byBlock(Blocks.FURNACE)) {
-            this.player.incrementStat(Achievements.CRAFT_FURNACE, 1);
+            this.player.incrementStat(Achievements.CRAFT_FURNACE);
         }
 
         if (var1.getItem() instanceof HoeItem) {
-            this.player.incrementStat(Achievements.CRAFT_WOODEN_HOE, 1);
+            this.player.incrementStat(Achievements.CRAFT_WOODEN_HOE);
         }
 
         if (var1.getItem() == Items.BREAD) {
-            this.player.incrementStat(Achievements.CRAFT_BREAD, 1);
+            this.player.incrementStat(Achievements.CRAFT_BREAD);
         }
 
         if (var1.getItem() == Items.CAKE) {
-            this.player.incrementStat(Achievements.CRAFT_CAKE, 1);
+            this.player.incrementStat(Achievements.CRAFT_CAKE);
         }
 
         if (var1.getItem() instanceof PickaxeItem && ((PickaxeItem)var1.getItem()).getTier() != Item__Tier.WOOD) {
-            this.player.incrementStat(Achievements.CRAFT_BETTER_PICKAXE, 1);
+            this.player.incrementStat(Achievements.CRAFT_BETTER_PICKAXE);
         }
 
         if (var1.getItem() instanceof SwordItem) {
-            this.player.incrementStat(Achievements.CRAFT_SWORD, 1);
+            this.player.incrementStat(Achievements.CRAFT_SWORD);
         }
 
         if (var1.getItem() == Item.byBlock(Blocks.ENCHANTING_TABLE)) {
-            this.player.incrementStat(Achievements.CRAFT_ENCHANTING_TABLE, 1);
+            this.player.incrementStat(Achievements.CRAFT_ENCHANTING_TABLE);
         }
 
         if (var1.getItem() == Item.byBlock(Blocks.BOOKSHELF)) {
-            this.player.incrementStat(Achievements.CRAFT_BOOKSHELF, 1);
+            this.player.incrementStat(Achievements.CRAFT_BOOKSHELF);
         }
 
         if (var1.getItem() == Items.GOLDEN_APPLE && var1.getMetadata() == 1) {
-            this.player.incrementStat(Achievements.EAT_ENCHANTED_GOLDEN_APPLE, 1);
+            this.player.incrementStat(Achievements.EAT_ENCHANTED_GOLDEN_APPLE);
         }
     }
 

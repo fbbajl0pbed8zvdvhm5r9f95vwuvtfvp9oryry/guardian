@@ -37,33 +37,40 @@ public abstract class DecorationEntity extends Entity {
         Validate.isTrue(var1.getAxis().isHorizontal());
         this.dir = var1;
         this.lastYaw = this.yaw = this.dir.getIdHorizontal() * 90;
-        float var2 = this.pos.getX() + 0.5F;
-        float var3 = this.pos.getY() + 0.5F;
-        float var4 = this.pos.getZ() + 0.5F;
-        float var5 = 0.4375F;
-        float var6 = this.getPositionOffset(this.getWidth());
-        float var7 = this.getPositionOffset(this.getHeight());
-        var2 -= var1.getOffsetX() * 0.4375F;
-        var4 -= var1.getOffsetZ() * 0.4375F;
-        var3 += var7;
-        Direction var8 = var1.counterClockwiseY();
-        var2 += var6 * var8.getOffsetX();
-        var4 += var6 * var8.getOffsetZ();
-        this.setPosition(var2, var3, var4);
-        float var9 = -0.03125F;
-        float var10 = this.getWidth();
-        float var11 = this.getHeight();
-        float var12 = this.getWidth();
-        if (var1.getAxis() == Direction__Axis.Z) {
-            var12 = 0.5F;
-        } else {
-            var10 = 0.5F;
-        }
+        this.updateShape();
+    }
 
-        var10 /= 32.0F;
-        var11 /= 32.0F;
-        var12 /= 32.0F;
-        this.setShape(new Box(var2 - var10 - var9, var3 - var11 - var9, var4 - var12 - var9, var2 + var10 + var9, var3 + var11 + var9, var4 + var12 + var9));
+    private void updateShape() {
+        if (this.dir != null) {
+            float var1 = this.pos.getX() + 0.5F;
+            float var2 = this.pos.getY() + 0.5F;
+            float var3 = this.pos.getZ() + 0.5F;
+            float var4 = 0.46875F;
+            float var5 = this.getPositionOffset(this.getWidth());
+            float var6 = this.getPositionOffset(this.getHeight());
+            var1 -= this.dir.getOffsetX() * 0.46875F;
+            var3 -= this.dir.getOffsetZ() * 0.46875F;
+            var2 += var6;
+            Direction var7 = this.dir.counterClockwiseY();
+            var1 += var5 * var7.getOffsetX();
+            var3 += var5 * var7.getOffsetZ();
+            this.x = var1;
+            this.y = var2;
+            this.z = var3;
+            float var8 = this.getWidth();
+            float var9 = this.getHeight();
+            float var10 = this.getWidth();
+            if (this.dir.getAxis() == Direction__Axis.Z) {
+                var10 = 1.0F;
+            } else {
+                var8 = 1.0F;
+            }
+
+            var8 /= 32.0F;
+            var9 /= 32.0F;
+            var10 /= 32.0F;
+            this.setShape(new Box(var1 - var8, var2 - var9, var3 - var10, var1 + var8, var2 + var9, var3 + var10));
+        }
     }
 
     private float getPositionOffset(int var1) {
@@ -195,6 +202,19 @@ public abstract class DecorationEntity extends Entity {
     @Override
     protected boolean shouldSetPositionOnLoad() {
         return false;
+    }
+
+    @Override
+    public void setPosition(double var1, double var3, double var5) {
+        this.x = var1;
+        this.y = var3;
+        this.z = var5;
+        BlockPos var7 = this.pos;
+        this.pos = new BlockPos(var1, var3, var5);
+        if (!this.pos.equals(var7)) {
+            this.updateShape();
+            this.velocityDirty = true;
+        }
     }
 
     public BlockPos getBlockPos() {

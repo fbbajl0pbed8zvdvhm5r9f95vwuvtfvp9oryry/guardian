@@ -6,6 +6,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.HitResult__Type;
@@ -39,6 +40,8 @@ public class LilyPadItem extends PlantBlockItem {
                 if (!var3.abilities.creativeMode) {
                     var1.size--;
                 }
+
+                var3.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
             }
         }
 

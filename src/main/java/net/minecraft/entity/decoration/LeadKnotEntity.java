@@ -2,6 +2,7 @@ package net.minecraft.entity.decoration;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.FenceBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -100,7 +101,7 @@ public class LeadKnotEntity extends DecorationEntity {
 
     @Override
     public boolean canSurvive() {
-        return this.world.getBlock(this.pos).getRenderType() == 11;
+        return this.world.getBlock(this.pos) instanceof FenceBlock;
     }
 
     public static LeadKnotEntity attatch(World var0, BlockPos var1) {

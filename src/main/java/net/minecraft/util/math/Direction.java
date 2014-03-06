@@ -51,6 +51,32 @@ public enum Direction {
         return byId(this.opposite);
     }
 
+    @Environment(EnvType.CLIENT)
+    public Direction clockwise(Direction__Axis var1) {
+        switch (var1) {
+            case X:
+                if (this != WEST && this != EAST) {
+                    return this.counterClockwiseX();
+                }
+
+                return this;
+            case Y:
+                if (this != UP && this != DOWN) {
+                    return this.clockwiseY();
+                }
+
+                return this;
+            case Z:
+                if (this != NORTH && this != SOUTH) {
+                    return this.clockwiseZ();
+                }
+
+                return this;
+            default:
+                throw new IllegalStateException("Unable to get CW facing for axis " + var1);
+        }
+    }
+
     public Direction clockwiseY() {
         switch (this) {
             case NORTH:
@@ -62,7 +88,7 @@ public enum Direction {
             case WEST:
                 return NORTH;
             default:
-                throw new IllegalStateException("Unable to get CW facing of " + this);
+                throw new IllegalStateException("Unable to get Y-rotated facing of " + this);
         }
     }
 
@@ -78,6 +104,41 @@ public enum Direction {
                 return SOUTH;
             default:
                 throw new IllegalStateException("Unable to get CCW facing of " + this);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    private Direction counterClockwiseX() {
+        switch (this) {
+            case NORTH:
+                return UP;
+            case EAST:
+            case WEST:
+            default:
+                throw new IllegalStateException("Unable to get X-rotated facing of " + this);
+            case SOUTH:
+                return DOWN;
+            case UP:
+                return SOUTH;
+            case DOWN:
+                return NORTH;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    private Direction clockwiseZ() {
+        switch (this) {
+            case EAST:
+                return DOWN;
+            case SOUTH:
+            default:
+                throw new IllegalStateException("Unable to get Z-rotated facing of " + this);
+            case WEST:
+                return UP;
+            case UP:
+                return EAST;
+            case DOWN:
+                return WEST;
         }
     }
 
@@ -101,13 +162,13 @@ public enum Direction {
         return this.axis;
     }
 
+    public static Direction byId(int var0) {
+        return ALL[MathHelper.abs(var0 % ALL.length)];
+    }
+
     @Environment(EnvType.CLIENT)
     public static Direction byKey(String var0) {
         return var0 == null ? null : (Direction)BY_KEY.get(var0.toLowerCase());
-    }
-
-    public static Direction byId(int var0) {
-        return ALL[MathHelper.abs(var0 % ALL.length)];
     }
 
     public static Direction byIdHorizontal(int var0) {
@@ -127,6 +188,11 @@ public enum Direction {
         return this.key + " (" + this.axisDir + " " + this.axis + ")";
     }
 
+    @Environment(EnvType.CLIENT)
+    public Vec3i getNormal() {
+        return this.normal;
+    }
+
     static {
         for (Direction var3 : values()) {
             ALL[var3.id] = var3;
@@ -136,11 +202,6 @@ public enum Direction {
 
             BY_KEY.put(var3.getKey().toLowerCase(), var3);
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Vec3i getNormal() {
-        return this.normal;
     }
 }
 

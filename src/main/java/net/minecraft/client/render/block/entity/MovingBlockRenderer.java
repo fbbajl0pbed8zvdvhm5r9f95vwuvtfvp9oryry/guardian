@@ -20,8 +20,9 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class MovingBlockRenderer extends BlockEntityRenderer {
-    private PistonHeadRenderer headRenderer = (PistonHeadRenderer)BlockRenderDispatcher.INSTANCE.getRenderer(Blocks.PISTON_HEAD, 0);
-    private PistonBaseRenderer baseRenderer = (PistonBaseRenderer)BlockRenderDispatcher.INSTANCE.getRenderer(Blocks.PISTON, 0);
+    private final BlockRenderDispatcher blockRenderDispatcher = Minecraft.getInstance().getBlockRenderDispatcher();
+    private final PistonHeadRenderer headRenderer = (PistonHeadRenderer)this.blockRenderDispatcher.getRenderer(Blocks.PISTON_HEAD, 0, null, null);
+    private final PistonBaseRenderer baseRenderer = (PistonBaseRenderer)this.blockRenderDispatcher.getRenderer(Blocks.PISTON, 0, null, null);
 
     public void render(MovingBlockEntity var1, double var2, double var4, double var6, float var8) {
         Block var9 = var1.getMovedBlock();
@@ -59,7 +60,7 @@ public class MovingBlockRenderer extends BlockEntityRenderer {
                 var10.offset((float)var2 - var11.getX(), (float)var4 - var11.getY(), (float)var6 - var11.getZ());
                 this.baseRenderer.renderExtendedPistonBase(var9, var11);
             } else {
-                BlockRenderDispatcher.INSTANCE.renderMovingBlock(var9, var11, this.getWorld());
+                this.blockRenderDispatcher.renderMovingBlock(var9, var11, this.getWorld());
             }
 
             var10.offset(0.0, 0.0, 0.0);

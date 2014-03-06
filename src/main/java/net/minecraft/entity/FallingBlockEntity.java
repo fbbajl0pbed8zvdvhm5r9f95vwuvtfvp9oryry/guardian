@@ -78,12 +78,12 @@ public class FallingBlockEntity extends Entity {
             this.lastZ = this.z;
             if (this.fallingTicks++ == 0) {
                 BlockPos var1 = new BlockPos(this);
-                if (this.world.getBlock(var1) != this.block) {
+                if (this.world.getBlock(var1) == this.block) {
+                    this.world.removeBlock(var1);
+                } else if (!this.world.isClient) {
                     this.remove();
                     return;
                 }
-
-                this.world.removeBlock(var1);
             }
 
             this.velocityY -= 0.04F;
@@ -167,8 +167,6 @@ public class FallingBlockEntity extends Entity {
 
     @Override
     protected void writeCustomNbt(NbtCompound var1) {
-        var1.putByte("Tile", (byte)Block.getId(this.block));
-        var1.putInt("TileID", Block.getId(this.block));
         String var2 = Block.REGISTRY.getKey(this.block);
         var1.putString("Block", var2 == null ? "" : var2);
         var1.putByte("Data", (byte)this.metadata);

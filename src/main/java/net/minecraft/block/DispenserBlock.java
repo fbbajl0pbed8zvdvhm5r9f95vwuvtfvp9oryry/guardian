@@ -1,5 +1,7 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
+import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -29,6 +31,7 @@ import net.minecraft.world.IBlockSource;
 import net.minecraft.world.World;
 
 public class DispenserBlock extends BlockWithBlockEntity {
+    private static final List MODEL_VARIANTS = Lists.newArrayList("north", "south", "west", "east");
     public static final Registry BEHAVIORS = new DefaultedRegistry(new DispenseItemBehavior());
     protected Random random = new Random();
     @Environment(EnvType.CLIENT)
@@ -92,6 +95,12 @@ public class DispenserBlock extends BlockWithBlockEntity {
         } else {
             return var1 != Direction.UP && var1 != Direction.DOWN ? this.sprite : this.topSprite;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     @Environment(EnvType.CLIENT)

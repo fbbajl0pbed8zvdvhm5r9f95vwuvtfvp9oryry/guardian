@@ -1,5 +1,7 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
+import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -12,11 +14,51 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class RepeaterBlock extends DiodeBlock {
+    private static final List MODEL_VARIANTS = Lists.newArrayList(
+        "1tick_north",
+        "1tick_east",
+        "1tick_south",
+        "1tick_west",
+        "2tick_north",
+        "2tick_east",
+        "2tick_south",
+        "2tick_west",
+        "3tick_north",
+        "3tick_east",
+        "3tick_south",
+        "3tick_west",
+        "4tick_north",
+        "4tick_east",
+        "4tick_south",
+        "4tick_west",
+        "1tick_locked_north",
+        "1tick_locked_east",
+        "1tick_locked_south",
+        "1tick_locked_west",
+        "2tick_locked_north",
+        "2tick_locked_east",
+        "2tick_locked_south",
+        "2tick_locked_west",
+        "3tick_locked_north",
+        "3tick_locked_east",
+        "3tick_locked_south",
+        "3tick_locked_west",
+        "4tick_locked_north",
+        "4tick_locked_east",
+        "4tick_locked_south",
+        "4tick_locked_west"
+    );
     public static final double[] RANDOM_DISPLAY = new double[]{-0.0625, 0.0625, 0.1875, 0.3125};
     private static final int[] DELAY_SETTINGS = new int[]{1, 2, 3, 4};
 
     protected RepeaterBlock(boolean var1) {
         super(var1);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     @Override
@@ -52,15 +94,15 @@ public class RepeaterBlock extends DiodeBlock {
         return Items.REPEATER;
     }
 
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public Item getPickItem(World var1, BlockPos var2) {
         return Items.REPEATER;
-    }
-
-    @Override
-    public int getRenderType() {
-        return 15;
     }
 
     @Override
@@ -71,12 +113,6 @@ public class RepeaterBlock extends DiodeBlock {
     @Override
     protected boolean isValidSideInput(Block var1) {
         return isDiode(var1);
-    }
-
-    @Override
-    public void onRemoved(World var1, BlockPos var2, Block var3, int var4) {
-        super.onRemoved(var1, var2, var3, var4);
-        this.updateNeighbors(var1, var2);
     }
 
     @Environment(EnvType.CLIENT)
@@ -123,6 +159,12 @@ public class RepeaterBlock extends DiodeBlock {
 
             var1.addParticle("reddust", var6 + var12, var8, var10 + var14, 0.0, 0.0, 0.0);
         }
+    }
+
+    @Override
+    public void onRemoved(World var1, BlockPos var2, Block var3, int var4) {
+        super.onRemoved(var1, var2, var3, var4);
+        this.updateNeighbors(var1, var2);
     }
 }
 

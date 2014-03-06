@@ -25,7 +25,7 @@ class RealmsServerList__ServerListTimerTask implements Runnable {
         try {
             Session var1 = Minecraft.getInstance().getSession();
             if (var1 != null) {
-                RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "14w08a", Minecraft.getInstance().getNetworkProxy());
+                RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "14w10a", Minecraft.getInstance().getNetworkProxy());
                 List var3 = var2.listWorlds().servers;
                 if (var3 != null) {
                     RealmsServerList.m_4700489(this.f_5041085, var3);

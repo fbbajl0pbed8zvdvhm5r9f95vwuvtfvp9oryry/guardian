@@ -20,7 +20,7 @@ public class NbtLong extends NbtElement__Number {
 
     @Override
     void read(DataInput var1, int var2, NbtReadLimiter var3) {
-        var3.read(64);
+        var3.read(64L);
         this.value = var1.readLong();
     }
 

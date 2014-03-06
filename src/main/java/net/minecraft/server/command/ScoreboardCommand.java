@@ -9,7 +9,12 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtException;
+import net.minecraft.nbt.SnbtParser;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
@@ -91,19 +96,19 @@ public class ScoreboardCommand extends AbstractCommand {
 
                         this.listPlayers(var1, var2, 2);
                     } else if (var2[1].equalsIgnoreCase("add")) {
-                        if (var2.length != 5) {
+                        if (var2.length < 5) {
                             throw new IncorrectUsageException("commands.scoreboard.players.add.usage");
                         }
 
                         this.setScore(var1, var2, 2);
                     } else if (var2[1].equalsIgnoreCase("remove")) {
-                        if (var2.length != 5) {
+                        if (var2.length < 5) {
                             throw new IncorrectUsageException("commands.scoreboard.players.remove.usage");
                         }
 
                         this.setScore(var1, var2, 2);
                     } else if (var2[1].equalsIgnoreCase("set")) {
-                        if (var2.length != 5) {
+                        if (var2.length < 5) {
                             throw new IncorrectUsageException("commands.scoreboard.players.set.usage");
                         }
 
@@ -219,7 +224,7 @@ public class ScoreboardCommand extends AbstractCommand {
             return false;
         }
 
-        Collection var12 = this.getScoreboard().getScoreOwners();
+        ArrayList var12 = Lists.newArrayList(this.getScoreboard().getScoreOwners());
         String var5 = var2[var3];
         ArrayList var6 = Lists.newArrayList();
 
@@ -349,7 +354,8 @@ public class ScoreboardCommand extends AbstractCommand {
             if (!var5.equalsIgnoreCase("color")
                 && !var5.equalsIgnoreCase("friendlyfire")
                 && !var5.equalsIgnoreCase("seeFriendlyInvisibles")
-                && !var5.equalsIgnoreCase("nametagVisibility")) {
+                && !var5.equalsIgnoreCase("nametagVisibility")
+                && !var5.equalsIgnoreCase("deathMessageVisibility")) {
                 throw new IncorrectUsageException("commands.scoreboard.teams.option.usage");
             }
 
@@ -358,7 +364,8 @@ public class ScoreboardCommand extends AbstractCommand {
                     throw new IncorrectUsageException("commands.scoreboard.teams.option.noValue", var5, listArgs(Formatting.getNames(true, false)));
                 } else if (!var5.equalsIgnoreCase("friendlyfire")
                     && !var5.equalsIgnoreCase("seeFriendlyInvisibles")
-                    && !var5.equalsIgnoreCase("nametagVisibility")) {
+                    && !var5.equalsIgnoreCase("nametagVisibility")
+                    && !var5.equalsIgnoreCase("deathMessageVisibility")) {
                     throw new IncorrectUsageException("commands.scoreboard.teams.option.usage");
                 } else {
                     throw new IncorrectUsageException("commands.scoreboard.teams.option.noValue", var5, listArgs(Arrays.asList("true", "false")));
@@ -393,6 +400,13 @@ public class ScoreboardCommand extends AbstractCommand {
                     }
 
                     var4.setNameTagVisibility(var11);
+                } else if (var5.equalsIgnoreCase("deathMessageVisibility")) {
+                    AbstractTeam__Visibility var12 = AbstractTeam__Visibility.byKey(var6);
+                    if (var12 == null) {
+                        throw new IncorrectUsageException("commands.scoreboard.teams.option.noValue", var5, listArgs(AbstractTeam__Visibility.getKeys()));
+                    }
+
+                    var4.setDeathMessageVisibility(var12);
                 }
 
                 sendSuccess(var1, this, "commands.scoreboard.teams.option.success", var5, var4.getName(), var6);
@@ -571,7 +585,7 @@ public class ScoreboardCommand extends AbstractCommand {
     protected void listPlayers(CommandSource var1, String[] var2, int var3) {
         Scoreboard var4 = this.getScoreboard();
         if (var2.length > var3) {
-            String var5 = parsePlayerName(var1, var2[var3++]);
+            String var5 = parseEntityName(var1, var2[var3++]);
             Map var6 = var4.getScores(var5);
             if (var6.size() <= 0) {
                 throw new CommandException("commands.scoreboard.players.list.player.empty", var5);
@@ -603,25 +617,44 @@ public class ScoreboardCommand extends AbstractCommand {
 
     protected void setScore(CommandSource var1, String[] var2, int var3) {
         String var4 = var2[var3 - 1];
-        String var5 = parsePlayerName(var1, var2[var3++]);
-        ScoreboardObjective var6 = this.getObjective(var2[var3++], true);
-        int var7 = var4.equalsIgnoreCase("set") ? parseInt(var2[var3++]) : parseInt(var2[var3++], 1);
-        Scoreboard var8 = this.getScoreboard();
-        ScoreboardScore var9 = var8.getScore(var5, var6);
-        if (var4.equalsIgnoreCase("set")) {
-            var9.set(var7);
-        } else if (var4.equalsIgnoreCase("add")) {
-            var9.increase(var7);
-        } else {
-            var9.decrease(var7);
+        String var5 = parseEntityName(var1, var2[var3]);
+        Entity var6 = parseEntity(var1, var2[var3++]);
+        ScoreboardObjective var7 = this.getObjective(var2[var3++], true);
+        int var8 = var4.equalsIgnoreCase("set") ? parseInt(var2[var3++]) : parseInt(var2[var3++], 1);
+        if (var2.length > var3) {
+            try {
+                NbtElement var9 = SnbtParser.parse(parseString(var2, var3));
+                if (!(var9 instanceof NbtCompound)) {
+                    throw new CommandException("commands.scoreboard.players.set.tagError", "Not a valid tag");
+                }
+
+                NbtCompound var10 = (NbtCompound)var9;
+                NbtCompound var11 = new NbtCompound();
+                var6.writeNbtWithoutId(var11);
+                if (!TestForBlockCommand.matchesNbt(var10, var11, true)) {
+                    throw new CommandException("commands.scoreboard.players.set.tagMismatch", var5);
+                }
+            } catch (NbtException var12) {
+                throw new CommandException("commands.scoreboard.players.set.tagError", var12.getMessage());
+            }
         }
 
-        sendSuccess(var1, this, "commands.scoreboard.players.set.success", var6.getName(), var5, var9.get());
+        Scoreboard var16 = this.getScoreboard();
+        ScoreboardScore var17 = var16.getScore(var5, var7);
+        if (var4.equalsIgnoreCase("set")) {
+            var17.set(var8);
+        } else if (var4.equalsIgnoreCase("add")) {
+            var17.increase(var8);
+        } else {
+            var17.decrease(var8);
+        }
+
+        sendSuccess(var1, this, "commands.scoreboard.players.set.success", var7.getName(), var5, var17.get());
     }
 
     protected void resetScore(CommandSource var1, String[] var2, int var3) {
         Scoreboard var4 = this.getScoreboard();
-        String var5 = parsePlayerName(var1, var2[var3++]);
+        String var5 = parseEntityName(var1, var2[var3++]);
         if (var2.length > var3) {
             ScoreboardObjective var6 = this.getObjective(var2[var3++], false);
             var4.removeScore(var5, var6);
@@ -647,7 +680,7 @@ public class ScoreboardCommand extends AbstractCommand {
 
     protected void testScore(CommandSource var1, String[] var2, int var3) {
         Scoreboard var4 = this.getScoreboard();
-        String var5 = parsePlayerName(var1, var2[var3++]);
+        String var5 = parseEntityName(var1, var2[var3++]);
         ScoreboardObjective var6 = this.getObjective(var2[var3++], false);
         if (!var4.hasScore(var5, var6)) {
             throw new CommandException("commands.scoreboard.players.test.notFound", var6.getName(), var5);
@@ -665,10 +698,10 @@ public class ScoreboardCommand extends AbstractCommand {
 
     protected void modifyScore(CommandSource var1, String[] var2, int var3) {
         Scoreboard var4 = this.getScoreboard();
-        String var5 = parsePlayerName(var1, var2[var3++]);
+        String var5 = parseEntityName(var1, var2[var3++]);
         ScoreboardObjective var6 = this.getObjective(var2[var3++], true);
         String var7 = var2[var3++];
-        String var8 = parsePlayerName(var1, var2[var3++]);
+        String var8 = parseEntityName(var1, var2[var3++]);
         ScoreboardObjective var9 = this.getObjective(var2[var3++], false);
         ScoreboardScore var10 = var4.getScore(var5, var6);
         if (!var4.hasScore(var8, var9)) {
@@ -810,7 +843,7 @@ public class ScoreboardCommand extends AbstractCommand {
                         }
 
                         if (var2.length == 4) {
-                            return suggestMatching(var2, "color", "friendlyfire", "seeFriendlyInvisibles", "nametagVisibility");
+                            return suggestMatching(var2, "color", "friendlyfire", "seeFriendlyInvisibles", "nametagVisibility", "deathMessageVisibility");
                         }
 
                         if (var2.length == 5) {
@@ -818,7 +851,7 @@ public class ScoreboardCommand extends AbstractCommand {
                                 return suggestMatching(var2, Formatting.getNames(true, false));
                             }
 
-                            if (var2[3].equalsIgnoreCase("nametagVisibility")) {
+                            if (var2[3].equalsIgnoreCase("nametagVisibility") || var2[3].equalsIgnoreCase("deathMessageVisibility")) {
                                 return suggestMatching(var2, AbstractTeam__Visibility.getKeys());
                             }
 

@@ -42,25 +42,27 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
     @Override
     public void mobTick() {
         super.mobTick();
-        int var1 = MathHelper.floor(this.x);
-        int var2 = MathHelper.floor(this.y);
-        int var3 = MathHelper.floor(this.z);
-        if (this.isInWaterOrRain()) {
-            this.takeDamage(DamageSource.DROWN, 1.0F);
-        }
+        if (!this.world.isClient) {
+            int var1 = MathHelper.floor(this.x);
+            int var2 = MathHelper.floor(this.y);
+            int var3 = MathHelper.floor(this.z);
+            if (this.isInWaterOrRain()) {
+                this.takeDamage(DamageSource.DROWN, 1.0F);
+            }
 
-        if (this.world.getBiome(new BlockPos(var1, 0, var3)).getTemperature(new BlockPos(var1, var2, var3)) > 1.0F) {
-            this.takeDamage(DamageSource.ON_FIRE, 1.0F);
-        }
+            if (this.world.getBiome(new BlockPos(var1, 0, var3)).getTemperature(new BlockPos(var1, var2, var3)) > 1.0F) {
+                this.takeDamage(DamageSource.ON_FIRE, 1.0F);
+            }
 
-        for (int var4 = 0; var4 < 4; var4++) {
-            var1 = MathHelper.floor(this.x + (var4 % 2 * 2 - 1) * 0.25F);
-            var2 = MathHelper.floor(this.y);
-            var3 = MathHelper.floor(this.z + (var4 / 2 % 2 * 2 - 1) * 0.25F);
-            if (this.world.getBlock(new BlockPos(var1, var2, var3)).getMaterial() == Material.AIR
-                && this.world.getBiome(new BlockPos(var1, 0, var3)).getTemperature(new BlockPos(var1, var2, var3)) < 0.8F
-                && Blocks.SNOW_LAYER.canBePlaced(this.world, new BlockPos(var1, var2, var3))) {
-                this.world.setBlock(new BlockPos(var1, var2, var3), Blocks.SNOW_LAYER);
+            for (int var4 = 0; var4 < 4; var4++) {
+                var1 = MathHelper.floor(this.x + (var4 % 2 * 2 - 1) * 0.25F);
+                var2 = MathHelper.floor(this.y);
+                var3 = MathHelper.floor(this.z + (var4 / 2 % 2 * 2 - 1) * 0.25F);
+                if (this.world.getBlock(new BlockPos(var1, var2, var3)).getMaterial() == Material.AIR
+                    && this.world.getBiome(new BlockPos(var1, 0, var3)).getTemperature(new BlockPos(var1, var2, var3)) < 0.8F
+                    && Blocks.SNOW_LAYER.canBePlaced(this.world, new BlockPos(var1, var2, var3))) {
+                    this.world.setBlock(new BlockPos(var1, var2, var3), Blocks.SNOW_LAYER);
+                }
             }
         }
     }

@@ -1,5 +1,7 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
@@ -18,6 +20,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class PumpkinBlock extends HorizontalFacingBlock {
+    private static final List MODEL_VARIANTS = Lists.newArrayList("north", "south", "west", "east");
     private boolean lit;
     @Environment(EnvType.CLIENT)
     private Sprite topSprite;
@@ -47,6 +50,12 @@ public class PumpkinBlock extends HorizontalFacingBlock {
         } else {
             return var2 == 1 && var1 == Direction.WEST ? this.faceSprite : this.sprite;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     @Override

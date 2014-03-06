@@ -42,26 +42,25 @@ public class FlowerPotRenderer extends BlockRenderer {
         }
 
         var3.color(var6, var7, var8);
-        double var29 = var2.getX();
-        double var30 = var2.getY();
+        double var28 = var2.getX();
+        double var29 = var2.getY();
         double var13 = var2.getZ();
         float var15 = 0.1865F;
-        this.tesselateFace(var29 - 0.5 + var15, var30, var13, var5, Direction.EAST);
-        this.tesselateFace(var29 + 0.5 - var15, var30, var13, var5, Direction.WEST);
-        this.tesselateFace(var29, var30, var13 - 0.5 + var15, var5, Direction.SOUTH);
-        this.tesselateFace(var29, var30, var13 + 0.5 - var15, var5, Direction.NORTH);
-        this.tesselateFace(var29, var30 - 0.5 + var15 + 0.1875, var13, this.getTopSprite(Blocks.DIRT), Direction.UP);
+        this.tesselateFace(var28 - 0.5 + var15, var29, var13, var5, Direction.EAST);
+        this.tesselateFace(var28 + 0.5 - var15, var29, var13, var5, Direction.WEST);
+        this.tesselateFace(var28, var29, var13 - 0.5 + var15, var5, Direction.SOUTH);
+        this.tesselateFace(var28, var29, var13 + 0.5 - var15, var5, Direction.NORTH);
+        this.tesselateFace(var28, var29 - 0.5 + var15 + 0.1875, var13, this.getTopSprite(Blocks.DIRT), Direction.UP);
         FlowerPotBlockEntity var16 = (FlowerPotBlockEntity)this.world.getBlockEntity(var2);
-        if (var16 != null && var16 instanceof FlowerPotBlockEntity) {
+        if (var16 != null) {
             Item var17 = var16.getPlant();
             int var18 = var16.getMetadata();
             if (var17 instanceof BlockItem) {
                 Block var19 = Block.byItem(var17);
-                int var20 = var19.getRenderType();
-                float var21 = 0.0F;
-                float var22 = 4.0F;
-                float var23 = 0.0F;
-                var3.addOffset(var21 / 16.0F, var22 / 16.0F, var23 / 16.0F);
+                float var20 = 0.0F;
+                float var21 = 4.0F;
+                float var22 = 0.0F;
+                var3.addOffset(var20 / 16.0F, var21 / 16.0F, var22 / 16.0F);
                 var4 = var19.getColor(this.world, var2);
                 if (var4 != 16777215) {
                     var6 = (var4 >> 16 & 0xFF) / 255.0F;
@@ -72,20 +71,20 @@ public class FlowerPotRenderer extends BlockRenderer {
 
                 if (var19 == Blocks.CACTUS) {
                     this.renderFaceAlways = true;
-                    float var24 = 0.125F;
-                    this.prepare(0.5F - var24, 0.0, 0.5F - var24, 0.5F + var24, 0.25, 0.5F + var24);
+                    float var23 = 0.125F;
+                    this.prepare(0.5F - var23, 0.0, 0.5F - var23, 0.5F + var23, 0.25, 0.5F + var23);
                     this.tesselateBlock(var19, var2);
-                    this.prepare(0.5F - var24, 0.25, 0.5F - var24, 0.5F + var24, 0.5, 0.5F + var24);
+                    this.prepare(0.5F - var23, 0.25, 0.5F - var23, 0.5F + var23, 0.5, 0.5F + var23);
                     this.tesselateBlock(var19, var2);
-                    this.prepare(0.5F - var24, 0.5, 0.5F - var24, 0.5F + var24, 0.75, 0.5F + var24);
+                    this.prepare(0.5F - var23, 0.5, 0.5F - var23, 0.5F + var23, 0.75, 0.5F + var23);
                     this.tesselateBlock(var19, var2);
                     this.renderFaceAlways = false;
                     this.prepare(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
                 } else {
-                    this.tesselateCross(this.getSprite(var19, Direction.DOWN, var18), var29, var30, var13, 0.75F);
+                    this.tesselateCross(this.getSprite(var19, Direction.DOWN, var18), var28, var29, var13, 0.75F);
                 }
 
-                var3.addOffset(-var21 / 16.0F, -var22 / 16.0F, -var23 / 16.0F);
+                var3.addOffset(-var20 / 16.0F, -var21 / 16.0F, -var22 / 16.0F);
             }
         }
 

@@ -3,6 +3,7 @@ package net.minecraft.item;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.EnderPearlEntity;
+import net.minecraft.stat.Stats;
 import net.minecraft.world.World;
 
 public class EnderPearlItem extends Item {
@@ -23,6 +24,7 @@ public class EnderPearlItem extends Item {
             var2.addEntity(new EnderPearlEntity(var2, var3));
         }
 
+        var3.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
         return var1;
     }
 }

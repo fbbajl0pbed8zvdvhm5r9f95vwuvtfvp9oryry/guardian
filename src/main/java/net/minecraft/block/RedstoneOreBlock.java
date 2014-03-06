@@ -133,6 +133,11 @@ public class RedstoneOreBlock extends Block {
     }
 
     @Override
+    public int getRenderType() {
+        return 43;
+    }
+
+    @Override
     protected ItemStack getSilkTouchDrop(int var1) {
         return new ItemStack(Blocks.REDSTONE_ORE);
     }

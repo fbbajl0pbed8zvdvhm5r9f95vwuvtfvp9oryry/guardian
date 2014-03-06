@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -25,6 +26,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class HopperBlock extends BlockWithBlockEntity {
+    private static final List MODEL_VARIANTS = Lists.newArrayList("down", "north", "south", "west", "east");
     private final Random random = new Random();
     @Environment(EnvType.CLIENT)
     private Sprite hopperOutsideSprite;
@@ -161,7 +163,7 @@ public class HopperBlock extends BlockWithBlockEntity {
 
     @Override
     public int getRenderType() {
-        return 38;
+        return 43;
     }
 
     @Override
@@ -183,7 +185,17 @@ public class HopperBlock extends BlockWithBlockEntity {
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(Direction var1, int var2) {
-        return var1 == Direction.UP ? this.hopperTopSprite : this.hopperOutsideSprite;
+        if (var1 == Direction.UP) {
+            return this.hopperTopSprite;
+        } else {
+            return var1 == Direction.DOWN ? this.hopperInsideSprite : this.hopperOutsideSprite;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     public static Direction getFacing(int var0) {
@@ -210,15 +222,6 @@ public class HopperBlock extends BlockWithBlockEntity {
         this.hopperOutsideSprite = var1.registerSprite("hopper_outside");
         this.hopperTopSprite = var1.registerSprite("hopper_top");
         this.hopperInsideSprite = var1.registerSprite("hopper_inside");
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static Sprite getSprite(String var0) {
-        if (var0.equals("hopper_outside")) {
-            return Blocks.HOPPER.hopperOutsideSprite;
-        } else {
-            return var0.equals("hopper_inside") ? Blocks.HOPPER.hopperInsideSprite : null;
-        }
     }
 
     @Environment(EnvType.CLIENT)

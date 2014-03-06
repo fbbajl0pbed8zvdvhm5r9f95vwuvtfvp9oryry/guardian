@@ -1,5 +1,7 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
+import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -14,6 +16,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public abstract class AbstractPressurePlateBlock extends Block {
+    private static final List MODEL_VARIANTS = Lists.newArrayList("up", "down");
     private final String typeSprite;
 
     protected AbstractPressurePlateBlock(String var1, Material var2) {
@@ -57,6 +60,17 @@ public abstract class AbstractPressurePlateBlock extends Block {
     @Override
     public boolean isCube() {
         return false;
+    }
+
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     @Override

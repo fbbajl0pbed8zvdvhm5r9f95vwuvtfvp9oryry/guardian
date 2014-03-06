@@ -111,7 +111,7 @@ public class CowEntity extends AnimalEntity {
 
     @Override
     public float getEyeHeight() {
-        return 1.3F;
+        return this.height;
     }
 }
 

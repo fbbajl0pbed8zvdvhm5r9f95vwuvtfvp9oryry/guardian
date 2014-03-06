@@ -1,5 +1,7 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
@@ -15,6 +17,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class TrapdoorBlock extends Block {
+    private static final List MODEL_VARIANTS = Lists.newArrayList("bottom", "top", "open_n", "open_s", "open_w", "open_e");
+
     protected TrapdoorBlock(Material var1) {
         super(var1);
         float var2 = 0.5F;
@@ -33,6 +37,12 @@ public class TrapdoorBlock extends Block {
         return false;
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
+    }
+
     @Override
     public boolean canWalkThrough(WorldView var1, BlockPos var2) {
         return !isOpen(var1.getBlockMetadata(var2));
@@ -40,7 +50,7 @@ public class TrapdoorBlock extends Block {
 
     @Override
     public int getRenderType() {
-        return 0;
+        return 43;
     }
 
     @Environment(EnvType.CLIENT)

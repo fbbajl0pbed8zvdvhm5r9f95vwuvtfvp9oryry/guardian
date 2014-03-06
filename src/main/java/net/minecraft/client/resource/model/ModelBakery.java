@@ -1,0 +1,87 @@
+package net.minecraft.client.resource.model;
+
+import com.google.common.base.Charsets;
+import com.google.common.collect.Lists;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.util.ArrayList;
+import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.render.model.block.BlockElement;
+import net.minecraft.client.render.model.block.BlockElementFace;
+import net.minecraft.client.render.model.block.BlockElementFace__Serializer;
+import net.minecraft.client.render.model.block.BlockElement__Serializer;
+import net.minecraft.client.render.model.block.BlockModel;
+import net.minecraft.client.render.model.block.BlockModelDefinition;
+import net.minecraft.client.render.model.block.BlockModelDefinition__Serializer;
+import net.minecraft.client.render.model.block.BlockModelDefinition__Variant;
+import net.minecraft.client.render.model.block.BlockModel__Serializer;
+import net.minecraft.client.resource.Identifier;
+import net.minecraft.client.resource.Resource;
+import net.minecraft.client.resource.manager.ResourceManager;
+import org.apache.commons.io.IOUtils;
+
+@Environment(EnvType.CLIENT)
+public class ModelBakery {
+    private final GsonBuilder gson = new GsonBuilder();
+    private final ResourceManager resourceManager;
+
+    public ModelBakery(ResourceManager var1) {
+        this.resourceManager = var1;
+        this.gson.registerTypeAdapter(BlockElement.class, new BlockElement__Serializer());
+        this.gson.registerTypeAdapter(BlockModel.class, new BlockModel__Serializer());
+        this.gson.registerTypeAdapter(BlockElementFace.class, new BlockElementFace__Serializer());
+        this.gson.registerTypeAdapter(BlockModelDefinition.class, new BlockModelDefinition__Serializer());
+    }
+
+    public BlockModelDefinition loadDefinition(String var1) {
+        Identifier var2 = new Identifier(var1);
+        Identifier var3 = new Identifier(var2.getNamespace(), "models/block/" + var2.getPath() + ".json");
+        ArrayList var4 = Lists.newArrayList();
+
+        try {
+            List var5 = this.resourceManager.getResources(var3);
+
+            for (int var6 = var5.size() - 1; var6 >= 0; var6--) {
+                JsonObject var7 = new JsonParser().parse(new InputStreamReader(((Resource)var5.get(var6)).asStream(), Charsets.UTF_8)).getAsJsonObject();
+                var4.add(this.gson.create().fromJson(var7, BlockModelDefinition.class));
+            }
+        } catch (IOException var8) {
+            throw new RuntimeException("Encountered an exception when loading model definition of model " + var3.toString(), var8);
+        }
+
+        return new BlockModelDefinition(var4);
+    }
+
+    public BlockModel getBlockModel(String var1) {
+        Identifier var3 = new Identifier(var1);
+        Identifier var4 = new Identifier(var3.getNamespace(), "models/block/meshes/" + var3.getPath() + ".json");
+
+        JsonObject var2;
+        try {
+            JsonParser var5 = new JsonParser();
+            Resource var6 = this.resourceManager.getResource(var4);
+            InputStream var7 = var6.asStream();
+            var2 = var5.parse(IOUtils.toString(var7, Charsets.UTF_8)).getAsJsonObject();
+        } catch (Exception var8) {
+            throw new RuntimeException("Encountered an exception when parsing model " + var4.toString() + ": " + var8.toString());
+        }
+
+        return this.gson.create().fromJson(var2, BlockModel.class);
+    }
+
+    public BakedModel bakeModel(BlockModelDefinition__Variant var1) {
+        if (var1 == null) {
+            return null;
+        }
+
+        BlockModel var2 = this.getBlockModel(var1.getParent());
+        return var2.bake(var1);
+    }
+}
+

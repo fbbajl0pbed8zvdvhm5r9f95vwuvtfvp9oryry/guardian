@@ -102,12 +102,7 @@ public class PlayerRenderer extends LivingEntityRenderer {
             ScoreboardObjective var13 = var12.getDisplayObjective(2);
             if (var13 != null) {
                 ScoreboardScore var14 = var12.getScore(var1.getName(), var13);
-                if (var1.isSleeping()) {
-                    this.renderNameTag(var1, var14.get() + " " + var13.getDisplayName(), var2, var4 - 1.5, var6, 64);
-                } else {
-                    this.renderNameTag(var1, var14.get() + " " + var13.getDisplayName(), var2, var4, var6, 64);
-                }
-
+                this.renderNameTag(var1, var14.get() + " " + var13.getDisplayName(), var2, var4, var6, 64);
                 var4 += this.getTextRenderer().fontHeight * 1.15F * var9;
             }
         }
@@ -121,6 +116,7 @@ public class PlayerRenderer extends LivingEntityRenderer {
         PlayerModel var3 = this.getModel();
         this.setModelStatus(var1);
         var3.attackAnimationProgress = 0.0F;
+        var3.sneaking = false;
         var3.setupAnimation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F, var1);
         var3.renderRightArm();
     }

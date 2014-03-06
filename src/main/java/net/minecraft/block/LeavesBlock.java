@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -16,6 +17,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class LeavesBlock extends AbstractLeavesBlock {
+    private static final List MODEL_VARIANTS = Lists.newArrayList("oak", "spruce", "birch", "jungle", "acacia", "dark_oak");
     public static final String[][] SPRITE_NAMES = new String[][]{
         {"leaves_oak", "leaves_spruce", "leaves_birch", "leaves_jungle"},
         {"leaves_oak_opaque", "leaves_spruce_opaque", "leaves_birch_opaque", "leaves_jungle_opaque"}
@@ -70,6 +72,12 @@ public class LeavesBlock extends AbstractLeavesBlock {
         } else {
             return (var2 & 3) == 2 ? this.sprites[this.spriteIndex][2] : this.sprites[this.spriteIndex][0];
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     @Environment(EnvType.CLIENT)

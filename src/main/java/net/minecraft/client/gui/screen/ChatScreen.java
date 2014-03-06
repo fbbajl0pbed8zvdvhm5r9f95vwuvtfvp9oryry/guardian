@@ -39,7 +39,7 @@ import org.lwjgl.opengl.GL11;
 import tv.twitch.chat.ChatUserInfo;
 
 @Environment(EnvType.CLIENT)
-public class ChatScreen extends Screen {
+public class ChatScreen extends Screen implements ConfirmationListener {
     private static final Set WEB_PROTOCOLS = Sets.newHashSet("http", "https");
     private static final Logger LOGGER = LogManager.getLogger();
     private String lastChatMessage = "";

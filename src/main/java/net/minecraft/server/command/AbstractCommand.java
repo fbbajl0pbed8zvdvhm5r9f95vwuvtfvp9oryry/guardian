@@ -19,6 +19,7 @@ import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 
 public abstract class AbstractCommand implements Command {
@@ -147,14 +148,19 @@ public abstract class AbstractCommand implements Command {
 
     public static Entity parseEntity(CommandSource var0, String var1, Class var2) {
         Entity var3 = TargetSelector.selectFirst(var0, var1, var2);
+        MinecraftServer var4 = MinecraftServer.getInstance();
         if (var3 == null) {
-            var3 = MinecraftServer.getInstance().getPlayerManager().get(var1);
+            var3 = var4.getPlayerManager().get(var1);
         }
 
         if (var3 == null) {
             try {
-                var3 = MinecraftServer.getInstance().getEntity(UUID.fromString(var1));
-            } catch (IllegalArgumentException var5) {
+                UUID var5 = Utils.getUuidFromString(var1);
+                var3 = var4.getEntity(var5);
+                if (var3 == null) {
+                    var3 = var4.getPlayerManager().get(var5);
+                }
+            } catch (IllegalArgumentException var6) {
                 throw new EntityNotFoundException("commands.generic.entity.invalidUuid");
             }
         }
@@ -174,6 +180,22 @@ public abstract class AbstractCommand implements Command {
                 throw var3;
             } else {
                 return var1;
+            }
+        }
+    }
+
+    public static String parseEntityName(CommandSource var0, String var1) {
+        try {
+            return parsePlayer(var0, var1).getName();
+        } catch (PlayerNotFoundException var5) {
+            try {
+                return parseEntity(var0, var1).getUuid().toString();
+            } catch (EntityNotFoundException var4) {
+                if (TargetSelector.isValid(var1)) {
+                    throw var4;
+                } else {
+                    return var1;
+                }
             }
         }
     }

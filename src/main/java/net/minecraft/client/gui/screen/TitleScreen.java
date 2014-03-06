@@ -42,7 +42,7 @@ import org.lwjgl.opengl.GLContext;
 import org.lwjgl.util.glu.Project;
 
 @Environment(EnvType.CLIENT)
-public class TitleScreen extends Screen {
+public class TitleScreen extends Screen implements ConfirmationListener {
     private static final AtomicInteger mcoAvailabilityCheckerCount = new AtomicInteger(0);
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Random RANDOM = new Random();
@@ -242,7 +242,7 @@ public class TitleScreen extends Screen {
             WorldStorageSource var2 = this.minecraft.getWorldStorageSource();
             WorldData var3 = var2.getData("Demo_World");
             if (var3 != null) {
-                ConfirmScreen var4 = SelectWorldScreen.createDeleteWorldConfirmationScreen(this, var3.getName(), 12);
+                ConfirmScreen var4 = SelectWorldScreen.getDeleteWarningPrompt(this, var3.getName(), 12);
                 this.minecraft.openScreen(var4);
             }
         }
@@ -250,7 +250,7 @@ public class TitleScreen extends Screen {
 
     private void openRealmsScreen() {
         Session var1 = this.minecraft.getSession();
-        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "14w08a", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "14w10a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             if (var2.clientOutdated()) {
@@ -454,7 +454,7 @@ public class TitleScreen extends Screen {
         GL11.glScalef(var8, var8, var8);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GL11.glPopMatrix();
-        String var9 = "Minecraft 14w08a";
+        String var9 = "Minecraft 14w10a";
         if (this.minecraft.isDemo()) {
             var9 = var9 + " Demo";
         }

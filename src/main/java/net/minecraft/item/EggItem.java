@@ -3,6 +3,7 @@ package net.minecraft.item;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.EggEntity;
+import net.minecraft.stat.Stats;
 import net.minecraft.world.World;
 
 public class EggItem extends Item {
@@ -22,6 +23,7 @@ public class EggItem extends Item {
             var2.addEntity(new EggEntity(var2, var3));
         }
 
+        var3.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
         return var1;
     }
 }

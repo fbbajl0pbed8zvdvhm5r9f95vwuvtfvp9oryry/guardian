@@ -12,6 +12,8 @@ public interface EntityAttributeInstance {
 
     void setBase(double d);
 
+    Collection getModifiers(int i);
+
     Collection getModifiers();
 
     boolean hasModifier(AttributeModifier attributeModifier);

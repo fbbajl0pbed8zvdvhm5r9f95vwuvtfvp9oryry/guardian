@@ -28,7 +28,7 @@ class BrewingStandMenu__PotionSlot extends InventorySlot {
     @Override
     public void onItemRemoved(PlayerEntity var1, ItemStack var2) {
         if (var2.getItem() == Items.POTION && var2.getMetadata() > 0) {
-            this.player.incrementStat(Achievements.BREW_POTION, 1);
+            this.player.incrementStat(Achievements.BREW_POTION);
         }
 
         super.onItemRemoved(var1, var2);

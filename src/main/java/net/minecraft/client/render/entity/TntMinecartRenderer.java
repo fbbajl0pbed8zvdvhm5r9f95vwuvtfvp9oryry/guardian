@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.entity.vehicle.TntMinecartEntity;
 import org.lwjgl.opengl.GL11;
@@ -34,13 +35,14 @@ public class TntMinecartRenderer extends MinecartRenderer {
 
         super.renderBlockInMinecart(var1, var2, var3, var4);
         if (var5 > -1 && var5 / 5 % 2 == 0) {
+            BlockRenderDispatcher var10 = Minecraft.getInstance().getBlockRenderDispatcher();
             GL11.glDisable(3553);
             GL11.glDisable(2896);
             GL11.glEnable(3042);
             GL11.glBlendFunc(770, 772);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, (1.0F - (var5 - var2 + 1.0F) / 100.0F) * 0.8F);
             GL11.glPushMatrix();
-            BlockRenderDispatcher.INSTANCE.renderAsItem(Blocks.TNT, 0, 1.0F);
+            var10.renderAsItem(Blocks.TNT, 0, 1.0F);
             GL11.glPopMatrix();
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             GL11.glDisable(3042);

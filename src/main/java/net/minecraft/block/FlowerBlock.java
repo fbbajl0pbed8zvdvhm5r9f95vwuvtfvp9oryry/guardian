@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -12,6 +13,10 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.Direction;
 
 public class FlowerBlock extends PlantBlock {
+    private static final List RED_MODEL_VARIANTS = Lists.newArrayList(
+        "rose", "orchid", "allium", "houstonia", "tulip_red", "tulip_orange", "tulip_white", "tulip_pink", "daisy"
+    );
+    private static final List YELLOW_MODEL_VARIANTS = Lists.newArrayList("dandelion");
     private static final String[][] SPRITES = new String[][]{
         {"flower_dandelion"},
         {
@@ -47,6 +52,12 @@ public class FlowerBlock extends PlantBlock {
         }
 
         return this.sprites[var2];
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return this.group == 1 ? RED_MODEL_VARIANTS : YELLOW_MODEL_VARIANTS;
     }
 
     @Environment(EnvType.CLIENT)

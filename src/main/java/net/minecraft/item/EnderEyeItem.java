@@ -6,6 +6,7 @@ import net.minecraft.block.EndPortalFrameBlock;
 import net.minecraft.entity.EnderEyeEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.HitResult;
@@ -122,6 +123,8 @@ public class EnderEyeItem extends Item {
                 if (!var3.abilities.creativeMode) {
                     var1.size--;
                 }
+
+                var3.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
             }
         }
 

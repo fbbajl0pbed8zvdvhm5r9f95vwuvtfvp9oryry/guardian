@@ -1,5 +1,7 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
+import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -13,6 +15,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class LadderBlock extends Block {
+    private static final List MODEL_VARIANTS = Lists.newArrayList("north", "south", "west", "east");
+
     protected LadderBlock() {
         super(Material.DECORATION);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
@@ -80,6 +84,12 @@ public class LadderBlock extends Block {
         } else {
             return var1.getBlock(var2.north()).isSolid() ? true : var1.getBlock(var2.south()).isSolid();
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     @Override

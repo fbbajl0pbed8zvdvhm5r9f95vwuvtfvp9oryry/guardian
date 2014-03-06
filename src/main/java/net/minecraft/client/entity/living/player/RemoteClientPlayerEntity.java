@@ -92,6 +92,7 @@ public class RemoteClientPlayerEntity extends ClientPlayerEntity {
         }
 
         this.lastBob = this.bob;
+        this.updateArmSwing();
         float var9 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
         float var2 = (float)Math.atan(-this.velocityY * 0.2F) * 15.0F;
         if (var9 > 0.1F) {

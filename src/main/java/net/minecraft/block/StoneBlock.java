@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -13,6 +14,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.Direction;
 
 public class StoneBlock extends Block {
+    private static final List MODEL_VARIANTS = Lists.newArrayList(
+        "stone", "granite", "granite_smooth", "diorite", "diorite_smooth", "andesite", "andesite_smooth"
+    );
     public static final String[] VARIANTS = new String[]{"stone", "granite", "graniteSmooth", "diorite", "dioriteSmooth", "andesite", "andesiteSmooth"};
     private static final String[] SPRITE_NAMES = new String[]{
         "stone", "stone_granite", "stone_granite_smooth", "stone_diorite", "stone_diorite_smooth", "stone_andesite", "stone_andesite_smooth"
@@ -33,6 +37,12 @@ public class StoneBlock extends Block {
         }
 
         return this.sprites[var2];
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     @Override

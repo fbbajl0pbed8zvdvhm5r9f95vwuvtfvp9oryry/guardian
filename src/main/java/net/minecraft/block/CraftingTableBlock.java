@@ -34,12 +34,9 @@ public class CraftingTableBlock extends Block {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public void registerSprites(SpriteRegistry var1) {
-        this.sprite = var1.registerSprite(this.getSpriteName() + "_side");
-        this.spriteSide = var1.registerSprite(this.getSpriteName() + "_top");
-        this.spriteFront = var1.registerSprite(this.getSpriteName() + "_front");
+    public int getRenderType() {
+        return 43;
     }
 
     @Override
@@ -50,6 +47,14 @@ public class CraftingTableBlock extends Block {
 
         var3.openMenu(new CraftingTableBlock__MenuProvider(var1, var2));
         return true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.sprite = var1.registerSprite(this.getSpriteName() + "_side");
+        this.spriteSide = var1.registerSprite(this.getSpriteName() + "_top");
+        this.spriteFront = var1.registerSprite(this.getSpriteName() + "_front");
     }
 }
 

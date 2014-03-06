@@ -173,8 +173,8 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
         try {
             NbtCompound var2 = new NbtCompound();
             var1.writeNbtWithoutId(var2);
-            File var3 = new File(this.playerDataDir, var1.getName() + ".dat.tmp");
-            File var4 = new File(this.playerDataDir, var1.getName() + ".dat");
+            File var3 = new File(this.playerDataDir, var1.getUuid().toString() + ".dat.tmp");
+            File var4 = new File(this.playerDataDir, var1.getUuid().toString() + ".dat");
             NbtIo.writeCompressed(var2, new FileOutputStream(var3));
             if (var4.exists()) {
                 var4.delete();
@@ -188,25 +188,29 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
 
     @Override
     public NbtCompound loadPlayerData(PlayerEntity var1) {
-        NbtCompound var2 = this.loadPlayerData(var1.getName());
+        NbtCompound var2 = null;
+
+        try {
+            File var3 = new File(this.playerDataDir, var1.getUuid().toString() + ".dat");
+            if (!var3.exists()) {
+                File var4 = new File(this.playerDataDir, var1.getName() + ".dat");
+                if (var4.exists() && var4.isFile()) {
+                    var4.renameTo(var3);
+                }
+            }
+
+            if (var3.exists() && var3.isFile()) {
+                var2 = NbtIo.readCompressed(new FileInputStream(var3));
+            }
+        } catch (Exception var5) {
+            LOGGER.warn("Failed to load player data for " + var1.getName());
+        }
+
         if (var2 != null) {
             var1.readNbt(var2);
         }
 
         return var2;
-    }
-
-    public NbtCompound loadPlayerData(String var1) {
-        try {
-            File var2 = new File(this.playerDataDir, var1 + ".dat");
-            if (var2.exists()) {
-                return NbtIo.readCompressed(new FileInputStream(var2));
-            }
-        } catch (Exception var3) {
-            LOGGER.warn("Failed to load player data for " + var1);
-        }
-
-        return null;
     }
 
     @Override

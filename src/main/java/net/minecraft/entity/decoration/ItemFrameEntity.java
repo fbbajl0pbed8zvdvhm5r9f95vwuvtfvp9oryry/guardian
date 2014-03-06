@@ -53,12 +53,12 @@ public class ItemFrameEntity extends DecorationEntity {
 
     @Override
     public int getWidth() {
-        return 9;
+        return 12;
     }
 
     @Override
     public int getHeight() {
-        return 9;
+        return 12;
     }
 
     @Environment(EnvType.CLIENT)
