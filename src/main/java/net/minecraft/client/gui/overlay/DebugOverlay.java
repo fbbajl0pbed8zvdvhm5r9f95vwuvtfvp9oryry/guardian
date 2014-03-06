@@ -75,7 +75,7 @@ public class DebugOverlay extends GuiElement {
         Entity var2 = this.minecraft.getCamera();
         Direction var3 = var2.getHorizontalFacing();
         ArrayList var4 = Lists.newArrayList(
-            "Minecraft 14w10a (" + this.minecraft.fpsDebugInfo + ")",
+            "Minecraft 14w10b (" + this.minecraft.fpsDebugInfo + ")",
             this.minecraft.worldRenderer.getChunkDebugInfo(),
             this.minecraft.worldRenderer.getEntityDebugInfo(),
             "P: " + this.minecraft.particleManager.getDebugInfo() + ". T: " + this.minecraft.world.getDebugInfo(),

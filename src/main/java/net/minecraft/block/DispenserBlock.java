@@ -31,7 +31,7 @@ import net.minecraft.world.IBlockSource;
 import net.minecraft.world.World;
 
 public class DispenserBlock extends BlockWithBlockEntity {
-    private static final List MODEL_VARIANTS = Lists.newArrayList("north", "south", "west", "east");
+    private static final List MODEL_VARIANTS = Lists.newArrayList("down", "up", "north", "south", "west", "east");
     public static final Registry BEHAVIORS = new DefaultedRegistry(new DispenseItemBehavior());
     protected Random random = new Random();
     @Environment(EnvType.CLIENT)
@@ -97,19 +97,9 @@ public class DispenserBlock extends BlockWithBlockEntity {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerSprites(SpriteRegistry var1) {
-        this.sprite = var1.registerSprite("furnace_side");
-        this.topSprite = var1.registerSprite("furnace_top");
-        this.horizontalSprite = var1.registerSprite(this.getSpriteName() + "_front_horizontal");
-        this.verticalSprite = var1.registerSprite(this.getSpriteName() + "_front_vertical");
     }
 
     @Override
@@ -124,6 +114,15 @@ public class DispenserBlock extends BlockWithBlockEntity {
         }
 
         return true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.sprite = var1.registerSprite("furnace_side");
+        this.topSprite = var1.registerSprite("furnace_top");
+        this.horizontalSprite = var1.registerSprite(this.getSpriteName() + "_front_horizontal");
+        this.verticalSprite = var1.registerSprite(this.getSpriteName() + "_front_vertical");
     }
 
     protected void dispense(World var1, BlockPos var2) {

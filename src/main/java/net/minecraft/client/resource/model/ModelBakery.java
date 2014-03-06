@@ -24,6 +24,9 @@ import net.minecraft.client.render.model.block.BlockModel__Serializer;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.Resource;
 import net.minecraft.client.resource.manager.ResourceManager;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportCategory;
 import org.apache.commons.io.IOUtils;
 
 @Environment(EnvType.CLIENT)
@@ -48,11 +51,19 @@ public class ModelBakery {
             List var5 = this.resourceManager.getResources(var3);
 
             for (int var6 = var5.size() - 1; var6 >= 0; var6--) {
-                JsonObject var7 = new JsonParser().parse(new InputStreamReader(((Resource)var5.get(var6)).asStream(), Charsets.UTF_8)).getAsJsonObject();
-                var4.add(this.gson.create().fromJson(var7, BlockModelDefinition.class));
+                try {
+                    JsonObject var7 = new JsonParser().parse(new InputStreamReader(((Resource)var5.get(var6)).asStream(), Charsets.UTF_8)).getAsJsonObject();
+                    var4.add(this.gson.create().fromJson(var7, BlockModelDefinition.class));
+                } catch (Throwable var10) {
+                    CrashReport var8 = CrashReport.of(var10, "Parsing block model definition");
+                    CrashReportCategory var9 = var8.addCategory("Block model definition being parsed");
+                    var9.add("Base location", var2);
+                    var9.add("Location", var3);
+                    throw new CrashException(var8);
+                }
             }
-        } catch (IOException var8) {
-            throw new RuntimeException("Encountered an exception when loading model definition of model " + var3.toString(), var8);
+        } catch (IOException var11) {
+            throw new RuntimeException("Encountered an exception when loading model definition of model " + var3.toString(), var11);
         }
 
         return new BlockModelDefinition(var4);

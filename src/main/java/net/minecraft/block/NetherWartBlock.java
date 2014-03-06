@@ -1,5 +1,7 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
+import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -13,6 +15,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class NetherWartBlock extends PlantBlock {
+    private static final List MODEL_VARIANTS = Lists.newArrayList("growth_stage0", "growth_stage1", "growth_stage2", "grown");
     @Environment(EnvType.CLIENT)
     private Sprite[] sprites;
 
@@ -51,6 +54,11 @@ public class NetherWartBlock extends PlantBlock {
         } else {
             return var2 > 0 ? this.sprites[1] : this.sprites[0];
         }
+    }
+
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     @Override

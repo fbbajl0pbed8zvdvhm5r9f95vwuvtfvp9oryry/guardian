@@ -31,7 +31,6 @@ public class WoodenSlabBlock extends SlabBlock {
         return Blocks.PLANKS.getSprite(var1, var2 & 7);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return this.doubleSlab ? DOUBLE_MODEL_VARIANTS : SINGLE_MODEL_VARIANTS;

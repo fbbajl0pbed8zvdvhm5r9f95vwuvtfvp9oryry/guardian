@@ -74,10 +74,14 @@ public class LeavesBlock extends AbstractLeavesBlock {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
+    }
+
+    @Override
+    public String[] getVariants() {
+        return VARIANTS;
     }
 
     @Environment(EnvType.CLIENT)
@@ -99,11 +103,6 @@ public class LeavesBlock extends AbstractLeavesBlock {
                 this.sprites[var2][var3] = var1.registerSprite(SPRITE_NAMES[var2][var3]);
             }
         }
-    }
-
-    @Override
-    public String[] getVariants() {
-        return VARIANTS;
     }
 }
 

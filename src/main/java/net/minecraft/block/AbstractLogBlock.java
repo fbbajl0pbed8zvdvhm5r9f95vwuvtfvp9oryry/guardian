@@ -1,5 +1,7 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
+import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -15,12 +17,15 @@ public abstract class AbstractLogBlock extends AxisBlock {
     protected Sprite[] sideSprites;
     @Environment(EnvType.CLIENT)
     protected Sprite[] topSprites;
+    private List modelVariants;
 
     public AbstractLogBlock() {
         super(Material.WOOD);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
         this.setStrength(2.0F);
         this.setSounds(WOOD_SOUNDS);
+        this.modelVariants = Lists.newArrayList(super.getModelVariants());
+        this.modelVariants.add("all_bark");
     }
 
     public static int getLogAxis(int var0) {
@@ -61,6 +66,11 @@ public abstract class AbstractLogBlock extends AxisBlock {
     @Override
     public int getRenderType() {
         return 43;
+    }
+
+    @Override
+    public List getModelVariants() {
+        return this.modelVariants;
     }
 
     @Environment(EnvType.CLIENT)

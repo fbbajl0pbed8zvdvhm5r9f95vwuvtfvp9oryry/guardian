@@ -24,7 +24,7 @@ class BlockRenderDispatcher__VineModelProvider implements BlockModelProvider {
     @Override
     public ModelIdentifier provide(WorldView var1, BlockPos var2) {
         int var3 = (var1.getBlock(var2.up()).blocksAmbientLight() ? 16 : 0) | var1.getBlockMetadata(var2);
-        return (ModelIdentifier)this.models.get(var3 - 1);
+        return (ModelIdentifier)this.models.get(Math.max(var3 - 1, 0));
     }
 }
 

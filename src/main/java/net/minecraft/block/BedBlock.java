@@ -115,10 +115,14 @@ public class BedBlock extends HorizontalFacingBlock {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
+    }
+
+    @Override
+    public int getRenderType() {
+        return 43;
     }
 
     @Environment(EnvType.CLIENT)
@@ -131,11 +135,6 @@ public class BedBlock extends HorizontalFacingBlock {
         this.spritesSide[0] = var1.registerSprite(var2 + "_feet_side");
         this.spritesTop[1] = var1.registerSprite(var2 + "_head_end");
         this.spritesTop[0] = var1.registerSprite(var2 + "_feet_end");
-    }
-
-    @Override
-    public int getRenderType() {
-        return 43;
     }
 
     @Override
@@ -241,17 +240,6 @@ public class BedBlock extends HorizontalFacingBlock {
         return 1;
     }
 
-    @Override
-    public void beforeMinedByPlayer(World var1, BlockPos var2, int var3, PlayerEntity var4) {
-        if (var4.abilities.creativeMode && isHeadOfBed(var3)) {
-            Direction var5 = getFacing(var3);
-            BlockPos var6 = var2.offset(var5.getOpposite());
-            if (var1.getBlock(var6) == this) {
-                var1.removeBlock(var6);
-            }
-        }
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
@@ -262,6 +250,17 @@ public class BedBlock extends HorizontalFacingBlock {
     @Override
     public Item getPickItem(World var1, BlockPos var2) {
         return Items.BED;
+    }
+
+    @Override
+    public void beforeMinedByPlayer(World var1, BlockPos var2, int var3, PlayerEntity var4) {
+        if (var4.abilities.creativeMode && isHeadOfBed(var3)) {
+            Direction var5 = getFacing(var3);
+            BlockPos var6 = var2.offset(var5.getOpposite());
+            if (var1.getBlock(var6) == this) {
+                var1.removeBlock(var6);
+            }
+        }
     }
 }
 

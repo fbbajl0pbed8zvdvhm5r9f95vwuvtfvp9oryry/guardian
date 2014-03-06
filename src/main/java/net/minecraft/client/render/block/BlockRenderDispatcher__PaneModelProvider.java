@@ -37,12 +37,18 @@ class BlockRenderDispatcher__PaneModelProvider implements BlockModelProvider {
 
     @Override
     public ModelIdentifier provide(WorldView var1, BlockPos var2) {
-        PaneBlock var3 = (PaneBlock)var1.getBlock(var2);
-        int var4 = var3.shouldConnectTo(var1.getBlock(var2.north())) ? 8 : 0;
-        int var5 = var3.shouldConnectTo(var1.getBlock(var2.south())) ? 4 : 0;
-        int var6 = var3.shouldConnectTo(var1.getBlock(var2.east())) ? 2 : 0;
-        int var7 = var3.shouldConnectTo(var1.getBlock(var2.west())) ? 1 : 0;
-        return (ModelIdentifier)this.models.get(var4 | var5 | var6 | var7);
+        Block var3 = var1.getBlock(var2);
+        int var4 = 0;
+        if (var3 instanceof PaneBlock) {
+            PaneBlock var5 = (PaneBlock)var3;
+            int var6 = var5.shouldConnectTo(var1.getBlock(var2.north())) ? 8 : 0;
+            int var7 = var5.shouldConnectTo(var1.getBlock(var2.south())) ? 4 : 0;
+            int var8 = var5.shouldConnectTo(var1.getBlock(var2.east())) ? 2 : 0;
+            int var9 = var5.shouldConnectTo(var1.getBlock(var2.west())) ? 1 : 0;
+            var4 = var6 | var7 | var8 | var9;
+        }
+
+        return (ModelIdentifier)this.models.get(var4);
     }
 }
 

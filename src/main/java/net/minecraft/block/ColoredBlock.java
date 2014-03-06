@@ -32,7 +32,6 @@ public class ColoredBlock extends Block {
         return this.blockSprite[var2 % this.blockSprite.length];
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
@@ -51,11 +50,6 @@ public class ColoredBlock extends Block {
         return ~var0 & 15;
     }
 
-    @Override
-    public MapColor getMapColor(int var1) {
-        return MapColor.forDyeColor(var1);
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
@@ -72,6 +66,11 @@ public class ColoredBlock extends Block {
         for (int var2 = 0; var2 < this.blockSprite.length; var2++) {
             this.blockSprite[var2] = var1.registerSprite(this.getSpriteName() + "_" + DyeItem.COLOR_NAMES[getItemMetadataForBlockMetadata(var2)]);
         }
+    }
+
+    @Override
+    public MapColor getMapColor(int var1) {
+        return MapColor.forDyeColor(var1);
     }
 
     @Override

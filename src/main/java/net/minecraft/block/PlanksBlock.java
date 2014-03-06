@@ -33,7 +33,6 @@ public class PlanksBlock extends Block {
         return this.sprites[var2];
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
@@ -42,11 +41,6 @@ public class PlanksBlock extends Block {
     @Override
     public int getDropItemMetadata(int var1) {
         return var1;
-    }
-
-    @Override
-    public int getRenderType() {
-        return 43;
     }
 
     @Environment(EnvType.CLIENT)
@@ -68,6 +62,11 @@ public class PlanksBlock extends Block {
         for (int var2 = 0; var2 < this.sprites.length; var2++) {
             this.sprites[var2] = var1.registerSprite(this.getSpriteName() + "_" + VARIANTS[var2]);
         }
+    }
+
+    @Override
+    public int getRenderType() {
+        return 43;
     }
 }
 

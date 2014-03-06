@@ -73,7 +73,6 @@ public abstract class ButtonBlock extends Block {
         return 43;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
@@ -293,11 +292,6 @@ public abstract class ButtonBlock extends Block {
         var1.updateNeighbors(var2.offset(getFacingFromMetadata(var3).getOpposite()), this);
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerSprites(SpriteRegistry var1) {
-    }
-
     public static Direction getFacingFromMetadata(int var0) {
         var0 &= 7;
         switch (var0) {
@@ -316,6 +310,11 @@ public abstract class ButtonBlock extends Block {
             default:
                 return Direction.UP;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
     }
 
     public static int getMetadataFromFacing(Direction var0) {

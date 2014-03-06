@@ -41,6 +41,11 @@ public class CarpetBlock extends Block {
     }
 
     @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
+    }
+
+    @Override
     public Box getCollisionShape(World var1, BlockPos var2) {
         byte var3 = 0;
         float var4 = 0.0625F;
@@ -52,12 +57,6 @@ public class CarpetBlock extends Block {
             var2.getY() + var3 * var4,
             var2.getZ() + this.maxZ
         );
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelVariants() {
-        return MODEL_VARIANTS;
     }
 
     @Override
@@ -110,15 +109,15 @@ public class CarpetBlock extends Block {
         return !var1.isAir(var2.down());
     }
 
-    @Override
-    public int getDropItemMetadata(int var1) {
-        return var1;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
         return var3 == Direction.UP ? true : super.shouldRenderFace(var1, var2, var3);
+    }
+
+    @Override
+    public int getDropItemMetadata(int var1) {
+        return var1;
     }
 
     @Environment(EnvType.CLIENT)

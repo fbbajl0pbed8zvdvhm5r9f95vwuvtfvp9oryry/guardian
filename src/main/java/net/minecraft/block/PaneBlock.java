@@ -136,13 +136,9 @@ public class PaneBlock extends Block {
         this.setShape(var3, 0.0F, var5, var4, 1.0F, var6);
     }
 
-    public final boolean shouldConnectTo(Block var1) {
-        return var1.isOpaque()
-            || var1 == this
-            || var1 == Blocks.GLASS
-            || var1 == Blocks.STAINED_GLASS
-            || var1 == Blocks.STAINED_GLASS_PANE
-            || var1 instanceof PaneBlock;
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     @Environment(EnvType.CLIENT)
@@ -151,10 +147,13 @@ public class PaneBlock extends Block {
         return var1 == Direction.DOWN ? this.topSprite : this.sprite;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelVariants() {
-        return MODEL_VARIANTS;
+    public final boolean shouldConnectTo(Block var1) {
+        return var1.isOpaque()
+            || var1 == this
+            || var1 == Blocks.GLASS
+            || var1 == Blocks.STAINED_GLASS
+            || var1 == Blocks.STAINED_GLASS_PANE
+            || var1 instanceof PaneBlock;
     }
 
     @Override

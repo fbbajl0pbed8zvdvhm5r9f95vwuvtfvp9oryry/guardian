@@ -100,10 +100,15 @@ public class DoorBlock extends Block {
         return 43;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
+    }
+
+    @Override
+    public Box getCollisionShape(World var1, BlockPos var2) {
+        this.updateShape(var1, var2);
+        return super.getCollisionShape(var1, var2);
     }
 
     @Environment(EnvType.CLIENT)
@@ -111,12 +116,6 @@ public class DoorBlock extends Block {
     public Box getOutlineShape(World var1, BlockPos var2) {
         this.updateShape(var1, var2);
         return super.getOutlineShape(var1, var2);
-    }
-
-    @Override
-    public Box getCollisionShape(World var1, BlockPos var2) {
-        this.updateShape(var1, var2);
-        return super.getCollisionShape(var1, var2);
     }
 
     @Override
@@ -310,12 +309,6 @@ public class DoorBlock extends Block {
         return var4 & 7 | (var3 ? 8 : 0) | (var6 ? 16 : 0) | (var7 ? 32 : 0);
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Item getPickItem(World var1, BlockPos var2) {
-        return this.material == Material.IRON ? Items.IRON_DOOR : Items.WOODEN_DOOR;
-    }
-
     @Override
     public void beforeMinedByPlayer(World var1, BlockPos var2, int var3, PlayerEntity var4) {
         BlockPos var5 = var2.down();
@@ -324,14 +317,20 @@ public class DoorBlock extends Block {
         }
     }
 
-    public static int getMetadataClosedLowerHalf(Direction var0) {
-        return var0.clockwiseY().getIdHorizontal();
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Item getPickItem(World var1, BlockPos var2) {
+        return this.material == Material.IRON ? Items.IRON_DOOR : Items.WOODEN_DOOR;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;
+    }
+
+    public static int getMetadataClosedLowerHalf(Direction var0) {
+        return var0.clockwiseY().getIdHorizontal();
     }
 
     public static Direction getFacing(int var0) {

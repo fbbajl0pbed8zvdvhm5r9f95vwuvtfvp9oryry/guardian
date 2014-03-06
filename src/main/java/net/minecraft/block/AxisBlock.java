@@ -26,7 +26,6 @@ public abstract class AxisBlock extends Block {
         return 43;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
@@ -53,16 +52,15 @@ public abstract class AxisBlock extends Block {
         return var8 | var9;
     }
 
-    @Override
-    public int getDropItemMetadata(int var1) {
-        return var1 & 3;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(Direction var1, int var2) {
         int var3 = var2 & 3;
-        return var1 != Direction.UP && var1 != Direction.DOWN ? this.getSideSprite(var3) : this.getTopSprite(var3);
+        if ((var2 & 12) > 8) {
+            return this.getSideSprite(var3);
+        } else {
+            return var1 != Direction.UP && var1 != Direction.DOWN ? this.getSideSprite(var3) : this.getTopSprite(var3);
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -71,6 +69,11 @@ public abstract class AxisBlock extends Block {
     @Environment(EnvType.CLIENT)
     protected Sprite getTopSprite(int var1) {
         return this.topSprite;
+    }
+
+    @Override
+    public int getDropItemMetadata(int var1) {
+        return var1 & 3;
     }
 
     public int getAxis(int var1) {

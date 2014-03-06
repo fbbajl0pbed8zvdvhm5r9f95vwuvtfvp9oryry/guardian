@@ -54,13 +54,19 @@ class BlockRenderDispatcher__WallModelProvider implements BlockModelProvider {
 
     @Override
     public ModelIdentifier provide(WorldView var1, BlockPos var2) {
-        WallBlock var3 = (WallBlock)var1.getBlock(var2);
-        int var4 = var1.getBlockMetadata(var2) == 1 ? 16 : 0;
-        int var5 = var3.shouldConnectTo(var1, var2.north()) ? 8 : 0;
-        int var6 = var3.shouldConnectTo(var1, var2.south()) ? 4 : 0;
-        int var7 = var3.shouldConnectTo(var1, var2.east()) ? 2 : 0;
-        int var8 = var3.shouldConnectTo(var1, var2.west()) ? 1 : 0;
-        return (ModelIdentifier)this.models.get(var4 | var5 | var6 | var7 | var8);
+        Block var3 = var1.getBlock(var2);
+        int var4 = 0;
+        if (var3 instanceof WallBlock) {
+            WallBlock var5 = (WallBlock)var3;
+            int var6 = var1.getBlockMetadata(var2) == 1 ? 16 : 0;
+            int var7 = var5.shouldConnectTo(var1, var2.north()) ? 8 : 0;
+            int var8 = var5.shouldConnectTo(var1, var2.south()) ? 4 : 0;
+            int var9 = var5.shouldConnectTo(var1, var2.east()) ? 2 : 0;
+            int var10 = var5.shouldConnectTo(var1, var2.west()) ? 1 : 0;
+            var4 = var6 | var7 | var8 | var9 | var10;
+        }
+
+        return (ModelIdentifier)this.models.get(var4);
     }
 }
 

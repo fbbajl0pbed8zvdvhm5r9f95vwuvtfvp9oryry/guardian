@@ -192,7 +192,6 @@ public class HopperBlock extends BlockWithBlockEntity {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
@@ -216,6 +215,10 @@ public class HopperBlock extends BlockWithBlockEntity {
         return InventoryMenu.getAnalogSignal(getHopperBlockEntity(var1, var2));
     }
 
+    public static HopperBlockEntity getHopperBlockEntity(WorldView var0, BlockPos var1) {
+        return (HopperBlockEntity)var0.getBlockEntity(var1);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
@@ -228,10 +231,6 @@ public class HopperBlock extends BlockWithBlockEntity {
     @Override
     public String getItemSpriteName() {
         return "hopper";
-    }
-
-    public static HopperBlockEntity getHopperBlockEntity(WorldView var0, BlockPos var1) {
-        return (HopperBlockEntity)var0.getBlockEntity(var1);
     }
 
     @Environment(EnvType.CLIENT)

@@ -88,7 +88,6 @@ public class DropperBlock extends DispenserBlock {
         return Direction.SOUTH.getId();
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;

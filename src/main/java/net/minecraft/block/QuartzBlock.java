@@ -61,7 +61,6 @@ public class QuartzBlock extends Block {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
@@ -103,6 +102,11 @@ public class QuartzBlock extends Block {
         return 43;
     }
 
+    @Override
+    public MapColor getMapColor(int var1) {
+        return MapColor.QUARTZ;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
@@ -128,11 +132,6 @@ public class QuartzBlock extends Block {
         this.chiseledTopSprite = var1.registerSprite(this.getSpriteName() + "_" + "chiseled_top");
         this.linesTopSprite = var1.registerSprite(this.getSpriteName() + "_" + "lines_top");
         this.bottomSprite = var1.registerSprite(this.getSpriteName() + "_" + "bottom");
-    }
-
-    @Override
-    public MapColor getMapColor(int var1) {
-        return MapColor.QUARTZ;
     }
 }
 

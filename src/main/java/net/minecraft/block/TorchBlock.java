@@ -42,7 +42,6 @@ public class TorchBlock extends Block {
         return 43;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return Lists.newArrayList("standing", "wall_n", "wall_s", "wall_e", "wall_w");

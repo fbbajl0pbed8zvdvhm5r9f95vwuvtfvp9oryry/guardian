@@ -54,10 +54,14 @@ public class FlowerBlock extends PlantBlock {
         return this.sprites[var2];
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return this.group == 1 ? RED_MODEL_VARIANTS : YELLOW_MODEL_VARIANTS;
+    }
+
+    @Override
+    public int getDropItemMetadata(int var1) {
+        return var1;
     }
 
     @Environment(EnvType.CLIENT)
@@ -70,9 +74,12 @@ public class FlowerBlock extends PlantBlock {
         }
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getDropItemMetadata(int var1) {
-        return var1;
+    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
+        for (int var4 = 0; var4 < this.sprites.length; var4++) {
+            var3.add(new ItemStack(var1, 1, var4));
+        }
     }
 
     public static FlowerBlock getFlower(String var0) {
@@ -89,14 +96,6 @@ public class FlowerBlock extends PlantBlock {
         }
 
         return null;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
-        for (int var4 = 0; var4 < this.sprites.length; var4++) {
-            var3.add(new ItemStack(var1, 1, var4));
-        }
     }
 
     public static int getFlowerVariant(String var0) {

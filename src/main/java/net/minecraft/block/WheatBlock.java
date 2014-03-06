@@ -1,5 +1,7 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
+import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -15,6 +17,9 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class WheatBlock extends PlantBlock implements Fertilizable {
+    private static final List MODEL_VARIANTS = Lists.newArrayList(
+        "growth_stage0", "growth_stage1", "growth_stage2", "growth_stage3", "growth_stage4", "growth_stage5", "growth_stage6", "grown"
+    );
     @Environment(EnvType.CLIENT)
     private Sprite[] blockSprite;
 
@@ -107,6 +112,11 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
+    }
+
+    @Override
     public int getRenderType() {
         return 43;
     }
@@ -145,6 +155,11 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
         return 1;
     }
 
+    @Override
+    public boolean canGrow(World var1, BlockPos var2, boolean var3) {
+        return var1.getBlockMetadata(var2) != 7;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public Item getPickItem(World var1, BlockPos var2) {
@@ -159,11 +174,6 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
         for (int var2 = 0; var2 < this.blockSprite.length; var2++) {
             this.blockSprite[var2] = var1.registerSprite(this.getSpriteName() + "_stage_" + var2);
         }
-    }
-
-    @Override
-    public boolean canGrow(World var1, BlockPos var2, boolean var3) {
-        return var1.getBlockMetadata(var2) != 7;
     }
 
     @Override

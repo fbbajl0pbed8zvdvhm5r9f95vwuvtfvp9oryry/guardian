@@ -1,6 +1,7 @@
 package net.minecraft.server;
 
 import com.google.common.base.Charsets;
+import com.google.common.collect.Iterators;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.io.Files;
@@ -12,6 +13,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.text.ParseException;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -59,7 +61,7 @@ public class UserConverter {
             } else if (!var1.isSingleplayer() && var1.isOnlineMode()) {
                 ArrayList var3 = Lists.newArrayList();
                 UserConverter__0725254 var4 = new UserConverter__0725254(var1, var3);
-                findProfiles(var1, new String[]{var0}, var4);
+                findProfiles(var1, Lists.newArrayList(var0), var4);
                 return var3.size() > 0 ? ((GameProfile)var3.get(0)).getId() : "";
             } else {
                 return PlayerEntity.getUuid(new GameProfile(null, var0)).toString();
@@ -69,14 +71,15 @@ public class UserConverter {
         }
     }
 
-    private static void findProfiles(MinecraftServer var0, String[] var1, ProfileLookupCallback var2) {
+    private static void findProfiles(MinecraftServer var0, Collection var1, ProfileLookupCallback var2) {
+        String[] var3 = Iterators.toArray(Iterators.filter(var1.iterator(), new UserConverter__8010427()), String.class);
         if (var0.isOnlineMode()) {
-            var0.getGameProfileRepository().findProfilesByNames(var1, Agent.MINECRAFT, var2);
+            var0.getGameProfileRepository().findProfilesByNames(var3, Agent.MINECRAFT, var2);
         } else {
-            for (String var6 : var1) {
-                UUID var7 = PlayerEntity.getUuid(new GameProfile(null, var6));
-                GameProfile var8 = new GameProfile(var7.toString(), var6);
-                var2.onProfileLookupSucceeded(var8);
+            for (String var5 : var1) {
+                UUID var6 = PlayerEntity.getUuid(new GameProfile(null, var5));
+                GameProfile var7 = new GameProfile(var6.toString(), var5);
+                var2.onProfileLookupSucceeded(var7);
             }
         }
     }
@@ -97,7 +100,7 @@ public class UserConverter {
                 HashMap var2 = Maps.newHashMap();
                 parsePlayerList(PLAYER_BANS_FILE, var2);
                 UserConverter__6656922 var3 = new UserConverter__6656922(var0, var2, var1);
-                findProfiles(var0, var2.keySet().toArray(new String[var2.size()]), var3);
+                findProfiles(var0, var2.keySet(), var3);
                 var1.save();
                 markUserListConverted(PLAYER_BANS_FILE);
                 return true;
@@ -171,7 +174,7 @@ public class UserConverter {
             try {
                 List var2 = Files.readLines(OPS_FILE, Charsets.UTF_8);
                 UserConverter__8494773 var3 = new UserConverter__8494773(var0, var1);
-                findProfiles(var0, var2.toArray(new String[var2.size()]), var3);
+                findProfiles(var0, var2, var3);
                 var1.save();
                 markUserListConverted(OPS_FILE);
                 return true;
@@ -202,7 +205,7 @@ public class UserConverter {
             try {
                 List var2 = Files.readLines(WHITELIST_FILE, Charsets.UTF_8);
                 UserConverter__2617738 var3 = new UserConverter__2617738(var0, var1);
-                findProfiles(var0, var2.toArray(new String[var2.size()]), var3);
+                findProfiles(var0, var2, var3);
                 var1.save();
                 markUserListConverted(WHITELIST_FILE);
                 return true;
@@ -223,27 +226,31 @@ public class UserConverter {
         File var2 = getWorldPlayersDir(var1);
         File var3 = new File(var2.getParentFile(), "playerdata");
         File var4 = new File(var2.getParentFile(), "unknownplayers");
-        File[] var5 = var2.listFiles();
-        ArrayList var6 = Lists.newArrayList();
+        if (var2.exists() && var2.isDirectory()) {
+            File[] var5 = var2.listFiles();
+            ArrayList var6 = Lists.newArrayList();
 
-        for (File var10 : var5) {
-            String var11 = var10.getName();
-            if (var11.toLowerCase(Locale.ROOT).endsWith(".dat")) {
-                String var12 = var11.substring(0, var11.length() - ".dat".length());
-                if (var12.length() > 0) {
-                    var6.add(var12);
+            for (File var10 : var5) {
+                String var11 = var10.getName();
+                if (var11.toLowerCase(Locale.ROOT).endsWith(".dat")) {
+                    String var12 = var11.substring(0, var11.length() - ".dat".length());
+                    if (var12.length() > 0) {
+                        var6.add(var12);
+                    }
                 }
             }
-        }
 
-        try {
-            String[] var14 = var6.toArray(new String[var6.size()]);
-            UserConverter__9795744 var15 = new UserConverter__9795744(var0, var3, var4, var2, var14);
-            findProfiles(var0, var14, var15);
+            try {
+                String[] var14 = var6.toArray(new String[var6.size()]);
+                UserConverter__9795744 var15 = new UserConverter__9795744(var0, var3, var4, var2, var14);
+                findProfiles(var0, Lists.newArrayList(var14), var15);
+                return true;
+            } catch (UserConverter__ConversionException var13) {
+                LOGGER.error("Conversion failed, please try again later", var13);
+                return false;
+            }
+        } else {
             return true;
-        } catch (UserConverter__ConversionException var13) {
-            LOGGER.error("Conversion failed, please try again later", var13);
-            return false;
         }
     }
 

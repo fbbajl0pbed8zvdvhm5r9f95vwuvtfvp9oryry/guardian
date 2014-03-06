@@ -169,7 +169,6 @@ public class DetectorRailBlock extends AbstractRailBlock {
         return (var2 & 8) != 0 ? this.sprites[1] : this.sprites[0];
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;

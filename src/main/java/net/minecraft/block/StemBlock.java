@@ -174,28 +174,6 @@ public class StemBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public void dropItems(World var1, BlockPos var2, int var3, float var4, int var5) {
-        super.dropItems(var1, var2, var3, var4, var5);
-        if (!var1.isClient) {
-            Item var6 = null;
-            if (this.plant == Blocks.PUMPKIN) {
-                var6 = Items.PUMPKIN_SEEDS;
-            }
-
-            if (this.plant == Blocks.MELON_BLOCK) {
-                var6 = Items.MELON_SEEDS;
-            }
-
-            for (int var7 = 0; var7 < 3; var7++) {
-                if (var1.random.nextInt(15) <= var3) {
-                    this.dropItem(var1, var2, new ItemStack(var6));
-                }
-            }
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
     }
@@ -217,6 +195,27 @@ public class StemBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
+    public void dropItems(World var1, BlockPos var2, int var3, float var4, int var5) {
+        super.dropItems(var1, var2, var3, var4, var5);
+        if (!var1.isClient) {
+            Item var6 = null;
+            if (this.plant == Blocks.PUMPKIN) {
+                var6 = Items.PUMPKIN_SEEDS;
+            }
+
+            if (this.plant == Blocks.MELON_BLOCK) {
+                var6 = Items.MELON_SEEDS;
+            }
+
+            for (int var7 = 0; var7 < 3; var7++) {
+                if (var1.random.nextInt(15) <= var3) {
+                    this.dropItem(var1, var2, new ItemStack(var6));
+                }
+            }
+        }
+    }
+
+    @Override
     public Item getDropItem(int var1, Random var2, int var3) {
         return null;
     }
@@ -224,6 +223,11 @@ public class StemBlock extends PlantBlock implements Fertilizable {
     @Override
     public int getBaseDropCount(Random var1) {
         return 1;
+    }
+
+    @Override
+    public boolean canGrow(World var1, BlockPos var2, boolean var3) {
+        return var1.getBlockMetadata(var2) != 7;
     }
 
     @Environment(EnvType.CLIENT)
@@ -247,11 +251,6 @@ public class StemBlock extends PlantBlock implements Fertilizable {
     @Override
     public Sprite getSprite(Direction var1, int var2) {
         return var1 == Direction.DOWN ? this.sprite : this.connectedSprite;
-    }
-
-    @Override
-    public boolean canGrow(World var1, BlockPos var2, boolean var3) {
-        return var1.getBlockMetadata(var2) != 7;
     }
 
     @Override

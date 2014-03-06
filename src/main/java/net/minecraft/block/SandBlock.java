@@ -26,10 +26,14 @@ public class SandBlock extends FallingBlock {
         return var2 == 1 ? redSandSprite : sandSprite;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
+    }
+
+    @Override
+    public int getDropItemMetadata(int var1) {
+        return var1;
     }
 
     @Environment(EnvType.CLIENT)
@@ -39,21 +43,16 @@ public class SandBlock extends FallingBlock {
         redSandSprite = var1.registerSprite("red_sand");
     }
 
-    @Override
-    public int getDropItemMetadata(int var1) {
-        return var1;
-    }
-
-    @Override
-    public MapColor getMapColor(int var1) {
-        return var1 == 1 ? MapColor.DIRT : MapColor.SAND;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
         var3.add(new ItemStack(var1, 1, 0));
         var3.add(new ItemStack(var1, 1, 1));
+    }
+
+    @Override
+    public MapColor getMapColor(int var1) {
+        return var1 == 1 ? MapColor.DIRT : MapColor.SAND;
     }
 
     @Override

@@ -42,10 +42,14 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
         return this.sprites[var2];
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
+    }
+
+    @Override
+    public boolean canSurvive(World var1, BlockPos var2) {
+        return this.canBePlacedOn(var1.getBlock(var2.down()));
     }
 
     @Environment(EnvType.CLIENT)
@@ -54,16 +58,6 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
         double var1 = 0.5;
         double var3 = 1.0;
         return GrassColors.getColor(var1, var3);
-    }
-
-    @Override
-    public boolean canSurvive(World var1, BlockPos var2) {
-        return this.canBePlacedOn(var1.getBlock(var2.down()));
-    }
-
-    @Override
-    public Item getDropItem(int var1, Random var2, int var3) {
-        return var2.nextInt(8) == 0 ? Items.WHEAT_SEEDS : null;
     }
 
     @Environment(EnvType.CLIENT)
@@ -77,6 +71,11 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
     public int getColor(WorldView var1, BlockPos var2) {
         int var3 = var1.getBlockMetadata(var2);
         return var3 == 0 ? 16777215 : var1.getBiome(var2).getGrassColor(var2);
+    }
+
+    @Override
+    public Item getDropItem(int var1, Random var2, int var3) {
+        return var2.nextInt(8) == 0 ? Items.WHEAT_SEEDS : null;
     }
 
     @Override
@@ -99,12 +98,6 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
         return var1.getBlockMetadata(var2);
     }
 
-    @Override
-    public boolean canGrow(World var1, BlockPos var2, boolean var3) {
-        int var4 = var1.getBlockMetadata(var2);
-        return var4 != 0;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
@@ -121,6 +114,12 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
         for (int var2 = 0; var2 < this.sprites.length; var2++) {
             this.sprites[var2] = var1.registerSprite(SPRITE_NAMES[var2]);
         }
+    }
+
+    @Override
+    public boolean canGrow(World var1, BlockPos var2, boolean var3) {
+        int var4 = var1.getBlockMetadata(var2);
+        return var4 != 0;
     }
 
     @Override

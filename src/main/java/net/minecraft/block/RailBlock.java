@@ -27,17 +27,9 @@ public class RailBlock extends AbstractRailBlock {
         return var2 >= 6 ? this.turnedSprite : this.sprite;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerSprites(SpriteRegistry var1) {
-        super.registerSprites(var1);
-        this.turnedSprite = var1.registerSprite(this.getSpriteName() + "_turned");
     }
 
     @Override
@@ -45,6 +37,13 @@ public class RailBlock extends AbstractRailBlock {
         if (var5.isSignalSource() && new AbstractRailBlock__RailNode(this, var1, var2).countConnections() == 3) {
             this.updateShape(var1, var2, false);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        super.registerSprites(var1);
+        this.turnedSprite = var1.registerSprite(this.getSpriteName() + "_turned");
     }
 }
 

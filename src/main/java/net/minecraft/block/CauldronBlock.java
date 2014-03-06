@@ -50,19 +50,9 @@ public class CauldronBlock extends Block {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerSprites(SpriteRegistry var1) {
-        this.spriteInner = var1.registerSprite(this.getSpriteName() + "_" + "inner");
-        this.spriteTop = var1.registerSprite(this.getSpriteName() + "_top");
-        this.spriteBottom = var1.registerSprite(this.getSpriteName() + "_" + "bottom");
-        this.sprite = var1.registerSprite(this.getSpriteName() + "_side");
     }
 
     @Override
@@ -79,6 +69,15 @@ public class CauldronBlock extends Block {
         this.setShape(0.0F, 0.0F, 1.0F - var6, 1.0F, 1.0F, 1.0F);
         super.addCollisions(var1, var2, var3, var4, var5);
         this.resetShape();
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.spriteInner = var1.registerSprite(this.getSpriteName() + "_" + "inner");
+        this.spriteTop = var1.registerSprite(this.getSpriteName() + "_top");
+        this.spriteBottom = var1.registerSprite(this.getSpriteName() + "_" + "bottom");
+        this.sprite = var1.registerSprite(this.getSpriteName() + "_side");
     }
 
     @Override
@@ -184,15 +183,15 @@ public class CauldronBlock extends Block {
         return Items.CAULDRON;
     }
 
+    @Override
+    public boolean isAnalogSignalSource() {
+        return true;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public Item getPickItem(World var1, BlockPos var2) {
         return Items.CAULDRON;
-    }
-
-    @Override
-    public boolean isAnalogSignalSource() {
-        return true;
     }
 
     @Override

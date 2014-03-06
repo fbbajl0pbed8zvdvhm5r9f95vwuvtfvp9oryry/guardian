@@ -52,7 +52,6 @@ public class PumpkinBlock extends HorizontalFacingBlock {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
@@ -163,17 +162,17 @@ public class PumpkinBlock extends HorizontalFacingBlock {
         var1.setBlockMetadata(var2, var5, 2);
     }
 
-    @Override
-    public int getRenderType() {
-        return 43;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
         this.faceSprite = var1.registerSprite(this.getSpriteName() + "_face_" + (this.lit ? "on" : "off"));
         this.topSprite = var1.registerSprite(this.getSpriteName() + "_top");
         this.sprite = var1.registerSprite(this.getSpriteName() + "_side");
+    }
+
+    @Override
+    public int getRenderType() {
+        return 43;
     }
 }
 

@@ -76,6 +76,11 @@ public class LadderBlock extends Block {
     }
 
     @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
+    }
+
+    @Override
     public boolean canBePlaced(World var1, BlockPos var2) {
         if (var1.getBlock(var2.west()).isSolid()) {
             return true;
@@ -84,12 +89,6 @@ public class LadderBlock extends Block {
         } else {
             return var1.getBlock(var2.north()).isSolid() ? true : var1.getBlock(var2.south()).isSolid();
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelVariants() {
-        return MODEL_VARIANTS;
     }
 
     @Override
