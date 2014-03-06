@@ -8,7 +8,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Block__Sounds;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.FenceBlock;
 import net.minecraft.block.LiquidBlock;
+import net.minecraft.block.WallBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.enchantment.ProtectionEnchantment;
 import net.minecraft.entity.damage.DamageSource;
@@ -576,7 +578,7 @@ public abstract class Entity {
             if (var50.getMaterial() == Material.AIR) {
                 Block var30 = this.world.getBlock(var28.down());
                 int var52 = var30.getRenderType();
-                if (var52 == 11 || var52 == 32 || var52 == 21) {
+                if (var30 instanceof FenceBlock || var30 instanceof WallBlock || var52 == 21) {
                     var50 = var30;
                     var28 = var28.down();
                 }
@@ -1597,7 +1599,7 @@ public abstract class Entity {
     }
 
     public boolean isInvulnerable(DamageSource var1) {
-        return this.invulnerable && var1 != DamageSource.OUT_OF_WORLD;
+        return this.invulnerable && var1 != DamageSource.OUT_OF_WORLD && !var1.isCreativePlayer();
     }
 
     public void copyPositionAndRotationFrom(Entity var1) {

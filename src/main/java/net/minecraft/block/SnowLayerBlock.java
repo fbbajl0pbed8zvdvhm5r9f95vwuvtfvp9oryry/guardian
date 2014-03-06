@@ -1,5 +1,7 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
+import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -19,6 +21,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class SnowLayerBlock extends Block {
+    private static final List MODEL_VARIANTS = Lists.newArrayList("height2", "height4", "height6", "height8", "height10", "height12", "height14");
+
     protected SnowLayerBlock() {
         super(Material.SNOW_LAYER);
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.125F, 1.0F);
@@ -55,6 +59,17 @@ public class SnowLayerBlock extends Block {
     @Override
     public boolean isCube() {
         return false;
+    }
+
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     @Override
@@ -107,7 +122,7 @@ public class SnowLayerBlock extends Block {
         int var5 = var4 & 7;
         this.dropItem(var1, var3, new ItemStack(Items.SNOWBALL, var5 + 1, 0));
         var1.removeBlock(var3);
-        var2.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)], 1);
+        var2.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)]);
     }
 
     @Override

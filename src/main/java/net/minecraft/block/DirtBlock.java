@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -15,6 +16,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class DirtBlock extends Block {
+    private static final List MODEL_VARIANTS = Lists.newArrayList("dirt", "podzol");
     public static final String[] VARIANTS = new String[]{"default", "default", "podzol"};
     @Environment(EnvType.CLIENT)
     private Sprite spriteTop;
@@ -65,6 +67,12 @@ public class DirtBlock extends Block {
         }
 
         return this.sprite;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     @Override

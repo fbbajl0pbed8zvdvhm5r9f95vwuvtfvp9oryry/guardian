@@ -49,6 +49,7 @@ public class ModifiableEntityAttributeInstance implements EntityAttributeInstanc
         }
     }
 
+    @Override
     public Collection getModifiers(int var1) {
         return (Collection)this.modifiersByOperation.get(var1);
     }
@@ -92,7 +93,7 @@ public class ModifiableEntityAttributeInstance implements EntityAttributeInstanc
         this.markDirty();
     }
 
-    private void markDirty() {
+    protected void markDirty() {
         this.dirty = true;
         this.container.track(this);
     }
@@ -140,21 +141,34 @@ public class ModifiableEntityAttributeInstance implements EntityAttributeInstanc
     private double computeValue() {
         double var1 = this.getBase();
 
-        for (AttributeModifier var4 : this.getModifiers(0)) {
+        for (AttributeModifier var4 : this.getAppliedModifiers(0)) {
             var1 += var4.get();
         }
 
         double var7 = var1;
 
-        for (AttributeModifier var6 : this.getModifiers(1)) {
+        for (AttributeModifier var6 : this.getAppliedModifiers(1)) {
             var7 += var1 * var6.get();
         }
 
-        for (AttributeModifier var9 : this.getModifiers(2)) {
+        for (AttributeModifier var9 : this.getAppliedModifiers(2)) {
             var7 *= 1.0 + var9.get();
         }
 
         return this.attribute.clamp(var7);
+    }
+
+    private Collection getAppliedModifiers(int var1) {
+        HashSet var2 = Sets.newHashSet(this.getModifiers(var1));
+
+        for (EntityAttribute var3 = this.attribute.getParent(); var3 != null; var3 = var3.getParent()) {
+            EntityAttributeInstance var4 = this.container.get(var3);
+            if (var4 != null) {
+                var2.addAll(var4.getModifiers(var1));
+            }
+        }
+
+        return var2;
     }
 }
 

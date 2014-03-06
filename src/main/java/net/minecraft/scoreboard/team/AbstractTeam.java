@@ -1,5 +1,6 @@
 package net.minecraft.scoreboard.team;
 
+import java.util.Collection;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -17,7 +18,11 @@ public abstract class AbstractTeam {
 
     public abstract boolean allowFriendlyFire();
 
+    public abstract Collection getMembers();
+
     @Environment(EnvType.CLIENT)
     public abstract AbstractTeam__Visibility getNameTagVisibility();
+
+    public abstract AbstractTeam__Visibility getDeathMessageVisibility();
 }
 

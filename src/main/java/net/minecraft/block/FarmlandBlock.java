@@ -1,5 +1,7 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
+import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -16,6 +18,9 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class FarmlandBlock extends Block {
+    private static final List MODEL_VARIANTS = Lists.newArrayList(
+        "dry", "dry_moist1", "dry_moist2", "dry_moist3", "dry_moist4", "dry_moist5", "dry_moist6", "moist"
+    );
     @Environment(EnvType.CLIENT)
     private Sprite spriteWet;
     @Environment(EnvType.CLIENT)
@@ -43,6 +48,11 @@ public class FarmlandBlock extends Block {
         return false;
     }
 
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(Direction var1, int var2) {
@@ -51,6 +61,12 @@ public class FarmlandBlock extends Block {
         } else {
             return Blocks.DIRT.getSprite(var1);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     @Override

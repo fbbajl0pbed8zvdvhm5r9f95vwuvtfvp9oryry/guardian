@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -19,11 +20,23 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class AnvilBlock extends FallingBlock {
+    private static final List MODEL_VARIANTS = Lists.newArrayList(
+        "undamaged_s",
+        "undamaged_w",
+        "undamaged_n",
+        "undamaged_e",
+        "slightly_damaged_s",
+        "slightly_damaged_w",
+        "slightly_damaged_n",
+        "slightly_damaged_e",
+        "very_damaged_s",
+        "very_damaged_w",
+        "very_damaged_n",
+        "very_damaged_e"
+    );
     private int facingMask = 3;
     public static final String[] VARIANTS = new String[]{"intact", "slightlyDamaged", "veryDamaged"};
     private static final String[] TOP_SPRITE_NAMES = new String[]{"anvil_top_damaged_0", "anvil_top_damaged_1", "anvil_top_damaged_2"};
-    @Environment(EnvType.CLIENT)
-    public int currentRenderPart;
     @Environment(EnvType.CLIENT)
     private Sprite[] topSprites;
 
@@ -46,12 +59,18 @@ public class AnvilBlock extends FallingBlock {
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(Direction var1, int var2) {
-        if (this.currentRenderPart == 3 && var1 == Direction.UP) {
+        if (var1 == Direction.UP) {
             int var3 = this.getDamage(var2);
             return this.topSprites[var3 % this.topSprites.length];
         } else {
             return this.sprite;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     @Environment(EnvType.CLIENT)
@@ -92,7 +111,7 @@ public class AnvilBlock extends FallingBlock {
 
     @Override
     public int getRenderType() {
-        return 35;
+        return 43;
     }
 
     @Override

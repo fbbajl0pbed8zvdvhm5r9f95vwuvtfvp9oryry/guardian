@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -15,6 +16,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class QuartzBlock extends Block {
+    private static final List MODEL_VARIANTS = Lists.newArrayList("upright", "side_n", "side_e");
     public static final String[] VARIANTS = new String[]{"default", "chiseled", "lines"};
     private static final String[] SPRITE_NAMES = new String[]{"side", "chiseled", "lines", null, null};
     @Environment(EnvType.CLIENT)
@@ -37,7 +39,11 @@ public class QuartzBlock extends Block {
     @Override
     public Sprite getSprite(Direction var1, int var2) {
         if (var2 != 2 && var2 != 3 && var2 != 4) {
-            if (var1 != Direction.UP && (var1 != Direction.DOWN || var2 != 1)) {
+            if (var2 != 1 || var1 != Direction.UP && var1 != Direction.DOWN) {
+                if (var1 == Direction.UP) {
+                    return this.topSprite;
+                }
+
                 if (var1 == Direction.DOWN) {
                     return this.bottomSprite;
                 }
@@ -48,17 +54,17 @@ public class QuartzBlock extends Block {
 
                 return this.sideSprites[var2];
             } else {
-                return var2 == 1 ? this.chiseledTopSprite : this.topSprite;
-            }
-        } else if (var2 != 2 || var1 != Direction.UP && var1 != Direction.DOWN) {
-            if (var2 != 3 || var1 != Direction.EAST && var1 != Direction.WEST) {
-                return var2 != 4 || var1 != Direction.NORTH && var1 != Direction.SOUTH ? this.sideSprites[var2] : this.linesTopSprite;
-            } else {
-                return this.linesTopSprite;
+                return this.chiseledTopSprite;
             }
         } else {
-            return this.linesTopSprite;
+            return var1 != Direction.UP && var1 != Direction.DOWN ? this.sideSprites[var2] : this.linesTopSprite;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     @Override
@@ -94,7 +100,7 @@ public class QuartzBlock extends Block {
 
     @Override
     public int getRenderType() {
-        return 39;
+        return 43;
     }
 
     @Environment(EnvType.CLIENT)

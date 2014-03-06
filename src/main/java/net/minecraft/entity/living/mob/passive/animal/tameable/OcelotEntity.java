@@ -49,7 +49,7 @@ public class OcelotEntity extends TameableEntity {
         this.goalSelector.addGoal(9, new AnimalBreedGoal(this, 0.8));
         this.goalSelector.addGoal(10, new WanderAroundGoal(this, 0.8));
         this.goalSelector.addGoal(11, new LookAtEntityGoal(this, PlayerEntity.class, 10.0F));
-        this.targetSelector.addGoal(1, new UntamedActiveTargetGoal(this, ChickenEntity.class, 750, false));
+        this.targetSelector.addGoal(1, new UntamedActiveTargetGoal(this, ChickenEntity.class, false));
     }
 
     @Override
@@ -162,7 +162,7 @@ public class OcelotEntity extends TameableEntity {
     public boolean interactMob(PlayerEntity var1) {
         ItemStack var2 = var1.inventory.getSelectedItem();
         if (this.isTamed()) {
-            if (var1.getName().equalsIgnoreCase(this.getOwnerName()) && !this.world.isClient && !this.isBreedingItem(var2)) {
+            if (this.isOwner(var1) && !this.world.isClient && !this.isBreedingItem(var2)) {
                 this.sitGoal.setEnabledWithOwner(!this.isSitting());
             }
         } else if (this.temptGoal.isActive() && var2 != null && var2.getItem() == Items.FISH && var1.squaredDistanceTo(this) < 9.0) {
@@ -178,7 +178,7 @@ public class OcelotEntity extends TameableEntity {
                 if (this.random.nextInt(3) == 0) {
                     this.setTamed(true);
                     this.setCatVariant(1 + this.world.random.nextInt(3));
-                    this.setOwnerName(var1.getName());
+                    this.setOwnerName(var1.getUuid().toString());
                     this.addTamingParticles(true);
                     this.sitGoal.setEnabledWithOwner(true);
                     this.world.doEntityEvent(this, (byte)7);

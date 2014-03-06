@@ -9,16 +9,16 @@ import org.apache.logging.log4j.Logger;
 
 public class EntityAttributes {
     private static final Logger LOGGER = LogManager.getLogger();
-    public static final EntityAttribute MAX_HEALTH = new RangedEntityAttribute("generic.maxHealth", 20.0, 0.0, Double.MAX_VALUE)
+    public static final EntityAttribute MAX_HEALTH = new RangedEntityAttribute(null, "generic.maxHealth", 20.0, 0.0, Double.MAX_VALUE)
         .setDisplayName("Max Health")
         .setTrackable(true);
-    public static final EntityAttribute FOLLOW_RANGE = new RangedEntityAttribute("generic.followRange", 32.0, 0.0, 2048.0).setDisplayName("Follow Range");
-    public static final EntityAttribute KNOCKBACK_RESISTANCE = new RangedEntityAttribute("generic.knockbackResistance", 0.0, 0.0, 1.0)
+    public static final EntityAttribute FOLLOW_RANGE = new RangedEntityAttribute(null, "generic.followRange", 32.0, 0.0, 2048.0).setDisplayName("Follow Range");
+    public static final EntityAttribute KNOCKBACK_RESISTANCE = new RangedEntityAttribute(null, "generic.knockbackResistance", 0.0, 0.0, 1.0)
         .setDisplayName("Knockback Resistance");
-    public static final EntityAttribute MOVEMENT_SPEED = new RangedEntityAttribute("generic.movementSpeed", 0.7F, 0.0, Double.MAX_VALUE)
+    public static final EntityAttribute MOVEMENT_SPEED = new RangedEntityAttribute(null, "generic.movementSpeed", 0.7F, 0.0, Double.MAX_VALUE)
         .setDisplayName("Movement Speed")
         .setTrackable(true);
-    public static final EntityAttribute ATTACK_DAMAGE = new RangedEntityAttribute("generic.attackDamage", 2.0, 0.0, Double.MAX_VALUE);
+    public static final EntityAttribute ATTACK_DAMAGE = new RangedEntityAttribute(null, "generic.attackDamage", 2.0, 0.0, Double.MAX_VALUE);
 
     public static NbtList toNbt(AbstractEntityAttributeContainer var0) {
         NbtList var1 = new NbtList();

@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -13,6 +14,10 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.Direction;
 
 public class WoodenSlabBlock extends SlabBlock {
+    private static final List SINGLE_MODEL_VARIANTS = Lists.newArrayList(
+        "oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "oak_upper", "spruce_upper", "birch_upper", "jungle_upper", "acacia_upper", "dark_oak_upper"
+    );
+    private static final List DOUBLE_MODEL_VARIANTS = Lists.newArrayList("oak", "spruce", "birch", "jungle", "acacia", "dark_oak");
     public static final String[] VARIANTS = new String[]{"oak", "spruce", "birch", "jungle", "acacia", "big_oak"};
 
     public WoodenSlabBlock(boolean var1) {
@@ -24,6 +29,12 @@ public class WoodenSlabBlock extends SlabBlock {
     @Override
     public Sprite getSprite(Direction var1, int var2) {
         return Blocks.PLANKS.getSprite(var1, var2 & 7);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return this.doubleSlab ? DOUBLE_MODEL_VARIANTS : SINGLE_MODEL_VARIANTS;
     }
 
     @Override

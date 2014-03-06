@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -24,6 +25,7 @@ import net.minecraft.world.gen.feature.SpruceTreeFeature;
 import net.minecraft.world.gen.feature.TreeFeature;
 
 public class SaplingBlock extends PlantBlock implements Fertilizable {
+    private static final List MODEL_VARIANTS = Lists.newArrayList("oak", "spruce", "birch", "jungle", "acacia", "dark_oak");
     public static final String[] VARIANTS = new String[]{"oak", "spruce", "birch", "jungle", "acacia", "roofed_oak"};
     private static final Sprite[] SPRITES = new Sprite[VARIANTS.length];
 
@@ -48,6 +50,12 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
     public Sprite getSprite(Direction var1, int var2) {
         var2 &= 7;
         return SPRITES[MathHelper.clamp(var2, 0, 5)];
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     public void tryGrow(World var1, BlockPos var2, Random var3) {

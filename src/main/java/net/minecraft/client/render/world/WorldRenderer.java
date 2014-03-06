@@ -53,7 +53,6 @@ import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.OpenGlCapabilities;
 import net.minecraft.client.render.PostChain;
 import net.minecraft.client.render.block.BlockLayer;
-import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.pipeline.RenderTarget;
@@ -101,9 +100,10 @@ public class WorldRenderer implements WorldEventListener {
     private static final Identifier SUN_LOCATION = new Identifier("textures/environment/sun.png");
     private static final Identifier CLOUDS_LOCATION = new Identifier("textures/environment/clouds.png");
     private static final Identifier END_SKY_LOCATION = new Identifier("textures/environment/end_sky.png");
+    private Minecraft minecraft;
+    private final TextureManager textureManager;
     private List blockEntitiesToBeRendered = Lists.newArrayList();
     private ClientWorld world;
-    private final TextureManager textureManager;
     private List dirtyChunks = Lists.newArrayList();
     private RenderChunk[] sortedChunks;
     private RenderChunk[] chunks;
@@ -111,7 +111,6 @@ public class WorldRenderer implements WorldEventListener {
     private int chunkCountY;
     private int chunkCountZ;
     private int chunksGlList;
-    private Minecraft minecraft;
     private IntBuffer occlusionBuffer;
     private boolean occlusion;
     private int ticks;
@@ -1559,7 +1558,9 @@ public class WorldRenderer implements WorldEventListener {
                 } else {
                     Block var19 = this.world.getBlock(var12);
                     if (var19.getMaterial() != Material.AIR) {
-                        BlockRenderDispatcher.INSTANCE.renderMiningProgress(var19, var12, this.miningProgressSprites[var11.getProgress()], this.world);
+                        this.minecraft
+                            .getBlockRenderDispatcher()
+                            .renderMiningProgress(var19, var12, this.miningProgressSprites[var11.getProgress()], this.world);
                     }
                 }
             }

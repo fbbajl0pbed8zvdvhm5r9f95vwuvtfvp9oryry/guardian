@@ -1,6 +1,7 @@
 package net.minecraft.item;
 
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.stat.Stats;
 import net.minecraft.world.World;
 
 public class MilkBucketItem extends Item {
@@ -19,6 +20,7 @@ public class MilkBucketItem extends Item {
             var3.clearStatusEffects();
         }
 
+        var3.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
         return var1.size <= 0 ? new ItemStack(Items.BUCKET) : var1;
     }
 

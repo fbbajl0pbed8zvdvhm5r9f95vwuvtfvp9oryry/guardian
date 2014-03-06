@@ -326,7 +326,7 @@ public class SoundEngine {
             float var3 = var1.lastPitch + (var1.pitch - var1.lastPitch) * var2;
             float var4 = var1.lastYaw + (var1.yaw - var1.lastYaw) * var2;
             double var5 = var1.lastX + (var1.x - var1.lastX) * var2;
-            double var7 = var1.lastY + (var1.y - var1.lastY) * var2;
+            double var7 = var1.lastY + (var1.y - var1.lastY) * var2 + var1.getEyeHeight();
             double var9 = var1.lastZ + (var1.z - var1.lastZ) * var2;
             float var11 = MathHelper.cos((var4 + 90.0F) * (float) (Math.PI / 180.0));
             float var12 = MathHelper.sin((var4 + 90.0F) * (float) (Math.PI / 180.0));

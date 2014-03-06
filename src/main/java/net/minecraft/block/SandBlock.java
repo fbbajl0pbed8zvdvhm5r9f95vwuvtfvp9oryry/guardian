@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -12,6 +13,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.Direction;
 
 public class SandBlock extends FallingBlock {
+    private static final List MODEL_VARIANTS = Lists.newArrayList("normal", "red");
     public static final String[] VARIANTS = new String[]{"default", "red"};
     @Environment(EnvType.CLIENT)
     private static Sprite sandSprite;
@@ -22,6 +24,12 @@ public class SandBlock extends FallingBlock {
     @Override
     public Sprite getSprite(Direction var1, int var2) {
         return var2 == 1 ? redSandSprite : sandSprite;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     @Environment(EnvType.CLIENT)

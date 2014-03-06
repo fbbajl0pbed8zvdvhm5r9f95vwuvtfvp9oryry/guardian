@@ -33,7 +33,7 @@ public class NbtList extends NbtElement {
             throw new RuntimeException("Tried to read NBT tag with too high complexity, depth > 512");
         }
 
-        var3.read(8);
+        var3.read(8L);
         this.type = var1.readByte();
         int var4 = var1.readInt();
         this.elements = Lists.newArrayList();

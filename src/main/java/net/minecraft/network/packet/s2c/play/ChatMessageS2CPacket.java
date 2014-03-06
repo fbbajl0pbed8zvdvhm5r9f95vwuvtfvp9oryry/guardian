@@ -6,7 +6,6 @@ import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.text.Text;
-import net.minecraft.text.Text__Serializer;
 
 public class ChatMessageS2CPacket extends Packet {
     private Text message;
@@ -26,13 +25,13 @@ public class ChatMessageS2CPacket extends Packet {
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.message = Text__Serializer.fromJson(var1.readString(32767));
+        this.message = var1.readText();
         this.type = var1.readByte();
     }
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeString(Text__Serializer.toJson(this.message));
+        var1.writeText(this.message);
         var1.writeByte(this.type);
     }
 

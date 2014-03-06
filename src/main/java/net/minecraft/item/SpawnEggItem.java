@@ -4,6 +4,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.FenceBlock;
 import net.minecraft.block.LiquidBlock;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
@@ -14,6 +15,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.locale.I18n;
+import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -73,7 +75,7 @@ public class SpawnEggItem extends Item {
         Block var9 = var3.getBlock(var4);
         var4 = var4.offset(var5);
         double var10 = 0.0;
-        if (var5 == Direction.UP && var9.getRenderType() == 11) {
+        if (var5 == Direction.UP && var9 instanceof FenceBlock) {
             var10 = 0.5;
         }
 
@@ -122,6 +124,8 @@ public class SpawnEggItem extends Item {
                     if (!var3.abilities.creativeMode) {
                         var1.size--;
                     }
+
+                    var3.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
                 }
             }
         }

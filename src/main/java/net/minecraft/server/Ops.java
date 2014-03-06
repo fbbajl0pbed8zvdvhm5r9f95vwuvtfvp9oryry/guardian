@@ -1,0 +1,43 @@
+package net.minecraft.server;
+
+import com.google.gson.JsonObject;
+import com.mojang.authlib.GameProfile;
+import java.io.File;
+
+public class Ops extends StoredUserList {
+    public Ops(File var1) {
+        super(var1);
+    }
+
+    @Override
+    protected StoredUserEntry deserialize(JsonObject var1) {
+        return new OpEntry(var1);
+    }
+
+    @Override
+    public String[] getNames() {
+        String[] var1 = new String[this.getEntries().size()];
+        int var2 = 0;
+
+        for (OpEntry var4 : this.getEntries().values()) {
+            var1[var2++] = ((GameProfile)var4.getUser()).getName();
+        }
+
+        return var1;
+    }
+
+    protected String getKey(GameProfile var1) {
+        return var1.getId();
+    }
+
+    public GameProfile getProfile(String var1) {
+        for (OpEntry var3 : this.getEntries().values()) {
+            if (var1.equalsIgnoreCase(((GameProfile)var3.getUser()).getName())) {
+                return (GameProfile)var3.getUser();
+            }
+        }
+
+        return null;
+    }
+}
+

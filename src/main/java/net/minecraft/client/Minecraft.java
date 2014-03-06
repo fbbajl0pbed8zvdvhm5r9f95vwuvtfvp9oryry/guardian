@@ -43,6 +43,7 @@ import net.minecraft.client.gui.BossBar;
 import net.minecraft.client.gui.GameGui;
 import net.minecraft.client.gui.ToastGui;
 import net.minecraft.client.gui.screen.ChatScreen;
+import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.ConnectScreen;
 import net.minecraft.client.gui.screen.CreditsScreen;
 import net.minecraft.client.gui.screen.DeathScreen;
@@ -66,6 +67,7 @@ import net.minecraft.client.render.ProgressRenderError;
 import net.minecraft.client.render.ProgressRenderer;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.Window;
+import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.pipeline.RenderTarget;
@@ -95,6 +97,7 @@ import net.minecraft.client.resource.metadata.serializer.FontMetadataSerializer;
 import net.minecraft.client.resource.metadata.serializer.LanguageMetadataSerializer;
 import net.minecraft.client.resource.metadata.serializer.PackMetadataSerializer;
 import net.minecraft.client.resource.metadata.serializer.TextureMetadataSerializer;
+import net.minecraft.client.resource.model.ModelManager;
 import net.minecraft.client.resource.pack.BuiltInResourcePack;
 import net.minecraft.client.resource.pack.ResourcePacks;
 import net.minecraft.client.resource.pack.ResourcePacks__Entry;
@@ -249,6 +252,8 @@ public class Minecraft implements SnooperPopulator {
     private SkinManager skinManager;
     private final Queue tasks = Queues.newArrayDeque();
     private final Thread thread = Thread.currentThread();
+    private ModelManager modelManager;
+    private BlockRenderDispatcher blockRenderer;
     volatile boolean running = true;
     public String fpsDebugInfo = "";
     long timeAtLastSecond = getTime();
@@ -367,7 +372,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 14w08a");
+        Display.setTitle("Minecraft 14w10a");
         LOGGER.info("LWJGL Version: " + Sys.getVersion());
         Utils__OS var1 = Utils.getOS();
         if (var1 != Utils__OS.MACOS) {
@@ -470,6 +475,9 @@ public class Minecraft implements SnooperPopulator {
         this.blocksAtlas.setMaxMipLevel(this.options.mipmapLevels);
         this.textureManager.registerAtlas(TextureAtlas.BLOCKS_LOCATION, this.blocksAtlas);
         this.textureManager.registerAtlas(TextureAtlas.ITEMS_LOCATION, new TextureAtlas(1, "textures/items"));
+        this.modelManager = new ModelManager(this.resourceManager);
+        this.resourceManager.addListener(this.modelManager);
+        this.blockRenderer = new BlockRenderDispatcher(this.modelManager);
         GL11.glViewport(0, 0, this.width, this.height);
         this.particleManager = new ParticleManager(this.world, this.textureManager);
         this.logGlError("Post startup");
@@ -1449,7 +1457,9 @@ public class Minecraft implements SnooperPopulator {
             }
 
             while (this.options.dropKey.consumeClick()) {
-                this.player.dropItem(Screen.isControlDown());
+                if (!this.player.isSpectator()) {
+                    this.player.dropItem(Screen.isControlDown());
+                }
             }
 
             while (this.options.chatKey.consumeClick() && var14) {
@@ -1611,7 +1621,7 @@ public class Minecraft implements SnooperPopulator {
         SocketAddress var11 = this.server.getConnection().bindLocal();
         Connection var12 = Connection.connectLocal(var11);
         var12.setListener(new ClientLoginNetworkHandler(var12, this, null));
-        var12.send(new HandshakeC2SPacket(12, var11.toString(), 0, NetworkProtocol.LOGIN));
+        var12.send(new HandshakeC2SPacket(13, var11.toString(), 0, NetworkProtocol.LOGIN));
         var12.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = var12;
     }
@@ -2127,7 +2137,7 @@ public class Minecraft implements SnooperPopulator {
                         if (this.getTwitchStream().isBroadcasting()) {
                             this.getTwitchStream().stop();
                         } else if (this.getTwitchStream().isReadyToBroadcast()) {
-                            this.getTwitchStream().start();
+                            this.openScreen(new ConfirmScreen(new Minecraft__26826859(this), I18n.translate("stream.confirm_start"), "", 0));
                         } else if (!this.getTwitchStream().m_47846141() || !this.getTwitchStream().canBroadcast()) {
                             StreamUnavailableScreen.m_90754652(this.screen);
                         } else if (this.world != null) {
@@ -2200,6 +2210,10 @@ public class Minecraft implements SnooperPopulator {
 
     public boolean isOnSameThread() {
         return Thread.currentThread() == this.thread;
+    }
+
+    public BlockRenderDispatcher getBlockRenderDispatcher() {
+        return this.blockRenderer;
     }
 }
 

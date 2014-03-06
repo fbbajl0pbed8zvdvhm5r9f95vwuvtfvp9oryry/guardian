@@ -1,5 +1,7 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
+import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -19,6 +21,9 @@ import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.Biome;
 
 public class BedBlock extends HorizontalFacingBlock {
+    private static final List MODEL_VARIANTS = Lists.newArrayList(
+        "foot_north", "foot_south", "foot_west", "foot_east", "head_north", "head_south", "head_west", "head_east"
+    );
     private Sprite[] spritesTop = new Sprite[2];
     private Sprite[] spritesSide = new Sprite[2];
     private Sprite[] spritesEnd = new Sprite[2];
@@ -102,10 +107,18 @@ public class BedBlock extends HorizontalFacingBlock {
             int var4 = isHeadOfBed(var2) ? 1 : 0;
             if (var1 == Direction.UP) {
                 return this.spritesEnd[var4];
+            } else if (var1 == Direction.NORTH) {
+                return this.spritesTop[0];
             } else {
-                return var1 != var3 && var1 != var3.getOpposite() ? this.spritesSide[var4] : this.spritesTop[var4];
+                return var1 == Direction.SOUTH ? this.spritesTop[1] : this.spritesSide[var4];
             }
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     @Environment(EnvType.CLIENT)
@@ -122,7 +135,7 @@ public class BedBlock extends HorizontalFacingBlock {
 
     @Override
     public int getRenderType() {
-        return 14;
+        return 43;
     }
 
     @Override

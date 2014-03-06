@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -13,6 +14,27 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.Direction;
 
 public class StoneSlabBlock extends SlabBlock {
+    private static final List DOUBLE_MODEL_VARIANTS = Lists.newArrayList(
+        "stone",
+        "sandstone",
+        "wood_old",
+        "cobble",
+        "brick",
+        "stone_brick",
+        "nether_brick",
+        "quartz",
+        "stone_upper",
+        "sandstone_upper",
+        "wood_old_upper",
+        "cobble_upper",
+        "brick_upper",
+        "stone_brick_upper",
+        "nether_brick_upper",
+        "quartz_upper"
+    );
+    private static final List SINGLE_MODEL_VARIANTS = Lists.newArrayList(
+        "stone", "sandstone", "wood_old", "cobble", "brick", "stone_brick", "nether_brick", "quartz"
+    );
     public static final String[] VARIANTS = new String[]{"stone", "sand", "wood", "cobble", "brick", "smoothStoneBrick", "netherBrick", "quartz"};
     @Environment(EnvType.CLIENT)
     private Sprite topSprite;
@@ -47,6 +69,12 @@ public class StoneSlabBlock extends SlabBlock {
         } else {
             return var3 == 7 ? Blocks.QUARTZ_BLOCK.getSprite(var1) : this.sprite;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return this.doubleSlab ? SINGLE_MODEL_VARIANTS : DOUBLE_MODEL_VARIANTS;
     }
 
     @Environment(EnvType.CLIENT)

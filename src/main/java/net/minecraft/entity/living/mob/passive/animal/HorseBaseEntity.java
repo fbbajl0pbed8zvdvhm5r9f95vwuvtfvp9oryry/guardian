@@ -43,7 +43,7 @@ import net.minecraft.world.World;
 
 public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     private static final EntityFilter BREED_FILTER = new HorseBaseEntity__46342266();
-    private static final EntityAttribute JUMP_STRENGTH_ATTRIBUTE = new RangedEntityAttribute("horse.jumpStrength", 0.7, 0.0, 2.0)
+    private static final EntityAttribute JUMP_STRENGTH_ATTRIBUTE = new RangedEntityAttribute(null, "horse.jumpStrength", 0.7, 0.0, 2.0)
         .setDisplayName("Jump Strength")
         .setTrackable(true);
     private static final String[] HORSE_ARMOR_TEXTURE_PATHS = new String[]{
@@ -996,7 +996,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     }
 
     public boolean bondWithPlayer(PlayerEntity var1) {
-        this.setOwnerName(var1.getName());
+        this.setOwnerName(var1.getUuid().toString());
         this.setTame(true);
         return true;
     }
@@ -1079,7 +1079,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
         var1.putInt("Variant", this.getVariant());
         var1.putInt("Temper", this.getTemper());
         var1.putBoolean("Tame", this.isTame());
-        var1.putString("OwnerName", this.getOwnerUuid());
+        var1.putString("OwnerUUID", this.getOwnerUuid());
         if (this.hasChest()) {
             NbtList var2 = new NbtList();
 
@@ -1116,8 +1116,8 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
         this.setVariant(var1.getInt("Variant"));
         this.setTemper(var1.getInt("Temper"));
         this.setTame(var1.getBoolean("Tame"));
-        if (var1.contains("OwnerName", 8)) {
-            this.setOwnerName(var1.getString("OwnerName"));
+        if (var1.contains("OwnerUUID", 8)) {
+            this.setOwnerName(var1.getString("OwnerUUID"));
         }
 
         EntityAttributeInstance var2 = this.getAttributes().get("Speed");

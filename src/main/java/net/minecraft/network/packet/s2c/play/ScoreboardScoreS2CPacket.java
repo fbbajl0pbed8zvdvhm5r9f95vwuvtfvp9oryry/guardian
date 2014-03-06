@@ -40,7 +40,7 @@ public class ScoreboardScoreS2CPacket extends Packet {
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.owner = var1.readString(16);
+        this.owner = var1.readString(36);
         this.updateMode = var1.readByte();
         if (this.updateMode != 1) {
             this.objective = var1.readString(16);

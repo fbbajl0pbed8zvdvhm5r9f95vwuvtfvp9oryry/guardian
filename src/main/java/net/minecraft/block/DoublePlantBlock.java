@@ -178,7 +178,7 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
             return false;
         }
 
-        var4.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)], 1);
+        var4.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)]);
         byte var6 = 1;
         if (var5 == 3) {
             var6 = 2;

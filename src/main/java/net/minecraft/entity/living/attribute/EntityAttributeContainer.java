@@ -26,24 +26,30 @@ public class EntityAttributeContainer extends AbstractEntityAttributeContainer {
 
     @Override
     public EntityAttributeInstance register(EntityAttribute var1) {
-        if (this.byName.containsKey(var1.getName())) {
-            throw new IllegalArgumentException("Attribute is already registered!");
-        }
-
-        ModifiableEntityAttributeInstance var2 = new ModifiableEntityAttributeInstance(this, var1);
-        this.byName.put(var1.getName(), var2);
+        EntityAttributeInstance var2 = super.register(var1);
         if (var1 instanceof RangedEntityAttribute && ((RangedEntityAttribute)var1).getDisplayName() != null) {
             this.byName.put(((RangedEntityAttribute)var1).getDisplayName(), var2);
         }
 
-        this.byType.put(var1, var2);
         return var2;
     }
 
     @Override
-    public void track(ModifiableEntityAttributeInstance var1) {
+    protected EntityAttributeInstance newInstance(EntityAttribute var1) {
+        return new ModifiableEntityAttributeInstance(this, var1);
+    }
+
+    @Override
+    public void track(EntityAttributeInstance var1) {
         if (var1.getAttribute().isTrackable()) {
             this.tracked.add(var1);
+        }
+
+        for (EntityAttribute var3 : this.byParent.get(var1.getAttribute())) {
+            ModifiableEntityAttributeInstance var4 = this.get(var3);
+            if (var4 != null) {
+                var4.markDirty();
+            }
         }
     }
 

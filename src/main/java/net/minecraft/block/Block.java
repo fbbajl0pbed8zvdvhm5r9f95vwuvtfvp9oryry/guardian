@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -33,6 +34,7 @@ import net.minecraft.world.WorldView;
 import net.minecraft.world.explosion.Explosion;
 
 public class Block {
+    private static final List DEFAULT_MODEL_VARIANTS = Lists.newArrayList("normal");
     public static final IdRegistry REGISTRY = new DefaultedIdRegistry("air");
     private CreativeModeTab creativeModeTab;
     protected String spriteName;
@@ -124,6 +126,11 @@ public class Block {
 
     public MapColor getMapColor(int var1) {
         return this.getMaterial().getColor();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public List getModelVariants() {
+        return DEFAULT_MODEL_VARIANTS;
     }
 
     public static void init() {
@@ -774,11 +781,6 @@ public class Block {
         return this;
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getMetadataForModel(WorldView var1, BlockPos var2) {
-        return var1.getBlockMetadata(var2);
-    }
-
     protected Block setUnbreakable() {
         this.setStrength(-1.0F);
         return this;
@@ -1202,7 +1204,7 @@ public class Block {
     }
 
     public void afterMinedByPlayer(World var1, PlayerEntity var2, BlockPos var3, int var4) {
-        var2.incrementStat(Stats.BLOCKS_MINED[getId(this)], 1);
+        var2.incrementStat(Stats.BLOCKS_MINED[getId(this)]);
         var2.addFatigue(0.025F);
         if (this.hasSilkTouchDrops() && EnchantmentHelper.hasSilkTouch(var2)) {
             ItemStack var6 = this.getSilkTouchDrop(var4);

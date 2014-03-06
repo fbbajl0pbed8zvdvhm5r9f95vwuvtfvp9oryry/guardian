@@ -5,7 +5,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.material.Material;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.biome.Biome;
@@ -155,12 +154,6 @@ public class WorldRegion implements WorldView {
     }
 
     @Environment(EnvType.CLIENT)
-    @Override
-    public boolean isAir(BlockPos var1) {
-        return this.getBlock(var1).getMaterial() == Material.AIR;
-    }
-
-    @Environment(EnvType.CLIENT)
     public int getLight(LightType var1, BlockPos var2) {
         if (var2.getY() < 0) {
             return var1.defaultValue;
@@ -173,12 +166,6 @@ public class WorldRegion implements WorldView {
         } else {
             return var1.defaultValue;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getHeight() {
-        return 256;
     }
 }
 

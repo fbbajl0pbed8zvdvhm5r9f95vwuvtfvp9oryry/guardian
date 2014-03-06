@@ -83,6 +83,7 @@ public abstract class CommandExecutor implements CommandSource {
             CommandHandler var3 = var2.getCommandHandler();
 
             try {
+                this.lastOutput = null;
                 this.successCount = var3.run(this, this.command);
             } catch (Throwable var7) {
                 CrashReport var5 = CrashReport.of(var7, "Executing command block");

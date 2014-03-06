@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -19,6 +20,9 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class PaneBlock extends Block {
+    protected static final List MODEL_VARIANTS = Lists.newArrayList(
+        "none", "n", "e", "s", "w", "ne", "es", "sw", "nw", "ns", "ew", "nse", "sew", "swn", "new", "nsew"
+    );
     private final String topSpriteName;
     private final boolean hasDrops;
     private final String sideSpriteName;
@@ -50,7 +54,7 @@ public class PaneBlock extends Block {
 
     @Override
     public int getRenderType() {
-        return this.material == Material.GLASS ? 41 : 18;
+        return 43;
     }
 
     @Environment(EnvType.CLIENT)
@@ -142,8 +146,15 @@ public class PaneBlock extends Block {
     }
 
     @Environment(EnvType.CLIENT)
-    public Sprite getTopSprite() {
-        return this.topSprite;
+    @Override
+    public Sprite getSprite(Direction var1, int var2) {
+        return var1 == Direction.DOWN ? this.topSprite : this.sprite;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     @Override

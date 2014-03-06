@@ -11,6 +11,7 @@ public enum IngestTester__State {
     TESTING_SERVER,
     DONE_TESTING_SERVER,
     FINISHED,
+    CANCELLING,
     CANCELLED,
     FAILED;
 }

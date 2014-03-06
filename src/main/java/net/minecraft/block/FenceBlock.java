@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -16,6 +17,9 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class FenceBlock extends Block {
+    protected static final List MODEL_VARIANTS = Lists.newArrayList(
+        "inventory", "none", "n", "e", "s", "w", "ne", "es", "sw", "nw", "ns", "ew", "nse", "sew", "swn", "new", "nsew"
+    );
     private final String blockSprite;
 
     public FenceBlock(String var1, Material var2) {
@@ -119,7 +123,13 @@ public class FenceBlock extends Block {
 
     @Override
     public int getRenderType() {
-        return 11;
+        return 43;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     public boolean shouldConnectTo(WorldView var1, BlockPos var2) {

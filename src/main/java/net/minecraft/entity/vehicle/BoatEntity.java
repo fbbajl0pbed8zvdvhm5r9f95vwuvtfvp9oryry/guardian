@@ -8,6 +8,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.damage.ProjectileDamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -90,6 +91,10 @@ public class BoatEntity extends Entity {
         }
 
         if (!this.world.isClient && !this.removed) {
+            if (this.rider != null && this.rider == var1.getAttacker() && var1 instanceof ProjectileDamageSource) {
+                return false;
+            }
+
             this.setDamagedSwingDirection(-this.getDamagedSwingDirection());
             this.setDamagedTimer(10);
             this.setDamage(this.getDamage() + var2 * 10.0F);
@@ -382,20 +387,17 @@ public class BoatEntity extends Entity {
 
     @Override
     protected void checkFallDamage(double var1, boolean var3, Block var4, BlockPos var5) {
-        int var6 = MathHelper.floor(this.x);
-        int var7 = MathHelper.floor(this.y);
-        int var8 = MathHelper.floor(this.z);
         if (var3) {
             if (this.fallDistance > 3.0F) {
                 this.takeFallDamage(this.fallDistance, 1.0F);
                 if (!this.world.isClient && !this.removed) {
                     this.remove();
 
-                    for (int var9 = 0; var9 < 3; var9++) {
+                    for (int var6 = 0; var6 < 3; var6++) {
                         this.dropItem(Item.byBlock(Blocks.PLANKS), 1, 0.0F);
                     }
 
-                    for (int var10 = 0; var10 < 2; var10++) {
+                    for (int var7 = 0; var7 < 2; var7++) {
                         this.dropItem(Items.STICK, 1, 0.0F);
                     }
                 }

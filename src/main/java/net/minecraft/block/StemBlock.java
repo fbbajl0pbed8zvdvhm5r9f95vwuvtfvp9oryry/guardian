@@ -1,5 +1,7 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
+import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -10,11 +12,15 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class StemBlock extends PlantBlock implements Fertilizable {
+    private static final List MODEL_VARIANTS = Lists.newArrayList(
+        "growth0", "growth1", "growth2", "growth3", "growth4", "growth5", "growth6", "growth7", "fruit_west", "fruit_east", "fruit_north", "fruit_south"
+    );
     private final Block plant;
     @Environment(EnvType.CLIENT)
     private Sprite connectedSprite;
@@ -164,7 +170,7 @@ public class StemBlock extends PlantBlock implements Fertilizable {
 
     @Override
     public int getRenderType() {
-        return 19;
+        return 43;
     }
 
     @Override
@@ -189,18 +195,24 @@ public class StemBlock extends PlantBlock implements Fertilizable {
     }
 
     @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
+    }
+
+    @Environment(EnvType.CLIENT)
     public int getConnectDirection(WorldView var1, BlockPos var2) {
         int var3 = var1.getBlockMetadata(var2);
         if (var3 < 7) {
-            return -1;
-        } else if (var1.getBlock(var2.west()) == this.plant) {
             return 0;
-        } else if (var1.getBlock(var2.east()) == this.plant) {
+        } else if (var1.getBlock(var2.west()) == this.plant) {
             return 1;
-        } else if (var1.getBlock(var2.north()) == this.plant) {
+        } else if (var1.getBlock(var2.east()) == this.plant) {
             return 2;
+        } else if (var1.getBlock(var2.north()) == this.plant) {
+            return 3;
         } else {
-            return var1.getBlock(var2.south()) == this.plant ? 3 : -1;
+            return var1.getBlock(var2.south()) == this.plant ? 4 : 0;
         }
     }
 
@@ -232,8 +244,9 @@ public class StemBlock extends PlantBlock implements Fertilizable {
     }
 
     @Environment(EnvType.CLIENT)
-    public Sprite getConnectedSprite() {
-        return this.connectedSprite;
+    @Override
+    public Sprite getSprite(Direction var1, int var2) {
+        return var1 == Direction.DOWN ? this.sprite : this.connectedSprite;
     }
 
     @Override

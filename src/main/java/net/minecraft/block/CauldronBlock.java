@@ -1,11 +1,11 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
@@ -24,6 +24,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class CauldronBlock extends Block {
+    private static final List MODEL_VARIANTS = Lists.newArrayList("empty", "level1", "level2", "level3");
     @Environment(EnvType.CLIENT)
     private Sprite spriteInner;
     @Environment(EnvType.CLIENT)
@@ -40,9 +41,19 @@ public class CauldronBlock extends Block {
     public Sprite getSprite(Direction var1, int var2) {
         if (var1 == Direction.UP) {
             return this.spriteTop;
+        } else if (var1 == Direction.DOWN) {
+            return this.spriteBottom;
+        } else if (var1 == Direction.NORTH) {
+            return LiquidBlock.getSprite("water_still");
         } else {
-            return var1 == Direction.DOWN ? this.spriteBottom : this.sprite;
+            return var1 == Direction.SOUTH ? this.spriteInner : this.sprite;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     @Environment(EnvType.CLIENT)
@@ -52,15 +63,6 @@ public class CauldronBlock extends Block {
         this.spriteTop = var1.registerSprite(this.getSpriteName() + "_top");
         this.spriteBottom = var1.registerSprite(this.getSpriteName() + "_" + "bottom");
         this.sprite = var1.registerSprite(this.getSpriteName() + "_side");
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static Sprite getHorizontalSprite(String var0) {
-        if (var0.equals("inner")) {
-            return Blocks.CAULDRON.spriteInner;
-        } else {
-            return var0.equals("bottom") ? Blocks.CAULDRON.spriteBottom : null;
-        }
     }
 
     @Override
@@ -91,7 +93,7 @@ public class CauldronBlock extends Block {
 
     @Override
     public int getRenderType() {
-        return 24;
+        return 43;
     }
 
     @Override
@@ -201,18 +203,6 @@ public class CauldronBlock extends Block {
 
     public static int getLevel(int var0) {
         return var0;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static float getHeightOfLevel(int var0) {
-        int var1 = MathHelper.clamp(var0, 0, 3);
-        return (6 + 3 * var1) / 16.0F;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public BlockLayer getRenderLayer() {
-        return BlockLayer.CUTOUT;
     }
 }
 

@@ -1,6 +1,11 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
+import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
@@ -13,9 +18,40 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class LeverBlock extends Block {
+    private static final List MODEL_VARIANTS = Lists.newArrayList(
+        "off_ceil_e",
+        "off_wall_e",
+        "off_wall_w",
+        "off_wall_s",
+        "off_wall_n",
+        "off_floor_n",
+        "off_floor_e",
+        "off_ceil_n",
+        "on_ceil_e",
+        "on_wall_e",
+        "on_wall_w",
+        "on_wall_s",
+        "on_wall_n",
+        "on_floor_n",
+        "on_floor_e",
+        "on_ceil_n"
+    );
+
     protected LeverBlock() {
         super(Material.DECORATION);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Sprite getSprite(Direction var1, int var2) {
+        return var1 == Direction.DOWN ? Blocks.COBBLESTONE.getSprite(var1) : this.sprite;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     @Override
@@ -35,7 +71,7 @@ public class LeverBlock extends Block {
 
     @Override
     public int getRenderType() {
-        return 12;
+        return 43;
     }
 
     @Override

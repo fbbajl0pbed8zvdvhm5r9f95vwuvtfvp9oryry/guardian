@@ -72,8 +72,8 @@ import net.minecraft.network.packet.s2c.play.InventoryMenuSlotContentS2CPacket;
 import net.minecraft.network.packet.s2c.play.KeepAliveS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerMoveS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerMoveS2CPacket__Argument;
-import net.minecraft.server.BanEntry;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.PlayerBanEntry;
 import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -362,10 +362,16 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
         this.player.updateLastActionTime();
         switch (var1.getAction()) {
             case DROP_ITEM:
-                this.player.dropItem(false);
+                if (!this.player.isSpectator()) {
+                    this.player.dropItem(false);
+                }
+
                 return;
             case DROP_ALL_ITEMS:
-                this.player.dropItem(true);
+                if (!this.player.isSpectator()) {
+                    this.player.dropItem(true);
+                }
+
                 return;
             case RELEASE_USE_ITEM:
                 this.player.stopUsingItem();
@@ -535,7 +541,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
             }
 
             this.messageCooldown += 20;
-            if (this.messageCooldown > 200 && !this.server.getPlayerManager().isOp(this.player.getName())) {
+            if (this.messageCooldown > 200 && !this.server.getPlayerManager().isOp(this.player.getGameProfile())) {
                 this.disconnect("disconnect.spam");
             }
         }
@@ -627,8 +633,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
                         this.player.networkHandler.disconnect("You have died. Game over, man, it's game over!");
                         this.server.deleteWorldAndStop();
                     } else {
-                        BanEntry var3 = new BanEntry(this.player.getName());
-                        var3.setReason("Death in Hardcore");
+                        PlayerBanEntry var3 = new PlayerBanEntry(this.player.getGameProfile(), null, "(You just lost the game)", null, "Death in Hardcore");
                         this.server.getPlayerManager().getBans().add(var3);
                         this.player.networkHandler.disconnect("You have died. Game over, man, it's game over!");
                     }

@@ -58,8 +58,10 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
     public Sprite getSprite(Direction var1, int var2) {
         if (var1 == Direction.DOWN) {
             return this.powered ? Blocks.REDSTONE_TORCH.getSprite(var1) : Blocks.UNLIT_REDSTONE_TORCH.getSprite(var1);
+        } else if (var1 == Direction.UP) {
+            return this.sprite;
         } else {
-            return var1 == Direction.UP ? this.sprite : Blocks.DOUBLE_STONE_SLAB.getSprite(Direction.UP);
+            return var1 == Direction.NORTH ? Blocks.BEDROCK.getSprite(Direction.NORTH) : Blocks.DOUBLE_STONE_SLAB.getSprite(Direction.UP);
         }
     }
 
@@ -71,7 +73,7 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
 
     @Override
     public int getRenderType() {
-        return 36;
+        return 43;
     }
 
     protected boolean isPowered(int var1) {

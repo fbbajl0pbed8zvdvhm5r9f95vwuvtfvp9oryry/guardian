@@ -22,6 +22,11 @@ public class StainedGlassPaneBlock extends PaneBlock {
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSpriteForColor(Direction var1, int var2) {
@@ -29,15 +34,9 @@ public class StainedGlassPaneBlock extends PaneBlock {
     }
 
     @Environment(EnvType.CLIENT)
-    public Sprite getTopSprite(int var1) {
-        return TOP_SPRITES[~var1 & 15];
-    }
-
-    @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(Direction var1, int var2) {
-        int var3 = ~var2 & 15;
-        return this.getSpriteForColor(var1, var3);
+        return var1 == Direction.DOWN ? TOP_SPRITES[~var2 & 15] : SIDE_SPRITES[~var2 & 15];
     }
 
     @Override

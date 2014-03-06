@@ -29,7 +29,16 @@ public class Stats {
     public static Stat MINUTES_PLAYED = new DistanceStat("stat.playOneMinute", new TranslatableText("stat.playOneMinute"), Stat.TIME_FORMATTER)
         .setLocal()
         .register();
+    public static Stat TIME_SINCE_DEATH = new DistanceStat("stat.timeSinceDeath", new TranslatableText("stat.timeSinceDeath"), Stat.TIME_FORMATTER)
+        .setLocal()
+        .register();
     public static Stat CM_WALKED = new DistanceStat("stat.walkOneCm", new TranslatableText("stat.walkOneCm"), Stat.DISTANCE_FORMATTER).setLocal().register();
+    public static Stat CROUCH_ONE_CM = new DistanceStat("stat.crouchOneCm", new TranslatableText("stat.crouchOneCm"), Stat.DISTANCE_FORMATTER)
+        .setLocal()
+        .register();
+    public static Stat SPRINT_ONE_CM = new DistanceStat("stat.sprintOneCm", new TranslatableText("stat.sprintOneCm"), Stat.DISTANCE_FORMATTER)
+        .setLocal()
+        .register();
     public static Stat CM_SWUM = new DistanceStat("stat.swimOneCm", new TranslatableText("stat.swimOneCm"), Stat.DISTANCE_FORMATTER).setLocal().register();
     public static Stat CM_FALLEN = new DistanceStat("stat.fallOneCm", new TranslatableText("stat.fallOneCm"), Stat.DISTANCE_FORMATTER).setLocal().register();
     public static Stat CM_CLIMB = new DistanceStat("stat.climbOneCm", new TranslatableText("stat.climbOneCm"), Stat.DISTANCE_FORMATTER).setLocal().register();

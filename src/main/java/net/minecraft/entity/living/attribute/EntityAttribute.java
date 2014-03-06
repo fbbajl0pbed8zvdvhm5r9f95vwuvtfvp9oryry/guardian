@@ -8,5 +8,7 @@ public interface EntityAttribute {
     double getDefault();
 
     boolean isTrackable();
+
+    EntityAttribute getParent();
 }
 

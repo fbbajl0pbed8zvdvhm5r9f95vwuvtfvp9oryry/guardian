@@ -6,6 +6,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.HitResult__Type;
@@ -41,6 +42,7 @@ public class GlassBottleItem extends Item {
 
             if (var2.getBlock(var5).getMaterial() == Material.WATER) {
                 var1.size--;
+                var3.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
                 if (var1.size <= 0) {
                     return new ItemStack(Items.POTION);
                 }

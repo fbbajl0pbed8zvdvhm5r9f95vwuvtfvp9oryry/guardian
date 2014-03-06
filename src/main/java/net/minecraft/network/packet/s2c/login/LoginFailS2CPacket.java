@@ -6,7 +6,6 @@ import net.minecraft.client.network.handler.ClientLoginPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.text.Text;
-import net.minecraft.text.Text__Serializer;
 
 public class LoginFailS2CPacket extends Packet {
     private Text reason;
@@ -20,12 +19,12 @@ public class LoginFailS2CPacket extends Packet {
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.reason = Text__Serializer.fromJson(var1.readString(32767));
+        this.reason = var1.readText();
     }
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeString(Text__Serializer.toJson(this.reason));
+        var1.writeText(this.reason);
     }
 
     public void handle(ClientLoginPacketHandler var1) {

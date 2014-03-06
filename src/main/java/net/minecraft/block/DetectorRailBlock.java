@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -19,6 +20,20 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class DetectorRailBlock extends AbstractRailBlock {
+    private static final List MODEL_VARIANTS = Lists.newArrayList(
+        "flat_ns",
+        "flat_ew",
+        "raised_e",
+        "raised_w",
+        "raised_n",
+        "raised_s",
+        "active_flat_ns",
+        "active_flat_ew",
+        "active_raised_e",
+        "active_raised_w",
+        "active_raised_n",
+        "active_raised_s"
+    );
     @Environment(EnvType.CLIENT)
     private Sprite[] sprites;
 
@@ -152,6 +167,12 @@ public class DetectorRailBlock extends AbstractRailBlock {
     @Override
     public Sprite getSprite(Direction var1, int var2) {
         return (var2 & 8) != 0 ? this.sprites[1] : this.sprites[0];
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 }
 

@@ -88,7 +88,7 @@ public class BlockItem extends Item {
         }
     }
 
-    public static void setBlockNbt(World var0, BlockPos var1, ItemStack var2) {
+    public static boolean setBlockNbt(World var0, BlockPos var1, ItemStack var2) {
         if (var2.hasNbt() && var2.getNbt().contains("BlockEntityTag", 10)) {
             BlockEntity var3 = var0.getBlockEntity(var1);
             if (var3 != null) {
@@ -103,9 +103,12 @@ public class BlockItem extends Item {
                 if (!var4.equals(var5)) {
                     var3.readNbt(var4);
                     var3.markDirty();
+                    return true;
                 }
             }
         }
+
+        return false;
     }
 
     @Environment(EnvType.CLIENT)

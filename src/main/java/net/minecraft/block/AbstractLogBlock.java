@@ -58,6 +58,11 @@ public abstract class AbstractLogBlock extends AxisBlock {
         }
     }
 
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     protected Sprite getSideSprite(int var1) {

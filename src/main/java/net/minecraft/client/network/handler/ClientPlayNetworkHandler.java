@@ -1342,7 +1342,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             for (EntityAttributesS2CPacket__Entry var5 : var1.getEntries()) {
                 EntityAttributeInstance var6 = var3.get(var5.getId());
                 if (var6 == null) {
-                    var6 = var3.register(new RangedEntityAttribute(var5.getId(), 0.0, Double.MIN_NORMAL, Double.MAX_VALUE));
+                    var6 = var3.register(new RangedEntityAttribute(null, var5.getId(), 0.0, Double.MIN_NORMAL, Double.MAX_VALUE));
                 }
 
                 var6.setBase(var5.getBaseValue());

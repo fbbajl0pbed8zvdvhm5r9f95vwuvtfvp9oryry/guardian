@@ -115,7 +115,7 @@ public final class ItemStack {
     public boolean useOn(PlayerEntity var1, World var2, BlockPos var3, Direction var4, float var5, float var6, float var7) {
         boolean var8 = this.getItem().useOn(this, var1, var2, var3, var4, var5, var6, var7);
         if (var8) {
-            var1.incrementStat(Stats.ITEMS_USED[Item.getId(this.item)], 1);
+            var1.incrementStat(Stats.ITEMS_USED[Item.getId(this.item)]);
         }
 
         return var8;
@@ -235,7 +235,7 @@ public final class ItemStack {
                     this.size--;
                     if (var2 instanceof PlayerEntity) {
                         PlayerEntity var3 = (PlayerEntity)var2;
-                        var3.incrementStat(Stats.ITEMS_BROKEN[Item.getId(this.item)], 1);
+                        var3.incrementStat(Stats.ITEMS_BROKEN[Item.getId(this.item)]);
                         if (this.size == 0 && this.getItem() instanceof BowItem) {
                             var3.clearItemInHand();
                         }
@@ -254,14 +254,14 @@ public final class ItemStack {
     public void attack(LivingEntity var1, PlayerEntity var2) {
         boolean var3 = this.item.attack(this, var1, var2);
         if (var3) {
-            var2.incrementStat(Stats.ITEMS_USED[Item.getId(this.item)], 1);
+            var2.incrementStat(Stats.ITEMS_USED[Item.getId(this.item)]);
         }
     }
 
     public void mineBlock(World var1, Block var2, BlockPos var3, PlayerEntity var4) {
         boolean var5 = this.item.mineBlock(this, var1, var2, var3, var4);
         if (var5) {
-            var4.incrementStat(Stats.ITEMS_USED[Item.getId(this.item)], 1);
+            var4.incrementStat(Stats.ITEMS_USED[Item.getId(this.item)]);
         }
     }
 
@@ -456,13 +456,16 @@ public final class ItemStack {
         }
 
         var3.add(var4);
-        this.item.addHoverText(this, var1, var3, var2);
         int var14 = 0;
-        if (this.hasNbt()) {
-            if (this.nbt.contains("HideFlags", 99)) {
-                var14 = this.nbt.getInt("HideFlags");
-            }
+        if (this.hasNbt() && this.nbt.contains("HideFlags", 99)) {
+            var14 = this.nbt.getInt("HideFlags");
+        }
 
+        if ((var14 & 32) == 0) {
+            this.item.addHoverText(this, var1, var3, var2);
+        }
+
+        if (this.hasNbt()) {
             if ((var14 & 1) == 0) {
                 NbtList var15 = this.getEnchantments();
                 if (var15 != null) {

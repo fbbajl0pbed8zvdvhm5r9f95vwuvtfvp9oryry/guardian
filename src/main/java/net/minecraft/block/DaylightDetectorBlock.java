@@ -84,6 +84,11 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
     }
 
     @Override
+    public int getRenderType() {
+        return 43;
+    }
+
+    @Override
     public boolean isSignalSource() {
         return true;
     }

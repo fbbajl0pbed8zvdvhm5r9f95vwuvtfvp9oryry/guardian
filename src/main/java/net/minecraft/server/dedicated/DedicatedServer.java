@@ -13,6 +13,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.network.encryption.EncryptionUtils;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.UserConverter;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.dedicated.gui.DedicatedServerGui;
 import net.minecraft.server.rcon.QueryResponseHandler;
@@ -50,7 +51,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         DedicatedServer__97965498 var1 = new DedicatedServer__97965498(this, "Server console handler");
         var1.setDaemon(true);
         var1.start();
-        LOGGER.info("Starting minecraft server version 14w08a");
+        LOGGER.info("Starting minecraft server version 14w10a");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -111,6 +112,14 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
                 "While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose."
             );
             LOGGER.warn("To change this, set \"online-mode\" to \"true\" in the server.properties file.");
+        }
+
+        if (this.convertUsers()) {
+            this.getGameProfileCache().save();
+        }
+
+        if (!UserConverter.areUsersConverted(this.properties)) {
+            return false;
         }
 
         this.setPlayerManager(new DedicatedPlayerManager(this));
@@ -231,7 +240,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     @Override
     public void populateSnooper(Snooper var1) {
         var1.putDynamic("whitelist_enabled", this.getPlayerManager().isWhitelistEnforced());
-        var1.putDynamic("whitelist_count", this.getPlayerManager().getWhitelist().size());
+        var1.putDynamic("whitelist_count", this.getPlayerManager().getWhitelistNames().length);
         super.populateSnooper(var1);
     }
 
@@ -325,7 +334,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
             return false;
         }
 
-        if (this.getPlayerManager().isOp(var3.getName())) {
+        if (this.getPlayerManager().isOp(var3.getGameProfile())) {
             return false;
         }
 
@@ -355,6 +364,15 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     @Override
     public boolean shouldAnnouncePlayerAchievements() {
         return this.properties.getBoolean("announce-player-achievements", true);
+    }
+
+    protected boolean convertUsers() {
+        boolean var1 = UserConverter.convertPlayerBans(this);
+        boolean var2 = UserConverter.convertIpBans(this);
+        boolean var3 = UserConverter.convertOps(this);
+        boolean var4 = UserConverter.convertWhitelist(this);
+        boolean var5 = UserConverter.convertPlayers(this, this.properties);
+        return var1 || var2 || var3 || var4 || var5;
     }
 }
 

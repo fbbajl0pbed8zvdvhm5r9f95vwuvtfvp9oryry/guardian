@@ -9,6 +9,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
@@ -54,7 +55,7 @@ public class RenderChunk {
     private boolean compiled;
     public List renderableBlockEntities = Lists.newArrayList();
     private List blockEntitiesToBeRendered;
-    private int drawIndex;
+    private BlockRenderDispatcher blockRenderDispatcher;
 
     public RenderChunk(World var1, List var2, int var3, int var4, int var5, int var6) {
         this.world = var1;
@@ -63,6 +64,7 @@ public class RenderChunk {
         this.glList = var6;
         this.originX = -999;
         this.setOrigin(var3, var4, var5);
+        this.blockRenderDispatcher = Minecraft.getInstance().getBlockRenderDispatcher();
         this.dirty = false;
     }
 
@@ -120,7 +122,6 @@ public class RenderChunk {
             WorldRegion var6 = new WorldRegion(this.world, var2.add(-var5, -var5, -var5), var3.add(var5, var5, var5), var5);
             if (!var6.isEmpty()) {
                 updateCounter++;
-                this.drawIndex = 0;
                 this.transparencyState = null;
                 BlockLayer[] var7 = BlockLayer.values();
 
@@ -152,7 +153,7 @@ public class RenderChunk {
                                     if (var22.ordinal() > var9.ordinal()) {
                                         var10 = true;
                                     } else if (var22 == var9) {
-                                        var11 |= BlockRenderDispatcher.INSTANCE.render(var17, var16, var6);
+                                        var11 |= this.blockRenderDispatcher.render(var17, var16, var6);
                                     }
                                 }
                             }
@@ -202,7 +203,7 @@ public class RenderChunk {
             this.transparencyState = TESSELATOR.buildState((float)var2.x, (float)var2.y + var2.getEyeHeight(), (float)var2.z);
         }
 
-        this.drawIndex = this.drawIndex + TESSELATOR.end();
+        TESSELATOR.end();
         GL11.glPopMatrix();
         GL11.glEndList();
         TESSELATOR.offset(0.0, 0.0, 0.0);

@@ -4,6 +4,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.HitResult__Type;
@@ -41,11 +42,13 @@ public class BucketItem extends Item {
                 int var8 = var2.getBlockMetadata(var6);
                 if (var7 == Material.WATER && var8 == 0) {
                     var2.removeBlock(var6);
+                    var3.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
                     return this.fill(var1, var3, Items.WATER_BUCKET);
                 }
 
                 if (var7 == Material.LAVA && var8 == 0) {
                     var2.removeBlock(var6);
+                    var3.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
                     return this.fill(var1, var3, Items.LAVA_BUCKET);
                 }
             } else {
@@ -59,6 +62,7 @@ public class BucketItem extends Item {
                 }
 
                 if (this.place(var2, var9) && !var3.abilities.creativeMode) {
+                    var3.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
                     return new ItemStack(Items.BUCKET);
                 }
             }

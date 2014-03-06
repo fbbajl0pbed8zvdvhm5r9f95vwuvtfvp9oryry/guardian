@@ -35,6 +35,7 @@ public class PlaceableItem extends Item {
             int var10 = this.block.getPlacementMetadata(var3, var4, var5, var6, var7, var8, 0);
             if (var3.setBlockWithMetadata(var4, this.block, var10, 3)) {
                 if (var3.getBlock(var4) == this.block) {
+                    BlockItem.setBlockNbt(var3, var4, var1);
                     this.block.onPlaced(var3, var4, var2, var1);
                     this.block.onPlaced(var3, var4, var10);
                 }

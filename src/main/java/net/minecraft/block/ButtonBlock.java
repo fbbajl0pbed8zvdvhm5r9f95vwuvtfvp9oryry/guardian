@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -17,6 +18,21 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public abstract class ButtonBlock extends Block {
+    private static final List MODEL_VARIANTS = Lists.newArrayList(
+        "inventory",
+        "up",
+        "down",
+        "east",
+        "west",
+        "south",
+        "north",
+        "pressed_up",
+        "pressed_down",
+        "pressed_east",
+        "pressed_west",
+        "pressed_south",
+        "pressed_north"
+    );
     private final boolean wooden;
 
     protected ButtonBlock(boolean var1) {
@@ -41,9 +57,26 @@ public abstract class ButtonBlock extends Block {
         return false;
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataForRendering() {
+        return 6;
+    }
+
     @Override
     public boolean isCube() {
         return false;
+    }
+
+    @Override
+    public int getRenderType() {
+        return 43;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     @Override

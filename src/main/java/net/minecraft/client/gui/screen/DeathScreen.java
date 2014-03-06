@@ -8,7 +8,7 @@ import net.minecraft.text.Formatting;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class DeathScreen extends Screen {
+public class DeathScreen extends Screen implements ConfirmationListener {
     private int ticksSinceDeath;
     private boolean isHardcore = false;
 

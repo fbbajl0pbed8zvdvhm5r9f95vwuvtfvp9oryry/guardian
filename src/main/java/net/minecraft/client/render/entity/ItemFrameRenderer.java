@@ -6,7 +6,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.TextRenderer;
-import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.client.render.texture.CompassSprite;
 import net.minecraft.client.render.texture.Sprite;
@@ -73,7 +72,7 @@ public class ItemFrameRenderer extends EntityRenderer {
         Block var4 = Blocks.PLANKS;
         GL11.glPushMatrix();
         GL11.glPushMatrix();
-        BlockRenderer var5 = BlockRenderDispatcher.INSTANCE.getModelRenderer();
+        BlockRenderer var5 = this.minecraft.getBlockRenderDispatcher().getModelRenderer();
         var5.prepareInItemFrame(0.0, 0.5F - var2 + 0.0625F, 0.5F - var2 + 0.0625F, var1 * var3, 0.5F + var2 - 0.0625F, 0.5F + var2 - 0.0625F);
         var5.setForcedSprite(this.backgroundSprite);
         var5.tesselateAsItem(var4, 0, 1.0F);

@@ -23,6 +23,7 @@ import net.minecraft.entity.projectile.PotionEntity;
 import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.stat.Stats;
 import net.minecraft.text.Formatting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -95,6 +96,7 @@ public class PotionItem extends Item {
             }
         }
 
+        var3.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
         if (!var3.abilities.creativeMode) {
             if (var1.size <= 0) {
                 return new ItemStack(Items.GLASS_BOTTLE);
@@ -128,6 +130,7 @@ public class PotionItem extends Item {
                 var2.addEntity(new PotionEntity(var2, var3, var1));
             }
 
+            var3.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
             return var1;
         } else {
             var3.setItemInUse(var1, this.getUseDuration(var1));

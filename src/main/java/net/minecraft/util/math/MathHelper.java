@@ -151,6 +151,11 @@ public class MathHelper {
         return var0;
     }
 
+    @Environment(EnvType.CLIENT)
+    public static int floorMod(int var0, int var1) {
+        return (var0 % var1 + var1) % var1;
+    }
+
     public static double wrapDegrees(double var0) {
         var0 %= 360.0;
         if (var0 >= 180.0) {

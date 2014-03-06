@@ -3,6 +3,7 @@ package net.minecraft.client.render.entity.layer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.model.entity.HumanoidModel;
@@ -37,7 +38,7 @@ public class ItemInHandLayer implements EntityRenderLayer {
 
             ((HumanoidModel)this.parent.getModel()).rightArm.transform(0.0625F);
             GL11.glTranslatef(-0.0625F, 0.4375F, 0.0625F);
-            UseAction var19 = null;
+            UseAction var20 = null;
             boolean var11 = false;
             if (var1 instanceof PlayerEntity) {
                 PlayerEntity var12 = (PlayerEntity)var1;
@@ -46,32 +47,33 @@ public class ItemInHandLayer implements EntityRenderLayer {
                 }
 
                 if (var12.getItemUseTimer() > 0) {
-                    var19 = var9.getUseAction();
+                    var20 = var9.getUseAction();
                     var11 = true;
                 }
             }
 
-            Item var20 = var9.getItem();
-            if (var20 instanceof BlockItem && BlockRenderDispatcher.INSTANCE.isItem3d(Block.byItem(var20), var9.getMetadata())) {
+            Item var21 = var9.getItem();
+            BlockRenderDispatcher var13 = Minecraft.getInstance().getBlockRenderDispatcher();
+            if (var21 instanceof BlockItem && var13.isItem3d(Block.byItem(var21), var9.getMetadata())) {
                 GL11.glTranslatef(0.0F, 0.1875F, -0.3125F);
                 GL11.glRotatef(20.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
-                float var23 = 0.375F;
-                GL11.glScalef(-var23, -var23, var23);
-            } else if (var20 == Items.BOW) {
+                float var24 = 0.375F;
+                GL11.glScalef(-var24, -var24, var24);
+            } else if (var21 == Items.BOW) {
                 GL11.glTranslatef(0.0F, 0.125F, 0.3125F);
                 GL11.glRotatef(-20.0F, 0.0F, 1.0F, 0.0F);
-                float var13 = 0.625F;
-                GL11.glScalef(var13, -var13, var13);
+                float var14 = 0.625F;
+                GL11.glScalef(var14, -var14, var14);
                 GL11.glRotatef(-100.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
-            } else if (var20.isHandheld()) {
-                if (var20.shouldRotate()) {
+            } else if (var21.isHandheld()) {
+                if (var21.shouldRotate()) {
                     GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
                     GL11.glTranslatef(0.0F, -0.125F, 0.0F);
                 }
 
-                if (var11 && var19 == UseAction.BLOCK) {
+                if (var11 && var20 == UseAction.BLOCK) {
                     GL11.glTranslatef(0.05F, 0.0F, -0.1F);
                     GL11.glRotatef(-50.0F, 0.0F, 1.0F, 0.0F);
                     GL11.glRotatef(-10.0F, 1.0F, 0.0F, 0.0F);
@@ -79,28 +81,28 @@ public class ItemInHandLayer implements EntityRenderLayer {
                 }
 
                 this.parent.glTranslate();
-                float var21 = 0.625F;
-                GL11.glScalef(var21, -var21, var21);
+                float var22 = 0.625F;
+                GL11.glScalef(var22, -var22, var22);
                 GL11.glRotatef(-100.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
             } else {
                 GL11.glTranslatef(0.25F, 0.1875F, -0.1875F);
-                float var22 = 0.375F;
-                GL11.glScalef(var22, var22, var22);
+                float var23 = 0.375F;
+                GL11.glScalef(var23, var23, var23);
                 GL11.glRotatef(60.0F, 0.0F, 0.0F, 1.0F);
                 GL11.glRotatef(-90.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(20.0F, 0.0F, 0.0F, 1.0F);
             }
 
-            int var24 = var20.isLayered() ? 1 : 0;
+            int var25 = var21.isLayered() ? 1 : 0;
 
-            for (int var14 = 0; var14 <= var24; var14++) {
-                int var15 = var20.getDisplayColor(var9, var14);
-                float var16 = (var15 >> 16 & 0xFF) / 255.0F;
-                float var17 = (var15 >> 8 & 0xFF) / 255.0F;
-                float var18 = (var15 & 0xFF) / 255.0F;
-                GL11.glColor4f(var16, var17, var18, 1.0F);
-                this.parent.getDispatcher().itemInHandRenderer.render(var1, var9, var14);
+            for (int var15 = 0; var15 <= var25; var15++) {
+                int var16 = var21.getDisplayColor(var9, var15);
+                float var17 = (var16 >> 16 & 0xFF) / 255.0F;
+                float var18 = (var16 >> 8 & 0xFF) / 255.0F;
+                float var19 = (var16 & 0xFF) / 255.0F;
+                GL11.glColor4f(var17, var18, var19, 1.0F);
+                this.parent.getDispatcher().itemInHandRenderer.render(var1, var9, var15);
             }
 
             GL11.glPopMatrix();

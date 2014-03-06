@@ -272,7 +272,10 @@ public class EndermanEntity extends MonsterEntity {
             return false;
         }
 
-        this.setAngry(true);
+        if (!this.world.isClient) {
+            this.setAngry(true);
+        }
+
         if (var1 instanceof EntityDamageSource && var1.getAttacker() instanceof PlayerEntity) {
             this.attackedByPlayer = true;
         }

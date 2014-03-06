@@ -39,7 +39,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 
 @EnvironmentInterfaces(@EnvironmentInterface(value = EnvType.CLIENT, itf = Boss.class))
-public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob {
+public class WitherEntity extends MonsterEntity implements RangedAttackMob, Boss {
     private float[] sideHeadPitches = new float[2];
     private float[] sideHeadYaws = new float[2];
     private float[] prevSideHeadPitches = new float[2];
@@ -405,7 +405,7 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
             return false;
         }
 
-        if (this.getInvulnerabilityTimer() > 0) {
+        if (this.getInvulnerabilityTimer() > 0 && var1 != DamageSource.OUT_OF_WORLD) {
             return false;
         }
 

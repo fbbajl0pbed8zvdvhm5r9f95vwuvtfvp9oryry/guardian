@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -20,6 +21,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class TallPlantBlock extends PlantBlock implements Fertilizable {
+    private static final List MODEL_VARIANTS = Lists.newArrayList("dead_bush", "tallgrass", "fern");
     private static final String[] SPRITE_NAMES = new String[]{"deadbush", "tallgrass", "fern"};
     @Environment(EnvType.CLIENT)
     private Sprite[] sprites;
@@ -38,6 +40,12 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
         }
 
         return this.sprites[var2];
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     @Environment(EnvType.CLIENT)
@@ -79,7 +87,7 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
     @Override
     public void afterMinedByPlayer(World var1, PlayerEntity var2, BlockPos var3, int var4) {
         if (!var1.isClient && var2.getItemInHand() != null && var2.getItemInHand().getItem() == Items.SHEARS) {
-            var2.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)], 1);
+            var2.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)]);
             this.dropItem(var1, var3, new ItemStack(Blocks.TALLGRASS, 1, var4));
         } else {
             super.afterMinedByPlayer(var1, var2, var3, var4);

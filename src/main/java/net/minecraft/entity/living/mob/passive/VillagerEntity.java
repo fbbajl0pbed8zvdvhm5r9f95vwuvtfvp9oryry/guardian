@@ -602,7 +602,9 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
             this.riches = this.riches + var1.getPrimaryPayment().size;
         }
 
-        this.world.addEntity(new ExperienceOrbEntity(this.world, this.x, this.y + 0.5, this.z, var2));
+        if (var1.rewardXp()) {
+            this.world.addEntity(new ExperienceOrbEntity(this.world, this.x, this.y + 0.5, this.z, var2));
+        }
     }
 
     @Override

@@ -5,6 +5,6 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public interface IngestTester__Listener {
-    void m_19553048(IngestTester ingestTester, IngestTester__State ingestTester__State);
+    void ingestStateChanged(IngestTester ingestTester, IngestTester__State ingestTester__State);
 }
 

@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -19,6 +20,25 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
+    private static final List MODEL_VARIANTS = Lists.newArrayList(
+        "unlit_north",
+        "unlit_east",
+        "unlit_south",
+        "unlit_west",
+        "unlit_subtract_north",
+        "unlit_subtract_east",
+        "unlit_subtract_south",
+        "unlit_subtract_west",
+        "lit_north",
+        "lit_east",
+        "lit_south",
+        "lit_west",
+        "lit_subtract_north",
+        "lit_subtract_east",
+        "lit_subtract_south",
+        "lit_subtract_west"
+    );
+
     public ComparatorBlock(boolean var1) {
         super(var1);
         this.hasBlockEntity = true;
@@ -52,7 +72,7 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
 
     @Override
     public int getRenderType() {
-        return 37;
+        return 43;
     }
 
     @Environment(EnvType.CLIENT)
@@ -60,12 +80,18 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
     public Sprite getSprite(Direction var1, int var2) {
         boolean var3 = this.powered || (var2 & 8) != 0;
         if (var1 == Direction.DOWN) {
-            return var3 ? Blocks.REDSTONE_TORCH.getSprite(var1) : Blocks.UNLIT_REDSTONE_TORCH.getSprite(var1);
+            return Blocks.REDSTONE_TORCH.getSprite(var1);
         } else if (var1 == Direction.UP) {
             return var3 ? Blocks.POWERED_COMPARATOR.sprite : this.sprite;
         } else {
-            return Blocks.DOUBLE_STONE_SLAB.getSprite(Direction.UP);
+            return var1 == Direction.NORTH ? Blocks.UNLIT_REDSTONE_TORCH.getSprite(var1) : Blocks.DOUBLE_STONE_SLAB.getSprite(Direction.UP);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     @Override

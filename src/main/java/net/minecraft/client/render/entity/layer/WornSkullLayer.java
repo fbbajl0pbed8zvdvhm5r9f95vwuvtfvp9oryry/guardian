@@ -3,6 +3,7 @@ package net.minecraft.client.render.entity.layer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.block.entity.SkullRenderer;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
@@ -30,27 +31,28 @@ public class WornSkullLayer implements EntityRenderLayer {
         ItemStack var9 = var1.getArmor(3);
         if (var9 != null && var9.getItem() != null) {
             Item var10 = var9.getItem();
+            BlockRenderDispatcher var11 = Minecraft.getInstance().getBlockRenderDispatcher();
             GL11.glPushMatrix();
             this.model.transform(0.0625F);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             if (var10 instanceof BlockItem) {
-                if (BlockRenderDispatcher.INSTANCE.isItem3d(Block.byItem(var10), var9.getMetadata())) {
-                    float var11 = 0.625F;
+                if (var11.isItem3d(Block.byItem(var10), var9.getMetadata())) {
+                    float var12 = 0.625F;
                     GL11.glTranslatef(0.0F, -0.25F, 0.0F);
                     GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
-                    GL11.glScalef(var11, -var11, -var11);
+                    GL11.glScalef(var12, -var12, -var12);
                 }
 
                 this.dispatcher.itemInHandRenderer.render(var1, var9, 0);
             } else if (var10 == Items.SKULL) {
-                float var13 = 1.0625F;
-                GL11.glScalef(var13, -var13, -var13);
-                String var12 = "";
+                float var14 = 1.0625F;
+                GL11.glScalef(var14, -var14, -var14);
+                String var13 = "";
                 if (var9.hasNbt() && var9.getNbt().contains("SkullOwner", 8)) {
-                    var12 = var9.getNbt().getString("SkullOwner");
+                    var13 = var9.getNbt().getString("SkullOwner");
                 }
 
-                SkullRenderer.INSTANCE.render(-0.5F, 0.0F, -0.5F, Direction.UP, 180.0F, var9.getMetadata(), var12);
+                SkullRenderer.INSTANCE.render(-0.5F, 0.0F, -0.5F, Direction.UP, 180.0F, var9.getMetadata(), var13);
             }
 
             GL11.glPopMatrix();

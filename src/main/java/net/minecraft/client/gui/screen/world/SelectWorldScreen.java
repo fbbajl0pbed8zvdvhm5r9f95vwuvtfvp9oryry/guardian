@@ -7,6 +7,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.ConfirmScreen;
+import net.minecraft.client.gui.screen.ConfirmationListener;
 import net.minecraft.client.gui.screen.FatalErrorScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -22,7 +23,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class SelectWorldScreen extends Screen {
+public class SelectWorldScreen extends Screen implements ConfirmationListener {
     private static final Logger LOGGER = LogManager.getLogger();
     private final DateFormat dateFormat = new SimpleDateFormat();
     protected Screen parent;
@@ -107,7 +108,7 @@ public class SelectWorldScreen extends Screen {
                 String var2 = this.getWorldName(this.selectedWorldId);
                 if (var2 != null) {
                     this.isInChildScreen = true;
-                    ConfirmScreen var3 = createDeleteWorldConfirmationScreen(this, var2, this.selectedWorldId);
+                    ConfirmScreen var3 = getDeleteWarningPrompt(this, var2, this.selectedWorldId);
                     this.minecraft.openScreen(var3);
                 }
             } else if (var1.id == 1) {
@@ -178,7 +179,7 @@ public class SelectWorldScreen extends Screen {
         super.render(var1, var2, var3);
     }
 
-    public static ConfirmScreen createDeleteWorldConfirmationScreen(Screen var0, String var1, int var2) {
+    public static ConfirmScreen getDeleteWarningPrompt(ConfirmationListener var0, String var1, int var2) {
         String var3 = I18n.translate("selectWorld.deleteQuestion");
         String var4 = "'" + var1 + "' " + I18n.translate("selectWorld.deleteWarning");
         String var5 = I18n.translate("selectWorld.deleteButton");

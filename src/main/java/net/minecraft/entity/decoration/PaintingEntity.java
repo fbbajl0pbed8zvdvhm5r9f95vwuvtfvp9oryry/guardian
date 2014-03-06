@@ -97,5 +97,20 @@ public class PaintingEntity extends DecorationEntity {
 
         this.dropItem(new ItemStack(Items.PAINTING), 0.0F);
     }
+
+    @Override
+    public void setPositionAndAngles(double var1, double var3, double var5, float var7, float var8) {
+        BlockPos var9 = new BlockPos(var1 - this.x, var3 - this.y, var5 - this.z);
+        BlockPos var10 = this.pos.add(var9);
+        this.setPosition(var10.getX(), var10.getY(), var10.getZ());
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void lerpPositionAndAngles(double var1, double var3, double var5, float var7, float var8, int var9) {
+        BlockPos var10 = new BlockPos(var1 - this.x, var3 - this.y, var5 - this.z);
+        BlockPos var11 = this.pos.add(var10);
+        this.setPosition(var11.getX(), var11.getY(), var11.getZ());
+    }
 }
 

@@ -174,5 +174,10 @@ public class DamageSource {
         this.magic = true;
         return this;
     }
+
+    public boolean isCreativePlayer() {
+        Entity var1 = this.getAttacker();
+        return var1 instanceof PlayerEntity && ((PlayerEntity)var1).abilities.creativeMode;
+    }
 }
 

@@ -1,5 +1,7 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.dispenser.DispenseBehavior;
@@ -17,6 +19,7 @@ import net.minecraft.world.BlockSource;
 import net.minecraft.world.World;
 
 public class DropperBlock extends DispenserBlock {
+    private static final List MODEL_VARIANTS = Lists.newArrayList("down", "up", "north", "south", "west", "east");
     private final DispenseBehavior dispenseBehavior = new DispenseItemBehavior();
 
     @Environment(EnvType.CLIENT)
@@ -83,6 +86,12 @@ public class DropperBlock extends DispenserBlock {
     @Override
     public int getMetadataForRendering() {
         return Direction.SOUTH.getId();
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 }
 

@@ -11,6 +11,8 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import net.minecraft.block.Block;
+import net.minecraft.block.FenceBlock;
+import net.minecraft.block.WallBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.material.Material;
@@ -69,7 +71,10 @@ import net.minecraft.network.packet.s2c.play.WorldChunksS2CPacket;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
+import net.minecraft.scoreboard.team.AbstractTeam;
+import net.minecraft.scoreboard.team.AbstractTeam__Visibility;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.OpEntry;
 import net.minecraft.server.ServerPlayerInteractionManager;
 import net.minecraft.server.network.handler.ServerPlayNetworkHandler;
 import net.minecraft.server.stat.ServerPlayerStats;
@@ -133,7 +138,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         }
 
         this.server = var1;
-        this.stats = var1.getPlayerManager().getStats(this.getName());
+        this.stats = var1.getPlayerManager().getStats(this);
         this.stepHeight = 0.0F;
         this.refreshPositionAndAngles(var5, 0.0F, 0.0F);
 
@@ -357,7 +362,17 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     @Override
     public void die(DamageSource var1) {
-        this.server.getPlayerManager().sendSystemMessage(this.getDamageTracker().getDeathMessage());
+        if (this.world.getGameRules().getBoolean("showDeathMessages")) {
+            AbstractTeam var2 = this.getScoreboardTeam();
+            if (var2 == null || var2.getDeathMessageVisibility() == AbstractTeam__Visibility.ALWAYS) {
+                this.server.getPlayerManager().sendSystemMessage(this.getDamageTracker().getDeathMessage());
+            } else if (var2.getDeathMessageVisibility() == AbstractTeam__Visibility.HIDE_FOR_OTHER_TEAMS) {
+                this.server.getPlayerManager().sendMessageToTeamMembers(this, this.getDamageTracker().getDeathMessage());
+            } else if (var2.getDeathMessageVisibility() == AbstractTeam__Visibility.HIDE_FOR_OWN_TEAM) {
+                this.server.getPlayerManager().sendMessageToNonTeamMembers(this, this.getDamageTracker().getDeathMessage());
+            }
+        }
+
         if (!this.world.getGameRules().getBoolean("keepInventory")) {
             this.inventory.dropAll();
         }
@@ -367,18 +382,19 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             var5.increment();
         }
 
-        LivingEntity var6 = this.getLastAttacker();
-        if (var6 != null) {
-            int var7 = Entities.getId(var6);
-            Entities__SpawnEggData var8 = (Entities__SpawnEggData)Entities.SPAWN_EGG_DATA.get(var7);
-            if (var8 != null) {
-                this.incrementStat(var8.entityKilledByStat, 1);
+        LivingEntity var7 = this.getLastAttacker();
+        if (var7 != null) {
+            int var8 = Entities.getId(var7);
+            Entities__SpawnEggData var9 = (Entities__SpawnEggData)Entities.SPAWN_EGG_DATA.get(var8);
+            if (var9 != null) {
+                this.incrementStat(var9.entityKilledByStat);
             }
 
-            var6.takeKillScore(this, this.score);
+            var7.takeKillScore(this, this.score);
         }
 
-        this.incrementStat(Stats.DEATHS, 1);
+        this.incrementStat(Stats.DEATHS);
+        this.clearStat(Stats.TIME_SINCE_DEATH);
         this.getDamageTracker().resetStatus();
     }
 
@@ -512,8 +528,9 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         BlockPos var7 = new BlockPos(var4, var5, var6);
         Block var8 = this.world.getBlock(var7);
         if (var8.getMaterial() == Material.AIR) {
-            int var9 = this.world.getBlock(var7.down()).getRenderType();
-            if (var9 == 11 || var9 == 32 || var9 == 21) {
+            Block var9 = this.world.getBlock(var7.down());
+            int var10 = var9.getRenderType();
+            if (var9 instanceof FenceBlock || var9 instanceof WallBlock || var10 == 21) {
                 var7 = var7.down();
                 var8 = this.world.getBlock(var7);
             }
@@ -689,6 +706,21 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         }
     }
 
+    @Override
+    public void clearStat(Stat var1) {
+        if (var1 != null) {
+            this.stats.set(this, var1, 0);
+
+            for (ScoreboardObjective var3 : this.getScoreboard().getObjectives(var1.getCriterion())) {
+                this.getScoreboard().getScore(this.getName(), var3).set(0);
+            }
+
+            if (this.stats.isDirty()) {
+                this.stats.sendStats(this);
+            }
+        }
+    }
+
     public void onDisconnect() {
         if (this.rider != null) {
             this.rider.startRiding(this);
@@ -799,8 +831,15 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public boolean canUseCommand(int var1, String var2) {
         if ("seed".equals(var2) && !this.server.isDedicated()) {
             return true;
-        } else if (!"tell".equals(var2) && !"help".equals(var2) && !"me".equals(var2) && !"trigger".equals(var2)) {
-            return this.server.getPlayerManager().isOp(this.getName()) ? this.server.getOpPermissionLevel() >= var1 : false;
+        }
+
+        if (!"tell".equals(var2) && !"help".equals(var2) && !"me".equals(var2) && !"trigger".equals(var2)) {
+            if (this.server.getPlayerManager().isOp(this.getGameProfile())) {
+                OpEntry var3 = (OpEntry)this.server.getPlayerManager().getOps().get(this.getGameProfile());
+                return var3 != null ? var3.getPermissionLevel() >= var1 : this.server.getOpPermissionLevel() >= var1;
+            } else {
+                return false;
+            }
         } else {
             return true;
         }

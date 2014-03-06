@@ -3,7 +3,7 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.client.render.block.BlockRenderDispatcher;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.entity.MinecartModel;
 import net.minecraft.client.render.texture.TextureAtlas;
@@ -99,7 +99,7 @@ public class MinecartRenderer extends EntityRenderer {
 
     protected void renderBlockInMinecart(MinecartEntity var1, float var2, Block var3, int var4) {
         GL11.glPushMatrix();
-        BlockRenderDispatcher.INSTANCE.renderAsItem(var3, var4, var1.getBrightness(var2));
+        Minecraft.getInstance().getBlockRenderDispatcher().renderAsItem(var3, var4, var1.getBrightness(var2));
         GL11.glPopMatrix();
     }
 }

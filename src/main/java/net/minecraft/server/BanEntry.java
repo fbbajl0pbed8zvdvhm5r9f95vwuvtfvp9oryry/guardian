@@ -1,126 +1,68 @@
 package net.minecraft.server;
 
+import com.google.gson.JsonObject;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import java.util.regex.Pattern;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
-public class BanEntry {
-    private static final Logger LOGGER = LogManager.getLogger();
+public abstract class BanEntry extends StoredUserEntry {
     public static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z");
-    private final String user;
-    private Date startDate = new Date();
-    private String source = "(Unknown)";
-    private Date expirationDate;
-    private String reason = "Banned by an operator.";
+    protected final Date startDate;
+    protected final String source;
+    protected final Date expirationDate;
+    protected final String reason;
 
-    public BanEntry(String var1) {
-        this.user = var1;
+    public BanEntry(Object var1, Date var2, String var3, Date var4, String var5) {
+        super(var1);
+        this.startDate = var2 == null ? new Date() : var2;
+        this.source = var3 == null ? "(Unknown)" : var3;
+        this.expirationDate = var4;
+        this.reason = var5 == null ? "Banned by an operator." : var5;
     }
 
-    public String getUser() {
-        return this.user;
-    }
+    protected BanEntry(Object var1, JsonObject var2) {
+        super(var1, var2);
 
-    public Date getStartDate() {
-        return this.startDate;
-    }
+        Date var3;
+        try {
+            var3 = var2.has("created") ? DATE_FORMAT.parse(var2.get("created").getAsString()) : new Date();
+        } catch (ParseException var7) {
+            var3 = new Date();
+        }
 
-    @Environment(EnvType.SERVER)
-    public void setStartDate(Date var1) {
-        this.startDate = var1 != null ? var1 : new Date();
-    }
+        this.startDate = var3;
+        this.source = var2.has("source") ? var2.get("source").getAsString() : "(Unknown)";
 
-    public void setSource(String var1) {
-        this.source = var1;
-    }
+        Date var4;
+        try {
+            var4 = var2.has("expires") ? DATE_FORMAT.parse(var2.get("expires").getAsString()) : null;
+        } catch (ParseException var6) {
+            var4 = null;
+        }
 
-    public String getSource() {
-        return this.source;
-    }
-
-    public boolean hasExpired() {
-        return this.expirationDate == null ? false : this.expirationDate.before(new Date());
+        this.expirationDate = var4;
+        this.reason = var2.has("reason") ? var2.get("reason").getAsString() : "Banned by an operator.";
     }
 
     public Date getExpirationDate() {
         return this.expirationDate;
     }
 
-    @Environment(EnvType.SERVER)
-    public void setExpirationDate(Date var1) {
-        this.expirationDate = var1;
-    }
-
-    public void setReason(String var1) {
-        this.reason = var1;
-    }
-
     public String getReason() {
         return this.reason;
     }
 
-    public String serialize() {
-        StringBuilder var1 = new StringBuilder();
-        var1.append(this.getUser());
-        var1.append("|");
-        var1.append(DATE_FORMAT.format(this.getStartDate()));
-        var1.append("|");
-        var1.append(this.getSource());
-        var1.append("|");
-        var1.append(this.getExpirationDate() == null ? "Forever" : DATE_FORMAT.format(this.getExpirationDate()));
-        var1.append("|");
-        var1.append(this.getReason());
-        return var1.toString();
+    @Override
+    boolean hasExpired() {
+        return this.expirationDate == null ? false : this.expirationDate.before(new Date());
     }
 
-    @Environment(EnvType.SERVER)
-    public static BanEntry deserialize(String var0) {
-        if (var0.trim().length() < 2) {
-            return null;
-        }
-
-        String[] var1 = var0.trim().split(Pattern.quote("|"), 5);
-        BanEntry var2 = new BanEntry(var1[0].trim());
-        int var3 = 0;
-        if (var1.length <= ++var3) {
-            return var2;
-        }
-
-        try {
-            var2.setStartDate(DATE_FORMAT.parse(var1[var3].trim()));
-        } catch (ParseException var6) {
-            LOGGER.warn("Could not read creation date format for ban entry '" + var2.getUser() + "' (was: '" + var1[var3] + "')", var6);
-        }
-
-        if (var1.length <= ++var3) {
-            return var2;
-        }
-
-        var2.setSource(var1[var3].trim());
-        if (var1.length <= ++var3) {
-            return var2;
-        }
-
-        try {
-            String var4 = var1[var3].trim();
-            if (!var4.equalsIgnoreCase("Forever") && var4.length() > 0) {
-                var2.setExpirationDate(DATE_FORMAT.parse(var4));
-            }
-        } catch (ParseException var5) {
-            LOGGER.warn("Could not read expiry date format for ban entry '" + var2.getUser() + "' (was: '" + var1[var3] + "')", var5);
-        }
-
-        if (var1.length <= ++var3) {
-            return var2;
-        }
-
-        var2.setReason(var1[var3].trim());
-        return var2;
+    @Override
+    protected void serialize(JsonObject var1) {
+        var1.addProperty("created", DATE_FORMAT.format(this.startDate));
+        var1.addProperty("source", this.source);
+        var1.addProperty("expires", this.expirationDate == null ? "forever" : DATE_FORMAT.format(this.expirationDate));
+        var1.addProperty("reason", this.reason);
     }
 }
 

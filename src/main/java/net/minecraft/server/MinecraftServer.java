@@ -3,6 +3,7 @@ package net.minecraft.server;
 import com.google.common.base.Charsets;
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import io.netty.buffer.ByteBuf;
@@ -66,6 +67,7 @@ import org.apache.logging.log4j.Logger;
 
 public abstract class MinecraftServer implements CommandSource, Runnable, SnooperPopulator {
     private static final Logger LOGGER = LogManager.getLogger();
+    public static final File USER_CACHE_FILE = new File("usercache.json");
     private static MinecraftServer instance;
     private final WorldStorageSource worldStorageSource;
     private final Snooper snooper = new Snooper("server", this, getTimeMillis());
@@ -111,20 +113,26 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     private String loadingStage;
     private boolean profiling;
     private boolean forceGameMode;
+    private final YggdrasilAuthenticationService authService;
     private final MinecraftSessionService sessionService;
     private long lastPlayerSampleUpdate;
+    private final GameProfileRepository gameProfileRepository;
+    private final GameProfileCache gameProfileCache;
 
     public MinecraftServer(File var1, Proxy var2) {
         this.averageTickTimes = new long[100];
         this.resourcePackUrl = "";
         this.lastPlayerSampleUpdate = 0L;
+        this.gameProfileCache = new GameProfileCache(this, USER_CACHE_FILE);
         instance = this;
         this.proxy = var2;
         this.gameDirectory = var1;
         this.connection = new ConnectionListener(this);
         this.commandHandler = new CommandManager();
         this.worldStorageSource = new AnvilWorldStorageSource(var1);
-        this.sessionService = new YggdrasilAuthenticationService(var2, UUID.randomUUID().toString()).createMinecraftSessionService();
+        this.authService = new YggdrasilAuthenticationService(var2, UUID.randomUUID().toString());
+        this.sessionService = this.authService.createMinecraftSessionService();
+        this.gameProfileRepository = this.authService.createProfileRepository();
     }
 
     protected abstract boolean init();
@@ -294,12 +302,14 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
                 this.playerManager.onServerClosed();
             }
 
-            LOGGER.info("Saving worlds");
-            this.saveWorlds(false);
+            if (this.worlds != null) {
+                LOGGER.info("Saving worlds");
+                this.saveWorlds(false);
 
-            for (int var1 = 0; var1 < this.worlds.length; var1++) {
-                ServerWorld var2 = this.worlds[var1];
-                var2.forceSave();
+                for (int var1 = 0; var1 < this.worlds.length; var1++) {
+                    ServerWorld var2 = this.worlds[var1];
+                    var2.forceSave();
+                }
             }
 
             if (this.snooper.isInitialized()) {
@@ -333,7 +343,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
                 long var1 = getTimeMillis();
                 long var51 = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus__Version("14w08a", 12));
+                this.status.setVersion(new ServerStatus__Version("14w10a", 13));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -658,7 +668,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     public String getGameVersion() {
-        return "14w08a";
+        return "14w10a";
     }
 
     @Environment(EnvType.SERVER)
@@ -683,13 +693,13 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         return this.playerManager.getNames();
     }
 
+    public GameProfile[] getGameProfiles() {
+        return this.playerManager.getProfiles();
+    }
+
     @Environment(EnvType.SERVER)
     public String getPlugins() {
         return "";
-    }
-
-    public String getServerModName() {
-        return "vanilla";
     }
 
     @Environment(EnvType.SERVER)
@@ -714,6 +724,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         if (this.isDebuggingEnabled()) {
             LOGGER.info(var1);
         }
+    }
+
+    public String getServerModName() {
+        return "vanilla";
     }
 
     public CrashReport populateCrashReport(CrashReport var1) {
@@ -788,13 +802,13 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         return this.serverPort;
     }
 
+    public String getUsername() {
+        return this.username;
+    }
+
     @Environment(EnvType.SERVER)
     public void setServerPort(int var1) {
         this.serverPort = var1;
-    }
-
-    public String getUsername() {
-        return this.username;
     }
 
     public void setUsername(String var1) {
@@ -813,6 +827,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         this.worldSaveName = var1;
     }
 
+    public void setKeyPair(KeyPair var1) {
+        this.keyPair = var1;
+    }
+
     @Environment(EnvType.CLIENT)
     public void setWorldName(String var1) {
         this.worldName = var1;
@@ -821,10 +839,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     @Environment(EnvType.CLIENT)
     public String getWorldName() {
         return this.worldName;
-    }
-
-    public void setKeyPair(KeyPair var1) {
-        this.keyPair = var1;
     }
 
     public void setDifficulty(Difficulty var1) {
@@ -1016,13 +1030,13 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         return this.connection;
     }
 
-    public boolean hasGui() {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isLoading() {
         return this.loading;
+    }
+
+    public boolean hasGui() {
+        return false;
     }
 
     public abstract String publish(WorldSettings__GameMode worldSettings__GameMode, boolean bl);
@@ -1035,14 +1049,14 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         this.profiling = true;
     }
 
-    @Override
-    public BlockPos getCommandSourceBlockPos() {
-        return BlockPos.ORIGIN;
-    }
-
     @Environment(EnvType.CLIENT)
     public Snooper getSnooper() {
         return this.snooper;
+    }
+
+    @Override
+    public BlockPos getCommandSourceBlockPos() {
+        return BlockPos.ORIGIN;
     }
 
     @Override
@@ -1099,6 +1113,14 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
 
     public MinecraftSessionService getSessionService() {
         return this.sessionService;
+    }
+
+    public GameProfileRepository getGameProfileRepository() {
+        return this.gameProfileRepository;
+    }
+
+    public GameProfileCache getGameProfileCache() {
+        return this.gameProfileCache;
     }
 
     public ServerStatus getStatus() {

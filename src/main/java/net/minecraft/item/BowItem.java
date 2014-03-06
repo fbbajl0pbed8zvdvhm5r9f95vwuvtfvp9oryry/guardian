@@ -9,6 +9,7 @@ import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
+import net.minecraft.stat.Stats;
 import net.minecraft.world.World;
 
 public class BowItem extends Item {
@@ -64,6 +65,7 @@ public class BowItem extends Item {
                 var3.inventory.removeOne(Items.ARROW);
             }
 
+            var3.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
             if (!var2.isClient) {
                 var2.addEntity(var8);
             }

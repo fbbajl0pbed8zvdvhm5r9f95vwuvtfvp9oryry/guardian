@@ -34,7 +34,7 @@ public class PardonIpCommand extends AbstractCommand {
         if (var2.length == 1 && var2[0].length() > 1) {
             Matcher var3 = BanIpCommand.REGEX_PATTERN.matcher(var2[0]);
             if (var3.matches()) {
-                MinecraftServer.getInstance().getPlayerManager().getIpBans().unban(var2[0]);
+                MinecraftServer.getInstance().getPlayerManager().getIpBans().remove(var2[0]);
                 sendSuccess(var1, this, "commands.unbanip.success", var2[0]);
             } else {
                 throw new CommandSyntaxException("commands.unbanip.invalid");
@@ -46,7 +46,7 @@ public class PardonIpCommand extends AbstractCommand {
 
     @Override
     public List getSuggestions(CommandSource var1, String[] var2) {
-        return var2.length == 1 ? suggestMatching(var2, MinecraftServer.getInstance().getPlayerManager().getIpBans().getBans().keySet()) : null;
+        return var2.length == 1 ? suggestMatching(var2, MinecraftServer.getInstance().getPlayerManager().getIpBans().getNames()) : null;
     }
 }
 

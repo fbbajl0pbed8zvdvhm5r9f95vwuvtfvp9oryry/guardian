@@ -5,10 +5,10 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public enum TwitchChat__ChannelState {
-    UNINITIALIZED,
-    INITIALIZED,
+    CREATED,
     CONNECTING,
     CONNECTED,
+    DISCONNECTING,
     DISCONNECTED;
 }
 

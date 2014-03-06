@@ -137,15 +137,5 @@ public class Vec3d {
         double var8 = this.z * var2 - this.x * var3;
         return new Vec3d(var4, var6, var8);
     }
-
-    @Environment(EnvType.CLIENT)
-    public Vec3d rotateZ(float var1) {
-        float var2 = MathHelper.cos(var1);
-        float var3 = MathHelper.sin(var1);
-        double var4 = this.x * var2 + this.y * var3;
-        double var6 = this.y * var2 - this.x * var3;
-        double var8 = this.z;
-        return new Vec3d(var4, var6, var8);
-    }
 }
 

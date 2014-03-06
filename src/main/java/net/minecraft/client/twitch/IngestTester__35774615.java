@@ -10,41 +10,46 @@ class IngestTester__35774615 {
     static {
         try {
             f_68740799[IngestTester__State.STARTING.ordinal()] = 1;
-        } catch (NoSuchFieldError var10) {
+        } catch (NoSuchFieldError var11) {
         }
 
         try {
             f_68740799[IngestTester__State.DONE_TESTING_SERVER.ordinal()] = 2;
-        } catch (NoSuchFieldError var9) {
+        } catch (NoSuchFieldError var10) {
         }
 
         try {
             f_68740799[IngestTester__State.CONNECTING_TO_SERVER.ordinal()] = 3;
-        } catch (NoSuchFieldError var8) {
+        } catch (NoSuchFieldError var9) {
         }
 
         try {
             f_68740799[IngestTester__State.TESTING_SERVER.ordinal()] = 4;
+        } catch (NoSuchFieldError var8) {
+        }
+
+        try {
+            f_68740799[IngestTester__State.CANCELLING.ordinal()] = 5;
         } catch (NoSuchFieldError var7) {
         }
 
         try {
-            f_68740799[IngestTester__State.UNINITALIZED.ordinal()] = 5;
+            f_68740799[IngestTester__State.UNINITALIZED.ordinal()] = 6;
         } catch (NoSuchFieldError var6) {
         }
 
         try {
-            f_68740799[IngestTester__State.FINISHED.ordinal()] = 6;
+            f_68740799[IngestTester__State.FINISHED.ordinal()] = 7;
         } catch (NoSuchFieldError var5) {
         }
 
         try {
-            f_68740799[IngestTester__State.CANCELLED.ordinal()] = 7;
+            f_68740799[IngestTester__State.CANCELLED.ordinal()] = 8;
         } catch (NoSuchFieldError var4) {
         }
 
         try {
-            f_68740799[IngestTester__State.FAILED.ordinal()] = 8;
+            f_68740799[IngestTester__State.FAILED.ordinal()] = 9;
         } catch (NoSuchFieldError var3) {
         }
 

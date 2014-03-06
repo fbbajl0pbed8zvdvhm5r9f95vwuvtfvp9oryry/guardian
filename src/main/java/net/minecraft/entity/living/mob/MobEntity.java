@@ -774,7 +774,7 @@ public abstract class MobEntity extends LivingEntity {
                 return true;
             }
 
-            if (var1.getName().equalsIgnoreCase(((TameableEntity)this).getOwnerName())) {
+            if (((TameableEntity)this).isOwner(var1)) {
                 this.attachLeash(var1, true);
                 var2.size--;
                 return true;

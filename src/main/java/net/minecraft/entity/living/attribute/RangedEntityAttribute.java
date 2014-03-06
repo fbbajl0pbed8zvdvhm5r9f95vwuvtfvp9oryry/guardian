@@ -5,19 +5,19 @@ public class RangedEntityAttribute extends BaseEntityAttribute {
     private final double max;
     private String displayName;
 
-    public RangedEntityAttribute(String var1, double var2, double var4, double var6) {
-        super(var1, var2);
-        this.min = var4;
-        this.max = var6;
-        if (var4 > var6) {
+    public RangedEntityAttribute(EntityAttribute var1, String var2, double var3, double var5, double var7) {
+        super(var1, var2, var3);
+        this.min = var5;
+        this.max = var7;
+        if (var5 > var7) {
             throw new IllegalArgumentException("Minimum value cannot be bigger than maximum value!");
         }
 
-        if (var2 < var4) {
+        if (var3 < var5) {
             throw new IllegalArgumentException("Default value cannot be lower than minimum value!");
         }
 
-        if (var2 > var6) {
+        if (var3 > var7) {
             throw new IllegalArgumentException("Default value cannot be bigger than maximum value!");
         }
     }

@@ -21,7 +21,7 @@ public class StringUtils {
     }
 
     public static boolean isStringEmpty(String var0) {
-        return var0 == null || "".equals(var0);
+        return org.apache.commons.lang3.StringUtils.isEmpty(var0);
     }
 }
 

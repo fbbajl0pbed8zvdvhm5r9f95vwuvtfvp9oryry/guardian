@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -18,6 +19,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class EndPortalFrameBlock extends Block {
+    private static final List MODEL_VARIANTS = Lists.newArrayList("empty_s", "empty_w", "empty_n", "empty_e", "filled_s", "filled_w", "filled_n", "filled_e");
     @Environment(EnvType.CLIENT)
     private Sprite spriteTop;
     @Environment(EnvType.CLIENT)
@@ -37,6 +39,12 @@ public class EndPortalFrameBlock extends Block {
         } else {
             return var1 == Direction.SOUTH ? this.spriteEye : this.sprite;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     @Environment(EnvType.CLIENT)
