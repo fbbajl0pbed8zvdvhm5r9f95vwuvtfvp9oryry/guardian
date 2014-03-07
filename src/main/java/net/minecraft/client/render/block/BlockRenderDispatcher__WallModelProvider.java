@@ -50,6 +50,11 @@ class BlockRenderDispatcher__WallModelProvider implements BlockModelProvider {
         this.models.add(new ModelIdentifier(var1, "mossy_swn"));
         this.models.add(new ModelIdentifier(var1, "mossy_nse"));
         this.models.add(new ModelIdentifier(var1, "mossy_nsew"));
+        this.models.addAll(this.models);
+        this.models.set(44, new ModelIdentifier(var1, "above_ns"));
+        this.models.set(35, new ModelIdentifier(var1, "above_ew"));
+        this.models.set(60, new ModelIdentifier(var1, "above_mossy_ns"));
+        this.models.set(51, new ModelIdentifier(var1, "above_mossy_ew"));
     }
 
     @Override
@@ -58,12 +63,13 @@ class BlockRenderDispatcher__WallModelProvider implements BlockModelProvider {
         int var4 = 0;
         if (var3 instanceof WallBlock) {
             WallBlock var5 = (WallBlock)var3;
-            int var6 = var1.getBlockMetadata(var2) == 1 ? 16 : 0;
+            int var6 = var1.isAir(var2.up()) ? 0 : 32;
             int var7 = var5.shouldConnectTo(var1, var2.north()) ? 8 : 0;
             int var8 = var5.shouldConnectTo(var1, var2.south()) ? 4 : 0;
             int var9 = var5.shouldConnectTo(var1, var2.east()) ? 2 : 0;
             int var10 = var5.shouldConnectTo(var1, var2.west()) ? 1 : 0;
-            var4 = var6 | var7 | var8 | var9 | var10;
+            int var11 = var1.getBlockMetadata(var2) == 1 ? 16 : 0;
+            var4 = var6 | var11 | var7 | var8 | var9 | var10;
         }
 
         return (ModelIdentifier)this.models.get(var4);

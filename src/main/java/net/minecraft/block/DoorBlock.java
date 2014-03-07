@@ -23,18 +23,30 @@ import net.minecraft.world.WorldView;
 
 public class DoorBlock extends Block {
     private static final List MODEL_VARIANTS = Lists.newArrayList(
-        "closed_east",
-        "closed_south",
-        "closed_west",
-        "closed_north",
-        "lh_open_east",
-        "lh_open_south",
-        "lh_open_west",
-        "lh_open_north",
-        "rh_open_east",
-        "rh_open_south",
-        "rh_open_west",
-        "rh_open_north"
+        "bottom_closed_east",
+        "bottom_closed_south",
+        "bottom_closed_west",
+        "bottom_closed_north",
+        "bottom_lh_open_east",
+        "bottom_lh_open_south",
+        "bottom_lh_open_west",
+        "bottom_lh_open_north",
+        "bottom_rh_open_east",
+        "bottom_rh_open_south",
+        "bottom_rh_open_west",
+        "bottom_rh_open_north",
+        "top_closed_east",
+        "top_closed_south",
+        "top_closed_west",
+        "top_closed_north",
+        "top_lh_open_east",
+        "top_lh_open_south",
+        "top_lh_open_west",
+        "top_lh_open_north",
+        "top_rh_open_east",
+        "top_rh_open_south",
+        "top_rh_open_west",
+        "top_rh_open_north"
     );
     @Environment(EnvType.CLIENT)
     private Sprite[] spriteUpper;

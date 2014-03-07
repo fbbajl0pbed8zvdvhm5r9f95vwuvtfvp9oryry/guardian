@@ -50,7 +50,11 @@ public class WallBlock extends Block {
         "mossy_sew",
         "mossy_swn",
         "mossy_new",
-        "mossy_nsew"
+        "mossy_nsew",
+        "above_ns",
+        "above_ew",
+        "above_mossy_ns",
+        "above_mossy_ew"
     );
     public static final String[] VARIANTS = new String[]{"normal", "mossy"};
 
@@ -142,7 +146,9 @@ public class WallBlock extends Block {
 
     public boolean shouldConnectTo(WorldView var1, BlockPos var2) {
         Block var3 = var1.getBlock(var2);
-        if (var3 == this || var3 == Blocks.FENCE_GATE) {
+        if (var3 == Blocks.BARRIER) {
+            return false;
+        } else if (var3 == this || var3 == Blocks.FENCE_GATE) {
             return true;
         } else {
             return var3.material.isSolidBlocking() && var3.isCube() ? var3.material != Material.PUMPKIN : false;

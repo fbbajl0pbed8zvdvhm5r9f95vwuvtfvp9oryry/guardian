@@ -50,7 +50,7 @@ public class ModelBakery {
         try {
             List var5 = this.resourceManager.getResources(var3);
 
-            for (int var6 = var5.size() - 1; var6 >= 0; var6--) {
+            for (int var6 = 0; var6 < var5.size(); var6++) {
                 try {
                     JsonObject var7 = new JsonParser().parse(new InputStreamReader(((Resource)var5.get(var6)).asStream(), Charsets.UTF_8)).getAsJsonObject();
                     var4.add(this.gson.create().fromJson(var7, BlockModelDefinition.class));

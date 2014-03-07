@@ -12,7 +12,7 @@ import net.minecraft.util.registry.MappedRegistry;
 
 @Environment(EnvType.CLIENT)
 public class ModelManager implements ResourceReloadListener {
-    private final MappedRegistry registry = new MappedRegistry();
+    private MappedRegistry registry = new MappedRegistry();
     private final ModelBakery bakery;
 
     public ModelManager(ResourceManager var1) {
@@ -21,6 +21,8 @@ public class ModelManager implements ResourceReloadListener {
 
     @Override
     public void reload(ResourceManager var1) {
+        this.registry = new MappedRegistry();
+
         for (String var3 : Block.REGISTRY.keySet()) {
             Block var4 = (Block)Block.REGISTRY.get(var3);
             if (var4 == null) {

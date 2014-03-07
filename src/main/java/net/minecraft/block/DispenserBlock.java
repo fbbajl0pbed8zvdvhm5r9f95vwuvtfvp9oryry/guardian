@@ -250,7 +250,7 @@ public class DispenserBlock extends BlockWithBlockEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getMetadataForRendering() {
+    public int getMetadataForRendering(int var1) {
         return Direction.SOUTH.getId();
     }
 }

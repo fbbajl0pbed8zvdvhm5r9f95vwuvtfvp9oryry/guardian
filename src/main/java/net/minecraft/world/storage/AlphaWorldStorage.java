@@ -28,7 +28,7 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
     public AlphaWorldStorage(File var1, String var2, boolean var3) {
         this.dir = new File(var1, var2);
         this.dir.mkdirs();
-        this.playerDataDir = new File(this.dir, "players");
+        this.playerDataDir = new File(this.dir, "playerdata");
         this.dataDir = new File(this.dir, "data");
         this.dataDir.mkdirs();
         this.name = var2;
@@ -192,17 +192,10 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
 
         try {
             File var3 = new File(this.playerDataDir, var1.getUuid().toString() + ".dat");
-            if (!var3.exists()) {
-                File var4 = new File(this.playerDataDir, var1.getName() + ".dat");
-                if (var4.exists() && var4.isFile()) {
-                    var4.renameTo(var3);
-                }
-            }
-
             if (var3.exists() && var3.isFile()) {
                 var2 = NbtIo.readCompressed(new FileInputStream(var3));
             }
-        } catch (Exception var5) {
+        } catch (Exception var4) {
             LOGGER.warn("Failed to load player data for " + var1.getName());
         }
 

@@ -54,7 +54,7 @@ public class CakeBlock extends Block {
         float var4 = 0.0625F;
         float var5 = (1 + var3 * 2) / 16.0F;
         float var6 = 0.5F;
-        return new Box(var2.getX() + var5, var2.getY(), var2.getZ() + var4, var2.getX() + 1 - var4, var2.getY() + var6 - var4, var2.getZ() + 1 - var4);
+        return new Box(var2.getX() + var5, var2.getY(), var2.getZ() + var4, var2.getX() + 1 - var4, var2.getY() + var6, var2.getZ() + 1 - var4);
     }
 
     @Environment(EnvType.CLIENT)
@@ -64,7 +64,7 @@ public class CakeBlock extends Block {
         float var4 = 0.0625F;
         float var5 = (1 + var3 * 2) / 16.0F;
         float var6 = 0.5F;
-        return new Box(var2.getX() + var5, var2.getY(), var2.getZ() + var4, var2.getX() + 1 - var4, var2.getY() + var6 - var4, var2.getZ() + 1 - var4);
+        return new Box(var2.getX() + var5, var2.getY(), var2.getZ() + var4, var2.getX() + 1 - var4, var2.getY() + var6, var2.getZ() + 1 - var4);
     }
 
     @Environment(EnvType.CLIENT)

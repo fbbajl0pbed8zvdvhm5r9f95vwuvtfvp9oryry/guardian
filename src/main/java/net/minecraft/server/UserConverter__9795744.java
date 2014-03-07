@@ -4,9 +4,11 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.ProfileLookupCallback;
 import com.mojang.authlib.yggdrasil.ProfileNotFoundException;
 import java.io.File;
+import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.server.dedicated.DedicatedServer;
+import net.minecraft.util.Utils;
 
 @Environment(EnvType.SERVER)
 final class UserConverter__9795744 implements ProfileLookupCallback {
@@ -21,7 +23,8 @@ final class UserConverter__9795744 implements ProfileLookupCallback {
     @Override
     public void onProfileLookupSucceeded(GameProfile var1) {
         this.f_3030994.getGameProfileCache().add(var1);
-        this.convertPlayerFile(this.f_9418380, this.getPlayerFileName(var1), var1.getId());
+        UUID var2 = Utils.getUuidFromString(var1.getId());
+        this.convertPlayerFile(this.f_9418380, this.getPlayerFileName(var1), var2.toString());
     }
 
     @Override

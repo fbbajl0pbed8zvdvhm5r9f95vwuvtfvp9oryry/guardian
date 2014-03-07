@@ -292,7 +292,7 @@ public class ItemRenderer extends EntityRenderer {
 
             GL11.glRotatef(-90.0F, 0.0F, 1.0F, 0.0F);
             if (var17.getRenderType() != -1) {
-                int var26 = var17.getMetadataForRendering();
+                int var26 = var17.getMetadataForRendering(var6);
                 BlockRenderer var27 = var8.getRenderer(var17, var26 >= 0 ? var26 : var6);
                 var27.updateColor = this.useCustomDisplayColor;
                 var27.tesselateAsItem(var17, var6, 1.0F);
