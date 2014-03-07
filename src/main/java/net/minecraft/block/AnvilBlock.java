@@ -155,5 +155,11 @@ public class AnvilBlock extends FallingBlock {
     public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
         return true;
     }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataForRendering(int var1) {
+        return var1 << 2;
+    }
 }
 

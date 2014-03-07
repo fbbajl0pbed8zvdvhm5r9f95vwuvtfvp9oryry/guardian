@@ -59,7 +59,7 @@ public abstract class ButtonBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getMetadataForRendering() {
+    public int getMetadataForRendering(int var1) {
         return 6;
     }
 

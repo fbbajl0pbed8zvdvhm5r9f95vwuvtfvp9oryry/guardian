@@ -16,18 +16,19 @@ class BlockRenderDispatcher__StemModelProvider implements BlockModelProvider {
     private final List models = Lists.newArrayList();
 
     public BlockRenderDispatcher__StemModelProvider(Block var1) {
-        this.models.add(new ModelIdentifier(Block.REGISTRY.getKey(var1), "growth0"));
-        this.models.add(new ModelIdentifier(Block.REGISTRY.getKey(var1), "growth1"));
-        this.models.add(new ModelIdentifier(Block.REGISTRY.getKey(var1), "growth2"));
-        this.models.add(new ModelIdentifier(Block.REGISTRY.getKey(var1), "growth3"));
-        this.models.add(new ModelIdentifier(Block.REGISTRY.getKey(var1), "growth4"));
-        this.models.add(new ModelIdentifier(Block.REGISTRY.getKey(var1), "growth5"));
-        this.models.add(new ModelIdentifier(Block.REGISTRY.getKey(var1), "growth6"));
-        this.models.add(new ModelIdentifier(Block.REGISTRY.getKey(var1), "growth7"));
-        this.models.add(new ModelIdentifier(Block.REGISTRY.getKey(var1), "fruit_west"));
-        this.models.add(new ModelIdentifier(Block.REGISTRY.getKey(var1), "fruit_east"));
-        this.models.add(new ModelIdentifier(Block.REGISTRY.getKey(var1), "fruit_north"));
-        this.models.add(new ModelIdentifier(Block.REGISTRY.getKey(var1), "fruit_south"));
+        String var2 = Block.REGISTRY.getKey(var1);
+        this.models.add(new ModelIdentifier(var2, "growth0"));
+        this.models.add(new ModelIdentifier(var2, "growth1"));
+        this.models.add(new ModelIdentifier(var2, "growth2"));
+        this.models.add(new ModelIdentifier(var2, "growth3"));
+        this.models.add(new ModelIdentifier(var2, "growth4"));
+        this.models.add(new ModelIdentifier(var2, "growth5"));
+        this.models.add(new ModelIdentifier(var2, "growth6"));
+        this.models.add(new ModelIdentifier(var2, "growth7"));
+        this.models.add(new ModelIdentifier(var2, "fruit_west"));
+        this.models.add(new ModelIdentifier(var2, "fruit_east"));
+        this.models.add(new ModelIdentifier(var2, "fruit_north"));
+        this.models.add(new ModelIdentifier(var2, "fruit_south"));
     }
 
     @Override

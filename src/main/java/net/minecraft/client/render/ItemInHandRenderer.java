@@ -62,7 +62,7 @@ public class ItemInHandRenderer {
         BlockRenderDispatcher var7 = Minecraft.getInstance().getBlockRenderDispatcher();
         if (var2 != null && var2.getAtlasType() == 0 && var5 instanceof BlockItem && var6 != null && var7.isItem3d(var6, var2.getMetadata())) {
             var4.bind(var4.getAtlas(0));
-            int var20 = var6.getMetadataForRendering();
+            int var20 = var6.getMetadataForRendering(var2.getMetadata());
             int var21 = var20 >= 0 ? var20 : var2.getMetadata();
             if (var6.getRenderLayer() == BlockLayer.TRANSLUCENT) {
                 GL11.glDepthMask(false);

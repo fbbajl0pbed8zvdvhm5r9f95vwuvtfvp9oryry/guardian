@@ -170,9 +170,11 @@ public class PathFinder {
                     return null;
                 }
 
-                if (--var3 > 0) {
-                    var7 = this.getOrAddNode(var2, var3, var4);
+                if (--var3 <= 0) {
+                    return null;
                 }
+
+                var7 = this.getOrAddNode(var2, var3, var4);
             }
 
             if (var10 == -2) {

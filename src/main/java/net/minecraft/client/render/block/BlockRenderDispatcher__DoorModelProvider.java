@@ -1,7 +1,6 @@
 package net.minecraft.client.render.block;
 
 import com.google.common.collect.Lists;
-import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -17,28 +16,39 @@ class BlockRenderDispatcher__DoorModelProvider implements BlockModelProvider {
     private final List models = Lists.newArrayList();
 
     public BlockRenderDispatcher__DoorModelProvider(Block var1) {
-        ArrayList var2 = Lists.newArrayList();
-        ArrayList var3 = Lists.newArrayList();
-        var2.add(new ModelIdentifier(Block.REGISTRY.getKey(var1), "closed_east"));
-        var2.add(new ModelIdentifier(Block.REGISTRY.getKey(var1), "closed_south"));
-        var2.add(new ModelIdentifier(Block.REGISTRY.getKey(var1), "closed_west"));
-        var2.add(new ModelIdentifier(Block.REGISTRY.getKey(var1), "closed_north"));
-        var2.add(new ModelIdentifier(Block.REGISTRY.getKey(var1), "lh_open_east"));
-        var2.add(new ModelIdentifier(Block.REGISTRY.getKey(var1), "lh_open_south"));
-        var2.add(new ModelIdentifier(Block.REGISTRY.getKey(var1), "lh_open_west"));
-        var2.add(new ModelIdentifier(Block.REGISTRY.getKey(var1), "lh_open_north"));
-        var2.addAll(var2);
-        var3.add(new ModelIdentifier(Block.REGISTRY.getKey(var1), "closed_east"));
-        var3.add(new ModelIdentifier(Block.REGISTRY.getKey(var1), "closed_south"));
-        var3.add(new ModelIdentifier(Block.REGISTRY.getKey(var1), "closed_west"));
-        var3.add(new ModelIdentifier(Block.REGISTRY.getKey(var1), "closed_north"));
-        var3.add(new ModelIdentifier(Block.REGISTRY.getKey(var1), "rh_open_east"));
-        var3.add(new ModelIdentifier(Block.REGISTRY.getKey(var1), "rh_open_south"));
-        var3.add(new ModelIdentifier(Block.REGISTRY.getKey(var1), "rh_open_west"));
-        var3.add(new ModelIdentifier(Block.REGISTRY.getKey(var1), "rh_open_north"));
-        var3.addAll(var3);
-        this.models.addAll(var2);
-        this.models.addAll(var3);
+        String var2 = Block.REGISTRY.getKey(var1);
+        this.models.add(new ModelIdentifier(var2, "bottom_closed_east"));
+        this.models.add(new ModelIdentifier(var2, "bottom_closed_south"));
+        this.models.add(new ModelIdentifier(var2, "bottom_closed_west"));
+        this.models.add(new ModelIdentifier(var2, "bottom_closed_north"));
+        this.models.add(new ModelIdentifier(var2, "bottom_lh_open_east"));
+        this.models.add(new ModelIdentifier(var2, "bottom_lh_open_south"));
+        this.models.add(new ModelIdentifier(var2, "bottom_lh_open_west"));
+        this.models.add(new ModelIdentifier(var2, "bottom_lh_open_north"));
+        this.models.add(new ModelIdentifier(var2, "top_closed_east"));
+        this.models.add(new ModelIdentifier(var2, "top_closed_south"));
+        this.models.add(new ModelIdentifier(var2, "top_closed_west"));
+        this.models.add(new ModelIdentifier(var2, "top_closed_north"));
+        this.models.add(new ModelIdentifier(var2, "top_lh_open_east"));
+        this.models.add(new ModelIdentifier(var2, "top_lh_open_south"));
+        this.models.add(new ModelIdentifier(var2, "top_lh_open_west"));
+        this.models.add(new ModelIdentifier(var2, "top_lh_open_north"));
+        this.models.add(new ModelIdentifier(var2, "bottom_closed_east"));
+        this.models.add(new ModelIdentifier(var2, "bottom_closed_south"));
+        this.models.add(new ModelIdentifier(var2, "bottom_closed_west"));
+        this.models.add(new ModelIdentifier(var2, "bottom_closed_north"));
+        this.models.add(new ModelIdentifier(var2, "bottom_rh_open_east"));
+        this.models.add(new ModelIdentifier(var2, "bottom_rh_open_south"));
+        this.models.add(new ModelIdentifier(var2, "bottom_rh_open_west"));
+        this.models.add(new ModelIdentifier(var2, "bottom_rh_open_north"));
+        this.models.add(new ModelIdentifier(var2, "top_closed_east"));
+        this.models.add(new ModelIdentifier(var2, "top_closed_south"));
+        this.models.add(new ModelIdentifier(var2, "top_closed_west"));
+        this.models.add(new ModelIdentifier(var2, "top_closed_north"));
+        this.models.add(new ModelIdentifier(var2, "top_rh_open_east"));
+        this.models.add(new ModelIdentifier(var2, "top_rh_open_south"));
+        this.models.add(new ModelIdentifier(var2, "top_rh_open_west"));
+        this.models.add(new ModelIdentifier(var2, "top_rh_open_north"));
         this.models.addAll(this.models);
     }
 

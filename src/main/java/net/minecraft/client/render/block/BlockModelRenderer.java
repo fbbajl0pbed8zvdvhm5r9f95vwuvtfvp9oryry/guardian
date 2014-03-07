@@ -290,7 +290,7 @@ public class BlockModelRenderer extends BlockRenderer {
         var1.resetShape();
         GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
         GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
-        int var5 = var1.getMetadataForRendering();
+        int var5 = var1.getMetadataForRendering(var2);
         if (var5 != -1) {
             var2 = var5;
         }

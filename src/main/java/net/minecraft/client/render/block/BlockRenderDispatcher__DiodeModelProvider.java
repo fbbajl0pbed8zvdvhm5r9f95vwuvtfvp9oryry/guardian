@@ -16,8 +16,10 @@ class BlockRenderDispatcher__DiodeModelProvider implements BlockModelProvider {
     private final List models = Lists.newArrayList();
 
     public BlockRenderDispatcher__DiodeModelProvider(Block var1) {
-        for (String var3 : var1.getModelVariants()) {
-            this.models.add(new ModelIdentifier(Block.REGISTRY.getKey(var1), var3));
+        String var2 = Block.REGISTRY.getKey(var1);
+
+        for (String var4 : var1.getModelVariants()) {
+            this.models.add(new ModelIdentifier(var2, var4));
         }
     }
 

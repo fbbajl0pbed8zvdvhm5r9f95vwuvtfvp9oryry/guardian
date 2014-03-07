@@ -973,7 +973,7 @@ public class Block {
 
     protected void dropItem(World var1, BlockPos var2, ItemStack var3) {
         if (!var1.isClient && var1.getGameRules().getBoolean("doTileDrops")) {
-            float var4 = 0.7F;
+            float var4 = 0.5F;
             double var5 = var1.random.nextFloat() * var4 + (1.0F - var4) * 0.5;
             double var7 = var1.random.nextFloat() * var4 + (1.0F - var4) * 0.5;
             double var9 = var1.random.nextFloat() * var4 + (1.0F - var4) * 0.5;
@@ -1375,7 +1375,7 @@ public class Block {
     }
 
     @Environment(EnvType.CLIENT)
-    public int getMetadataForRendering() {
+    public int getMetadataForRendering(int var1) {
         return -1;
     }
 }

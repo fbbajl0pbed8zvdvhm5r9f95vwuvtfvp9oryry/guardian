@@ -70,12 +70,8 @@ public class CloneCommand extends AbstractCommand {
                                 Block var20 = var9.getBlock(var18);
                                 if ((!var10 || var20 != Blocks.AIR) && var20 != null) {
                                     BlockEntity var21 = var9.getBlockEntity(var19);
-                                    if (var21 != null) {
-                                        if (var21 instanceof Inventory) {
-                                            ((Inventory)var21).clear();
-                                        }
-
-                                        var9.setBlockWithMetadata(var19, Blocks.BARRIER, 0, var20 == Blocks.BARRIER ? 2 : 4);
+                                    if (var21 != null && var21 instanceof Inventory) {
+                                        ((Inventory)var21).clear();
                                     }
 
                                     int var22 = var9.getBlockMetadata(var18);
@@ -96,45 +92,45 @@ public class CloneCommand extends AbstractCommand {
 
                     ArrayList var26 = Lists.newArrayList();
                     var26.addAll(var11);
-                    var26.addAll(var13);
                     var26.addAll(var12);
+                    var26.addAll(var13);
+                    List var27 = Lists.reverse(var26);
 
-                    for (CloneCommand__ClonedBlock var32 : var12) {
-                        var9.setBlockWithMetadata(var32.dstPos, Blocks.BARRIER, 0, var32.block == Blocks.BARRIER ? 2 : 4);
+                    for (CloneCommand__ClonedBlock var33 : var27) {
+                        var9.setBlockWithMetadata(var33.dstPos, Blocks.BARRIER, 0, 2);
                     }
 
                     var8 = 0;
 
-                    for (CloneCommand__ClonedBlock var33 : var26) {
-                        if (setClonedBlock(var9, var33)) {
+                    for (CloneCommand__ClonedBlock var34 : var26) {
+                        if (var9.setBlockWithMetadata(var34.dstPos, var34.block, var34.metadata, 2)) {
                             var8++;
                         }
                     }
 
-                    for (CloneCommand__ClonedBlock var34 : var12) {
-                        BlockEntity var37 = var9.getBlockEntity(var34.dstPos);
-                        if (var34.nbt != null && var37 != null) {
-                            var34.nbt.putInt("x", var34.dstPos.getX());
-                            var34.nbt.putInt("y", var34.dstPos.getY());
-                            var34.nbt.putInt("z", var34.dstPos.getZ());
-                            var37.readNbt(var34.nbt);
-                            var37.markDirty();
-                            var9.notifyBlockChanged(var34.dstPos);
+                    for (CloneCommand__ClonedBlock var35 : var12) {
+                        BlockEntity var38 = var9.getBlockEntity(var35.dstPos);
+                        if (var35.nbt != null && var38 != null) {
+                            var35.nbt.putInt("x", var35.dstPos.getX());
+                            var35.nbt.putInt("y", var35.dstPos.getY());
+                            var35.nbt.putInt("z", var35.dstPos.getZ());
+                            var38.readNbt(var35.nbt);
+                            var38.markDirty();
                         }
 
-                        var9.setBlockMetadata(var34.dstPos, var34.metadata, 2);
+                        var9.setBlockMetadata(var35.dstPos, var35.metadata, 2);
                     }
 
-                    for (CloneCommand__ClonedBlock var35 : var26) {
-                        var9.onBlockChanged(var35.dstPos, var35.block);
+                    for (CloneCommand__ClonedBlock var36 : var27) {
+                        var9.onBlockChanged(var36.dstPos, var36.block);
                     }
 
-                    List var31 = var9.getScheduledTicks(var6, false);
-                    if (var31 != null) {
-                        for (ScheduledTick var38 : var31) {
-                            if (var6.contains(var38.pos)) {
-                                BlockPos var39 = var38.pos.add(var14);
-                                var9.loadScheduledTick(var39, var38.getBlock(), (int)(var38.time - var9.getData().getTime()), var38.priority);
+                    List var32 = var9.getScheduledTicks(var6, false);
+                    if (var32 != null) {
+                        for (ScheduledTick var39 : var32) {
+                            if (var6.contains(var39.pos)) {
+                                BlockPos var40 = var39.pos.add(var14);
+                                var9.loadScheduledTick(var40, var39.getBlock(), (int)(var39.time - var9.getData().getTime()), var39.priority);
                             }
                         }
                     }
@@ -158,10 +154,6 @@ public class CloneCommand extends AbstractCommand {
     @Override
     public List getSuggestions(CommandSource var1, String[] var2) {
         return var2.length == 10 ? suggestMatching(var2, "replace", "masked") : null;
-    }
-
-    private static boolean setClonedBlock(World var0, CloneCommand__ClonedBlock var1) {
-        return var0.setBlockWithMetadata(var1.dstPos, var1.block, var1.metadata, 2);
     }
 }
 

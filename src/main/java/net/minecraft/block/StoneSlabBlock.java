@@ -33,7 +33,22 @@ public class StoneSlabBlock extends SlabBlock {
         "quartz_upper"
     );
     private static final List SINGLE_MODEL_VARIANTS = Lists.newArrayList(
-        "stone", "sandstone", "wood_old", "cobble", "brick", "stone_brick", "nether_brick", "quartz", "allstone"
+        "stone",
+        "sandstone",
+        "wood_old",
+        "cobble",
+        "brick",
+        "stone_brick",
+        "nether_brick",
+        "quartz",
+        "top_stone",
+        "top_sandstone",
+        "top_wood_old",
+        "top_cobble",
+        "top_brick",
+        "top_stone_brick",
+        "top_nether_brick",
+        "top_quartz"
     );
     public static final String[] VARIANTS = new String[]{"stone", "sand", "wood", "cobble", "brick", "smoothStoneBrick", "netherBrick", "quartz"};
     @Environment(EnvType.CLIENT)

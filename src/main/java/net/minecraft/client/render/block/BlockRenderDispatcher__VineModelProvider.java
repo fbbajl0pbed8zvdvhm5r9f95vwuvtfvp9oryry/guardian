@@ -16,8 +16,10 @@ class BlockRenderDispatcher__VineModelProvider implements BlockModelProvider {
     private final List models = Lists.newArrayList();
 
     public BlockRenderDispatcher__VineModelProvider() {
-        for (String var2 : Blocks.VINE.getModelVariants()) {
-            this.models.add(new ModelIdentifier(Block.REGISTRY.getKey(Blocks.VINE), var2));
+        String var1 = Block.REGISTRY.getKey(Blocks.VINE);
+
+        for (String var3 : Blocks.VINE.getModelVariants()) {
+            this.models.add(new ModelIdentifier(var1, var3));
         }
     }
 

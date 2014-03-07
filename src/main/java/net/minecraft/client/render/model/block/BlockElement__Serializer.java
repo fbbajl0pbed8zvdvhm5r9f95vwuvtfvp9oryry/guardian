@@ -7,6 +7,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import java.lang.reflect.Type;
+import java.util.Map.Entry;
 import javax.vecmath.Vector3f;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -78,7 +79,7 @@ public class BlockElement__Serializer implements JsonDeserializer {
 
             if (var12.y != 0.0F) {
                 var16 = var12.y;
-                var13.set(0.0F, 0.0F, 0.0F);
+                var13.set(1.0F, 0.0F, 1.0F);
                 var15++;
             }
 
@@ -131,19 +132,20 @@ public class BlockElement__Serializer implements JsonDeserializer {
         JsonObject var1, Vector3f var2, Vector3f var3, Vector3f var4, Vector3f var5, Vector3f var6, JsonDeserializationContext var7
     ) {
         int var8 = BlockModelElementType.CUBE.getFaceCount();
-        JsonArray var9 = JsonUtils.getJsonArray(var1, "faceData");
-        if (var9.size() != var8) {
-            throw new JsonParseException("Invalid 'faceData' array, expected " + var8 + " elements and got " + var9.size());
-        }
-
-        boolean var10 = JsonUtils.getBooleanOrDefault(var1, "shade", true);
+        boolean var9 = JsonUtils.getBooleanOrDefault(var1, "shade", true);
+        JsonObject var10 = JsonUtils.getJsonObject(var1, "faceData");
         BlockElementFace[] var11 = new BlockElementFace[var8];
 
-        for (int var12 = 0; var12 < var8; var12++) {
-            var11[var12] = var7.deserialize(var9.get(var12), BlockElementFace.class);
+        for (Entry var13 : var10.entrySet()) {
+            Direction var14 = Direction.byKey((String)var13.getKey());
+            if (var14 == null) {
+                throw new JsonParseException("Unknown facing: " + (String)var13.getKey());
+            }
+
+            var11[var14.getId()] = var7.deserialize((JsonElement)var13.getValue(), BlockElementFace.class);
         }
 
-        return new CubeElement(var2, var3, var4, var5, var6, var11, var10);
+        return new CubeElement(var2, var3, var4, var5, var6, var11, var9);
     }
 
     private BlockElement deserializePlaneElement(
@@ -165,14 +167,15 @@ public class BlockElement__Serializer implements JsonDeserializer {
         if (var8 != 1) {
             throw new JsonParseException("Invalid plane bounds, expected axis-aligned bounds but got bounds with " + var8 + " axes equal.");
         } else {
-            BlockElementFace var9 = var7.deserialize(var1.get("faceData"), BlockElementFace.class);
-            boolean var10 = JsonUtils.getBooleanOrDefault(var1, "twoSided", false);
-            String var11 = JsonUtils.getStringOrDefault(var1, "facing", "down");
-            Direction var12 = Direction.byKey(var11);
-            if (var12 == null) {
-                throw new JsonParseException("Invalid 'facing' parameter specified: " + var11);
+            float var9 = JsonUtils.getFloatOrDefault(var1, "shade", 1.0F);
+            BlockElementFace var10 = var7.deserialize(var1.get("faceData"), BlockElementFace.class);
+            boolean var11 = JsonUtils.getBooleanOrDefault(var1, "twoSided", false);
+            String var12 = JsonUtils.getStringOrDefault(var1, "facing", "down");
+            Direction var13 = Direction.byKey(var12);
+            if (var13 == null) {
+                throw new JsonParseException("Invalid 'facing' parameter specified: " + var12);
             } else {
-                return new PlaneElement(var2, var3, var4, var5, var6, var9, var12, var10);
+                return new PlaneElement(var2, var3, var4, var5, var6, var10, var9, var13, var11);
             }
         }
     }

@@ -10,6 +10,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.resource.ModelIdentifier;
+import net.minecraft.client.resource.manager.ResourceManager;
+import net.minecraft.client.resource.manager.ResourceReloadListener;
 import net.minecraft.client.resource.model.BakedModel;
 import net.minecraft.client.resource.model.ModelManager;
 import net.minecraft.util.crash.CrashException;
@@ -21,17 +23,18 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class BlockRenderDispatcher {
+public class BlockRenderDispatcher implements ResourceReloadListener {
     private static final Logger LOGGER = LogManager.getLogger();
     private List renderers = Lists.newArrayList();
     private BlockModelRenderer modelRenderer = new BlockModelRenderer();
     private BakedModel model;
     private Sprite sprite = null;
     private boolean missingModel = false;
+    private ModelManager modelManager;
     private BlockModelShaper modelShaper;
 
     public BlockRenderDispatcher(ModelManager var1) {
-        this.modelShaper = new BlockModelShaper(var1);
+        this.modelManager = var1;
         this.register(0, new BlockRenderer());
         this.register(25, new BrewingStandRenderer());
         this.register(40, new DoublePlantRenderer());
@@ -50,6 +53,7 @@ public class BlockRenderDispatcher {
     }
 
     private void registerModels() {
+        this.modelShaper = new BlockModelShaper(this.modelManager);
         this.modelShaper.register(Blocks.SNOW_LAYER, 0, new ModelIdentifier("snow_layer", "height2"));
         this.modelShaper.register(Blocks.SNOW_LAYER, 1, new ModelIdentifier("snow_layer", "height4"));
         this.modelShaper.register(Blocks.SNOW_LAYER, 2, new ModelIdentifier("snow_layer", "height6"));
@@ -94,7 +98,14 @@ public class BlockRenderDispatcher {
         this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 5, new ModelIdentifier("double_stone_slab", "stone_brick"));
         this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 6, new ModelIdentifier("double_stone_slab", "nether_brick"));
         this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 7, new ModelIdentifier("double_stone_slab", "quartz"));
-        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 8, new ModelIdentifier("double_stone_slab", "allstone"));
+        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 8, new ModelIdentifier("double_stone_slab", "top_stone"));
+        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 9, new ModelIdentifier("double_stone_slab", "top_sandstone"));
+        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 10, new ModelIdentifier("double_stone_slab", "top_wood_old"));
+        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 11, new ModelIdentifier("double_stone_slab", "top_cobble"));
+        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 12, new ModelIdentifier("double_stone_slab", "top_brick"));
+        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 13, new ModelIdentifier("double_stone_slab", "top_stone_brick"));
+        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 14, new ModelIdentifier("double_stone_slab", "top_nether_brick"));
+        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 15, new ModelIdentifier("double_stone_slab", "top_quartz"));
         this.modelShaper.register(Blocks.DOUBLE_WOODEN_SLAB, 0, new ModelIdentifier("double_wooden_slab", "oak"));
         this.modelShaper.register(Blocks.DOUBLE_WOODEN_SLAB, 1, new ModelIdentifier("double_wooden_slab", "spruce"));
         this.modelShaper.register(Blocks.DOUBLE_WOODEN_SLAB, 2, new ModelIdentifier("double_wooden_slab", "birch"));
@@ -103,8 +114,10 @@ public class BlockRenderDispatcher {
         this.modelShaper.register(Blocks.DOUBLE_WOODEN_SLAB, 5, new ModelIdentifier("double_wooden_slab", "dark_oak"));
         this.modelShaper.register(Blocks.STONE_PRESSURE_PLATE, 0, new ModelIdentifier("stone_pressure_plate", "up"));
         this.modelShaper.register(Blocks.STONE_PRESSURE_PLATE, 1, new ModelIdentifier("stone_pressure_plate", "down"));
+        this.modelShaper.register(Blocks.STONE_PRESSURE_PLATE, new ModelIdentifier("stone_pressure_plate", "inventory"));
         this.modelShaper.register(Blocks.WOODEN_PRESSURE_PLATE, 0, new ModelIdentifier("wooden_pressure_plate", "up"));
         this.modelShaper.register(Blocks.WOODEN_PRESSURE_PLATE, 1, new ModelIdentifier("wooden_pressure_plate", "down"));
+        this.modelShaper.register(Blocks.WOODEN_PRESSURE_PLATE, new ModelIdentifier("wooden_pressure_plate", "inventory"));
         this.modelShaper.register(Blocks.FARMLAND, 0, new ModelIdentifier("farmland", "dry"));
         this.modelShaper.register(Blocks.FARMLAND, 1, new ModelIdentifier("farmland", "dry"));
         this.modelShaper.register(Blocks.FARMLAND, 2, new ModelIdentifier("farmland", "dry"));
@@ -559,11 +572,7 @@ public class BlockRenderDispatcher {
         this.modelShaper.register(Blocks.NETHER_WART, 0, new ModelIdentifier("nether_wart", "growth_stage0"));
         this.modelShaper.register(Blocks.NETHER_WART, 1, new ModelIdentifier("nether_wart", "growth_stage1"));
         this.modelShaper.register(Blocks.NETHER_WART, 2, new ModelIdentifier("nether_wart", "growth_stage2"));
-        this.modelShaper.register(Blocks.NETHER_WART, 3, new ModelIdentifier("nether_wart", "growth_stage3"));
-        this.modelShaper.register(Blocks.NETHER_WART, 4, new ModelIdentifier("nether_wart", "growth_stage4"));
-        this.modelShaper.register(Blocks.NETHER_WART, 5, new ModelIdentifier("nether_wart", "growth_stage5"));
-        this.modelShaper.register(Blocks.NETHER_WART, 6, new ModelIdentifier("nether_wart", "growth_stage6"));
-        this.modelShaper.register(Blocks.NETHER_WART, 7, new ModelIdentifier("nether_wart", "grown"));
+        this.modelShaper.register(Blocks.NETHER_WART, 3, new ModelIdentifier("nether_wart", "grown"));
         this.modelShaper.register(Blocks.WHEAT, 0, new ModelIdentifier("wheat", "growth_stage0"));
         this.modelShaper.register(Blocks.WHEAT, 1, new ModelIdentifier("wheat", "growth_stage1"));
         this.modelShaper.register(Blocks.WHEAT, 2, new ModelIdentifier("wheat", "growth_stage2"));
@@ -708,6 +717,7 @@ public class BlockRenderDispatcher {
         this.modelShaper.register(Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE, 13, new ModelIdentifier("heavy_weighted_pressure_plate", "down"));
         this.modelShaper.register(Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE, 14, new ModelIdentifier("heavy_weighted_pressure_plate", "down"));
         this.modelShaper.register(Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE, 15, new ModelIdentifier("heavy_weighted_pressure_plate", "down"));
+        this.modelShaper.register(Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE, new ModelIdentifier("heavy_weighted_pressure_plate", "inventory"));
         this.modelShaper.register(Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE, 0, new ModelIdentifier("light_weighted_pressure_plate", "up"));
         this.modelShaper.register(Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE, 1, new ModelIdentifier("light_weighted_pressure_plate", "down"));
         this.modelShaper.register(Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE, 2, new ModelIdentifier("light_weighted_pressure_plate", "down"));
@@ -724,6 +734,7 @@ public class BlockRenderDispatcher {
         this.modelShaper.register(Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE, 13, new ModelIdentifier("light_weighted_pressure_plate", "down"));
         this.modelShaper.register(Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE, 14, new ModelIdentifier("light_weighted_pressure_plate", "down"));
         this.modelShaper.register(Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE, 15, new ModelIdentifier("light_weighted_pressure_plate", "down"));
+        this.modelShaper.register(Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE, new ModelIdentifier("light_weighted_pressure_plate", "inventory"));
         this.modelShaper.register(Blocks.DAYLIGHT_DETECTOR, 0, new ModelIdentifier("daylight_detector"));
         this.modelShaper.register(Blocks.DAYLIGHT_DETECTOR, 1, new ModelIdentifier("daylight_detector"));
         this.modelShaper.register(Blocks.DAYLIGHT_DETECTOR, 2, new ModelIdentifier("daylight_detector"));
@@ -900,6 +911,11 @@ public class BlockRenderDispatcher {
         } else {
             return var3 == -1 ? false : false;
         }
+    }
+
+    @Override
+    public void reload(ResourceManager var1) {
+        this.registerModels();
     }
 }
 

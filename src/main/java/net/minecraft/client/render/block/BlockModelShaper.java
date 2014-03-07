@@ -15,6 +15,7 @@ import net.minecraft.world.WorldView;
 @Environment(EnvType.CLIENT)
 public class BlockModelShaper {
     private final Map models = Maps.newHashMap();
+    private final Map modelCache = Maps.newHashMap();
     private final Map providers = Maps.newHashMap();
     private final ModelManager manager;
 
@@ -23,9 +24,12 @@ public class BlockModelShaper {
     }
 
     public BakedModel getModel(Block var1, int var2) {
-        BakedModel var3 = (BakedModel)this.models.get(this.getReference(var1, var2));
+        BakedModel var3 = (BakedModel)this.modelCache.get(this.getReference(var1, var2));
         if (var3 == null) {
-            var3 = this.manager.getModel(new ModelIdentifier(Block.REGISTRY.getKey(var1), "inventory"));
+            var3 = (BakedModel)this.models.get(this.getReference(var1, var2));
+            if (var3 == null) {
+                var3 = this.manager.getModel(new ModelIdentifier(Block.REGISTRY.getKey(var1), "inventory"));
+            }
         }
 
         return var3;
@@ -49,6 +53,10 @@ public class BlockModelShaper {
 
     public void register(Block var1, int var2, ModelIdentifier var3) {
         this.models.put(this.getReference(var1, var2), this.manager.getModel(var3));
+    }
+
+    public void register(Block var1, ModelIdentifier var2) {
+        this.modelCache.put(this.getReference(var1, 0), this.manager.getModel(var2));
     }
 
     public void register(Block var1, BlockModelProvider var2) {

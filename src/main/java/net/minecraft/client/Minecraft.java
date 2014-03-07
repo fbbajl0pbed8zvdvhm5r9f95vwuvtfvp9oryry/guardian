@@ -372,7 +372,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 14w10b");
+        Display.setTitle("Minecraft 14w10c");
         LOGGER.info("LWJGL Version: " + Sys.getVersion());
         Utils__OS var1 = Utils.getOS();
         if (var1 != Utils__OS.MACOS) {
@@ -478,6 +478,7 @@ public class Minecraft implements SnooperPopulator {
         this.modelManager = new ModelManager(this.resourceManager);
         this.resourceManager.addListener(this.modelManager);
         this.blockRenderer = new BlockRenderDispatcher(this.modelManager);
+        this.resourceManager.addListener(this.blockRenderer);
         GL11.glViewport(0, 0, this.width, this.height);
         this.particleManager = new ParticleManager(this.world, this.textureManager);
         this.logGlError("Post startup");

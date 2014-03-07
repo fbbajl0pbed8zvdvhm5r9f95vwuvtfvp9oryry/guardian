@@ -76,10 +76,10 @@ public class UserConverter {
         if (var0.isOnlineMode()) {
             var0.getGameProfileRepository().findProfilesByNames(var3, Agent.MINECRAFT, var2);
         } else {
-            for (String var5 : var1) {
-                UUID var6 = PlayerEntity.getUuid(new GameProfile(null, var5));
-                GameProfile var7 = new GameProfile(var6.toString(), var5);
-                var2.onProfileLookupSucceeded(var7);
+            for (String var7 : var3) {
+                UUID var8 = PlayerEntity.getUuid(new GameProfile(null, var7));
+                GameProfile var9 = new GameProfile(var8.toString(), var7);
+                var2.onProfileLookupSucceeded(var9);
             }
         }
     }

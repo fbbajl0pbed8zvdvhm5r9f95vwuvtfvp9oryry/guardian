@@ -467,7 +467,7 @@ public class BlockRenderer {
     public void tesselateAsItem(Block var1, int var2, float var3) {
         Tesselator var4 = Tesselator.INSTANCE;
         boolean var5 = var1 == Blocks.GRASS;
-        int var6 = var1.getMetadataForRendering();
+        int var6 = var1.getMetadataForRendering(var2);
         if (var6 != -1) {
             var2 = var6;
         }

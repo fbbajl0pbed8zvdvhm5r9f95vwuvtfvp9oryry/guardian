@@ -21,21 +21,57 @@ public class CubeElement extends BlockElement {
     public void bake(BakedModel var1, ModelRotation var2) {
         for (Direction var6 : Direction.values()) {
             Direction var7 = var2.clockwise(var6);
-            int var8 = var7.getId();
-            BlockElementFace var9 = this.faces[var8];
-            Direction var10 = var9.getCull() ? var6 : null;
-            float var11 = this.shade ? (Float)BakedModel.f_05216180.get(var6) : 1.0F;
-            var1.getQuads(var10)
-                .add(
-                    new BakedQuad(var7, var9.getUv(), this.from, this.to, var11, var9.getTint(), false, var9.getUv().getFacing())
-                        .m_45106507(this.origin, this.rotation, this.scaledRotation)
-                );
-            if (var9.getOverlay()) {
-                var1.getQuads(var10)
+            BlockElementFace var8 = this.faces[var6.getId()];
+            if (var8 != null) {
+                Direction var9 = null;
+                if (var8.getCull()) {
+                    var9 = var7;
+                    switch (var9) {
+                        case DOWN:
+                            if (this.from.y > 0.01F) {
+                                var9 = null;
+                            }
+                            break;
+                        case UP:
+                            if (this.to.y < 15.99F) {
+                                var9 = null;
+                            }
+                            break;
+                        case NORTH:
+                            if (this.from.z > 0.01F) {
+                                var9 = null;
+                            }
+                            break;
+                        case SOUTH:
+                            if (this.to.z < 15.99F) {
+                                var9 = null;
+                            }
+                            break;
+                        case WEST:
+                            if (this.from.x > 0.01F) {
+                                var9 = null;
+                            }
+                            break;
+                        case EAST:
+                            if (this.to.x < 15.99F) {
+                                var9 = null;
+                            }
+                    }
+                }
+
+                float var10 = this.shade ? (Float)BakedModel.f_05216180.get(var2.counterClockwise(var6)) : 1.0F;
+                var1.getQuads(var9)
                     .add(
-                        new BakedQuad(var7, var9.getUv(), this.from, this.to, var11, var9.getTintOverlay(), true, var9.getUv().getFacing())
+                        new BakedQuad(var6, var8.getUv(), this.from, this.to, var10, var8.getTint(), false, var8.getUv().getFacing())
                             .m_45106507(this.origin, this.rotation, this.scaledRotation)
                     );
+                if (var8.getOverlay()) {
+                    var1.getQuads(var9)
+                        .add(
+                            new BakedQuad(var6, var8.getUv(), this.from, this.to, var10, var8.getTintOverlay(), true, var8.getUv().getFacing())
+                                .m_45106507(this.origin, this.rotation, this.scaledRotation)
+                        );
+                }
             }
         }
     }

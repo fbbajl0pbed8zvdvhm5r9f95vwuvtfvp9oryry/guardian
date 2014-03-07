@@ -16,7 +16,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public abstract class AbstractPressurePlateBlock extends Block {
-    private static final List MODEL_VARIANTS = Lists.newArrayList("up", "down");
+    private static final List MODEL_VARIANTS = Lists.newArrayList("inventory", "up", "down");
     private final String typeSprite;
 
     protected AbstractPressurePlateBlock(String var1, Material var2) {
