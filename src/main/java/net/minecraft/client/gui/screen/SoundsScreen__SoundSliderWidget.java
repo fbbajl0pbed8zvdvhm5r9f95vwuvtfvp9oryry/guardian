@@ -9,6 +9,7 @@ import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.client.sound.system.SoundManager;
+import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -38,14 +39,7 @@ class SoundsScreen__SoundSliderWidget extends ButtonWidget {
         if (this.visible) {
             if (this.dragging) {
                 this.sliderButtonPos = (float)(var2 - (this.x + 4)) / (this.width - 8);
-                if (this.sliderButtonPos < 0.0F) {
-                    this.sliderButtonPos = 0.0F;
-                }
-
-                if (this.sliderButtonPos > 1.0F) {
-                    this.sliderButtonPos = 1.0F;
-                }
-
+                this.sliderButtonPos = MathHelper.clamp(this.sliderButtonPos, 0.0F, 1.0F);
                 var1.options.setSoundCategoryVolume(this.soundCatergory, this.sliderButtonPos);
                 var1.options.save();
                 this.message = this.widgetName + ": " + this.soundScreen.getVolume(this.soundCatergory);
@@ -61,14 +55,7 @@ class SoundsScreen__SoundSliderWidget extends ButtonWidget {
     public boolean mouseClicked(Minecraft var1, int var2, int var3) {
         if (super.mouseClicked(var1, var2, var3)) {
             this.sliderButtonPos = (float)(var2 - (this.x + 4)) / (this.width - 8);
-            if (this.sliderButtonPos < 0.0F) {
-                this.sliderButtonPos = 0.0F;
-            }
-
-            if (this.sliderButtonPos > 1.0F) {
-                this.sliderButtonPos = 1.0F;
-            }
-
+            this.sliderButtonPos = MathHelper.clamp(this.sliderButtonPos, 0.0F, 1.0F);
             var1.options.setSoundCategoryVolume(this.soundCatergory, this.sliderButtonPos);
             var1.options.save();
             this.message = this.widgetName + ": " + this.soundScreen.getVolume(this.soundCatergory);

@@ -12,6 +12,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.saveddata.SavedData;
 
@@ -35,14 +36,7 @@ public class SavedMapData extends SavedData {
         this.centerX = var1.getInt("xCenter");
         this.centerZ = var1.getInt("zCenter");
         this.scale = var1.getByte("scale");
-        if (this.scale < 0) {
-            this.scale = 0;
-        }
-
-        if (this.scale > 4) {
-            this.scale = 4;
-        }
-
+        this.scale = (byte)MathHelper.clamp(this.scale, 0, 4);
         short var2 = var1.getShort("width");
         short var3 = var1.getShort("height");
         if (var2 == 128 && var3 == 128) {

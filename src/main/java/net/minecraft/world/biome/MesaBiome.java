@@ -6,6 +6,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.DirtBlock__Variant;
+import net.minecraft.block.SandBlock__Variant;
 import net.minecraft.block.material.Material;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -29,7 +31,7 @@ public class MesaBiome extends Biome {
         this.setTemperatureAndDownfall(2.0F, 0.0F);
         this.passiveEntries.clear();
         this.surfaceBlock = Blocks.SAND;
-        this.surfaceBlockMetadata = 1;
+        this.surfaceBlockMetadata = SandBlock__Variant.RED_SAND.getId();
         this.subsurfaceBlock = Blocks.STAINED_HARDENED_CLAY;
         this.decorator.treeAttempts = -999;
         this.decorator.deadBushAttempts = 20;
@@ -138,7 +140,7 @@ public class MesaBiome extends Biome {
                             if (this.hasTrees && var21 > 86 + var16 * 2) {
                                 if (var31) {
                                     var3[var22] = Blocks.DIRT;
-                                    var4[var22] = 1;
+                                    var4[var22] = (byte)(DirtBlock__Variant.DOARSE_DIRT.getId() & 0xFF);
                                 } else {
                                     var3[var22] = Blocks.GRASS;
                                 }

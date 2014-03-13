@@ -1,10 +1,10 @@
-package net.minecraft.client.resource.model;
+package net.minecraft.client.render.model.block;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 // $VF: synthetic class
 @Environment(EnvType.CLIENT)
-class BakedQuad__06966142 {
+class FaceBakery__06966142 {
 }
 

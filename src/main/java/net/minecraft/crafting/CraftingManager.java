@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.StoneBlock__Variant;
 import net.minecraft.crafting.recipe.CloneBookRecipe;
 import net.minecraft.crafting.recipe.CloneMapRecipe;
 import net.minecraft.crafting.recipe.DyeArmorRecipe;
@@ -140,17 +141,34 @@ public class CraftingManager {
         this.registerShaped(new ItemStack(Blocks.TRIPWIRE_HOOK, 2), "I", "S", "#", '#', Blocks.PLANKS, 'S', Items.STICK, 'I', Items.IRON_INGOT);
         this.registerShaped(new ItemStack(Blocks.REDSTONE_TORCH, 1), "X", "#", '#', Items.STICK, 'X', Items.REDSTONE);
         this.registerShaped(
-            new ItemStack(Items.REPEATER, 1), "#X#", "III", '#', Blocks.REDSTONE_TORCH, 'X', Items.REDSTONE, 'I', new ItemStack(Blocks.STONE, 1, 0)
+            new ItemStack(Items.REPEATER, 1),
+            "#X#",
+            "III",
+            '#',
+            Blocks.REDSTONE_TORCH,
+            'X',
+            Items.REDSTONE,
+            'I',
+            new ItemStack(Blocks.STONE, 1, StoneBlock__Variant.STONE.getId())
         );
         this.registerShaped(
-            new ItemStack(Items.COMPARATOR, 1), " # ", "#X#", "III", '#', Blocks.REDSTONE_TORCH, 'X', Items.QUARTZ, 'I', new ItemStack(Blocks.STONE, 1, 0)
+            new ItemStack(Items.COMPARATOR, 1),
+            " # ",
+            "#X#",
+            "III",
+            '#',
+            Blocks.REDSTONE_TORCH,
+            'X',
+            Items.QUARTZ,
+            'I',
+            new ItemStack(Blocks.STONE, 1, StoneBlock__Variant.STONE.getId())
         );
         this.registerShaped(new ItemStack(Items.CLOCK, 1), " # ", "#X#", " # ", '#', Items.GOLD_INGOT, 'X', Items.REDSTONE);
         this.registerShaped(new ItemStack(Items.COMPASS, 1), " # ", "#X#", " # ", '#', Items.IRON_INGOT, 'X', Items.REDSTONE);
         this.registerShaped(new ItemStack(Items.EMPTY_MAP, 1), "###", "#X#", "###", '#', Items.PAPER, 'X', Items.COMPASS);
-        this.registerShaped(new ItemStack(Blocks.STONE_BUTTON, 1), "#", '#', new ItemStack(Blocks.STONE, 1, 0));
+        this.registerShaped(new ItemStack(Blocks.STONE_BUTTON, 1), "#", '#', new ItemStack(Blocks.STONE, 1, StoneBlock__Variant.STONE.getId()));
         this.registerShaped(new ItemStack(Blocks.WOODEN_BUTTON, 1), "#", '#', Blocks.PLANKS);
-        this.registerShaped(new ItemStack(Blocks.STONE_PRESSURE_PLATE, 1), "##", '#', new ItemStack(Blocks.STONE, 1, 0));
+        this.registerShaped(new ItemStack(Blocks.STONE_PRESSURE_PLATE, 1), "##", '#', new ItemStack(Blocks.STONE, 1, StoneBlock__Variant.STONE.getId()));
         this.registerShaped(new ItemStack(Blocks.WOODEN_PRESSURE_PLATE, 1), "##", '#', Blocks.PLANKS);
         this.registerShaped(new ItemStack(Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE, 1), "##", '#', Items.IRON_INGOT);
         this.registerShaped(new ItemStack(Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE, 1), "##", '#', Items.GOLD_INGOT);

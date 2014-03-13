@@ -1,9 +1,14 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
@@ -19,6 +24,8 @@ import org.apache.logging.log4j.Logger;
 
 public class GrassBlock extends Block implements Fertilizable {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final BooleanProperty SNOWY = BooleanProperty.of("snowy");
+    private final StateDefinition stateDefinition = new StateDefinition(SNOWY);
     @Environment(EnvType.CLIENT)
     private Sprite topSprite;
     @Environment(EnvType.CLIENT)
@@ -191,6 +198,15 @@ public class GrassBlock extends Block implements Fertilizable {
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT_MIPPED;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2) {
+        HashMap var3 = Maps.newHashMap();
+        Material var4 = var1.getBlock(var2.up()).getMaterial();
+        var3.put(SNOWY, var4 == Material.SNOW_LAYER || var4 == Material.SNOW);
+        return this.stateDefinition.get(var3);
     }
 }
 

@@ -26,6 +26,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.text.Formatting;
+import net.minecraft.util.math.MathHelper;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
@@ -405,14 +406,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
             }
 
             this.scrollPosition = (float)(this.scrollPosition - (double)var1 / var2);
-            if (this.scrollPosition < 0.0F) {
-                this.scrollPosition = 0.0F;
-            }
-
-            if (this.scrollPosition > 1.0F) {
-                this.scrollPosition = 1.0F;
-            }
-
+            this.scrollPosition = MathHelper.clamp(this.scrollPosition, 0.0F, 1.0F);
             ((CreativeInventoryScreen__CreativePlayerMenu)this.menu).scrollItems(this.scrollPosition);
         }
     }
@@ -437,14 +431,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         this.isMouseButtonDown = var4;
         if (this.hasScrollBar) {
             this.scrollPosition = (var2 - var8 - 7.5F) / (var10 - var8 - 15.0F);
-            if (this.scrollPosition < 0.0F) {
-                this.scrollPosition = 0.0F;
-            }
-
-            if (this.scrollPosition > 1.0F) {
-                this.scrollPosition = 1.0F;
-            }
-
+            this.scrollPosition = MathHelper.clamp(this.scrollPosition, 0.0F, 1.0F);
             ((CreativeInventoryScreen__CreativePlayerMenu)this.menu).scrollItems(this.scrollPosition);
         }
 

@@ -372,7 +372,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 14w10c");
+        Display.setTitle("Minecraft 14w11a");
         LOGGER.info("LWJGL Version: " + Sys.getVersion());
         Utils__OS var1 = Utils.getOS();
         if (var1 != Utils__OS.MACOS) {
@@ -475,7 +475,7 @@ public class Minecraft implements SnooperPopulator {
         this.blocksAtlas.setMaxMipLevel(this.options.mipmapLevels);
         this.textureManager.registerAtlas(TextureAtlas.BLOCKS_LOCATION, this.blocksAtlas);
         this.textureManager.registerAtlas(TextureAtlas.ITEMS_LOCATION, new TextureAtlas(1, "textures/items"));
-        this.modelManager = new ModelManager(this.resourceManager);
+        this.modelManager = new ModelManager();
         this.resourceManager.addListener(this.modelManager);
         this.blockRenderer = new BlockRenderDispatcher(this.modelManager);
         this.resourceManager.addListener(this.blockRenderer);
@@ -1622,7 +1622,7 @@ public class Minecraft implements SnooperPopulator {
         SocketAddress var11 = this.server.getConnection().bindLocal();
         Connection var12 = Connection.connectLocal(var11);
         var12.setListener(new ClientLoginNetworkHandler(var12, this, null));
-        var12.send(new HandshakeC2SPacket(13, var11.toString(), 0, NetworkProtocol.LOGIN));
+        var12.send(new HandshakeC2SPacket(14, var11.toString(), 0, NetworkProtocol.LOGIN));
         var12.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = var12;
     }

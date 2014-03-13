@@ -34,14 +34,7 @@ public class NoteParticle extends Particle {
     @Override
     public void render(Tesselator var1, float var2, float var3, float var4, float var5, float var6, float var7) {
         float var8 = (this.age + var2) / this.lifetime * 32.0F;
-        if (var8 < 0.0F) {
-            var8 = 0.0F;
-        }
-
-        if (var8 > 1.0F) {
-            var8 = 1.0F;
-        }
-
+        var8 = MathHelper.clamp(var8, 0.0F, 1.0F);
         this.size = this.initialSize * var8;
         super.render(var1, var2, var3, var4, var5, var6, var7);
     }

@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.util.math.MathHelper;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
 
@@ -83,13 +84,7 @@ public abstract class RealmsListWidget {
             var1 /= 2;
         }
 
-        if (this.scrollAmount < 0.0F) {
-            this.scrollAmount = 0.0F;
-        }
-
-        if (this.scrollAmount > var1) {
-            this.scrollAmount = var1;
-        }
+        this.scrollAmount = MathHelper.clamp(this.scrollAmount, 0.0F, var1);
     }
 
     public int getMaxScroll() {
@@ -143,14 +138,7 @@ public abstract class RealmsListWidget {
                         }
 
                         int var13 = (int)((float)((this.yEnd - this.yStart) * (this.yEnd - this.yStart)) / this.getListSize());
-                        if (var13 < 32) {
-                            var13 = 32;
-                        }
-
-                        if (var13 > this.yEnd - this.yStart - 8) {
-                            var13 = this.yEnd - this.yStart - 8;
-                        }
-
+                        var13 = MathHelper.clamp(var13, 32, this.yEnd - this.yStart - 8);
                         this.downButtonId = this.downButtonId / ((float)(this.yEnd - this.yStart - var13) / var23);
                     } else {
                         this.downButtonId = 1.0F;
@@ -207,8 +195,8 @@ public abstract class RealmsListWidget {
 
         for (int var21 = 0; var21 < var4; var21++) {
             int var24 = var20 + var21 * this.entryHeight + this.headerHeight;
-            int var26 = this.entryHeight - 4;
-            if (var24 <= this.yEnd && var24 + var26 >= this.yStart) {
+            int var27 = this.entryHeight - 4;
+            if (var24 <= this.yEnd && var24 + var27 >= this.yStart) {
                 if (this.renderSelection && this.m_09495885(var21)) {
                     int var14 = this.width / 2 - 110;
                     int var15 = this.width / 2 + 110;
@@ -216,8 +204,8 @@ public abstract class RealmsListWidget {
                     GL11.glDisable(3553);
                     var17.begin();
                     var17.color(0);
-                    var17.vertex(var14, var24 + var26 + 2, 0.0, 0.0, 1.0);
-                    var17.vertex(var15, var24 + var26 + 2, 0.0, 1.0, 1.0);
+                    var17.vertex(var14, var24 + var27 + 2, 0.0, 0.0, 1.0);
+                    var17.vertex(var15, var24 + var27 + 2, 0.0, 1.0, 1.0);
                     var17.vertex(var15, var24 - 2, 0.0, 1.0, 0.0);
                     var17.vertex(var14, var24 - 2, 0.0, 0.0, 0.0);
                     var17.end();
@@ -225,26 +213,26 @@ public abstract class RealmsListWidget {
                 }
 
                 if (this.renderSelection && this.m_09550648(var21)) {
-                    int var28 = this.width / 2 - 110;
-                    int var30 = this.width / 2 + 110;
+                    int var30 = this.width / 2 - 110;
+                    int var32 = this.width / 2 + 110;
                     GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
                     GL11.glDisable(3553);
                     var17.begin();
                     var17.color(8421504);
-                    var17.vertex(var28, var24 + var26 + 2, 0.0, 0.0, 1.0);
-                    var17.vertex(var30, var24 + var26 + 2, 0.0, 1.0, 1.0);
-                    var17.vertex(var30, var24 - 2, 0.0, 1.0, 0.0);
-                    var17.vertex(var28, var24 - 2, 0.0, 0.0, 0.0);
+                    var17.vertex(var30, var24 + var27 + 2, 0.0, 0.0, 1.0);
+                    var17.vertex(var32, var24 + var27 + 2, 0.0, 1.0, 1.0);
+                    var17.vertex(var32, var24 - 2, 0.0, 1.0, 0.0);
+                    var17.vertex(var30, var24 - 2, 0.0, 0.0, 0.0);
                     var17.color(0);
-                    var17.vertex(var28 + 1, var24 + var26 + 1, 0.0, 0.0, 1.0);
-                    var17.vertex(var30 - 1, var24 + var26 + 1, 0.0, 1.0, 1.0);
-                    var17.vertex(var30 - 1, var24 - 1, 0.0, 1.0, 0.0);
-                    var17.vertex(var28 + 1, var24 - 1, 0.0, 0.0, 0.0);
+                    var17.vertex(var30 + 1, var24 + var27 + 1, 0.0, 0.0, 1.0);
+                    var17.vertex(var32 - 1, var24 + var27 + 1, 0.0, 1.0, 1.0);
+                    var17.vertex(var32 - 1, var24 - 1, 0.0, 1.0, 0.0);
+                    var17.vertex(var30 + 1, var24 - 1, 0.0, 0.0, 0.0);
                     var17.end();
                     GL11.glEnable(3553);
                 }
 
-                this.m_50169803(var21, var19, var24, var26, var17);
+                this.m_50169803(var21, var19, var24, var27, var17);
             }
         }
 
@@ -275,18 +263,11 @@ public abstract class RealmsListWidget {
         var17.end();
         int var25 = this.getMaxScroll();
         if (var25 > 0) {
-            int var27 = (this.yEnd - this.yStart) * (this.yEnd - this.yStart) / this.getListSize();
-            if (var27 < 32) {
-                var27 = 32;
-            }
-
-            if (var27 > this.yEnd - this.yStart - 8) {
-                var27 = this.yEnd - this.yStart - 8;
-            }
-
-            int var29 = (int)this.scrollAmount * (this.yEnd - this.yStart - var27) / var25 + this.yStart;
-            if (var29 < this.yStart) {
-                var29 = this.yStart;
+            int var28 = (this.yEnd - this.yStart) * (this.yEnd - this.yStart) / this.getListSize();
+            var28 = MathHelper.clamp(var28, 32, this.yEnd - this.yStart - 8);
+            int var31 = (int)this.scrollAmount * (this.yEnd - this.yStart - var28) / var25 + this.yStart;
+            if (var31 < this.yStart) {
+                var31 = this.yStart;
             }
 
             var17.begin();
@@ -298,17 +279,17 @@ public abstract class RealmsListWidget {
             var17.end();
             var17.begin();
             var17.color(8421504, 255);
-            var17.vertex(var5, var29 + var27, 0.0, 0.0, 1.0);
-            var17.vertex(var6, var29 + var27, 0.0, 1.0, 1.0);
-            var17.vertex(var6, var29, 0.0, 1.0, 0.0);
-            var17.vertex(var5, var29, 0.0, 0.0, 0.0);
+            var17.vertex(var5, var31 + var28, 0.0, 0.0, 1.0);
+            var17.vertex(var6, var31 + var28, 0.0, 1.0, 1.0);
+            var17.vertex(var6, var31, 0.0, 1.0, 0.0);
+            var17.vertex(var5, var31, 0.0, 0.0, 0.0);
             var17.end();
             var17.begin();
             var17.color(12632256, 255);
-            var17.vertex(var5, var29 + var27 - 1, 0.0, 0.0, 1.0);
-            var17.vertex(var6 - 1, var29 + var27 - 1, 0.0, 1.0, 1.0);
-            var17.vertex(var6 - 1, var29, 0.0, 1.0, 0.0);
-            var17.vertex(var5, var29, 0.0, 0.0, 0.0);
+            var17.vertex(var5, var31 + var28 - 1, 0.0, 0.0, 1.0);
+            var17.vertex(var6 - 1, var31 + var28 - 1, 0.0, 1.0, 1.0);
+            var17.vertex(var6 - 1, var31, 0.0, 1.0, 0.0);
+            var17.vertex(var5, var31, 0.0, 0.0, 0.0);
             var17.end();
         }
 

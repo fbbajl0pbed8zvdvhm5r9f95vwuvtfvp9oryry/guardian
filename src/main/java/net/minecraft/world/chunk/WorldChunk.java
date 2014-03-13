@@ -1,5 +1,6 @@
 package net.minecraft.world.chunk;
 
+import com.google.common.base.Predicate;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import java.util.Arrays;
@@ -14,7 +15,6 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityProvider;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityFilter;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -713,7 +713,7 @@ public class WorldChunk {
         this.dirty = true;
     }
 
-    public void getEntities(Entity var1, Box var2, List var3, EntityFilter var4) {
+    public void getEntities(Entity var1, Box var2, List var3, Predicate var4) {
         int var5 = MathHelper.floor((var2.minY - 2.0) / 16.0);
         int var6 = MathHelper.floor((var2.maxY + 2.0) / 16.0);
         var5 = MathHelper.clamp(var5, 0, this.entities.length - 1);
@@ -740,7 +740,7 @@ public class WorldChunk {
         }
     }
 
-    public void getEntitiesOfType(Class var1, Box var2, List var3, EntityFilter var4) {
+    public void getEntitiesOfType(Class var1, Box var2, List var3, Predicate var4) {
         int var5 = MathHelper.floor((var2.minY - 2.0) / 16.0);
         int var6 = MathHelper.floor((var2.maxY + 2.0) / 16.0);
         var5 = MathHelper.clamp(var5, 0, this.entities.length - 1);

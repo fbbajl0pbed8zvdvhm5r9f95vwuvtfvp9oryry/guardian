@@ -1,16 +1,15 @@
 package net.minecraft.entity.ai.goal;
 
+import com.google.common.base.Predicate;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 
-class MobEntityPlayerTargetGoal__13955033 implements EntityFilter {
+class MobEntityPlayerTargetGoal__13955033 implements Predicate {
     MobEntityPlayerTargetGoal__13955033(MobEntityPlayerTargetGoal var1) {
         this.f_79841169 = var1;
     }
 
-    @Override
     public boolean apply(Entity var1) {
         if (!(var1 instanceof PlayerEntity)) {
             return false;

@@ -1,18 +1,18 @@
 package net.minecraft.entity;
 
+import com.google.common.base.Predicate;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 
-public class EntityFilter__CanPickUpItemsFilter implements EntityFilter {
+public class EntityFilter__CanPickUpItemsFilter implements Predicate {
     private final ItemStack item;
 
     public EntityFilter__CanPickUpItemsFilter(ItemStack var1) {
         this.item = var1;
     }
 
-    @Override
     public boolean apply(Entity var1) {
         if (!var1.isAlive()) {
             return false;

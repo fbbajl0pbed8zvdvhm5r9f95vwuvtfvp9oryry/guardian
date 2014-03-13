@@ -1,29 +1,34 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.MapColor;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.WorldView;
 
 public class SandBlock extends FallingBlock {
     private static final List MODEL_VARIANTS = Lists.newArrayList("normal", "red");
-    public static final String[] VARIANTS = new String[]{"default", "red"};
-    @Environment(EnvType.CLIENT)
-    private static Sprite sandSprite;
-    @Environment(EnvType.CLIENT)
-    private static Sprite redSandSprite;
+    private static final EnumProperty VARIANT = EnumProperty.of("variant", SandBlock__Variant.class);
+    private final StateDefinition stateDefinition = new StateDefinition(VARIANT);
+    private final Sprite[] sprites = new Sprite[SandBlock__Variant.values().length];
 
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(Direction var1, int var2) {
-        return var2 == 1 ? redSandSprite : sandSprite;
+        return this.sprites[var2];
     }
 
     @Override
@@ -39,25 +44,35 @@ public class SandBlock extends FallingBlock {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
-        sandSprite = var1.registerSprite("sand");
-        redSandSprite = var1.registerSprite("red_sand");
+        for (int var2 = 0; var2 < this.sprites.length; var2++) {
+            this.sprites[var2] = var1.registerSprite(SandBlock__Variant.byId(var2).getKey());
+        }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
-        var3.add(new ItemStack(var1, 1, 0));
-        var3.add(new ItemStack(var1, 1, 1));
+        for (SandBlock__Variant var7 : SandBlock__Variant.values()) {
+            var3.add(new ItemStack(var1, 1, var7.getId()));
+        }
     }
 
     @Override
     public MapColor getMapColor(int var1) {
-        return var1 == 1 ? MapColor.DIRT : MapColor.SAND;
+        return SandBlock__Variant.byId(var1).getColor();
     }
 
     @Override
     public int getRenderType() {
         return 43;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2) {
+        HashMap var3 = Maps.newHashMap();
+        var3.put(VARIANT, SandBlock__Variant.byId(var1.getBlockMetadata(var2)));
+        return this.stateDefinition.get(var3);
     }
 }
 

@@ -39,14 +39,7 @@ public class TheEndDimension extends Dimension {
     public Vec3d getFogColor(float var1, float var2) {
         int var3 = 10518688;
         float var4 = MathHelper.cos(var1 * (float) Math.PI * 2.0F) * 2.0F + 0.5F;
-        if (var4 < 0.0F) {
-            var4 = 0.0F;
-        }
-
-        if (var4 > 1.0F) {
-            var4 = 1.0F;
-        }
-
+        var4 = MathHelper.clamp(var4, 0.0F, 1.0F);
         float var5 = (var3 >> 16 & 0xFF) / 255.0F;
         float var6 = (var3 >> 8 & 0xFF) / 255.0F;
         float var7 = (var3 & 0xFF) / 255.0F;

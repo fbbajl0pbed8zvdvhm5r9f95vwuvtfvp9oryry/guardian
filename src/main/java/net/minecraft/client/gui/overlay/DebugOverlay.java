@@ -2,15 +2,21 @@ package net.minecraft.client.gui.overlay;
 
 import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.Property;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.Window;
 import net.minecraft.entity.Entity;
+import net.minecraft.text.Formatting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -75,7 +81,7 @@ public class DebugOverlay extends GuiElement {
         Entity var2 = this.minecraft.getCamera();
         Direction var3 = var2.getHorizontalFacing();
         ArrayList var4 = Lists.newArrayList(
-            "Minecraft 14w10c (" + this.minecraft.fpsDebugInfo + ")",
+            "Minecraft 14w11a (" + this.minecraft.fpsDebugInfo + ")",
             this.minecraft.worldRenderer.getChunkDebugInfo(),
             this.minecraft.worldRenderer.getEntityDebugInfo(),
             "P: " + this.minecraft.particleManager.getDebugInfo() + ". T: " + this.minecraft.world.getDebugInfo(),
@@ -120,10 +126,35 @@ public class DebugOverlay extends GuiElement {
         long var3 = Runtime.getRuntime().totalMemory();
         long var5 = Runtime.getRuntime().freeMemory();
         long var7 = var3 - var5;
-        return Lists.newArrayList(
+        ArrayList var9 = Lists.newArrayList(
             String.format("Used: % 2d%% (%03dMB) of %03dMB", var7 * 100L / var1, convertBytesToMegaBytes(var7), convertBytesToMegaBytes(var1)),
             String.format("Allocated: % 2d%% (%03dMB)", var3 * 100L / var1, convertBytesToMegaBytes(var3))
         );
+        if (this.minecraft.crosshairTarget != null
+            && this.minecraft.crosshairTarget.type == HitResult__Type.BLOCK
+            && this.minecraft.crosshairTarget.getPos() != null) {
+            BlockPos var10 = this.minecraft.crosshairTarget.getPos();
+            Block var11 = this.minecraft.world.getBlock(var10);
+            BlockState var12 = var11.getStateFromMetadata(this.minecraft.world, var10);
+            var9.add("");
+            var9.add("Block: " + var11.getName());
+            if (var12 == null) {
+                var9.add("State: " + Formatting.RED + "null");
+            } else {
+                for (Entry var14 : var12.values().entrySet()) {
+                    Serializable var15 = var14.getValue().toString();
+                    if (var14.getValue() == Boolean.TRUE) {
+                        var15 = Formatting.GREEN + var15;
+                    } else if (var14.getValue() == Boolean.FALSE) {
+                        var15 = Formatting.RED + var15;
+                    }
+
+                    var9.add(((Property)var14.getKey()).getName() + ": " + var15);
+                }
+            }
+        }
+
+        return var9;
     }
 
     private static long convertBytesToMegaBytes(long var0) {

@@ -1,5 +1,6 @@
 package net.minecraft.client.render.entity.layer;
 
+import com.mojang.authlib.GameProfile;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -13,6 +14,8 @@ import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.util.math.Direction;
 import org.lwjgl.opengl.GL11;
 
@@ -45,11 +48,16 @@ public class WornSkullLayer implements EntityRenderLayer {
 
                 this.dispatcher.itemInHandRenderer.render(var1, var9, 0);
             } else if (var10 == Items.SKULL) {
-                float var14 = 1.0625F;
-                GL11.glScalef(var14, -var14, -var14);
-                String var13 = "";
-                if (var9.hasNbt() && var9.getNbt().contains("SkullOwner", 8)) {
-                    var13 = var9.getNbt().getString("SkullOwner");
+                float var15 = 1.0625F;
+                GL11.glScalef(var15, -var15, -var15);
+                GameProfile var13 = null;
+                if (var9.hasNbt()) {
+                    NbtCompound var14 = var9.getNbt();
+                    if (var14.contains("SkullOwner", 10)) {
+                        var13 = NbtUtils.readProfile(var14.getCompound("SkullOwner"));
+                    } else if (var14.contains("SkullOwner", 8)) {
+                        var13 = new GameProfile(null, var14.getString("SkullOwner"));
+                    }
                 }
 
                 SkullRenderer.INSTANCE.render(-0.5F, 0.0F, -0.5F, Direction.UP, 180.0F, var9.getMetadata(), var13);

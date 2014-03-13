@@ -8,6 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
@@ -716,6 +717,11 @@ public class Block {
                 var11.useNeighborLight = var12;
             }
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2) {
+        return new Block__68420429(this);
     }
 
     protected Block(Material var1) {

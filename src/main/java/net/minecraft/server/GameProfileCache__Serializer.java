@@ -10,6 +10,7 @@ import com.mojang.authlib.GameProfile;
 import java.lang.reflect.Type;
 import java.text.ParseException;
 import java.util.Date;
+import java.util.UUID;
 
 class GameProfileCache__Serializer implements JsonDeserializer, JsonSerializer {
     private GameProfileCache__Serializer(GameProfileCache var1) {
@@ -19,7 +20,8 @@ class GameProfileCache__Serializer implements JsonDeserializer, JsonSerializer {
     public JsonElement serialize(GameProfileCache__Entry var1, Type var2, JsonSerializationContext var3) {
         JsonObject var4 = new JsonObject();
         var4.addProperty("name", var1.getProfile().getName());
-        var4.addProperty("uuid", var1.getProfile().getId());
+        UUID var5 = var1.getProfile().getId();
+        var4.addProperty("uuid", var5 == null ? "" : var5.toString());
         var4.addProperty("expiresOn", GameProfileCache.DATE_FORMAT.format(var1.getExpirationDate()));
         return var4;
     }
@@ -37,12 +39,23 @@ class GameProfileCache__Serializer implements JsonDeserializer, JsonSerializer {
                 if (var7 != null) {
                     try {
                         var10 = GameProfileCache.DATE_FORMAT.parse(var7.getAsString());
-                    } catch (ParseException var12) {
+                    } catch (ParseException var14) {
                         var10 = null;
                     }
                 }
 
-                return var9 != null && var8 != null ? new GameProfileCache__Entry(this.f_32797515, new GameProfile(var8, var9), var10, null) : null;
+                if (var9 != null && var8 != null) {
+                    UUID var11;
+                    try {
+                        var11 = UUID.fromString(var8);
+                    } catch (Throwable var13) {
+                        return null;
+                    }
+
+                    return new GameProfileCache__Entry(this.f_32797515, new GameProfile(var11, var9), var10, null);
+                } else {
+                    return null;
+                }
             } else {
                 return null;
             }

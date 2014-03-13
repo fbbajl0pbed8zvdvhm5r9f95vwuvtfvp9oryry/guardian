@@ -21,174 +21,178 @@ class BlockModelRenderer__AmbientOcclusionFace {
         this.lightMap = new int[4];
     }
 
-    public void compute(Block var1, BlockPos var2, Direction var3, boolean var4) {
-        BlockPos var5 = var4 ? var2.offset(var3) : var2;
-        BlockRenderer__AdjacencyData var6 = BlockRenderer__AdjacencyData.byDirection(var3);
-        BlockPos var7 = var5.offset(var6.corners[0]);
-        BlockPos var8 = var5.offset(var6.corners[1]);
-        BlockPos var9 = var5.offset(var6.corners[2]);
-        BlockPos var10 = var5.offset(var6.corners[3]);
+    public void compute(Block var1, BlockPos var2, Direction var3) {
+        BlockPos var4 = BlockModelRenderer.m_96952140(this.f_64397344).get(0) ? var2.offset(var3) : var2;
+        BlockRenderer__AdjacencyData var5 = BlockRenderer__AdjacencyData.byDirection(var3);
+        BlockPos var6 = var4.offset(var5.corners[0]);
+        BlockPos var7 = var4.offset(var5.corners[1]);
+        BlockPos var8 = var4.offset(var5.corners[2]);
+        BlockPos var9 = var4.offset(var5.corners[3]);
+        int var10 = var1.getLightColor(this.f_64397344.world, var6);
         int var11 = var1.getLightColor(this.f_64397344.world, var7);
         int var12 = var1.getLightColor(this.f_64397344.world, var8);
         int var13 = var1.getLightColor(this.f_64397344.world, var9);
-        int var14 = var1.getLightColor(this.f_64397344.world, var10);
+        float var14 = this.f_64397344.world.getBlock(var6).getAmbientOcclusionLight();
         float var15 = this.f_64397344.world.getBlock(var7).getAmbientOcclusionLight();
         float var16 = this.f_64397344.world.getBlock(var8).getAmbientOcclusionLight();
         float var17 = this.f_64397344.world.getBlock(var9).getAmbientOcclusionLight();
-        float var18 = this.f_64397344.world.getBlock(var10).getAmbientOcclusionLight();
+        boolean var18 = this.f_64397344.world.getBlock(var6.offset(var3)).isTranslucent();
         boolean var19 = this.f_64397344.world.getBlock(var7.offset(var3)).isTranslucent();
         boolean var20 = this.f_64397344.world.getBlock(var8.offset(var3)).isTranslucent();
         boolean var21 = this.f_64397344.world.getBlock(var9.offset(var3)).isTranslucent();
-        boolean var22 = this.f_64397344.world.getBlock(var10.offset(var3)).isTranslucent();
+        float var22;
+        int var26;
+        if (!var20 && !var18) {
+            var22 = var14;
+            var26 = var10;
+        } else {
+            BlockPos var30 = var6.offset(var5.corners[2]);
+            var22 = this.f_64397344.world.getBlock(var30).getAmbientOcclusionLight();
+            var26 = var1.getLightColor(this.f_64397344.world, var30);
+        }
+
         float var23;
         int var27;
-        if (!var21 && !var19) {
-            var23 = var15;
-            var27 = var11;
+        if (!var21 && !var18) {
+            var23 = var14;
+            var27 = var10;
         } else {
-            BlockPos var31 = var7.offset(var6.corners[2]);
-            var23 = this.f_64397344.world.getBlock(var31).getAmbientOcclusionLight();
-            var27 = var1.getLightColor(this.f_64397344.world, var31);
+            BlockPos var41 = var6.offset(var5.corners[3]);
+            var23 = this.f_64397344.world.getBlock(var41).getAmbientOcclusionLight();
+            var27 = var1.getLightColor(this.f_64397344.world, var41);
         }
 
         float var24;
         int var28;
-        if (!var22 && !var19) {
+        if (!var20 && !var19) {
             var24 = var15;
             var28 = var11;
         } else {
-            BlockPos var42 = var7.offset(var6.corners[3]);
+            BlockPos var42 = var7.offset(var5.corners[2]);
             var24 = this.f_64397344.world.getBlock(var42).getAmbientOcclusionLight();
             var28 = var1.getLightColor(this.f_64397344.world, var42);
         }
 
         float var25;
         int var29;
-        if (!var21 && !var20) {
-            var25 = var16;
-            var29 = var12;
+        if (!var21 && !var19) {
+            var25 = var15;
+            var29 = var11;
         } else {
-            BlockPos var43 = var8.offset(var6.corners[2]);
+            BlockPos var43 = var7.offset(var5.corners[3]);
             var25 = this.f_64397344.world.getBlock(var43).getAmbientOcclusionLight();
             var29 = var1.getLightColor(this.f_64397344.world, var43);
         }
 
-        float var26;
-        int var30;
-        if (!var22 && !var20) {
-            var26 = var16;
-            var30 = var12;
-        } else {
-            BlockPos var44 = var8.offset(var6.corners[3]);
-            var26 = this.f_64397344.world.getBlock(var44).getAmbientOcclusionLight();
-            var30 = var1.getLightColor(this.f_64397344.world, var44);
-        }
-
-        int var45 = var4 ? var1.getLightColor(this.f_64397344.world, var5) : var1.getLightColor(this.f_64397344.world, var2);
-        float var32 = var4 ? this.f_64397344.world.getBlock(var5).getAmbientOcclusionLight() : this.f_64397344.world.getBlock(var2).getAmbientOcclusionLight();
-        BlockModelRenderer__AmbientVertexRemap var33 = BlockModelRenderer__AmbientVertexRemap.byDirection(var3);
-        if (!var4 && var6.nonCubicWeight) {
-            float var46 = (var18 + var15 + var24 + var32) * 0.25F;
-            float var47 = (var17 + var15 + var23 + var32) * 0.25F;
-            float var48 = (var17 + var16 + var25 + var32) * 0.25F;
-            float var49 = (var18 + var16 + var26 + var32) * 0.25F;
-            this.r[BlockModelRenderer__AmbientVertexRemap.m_05118832(var33)] = this.g[BlockModelRenderer__AmbientVertexRemap.m_05118832(var33)] = this.b[BlockModelRenderer__AmbientVertexRemap.m_05118832(
-                var33
+        int var44 = BlockModelRenderer.m_96952140(this.f_64397344).get(0)
+            ? var1.getLightColor(this.f_64397344.world, var4)
+            : var1.getLightColor(this.f_64397344.world, var2);
+        float var31 = BlockModelRenderer.m_96952140(this.f_64397344).get(0)
+            ? this.f_64397344.world.getBlock(var4).getAmbientOcclusionLight()
+            : this.f_64397344.world.getBlock(var2).getAmbientOcclusionLight();
+        BlockModelRenderer__AmbientVertexRemap var32 = BlockModelRenderer__AmbientVertexRemap.byDirection(var3);
+        if (BlockModelRenderer.m_96952140(this.f_64397344).get(1) && var5.nonCubicWeight) {
+            float var45 = (var17 + var14 + var23 + var31) * 0.25F;
+            float var46 = (var16 + var14 + var22 + var31) * 0.25F;
+            float var47 = (var16 + var15 + var24 + var31) * 0.25F;
+            float var48 = (var17 + var15 + var25 + var31) * 0.25F;
+            this.r[BlockModelRenderer__AmbientVertexRemap.m_05118832(var32)] = this.g[BlockModelRenderer__AmbientVertexRemap.m_05118832(var32)] = this.b[BlockModelRenderer__AmbientVertexRemap.m_05118832(
+                var32
             )] = (float)(
-                var46 * this.f_64397344.faceShape[var6.vertex1Weights[0].shape] * this.f_64397344.faceShape[var6.vertex1Weights[1].shape]
-                    + var47 * this.f_64397344.faceShape[var6.vertex1Weights[2].shape] * this.f_64397344.faceShape[var6.vertex1Weights[3].shape]
-                    + var48 * this.f_64397344.faceShape[var6.vertex1Weights[4].shape] * this.f_64397344.faceShape[var6.vertex1Weights[5].shape]
-                    + var49 * this.f_64397344.faceShape[var6.vertex1Weights[6].shape] * this.f_64397344.faceShape[var6.vertex1Weights[7].shape]
+                var45 * this.f_64397344.faceShape[var5.vertex1Weights[0].shape] * this.f_64397344.faceShape[var5.vertex1Weights[1].shape]
+                    + var46 * this.f_64397344.faceShape[var5.vertex1Weights[2].shape] * this.f_64397344.faceShape[var5.vertex1Weights[3].shape]
+                    + var47 * this.f_64397344.faceShape[var5.vertex1Weights[4].shape] * this.f_64397344.faceShape[var5.vertex1Weights[5].shape]
+                    + var48 * this.f_64397344.faceShape[var5.vertex1Weights[6].shape] * this.f_64397344.faceShape[var5.vertex1Weights[7].shape]
             );
-            this.r[BlockModelRenderer__AmbientVertexRemap.m_37702476(var33)] = this.g[BlockModelRenderer__AmbientVertexRemap.m_37702476(var33)] = this.b[BlockModelRenderer__AmbientVertexRemap.m_37702476(
-                var33
+            this.r[BlockModelRenderer__AmbientVertexRemap.m_37702476(var32)] = this.g[BlockModelRenderer__AmbientVertexRemap.m_37702476(var32)] = this.b[BlockModelRenderer__AmbientVertexRemap.m_37702476(
+                var32
             )] = (float)(
-                var46 * this.f_64397344.faceShape[var6.vertex2Weights[0].shape] * this.f_64397344.faceShape[var6.vertex2Weights[1].shape]
-                    + var47 * this.f_64397344.faceShape[var6.vertex2Weights[2].shape] * this.f_64397344.faceShape[var6.vertex2Weights[3].shape]
-                    + var48 * this.f_64397344.faceShape[var6.vertex2Weights[4].shape] * this.f_64397344.faceShape[var6.vertex2Weights[5].shape]
-                    + var49 * this.f_64397344.faceShape[var6.vertex2Weights[6].shape] * this.f_64397344.faceShape[var6.vertex2Weights[7].shape]
+                var45 * this.f_64397344.faceShape[var5.vertex2Weights[0].shape] * this.f_64397344.faceShape[var5.vertex2Weights[1].shape]
+                    + var46 * this.f_64397344.faceShape[var5.vertex2Weights[2].shape] * this.f_64397344.faceShape[var5.vertex2Weights[3].shape]
+                    + var47 * this.f_64397344.faceShape[var5.vertex2Weights[4].shape] * this.f_64397344.faceShape[var5.vertex2Weights[5].shape]
+                    + var48 * this.f_64397344.faceShape[var5.vertex2Weights[6].shape] * this.f_64397344.faceShape[var5.vertex2Weights[7].shape]
             );
-            this.r[BlockModelRenderer__AmbientVertexRemap.m_30772057(var33)] = this.g[BlockModelRenderer__AmbientVertexRemap.m_30772057(var33)] = this.b[BlockModelRenderer__AmbientVertexRemap.m_30772057(
-                var33
+            this.r[BlockModelRenderer__AmbientVertexRemap.m_30772057(var32)] = this.g[BlockModelRenderer__AmbientVertexRemap.m_30772057(var32)] = this.b[BlockModelRenderer__AmbientVertexRemap.m_30772057(
+                var32
             )] = (float)(
-                var46 * this.f_64397344.faceShape[var6.vertex3Weights[0].shape] * this.f_64397344.faceShape[var6.vertex3Weights[1].shape]
-                    + var47 * this.f_64397344.faceShape[var6.vertex3Weights[2].shape] * this.f_64397344.faceShape[var6.vertex3Weights[3].shape]
-                    + var48 * this.f_64397344.faceShape[var6.vertex3Weights[4].shape] * this.f_64397344.faceShape[var6.vertex3Weights[5].shape]
-                    + var49 * this.f_64397344.faceShape[var6.vertex3Weights[6].shape] * this.f_64397344.faceShape[var6.vertex3Weights[7].shape]
+                var45 * this.f_64397344.faceShape[var5.vertex3Weights[0].shape] * this.f_64397344.faceShape[var5.vertex3Weights[1].shape]
+                    + var46 * this.f_64397344.faceShape[var5.vertex3Weights[2].shape] * this.f_64397344.faceShape[var5.vertex3Weights[3].shape]
+                    + var47 * this.f_64397344.faceShape[var5.vertex3Weights[4].shape] * this.f_64397344.faceShape[var5.vertex3Weights[5].shape]
+                    + var48 * this.f_64397344.faceShape[var5.vertex3Weights[6].shape] * this.f_64397344.faceShape[var5.vertex3Weights[7].shape]
             );
-            this.r[BlockModelRenderer__AmbientVertexRemap.m_14191094(var33)] = this.g[BlockModelRenderer__AmbientVertexRemap.m_14191094(var33)] = this.b[BlockModelRenderer__AmbientVertexRemap.m_14191094(
-                var33
+            this.r[BlockModelRenderer__AmbientVertexRemap.m_14191094(var32)] = this.g[BlockModelRenderer__AmbientVertexRemap.m_14191094(var32)] = this.b[BlockModelRenderer__AmbientVertexRemap.m_14191094(
+                var32
             )] = (float)(
-                var46 * this.f_64397344.faceShape[var6.vertex4Weights[0].shape] * this.f_64397344.faceShape[var6.vertex4Weights[1].shape]
-                    + var47 * this.f_64397344.faceShape[var6.vertex4Weights[2].shape] * this.f_64397344.faceShape[var6.vertex4Weights[3].shape]
-                    + var48 * this.f_64397344.faceShape[var6.vertex4Weights[4].shape] * this.f_64397344.faceShape[var6.vertex4Weights[5].shape]
-                    + var49 * this.f_64397344.faceShape[var6.vertex4Weights[6].shape] * this.f_64397344.faceShape[var6.vertex4Weights[7].shape]
+                var45 * this.f_64397344.faceShape[var5.vertex4Weights[0].shape] * this.f_64397344.faceShape[var5.vertex4Weights[1].shape]
+                    + var46 * this.f_64397344.faceShape[var5.vertex4Weights[2].shape] * this.f_64397344.faceShape[var5.vertex4Weights[3].shape]
+                    + var47 * this.f_64397344.faceShape[var5.vertex4Weights[4].shape] * this.f_64397344.faceShape[var5.vertex4Weights[5].shape]
+                    + var48 * this.f_64397344.faceShape[var5.vertex4Weights[6].shape] * this.f_64397344.faceShape[var5.vertex4Weights[7].shape]
             );
-            int var38 = this.blend(var14, var11, var28, var45);
-            int var39 = this.blend(var13, var11, var27, var45);
-            int var40 = this.blend(var13, var12, var29, var45);
-            int var41 = this.blend(var14, var12, var30, var45);
-            this.lightMap[BlockModelRenderer__AmbientVertexRemap.m_05118832(var33)] = this.blend(
+            int var37 = this.blend(var13, var10, var27, var44);
+            int var38 = this.blend(var12, var10, var26, var44);
+            int var39 = this.blend(var12, var11, var28, var44);
+            int var40 = this.blend(var13, var11, var29, var44);
+            this.lightMap[BlockModelRenderer__AmbientVertexRemap.m_05118832(var32)] = this.blend(
+                var37,
                 var38,
                 var39,
                 var40,
-                var41,
-                this.f_64397344.faceShape[var6.vertex1Weights[0].shape] * this.f_64397344.faceShape[var6.vertex1Weights[1].shape],
-                this.f_64397344.faceShape[var6.vertex1Weights[2].shape] * this.f_64397344.faceShape[var6.vertex1Weights[3].shape],
-                this.f_64397344.faceShape[var6.vertex1Weights[4].shape] * this.f_64397344.faceShape[var6.vertex1Weights[5].shape],
-                this.f_64397344.faceShape[var6.vertex1Weights[6].shape] * this.f_64397344.faceShape[var6.vertex1Weights[7].shape]
+                this.f_64397344.faceShape[var5.vertex1Weights[0].shape] * this.f_64397344.faceShape[var5.vertex1Weights[1].shape],
+                this.f_64397344.faceShape[var5.vertex1Weights[2].shape] * this.f_64397344.faceShape[var5.vertex1Weights[3].shape],
+                this.f_64397344.faceShape[var5.vertex1Weights[4].shape] * this.f_64397344.faceShape[var5.vertex1Weights[5].shape],
+                this.f_64397344.faceShape[var5.vertex1Weights[6].shape] * this.f_64397344.faceShape[var5.vertex1Weights[7].shape]
             );
-            this.lightMap[BlockModelRenderer__AmbientVertexRemap.m_37702476(var33)] = this.blend(
+            this.lightMap[BlockModelRenderer__AmbientVertexRemap.m_37702476(var32)] = this.blend(
+                var37,
                 var38,
                 var39,
                 var40,
-                var41,
-                this.f_64397344.faceShape[var6.vertex2Weights[0].shape] * this.f_64397344.faceShape[var6.vertex2Weights[1].shape],
-                this.f_64397344.faceShape[var6.vertex2Weights[2].shape] * this.f_64397344.faceShape[var6.vertex2Weights[3].shape],
-                this.f_64397344.faceShape[var6.vertex2Weights[4].shape] * this.f_64397344.faceShape[var6.vertex2Weights[5].shape],
-                this.f_64397344.faceShape[var6.vertex2Weights[6].shape] * this.f_64397344.faceShape[var6.vertex2Weights[7].shape]
+                this.f_64397344.faceShape[var5.vertex2Weights[0].shape] * this.f_64397344.faceShape[var5.vertex2Weights[1].shape],
+                this.f_64397344.faceShape[var5.vertex2Weights[2].shape] * this.f_64397344.faceShape[var5.vertex2Weights[3].shape],
+                this.f_64397344.faceShape[var5.vertex2Weights[4].shape] * this.f_64397344.faceShape[var5.vertex2Weights[5].shape],
+                this.f_64397344.faceShape[var5.vertex2Weights[6].shape] * this.f_64397344.faceShape[var5.vertex2Weights[7].shape]
             );
-            this.lightMap[BlockModelRenderer__AmbientVertexRemap.m_30772057(var33)] = this.blend(
+            this.lightMap[BlockModelRenderer__AmbientVertexRemap.m_30772057(var32)] = this.blend(
+                var37,
                 var38,
                 var39,
                 var40,
-                var41,
-                this.f_64397344.faceShape[var6.vertex3Weights[0].shape] * this.f_64397344.faceShape[var6.vertex3Weights[1].shape],
-                this.f_64397344.faceShape[var6.vertex3Weights[2].shape] * this.f_64397344.faceShape[var6.vertex3Weights[3].shape],
-                this.f_64397344.faceShape[var6.vertex3Weights[4].shape] * this.f_64397344.faceShape[var6.vertex3Weights[5].shape],
-                this.f_64397344.faceShape[var6.vertex3Weights[6].shape] * this.f_64397344.faceShape[var6.vertex3Weights[7].shape]
+                this.f_64397344.faceShape[var5.vertex3Weights[0].shape] * this.f_64397344.faceShape[var5.vertex3Weights[1].shape],
+                this.f_64397344.faceShape[var5.vertex3Weights[2].shape] * this.f_64397344.faceShape[var5.vertex3Weights[3].shape],
+                this.f_64397344.faceShape[var5.vertex3Weights[4].shape] * this.f_64397344.faceShape[var5.vertex3Weights[5].shape],
+                this.f_64397344.faceShape[var5.vertex3Weights[6].shape] * this.f_64397344.faceShape[var5.vertex3Weights[7].shape]
             );
-            this.lightMap[BlockModelRenderer__AmbientVertexRemap.m_14191094(var33)] = this.blend(
+            this.lightMap[BlockModelRenderer__AmbientVertexRemap.m_14191094(var32)] = this.blend(
+                var37,
                 var38,
                 var39,
                 var40,
-                var41,
-                this.f_64397344.faceShape[var6.vertex4Weights[0].shape] * this.f_64397344.faceShape[var6.vertex4Weights[1].shape],
-                this.f_64397344.faceShape[var6.vertex4Weights[2].shape] * this.f_64397344.faceShape[var6.vertex4Weights[3].shape],
-                this.f_64397344.faceShape[var6.vertex4Weights[4].shape] * this.f_64397344.faceShape[var6.vertex4Weights[5].shape],
-                this.f_64397344.faceShape[var6.vertex4Weights[6].shape] * this.f_64397344.faceShape[var6.vertex4Weights[7].shape]
+                this.f_64397344.faceShape[var5.vertex4Weights[0].shape] * this.f_64397344.faceShape[var5.vertex4Weights[1].shape],
+                this.f_64397344.faceShape[var5.vertex4Weights[2].shape] * this.f_64397344.faceShape[var5.vertex4Weights[3].shape],
+                this.f_64397344.faceShape[var5.vertex4Weights[4].shape] * this.f_64397344.faceShape[var5.vertex4Weights[5].shape],
+                this.f_64397344.faceShape[var5.vertex4Weights[6].shape] * this.f_64397344.faceShape[var5.vertex4Weights[7].shape]
             );
         } else {
-            float var34 = (var18 + var15 + var24 + var32) * 0.25F;
-            float var35 = (var17 + var15 + var23 + var32) * 0.25F;
-            float var36 = (var17 + var16 + var25 + var32) * 0.25F;
-            float var37 = (var18 + var16 + var26 + var32) * 0.25F;
-            this.lightMap[BlockModelRenderer__AmbientVertexRemap.m_05118832(var33)] = this.blend(var14, var11, var28, var45);
-            this.lightMap[BlockModelRenderer__AmbientVertexRemap.m_37702476(var33)] = this.blend(var13, var11, var27, var45);
-            this.lightMap[BlockModelRenderer__AmbientVertexRemap.m_30772057(var33)] = this.blend(var13, var12, var29, var45);
-            this.lightMap[BlockModelRenderer__AmbientVertexRemap.m_14191094(var33)] = this.blend(var14, var12, var30, var45);
-            this.r[BlockModelRenderer__AmbientVertexRemap.m_05118832(var33)] = this.g[BlockModelRenderer__AmbientVertexRemap.m_05118832(var33)] = this.b[BlockModelRenderer__AmbientVertexRemap.m_05118832(
-                var33
+            float var33 = (var17 + var14 + var23 + var31) * 0.25F;
+            float var34 = (var16 + var14 + var22 + var31) * 0.25F;
+            float var35 = (var16 + var15 + var24 + var31) * 0.25F;
+            float var36 = (var17 + var15 + var25 + var31) * 0.25F;
+            this.lightMap[BlockModelRenderer__AmbientVertexRemap.m_05118832(var32)] = this.blend(var13, var10, var27, var44);
+            this.lightMap[BlockModelRenderer__AmbientVertexRemap.m_37702476(var32)] = this.blend(var12, var10, var26, var44);
+            this.lightMap[BlockModelRenderer__AmbientVertexRemap.m_30772057(var32)] = this.blend(var12, var11, var28, var44);
+            this.lightMap[BlockModelRenderer__AmbientVertexRemap.m_14191094(var32)] = this.blend(var13, var11, var29, var44);
+            this.r[BlockModelRenderer__AmbientVertexRemap.m_05118832(var32)] = this.g[BlockModelRenderer__AmbientVertexRemap.m_05118832(var32)] = this.b[BlockModelRenderer__AmbientVertexRemap.m_05118832(
+                var32
+            )] = var33;
+            this.r[BlockModelRenderer__AmbientVertexRemap.m_37702476(var32)] = this.g[BlockModelRenderer__AmbientVertexRemap.m_37702476(var32)] = this.b[BlockModelRenderer__AmbientVertexRemap.m_37702476(
+                var32
             )] = var34;
-            this.r[BlockModelRenderer__AmbientVertexRemap.m_37702476(var33)] = this.g[BlockModelRenderer__AmbientVertexRemap.m_37702476(var33)] = this.b[BlockModelRenderer__AmbientVertexRemap.m_37702476(
-                var33
+            this.r[BlockModelRenderer__AmbientVertexRemap.m_30772057(var32)] = this.g[BlockModelRenderer__AmbientVertexRemap.m_30772057(var32)] = this.b[BlockModelRenderer__AmbientVertexRemap.m_30772057(
+                var32
             )] = var35;
-            this.r[BlockModelRenderer__AmbientVertexRemap.m_30772057(var33)] = this.g[BlockModelRenderer__AmbientVertexRemap.m_30772057(var33)] = this.b[BlockModelRenderer__AmbientVertexRemap.m_30772057(
-                var33
+            this.r[BlockModelRenderer__AmbientVertexRemap.m_14191094(var32)] = this.g[BlockModelRenderer__AmbientVertexRemap.m_14191094(var32)] = this.b[BlockModelRenderer__AmbientVertexRemap.m_14191094(
+                var32
             )] = var36;
-            this.r[BlockModelRenderer__AmbientVertexRemap.m_14191094(var33)] = this.g[BlockModelRenderer__AmbientVertexRemap.m_14191094(var33)] = this.b[BlockModelRenderer__AmbientVertexRemap.m_14191094(
-                var33
-            )] = var37;
         }
     }
 

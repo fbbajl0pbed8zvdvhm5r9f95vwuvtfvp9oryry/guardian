@@ -50,16 +50,12 @@ public class TripwireHookRenderer extends BlockRenderer {
 
         this.tesselateBlock(var1, var2);
         if (!var9) {
-            this.clearForcedSprite();
+            this.setForcedSprite(this.getSprite(Blocks.TRIPWIRE_HOOK, Direction.DOWN));
         }
 
         var3.brightness(var1.getLightColor(this.world, var2));
         var3.color(1.0F, 1.0F, 1.0F);
-        Sprite var15 = this.getSprite(var1, Direction.DOWN);
-        if (this.hasForcedSprite()) {
-            var15 = this.forcedSprite;
-        }
-
+        Sprite var15 = this.forcedSprite;
         double var16 = var15.getUMin();
         double var18 = var15.getVMin();
         double var20 = var15.getUMax();
@@ -113,7 +109,7 @@ public class TripwireHookRenderer extends BlockRenderer {
             var24[var34] = var24[var34].add(var28 + 0.5, var30 + 0.3125, var32 + 0.5);
         }
 
-        Vec3d var64 = null;
+        Vec3d var65 = null;
         Vec3d var35 = null;
         Vec3d var36 = null;
         Vec3d var37 = null;
@@ -124,7 +120,7 @@ public class TripwireHookRenderer extends BlockRenderer {
 
         for (int var42 = 0; var42 < 6; var42++) {
             if (var42 == 0) {
-                var64 = var24[0];
+                var65 = var24[0];
                 var35 = var24[1];
                 var36 = var24[2];
                 var37 = var24[3];
@@ -133,12 +129,12 @@ public class TripwireHookRenderer extends BlockRenderer {
                 var20 = var15.getU(var39);
                 var22 = var15.getV(var40 + 2);
             } else if (var42 == 1) {
-                var64 = var24[7];
+                var65 = var24[7];
                 var35 = var24[6];
                 var36 = var24[5];
                 var37 = var24[4];
             } else if (var42 == 2) {
-                var64 = var24[1];
+                var65 = var24[1];
                 var35 = var24[0];
                 var36 = var24[4];
                 var37 = var24[5];
@@ -147,39 +143,39 @@ public class TripwireHookRenderer extends BlockRenderer {
                 var20 = var15.getU(var39);
                 var22 = var15.getV(var41);
             } else if (var42 == 3) {
-                var64 = var24[2];
+                var65 = var24[2];
                 var35 = var24[1];
                 var36 = var24[5];
                 var37 = var24[6];
             } else if (var42 == 4) {
-                var64 = var24[3];
+                var65 = var24[3];
                 var35 = var24[2];
                 var36 = var24[6];
                 var37 = var24[7];
             } else if (var42 == 5) {
-                var64 = var24[0];
+                var65 = var24[0];
                 var35 = var24[3];
                 var36 = var24[7];
                 var37 = var24[4];
             }
 
-            var3.vertex(var64.x, var64.y, var64.z, var16, var22);
+            var3.vertex(var65.x, var65.y, var65.z, var16, var22);
             var3.vertex(var35.x, var35.y, var35.z, var20, var22);
             var3.vertex(var36.x, var36.y, var36.z, var20, var18);
             var3.vertex(var37.x, var37.y, var37.z, var16, var18);
         }
 
-        float var65 = 0.09375F;
+        float var66 = 0.09375F;
         float var43 = 0.09375F;
         float var44 = 0.03125F;
-        var24[0] = new Vec3d(-var65, 0.0, -var43);
-        var24[1] = new Vec3d(var65, 0.0, -var43);
-        var24[2] = new Vec3d(var65, 0.0, var43);
-        var24[3] = new Vec3d(-var65, 0.0, var43);
-        var24[4] = new Vec3d(-var65, var44, -var43);
-        var24[5] = new Vec3d(var65, var44, -var43);
-        var24[6] = new Vec3d(var65, var44, var43);
-        var24[7] = new Vec3d(-var65, var44, var43);
+        var24[0] = new Vec3d(-var66, 0.0, -var43);
+        var24[1] = new Vec3d(var66, 0.0, -var43);
+        var24[2] = new Vec3d(var66, 0.0, var43);
+        var24[3] = new Vec3d(-var66, 0.0, var43);
+        var24[4] = new Vec3d(-var66, var44, -var43);
+        var24[5] = new Vec3d(var66, var44, -var43);
+        var24[6] = new Vec3d(var66, var44, var43);
+        var24[7] = new Vec3d(-var66, var44, var43);
 
         for (int var45 = 0; var45 < 8; var45++) {
             var24[var45] = var24[var45].add(0.0, 0.0, 0.21875);
@@ -212,60 +208,65 @@ public class TripwireHookRenderer extends BlockRenderer {
             var24[var45] = var24[var45].add(var28 + 0.5, var30 + 0.3125, var32 + 0.5);
         }
 
-        byte var66 = 5;
+        byte var67 = 5;
         byte var46 = 11;
         byte var47 = 3;
         byte var48 = 9;
 
         for (int var49 = 0; var49 < 6; var49++) {
             if (var49 == 0) {
-                var64 = var24[0];
+                var65 = var24[0];
                 var35 = var24[1];
                 var36 = var24[2];
                 var37 = var24[3];
-                var16 = var15.getU(var66);
+                var16 = var15.getU(var67);
                 var18 = var15.getV(var47);
                 var20 = var15.getU(var46);
                 var22 = var15.getV(var48);
             } else if (var49 == 1) {
-                var64 = var24[7];
+                var65 = var24[7];
                 var35 = var24[6];
                 var36 = var24[5];
                 var37 = var24[4];
             } else if (var49 == 2) {
-                var64 = var24[1];
+                var65 = var24[1];
                 var35 = var24[0];
                 var36 = var24[4];
                 var37 = var24[5];
-                var16 = var15.getU(var66);
+                var16 = var15.getU(var67);
                 var18 = var15.getV(var47);
                 var20 = var15.getU(var46);
                 var22 = var15.getV(var47 + 2);
             } else if (var49 == 3) {
-                var64 = var24[2];
+                var65 = var24[2];
                 var35 = var24[1];
                 var36 = var24[5];
                 var37 = var24[6];
             } else if (var49 == 4) {
-                var64 = var24[3];
+                var65 = var24[3];
                 var35 = var24[2];
                 var36 = var24[6];
                 var37 = var24[7];
             } else if (var49 == 5) {
-                var64 = var24[0];
+                var65 = var24[0];
                 var35 = var24[3];
                 var36 = var24[7];
                 var37 = var24[4];
             }
 
-            var3.vertex(var64.x, var64.y, var64.z, var16, var22);
+            var3.vertex(var65.x, var65.y, var65.z, var16, var22);
             var3.vertex(var35.x, var35.y, var35.z, var20, var22);
             var3.vertex(var36.x, var36.y, var36.z, var20, var18);
             var3.vertex(var37.x, var37.y, var37.z, var16, var18);
         }
 
         if (var6) {
-            double var67 = var24[0].y;
+            if (!var9) {
+                this.setForcedSprite(this.getTopSprite(Blocks.TRIPWIRE));
+            }
+
+            var15 = this.forcedSprite;
+            double var68 = var24[0].y;
             float var51 = 0.03125F;
             float var52 = 0.5F - var51 / 2.0F;
             float var53 = var52 + var51;
@@ -280,15 +281,15 @@ public class TripwireHookRenderer extends BlockRenderer {
                 var3.vertex(var28 + var53, var30 + var62, var32 + 0.25, var54, var60);
                 var3.vertex(var28 + var53, var30 + var62, var32, var58, var60);
                 var3.vertex(var28 + var52, var30 + var62, var32, var58, var56);
-                var3.vertex(var28 + var52, var67, var32 + 0.5, var54, var56);
-                var3.vertex(var28 + var53, var67, var32 + 0.5, var54, var60);
+                var3.vertex(var28 + var52, var68, var32 + 0.5, var54, var56);
+                var3.vertex(var28 + var53, var68, var32 + 0.5, var54, var60);
                 var3.vertex(var28 + var53, var30 + var62, var32 + 0.25, var58, var60);
                 var3.vertex(var28 + var52, var30 + var62, var32 + 0.25, var58, var56);
             } else if (var5 == Direction.SOUTH) {
                 var3.vertex(var28 + var52, var30 + var62, var32 + 0.75, var54, var56);
                 var3.vertex(var28 + var53, var30 + var62, var32 + 0.75, var54, var60);
-                var3.vertex(var28 + var53, var67, var32 + 0.5, var58, var60);
-                var3.vertex(var28 + var52, var67, var32 + 0.5, var58, var56);
+                var3.vertex(var28 + var53, var68, var32 + 0.5, var58, var60);
+                var3.vertex(var28 + var52, var68, var32 + 0.5, var58, var56);
                 var3.vertex(var28 + var52, var30 + var62, var32 + 1.0, var54, var56);
                 var3.vertex(var28 + var53, var30 + var62, var32 + 1.0, var54, var60);
                 var3.vertex(var28 + var53, var30 + var62, var32 + 0.75, var58, var60);
@@ -299,19 +300,23 @@ public class TripwireHookRenderer extends BlockRenderer {
                 var3.vertex(var28 + 0.25, var30 + var62, var32 + var52, var58, var56);
                 var3.vertex(var28, var30 + var62, var32 + var52, var54, var56);
                 var3.vertex(var28 + 0.25, var30 + var62, var32 + var53, var54, var60);
-                var3.vertex(var28 + 0.5, var67, var32 + var53, var58, var60);
-                var3.vertex(var28 + 0.5, var67, var32 + var52, var58, var56);
+                var3.vertex(var28 + 0.5, var68, var32 + var53, var58, var60);
+                var3.vertex(var28 + 0.5, var68, var32 + var52, var58, var56);
                 var3.vertex(var28 + 0.25, var30 + var62, var32 + var52, var54, var56);
             } else {
-                var3.vertex(var28 + 0.5, var67, var32 + var53, var54, var60);
+                var3.vertex(var28 + 0.5, var68, var32 + var53, var54, var60);
                 var3.vertex(var28 + 0.75, var30 + var62, var32 + var53, var58, var60);
                 var3.vertex(var28 + 0.75, var30 + var62, var32 + var52, var58, var56);
-                var3.vertex(var28 + 0.5, var67, var32 + var52, var54, var56);
+                var3.vertex(var28 + 0.5, var68, var32 + var52, var54, var56);
                 var3.vertex(var28 + 0.75, var30 + var62, var32 + var53, var54, var60);
                 var3.vertex(var28 + 1.0, var30 + var62, var32 + var53, var58, var60);
                 var3.vertex(var28 + 1.0, var30 + var62, var32 + var52, var58, var56);
                 var3.vertex(var28 + 0.75, var30 + var62, var32 + var52, var54, var56);
             }
+        }
+
+        if (!var9) {
+            this.clearForcedSprite();
         }
 
         return true;

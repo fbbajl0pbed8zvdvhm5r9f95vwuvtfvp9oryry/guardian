@@ -7,6 +7,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -52,6 +53,11 @@ public class FurnaceMinecartEntity extends MinecartEntity {
     }
 
     @Override
+    protected double getMaxSpeed() {
+        return 0.2;
+    }
+
+    @Override
     public void dropItems(DamageSource var1) {
         super.dropItems(var1);
         if (!var1.isExplosive()) {
@@ -60,19 +66,20 @@ public class FurnaceMinecartEntity extends MinecartEntity {
     }
 
     @Override
-    protected void moveOnRail(int var1, int var2, int var3, double var4, double var6, Block var8, int var9) {
-        super.moveOnRail(var1, var2, var3, var4, var6, var8, var9);
-        double var10 = this.pushX * this.pushX + this.pushZ * this.pushZ;
-        if (var10 > 1.0E-4 && this.velocityX * this.velocityX + this.velocityZ * this.velocityZ > 0.001) {
-            var10 = MathHelper.sqrt(var10);
-            this.pushX /= var10;
-            this.pushZ /= var10;
+    protected void moveOnRail(BlockPos var1, double var2, Block var4, int var5) {
+        super.moveOnRail(var1, var2, var4, var5);
+        double var6 = this.pushX * this.pushX + this.pushZ * this.pushZ;
+        if (var6 > 1.0E-4 && this.velocityX * this.velocityX + this.velocityZ * this.velocityZ > 0.001) {
+            var6 = MathHelper.sqrt(var6);
+            this.pushX /= var6;
+            this.pushZ /= var6;
             if (this.pushX * this.velocityX + this.pushZ * this.velocityZ < 0.0) {
                 this.pushX = 0.0;
                 this.pushZ = 0.0;
             } else {
-                this.pushX = this.velocityX;
-                this.pushZ = this.velocityZ;
+                double var8 = var6 / this.getMaxSpeed();
+                this.pushX *= var8;
+                this.pushZ *= var8;
             }
         }
     }
@@ -84,7 +91,7 @@ public class FurnaceMinecartEntity extends MinecartEntity {
             var1 = MathHelper.sqrt(var1);
             this.pushX /= var1;
             this.pushZ /= var1;
-            double var3 = 0.05;
+            double var3 = 1.0;
             this.velocityX *= 0.8F;
             this.velocityY *= 0.0;
             this.velocityZ *= 0.8F;

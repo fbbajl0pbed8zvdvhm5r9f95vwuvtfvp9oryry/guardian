@@ -262,24 +262,10 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
             this.nextTurningSpeed -= 0.2F;
         }
 
-        if (this.nextTurningSpeed < 0.0F) {
-            this.nextTurningSpeed = 0.0F;
-        }
-
-        if (this.nextTurningSpeed > 1.0F) {
-            this.nextTurningSpeed = 1.0F;
-        }
-
+        this.nextTurningSpeed = MathHelper.clamp(this.nextTurningSpeed, 0.0F, 1.0F);
         float var5 = (this.approximatePageAngle - this.nextPageAngle) * 0.4F;
         float var4 = 0.2F;
-        if (var5 < -var4) {
-            var5 = -var4;
-        }
-
-        if (var5 > var4) {
-            var5 = var4;
-        }
-
+        var5 = MathHelper.clamp(var5, -var4, var4);
         this.pageRotationSpeed = this.pageRotationSpeed + (var5 - this.pageRotationSpeed) * 0.9F;
         this.nextPageAngle = this.nextPageAngle + this.pageRotationSpeed;
     }

@@ -83,14 +83,7 @@ public class ProjectileAttackGoal extends Goal {
 
             float var4 = MathHelper.sqrt(var1) / this.attackRange;
             float var5 = var4;
-            if (var5 < 0.1F) {
-                var5 = 0.1F;
-            }
-
-            if (var5 > 1.0F) {
-                var5 = 1.0F;
-            }
-
+            var5 = MathHelper.clamp(var5, 0.1F, 1.0F);
             this.rangedAttackMob.doRangedAttack(this.target, var5);
             this.ticksUntilNextAttack = MathHelper.floor(var4 * (this.maxCooldown - this.minCooldown) + this.minCooldown);
         } else if (this.ticksUntilNextAttack < 0) {

@@ -11,7 +11,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.server.UserConverter;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
-import net.minecraft.util.Utils;
 import net.minecraft.world.World;
 
 public abstract class TameableEntity extends AnimalEntity implements Tameable {
@@ -19,6 +18,7 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
 
     public TameableEntity(World var1) {
         super(var1);
+        this.onTamedChanged();
     }
 
     @Override
@@ -106,6 +106,11 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
         } else {
             this.syncedData.update(16, (byte)(var2 & -5));
         }
+
+        this.onTamedChanged();
+    }
+
+    protected void onTamedChanged() {
     }
 
     public boolean isSitting() {
@@ -131,8 +136,12 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
     }
 
     public LivingEntity getOwner() {
-        UUID var1 = Utils.getUuidFromString(this.getOwnerName());
-        return var1 == null ? null : this.world.getPlayer(var1);
+        try {
+            UUID var1 = UUID.fromString(this.getOwnerName());
+            return var1 == null ? null : this.world.getPlayer(var1);
+        } catch (IllegalArgumentException var2) {
+            return null;
+        }
     }
 
     public boolean isOwner(LivingEntity var1) {

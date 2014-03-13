@@ -1116,22 +1116,8 @@ public abstract class LivingEntity extends Entity {
 
                 if (this.isClimbing()) {
                     float var6 = 0.15F;
-                    if (this.velocityX < -var6) {
-                        this.velocityX = -var6;
-                    }
-
-                    if (this.velocityX > var6) {
-                        this.velocityX = var6;
-                    }
-
-                    if (this.velocityZ < -var6) {
-                        this.velocityZ = -var6;
-                    }
-
-                    if (this.velocityZ > var6) {
-                        this.velocityZ = var6;
-                    }
-
+                    this.velocityX = MathHelper.clamp(this.velocityX, -var6, var6);
+                    this.velocityZ = MathHelper.clamp(this.velocityZ, -var6, var6);
                     this.fallDistance = 0.0F;
                     if (this.velocityY < -0.15) {
                         this.velocityY = -0.15;

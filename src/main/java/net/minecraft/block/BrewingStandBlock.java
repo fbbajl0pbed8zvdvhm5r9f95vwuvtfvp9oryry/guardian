@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -25,6 +26,9 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class BrewingStandBlock extends BlockWithBlockEntity {
+    protected static final List MODEL_VARIANTS = Lists.newArrayList(
+        "empty", "bottles_1", "bottles_2", "bottles_3", "bottles_12", "bottles_13", "bottles_23", "bottles_123"
+    );
     private Random random = new Random();
     @Environment(EnvType.CLIENT)
     private Sprite baseSprite;
@@ -40,7 +44,12 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
 
     @Override
     public int getRenderType() {
-        return 25;
+        return 43;
+    }
+
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     @Override
@@ -164,8 +173,9 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
     }
 
     @Environment(EnvType.CLIENT)
-    public Sprite getBaseSprite() {
-        return this.baseSprite;
+    @Override
+    public Sprite getSprite(Direction var1, int var2) {
+        return var1 == Direction.DOWN ? this.sprite : this.baseSprite;
     }
 
     @Environment(EnvType.CLIENT)

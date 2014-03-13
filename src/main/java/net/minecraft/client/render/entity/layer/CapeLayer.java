@@ -29,14 +29,7 @@ public class CapeLayer implements EntityRenderLayer {
             double var16 = MathHelper.sin(var15 * (float) Math.PI / 180.0F);
             double var18 = -MathHelper.cos(var15 * (float) Math.PI / 180.0F);
             float var20 = (float)var11 * 10.0F;
-            if (var20 < -6.0F) {
-                var20 = -6.0F;
-            }
-
-            if (var20 > 32.0F) {
-                var20 = 32.0F;
-            }
-
+            var20 = MathHelper.clamp(var20, -6.0F, 32.0F);
             float var21 = (float)(var9 * var16 + var13 * var18) * 100.0F;
             float var22 = (float)(var9 * var18 - var13 * var16) * 100.0F;
             if (var21 < 0.0F) {

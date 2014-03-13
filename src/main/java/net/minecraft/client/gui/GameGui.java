@@ -775,14 +775,7 @@ public class GameGui extends GuiElement {
 
     private void renderVignette(float var1, Window var2) {
         var1 = 1.0F - var1;
-        if (var1 < 0.0F) {
-            var1 = 0.0F;
-        }
-
-        if (var1 > 1.0F) {
-            var1 = 1.0F;
-        }
-
+        var1 = MathHelper.clamp(var1, 0.0F, 1.0F);
         this.vignetteBrightness = (float)(this.vignetteBrightness + (var1 - this.vignetteBrightness) * 0.01);
         GL11.glDisable(2929);
         GL11.glDepthMask(false);

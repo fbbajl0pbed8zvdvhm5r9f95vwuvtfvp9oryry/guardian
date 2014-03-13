@@ -2,6 +2,7 @@ package net.minecraft.client;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class TickTimer {
@@ -47,14 +48,7 @@ public class TickTimer {
         this.lastTickTime = var1;
         double var13 = (var7 - this.timeSec) * this.tickTimeCorrection;
         this.timeSec = var7;
-        if (var13 < 0.0) {
-            var13 = 0.0;
-        }
-
-        if (var13 > 1.0) {
-            var13 = 1.0;
-        }
-
+        var13 = MathHelper.clamp(var13, 0.0, 1.0);
         this.tickDelta = (float)(this.tickDelta + var13 * this.tpsScale * this.tps);
         this.ticksThisFrame = (int)this.tickDelta;
         this.tickDelta = this.tickDelta - this.ticksThisFrame;

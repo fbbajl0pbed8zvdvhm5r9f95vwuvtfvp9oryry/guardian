@@ -1,5 +1,6 @@
 package net.minecraft;
 
+import com.mojang.authlib.GameProfile;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DispenserBlock;
 import net.minecraft.block.SkullBlock;
@@ -7,6 +8,8 @@ import net.minecraft.block.dispenser.DispenseItemBehavior;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.IBlockSource;
@@ -27,12 +30,22 @@ final class Bootstrap__76645586 extends DispenseItemBehavior {
             var3.setBlockWithMetadata(var5, var6, Direction.UP.getId(), 3);
             BlockEntity var7 = var3.getBlockEntity(var5);
             if (var7 != null && var7 instanceof SkullBlockEntity) {
-                String var8 = "";
-                if (var2.hasNbt() && var2.getNbt().contains("SkullOwner", 8)) {
-                    var8 = var2.getNbt().getString("SkullOwner");
+                if (var2.getMetadata() == 3) {
+                    GameProfile var8 = null;
+                    if (var2.hasNbt()) {
+                        NbtCompound var9 = var2.getNbt();
+                        if (var9.contains("SkullOwner", 10)) {
+                            var8 = NbtUtils.readProfile(var9.getCompound("SkullOwner"));
+                        } else if (var9.contains("SkullOwner", 8)) {
+                            var8 = new GameProfile(null, var9.getString("SkullOwner"));
+                        }
+                    }
+
+                    ((SkullBlockEntity)var7).setProfile(var8);
+                } else {
+                    ((SkullBlockEntity)var7).setSkullType(var2.getMetadata());
                 }
 
-                ((SkullBlockEntity)var7).setSkullType(var2.getMetadata(), var8);
                 ((SkullBlockEntity)var7).setRotation(var4.getOpposite().getIdHorizontal() * 4);
                 ((SkullBlock)Blocks.SKULL).trySpawn(var3, var5, (SkullBlockEntity)var7);
             }

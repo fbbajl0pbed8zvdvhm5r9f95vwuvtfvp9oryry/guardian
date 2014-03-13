@@ -1,11 +1,18 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.BooleanProperty;
+import net.minecraft.block.state.property.DirectionProperty;
+import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.texture.FlippedSprite;
 import net.minecraft.client.render.texture.Sprite;
@@ -48,6 +55,12 @@ public class DoorBlock extends Block {
         "top_rh_open_west",
         "top_rh_open_north"
     );
+    private static final DirectionProperty FACING = DirectionProperty.of("facing");
+    private static final BooleanProperty OPEN = BooleanProperty.of("open");
+    private static final EnumProperty HINGE = EnumProperty.of("hinge", DoorBlock__Hinge.class);
+    private static final BooleanProperty POWERED = BooleanProperty.of("powered");
+    private static final EnumProperty HALF = EnumProperty.of("half", DoorBlock__Half.class);
+    private final StateDefinition stateDefinition = new StateDefinition(HALF, FACING, OPEN, HINGE, POWERED);
     @Environment(EnvType.CLIENT)
     private Sprite[] spriteUpper;
     @Environment(EnvType.CLIENT)
@@ -347,6 +360,19 @@ public class DoorBlock extends Block {
 
     public static Direction getFacing(int var0) {
         return Direction.byIdHorizontal(var0).counterClockwiseY();
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2) {
+        HashMap var3 = Maps.newHashMap();
+        int var4 = getCombinedMetadata(var1, var2);
+        var3.put(FACING, getFacing(var4 & 3));
+        var3.put(OPEN, (var4 & 4) != 0);
+        var3.put(HINGE, (var4 & 16) != 0 ? DoorBlock__Hinge.RIGHT : DoorBlock__Hinge.LEFT);
+        var3.put(POWERED, (var4 & 32) != 0);
+        var3.put(HALF, (var4 & 8) != 0 ? DoorBlock__Half.UPPER : DoorBlock__Half.LOWER);
+        return this.stateDefinition.get(var3);
     }
 }
 

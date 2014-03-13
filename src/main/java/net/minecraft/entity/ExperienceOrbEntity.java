@@ -48,14 +48,7 @@ public class ExperienceOrbEntity extends Entity {
     @Override
     public int getLightLevel(float var1) {
         float var2 = 0.5F;
-        if (var2 < 0.0F) {
-            var2 = 0.0F;
-        }
-
-        if (var2 > 1.0F) {
-            var2 = 1.0F;
-        }
-
+        var2 = MathHelper.clamp(var2, 0.0F, 1.0F);
         int var3 = super.getLightLevel(var1);
         int var4 = var3 & 0xFF;
         int var5 = var3 >> 16 & 0xFF;

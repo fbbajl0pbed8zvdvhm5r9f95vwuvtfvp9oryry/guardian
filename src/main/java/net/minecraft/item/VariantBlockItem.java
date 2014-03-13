@@ -1,5 +1,6 @@
 package net.minecraft.item;
 
+import com.google.common.base.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -8,14 +9,18 @@ import net.minecraft.util.math.Direction;
 
 public class VariantBlockItem extends BlockItem {
     protected final Block spriteProvider;
-    protected final String[] variants;
+    protected final Function nameProvider;
 
-    public VariantBlockItem(Block var1, Block var2, String[] var3) {
+    public VariantBlockItem(Block var1, Block var2, Function var3) {
         super(var1);
         this.spriteProvider = var2;
-        this.variants = var3;
+        this.nameProvider = var3;
         this.setMaxDamage(0);
         this.setHasCustomData(true);
+    }
+
+    public VariantBlockItem(Block var1, Block var2, String[] var3) {
+        this(var1, var2, new VariantBlockItem__58481355(var3));
     }
 
     @Environment(EnvType.CLIENT)
@@ -31,12 +36,7 @@ public class VariantBlockItem extends BlockItem {
 
     @Override
     public String getTranslationKey(ItemStack var1) {
-        int var2 = var1.getMetadata();
-        if (var2 < 0 || var2 >= this.variants.length) {
-            var2 = 0;
-        }
-
-        return super.getTranslationKey() + "." + this.variants[var2];
+        return super.getTranslationKey() + "." + (String)this.nameProvider.apply(var1);
     }
 }
 

@@ -11,18 +11,13 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.DirtBlock;
 import net.minecraft.block.DoublePlantBlock;
 import net.minecraft.block.FlowerBlock;
 import net.minecraft.block.InfestedBlock;
 import net.minecraft.block.Log2Block;
 import net.minecraft.block.LogBlock;
-import net.minecraft.block.PlanksBlock;
 import net.minecraft.block.QuartzBlock;
-import net.minecraft.block.SandBlock;
 import net.minecraft.block.SandstoneBlock;
-import net.minecraft.block.SaplingBlock;
-import net.minecraft.block.StoneBlock;
 import net.minecraft.block.StonebrickBlock;
 import net.minecraft.block.WallBlock;
 import net.minecraft.block.material.Material;
@@ -445,17 +440,17 @@ public class Item {
             } else if (var4 == Blocks.CARPET) {
                 var5 = new ColoredBlockItem(Blocks.CARPET).setKey("woolCarpet");
             } else if (var4 == Blocks.STONE) {
-                var5 = new VariantBlockItem(Blocks.STONE, Blocks.STONE, StoneBlock.VARIANTS).setKey("stone");
+                var5 = new VariantBlockItem(Blocks.STONE, Blocks.STONE, new Item__29070181()).setKey("stone");
             } else if (var4 == Blocks.DIRT) {
-                var5 = new VariantBlockItem(Blocks.DIRT, Blocks.DIRT, DirtBlock.VARIANTS).setKey("dirt");
+                var5 = new VariantBlockItem(Blocks.DIRT, Blocks.DIRT, new Item__05372643()).setKey("dirt");
             } else if (var4 == Blocks.SAND) {
-                var5 = new VariantBlockItem(Blocks.SAND, Blocks.SAND, SandBlock.VARIANTS).setKey("sand");
+                var5 = new VariantBlockItem(Blocks.SAND, Blocks.SAND, new Item__34222645()).setKey("sand");
             } else if (var4 == Blocks.LOG) {
                 var5 = new VariantBlockItem(Blocks.LOG, Blocks.LOG, LogBlock.VARIANTS).setKey("log");
             } else if (var4 == Blocks.LOG2) {
                 var5 = new VariantBlockItem(Blocks.LOG2, Blocks.LOG2, Log2Block.VARIANTS).setKey("log");
             } else if (var4 == Blocks.PLANKS) {
-                var5 = new VariantBlockItem(Blocks.PLANKS, Blocks.PLANKS, PlanksBlock.VARIANTS).setKey("wood");
+                var5 = new VariantBlockItem(Blocks.PLANKS, Blocks.PLANKS, new Item__72718955()).setKey("wood");
             } else if (var4 == Blocks.MONSTER_EGG) {
                 var5 = new VariantBlockItem(Blocks.MONSTER_EGG, Blocks.MONSTER_EGG, InfestedBlock.VARIANTS).setKey("monsterStoneEgg");
             } else if (var4 == Blocks.STONE_BRICKS) {
@@ -473,7 +468,7 @@ public class Item {
             } else if (var4 == Blocks.DOUBLE_WOODEN_SLAB) {
                 var5 = new SlabItem(Blocks.DOUBLE_WOODEN_SLAB, Blocks.WOODEN_SLAB, Blocks.DOUBLE_WOODEN_SLAB, true).setKey("woodSlab");
             } else if (var4 == Blocks.SAPLING) {
-                var5 = new VariantBlockItem(Blocks.SAPLING, Blocks.SAPLING, SaplingBlock.VARIANTS).setKey("sapling");
+                var5 = new VariantBlockItem(Blocks.SAPLING, Blocks.SAPLING, new Item__09437611()).setKey("sapling");
             } else if (var4 == Blocks.LEAVES) {
                 var5 = new LeavesItem(Blocks.LEAVES).setKey("leaves");
             } else if (var4 == Blocks.LEAVES2) {

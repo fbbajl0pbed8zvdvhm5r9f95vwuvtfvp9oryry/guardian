@@ -1,5 +1,6 @@
 package net.minecraft.world.chunk;
 
+import com.google.common.base.Predicate;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -8,7 +9,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityFilter;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.LightType;
@@ -124,11 +124,11 @@ public class EmptyChunk extends WorldChunk {
     }
 
     @Override
-    public void getEntities(Entity var1, Box var2, List var3, EntityFilter var4) {
+    public void getEntities(Entity var1, Box var2, List var3, Predicate var4) {
     }
 
     @Override
-    public void getEntitiesOfType(Class var1, Box var2, List var3, EntityFilter var4) {
+    public void getEntitiesOfType(Class var1, Box var2, List var3, Predicate var4) {
     }
 
     @Override

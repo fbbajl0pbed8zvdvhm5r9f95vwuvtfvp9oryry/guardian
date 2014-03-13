@@ -1,11 +1,16 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.world.color.FoliageColors;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -55,10 +60,16 @@ public class VineBlock extends Block {
         "uenw",
         "uenws"
     );
+    private static final BooleanProperty UP = BooleanProperty.of("up");
+    private static final BooleanProperty NORTH = BooleanProperty.of("north");
+    private static final BooleanProperty EAST = BooleanProperty.of("east");
+    private static final BooleanProperty SOUTH = BooleanProperty.of("south");
+    private static final BooleanProperty WEST = BooleanProperty.of("west");
     public static final int SOUTH_METADATA = getMetadataForConnection(Direction.SOUTH);
     public static final int NORTH_METADATA = getMetadataForConnection(Direction.NORTH);
     public static final int EAST_METADATA = getMetadataForConnection(Direction.EAST);
     public static final int WEST_METADATA = getMetadataForConnection(Direction.WEST);
+    private final StateDefinition stateDefinition = new StateDefinition(UP, NORTH, EAST, SOUTH, WEST);
 
     public VineBlock() {
         super(Material.REPLACEABLE_PLANT);
@@ -365,6 +376,19 @@ public class VineBlock extends Block {
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2) {
+        HashMap var3 = Maps.newHashMap();
+        int var4 = var1.getBlockMetadata(var2);
+        var3.put(UP, var1.getBlock(var2.up()).blocksAmbientLight());
+        var3.put(NORTH, (var4 & NORTH_METADATA) > 0);
+        var3.put(EAST, (var4 & EAST_METADATA) > 0);
+        var3.put(SOUTH, (var4 & SOUTH_METADATA) > 0);
+        var3.put(WEST, (var4 & WEST_METADATA) > 0);
+        return this.stateDefinition.get(var3);
     }
 }
 

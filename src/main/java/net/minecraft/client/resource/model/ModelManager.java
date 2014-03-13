@@ -9,42 +9,46 @@ import net.minecraft.client.resource.ModelIdentifier;
 import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.client.resource.manager.ResourceReloadListener;
 import net.minecraft.util.registry.MappedRegistry;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ModelManager implements ResourceReloadListener {
-    private MappedRegistry registry = new MappedRegistry();
-    private final ModelBakery bakery;
-
-    public ModelManager(ResourceManager var1) {
-        this.bakery = new ModelBakery(var1);
-    }
+    private static final Logger LOGGER = LogManager.getLogger();
+    private MappedRegistry registry;
 
     @Override
     public void reload(ResourceManager var1) {
         this.registry = new MappedRegistry();
+        ModelBakery var2 = new ModelBakery(var1);
 
-        for (String var3 : Block.REGISTRY.keySet()) {
-            Block var4 = (Block)Block.REGISTRY.get(var3);
-            if (var4 == null) {
-                throw new IllegalStateException("Missing block: " + var3 + " in registry");
+        for (String var4 : Block.REGISTRY.keySet()) {
+            Block var5 = (Block)Block.REGISTRY.get(var4);
+            if (var5 == null) {
+                throw new IllegalStateException("Missing block: " + var4 + " in registry");
             }
 
-            if (var4.getRenderType() == 43) {
-                List var5 = var4.getModelVariants();
-                BlockModelDefinition var6 = this.bakery.loadDefinition(var3);
+            if (var5.getRenderType() == 43) {
+                List var6 = var5.getModelVariants();
+                BlockModelDefinition var7 = var2.loadDefinition(var4);
 
-                for (String var8 : var5) {
-                    ModelIdentifier var9 = new ModelIdentifier(var3, var8);
-                    BakedModel var10 = this.bakery.bakeModel(var6.getVariant(var8));
-                    if (var10 != null) {
-                        this.registry.put(var9, var10);
+                for (String var9 : var6) {
+                    ModelIdentifier var10 = new ModelIdentifier(var4, var9);
+
+                    try {
+                        BakedModel var11 = var2.bakeModel(var7.getVariant(var9));
+                        if (var11 != null) {
+                            this.registry.put(var10, var11);
+                        }
+                    } catch (RuntimeException var12) {
+                        LOGGER.info("Unable to model variant load: " + var10.toString(), var12);
                     }
                 }
             }
         }
 
-        BlockModelDefinition var11 = this.bakery.loadDefinition("missingno");
-        this.registry.put(new ModelIdentifier("missingno"), this.bakery.bakeModel(var11.getVariant("missingno")));
+        BlockModelDefinition var13 = var2.loadDefinition("missingno");
+        this.registry.put(new ModelIdentifier("missingno"), var2.bakeModel(var13.getVariant("missingno")));
     }
 
     public BakedModel getModel(ModelIdentifier var1) {

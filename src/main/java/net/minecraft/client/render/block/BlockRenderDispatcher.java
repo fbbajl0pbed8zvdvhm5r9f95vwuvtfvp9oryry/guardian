@@ -36,10 +36,8 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
     public BlockRenderDispatcher(ModelManager var1) {
         this.modelManager = var1;
         this.register(0, new BlockRenderer());
-        this.register(25, new BrewingStandRenderer());
         this.register(40, new DoublePlantRenderer());
         this.register(22, new AnimatedBlockEntityRenderer());
-        this.register(21, new FenceGateRenderer());
         this.register(3, new FireRenderer());
         this.register(33, new FlowerPotRenderer());
         this.register(16, new PistonBaseRenderer());
@@ -180,6 +178,14 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         this.modelShaper.register(Blocks.LEAVES2, 9, new ModelIdentifier("leaves2", "dark_oak"));
         this.modelShaper.register(Blocks.LEAVES2, 12, new ModelIdentifier("leaves2", "acacia"));
         this.modelShaper.register(Blocks.LEAVES2, 13, new ModelIdentifier("leaves2", "dark_oak"));
+        this.modelShaper.register(Blocks.BREWING_STAND, 0, new ModelIdentifier("brewing_stand", "empty"));
+        this.modelShaper.register(Blocks.BREWING_STAND, 1, new ModelIdentifier("brewing_stand", "bottles_1"));
+        this.modelShaper.register(Blocks.BREWING_STAND, 2, new ModelIdentifier("brewing_stand", "bottles_2"));
+        this.modelShaper.register(Blocks.BREWING_STAND, 3, new ModelIdentifier("brewing_stand", "bottles_3"));
+        this.modelShaper.register(Blocks.BREWING_STAND, 4, new ModelIdentifier("brewing_stand", "bottles_12"));
+        this.modelShaper.register(Blocks.BREWING_STAND, 5, new ModelIdentifier("brewing_stand", "bottles_13"));
+        this.modelShaper.register(Blocks.BREWING_STAND, 6, new ModelIdentifier("brewing_stand", "bottles_23"));
+        this.modelShaper.register(Blocks.BREWING_STAND, 7, new ModelIdentifier("brewing_stand", "bottles_123"));
         this.modelShaper.register(Blocks.RAIL, 0, new ModelIdentifier("rail", "flat_ns"));
         this.modelShaper.register(Blocks.RAIL, 1, new ModelIdentifier("rail", "flat_ew"));
         this.modelShaper.register(Blocks.RAIL, 2, new ModelIdentifier("rail", "raised_e"));
@@ -621,6 +627,7 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         this.modelShaper.register(Blocks.COBBLESTONE_WALL, new BlockRenderDispatcher__WallModelProvider());
         this.modelShaper.register(Blocks.FENCE, new BlockRenderDispatcher__FenceModelProvider(Blocks.FENCE));
         this.modelShaper.register(Blocks.NETHER_BRICK_FENCE, new BlockRenderDispatcher__FenceModelProvider(Blocks.NETHER_BRICK_FENCE));
+        this.modelShaper.register(Blocks.FENCE_GATE, new BlockRenderDispatcher__FenceGateModelProvider());
         this.registerColoredBlockModels(Blocks.WOOL, "wool");
         this.registerColoredBlockModels(Blocks.STAINED_HARDENED_CLAY, "stained_hardened_clay");
         this.registerColoredBlockModels(Blocks.STAINED_GLASS, "stained_glass");
@@ -903,8 +910,6 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         } else if (var3 == 10) {
             return true;
         } else if (var3 == 22) {
-            return true;
-        } else if (var3 == 21) {
             return true;
         } else if (var3 == 16) {
             return true;

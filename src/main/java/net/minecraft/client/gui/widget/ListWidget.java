@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.util.math.MathHelper;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
 
@@ -112,13 +113,7 @@ public abstract class ListWidget {
             var1 = 0;
         }
 
-        if (this.scrollAmount < 0.0F) {
-            this.scrollAmount = 0.0F;
-        }
-
-        if (this.scrollAmount > var1) {
-            this.scrollAmount = var1;
-        }
+        this.scrollAmount = MathHelper.clamp(this.scrollAmount, 0.0F, var1);
     }
 
     public int getMaxScroll() {
@@ -201,14 +196,7 @@ public abstract class ListWidget {
                         }
 
                         int var13 = (int)((float)((this.maxY - this.minY) * (this.maxY - this.minY)) / this.getHeight());
-                        if (var13 < 32) {
-                            var13 = 32;
-                        }
-
-                        if (var13 > this.maxY - this.minY - 8) {
-                            var13 = this.maxY - this.minY - 8;
-                        }
-
+                        var13 = MathHelper.clamp(var13, 32, this.maxY - this.minY - 8);
                         this.scrollSpeedMultiplier = this.scrollSpeedMultiplier / ((float)(this.maxY - this.minY - var13) / var21);
                     } else {
                         this.scrollSpeedMultiplier = 1.0F;
@@ -276,16 +264,9 @@ public abstract class ListWidget {
         var16.end();
         int var22 = this.getMaxScroll();
         if (var22 > 0) {
-            int var23 = (this.maxY - this.minY) * (this.maxY - this.minY) / this.getHeight();
-            if (var23 < 32) {
-                var23 = 32;
-            }
-
-            if (var23 > this.maxY - this.minY - 8) {
-                var23 = this.maxY - this.minY - 8;
-            }
-
-            int var14 = (int)this.scrollAmount * (this.maxY - this.minY - var23) / var22 + this.minY;
+            int var24 = (this.maxY - this.minY) * (this.maxY - this.minY) / this.getHeight();
+            var24 = MathHelper.clamp(var24, 32, this.maxY - this.minY - 8);
+            int var14 = (int)this.scrollAmount * (this.maxY - this.minY - var24) / var22 + this.minY;
             if (var14 < this.minY) {
                 var14 = this.minY;
             }
@@ -299,15 +280,15 @@ public abstract class ListWidget {
             var16.end();
             var16.begin();
             var16.color(8421504, 255);
-            var16.vertex(var5, var14 + var23, 0.0, 0.0, 1.0);
-            var16.vertex(var6, var14 + var23, 0.0, 1.0, 1.0);
+            var16.vertex(var5, var14 + var24, 0.0, 0.0, 1.0);
+            var16.vertex(var6, var14 + var24, 0.0, 1.0, 1.0);
             var16.vertex(var6, var14, 0.0, 1.0, 0.0);
             var16.vertex(var5, var14, 0.0, 0.0, 0.0);
             var16.end();
             var16.begin();
             var16.color(12632256, 255);
-            var16.vertex(var5, var14 + var23 - 1, 0.0, 0.0, 1.0);
-            var16.vertex(var6 - 1, var14 + var23 - 1, 0.0, 1.0, 1.0);
+            var16.vertex(var5, var14 + var24 - 1, 0.0, 0.0, 1.0);
+            var16.vertex(var6 - 1, var14 + var24 - 1, 0.0, 1.0, 1.0);
             var16.vertex(var6 - 1, var14, 0.0, 1.0, 0.0);
             var16.vertex(var5, var14, 0.0, 0.0, 0.0);
             var16.end();

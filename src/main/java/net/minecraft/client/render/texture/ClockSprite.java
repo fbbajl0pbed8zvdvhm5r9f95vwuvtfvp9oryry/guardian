@@ -3,6 +3,7 @@ package net.minecraft.client.render.texture;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class ClockSprite extends TextureAtlasSprite {
@@ -36,14 +37,7 @@ public class ClockSprite extends TextureAtlasSprite {
                 var7--;
             }
 
-            if (var7 < -1.0) {
-                var7 = -1.0;
-            }
-
-            if (var7 > 1.0) {
-                var7 = 1.0;
-            }
-
+            var7 = MathHelper.clamp(var7, -1.0, 1.0);
             this.angleDelta += var7 * 0.1;
             this.angleDelta *= 0.8;
             this.angle = this.angle + this.angleDelta;

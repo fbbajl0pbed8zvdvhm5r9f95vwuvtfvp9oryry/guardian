@@ -3,6 +3,7 @@ package net.minecraft.client.entity.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -26,14 +27,7 @@ public class LavaParticle extends Particle {
     @Override
     public int getLightLevel(float var1) {
         float var2 = (this.age + var1) / this.lifetime;
-        if (var2 < 0.0F) {
-            var2 = 0.0F;
-        }
-
-        if (var2 > 1.0F) {
-            var2 = 1.0F;
-        }
-
+        var2 = MathHelper.clamp(var2, 0.0F, 1.0F);
         int var3 = super.getLightLevel(var1);
         short var4 = 240;
         int var5 = var3 >> 16 & 0xFF;

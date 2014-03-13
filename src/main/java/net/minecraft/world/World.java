@@ -1,5 +1,6 @@
 package net.minecraft.world;
 
+import com.google.common.base.Predicate;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import java.util.ArrayList;
@@ -934,14 +935,7 @@ public abstract class World implements WorldView {
     public int calculateAmbientDarkness(float var1) {
         float var2 = this.getTimeOfDay(var1);
         float var3 = 1.0F - (MathHelper.cos(var2 * (float) Math.PI * 2.0F) * 2.0F + 0.5F);
-        if (var3 < 0.0F) {
-            var3 = 0.0F;
-        }
-
-        if (var3 > 1.0F) {
-            var3 = 1.0F;
-        }
-
+        var3 = MathHelper.clamp(var3, 0.0F, 1.0F);
         var3 = 1.0F - var3;
         var3 = (float)(var3 * (1.0 - this.getRain(var1) * 5.0F / 16.0));
         var3 = (float)(var3 * (1.0 - this.getThunder(var1) * 5.0F / 16.0));
@@ -957,14 +951,7 @@ public abstract class World implements WorldView {
     public float calculateAmbientLight(float var1) {
         float var2 = this.getTimeOfDay(var1);
         float var3 = 1.0F - (MathHelper.cos(var2 * (float) Math.PI * 2.0F) * 2.0F + 0.2F);
-        if (var3 < 0.0F) {
-            var3 = 0.0F;
-        }
-
-        if (var3 > 1.0F) {
-            var3 = 1.0F;
-        }
-
+        var3 = MathHelper.clamp(var3, 0.0F, 1.0F);
         var3 = 1.0F - var3;
         var3 = (float)(var3 * (1.0 - this.getRain(var1) * 5.0F / 16.0));
         var3 = (float)(var3 * (1.0 - this.getThunder(var1) * 5.0F / 16.0));
@@ -975,14 +962,7 @@ public abstract class World implements WorldView {
     public Vec3d getSkyColor(Entity var1, float var2) {
         float var3 = this.getTimeOfDay(var2);
         float var4 = MathHelper.cos(var3 * (float) Math.PI * 2.0F) * 2.0F + 0.5F;
-        if (var4 < 0.0F) {
-            var4 = 0.0F;
-        }
-
-        if (var4 > 1.0F) {
-            var4 = 1.0F;
-        }
-
+        var4 = MathHelper.clamp(var4, 0.0F, 1.0F);
         int var5 = MathHelper.floor(var1.x);
         int var6 = MathHelper.floor(var1.y);
         int var7 = MathHelper.floor(var1.z);
@@ -1005,25 +985,25 @@ public abstract class World implements WorldView {
             var14 = var14 * var17 + var16 * (1.0F - var17);
         }
 
-        float var22 = this.getThunder(var2);
-        if (var22 > 0.0F) {
-            float var23 = (var12 * 0.3F + var13 * 0.59F + var14 * 0.11F) * 0.2F;
-            float var18 = 1.0F - var22 * 0.75F;
-            var12 = var12 * var18 + var23 * (1.0F - var18);
-            var13 = var13 * var18 + var23 * (1.0F - var18);
-            var14 = var14 * var18 + var23 * (1.0F - var18);
+        float var23 = this.getThunder(var2);
+        if (var23 > 0.0F) {
+            float var24 = (var12 * 0.3F + var13 * 0.59F + var14 * 0.11F) * 0.2F;
+            float var18 = 1.0F - var23 * 0.75F;
+            var12 = var12 * var18 + var24 * (1.0F - var18);
+            var13 = var13 * var18 + var24 * (1.0F - var18);
+            var14 = var14 * var18 + var24 * (1.0F - var18);
         }
 
         if (this.lightningCooldown > 0) {
-            float var24 = this.lightningCooldown - var2;
-            if (var24 > 1.0F) {
-                var24 = 1.0F;
+            float var25 = this.lightningCooldown - var2;
+            if (var25 > 1.0F) {
+                var25 = 1.0F;
             }
 
-            var24 *= 0.45F;
-            var12 = var12 * (1.0F - var24) + 0.8F * var24;
-            var13 = var13 * (1.0F - var24) + 0.8F * var24;
-            var14 = var14 * (1.0F - var24) + 1.0F * var24;
+            var25 *= 0.45F;
+            var12 = var12 * (1.0F - var25) + 0.8F * var25;
+            var13 = var13 * (1.0F - var25) + 0.8F * var25;
+            var14 = var14 * (1.0F - var25) + 1.0F * var25;
         }
 
         return new Vec3d(var12, var13, var14);
@@ -1047,14 +1027,7 @@ public abstract class World implements WorldView {
     public Vec3d getCloudColor(float var1) {
         float var2 = this.getTimeOfDay(var1);
         float var3 = MathHelper.cos(var2 * (float) Math.PI * 2.0F) * 2.0F + 0.5F;
-        if (var3 < 0.0F) {
-            var3 = 0.0F;
-        }
-
-        if (var3 > 1.0F) {
-            var3 = 1.0F;
-        }
-
+        var3 = MathHelper.clamp(var3, 0.0F, 1.0F);
         float var4 = (float)(this.cloudColor >> 16 & 255L) / 255.0F;
         float var5 = (float)(this.cloudColor >> 8 & 255L) / 255.0F;
         float var6 = (float)(this.cloudColor & 255L) / 255.0F;
@@ -1070,13 +1043,13 @@ public abstract class World implements WorldView {
         var4 *= var3 * 0.9F + 0.1F;
         var5 *= var3 * 0.9F + 0.1F;
         var6 *= var3 * 0.85F + 0.15F;
-        float var14 = this.getThunder(var1);
-        if (var14 > 0.0F) {
-            float var15 = (var4 * 0.3F + var5 * 0.59F + var6 * 0.11F) * 0.2F;
-            float var10 = 1.0F - var14 * 0.95F;
-            var4 = var4 * var10 + var15 * (1.0F - var10);
-            var5 = var5 * var10 + var15 * (1.0F - var10);
-            var6 = var6 * var10 + var15 * (1.0F - var10);
+        float var15 = this.getThunder(var1);
+        if (var15 > 0.0F) {
+            float var16 = (var4 * 0.3F + var5 * 0.59F + var6 * 0.11F) * 0.2F;
+            float var10 = 1.0F - var15 * 0.95F;
+            var4 = var4 * var10 + var16 * (1.0F - var10);
+            var5 = var5 * var10 + var16 * (1.0F - var10);
+            var6 = var6 * var10 + var16 * (1.0F - var10);
         }
 
         return new Vec3d(var4, var5, var6);
@@ -1113,14 +1086,7 @@ public abstract class World implements WorldView {
     public float getStarBrightness(float var1) {
         float var2 = this.getTimeOfDay(var1);
         float var3 = 1.0F - (MathHelper.cos(var2 * (float) Math.PI * 2.0F) * 2.0F + 0.25F);
-        if (var3 < 0.0F) {
-            var3 = 0.0F;
-        }
-
-        if (var3 > 1.0F) {
-            var3 = 1.0F;
-        }
-
+        var3 = MathHelper.clamp(var3, 0.0F, 1.0F);
         return var3 * var3 * 0.5F;
     }
 
@@ -2106,7 +2072,7 @@ public abstract class World implements WorldView {
         return this.getEntities(var1, var2, EntityFilter.NOT_SPECTATOR);
     }
 
-    public List getEntities(Entity var1, Box var2, EntityFilter var3) {
+    public List getEntities(Entity var1, Box var2, Predicate var3) {
         ArrayList var4 = Lists.newArrayList();
         int var5 = MathHelper.floor((var2.minX - 2.0) / 16.0);
         int var6 = MathHelper.floor((var2.maxX + 2.0) / 16.0);
@@ -2124,7 +2090,7 @@ public abstract class World implements WorldView {
         return var4;
     }
 
-    public List getEntities(Class var1, EntityFilter var2) {
+    public List getEntities(Class var1, Predicate var2) {
         ArrayList var3 = Lists.newArrayList();
 
         for (Entity var5 : this.entities) {
@@ -2136,10 +2102,10 @@ public abstract class World implements WorldView {
         return var3;
     }
 
-    public List getPlayers(Class var1, EntityFilter var2) {
+    public List getPlayers(Class var1, Predicate var2) {
         ArrayList var3 = Lists.newArrayList();
 
-        for (PlayerEntity var5 : this.players) {
+        for (Entity var5 : this.players) {
             if (var1.isAssignableFrom(var5.getClass()) && var2.apply(var5)) {
                 var3.add(var5);
             }
@@ -2152,7 +2118,7 @@ public abstract class World implements WorldView {
         return this.getEntitiesOfType(var1, var2, EntityFilter.NOT_SPECTATOR);
     }
 
-    public List getEntitiesOfType(Class var1, Box var2, EntityFilter var3) {
+    public List getEntitiesOfType(Class var1, Box var2, Predicate var3) {
         int var4 = MathHelper.floor((var2.minX - 2.0) / 16.0);
         int var5 = MathHelper.floor((var2.maxX + 2.0) / 16.0);
         int var6 = MathHelper.floor((var2.minZ - 2.0) / 16.0);

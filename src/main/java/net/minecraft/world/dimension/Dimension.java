@@ -110,14 +110,7 @@ public abstract class Dimension {
     @Environment(EnvType.CLIENT)
     public Vec3d getFogColor(float var1, float var2) {
         float var3 = MathHelper.cos(var1 * (float) Math.PI * 2.0F) * 2.0F + 0.5F;
-        if (var3 < 0.0F) {
-            var3 = 0.0F;
-        }
-
-        if (var3 > 1.0F) {
-            var3 = 1.0F;
-        }
-
+        var3 = MathHelper.clamp(var3, 0.0F, 1.0F);
         float var4 = 0.7529412F;
         float var5 = 0.84705883F;
         float var6 = 1.0F;

@@ -1,13 +1,19 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Random;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.EnumProperty;
+import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
@@ -21,6 +27,12 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class RedstoneWireBlock extends Block {
+    private static final EnumProperty NORTH = EnumProperty.of("north", RedstoneWireBlock__ConnectionSide.class);
+    private static final EnumProperty EAST = EnumProperty.of("east", RedstoneWireBlock__ConnectionSide.class);
+    private static final EnumProperty SOUTH = EnumProperty.of("south", RedstoneWireBlock__ConnectionSide.class);
+    private static final EnumProperty WEST = EnumProperty.of("west", RedstoneWireBlock__ConnectionSide.class);
+    private static final IntegerProperty POWER = IntegerProperty.of("power", 0, 15);
+    private final StateDefinition stateDefinition = new StateDefinition(NORTH, EAST, SOUTH, WEST, POWER);
     private boolean shouldSignal = true;
     private Set neighborsToUpdate = Sets.newHashSet();
     @Environment(EnvType.CLIENT)
@@ -377,6 +389,63 @@ public class RedstoneWireBlock extends Block {
         } else {
             return var0.equals("line_overlay") ? Blocks.REDSTONE_WIRE.lineOverlaySprite : null;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2) {
+        HashMap var3 = Maps.newHashMap();
+        BlockPos var4 = var2.west();
+        BlockPos var5 = var2.east();
+        BlockPos var6 = var2.north();
+        BlockPos var7 = var2.south();
+        Block var8 = var1.getBlock(var4);
+        Block var9 = var1.getBlock(var5);
+        Block var10 = var1.getBlock(var7);
+        Block var11 = var1.getBlock(var6);
+        Block var12 = var1.getBlock(var2.up());
+        if (!shouldConnectTo(var1, var4, Direction.WEST) && (var8.blocksAmbientLight() || !shouldRenderConnectionTo(var1, var4.down()))) {
+            if (!var12.blocksAmbientLight() && var8.blocksAmbientLight() && shouldRenderConnectionTo(var1, var4.up())) {
+                var3.put(WEST, RedstoneWireBlock__ConnectionSide.UP);
+            } else {
+                var3.put(WEST, RedstoneWireBlock__ConnectionSide.NONE);
+            }
+        } else {
+            var3.put(WEST, RedstoneWireBlock__ConnectionSide.SIDE);
+        }
+
+        if (!shouldConnectTo(var1, var5, Direction.EAST) && (var9.blocksAmbientLight() || !shouldRenderConnectionTo(var1, var5.down()))) {
+            if (!var12.blocksAmbientLight() && var9.blocksAmbientLight() && shouldRenderConnectionTo(var1, var5.up())) {
+                var3.put(EAST, RedstoneWireBlock__ConnectionSide.UP);
+            } else {
+                var3.put(EAST, RedstoneWireBlock__ConnectionSide.NONE);
+            }
+        } else {
+            var3.put(EAST, RedstoneWireBlock__ConnectionSide.SIDE);
+        }
+
+        if (!shouldConnectTo(var1, var6, Direction.NORTH) && (var11.blocksAmbientLight() || !shouldRenderConnectionTo(var1, var6.down()))) {
+            if (!var12.blocksAmbientLight() && var11.blocksAmbientLight() && shouldRenderConnectionTo(var1, var6.up())) {
+                var3.put(NORTH, RedstoneWireBlock__ConnectionSide.UP);
+            } else {
+                var3.put(NORTH, RedstoneWireBlock__ConnectionSide.NONE);
+            }
+        } else {
+            var3.put(NORTH, RedstoneWireBlock__ConnectionSide.SIDE);
+        }
+
+        if (!shouldConnectTo(var1, var7, Direction.SOUTH) && (var10.blocksAmbientLight() || !shouldRenderConnectionTo(var1, var7.down()))) {
+            if (!var12.blocksAmbientLight() && var10.blocksAmbientLight() && shouldRenderConnectionTo(var1, var7.up())) {
+                var3.put(SOUTH, RedstoneWireBlock__ConnectionSide.UP);
+            } else {
+                var3.put(SOUTH, RedstoneWireBlock__ConnectionSide.NONE);
+            }
+        } else {
+            var3.put(SOUTH, RedstoneWireBlock__ConnectionSide.SIDE);
+        }
+
+        var3.put(POWER, var1.getBlockMetadata(var2));
+        return this.stateDefinition.get(var3);
     }
 }
 

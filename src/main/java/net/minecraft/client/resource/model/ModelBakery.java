@@ -2,6 +2,7 @@ package net.minecraft.client.resource.model;
 
 import com.google.common.base.Charsets;
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -10,6 +11,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.block.BlockElement;
@@ -33,6 +35,7 @@ import org.apache.commons.io.IOUtils;
 public class ModelBakery {
     private final GsonBuilder gson = new GsonBuilder();
     private final ResourceManager resourceManager;
+    private Map blockModels = Maps.newHashMap();
 
     public ModelBakery(ResourceManager var1) {
         this.resourceManager = var1;
@@ -70,29 +73,30 @@ public class ModelBakery {
     }
 
     public BlockModel getBlockModel(String var1) {
-        Identifier var3 = new Identifier(var1);
-        Identifier var4 = new Identifier(var3.getNamespace(), "models/block/meshes/" + var3.getPath() + ".json");
+        BlockModel var2 = (BlockModel)this.blockModels.get(var1);
+        if (var2 == null) {
+            Identifier var4 = new Identifier(var1);
+            Identifier var5 = new Identifier(var4.getNamespace(), "models/block/meshes/" + var4.getPath() + ".json");
 
-        JsonObject var2;
-        try {
-            JsonParser var5 = new JsonParser();
-            Resource var6 = this.resourceManager.getResource(var4);
-            InputStream var7 = var6.asStream();
-            var2 = var5.parse(IOUtils.toString(var7, Charsets.UTF_8)).getAsJsonObject();
-        } catch (Exception var8) {
-            throw new RuntimeException("Encountered an exception when parsing model " + var4.toString() + ": " + var8.toString());
+            JsonObject var3;
+            try {
+                JsonParser var6 = new JsonParser();
+                Resource var7 = this.resourceManager.getResource(var5);
+                InputStream var8 = var7.asStream();
+                var3 = var6.parse(IOUtils.toString(var8, Charsets.UTF_8)).getAsJsonObject();
+            } catch (Exception var9) {
+                throw new RuntimeException("Encountered an exception when parsing model " + var5.toString() + ": " + var9.toString());
+            }
+
+            var2 = this.gson.create().fromJson(var3, BlockModel.class);
+            this.blockModels.put(var1, var2);
         }
 
-        return this.gson.create().fromJson(var2, BlockModel.class);
+        return var2;
     }
 
     public BakedModel bakeModel(BlockModelDefinition__Variant var1) {
-        if (var1 == null) {
-            return null;
-        }
-
-        BlockModel var2 = this.getBlockModel(var1.getParent());
-        return var2.bake(var1);
+        return var1 == null ? null : this.getBlockModel(var1.getParent()).bake(var1);
     }
 }
 

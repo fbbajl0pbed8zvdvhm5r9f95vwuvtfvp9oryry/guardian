@@ -12,6 +12,7 @@ import java.util.Iterator;
 import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.FenceBlock;
+import net.minecraft.block.FenceGateBlock;
 import net.minecraft.block.WallBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
@@ -529,8 +530,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         Block var8 = this.world.getBlock(var7);
         if (var8.getMaterial() == Material.AIR) {
             Block var9 = this.world.getBlock(var7.down());
-            int var10 = var9.getRenderType();
-            if (var9 instanceof FenceBlock || var9 instanceof WallBlock || var10 == 21) {
+            if (var9 instanceof FenceBlock || var9 instanceof WallBlock || var9 instanceof FenceGateBlock) {
                 var7 = var7.down();
                 var8 = this.world.getBlock(var7);
             }

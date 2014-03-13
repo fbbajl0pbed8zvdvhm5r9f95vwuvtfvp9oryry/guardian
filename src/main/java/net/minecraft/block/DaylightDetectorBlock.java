@@ -59,14 +59,7 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
             }
 
             var4 = Math.round(var4 * MathHelper.cos(var5));
-            if (var4 < 0) {
-                var4 = 0;
-            }
-
-            if (var4 > 15) {
-                var4 = 15;
-            }
-
+            var4 = MathHelper.clamp(var4, 0, 15);
             if (var3 != var4) {
                 var1.setBlockMetadata(var2, var4, 3);
             }

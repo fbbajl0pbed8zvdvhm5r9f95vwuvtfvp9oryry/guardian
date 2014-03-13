@@ -9,6 +9,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.ChunkSource;
@@ -277,14 +278,7 @@ public class NetherChunkGenerator implements ChunkSource {
 
                     if (var18 < var16) {
                         double var36 = (var16 - var18) / 4.0;
-                        if (var36 < 0.0) {
-                            var36 = 0.0;
-                        }
-
-                        if (var36 > 1.0) {
-                            var36 = 1.0;
-                        }
-
+                        var36 = MathHelper.clamp(var36, 0.0, 1.0);
                         var19 = var19 * (1.0 - var36) + -10.0 * var36;
                     }
 

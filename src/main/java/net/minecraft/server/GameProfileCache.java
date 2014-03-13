@@ -25,7 +25,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.util.Utils;
 import org.apache.commons.io.IOUtils;
 
 public class GameProfileCache {
@@ -50,11 +49,10 @@ public class GameProfileCache {
     private static GameProfile find(MinecraftServer var0, String var1) {
         GameProfile[] var2 = new GameProfile[1];
         GameProfileCache__98013550 var3 = new GameProfileCache__98013550(var2);
-        if (var0.isOnlineMode()) {
-            var0.getGameProfileRepository().findProfilesByNames(new String[]{var1}, Agent.MINECRAFT, var3);
-        } else {
+        var0.getGameProfileRepository().findProfilesByNames(new String[]{var1}, Agent.MINECRAFT, var3);
+        if (!var0.isOnlineMode() && var2[0] == null) {
             UUID var4 = PlayerEntity.getUuid(new GameProfile(null, var1));
-            GameProfile var5 = new GameProfile(var4.toString(), var1);
+            GameProfile var5 = new GameProfile(var4, var1);
             var3.onProfileLookupSucceeded(var5);
         }
 
@@ -66,7 +64,7 @@ public class GameProfileCache {
     }
 
     private void add(GameProfile var1, Date var2) {
-        UUID var3 = Utils.getUuidFromString(var1.getId());
+        UUID var3 = var1.getId();
         if (var2 == null) {
             Calendar var4 = Calendar.getInstance();
             var4.setTime(new Date());
@@ -90,7 +88,7 @@ public class GameProfileCache {
         String var2 = var1.toLowerCase(Locale.ROOT);
         GameProfileCache__Entry var3 = (GameProfileCache__Entry)this.profilesByName.get(var2);
         if (var3 != null && new Date().getTime() >= GameProfileCache__Entry.m_17090283(var3).getTime()) {
-            this.profilesByUuid.remove(Utils.getUuidFromString(var3.getProfile().getId()));
+            this.profilesByUuid.remove(var3.getProfile().getId());
             this.profilesByName.remove(var3.getProfile().getName().toLowerCase(Locale.ROOT));
             this.saveQueue.remove(var3.getProfile());
             var3 = null;
@@ -178,7 +176,7 @@ public class GameProfileCache {
         ArrayList var2 = Lists.newArrayList();
 
         for (GameProfile var5 : Lists.newArrayList(Iterators.limit(this.saveQueue.iterator(), var1))) {
-            GameProfileCache__Entry var6 = this.getEntry(Utils.getUuidFromString(var5.getId()));
+            GameProfileCache__Entry var6 = this.getEntry(var5.getId());
             if (var6 != null) {
                 var2.add(var6);
             }

@@ -59,7 +59,7 @@ public class MushroomPlantBlock extends PlantBlock implements Fertilizable {
         if (var2.getY() >= 0 && var2.getY() < 256) {
             Block var3 = var1.getBlock(var2.down());
             return var3 == Blocks.MYCELIUM
-                || var3 == Blocks.DIRT && var1.getBlockMetadata(var2.down()) == 2
+                || var3 == Blocks.DIRT && var1.getBlockMetadata(var2.down()) == DirtBlock__Variant.PODZOL.getId()
                 || var1.getActualLight(var2) < 13 && this.canBePlacedOn(var3);
         } else {
             return false;

@@ -25,7 +25,6 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
-import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.item.Item;
@@ -46,8 +45,9 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
         super(var1);
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(2, new AvoidSunlightGoal(this));
+        this.goalSelector.addGoal(2, this.fleeExplodingCreeperGoal);
         this.goalSelector.addGoal(3, new EscapeSunlightGoal(this, 1.0));
-        this.goalSelector.addGoal(3, new FleeEntityGoal(this, WolfEntity.class, 6.0F, 1.0, 1.2));
+        this.goalSelector.addGoal(3, new FleeEntityGoal(this, new SkeletonEntity__11590245(this), 6.0F, 1.0, 1.2));
         this.goalSelector.addGoal(4, new WanderAroundGoal(this, 1.0));
         this.goalSelector.addGoal(6, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.addGoal(6, new LookAroundGoal(this));

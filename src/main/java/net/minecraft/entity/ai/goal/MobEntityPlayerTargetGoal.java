@@ -1,8 +1,8 @@
 package net.minecraft.entity.ai.goal;
 
+import com.google.common.base.Predicate;
 import java.util.Collections;
 import java.util.List;
-import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
@@ -16,7 +16,7 @@ import org.apache.logging.log4j.Logger;
 public class MobEntityPlayerTargetGoal extends Goal {
     private static final Logger LOGGER = LogManager.getLogger();
     private MobEntity mob;
-    private final EntityFilter targetFilter;
+    private final Predicate targetFilter;
     private final ActiveTargetGoal__EntityDistanceComparator comparator;
     private LivingEntity target;
 

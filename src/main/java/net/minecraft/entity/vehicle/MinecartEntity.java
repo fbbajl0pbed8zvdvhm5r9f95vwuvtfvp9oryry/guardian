@@ -1,6 +1,5 @@
 package net.minecraft.entity.vehicle;
 
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.AbstractRailBlock;
@@ -237,14 +236,14 @@ public abstract class MinecartEntity extends Entity implements Nameable {
 
         if (this.world.isClient) {
             if (this.lerpSteps > 0) {
-                double var19 = this.x + (this.lerpX - this.x) / this.lerpSteps;
-                double var22 = this.y + (this.lerpY - this.y) / this.lerpSteps;
+                double var16 = this.x + (this.lerpX - this.x) / this.lerpSteps;
+                double var19 = this.y + (this.lerpY - this.y) / this.lerpSteps;
                 double var5 = this.z + (this.lerpZ - this.z) / this.lerpSteps;
-                double var7 = MathHelper.wrapDegrees(this.lerpYaw - this.yaw);
-                this.yaw = (float)(this.yaw + var7 / this.lerpSteps);
+                double var21 = MathHelper.wrapDegrees(this.lerpYaw - this.yaw);
+                this.yaw = (float)(this.yaw + var21 / this.lerpSteps);
                 this.pitch = (float)(this.pitch + (this.lerpPitch - this.pitch) / this.lerpSteps);
                 this.lerpSteps--;
-                this.setPosition(var19, var22, var5);
+                this.setPosition(var16, var19, var5);
                 this.setRotation(this.yaw, this.pitch);
             } else {
                 this.setPosition(this.x, this.y, this.z);
@@ -255,51 +254,47 @@ public abstract class MinecartEntity extends Entity implements Nameable {
             this.lastY = this.y;
             this.lastZ = this.z;
             this.velocityY -= 0.04F;
-            int var18 = MathHelper.floor(this.x);
-            int var20 = MathHelper.floor(this.y);
-            int var21 = MathHelper.floor(this.z);
-            if (AbstractRailBlock.isRail(this.world, new BlockPos(var18, var20 - 1, var21))) {
-                var20--;
+            int var15 = MathHelper.floor(this.x);
+            int var17 = MathHelper.floor(this.y);
+            int var18 = MathHelper.floor(this.z);
+            if (AbstractRailBlock.isRail(this.world, new BlockPos(var15, var17 - 1, var18))) {
+                var17--;
             }
 
-            double var4 = 0.4;
-            double var6 = 0.0078125;
-            Block var8 = this.world.getBlock(new BlockPos(var18, var20, var21));
-            if (AbstractRailBlock.isRail(var8)) {
-                int var9 = this.world.getBlockMetadata(new BlockPos(var18, var20, var21));
-                this.moveOnRail(var18, var20, var21, var4, var6, var8, var9);
-                if (var8 == Blocks.ACTIVATOR_RAIL) {
-                    this.onActivatorRail(var18, var20, var21, (var9 & 8) != 0);
+            double var4 = 0.0078125;
+            Block var6 = this.world.getBlock(new BlockPos(var15, var17, var18));
+            if (AbstractRailBlock.isRail(var6)) {
+                int var7 = this.world.getBlockMetadata(new BlockPos(var15, var17, var18));
+                this.moveOnRail(new BlockPos(var15, var17, var18), var4, var6, var7);
+                if (var6 == Blocks.ACTIVATOR_RAIL) {
+                    this.onActivatorRail(var15, var17, var18, (var7 & 8) != 0);
                 }
             } else {
-                this.moveOffRail(var4);
+                this.moveOffRail();
             }
 
             this.checkBlockCollisions();
             this.pitch = 0.0F;
-            double var23 = this.lastX - this.x;
-            double var11 = this.lastZ - this.z;
-            if (var23 * var23 + var11 * var11 > 0.001) {
-                this.yaw = (float)(Math.atan2(var11, var23) * 180.0 / Math.PI);
+            double var20 = this.lastX - this.x;
+            double var9 = this.lastZ - this.z;
+            if (var20 * var20 + var9 * var9 > 0.001) {
+                this.yaw = (float)(Math.atan2(var9, var20) * 180.0 / Math.PI);
                 if (this.flipped) {
                     this.yaw += 180.0F;
                 }
             }
 
-            double var13 = MathHelper.wrapDegrees(this.yaw - this.lastYaw);
-            if (var13 < -170.0 || var13 >= 170.0) {
+            double var11 = MathHelper.wrapDegrees(this.yaw - this.lastYaw);
+            if (var11 < -170.0 || var11 >= 170.0) {
                 this.yaw += 180.0F;
                 this.flipped = !this.flipped;
             }
 
             this.setRotation(this.yaw, this.pitch);
-            List var15 = this.world.getEntities(this, this.getShape().grown(0.2F, 0.0, 0.2F));
-            if (var15 != null && !var15.isEmpty()) {
-                for (int var16 = 0; var16 < var15.size(); var16++) {
-                    Entity var17 = (Entity)var15.get(var16);
-                    if (var17 != this.rider && var17.isPushable() && var17 instanceof MinecartEntity) {
-                        var17.push(this);
-                    }
+
+            for (Entity var14 : this.world.getEntities(this, this.getShape().grown(0.2F, 0.0, 0.2F))) {
+                if (var14 != this.rider && var14.isPushable() && var14 instanceof MinecartEntity) {
+                    var14.push(this);
                 }
             }
 
@@ -313,26 +308,17 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         }
     }
 
+    protected double getMaxSpeed() {
+        return 1.5;
+    }
+
     public void onActivatorRail(int var1, int var2, int var3, boolean var4) {
     }
 
-    protected void moveOffRail(double var1) {
-        if (this.velocityX < -var1) {
-            this.velocityX = -var1;
-        }
-
-        if (this.velocityX > var1) {
-            this.velocityX = var1;
-        }
-
-        if (this.velocityZ < -var1) {
-            this.velocityZ = -var1;
-        }
-
-        if (this.velocityZ > var1) {
-            this.velocityZ = var1;
-        }
-
+    protected void moveOffRail() {
+        double var1 = this.getMaxSpeed();
+        this.velocityX = MathHelper.clamp(this.velocityX, -var1, var1);
+        this.velocityZ = MathHelper.clamp(this.velocityZ, -var1, var1);
         if (this.onGround) {
             this.velocityX *= 0.5;
             this.velocityY *= 0.5;
@@ -347,75 +333,73 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         }
     }
 
-    protected void moveOnRail(int var1, int var2, int var3, double var4, double var6, Block var8, int var9) {
+    protected void moveOnRail(BlockPos var1, double var2, Block var4, int var5) {
         this.fallDistance = 0.0F;
-        Vec3d var10 = this.snapPositionToRail(this.x, this.y, this.z);
-        this.y = var2;
-        boolean var11 = false;
-        boolean var12 = false;
-        if (var8 == Blocks.POWERED_RAIL) {
-            var11 = (var9 & 8) != 0;
-            var12 = !var11;
+        Vec3d var6 = this.snapPositionToRail(this.x, this.y, this.z);
+        this.y = var1.getY();
+        boolean var7 = false;
+        boolean var8 = false;
+        if (var4 == Blocks.POWERED_RAIL) {
+            var7 = (var5 & 8) != 0;
+            var8 = !var7;
         }
 
-        if (((AbstractRailBlock)var8).isAlwaysStraight()) {
-            var9 &= 7;
+        if (((AbstractRailBlock)var4).isAlwaysStraight()) {
+            var5 &= 7;
         }
 
-        if (var9 >= 2 && var9 <= 5) {
-            this.y = var2 + 1;
+        switch (var5) {
+            case 2:
+                this.velocityX -= var2;
+                this.y++;
+                break;
+            case 3:
+                this.velocityX += var2;
+                this.y++;
+                break;
+            case 4:
+                this.velocityZ += var2;
+                this.y++;
+                break;
+            case 5:
+                this.velocityZ -= var2;
+                this.y++;
         }
 
-        if (var9 == 2) {
-            this.velocityX -= var6;
+        int[][] var9 = ADJACENT_RAIL_POSITIONS_BY_SHAPE[var5];
+        double var10 = var9[1][0] - var9[0][0];
+        double var12 = var9[1][2] - var9[0][2];
+        double var14 = Math.sqrt(var10 * var10 + var12 * var12);
+        double var16 = this.velocityX * var10 + this.velocityZ * var12;
+        if (var16 < 0.0) {
+            var10 = -var10;
+            var12 = -var12;
         }
 
-        if (var9 == 3) {
-            this.velocityX += var6;
+        double var18 = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+        if (var18 > 2.0) {
+            var18 = 2.0;
         }
 
-        if (var9 == 4) {
-            this.velocityZ += var6;
-        }
-
-        if (var9 == 5) {
-            this.velocityZ -= var6;
-        }
-
-        int[][] var13 = ADJACENT_RAIL_POSITIONS_BY_SHAPE[var9];
-        double var14 = var13[1][0] - var13[0][0];
-        double var16 = var13[1][2] - var13[0][2];
-        double var18 = Math.sqrt(var14 * var14 + var16 * var16);
-        double var20 = this.velocityX * var14 + this.velocityZ * var16;
-        if (var20 < 0.0) {
-            var14 = -var14;
-            var16 = -var16;
-        }
-
-        double var22 = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-        if (var22 > 2.0) {
-            var22 = 2.0;
-        }
-
-        this.velocityX = var22 * var14 / var18;
-        this.velocityZ = var22 * var16 / var18;
+        this.velocityX = var18 * var10 / var14;
+        this.velocityZ = var18 * var12 / var14;
         if (this.rider != null && this.rider instanceof LivingEntity) {
-            double var24 = ((LivingEntity)this.rider).forwardSpeed;
-            if (var24 > 0.0) {
-                double var26 = -Math.sin(this.rider.yaw * (float) Math.PI / 180.0F);
-                double var28 = Math.cos(this.rider.yaw * (float) Math.PI / 180.0F);
-                double var30 = this.velocityX * this.velocityX + this.velocityZ * this.velocityZ;
-                if (var30 < 0.01) {
-                    this.velocityX += var26 * 0.1;
-                    this.velocityZ += var28 * 0.1;
-                    var12 = false;
+            double var20 = ((LivingEntity)this.rider).forwardSpeed;
+            if (var20 > 0.0) {
+                double var22 = -Math.sin(this.rider.yaw * (float) Math.PI / 180.0F);
+                double var24 = Math.cos(this.rider.yaw * (float) Math.PI / 180.0F);
+                double var26 = this.velocityX * this.velocityX + this.velocityZ * this.velocityZ;
+                if (var26 < 0.01) {
+                    this.velocityX += var22 * 0.1;
+                    this.velocityZ += var24 * 0.1;
+                    var8 = false;
                 }
             }
         }
 
-        if (var12) {
-            double var49 = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-            if (var49 < 0.03) {
+        if (var8) {
+            double var47 = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+            if (var47 < 0.03) {
                 this.velocityX *= 0.0;
                 this.velocityY *= 0.0;
                 this.velocityZ *= 0.0;
@@ -426,95 +410,89 @@ public abstract class MinecartEntity extends Entity implements Nameable {
             }
         }
 
-        double var50 = 0.0;
-        double var52 = var1 + 0.5 + var13[0][0] * 0.5;
-        double var53 = var3 + 0.5 + var13[0][2] * 0.5;
-        double var54 = var1 + 0.5 + var13[1][0] * 0.5;
-        double var32 = var3 + 0.5 + var13[1][2] * 0.5;
-        var14 = var54 - var52;
-        var16 = var32 - var53;
-        if (var14 == 0.0) {
-            this.x = var1 + 0.5;
-            var50 = this.z - var3;
-        } else if (var16 == 0.0) {
-            this.z = var3 + 0.5;
-            var50 = this.x - var1;
+        double var48 = 0.0;
+        double var50 = var1.getX() + 0.5 + var9[0][0] * 0.5;
+        double var51 = var1.getZ() + 0.5 + var9[0][2] * 0.5;
+        double var52 = var1.getX() + 0.5 + var9[1][0] * 0.5;
+        double var28 = var1.getZ() + 0.5 + var9[1][2] * 0.5;
+        var10 = var52 - var50;
+        var12 = var28 - var51;
+        if (var10 == 0.0) {
+            this.x = var1.getX() + 0.5;
+            var48 = this.z - var1.getZ();
+        } else if (var12 == 0.0) {
+            this.z = var1.getZ() + 0.5;
+            var48 = this.x - var1.getX();
         } else {
-            double var34 = this.x - var52;
-            double var36 = this.z - var53;
-            var50 = (var34 * var14 + var36 * var16) * 2.0;
+            double var30 = this.x - var50;
+            double var32 = this.z - var51;
+            var48 = (var30 * var10 + var32 * var12) * 2.0;
         }
 
-        this.x = var52 + var14 * var50;
-        this.z = var53 + var16 * var50;
+        this.x = var50 + var10 * var48;
+        this.z = var51 + var12 * var48;
         this.setPosition(this.x, this.y, this.z);
-        double var55 = this.velocityX;
-        double var56 = this.velocityZ;
+        double var53 = this.velocityX;
+        double var55 = this.velocityZ;
         if (this.rider != null) {
+            var53 *= 0.75;
             var55 *= 0.75;
-            var56 *= 0.75;
         }
 
-        if (var55 < -var4) {
-            var55 = -var4;
+        double var34 = this.getMaxSpeed();
+        var53 = MathHelper.clamp(var53, -var34, var34);
+        var55 = MathHelper.clamp(var55, -var34, var34);
+        if (!(var53 > 15.0) && !(var55 > 15.0)) {
+            this.move(var53, 0.0, var55);
+        } else {
+            for (int var36 = 0; var36 < 2; var36++) {
+                this.move(var53 / 2.0, 0.0, var55 / 2.0);
+            }
         }
 
-        if (var55 > var4) {
-            var55 = var4;
-        }
-
-        if (var56 < -var4) {
-            var56 = -var4;
-        }
-
-        if (var56 > var4) {
-            var56 = var4;
-        }
-
-        this.move(var55, 0.0, var56);
-        if (var13[0][1] != 0 && MathHelper.floor(this.x) - var1 == var13[0][0] && MathHelper.floor(this.z) - var3 == var13[0][2]) {
-            this.setPosition(this.x, this.y + var13[0][1], this.z);
-        } else if (var13[1][1] != 0 && MathHelper.floor(this.x) - var1 == var13[1][0] && MathHelper.floor(this.z) - var3 == var13[1][2]) {
-            this.setPosition(this.x, this.y + var13[1][1], this.z);
+        if (var9[0][1] != 0 && MathHelper.floor(this.x) - var1.getX() == var9[0][0] && MathHelper.floor(this.z) - var1.getZ() == var9[0][2]) {
+            this.setPosition(this.x, this.y + var9[0][1], this.z);
+        } else if (var9[1][1] != 0 && MathHelper.floor(this.x) - var1.getX() == var9[1][0] && MathHelper.floor(this.z) - var1.getZ() == var9[1][2]) {
+            this.setPosition(this.x, this.y + var9[1][1], this.z);
         }
 
         this.applySlowdown();
-        Vec3d var38 = this.snapPositionToRail(this.x, this.y, this.z);
-        if (var38 != null && var10 != null) {
-            double var39 = (var10.y - var38.y) * 0.05;
-            var22 = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-            if (var22 > 0.0) {
-                this.velocityX = this.velocityX / var22 * (var22 + var39);
-                this.velocityZ = this.velocityZ / var22 * (var22 + var39);
+        Vec3d var57 = this.snapPositionToRail(this.x, this.y, this.z);
+        if (var57 != null && var6 != null) {
+            double var37 = (var6.y - var57.y) * 0.05;
+            var18 = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+            if (var18 > 0.0) {
+                this.velocityX = this.velocityX / var18 * (var18 + var37);
+                this.velocityZ = this.velocityZ / var18 * (var18 + var37);
             }
 
-            this.setPosition(this.x, var38.y, this.z);
+            this.setPosition(this.x, var57.y, this.z);
         }
 
-        int var57 = MathHelper.floor(this.x);
-        int var40 = MathHelper.floor(this.z);
-        if (var57 != var1 || var40 != var3) {
-            var22 = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-            this.velocityX = var22 * (var57 - var1);
-            this.velocityZ = var22 * (var40 - var3);
+        int var58 = MathHelper.floor(this.x);
+        int var38 = MathHelper.floor(this.z);
+        if (var58 != var1.getX() || var38 != var1.getZ()) {
+            var18 = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+            this.velocityX = var18 * (var58 - var1.getX());
+            this.velocityZ = var18 * (var38 - var1.getZ());
         }
 
-        if (var11) {
-            double var41 = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-            if (var41 > 0.01) {
-                double var43 = 0.06;
-                this.velocityX = this.velocityX + this.velocityX / var41 * var43;
-                this.velocityZ = this.velocityZ + this.velocityZ / var41 * var43;
-            } else if (var9 == 1) {
-                if (this.world.getBlock(new BlockPos(var1 - 1, var2, var3)).isSolid()) {
+        if (var7) {
+            double var39 = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+            if (var39 > 0.01) {
+                double var41 = 0.06;
+                this.velocityX = this.velocityX + this.velocityX / var39 * var41;
+                this.velocityZ = this.velocityZ + this.velocityZ / var39 * var41;
+            } else if (var5 == 1) {
+                if (this.world.getBlock(var1.west()).isSolid()) {
                     this.velocityX = 0.02;
-                } else if (this.world.getBlock(new BlockPos(var1 + 1, var2, var3)).isSolid()) {
+                } else if (this.world.getBlock(var1.east()).isSolid()) {
                     this.velocityX = -0.02;
                 }
-            } else if (var9 == 0) {
-                if (this.world.getBlock(new BlockPos(var1, var2, var3 - 1)).isSolid()) {
+            } else if (var5 == 0) {
+                if (this.world.getBlock(var1.north()).isSolid()) {
                     this.velocityZ = 0.02;
-                } else if (this.world.getBlock(new BlockPos(var1, var2, var3 + 1)).isSolid()) {
+                } else if (this.world.getBlock(var1.south()).isSolid()) {
                     this.velocityZ = -0.02;
                 }
             }
@@ -531,6 +509,16 @@ public abstract class MinecartEntity extends Entity implements Nameable {
             this.velocityY *= 0.0;
             this.velocityZ *= 0.96F;
         }
+    }
+
+    @Override
+    public void setPosition(double var1, double var3, double var5) {
+        this.x = var1;
+        this.y = var3;
+        this.z = var5;
+        float var7 = this.width / 2.0F;
+        float var8 = this.height;
+        this.setShape(new Box(var1 - var7, var3, var5 - var7, var1 + var7, var3 + var8, var5 + var7));
     }
 
     public Vec3d snapPositionToRail(double var1, double var3, double var5) {
@@ -556,10 +544,10 @@ public abstract class MinecartEntity extends Entity implements Nameable {
             int[][] var12 = ADJACENT_RAIL_POSITIONS_BY_SHAPE[var11];
             double var13 = 0.0;
             double var15 = var7 + 0.5 + var12[0][0] * 0.5;
-            double var17 = var8 + 0.5 + var12[0][1] * 0.5;
+            double var17 = var8 + 0.0625 + var12[0][1] * 0.5;
             double var19 = var9 + 0.5 + var12[0][2] * 0.5;
             double var21 = var7 + 0.5 + var12[1][0] * 0.5;
-            double var23 = var8 + 0.5 + var12[1][1] * 0.5;
+            double var23 = var8 + 0.0625 + var12[1][1] * 0.5;
             double var25 = var9 + 0.5 + var12[1][2] * 0.5;
             double var27 = var21 - var15;
             double var29 = (var23 - var17) * 2.0;

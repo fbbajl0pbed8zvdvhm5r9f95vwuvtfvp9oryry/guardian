@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.util.math.MathHelper;
 import org.apache.commons.lang3.Validate;
 
 public class SoundEventS2CPacket extends Packet {
@@ -26,13 +27,7 @@ public class SoundEventS2CPacket extends Packet {
         this.z = (int)(var6 * 8.0);
         this.volume = var8;
         this.pitch = (int)(var9 * 63.0F);
-        if (this.pitch < 0) {
-            this.pitch = 0;
-        }
-
-        if (this.pitch > 255) {
-            this.pitch = 255;
-        }
+        var9 = MathHelper.clamp(var9, 0.0F, 255.0F);
     }
 
     @Override

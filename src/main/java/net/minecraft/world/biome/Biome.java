@@ -365,14 +365,7 @@ public abstract class Biome {
     @Environment(EnvType.CLIENT)
     public int getSkyColor(float var1) {
         var1 /= 3.0F;
-        if (var1 < -1.0F) {
-            var1 = -1.0F;
-        }
-
-        if (var1 > 1.0F) {
-            var1 = 1.0F;
-        }
-
+        var1 = MathHelper.clamp(var1, -1.0F, 1.0F);
         return Color.getHSBColor(0.62222224F - var1 * 0.05F, 0.5F + var1 * 0.1F, 1.0F).getRGB();
     }
 
