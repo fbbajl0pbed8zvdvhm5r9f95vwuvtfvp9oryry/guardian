@@ -17,7 +17,6 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class Tesselator {
-    private static final int f_7477413 = Float.floatToRawIntBits(1.0F);
     private ByteBuffer byteBuffer;
     private IntBuffer intBuffer;
     private int[] vertexBuffer;
@@ -35,7 +34,6 @@ public class Tesselator {
     private boolean hasBrightness;
     private boolean hasNormals;
     private int index;
-    private int nextVertexCount;
     private boolean uncolored;
     private int drawMode;
     private double offsetX;
@@ -62,38 +60,37 @@ public class Tesselator {
         }
 
         this.tesselating = false;
-        boolean var1 = false;
         if (this.vertexCount > 0) {
             ((Buffer)this.intBuffer).clear();
             this.intBuffer.put(this.vertexBuffer, 0, this.index);
             ((Buffer)this.byteBuffer).position(0);
             ((Buffer)this.byteBuffer).limit(this.index * 4);
-            int var2 = this.format.getVertexSize();
-            List var3 = this.format.getElements();
+            int var1 = this.format.getVertexSize();
+            List var2 = this.format.getElements();
 
-            for (VertexFormatElement var5 : var3) {
-                int var6 = var5.getUsage();
-                int var7 = var5.getIndex();
-                switch (var6) {
+            for (VertexFormatElement var4 : var2) {
+                int var5 = var4.getUsage();
+                int var6 = var4.getIndex();
+                switch (var5) {
                     case 0:
-                        ((Buffer)this.byteBuffer).position(var5.getFormatSize());
-                        GL11.glVertexPointer(var5.getCount(), var5.getGlCode(), var2, this.byteBuffer);
+                        ((Buffer)this.byteBuffer).position(var4.getFormatSize());
+                        GL11.glVertexPointer(var4.getCount(), var4.getGlCode(), var1, this.byteBuffer);
                         GL11.glEnableClientState(32884);
                         break;
                     case 1:
-                        ((Buffer)this.byteBuffer).position(var5.getFormatSize());
-                        GL11.glNormalPointer(var5.getGlCode(), var2, this.byteBuffer);
+                        ((Buffer)this.byteBuffer).position(var4.getFormatSize());
+                        GL11.glNormalPointer(var4.getGlCode(), var1, this.byteBuffer);
                         GL11.glEnableClientState(32885);
                         break;
                     case 2:
-                        ((Buffer)this.byteBuffer).position(var5.getFormatSize());
-                        GL11.glColorPointer(var5.getCount(), var5.getGlCode(), var2, this.byteBuffer);
+                        ((Buffer)this.byteBuffer).position(var4.getFormatSize());
+                        GL11.glColorPointer(var4.getCount(), var4.getGlCode(), var1, this.byteBuffer);
                         GL11.glEnableClientState(32886);
                         break;
                     case 3:
-                        ((Buffer)this.byteBuffer).position(var5.getFormatSize());
-                        GLX.clientActiveTexture(GLX.GL_TEXTURE0 + var7);
-                        GL11.glTexCoordPointer(var5.getCount(), var5.getGlCode(), var2, this.byteBuffer);
+                        ((Buffer)this.byteBuffer).position(var4.getFormatSize());
+                        GLX.clientActiveTexture(GLX.GL_TEXTURE0 + var6);
+                        GL11.glTexCoordPointer(var4.getCount(), var4.getGlCode(), var1, this.byteBuffer);
                         GL11.glEnableClientState(32888);
                         GLX.clientActiveTexture(GLX.GL_TEXTURE0);
                 }
@@ -101,10 +98,10 @@ public class Tesselator {
 
             GL11.glDrawArrays(this.drawMode, 0, this.vertexCount);
 
-            for (VertexFormatElement var10 : var3) {
-                int var11 = var10.getUsage();
-                int var12 = var10.getIndex();
-                switch (var11) {
+            for (VertexFormatElement var9 : var2) {
+                int var10 = var9.getUsage();
+                int var11 = var9.getIndex();
+                switch (var10) {
                     case 0:
                         GL11.glDisableClientState(32884);
                         break;
@@ -115,16 +112,16 @@ public class Tesselator {
                         GL11.glDisableClientState(32886);
                         break;
                     case 3:
-                        GLX.clientActiveTexture(GLX.GL_TEXTURE0 + var12);
+                        GLX.clientActiveTexture(GLX.GL_TEXTURE0 + var11);
                         GL11.glDisableClientState(32888);
                         GLX.clientActiveTexture(GLX.GL_TEXTURE0);
                 }
             }
         }
 
-        int var8 = this.index * 4;
+        int var7 = this.index * 4;
         this.clear();
-        return var8;
+        return var7;
     }
 
     public TesselatorState buildState(float var1, float var2, float var3) {
@@ -172,7 +169,6 @@ public class Tesselator {
         this.index = 0;
         this.format.clear();
         this.format.add(new VertexFormatElement(0, 0, 0, 3));
-        this.nextVertexCount = 0;
         this.f_7300605 = -1;
         this.f_5947598 = -1;
         this.f_8284027 = -1;
@@ -391,7 +387,6 @@ public class Tesselator {
 
     public void vertices(int[] var1) {
         int var2 = this.format.getVertexSize() >> 2;
-        this.nextVertexCount += var1.length / var2;
         this.vertexCount += var1.length / var2;
         System.arraycopy(var1, 0, this.vertexBuffer, this.index, var1.length);
         this.index += var1.length;
@@ -402,8 +397,6 @@ public class Tesselator {
     }
 
     public void vertex(double var1, double var3, double var5) {
-        this.nextVertexCount++;
-
         for (VertexFormatElement var9 : this.format.getElements()) {
             int var10 = var9.getFormatSize() >> 2;
             switch (var9.getUsage()) {

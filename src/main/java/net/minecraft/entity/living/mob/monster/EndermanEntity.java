@@ -4,6 +4,7 @@ import java.util.UUID;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.MeleeAttackGoal;
@@ -28,8 +29,9 @@ public class EndermanEntity extends MonsterEntity {
     private static final UUID ATTACK_SPEED_BOOST_UUID = UUID.fromString("020E0DFB-87AE-4653-9556-831010E291A0");
     private static final AttributeModifier ATTACK_SPEED_BOOST = new AttributeModifier(ATTACK_SPEED_BOOST_UUID, "Attacking speed boost", 0.15F, 0)
         .setSerialized(false);
-    private static boolean[] HOLDABLE_BLOCKS = new boolean[256];
+    private static final boolean[] HOLDABLE_BLOCKS = new boolean[256];
     private boolean attackedByPlayer;
+    private int endermiteCount = 0;
 
     public EndermanEntity(World var1) {
         super(var1);
@@ -44,6 +46,7 @@ public class EndermanEntity extends MonsterEntity {
         this.goalSelector.addGoal(11, new EndermanEntity__PickUpBlockGoal(this));
         this.targetSelector.addGoal(1, new RevengeGoal(this, false));
         this.targetSelector.addGoal(2, new EndermanEntity__LookAtPlayerGoal(this));
+        this.targetSelector.addGoal(3, new ActiveTargetGoal(this, EndermiteEntity.class, true));
     }
 
     @Override
@@ -68,6 +71,7 @@ public class EndermanEntity extends MonsterEntity {
         super.writeCustomNbt(var1);
         var1.putShort("carried", (short)Block.getId(this.getCarriedBlock()));
         var1.putShort("carriedData", (short)this.getCarriedBlockMetadata());
+        var1.putInt("EndermiteCount", this.endermiteCount);
     }
 
     @Override
@@ -82,6 +86,7 @@ public class EndermanEntity extends MonsterEntity {
 
         this.setCarriedBlock(var2);
         this.setCarriedBlockMetadata(var1.getShort("carriedData"));
+        this.endermiteCount = var1.getInt("EndermiteCount");
     }
 
     private boolean isLookedAtBy(PlayerEntity var1) {
@@ -203,18 +208,25 @@ public class EndermanEntity extends MonsterEntity {
         short var28 = 128;
 
         for (int var29 = 0; var29 < var28; var29++) {
-            double var30 = var29 / (var28 - 1.0);
+            double var31 = var29 / (var28 - 1.0);
             float var19 = (this.random.nextFloat() - 0.5F) * 0.2F;
             float var20 = (this.random.nextFloat() - 0.5F) * 0.2F;
             float var21 = (this.random.nextFloat() - 0.5F) * 0.2F;
-            double var22 = var7 + (this.x - var7) * var30 + (this.random.nextDouble() - 0.5) * this.width * 2.0;
-            double var24 = var9 + (this.y - var9) * var30 + this.random.nextDouble() * this.height;
-            double var26 = var11 + (this.z - var11) * var30 + (this.random.nextDouble() - 0.5) * this.width * 2.0;
+            double var22 = var7 + (this.x - var7) * var31 + (this.random.nextDouble() - 0.5) * this.width * 2.0;
+            double var24 = var9 + (this.y - var9) * var31 + this.random.nextDouble() * this.height;
+            double var26 = var11 + (this.z - var11) * var31 + (this.random.nextDouble() - 0.5) * this.width * 2.0;
             this.world.addParticle("portal", var22, var24, var26, var19, var20, var21);
         }
 
         this.world.playSound(var7, var9, var11, "mob.endermen.portal", 1.0F, 1.0F);
         this.playSound("mob.endermen.portal", 1.0F, 1.0F);
+        if (this.random.nextFloat() < 0.15F - this.endermiteCount * 0.01F) {
+            EndermiteEntity var30 = new EndermiteEntity(this.world);
+            var30.setPositionAndAngles(var7, var9, var11, this.yaw, this.pitch);
+            this.world.addEntity(var30);
+            this.endermiteCount++;
+        }
+
         return true;
     }
 
@@ -272,32 +284,34 @@ public class EndermanEntity extends MonsterEntity {
             return false;
         }
 
-        if (!this.world.isClient) {
-            this.setAngry(true);
-        }
+        if (var1.getAttacker() == null || !(var1.getAttacker() instanceof EndermiteEntity)) {
+            if (!this.world.isClient) {
+                this.setAngry(true);
+            }
 
-        if (var1 instanceof EntityDamageSource && var1.getAttacker() instanceof PlayerEntity) {
-            this.attackedByPlayer = true;
-        }
+            if (var1 instanceof EntityDamageSource && var1.getAttacker() instanceof PlayerEntity) {
+                this.attackedByPlayer = true;
+            }
 
-        if (var1 instanceof ProjectileDamageSource) {
-            this.attackedByPlayer = false;
+            if (var1 instanceof ProjectileDamageSource) {
+                this.attackedByPlayer = false;
 
-            for (int var4 = 0; var4 < 64; var4++) {
-                if (this.teleport()) {
-                    return true;
+                for (int var4 = 0; var4 < 64; var4++) {
+                    if (this.teleport()) {
+                        return true;
+                    }
                 }
-            }
 
-            return false;
-        } else {
-            boolean var3 = super.takeDamage(var1, var2);
-            if (var1.bypassesArmor() && this.random.nextInt(10) == 0) {
-                this.teleport();
+                return false;
             }
-
-            return var3;
         }
+
+        boolean var3 = super.takeDamage(var1, var2);
+        if (var1.bypassesArmor() && this.random.nextInt(10) == 0) {
+            this.teleport();
+        }
+
+        return var3;
     }
 
     public boolean isAngry() {

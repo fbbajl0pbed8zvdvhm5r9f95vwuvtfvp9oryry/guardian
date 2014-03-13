@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.block.BlockLayer;
+import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -37,6 +38,16 @@ public class TripwireHookBlock extends Block {
     @Override
     public int getRenderType() {
         return 29;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Sprite getSprite(Direction var1, int var2) {
+        if (var1 == Direction.DOWN) {
+            return this.sprite;
+        } else {
+            return var1 == Direction.UP ? Blocks.PLANKS.getSprite(var1) : Blocks.TRIPWIRE.getSprite(var1);
+        }
     }
 
     @Override
@@ -270,7 +281,7 @@ public class TripwireHookBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
-        return BlockLayer.CUTOUT_MIPPED;
+        return BlockLayer.TRANSLUCENT;
     }
 }
 

@@ -70,10 +70,6 @@ public abstract class ClientPlayerEntity extends PlayerEntity implements SkinMan
         return new Identifier("skins/" + StringUtils.stripFormatting(var0));
     }
 
-    public static Identifier getHeadTextureLocation(String var0) {
-        return new Identifier("skull/" + StringUtils.stripFormatting(var0));
-    }
-
     public float getFovModifier() {
         float var1 = 1.0F;
         if (this.abilities.flying) {

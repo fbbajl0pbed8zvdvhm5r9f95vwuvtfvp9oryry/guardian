@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.util.math.MathHelper;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
 
@@ -53,13 +54,7 @@ public abstract class AbstractRealmsWorldScreen {
             var1 = 0;
         }
 
-        if (this.f_6836051 < 0.0F) {
-            this.f_6836051 = 0.0F;
-        }
-
-        if (this.f_6836051 > var1) {
-            this.f_6836051 = var1;
-        }
+        this.f_6836051 = MathHelper.clamp(this.f_6836051, 0.0F, var1);
     }
 
     public int m_2956325() {
@@ -98,14 +93,7 @@ public abstract class AbstractRealmsWorldScreen {
                         }
 
                         int var13 = (int)((float)((this.minY - this.height) * (this.minY - this.height)) / this.m_3268554());
-                        if (var13 < 32) {
-                            var13 = 32;
-                        }
-
-                        if (var13 > this.minY - this.height - 8) {
-                            var13 = this.minY - this.height - 8;
-                        }
-
+                        var13 = MathHelper.clamp(var13, 32, this.minY - this.height - 8);
                         this.f_6924642 = this.f_6924642 / ((float)(this.minY - this.height - var13) / var23);
                     } else {
                         this.f_6924642 = 1.0F;
@@ -159,7 +147,7 @@ public abstract class AbstractRealmsWorldScreen {
 
         for (int var21 = 0; var21 < var4; var21++) {
             int var24 = var20 + var21 * this.maxY;
-            int var26 = this.maxY - 4;
+            int var27 = this.maxY - 4;
             if (var24 + this.maxY <= this.minY && var24 - 4 >= this.height) {
                 if (this.m_6236382(var21)) {
                     int var14 = this.width + 2;
@@ -168,20 +156,20 @@ public abstract class AbstractRealmsWorldScreen {
                     GL11.glDisable(3553);
                     var17.begin();
                     var17.color(8421504);
-                    var17.vertex(var14, var24 + var26 + 2, 0.0, 0.0, 1.0);
-                    var17.vertex(var15, var24 + var26 + 2, 0.0, 1.0, 1.0);
+                    var17.vertex(var14, var24 + var27 + 2, 0.0, 0.0, 1.0);
+                    var17.vertex(var15, var24 + var27 + 2, 0.0, 1.0, 1.0);
                     var17.vertex(var15, var24 - 2, 0.0, 1.0, 0.0);
                     var17.vertex(var14, var24 - 2, 0.0, 0.0, 0.0);
                     var17.color(0);
-                    var17.vertex(var14 + 1, var24 + var26 + 1, 0.0, 0.0, 1.0);
-                    var17.vertex(var15 - 1, var24 + var26 + 1, 0.0, 1.0, 1.0);
+                    var17.vertex(var14 + 1, var24 + var27 + 1, 0.0, 0.0, 1.0);
+                    var17.vertex(var15 - 1, var24 + var27 + 1, 0.0, 1.0, 1.0);
                     var17.vertex(var15 - 1, var24 - 1, 0.0, 1.0, 0.0);
                     var17.vertex(var14 + 1, var24 - 1, 0.0, 0.0, 0.0);
                     var17.end();
                     GL11.glEnable(3553);
                 }
 
-                this.m_9650849(var21, var19, var24, var26, var17);
+                this.m_9650849(var21, var19, var24, var27, var17);
             }
         }
 
@@ -210,18 +198,11 @@ public abstract class AbstractRealmsWorldScreen {
         var17.end();
         int var25 = this.m_2956325();
         if (var25 > 0) {
-            int var27 = (this.minY - this.height) * (this.minY - this.height) / this.m_3268554();
-            if (var27 < 32) {
-                var27 = 32;
-            }
-
-            if (var27 > this.minY - this.height - 8) {
-                var27 = this.minY - this.height - 8;
-            }
-
-            int var28 = (int)this.f_6836051 * (this.minY - this.height - var27) / var25 + this.height;
-            if (var28 < this.height) {
-                var28 = this.height;
+            int var28 = (this.minY - this.height) * (this.minY - this.height) / this.m_3268554();
+            var28 = MathHelper.clamp(var28, 32, this.minY - this.height - 8);
+            int var30 = (int)this.f_6836051 * (this.minY - this.height - var28) / var25 + this.height;
+            if (var30 < this.height) {
+                var30 = this.height;
             }
 
             var17.begin();
@@ -233,17 +214,17 @@ public abstract class AbstractRealmsWorldScreen {
             var17.end();
             var17.begin();
             var17.color(8421504, 255);
-            var17.vertex(var5, var28 + var27, 0.0, 0.0, 1.0);
-            var17.vertex(var6, var28 + var27, 0.0, 1.0, 1.0);
-            var17.vertex(var6, var28, 0.0, 1.0, 0.0);
-            var17.vertex(var5, var28, 0.0, 0.0, 0.0);
+            var17.vertex(var5, var30 + var28, 0.0, 0.0, 1.0);
+            var17.vertex(var6, var30 + var28, 0.0, 1.0, 1.0);
+            var17.vertex(var6, var30, 0.0, 1.0, 0.0);
+            var17.vertex(var5, var30, 0.0, 0.0, 0.0);
             var17.end();
             var17.begin();
             var17.color(12632256, 255);
-            var17.vertex(var5, var28 + var27 - 1, 0.0, 0.0, 1.0);
-            var17.vertex(var6 - 1, var28 + var27 - 1, 0.0, 1.0, 1.0);
-            var17.vertex(var6 - 1, var28, 0.0, 1.0, 0.0);
-            var17.vertex(var5, var28, 0.0, 0.0, 0.0);
+            var17.vertex(var5, var30 + var28 - 1, 0.0, 0.0, 1.0);
+            var17.vertex(var6 - 1, var30 + var28 - 1, 0.0, 1.0, 1.0);
+            var17.vertex(var6 - 1, var30, 0.0, 1.0, 0.0);
+            var17.vertex(var5, var30, 0.0, 0.0, 0.0);
             var17.end();
         }
 

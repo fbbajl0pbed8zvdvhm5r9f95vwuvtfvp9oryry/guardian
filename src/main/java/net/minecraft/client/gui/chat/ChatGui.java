@@ -60,14 +60,7 @@ public class ChatGui extends GuiElement {
                             double var12 = var11 / 200.0;
                             var12 = 1.0 - var12;
                             var12 *= 10.0;
-                            if (var12 < 0.0) {
-                                var12 = 0.0;
-                            }
-
-                            if (var12 > 1.0) {
-                                var12 = 1.0;
-                            }
-
+                            var12 = MathHelper.clamp(var12, 0.0, 1.0);
                             var12 *= var12;
                             int var14 = (int)(255.0 * var12);
                             if (var3) {
@@ -93,13 +86,13 @@ public class ChatGui extends GuiElement {
                     GL11.glTranslatef(-3.0F, 0.0F, 0.0F);
                     int var19 = var5 * var18 + var5;
                     int var20 = var4 * var18 + var4;
-                    int var24 = this.scroll * var20 / var5;
+                    int var25 = this.scroll * var20 / var5;
                     int var13 = var20 * var20 / var19;
                     if (var19 != var20) {
-                        int var26 = var24 > 0 ? 170 : 96;
-                        int var27 = this.hasNewMessagesSinceScroll ? 13382451 : 3355562;
-                        fill(0, -var24, 2, -var24 - var13, var27 + (var26 << 24));
-                        fill(2, -var24, 1, -var24 - var13, 13421772 + (var26 << 24));
+                        int var27 = var25 > 0 ? 170 : 96;
+                        int var28 = this.hasNewMessagesSinceScroll ? 13382451 : 3355562;
+                        fill(0, -var25, 2, -var25 - var13, var28 + (var27 << 24));
+                        fill(2, -var25, 1, -var25 - var13, 13421772 + (var27 << 24));
                     }
                 }
 

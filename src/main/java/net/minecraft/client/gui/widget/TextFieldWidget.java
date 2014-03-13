@@ -7,6 +7,7 @@ import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -169,14 +170,7 @@ public class TextFieldWidget extends GuiElement {
     public void setCursor(int var1) {
         this.selectionStart = var1;
         int var2 = this.text.length();
-        if (this.selectionStart < 0) {
-            this.selectionStart = 0;
-        }
-
-        if (this.selectionStart > var2) {
-            this.selectionStart = var2;
-        }
-
+        this.selectionStart = MathHelper.clamp(this.selectionStart, 0, var2);
         this.setSelectionEnd(this.selectionStart);
     }
 
@@ -484,13 +478,7 @@ public class TextFieldWidget extends GuiElement {
                 this.firstCharacterIndex = this.firstCharacterIndex - (this.firstCharacterIndex - var1);
             }
 
-            if (this.firstCharacterIndex < 0) {
-                this.firstCharacterIndex = 0;
-            }
-
-            if (this.firstCharacterIndex > var2) {
-                this.firstCharacterIndex = var2;
-            }
+            this.firstCharacterIndex = MathHelper.clamp(this.firstCharacterIndex, 0, var2);
         }
     }
 

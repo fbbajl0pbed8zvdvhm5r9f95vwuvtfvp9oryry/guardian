@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.monster.EndermiteEntity;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
@@ -24,26 +25,33 @@ public class EnderPearlEntity extends ThrownEntity {
 
     @Override
     protected void onCollision(HitResult var1) {
+        LivingEntity var2 = this.getThrower();
         if (var1.entity != null) {
-            var1.entity.takeDamage(DamageSource.thrown(this, this.getThrower()), 0.0F);
+            var1.entity.takeDamage(DamageSource.thrown(this, var2), 0.0F);
         }
 
-        for (int var2 = 0; var2 < 32; var2++) {
+        for (int var3 = 0; var3 < 32; var3++) {
             this.world
                 .addParticle("portal", this.x, this.y + this.random.nextDouble() * 2.0, this.z, this.random.nextGaussian(), 0.0, this.random.nextGaussian());
         }
 
         if (!this.world.isClient) {
-            if (this.getThrower() != null && this.getThrower() instanceof ServerPlayerEntity) {
-                ServerPlayerEntity var3 = (ServerPlayerEntity)this.getThrower();
-                if (var3.networkHandler.getConnection().isConnected() && var3.world == this.world) {
-                    if (this.getThrower().isRiding()) {
-                        this.getThrower().startRiding(null);
+            if (var2 != null && var2 instanceof ServerPlayerEntity) {
+                ServerPlayerEntity var5 = (ServerPlayerEntity)var2;
+                if (var5.networkHandler.getConnection().isConnected() && var5.world == this.world) {
+                    if (this.random.nextFloat() < 0.05F) {
+                        EndermiteEntity var4 = new EndermiteEntity(this.world);
+                        var4.setPositionAndAngles(var2.x, var2.y, var2.z, var2.yaw, var2.pitch);
+                        this.world.addEntity(var4);
                     }
 
-                    this.getThrower().teleport(this.x, this.y, this.z);
-                    this.getThrower().fallDistance = 0.0F;
-                    this.getThrower().takeDamage(DamageSource.FALL, 5.0F);
+                    if (var2.isRiding()) {
+                        var2.startRiding(null);
+                    }
+
+                    var2.teleport(this.x, this.y, this.z);
+                    var2.fallDistance = 0.0F;
+                    var2.takeDamage(DamageSource.FALL, 5.0F);
                 }
             }
 

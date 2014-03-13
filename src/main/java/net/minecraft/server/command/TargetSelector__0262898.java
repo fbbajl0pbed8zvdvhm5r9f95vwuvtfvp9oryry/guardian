@@ -1,21 +1,20 @@
 package net.minecraft.server.command;
 
+import com.google.common.base.Predicate;
 import java.util.Map;
 import java.util.Map.Entry;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityFilter;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 
-final class TargetSelector__0262898 implements EntityFilter {
+final class TargetSelector__0262898 implements Predicate {
     TargetSelector__0262898(Map var1) {
         this.f_2685109 = var1;
     }
 
-    @Override
     public boolean apply(Entity var1) {
         Scoreboard var2 = MinecraftServer.getInstance().getWorld(0).getScoreboard();
 

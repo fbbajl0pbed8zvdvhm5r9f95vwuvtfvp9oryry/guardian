@@ -30,6 +30,7 @@ import net.minecraft.text.HoverEvent__Action;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.math.MathHelper;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -270,14 +271,7 @@ public class ChatScreen extends Screen implements ConfirmationListener {
     public void goThroughHistory(int var1) {
         int var2 = this.messageHistorySize + var1;
         int var3 = this.minecraft.gui.getChat().getRecentMessages().size();
-        if (var2 < 0) {
-            var2 = 0;
-        }
-
-        if (var2 > var3) {
-            var2 = var3;
-        }
-
+        var2 = MathHelper.clamp(var2, 0, var3);
         if (var2 != this.messageHistorySize) {
             if (var2 == var3) {
                 this.messageHistorySize = var3;

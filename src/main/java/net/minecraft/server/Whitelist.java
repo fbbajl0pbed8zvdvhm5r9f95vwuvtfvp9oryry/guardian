@@ -22,7 +22,7 @@ public class Whitelist extends StoredUserList {
     }
 
     protected String getKey(GameProfile var1) {
-        return var1.getId();
+        return var1.getId().toString();
     }
 
     @Override

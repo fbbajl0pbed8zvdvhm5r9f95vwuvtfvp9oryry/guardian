@@ -156,7 +156,7 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
     @Override
     public BlockEntity createBlockEntity(World var1, int var2) {
         Block var3 = null;
-        byte var4 = 0;
+        int var4 = 0;
         switch (var2) {
             case 1:
                 var3 = Blocks.RED_FLOWER;
@@ -167,19 +167,19 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
                 break;
             case 3:
                 var3 = Blocks.SAPLING;
-                var4 = 0;
+                var4 = PlanksBlock__Variant.OAK.getId();
                 break;
             case 4:
                 var3 = Blocks.SAPLING;
-                var4 = 1;
+                var4 = PlanksBlock__Variant.SPRUCE.getId();
                 break;
             case 5:
                 var3 = Blocks.SAPLING;
-                var4 = 2;
+                var4 = PlanksBlock__Variant.BIRCH.getId();
                 break;
             case 6:
                 var3 = Blocks.SAPLING;
-                var4 = 3;
+                var4 = PlanksBlock__Variant.JUNGLE.getId();
                 break;
             case 7:
                 var3 = Blocks.RED_MUSHROOM;
@@ -199,11 +199,11 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
                 break;
             case 12:
                 var3 = Blocks.SAPLING;
-                var4 = 4;
+                var4 = PlanksBlock__Variant.ACACIA.getId();
                 break;
             case 13:
                 var3 = Blocks.SAPLING;
-                var4 = 5;
+                var4 = PlanksBlock__Variant.DARK_OAK.getId();
         }
 
         return new FlowerPotBlockEntity(Item.byBlock(var3), var4);

@@ -26,7 +26,6 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.server.dedicated.ServerProperties;
 import net.minecraft.text.StringUtils;
-import net.minecraft.util.Utils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -53,16 +52,16 @@ public class UserConverter {
     }
 
     public static String convertMobOwner(String var0) {
-        if (!StringUtils.isStringEmpty(var0) && !Utils.isValidUuid(var0)) {
+        if (!StringUtils.isStringEmpty(var0) && var0.length() <= 16) {
             MinecraftServer var1 = MinecraftServer.getInstance();
             GameProfile var2 = var1.getGameProfileCache().get(var0);
-            if (var2 != null) {
-                return var2.getId();
+            if (var2 != null && var2.getId() != null) {
+                return var2.getId().toString();
             } else if (!var1.isSingleplayer() && var1.isOnlineMode()) {
                 ArrayList var3 = Lists.newArrayList();
                 UserConverter__0725254 var4 = new UserConverter__0725254(var1, var3);
                 findProfiles(var1, Lists.newArrayList(var0), var4);
-                return var3.size() > 0 ? ((GameProfile)var3.get(0)).getId() : "";
+                return var3.size() > 0 && ((GameProfile)var3.get(0)).getId() != null ? ((GameProfile)var3.get(0)).getId().toString() : "";
             } else {
                 return PlayerEntity.getUuid(new GameProfile(null, var0)).toString();
             }
@@ -78,7 +77,7 @@ public class UserConverter {
         } else {
             for (String var7 : var3) {
                 UUID var8 = PlayerEntity.getUuid(new GameProfile(null, var7));
-                GameProfile var9 = new GameProfile(var8.toString(), var7);
+                GameProfile var9 = new GameProfile(var8, var7);
                 var2.onProfileLookupSucceeded(var9);
             }
         }

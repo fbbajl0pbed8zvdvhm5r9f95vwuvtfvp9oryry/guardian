@@ -1,5 +1,7 @@
 package net.minecraft.entity.living.mob.monster.boss;
 
+import com.google.common.base.Predicate;
+import com.google.common.base.Predicates;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -8,7 +10,6 @@ import net.fabricmc.api.EnvironmentInterfaces;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
-import net.minecraft.entity.ChainedEntityFilter;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.ItemEntity;
@@ -47,7 +48,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob, Boss
     private int[] skullCooldowns = new int[2];
     private int[] chargedSkullCooldowns = new int[2];
     private int blockBreakingCooldown;
-    private static final EntityFilter UNDEAD_FILTER = new WitherEntity__9978720();
+    private static final Predicate UNDEAD_FILTER = new WitherEntity__9978720();
 
     public WitherEntity(World var1) {
         super(var1);
@@ -250,7 +251,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob, Boss
                     } else {
                         List var16 = this.world
                             .getEntitiesOfType(
-                                LivingEntity.class, this.getShape().grown(20.0, 8.0, 20.0), ChainedEntityFilter.and(UNDEAD_FILTER, EntityFilter.NOT_SPECTATOR)
+                                LivingEntity.class, this.getShape().grown(20.0, 8.0, 20.0), Predicates.and(UNDEAD_FILTER, EntityFilter.NOT_SPECTATOR)
                             );
 
                         for (int var19 = 0; var19 < 10 && !var16.isEmpty(); var19++) {

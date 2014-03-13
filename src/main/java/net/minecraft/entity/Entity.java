@@ -9,6 +9,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Block__Sounds;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FenceBlock;
+import net.minecraft.block.FenceGateBlock;
 import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.WallBlock;
 import net.minecraft.block.material.Material;
@@ -233,14 +234,7 @@ public abstract class Entity {
         float var4 = this.yaw;
         this.yaw = (float)(this.yaw + var1 * 0.15);
         this.pitch = (float)(this.pitch - var2 * 0.15);
-        if (this.pitch < -90.0F) {
-            this.pitch = -90.0F;
-        }
-
-        if (this.pitch > 90.0F) {
-            this.pitch = 90.0F;
-        }
-
+        this.pitch = MathHelper.clamp(this.pitch, -90.0F, 90.0F);
         this.lastPitch = this.lastPitch + (this.pitch - var3);
         this.lastYaw = this.lastYaw + (this.yaw - var4);
     }
@@ -518,8 +512,8 @@ public abstract class Entity {
                     var1 = 0.0;
                 }
 
-                for (Box var55 : var30) {
-                    var1 = var55.intersectX(this.getShape(), var1);
+                for (Box var54 : var30) {
+                    var1 = var54.intersectX(this.getShape(), var1);
                 }
 
                 this.setShape(this.getShape().moved(var1, 0.0, 0.0));
@@ -529,8 +523,8 @@ public abstract class Entity {
                     var1 = 0.0;
                 }
 
-                for (Box var56 : var30) {
-                    var5 = var56.intersectZ(this.getShape(), var5);
+                for (Box var55 : var30) {
+                    var5 = var55.intersectZ(this.getShape(), var5);
                 }
 
                 this.setShape(this.getShape().moved(0.0, 0.0, var5));
@@ -547,8 +541,8 @@ public abstract class Entity {
                 } else {
                     var3 = -this.stepHeight;
 
-                    for (Box var57 : var30) {
-                        var3 = var57.intersectY(this.getShape(), var3);
+                    for (Box var56 : var30) {
+                        var3 = var56.intersectY(this.getShape(), var3);
                     }
 
                     this.setShape(this.getShape().moved(0.0, var3, 0.0));
@@ -576,8 +570,7 @@ public abstract class Entity {
             Block var48 = this.world.getBlock(var26);
             if (var48.getMaterial() == Material.AIR) {
                 Block var28 = this.world.getBlock(var26.down());
-                int var50 = var28.getRenderType();
-                if (var28 instanceof FenceBlock || var28 instanceof WallBlock || var50 == 21) {
+                if (var28 instanceof FenceBlock || var28 instanceof WallBlock || var28 instanceof FenceGateBlock) {
                     var48 = var28;
                     var26 = var26.down();
                 }
@@ -597,19 +590,19 @@ public abstract class Entity {
             }
 
             double var49 = this.x - var7;
-            double var51 = this.y - var9;
-            double var58 = this.z - var11;
+            double var50 = this.y - var9;
+            double var57 = this.z - var11;
             if (this.makesSteps() && !var19 && this.vehicle == null) {
                 if (var48 != Blocks.LADDER) {
-                    var51 = 0.0;
+                    var50 = 0.0;
                 }
 
                 if (var48 != null && this.onGround) {
                     var48.onSteppedOn(this.world, var26, this);
                 }
 
-                this.walkDistance = (float)(this.walkDistance + MathHelper.sqrt(var49 * var49 + var58 * var58) * 0.6);
-                this.distanceMoved = (float)(this.distanceMoved + MathHelper.sqrt(var49 * var49 + var51 * var51 + var58 * var58) * 0.6);
+                this.walkDistance = (float)(this.walkDistance + MathHelper.sqrt(var49 * var49 + var57 * var57) * 0.6);
+                this.distanceMoved = (float)(this.distanceMoved + MathHelper.sqrt(var49 * var49 + var50 * var50 + var57 * var57) * 0.6);
                 if (this.distanceMoved > this.blocksWalkedOn && var48.getMaterial() != Material.AIR) {
                     this.blocksWalkedOn = (int)this.distanceMoved + 1;
                     if (this.isInWater()) {
@@ -637,10 +630,10 @@ public abstract class Entity {
                 throw new CrashException(var35);
             }
 
-            boolean var59 = this.isInWaterOrRain();
+            boolean var58 = this.isInWaterOrRain();
             if (this.world.containsFireSource(this.getShape().contract(0.001, 0.001, 0.001))) {
                 this.takeFireDamage(1);
-                if (!var59) {
+                if (!var58) {
                     this.onFireTimer++;
                     if (this.onFireTimer == 0) {
                         this.setOnFireFor(8);
@@ -650,7 +643,7 @@ public abstract class Entity {
                 this.onFireTimer = -this.safeOnFireTime;
             }
 
-            if (var59 && this.onFireTimer > 0) {
+            if (var58 && this.onFireTimer > 0) {
                 this.playSound("random.fizz", 0.7F, 1.6F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
                 this.onFireTimer = -this.safeOnFireTime;
             }

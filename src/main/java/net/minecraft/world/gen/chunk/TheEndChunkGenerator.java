@@ -209,21 +209,14 @@ public class TheEndChunkGenerator implements ChunkSource {
                     byte var27 = 2;
                     if (var18 > var6 / 2 - var27) {
                         double var28 = (var18 - (var6 / 2 - var27)) / 64.0F;
-                        if (var28 < 0.0) {
-                            var28 = 0.0;
-                        }
-
-                        if (var28 > 1.0) {
-                            var28 = 1.0;
-                        }
-
+                        var28 = MathHelper.clamp(var28, 0.0, 1.0);
                         var19 = var19 * (1.0 - var28) + -3000.0 * var28;
                     }
 
                     var27 = 8;
                     if (var18 < var27) {
-                        double var35 = (var27 - var18) / (var27 - 1.0F);
-                        var19 = var19 * (1.0 - var35) + -30.0 * var35;
+                        double var36 = (var27 - var18) / (var27 - 1.0F);
+                        var19 = var19 * (1.0 - var36) + -30.0 * var36;
                     }
 
                     var1[var12] = var19;

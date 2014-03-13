@@ -60,7 +60,7 @@ public class MinecartRenderer extends EntityRenderer {
             }
         }
 
-        GL11.glTranslatef((float)var2, (float)var4, (float)var6);
+        GL11.glTranslatef((float)var2, (float)var4 + 0.375F, (float)var6);
         GL11.glRotatef(180.0F - var8, 0.0F, 1.0F, 0.0F);
         GL11.glRotatef(-var24, 0.0F, 0.0F, 1.0F);
         float var32 = var1.getDamagedTimer() - var9;

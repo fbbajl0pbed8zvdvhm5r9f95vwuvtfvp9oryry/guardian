@@ -32,6 +32,7 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 
 public class OcelotEntity extends TameableEntity {
+    private final FleeEntityGoal fleeGoal = new FleeEntityGoal(this, new OcelotEntity__6603455(this), 16.0F, 0.8, 1.33);
     private TemptGoal temptGoal;
 
     public OcelotEntity(World var1) {
@@ -41,7 +42,6 @@ public class OcelotEntity extends TameableEntity {
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(2, this.sitGoal);
         this.goalSelector.addGoal(3, this.temptGoal = new TemptGoal(this, 0.6, Items.FISH, true));
-        this.goalSelector.addGoal(4, new FleeEntityGoal(this, PlayerEntity.class, 16.0F, 0.8, 1.33));
         this.goalSelector.addGoal(5, new FollowOwnerGoal(this, 1.0, 10.0F, 5.0F));
         this.goalSelector.addGoal(6, new OcelotSitOnBlockGoal(this, 0.8));
         this.goalSelector.addGoal(7, new PounceAtTargetGoal(this, 0.3F));
@@ -265,6 +265,19 @@ public class OcelotEntity extends TameableEntity {
             return this.getCustomName();
         } else {
             return this.isTamed() ? I18n.translate("entity.Cat.name") : super.getName();
+        }
+    }
+
+    @Override
+    public void setTamed(boolean var1) {
+        super.setTamed(var1);
+    }
+
+    @Override
+    protected void onTamedChanged() {
+        this.goalSelector.removeGoal(this.fleeGoal);
+        if (!this.isTamed()) {
+            this.goalSelector.addGoal(4, this.fleeGoal);
         }
     }
 

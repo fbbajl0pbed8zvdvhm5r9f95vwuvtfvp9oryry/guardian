@@ -63,7 +63,6 @@ import net.minecraft.text.ClickEvent;
 import net.minecraft.text.ClickEvent__Action;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
-import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -1684,7 +1683,7 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
     }
 
     public static UUID getUuid(GameProfile var0) {
-        UUID var1 = Utils.getUuidFromString(var0.getId());
+        UUID var1 = var0.getId();
         if (var1 == null) {
             var1 = UUID.nameUUIDFromBytes(("OfflinePlayer:" + var0.getName()).getBytes(Charsets.UTF_8));
         }

@@ -26,6 +26,7 @@ public class SpiderEntity extends MonsterEntity {
         super(var1);
         this.setSize(1.4F, 0.9F);
         this.goalSelector.addGoal(1, new SwimGoal(this));
+        this.goalSelector.addGoal(2, this.fleeExplodingCreeperGoal);
         this.goalSelector.addGoal(3, new PounceAtTargetGoal(this, 0.4F));
         this.goalSelector.addGoal(4, new SpiderEntity__SpiderAttackGoal(this));
         this.goalSelector.addGoal(5, new WanderAroundGoal(this, 0.8));

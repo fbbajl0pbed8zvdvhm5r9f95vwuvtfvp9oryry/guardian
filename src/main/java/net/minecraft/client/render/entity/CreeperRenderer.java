@@ -21,14 +21,7 @@ public class CreeperRenderer extends MobRenderer {
     protected void applyScale(CreeperEntity var1, float var2) {
         float var3 = var1.getFuse(var2);
         float var4 = 1.0F + MathHelper.sin(var3 * 100.0F) * var3 * 0.01F;
-        if (var3 < 0.0F) {
-            var3 = 0.0F;
-        }
-
-        if (var3 > 1.0F) {
-            var3 = 1.0F;
-        }
-
+        var3 = MathHelper.clamp(var3, 0.0F, 1.0F);
         var3 *= var3;
         var3 *= var3;
         float var5 = (1.0F + var3 * 0.4F) * var4;
@@ -43,14 +36,7 @@ public class CreeperRenderer extends MobRenderer {
         }
 
         int var5 = (int)(var4 * 0.2F * 255.0F);
-        if (var5 < 0) {
-            var5 = 0;
-        }
-
-        if (var5 > 255) {
-            var5 = 255;
-        }
-
+        var5 = MathHelper.clamp(var5, 0, 255);
         return var5 << 24 | 16777215;
     }
 

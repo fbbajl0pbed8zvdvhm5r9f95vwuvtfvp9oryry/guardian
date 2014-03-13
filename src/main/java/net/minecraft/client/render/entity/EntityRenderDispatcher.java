@@ -44,6 +44,7 @@ import net.minecraft.entity.living.mob.monster.BlazeEntity;
 import net.minecraft.entity.living.mob.monster.CaveSpiderEntity;
 import net.minecraft.entity.living.mob.monster.CreeperEntity;
 import net.minecraft.entity.living.mob.monster.EndermanEntity;
+import net.minecraft.entity.living.mob.monster.EndermiteEntity;
 import net.minecraft.entity.living.mob.monster.GhastEntity;
 import net.minecraft.entity.living.mob.monster.GiantEntity;
 import net.minecraft.entity.living.mob.monster.MagmaCubeEntity;
@@ -123,6 +124,7 @@ public class EntityRenderDispatcher {
         this.renderers.put(ChickenEntity.class, new ChickenRenderer(this, new ChickenModel(), 0.3F));
         this.renderers.put(OcelotEntity.class, new OcelotRenderer(this, new OcelotModel(), 0.4F));
         this.renderers.put(SilverfishEntity.class, new SilverfishRenderer(this));
+        this.renderers.put(EndermiteEntity.class, new EndermiteRenderer(this));
         this.renderers.put(CreeperEntity.class, new CreeperRenderer(this));
         this.renderers.put(EndermanEntity.class, new EndermanRenderer(this));
         this.renderers.put(SnowGolemEntity.class, new SnowGolemRenderer(this));

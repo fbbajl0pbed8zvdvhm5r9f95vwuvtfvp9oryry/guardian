@@ -1,5 +1,7 @@
 package net.minecraft.server.command;
 
+import com.google.common.base.Predicate;
+import com.google.common.base.Predicates;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
@@ -11,8 +13,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import net.minecraft.entity.BooleanOperation;
-import net.minecraft.entity.ChainedEntityFilter;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.server.MinecraftServer;
@@ -106,7 +106,7 @@ public class TargetSelector {
 
         for (World var29 : var26) {
             if (var29 != null) {
-                ChainedEntityFilter var30 = new ChainedEntityFilter(BooleanOperation.AND, EntityFilter.ALWAYS);
+                ArrayList var30 = Lists.newArrayList();
                 if (var17 != null && var5.equals("e")) {
                     var30.add(new TargetSelector__8752770(var25, var22));
                 } else if (!var5.equals("e")) {
@@ -140,36 +140,37 @@ public class TargetSelector {
                 }
 
                 if (var4.containsKey("rym") || var4.containsKey("ry")) {
-                    int var33 = wrapDegrees(parseInt(var4, "rym", 0));
-                    int var36 = wrapDegrees(parseInt(var4, "ry", 359));
-                    var30.add(new TargetSelector__1850345(var33, var36));
+                    int var34 = wrapDegrees(parseInt(var4, "rym", 0));
+                    int var37 = wrapDegrees(parseInt(var4, "ry", 359));
+                    var30.add(new TargetSelector__1850345(var34, var37));
                 }
 
                 if (var4.containsKey("rxm") || var4.containsKey("rx")) {
-                    int var34 = wrapDegrees(parseInt(var4, "rxm", 0));
-                    int var37 = wrapDegrees(parseInt(var4, "rx", 359));
-                    var30.add(new TargetSelector__2897779(var34, var37));
+                    int var35 = wrapDegrees(parseInt(var4, "rxm", 0));
+                    int var38 = wrapDegrees(parseInt(var4, "rx", 359));
+                    var30.add(new TargetSelector__2897779(var35, var38));
                 }
 
-                EntityFilter var35 = ChainedEntityFilter.and(EntityFilter.ALIVE, var30);
+                Predicate var36 = Predicates.and(var30);
+                Predicate var39 = Predicates.and(EntityFilter.ALIVE, var36);
                 if (var6 != null) {
                     if (var9 >= 0 || var10 >= 0 || var11 >= 0) {
-                        Box var39 = new Box(var6.getX(), var6.getY(), var6.getZ(), var6.getX() + var9 + 1, var6.getY() + var10 + 1, var6.getZ() + var11 + 1);
-                        var27.addAll(var29.getEntitiesOfType(var2, var39, var35));
+                        Box var40 = new Box(var6.getX(), var6.getY(), var6.getZ(), var6.getX() + var9 + 1, var6.getY() + var10 + 1, var6.getZ() + var11 + 1);
+                        var27.addAll(var29.getEntitiesOfType(var2, var40, var39));
                     } else if (var8 >= 0) {
-                        Box var38 = new Box(
+                        Box var33 = new Box(
                             var6.getX() - var8, var6.getY() - var8, var6.getZ() - var8, var6.getX() + var8 + 1, var6.getY() + var8 + 1, var6.getZ() + var8 + 1
                         );
-                        var27.addAll(var29.getEntitiesOfType(var2, var38, var35));
+                        var27.addAll(var29.getEntitiesOfType(var2, var33, var39));
                     } else if (var5.equals("a")) {
-                        var27.addAll(var29.getPlayers(var2, var30));
+                        var27.addAll(var29.getPlayers(var2, var36));
                     } else {
-                        var27.addAll(var29.getEntities(var2, var35));
+                        var27.addAll(var29.getEntities(var2, var39));
                     }
                 } else if (var5.equals("a")) {
-                    var27.addAll(var29.getPlayers(var2, var30));
+                    var27.addAll(var29.getPlayers(var2, var36));
                 } else {
-                    var27.addAll(var29.getEntities(var2, var35));
+                    var27.addAll(var29.getEntities(var2, var39));
                 }
             }
         }

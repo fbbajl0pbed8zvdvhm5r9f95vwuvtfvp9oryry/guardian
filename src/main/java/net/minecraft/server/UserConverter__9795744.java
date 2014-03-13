@@ -8,7 +8,6 @@ import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.server.dedicated.DedicatedServer;
-import net.minecraft.util.Utils;
 
 @Environment(EnvType.SERVER)
 final class UserConverter__9795744 implements ProfileLookupCallback {
@@ -23,7 +22,11 @@ final class UserConverter__9795744 implements ProfileLookupCallback {
     @Override
     public void onProfileLookupSucceeded(GameProfile var1) {
         this.f_3030994.getGameProfileCache().add(var1);
-        UUID var2 = Utils.getUuidFromString(var1.getId());
+        UUID var2 = var1.getId();
+        if (var2 == null) {
+            throw new UserConverter__ConversionException("Missing UUID for user profile " + var1.getName(), null);
+        }
+
         this.convertPlayerFile(this.f_9418380, this.getPlayerFileName(var1), var2.toString());
     }
 

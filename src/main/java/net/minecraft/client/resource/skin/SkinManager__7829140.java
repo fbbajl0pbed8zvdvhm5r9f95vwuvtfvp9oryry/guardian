@@ -32,7 +32,9 @@ class SkinManager__7829140 implements HttpImageProcessor {
             this.f_5273837.onTextureDownloaded();
         }
 
-        this.f_2723761.textureAvailable(this.f_6465187, this.f_0272072);
+        if (this.f_2723761 != null) {
+            this.f_2723761.textureAvailable(this.f_6465187, this.f_0272072);
+        }
     }
 }
 

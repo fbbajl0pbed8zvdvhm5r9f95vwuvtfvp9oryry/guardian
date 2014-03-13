@@ -31,7 +31,7 @@ public class PlayerBans extends StoredUserList {
     }
 
     protected String getKey(GameProfile var1) {
-        return var1.getId();
+        return var1.getId().toString();
     }
 
     public GameProfile getProfile(String var1) {

@@ -19,27 +19,37 @@ final class MinecartItem__7123234 extends DispenseItemBehavior {
         Direction var3 = DispenserBlock.getDirection(var1.getBlockMetadata());
         World var4 = var1.getWorld();
         double var5 = var1.getX() + var3.getOffsetX() * 1.125F;
-        double var7 = var1.getY() + var3.getOffsetY() * 1.125F;
+        double var7 = Math.floor(var1.getY()) + var3.getOffsetY();
         double var9 = var1.getZ() + var3.getOffsetZ() * 1.125F;
         BlockPos var11 = var1.getPos().offset(var3);
         Block var12 = var4.getBlock(var11);
-        double var13;
+        int var13 = var4.getBlockMetadata(var11) & 7;
+        double var14;
         if (AbstractRailBlock.isRail(var12)) {
-            var13 = 0.0;
+            if (var13 >= 2 && var13 <= 5) {
+                var14 = 0.6;
+            } else {
+                var14 = 0.1;
+            }
         } else {
             if (var12.getMaterial() != Material.AIR || !AbstractRailBlock.isRail(var4.getBlock(var11.down()))) {
                 return this.fallback.dispense(var1, var2);
             }
 
-            var13 = -1.0;
+            int var16 = var4.getBlockMetadata(var11.down()) & 7;
+            if (var3 != Direction.DOWN && var16 >= 2 && var16 <= 5) {
+                var14 = -0.4;
+            } else {
+                var14 = -0.9;
+            }
         }
 
-        MinecartEntity var15 = MinecartEntity.create(var4, var5, var7 + var13, var9, MinecartItem.m_4936631((MinecartItem)var2.getItem()));
+        MinecartEntity var17 = MinecartEntity.create(var4, var5, var7 + var14, var9, MinecartItem.m_4936631((MinecartItem)var2.getItem()));
         if (var2.hasCustomHoverName()) {
-            var15.setCustomName(var2.getHoverName());
+            var17.setCustomName(var2.getHoverName());
         }
 
-        var4.addEntity(var15);
+        var4.addEntity(var17);
         var2.split(1);
         return var2;
     }

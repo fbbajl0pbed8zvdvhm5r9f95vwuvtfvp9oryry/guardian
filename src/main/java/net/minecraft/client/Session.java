@@ -1,6 +1,8 @@
 package net.minecraft.client;
 
 import com.mojang.authlib.GameProfile;
+import com.mojang.util.UUIDTypeAdapter;
+import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -35,7 +37,12 @@ public class Session {
     }
 
     public GameProfile getProfile() {
-        return new GameProfile(this.getUuid(), this.getUsername());
+        try {
+            UUID var1 = UUIDTypeAdapter.fromString(this.getUuid());
+            return new GameProfile(var1, this.getUsername());
+        } catch (IllegalArgumentException var2) {
+            return new GameProfile(null, this.getUsername());
+        }
     }
 
     public Session__Type getType() {

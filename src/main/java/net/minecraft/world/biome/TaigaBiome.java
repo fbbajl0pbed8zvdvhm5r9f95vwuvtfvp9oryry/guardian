@@ -3,6 +3,7 @@ package net.minecraft.world.biome;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.DirtBlock__Variant;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -84,10 +85,10 @@ public class TaigaBiome extends Biome {
             this.subsurfaceBlock = Blocks.DIRT;
             if (var7 > 1.75) {
                 this.surfaceBlock = Blocks.DIRT;
-                this.surfaceBlockMetadata = 1;
+                this.surfaceBlockMetadata = DirtBlock__Variant.DOARSE_DIRT.getId();
             } else if (var7 > -0.95) {
                 this.surfaceBlock = Blocks.DIRT;
-                this.surfaceBlockMetadata = 2;
+                this.surfaceBlockMetadata = DirtBlock__Variant.PODZOL.getId();
             }
         }
 

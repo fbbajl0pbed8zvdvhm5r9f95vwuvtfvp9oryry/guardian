@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.options.GameOptions__Option;
+import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -38,14 +39,7 @@ public class OptionSliderWidget extends ButtonWidget {
         if (this.visible) {
             if (this.dragging) {
                 this.value = (float)(var2 - (this.x + 4)) / (this.width - 8);
-                if (this.value < 0.0F) {
-                    this.value = 0.0F;
-                }
-
-                if (this.value > 1.0F) {
-                    this.value = 1.0F;
-                }
-
+                this.value = MathHelper.clamp(this.value, 0.0F, 1.0F);
                 float var4 = this.option.denormalize(this.value);
                 var1.options.set(this.option, var4);
                 this.value = this.option.normalize(var4);
@@ -62,14 +56,7 @@ public class OptionSliderWidget extends ButtonWidget {
     public boolean mouseClicked(Minecraft var1, int var2, int var3) {
         if (super.mouseClicked(var1, var2, var3)) {
             this.value = (float)(var2 - (this.x + 4)) / (this.width - 8);
-            if (this.value < 0.0F) {
-                this.value = 0.0F;
-            }
-
-            if (this.value > 1.0F) {
-                this.value = 1.0F;
-            }
-
+            this.value = MathHelper.clamp(this.value, 0.0F, 1.0F);
             var1.options.set(this.option, this.option.denormalize(this.value));
             this.message = var1.options.getAsString(this.option);
             this.dragging = true;

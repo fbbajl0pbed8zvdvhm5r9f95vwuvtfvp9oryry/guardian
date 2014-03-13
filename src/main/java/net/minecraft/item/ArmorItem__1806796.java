@@ -1,9 +1,9 @@
 package net.minecraft.item;
 
+import com.google.common.base.Predicates;
 import java.util.List;
 import net.minecraft.block.DispenserBlock;
 import net.minecraft.block.dispenser.DispenseItemBehavior;
-import net.minecraft.entity.ChainedEntityFilter;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.EntityFilter__CanPickUpItemsFilter;
 import net.minecraft.entity.living.LivingEntity;
@@ -22,7 +22,7 @@ final class ArmorItem__1806796 extends DispenseItemBehavior {
         int var6 = var3.getZ();
         Box var7 = new Box(var4, var5, var6, var4 + 1, var5 + 1, var6 + 1);
         List var8 = var1.getWorld()
-            .getEntitiesOfType(LivingEntity.class, var7, ChainedEntityFilter.and(EntityFilter.NOT_SPECTATOR, new EntityFilter__CanPickUpItemsFilter(var2)));
+            .getEntitiesOfType(LivingEntity.class, var7, Predicates.and(EntityFilter.NOT_SPECTATOR, new EntityFilter__CanPickUpItemsFilter(var2)));
         if (var8.size() > 0) {
             LivingEntity var9 = (LivingEntity)var8.get(0);
             int var10 = var9 instanceof PlayerEntity ? 1 : 0;

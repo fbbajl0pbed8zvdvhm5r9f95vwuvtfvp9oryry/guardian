@@ -10,6 +10,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.math.MathHelper;
 
 public class EnchantingTableBlockEntity extends BlockEntity implements MenuProvider {
     public int ticks;
@@ -91,26 +92,12 @@ public class EnchantingTableBlockEntity extends BlockEntity implements MenuProvi
         }
 
         this.pageRotation += var7 * 0.4F;
-        if (this.pageTurningSpeed < 0.0F) {
-            this.pageTurningSpeed = 0.0F;
-        }
-
-        if (this.pageTurningSpeed > 1.0F) {
-            this.pageTurningSpeed = 1.0F;
-        }
-
+        this.pageTurningSpeed = MathHelper.clamp(this.pageTurningSpeed, 0.0F, 1.0F);
         this.ticks++;
         this.lastPageAngle = this.pageAngle;
         float var3 = (this.flip - this.pageAngle) * 0.4F;
-        float var8 = 0.2F;
-        if (var3 < -var8) {
-            var3 = -var8;
-        }
-
-        if (var3 > var8) {
-            var3 = var8;
-        }
-
+        float var9 = 0.2F;
+        var3 = MathHelper.clamp(var3, -var9, var9);
         this.lastFlip = this.lastFlip + (var3 - this.lastFlip) * 0.9F;
         this.pageAngle = this.pageAngle + this.lastFlip;
     }

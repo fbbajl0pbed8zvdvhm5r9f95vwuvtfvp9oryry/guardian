@@ -1,8 +1,10 @@
 package net.minecraft.client.render.model.block;
 
+import javax.vecmath.Vector3d;
 import javax.vecmath.Vector3f;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.resource.model.BakedElement;
 import net.minecraft.client.resource.model.BakedModel;
 import net.minecraft.client.resource.model.BakedQuad;
 import net.minecraft.client.resource.model.ModelRotation;
@@ -12,7 +14,7 @@ import net.minecraft.util.math.Direction;
 public class CubeElement extends BlockElement {
     final boolean shade;
 
-    public CubeElement(Vector3f var1, Vector3f var2, Vector3f var3, Vector3f var4, Vector3f var5, BlockElementFace[] var6, boolean var7) {
+    public CubeElement(Vector3f var1, Vector3f var2, Vector3d var3, Vector3d var4, Vector3d var5, BlockElementFace[] var6, boolean var7) {
         super(BlockModelElementType.CUBE, var1, var2, var3, var4, var5, var6);
         this.shade = var7;
     }
@@ -60,17 +62,13 @@ public class CubeElement extends BlockElement {
                 }
 
                 float var10 = this.shade ? (Float)BakedModel.f_6209940.get(var2.counterClockwise(var6)) : 1.0F;
-                var1.getQuads(var9)
-                    .add(
-                        new BakedQuad(var6, var8.getUv(), this.from, this.to, var10, var8.getTint(), false, var8.getUv().getFacing())
-                            .m_4244577(this.origin, this.rotation, this.scaledRotation)
-                    );
+                BakedElement var11 = new BakedElement(var6, var8.getUv(), this.from, this.to, var10, var8.getTint(), false, var8.getUv().getFacing(), var7);
+                var1.getQuads(var9).add(new BakedQuad(var11).m_5894940(this.origin, this.rotation, this.scaledRotation));
                 if (var8.getOverlay()) {
-                    var1.getQuads(var9)
-                        .add(
-                            new BakedQuad(var6, var8.getUv(), this.from, this.to, var10, var8.getTintOverlay(), true, var8.getUv().getFacing())
-                                .m_4244577(this.origin, this.rotation, this.scaledRotation)
-                        );
+                    BakedElement var12 = new BakedElement(
+                        var6, var8.getUv(), this.from, this.to, var10, var8.getTintOverlay(), true, var8.getUv().getFacing(), var7
+                    );
+                    var1.getQuads(var9).add(new BakedQuad(var12).m_5894940(this.origin, this.rotation, this.scaledRotation));
                 }
             }
         }

@@ -8,6 +8,7 @@ import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.PrimedTntEntity;
+import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -23,21 +24,14 @@ public class PrimedTntRenderer extends EntityRenderer {
         GL11.glTranslatef((float)var2, (float)var4 + 0.5F, (float)var6);
         if (var1.fuseTimer - var9 + 1.0F < 10.0F) {
             float var11 = 1.0F - (var1.fuseTimer - var9 + 1.0F) / 10.0F;
-            if (var11 < 0.0F) {
-                var11 = 0.0F;
-            }
-
-            if (var11 > 1.0F) {
-                var11 = 1.0F;
-            }
-
+            var11 = MathHelper.clamp(var11, 0.0F, 1.0F);
             var11 *= var11;
             var11 *= var11;
             float var12 = 1.0F + var11 * 0.3F;
             GL11.glScalef(var12, var12, var12);
         }
 
-        float var15 = (1.0F - (var1.fuseTimer - var9 + 1.0F) / 100.0F) * 0.8F;
+        float var16 = (1.0F - (var1.fuseTimer - var9 + 1.0F) / 100.0F) * 0.8F;
         this.bindTexture(var1);
         var10.renderAsItem(Blocks.TNT, 0, var1.getBrightness(var9));
         if (var1.fuseTimer / 5 % 2 == 0) {
@@ -45,7 +39,7 @@ public class PrimedTntRenderer extends EntityRenderer {
             GL11.glDisable(2896);
             GL11.glEnable(3042);
             GL11.glBlendFunc(770, 772);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, var15);
+            GL11.glColor4f(1.0F, 1.0F, 1.0F, var16);
             var10.renderAsItem(Blocks.TNT, 0, 1.0F);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             GL11.glDisable(3042);

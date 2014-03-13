@@ -1,6 +1,7 @@
 package net.minecraft.network.packet.s2c.login;
 
 import com.mojang.authlib.GameProfile;
+import java.util.UUID;
 import net.minecraft.client.network.handler.ClientLoginPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
@@ -19,12 +20,14 @@ public class LoginSuccessS2CPacket extends Packet {
     public void read(PacketByteBuf var1) {
         String var2 = var1.readString(36);
         String var3 = var1.readString(16);
-        this.profile = new GameProfile(var2, var3);
+        UUID var4 = UUID.fromString(var2);
+        this.profile = new GameProfile(var4, var3);
     }
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeString(this.profile.getId());
+        UUID var2 = this.profile.getId();
+        var1.writeString(var2 == null ? "" : var2.toString());
         var1.writeString(this.profile.getName());
     }
 

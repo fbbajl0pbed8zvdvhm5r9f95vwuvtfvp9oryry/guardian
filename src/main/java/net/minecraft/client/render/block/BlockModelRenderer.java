@@ -1,6 +1,6 @@
 package net.minecraft.client.render.block;
 
-import javax.vecmath.Vector3f;
+import java.util.BitSet;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -22,6 +22,7 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public class BlockModelRenderer extends BlockRenderer {
     private BakedModel model;
+    private BitSet shapeState = new BitSet(2);
     private final BlockModelRenderer__AmbientOcclusionFace ambientOcclusionFace = new BlockModelRenderer__AmbientOcclusionFace(this);
 
     @Override
@@ -63,14 +64,13 @@ public class BlockModelRenderer extends BlockRenderer {
 
         for (Direction var11 : Direction.values()) {
             if (this.model.getQuads(var11).size() != 0 && (this.renderFaceAlways || var1.shouldRenderFace(this.world, var2.offset(var11), var11))) {
-                this.ambientOcclusionFace.compute(var1, var2, var11, true);
-                this.tesselateFaceWithAmbientOcclusion(var1, var2, var11, var3, var4, var5, true);
+                this.tesselateFaceWithAmbientOcclusion(var1, var2, var11, var3, var4, var5);
                 var6 = true;
             }
         }
 
         if (this.model.getQuads(null).size() > 0) {
-            this.tesselateFaceWithAmbientOcclusion(var1, var2, null, var3, var4, var5, false);
+            this.tesselateFaceWithAmbientOcclusion(var1, var2, null, var3, var4, var5);
             var6 = true;
         }
 
@@ -88,52 +88,223 @@ public class BlockModelRenderer extends BlockRenderer {
                 BlockPos var11 = var2.offset(var10);
                 if (this.renderFaceAlways || var1.shouldRenderFace(this.world, var11, var10)) {
                     int var12 = var1.getLightColor(this.world, var11);
-                    this.tesselateFaceWithoutAmbientOcclusion(var1, var2, var10, var3, var4, var5, var12);
+                    this.tesselateFaceWithoutAmbientOcclusion(var1, var2, var10, var3, var4, var5, var12, false);
                     var6 = true;
                 }
             }
         }
 
         if (this.model.getQuads(null).size() > 0) {
-            int var13 = var1.getLightColor(this.world, var2);
-            this.tesselateFaceWithoutAmbientOcclusion(var1, var2, null, var3, var4, var5, var13);
+            this.tesselateFaceWithoutAmbientOcclusion(var1, var2, null, var3, var4, var5, -1, true);
             var6 = true;
         }
 
         return var6;
     }
 
-    private void tesselateFaceWithAmbientOcclusion(Block var1, BlockPos var2, Direction var3, float var4, float var5, float var6, boolean var7) {
-        Tesselator var8 = Tesselator.INSTANCE;
-        Sprite var9 = null;
+    private void tesselateFaceWithAmbientOcclusion(Block var1, BlockPos var2, Direction var3, float var4, float var5, float var6) {
+        Tesselator var7 = Tesselator.INSTANCE;
+        Sprite var8 = null;
         if (this.hasForcedSprite()) {
-            var9 = this.forcedSprite;
+            var8 = this.forcedSprite;
         }
 
-        double var10 = var2.getX();
-        double var12 = var2.getY();
-        double var14 = var2.getZ();
+        double var9 = var2.getX();
+        double var11 = var2.getY();
+        double var13 = var2.getZ();
         if (this.model.isOffset()) {
-            int var16 = var2.getX();
-            int var17 = var2.getY();
-            int var18 = var2.getZ();
-            long var19 = var16 * 3129871 ^ var18 * 116129781L ^ var17;
-            var19 = var19 * var19 * 42317861L + var19 * 11L;
+            int var15 = var2.getX();
+            int var16 = var2.getY();
+            int var17 = var2.getZ();
+            long var18 = var15 * 3129871 ^ var17 * 116129781L ^ var16;
+            var18 = var18 * var18 * 42317861L + var18 * 11L;
             if (this.model.isOffsetX()) {
-                var10 += ((float)(var19 >> 16 & 15L) / 15.0F - 0.5) * 0.5;
+                var9 += ((float)(var18 >> 16 & 15L) / 15.0F - 0.5) * 0.5;
             }
 
             if (this.model.isOffsetY()) {
-                var12 += ((float)(var19 >> 20 & 15L) / 15.0F - 1.0) * 0.2;
+                var11 += ((float)(var18 >> 20 & 15L) / 15.0F - 1.0) * 0.2;
             }
 
             if (this.model.isOffsetZ()) {
-                var14 += ((float)(var19 >> 24 & 15L) / 15.0F - 0.5) * 0.5;
+                var13 += ((float)(var18 >> 24 & 15L) / 15.0F - 0.5) * 0.5;
+            }
+        }
+
+        for (BakedQuad var22 : this.model.getQuads(var3)) {
+            Sprite var24 = var8;
+            if (var22.isOverlay() && fancyGraphics && !this.hasForcedSprite()) {
+                var24 = var1.getModelSprite(this.world, var2, var22.getNormal());
+            } else {
+                if (var22.isOverlay() && !fancyGraphics) {
+                    continue;
+                }
+
+                if (var24 == null) {
+                    var24 = this.getSprite(var1, this.world, var2, var22.getNormal());
+                }
+            }
+
+            this.computeFaceShape(var1, var22.getVertices(), var22.getFace());
+            this.ambientOcclusionFace.compute(var1, var2, var22.getFace());
+            if (var24 != null) {
+                var7.vertices(var22.getVertices());
+                var7.position(
+                    BlockModelRenderer__AmbientOcclusionFace.m_1090676(this.ambientOcclusionFace)[0],
+                    BlockModelRenderer__AmbientOcclusionFace.m_1090676(this.ambientOcclusionFace)[1],
+                    BlockModelRenderer__AmbientOcclusionFace.m_1090676(this.ambientOcclusionFace)[2],
+                    BlockModelRenderer__AmbientOcclusionFace.m_1090676(this.ambientOcclusionFace)[3]
+                );
+                if (var22.hasTint()) {
+                    var7.multiplyColor(
+                        BlockModelRenderer__AmbientOcclusionFace.m_4335085(this.ambientOcclusionFace)[0] * var4,
+                        BlockModelRenderer__AmbientOcclusionFace.m_3196531(this.ambientOcclusionFace)[0] * var5,
+                        BlockModelRenderer__AmbientOcclusionFace.m_6951552(this.ambientOcclusionFace)[0] * var6,
+                        4
+                    );
+                    var7.multiplyColor(
+                        BlockModelRenderer__AmbientOcclusionFace.m_4335085(this.ambientOcclusionFace)[1] * var4,
+                        BlockModelRenderer__AmbientOcclusionFace.m_3196531(this.ambientOcclusionFace)[1] * var5,
+                        BlockModelRenderer__AmbientOcclusionFace.m_6951552(this.ambientOcclusionFace)[1] * var6,
+                        3
+                    );
+                    var7.multiplyColor(
+                        BlockModelRenderer__AmbientOcclusionFace.m_4335085(this.ambientOcclusionFace)[2] * var4,
+                        BlockModelRenderer__AmbientOcclusionFace.m_3196531(this.ambientOcclusionFace)[2] * var5,
+                        BlockModelRenderer__AmbientOcclusionFace.m_6951552(this.ambientOcclusionFace)[2] * var6,
+                        2
+                    );
+                    var7.multiplyColor(
+                        BlockModelRenderer__AmbientOcclusionFace.m_4335085(this.ambientOcclusionFace)[3] * var4,
+                        BlockModelRenderer__AmbientOcclusionFace.m_3196531(this.ambientOcclusionFace)[3] * var5,
+                        BlockModelRenderer__AmbientOcclusionFace.m_6951552(this.ambientOcclusionFace)[3] * var6,
+                        1
+                    );
+                } else {
+                    var7.multiplyColor(
+                        BlockModelRenderer__AmbientOcclusionFace.m_4335085(this.ambientOcclusionFace)[0],
+                        BlockModelRenderer__AmbientOcclusionFace.m_3196531(this.ambientOcclusionFace)[0],
+                        BlockModelRenderer__AmbientOcclusionFace.m_6951552(this.ambientOcclusionFace)[0],
+                        4
+                    );
+                    var7.multiplyColor(
+                        BlockModelRenderer__AmbientOcclusionFace.m_4335085(this.ambientOcclusionFace)[1],
+                        BlockModelRenderer__AmbientOcclusionFace.m_3196531(this.ambientOcclusionFace)[1],
+                        BlockModelRenderer__AmbientOcclusionFace.m_6951552(this.ambientOcclusionFace)[1],
+                        3
+                    );
+                    var7.multiplyColor(
+                        BlockModelRenderer__AmbientOcclusionFace.m_4335085(this.ambientOcclusionFace)[2],
+                        BlockModelRenderer__AmbientOcclusionFace.m_3196531(this.ambientOcclusionFace)[2],
+                        BlockModelRenderer__AmbientOcclusionFace.m_6951552(this.ambientOcclusionFace)[2],
+                        2
+                    );
+                    var7.multiplyColor(
+                        BlockModelRenderer__AmbientOcclusionFace.m_4335085(this.ambientOcclusionFace)[3],
+                        BlockModelRenderer__AmbientOcclusionFace.m_3196531(this.ambientOcclusionFace)[3],
+                        BlockModelRenderer__AmbientOcclusionFace.m_6951552(this.ambientOcclusionFace)[3],
+                        1
+                    );
+                }
+
+                var7.postPosition(var9, var11, var13);
+                var7.texture(var24);
+            }
+        }
+    }
+
+    private void computeFaceShape(Block var1, int[] var2, Direction var3) {
+        float var4 = 32.0F;
+        float var5 = 32.0F;
+        float var6 = 32.0F;
+        float var7 = -32.0F;
+        float var8 = -32.0F;
+        float var9 = -32.0F;
+
+        for (int var10 = 0; var10 < 4; var10++) {
+            float var11 = Float.intBitsToFloat(var2[var10 * 7]);
+            float var12 = Float.intBitsToFloat(var2[var10 * 7 + 1]);
+            float var13 = Float.intBitsToFloat(var2[var10 * 7 + 2]);
+            var4 = Math.min(var4, var11);
+            var5 = Math.min(var5, var12);
+            var6 = Math.min(var6, var13);
+            var7 = Math.max(var7, var11);
+            var8 = Math.max(var8, var12);
+            var9 = Math.max(var9, var13);
+        }
+
+        this.faceShape[Direction.WEST.getId()] = var4;
+        this.faceShape[Direction.EAST.getId()] = var7;
+        this.faceShape[Direction.DOWN.getId()] = var5;
+        this.faceShape[Direction.UP.getId()] = var8;
+        this.faceShape[Direction.NORTH.getId()] = var6;
+        this.faceShape[Direction.SOUTH.getId()] = var9;
+        this.faceShape[Direction.WEST.getId() + Direction.values().length] = 1.0F - var4;
+        this.faceShape[Direction.EAST.getId() + Direction.values().length] = 1.0F - var7;
+        this.faceShape[Direction.DOWN.getId() + Direction.values().length] = 1.0F - var5;
+        this.faceShape[Direction.UP.getId() + Direction.values().length] = 1.0F - var8;
+        this.faceShape[Direction.NORTH.getId() + Direction.values().length] = 1.0F - var6;
+        this.faceShape[Direction.SOUTH.getId() + Direction.values().length] = 1.0F - var9;
+        float var14 = 0.005F;
+        float var15 = 15.995F;
+        switch (var3) {
+            case DOWN:
+                this.shapeState.set(1, var4 >= 0.005F || var6 >= 0.005F || var7 <= 15.995F || var9 <= 15.995F);
+                this.shapeState.set(0, var5 < 0.005F || var1.isCube());
+                break;
+            case UP:
+                this.shapeState.set(1, var4 >= 0.005F || var6 >= 0.005F || var7 <= 15.995F || var9 <= 15.995F);
+                this.shapeState.set(0, var8 > 15.995F || var1.isCube());
+                break;
+            case NORTH:
+                this.shapeState.set(1, var4 >= 0.005F || var5 >= 0.005F || var7 <= 15.995F || var8 <= 15.995F);
+                this.shapeState.set(0, var6 < 0.005F || var1.isCube());
+                break;
+            case SOUTH:
+                this.shapeState.set(1, var4 >= 0.005F || var5 >= 0.005F || var7 <= 15.995F || var8 <= 15.995F);
+                this.shapeState.set(0, var8 > 15.995F || var1.isCube());
+                break;
+            case WEST:
+                this.shapeState.set(1, var5 >= 0.005F || var6 >= 0.005F || var8 <= 15.995F || var9 <= 15.995F);
+                this.shapeState.set(0, var4 < 0.005F || var1.isCube());
+                break;
+            case EAST:
+                this.shapeState.set(1, var5 >= 0.005F || var6 >= 0.005F || var8 <= 15.995F || var9 <= 15.995F);
+                this.shapeState.set(0, var6 > 15.995F || var1.isCube());
+        }
+    }
+
+    private void tesselateFaceWithoutAmbientOcclusion(Block var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, boolean var8) {
+        Tesselator var9 = Tesselator.INSTANCE;
+        Sprite var10 = null;
+        if (this.hasForcedSprite()) {
+            var10 = this.forcedSprite;
+        }
+
+        double var11 = var2.getX();
+        double var13 = var2.getY();
+        double var15 = var2.getZ();
+        if (this.model.isOffset()) {
+            int var17 = var2.getX();
+            int var18 = var2.getY();
+            int var19 = var2.getZ();
+            long var20 = var17 * 3129871 ^ var19 * 116129781L ^ var18;
+            var20 = var20 * var20 * 42317861L + var20 * 11L;
+            if (this.model.isOffsetX()) {
+                var11 += ((float)(var20 >> 16 & 15L) / 15.0F - 0.5) * 0.5;
+            }
+
+            if (this.model.isOffsetY()) {
+                var13 += ((float)(var20 >> 20 & 15L) / 15.0F - 1.0) * 0.2;
+            }
+
+            if (this.model.isOffsetZ()) {
+                var15 += ((float)(var20 >> 24 & 15L) / 15.0F - 0.5) * 0.5;
             }
         }
 
         for (BakedQuad var24 : this.model.getQuads(var3)) {
-            Sprite var26 = var9;
+            Sprite var26 = var10;
             if (var24.isOverlay() && fancyGraphics && !this.hasForcedSprite()) {
                 var26 = var1.getModelSprite(this.world, var2, var24.getNormal());
             } else {
@@ -146,139 +317,23 @@ public class BlockModelRenderer extends BlockRenderer {
                 }
             }
 
-            Vector3f var20 = var24.getFrom();
-            Vector3f var21 = var24.getTo();
-            this.faceShape[Direction.WEST.getId()] = var20.x;
-            this.faceShape[Direction.EAST.getId()] = var21.x;
-            this.faceShape[Direction.DOWN.getId()] = var20.y;
-            this.faceShape[Direction.UP.getId()] = var21.y;
-            this.faceShape[Direction.NORTH.getId()] = var20.z;
-            this.faceShape[Direction.SOUTH.getId()] = var21.z;
-            if (var3 == null) {
-                this.ambientOcclusionFace.compute(var1, var2, var24.getBlockFace(), true);
-            }
-
             if (var26 != null) {
-                var8.vertices(var24.m_1466324());
-                var8.position(
-                    BlockModelRenderer__AmbientOcclusionFace.m_1090676(this.ambientOcclusionFace)[0],
-                    BlockModelRenderer__AmbientOcclusionFace.m_1090676(this.ambientOcclusionFace)[1],
-                    BlockModelRenderer__AmbientOcclusionFace.m_1090676(this.ambientOcclusionFace)[2],
-                    BlockModelRenderer__AmbientOcclusionFace.m_1090676(this.ambientOcclusionFace)[3]
-                );
+                if (var8) {
+                    this.computeFaceShape(var1, var24.getVertices(), var24.getFace());
+                    var7 = this.shapeState.get(0) ? var1.getLightColor(this.world, var2.offset(var24.getFace())) : var1.getLightColor(this.world, var2);
+                }
+
+                var9.vertices(var24.getVertices());
+                var9.position(var7, var7, var7, var7);
                 if (var24.hasTint()) {
-                    var8.multiplyColor(
-                        BlockModelRenderer__AmbientOcclusionFace.m_4335085(this.ambientOcclusionFace)[0] * var4,
-                        BlockModelRenderer__AmbientOcclusionFace.m_3196531(this.ambientOcclusionFace)[0] * var5,
-                        BlockModelRenderer__AmbientOcclusionFace.m_6951552(this.ambientOcclusionFace)[0] * var6,
-                        4
-                    );
-                    var8.multiplyColor(
-                        BlockModelRenderer__AmbientOcclusionFace.m_4335085(this.ambientOcclusionFace)[1] * var4,
-                        BlockModelRenderer__AmbientOcclusionFace.m_3196531(this.ambientOcclusionFace)[1] * var5,
-                        BlockModelRenderer__AmbientOcclusionFace.m_6951552(this.ambientOcclusionFace)[1] * var6,
-                        3
-                    );
-                    var8.multiplyColor(
-                        BlockModelRenderer__AmbientOcclusionFace.m_4335085(this.ambientOcclusionFace)[2] * var4,
-                        BlockModelRenderer__AmbientOcclusionFace.m_3196531(this.ambientOcclusionFace)[2] * var5,
-                        BlockModelRenderer__AmbientOcclusionFace.m_6951552(this.ambientOcclusionFace)[2] * var6,
-                        2
-                    );
-                    var8.multiplyColor(
-                        BlockModelRenderer__AmbientOcclusionFace.m_4335085(this.ambientOcclusionFace)[3] * var4,
-                        BlockModelRenderer__AmbientOcclusionFace.m_3196531(this.ambientOcclusionFace)[3] * var5,
-                        BlockModelRenderer__AmbientOcclusionFace.m_6951552(this.ambientOcclusionFace)[3] * var6,
-                        1
-                    );
-                } else {
-                    var8.multiplyColor(
-                        BlockModelRenderer__AmbientOcclusionFace.m_4335085(this.ambientOcclusionFace)[0],
-                        BlockModelRenderer__AmbientOcclusionFace.m_3196531(this.ambientOcclusionFace)[0],
-                        BlockModelRenderer__AmbientOcclusionFace.m_6951552(this.ambientOcclusionFace)[0],
-                        4
-                    );
-                    var8.multiplyColor(
-                        BlockModelRenderer__AmbientOcclusionFace.m_4335085(this.ambientOcclusionFace)[1],
-                        BlockModelRenderer__AmbientOcclusionFace.m_3196531(this.ambientOcclusionFace)[1],
-                        BlockModelRenderer__AmbientOcclusionFace.m_6951552(this.ambientOcclusionFace)[1],
-                        3
-                    );
-                    var8.multiplyColor(
-                        BlockModelRenderer__AmbientOcclusionFace.m_4335085(this.ambientOcclusionFace)[2],
-                        BlockModelRenderer__AmbientOcclusionFace.m_3196531(this.ambientOcclusionFace)[2],
-                        BlockModelRenderer__AmbientOcclusionFace.m_6951552(this.ambientOcclusionFace)[2],
-                        2
-                    );
-                    var8.multiplyColor(
-                        BlockModelRenderer__AmbientOcclusionFace.m_4335085(this.ambientOcclusionFace)[3],
-                        BlockModelRenderer__AmbientOcclusionFace.m_3196531(this.ambientOcclusionFace)[3],
-                        BlockModelRenderer__AmbientOcclusionFace.m_6951552(this.ambientOcclusionFace)[3],
-                        1
-                    );
+                    var9.multiplyColor(var4, var5, var6, 4);
+                    var9.multiplyColor(var4, var5, var6, 3);
+                    var9.multiplyColor(var4, var5, var6, 2);
+                    var9.multiplyColor(var4, var5, var6, 1);
                 }
 
-                var8.postPosition(var10, var12, var14);
-                var8.texture(var26);
-            }
-        }
-    }
-
-    private void tesselateFaceWithoutAmbientOcclusion(Block var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7) {
-        Tesselator var8 = Tesselator.INSTANCE;
-        Sprite var9 = null;
-        if (this.hasForcedSprite()) {
-            var9 = this.forcedSprite;
-        }
-
-        double var10 = var2.getX();
-        double var12 = var2.getY();
-        double var14 = var2.getZ();
-        if (this.model.isOffset()) {
-            int var16 = var2.getX();
-            int var17 = var2.getY();
-            int var18 = var2.getZ();
-            long var19 = var16 * 3129871 ^ var18 * 116129781L ^ var17;
-            var19 = var19 * var19 * 42317861L + var19 * 11L;
-            if (this.model.isOffsetX()) {
-                var10 += ((float)(var19 >> 16 & 15L) / 15.0F - 0.5) * 0.5;
-            }
-
-            if (this.model.isOffsetY()) {
-                var12 += ((float)(var19 >> 20 & 15L) / 15.0F - 1.0) * 0.2;
-            }
-
-            if (this.model.isOffsetZ()) {
-                var14 += ((float)(var19 >> 24 & 15L) / 15.0F - 0.5) * 0.5;
-            }
-        }
-
-        for (BakedQuad var23 : this.model.getQuads(var3)) {
-            Sprite var25 = var9;
-            if (var23.isOverlay() && fancyGraphics && !this.hasForcedSprite()) {
-                var25 = var1.getModelSprite(this.world, var2, var23.getNormal());
-            } else {
-                if (var23.isOverlay() && !fancyGraphics) {
-                    continue;
-                }
-
-                if (var25 == null) {
-                    var25 = this.getSprite(var1, this.world, var2, var23.getNormal());
-                }
-            }
-
-            if (var25 != null) {
-                var8.vertices(var23.m_1466324());
-                var8.position(var7, var7, var7, var7);
-                if (var23.hasTint()) {
-                    var8.multiplyColor(var4, var5, var6, 4);
-                    var8.multiplyColor(var4, var5, var6, 3);
-                    var8.multiplyColor(var4, var5, var6, 2);
-                    var8.multiplyColor(var4, var5, var6, 1);
-                }
-
-                var8.postPosition(var10, var12, var14);
-                var8.texture(var25);
+                var9.postPosition(var11, var13, var15);
+                var9.texture(var26);
             }
         }
     }
@@ -317,7 +372,7 @@ public class BlockModelRenderer extends BlockRenderer {
                 if (!var13.isOverlay()) {
                     var4.begin();
                     var4.format(DefaultVertexFormat.BLOCK_NORMALS);
-                    var4.vertices(var13.m_2092025());
+                    var4.vertices(var13.getVertices());
                     if (var13.hasTint()) {
                         var4.setColor(var7 * var3, var8 * var3, var9 * var3, 1, 4);
                         var4.setColor(var7 * var3, var8 * var3, var9 * var3, 1, 3);

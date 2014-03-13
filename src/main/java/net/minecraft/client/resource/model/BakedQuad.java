@@ -1,157 +1,94 @@
 package net.minecraft.client.resource.model;
 
-import javax.vecmath.AxisAngle4f;
-import javax.vecmath.Matrix4f;
-import javax.vecmath.Vector3f;
+import javax.vecmath.AxisAngle4d;
+import javax.vecmath.Matrix4d;
+import javax.vecmath.Vector3d;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.model.block.TextureCoordinates;
+import net.minecraft.client.render.model.block.FaceBakery;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class BakedQuad {
-    private final Vector3f from;
-    private final Vector3f to;
-    private final Direction normal;
-    private final Direction blockFace;
-    private final float shade;
-    private final boolean tint;
-    private final boolean overlay;
-    private int[] f_5007946 = new int[28];
-    private int[] f_0846623 = new int[28];
+    private final BakedElement element;
+    private int[] vertices;
 
-    public BakedQuad(Direction var1, TextureCoordinates var2, Vector3f var3, Vector3f var4, float var5, boolean var6, boolean var7, Direction var8) {
-        this.from = var3;
-        this.to = var4;
-        this.shade = var5;
-        this.tint = var6;
-        this.overlay = var7;
-        this.normal = var8;
-        this.blockFace = var1;
-        float[] var9 = new float[Direction.values().length];
-        var9[Direction.WEST.getId()] = var3.x / 16.0F;
-        var9[Direction.DOWN.getId()] = var3.y / 16.0F;
-        var9[Direction.NORTH.getId()] = var3.z / 16.0F;
-        var9[Direction.EAST.getId()] = var4.x / 16.0F;
-        var9[Direction.UP.getId()] = var4.y / 16.0F;
-        var9[Direction.SOUTH.getId()] = var4.z / 16.0F;
-        BakedQuad__BlockFace var10 = BakedQuad__BlockFace.byDirection(var1);
-        this.f_5007946[0] = this.f_0846623[0] = Float.floatToRawIntBits(var9[var10.f_8753600.x]);
-        this.f_5007946[1] = this.f_0846623[1] = Float.floatToRawIntBits(var9[var10.f_8753600.y]);
-        this.f_5007946[2] = this.f_0846623[2] = Float.floatToRawIntBits(var9[var10.f_8753600.z]);
-        this.f_5007946[3] = this.f_0846623[3] = -1;
-        this.f_5007946[4] = this.f_0846623[4] = Float.floatToRawIntBits(var2.getU(0));
-        this.f_5007946[5] = this.f_0846623[5] = Float.floatToRawIntBits(var2.getV(0));
-        this.f_5007946[7] = this.f_0846623[7] = Float.floatToRawIntBits(var9[var10.f_9556669.x]);
-        this.f_5007946[8] = this.f_0846623[8] = Float.floatToRawIntBits(var9[var10.f_9556669.y]);
-        this.f_5007946[9] = this.f_0846623[9] = Float.floatToRawIntBits(var9[var10.f_9556669.z]);
-        this.f_5007946[10] = this.f_0846623[10] = -1;
-        this.f_5007946[11] = this.f_0846623[11] = Float.floatToRawIntBits(var2.getU(1));
-        this.f_5007946[12] = this.f_0846623[12] = Float.floatToRawIntBits(var2.getV(1));
-        this.f_5007946[14] = this.f_0846623[14] = Float.floatToRawIntBits(var9[var10.f_4878944.x]);
-        this.f_5007946[15] = this.f_0846623[15] = Float.floatToRawIntBits(var9[var10.f_4878944.y]);
-        this.f_5007946[16] = this.f_0846623[16] = Float.floatToRawIntBits(var9[var10.f_4878944.z]);
-        this.f_5007946[17] = this.f_0846623[17] = -1;
-        this.f_5007946[18] = this.f_0846623[18] = Float.floatToRawIntBits(var2.getU(2));
-        this.f_5007946[19] = this.f_0846623[19] = Float.floatToRawIntBits(var2.getV(2));
-        this.f_5007946[21] = this.f_0846623[21] = Float.floatToRawIntBits(var9[var10.f_1741225.x]);
-        this.f_5007946[22] = this.f_0846623[22] = Float.floatToRawIntBits(var9[var10.f_1741225.y]);
-        this.f_5007946[23] = this.f_0846623[23] = Float.floatToRawIntBits(var9[var10.f_1741225.z]);
-        this.f_5007946[24] = this.f_0846623[24] = -1;
-        this.f_5007946[25] = this.f_0846623[25] = Float.floatToRawIntBits(var2.getU(3));
-        this.f_5007946[26] = this.f_0846623[26] = Float.floatToRawIntBits(var2.getV(3));
-        int var11 = MathHelper.clamp((int)(var5 * 255.0F), 0, 255);
-        this.f_5007946[3] = 0xFF000000 | var11 << 16 | var11 << 8 | var11;
-        this.f_5007946[10] = 0xFF000000 | var11 << 16 | var11 << 8 | var11;
-        this.f_5007946[17] = 0xFF000000 | var11 << 16 | var11 << 8 | var11;
-        this.f_5007946[24] = 0xFF000000 | var11 << 16 | var11 << 8 | var11;
+    public BakedQuad(BakedElement var1) {
+        this.element = var1;
+        this.vertices = FaceBakery.computeVertices(var1);
     }
 
-    public BakedQuad m_9031464(Vector3f var1, Matrix4f var2, Vector3f var3) {
+    public BakedQuad rotate(Vector3d var1, Matrix4d var2, Vector3d var3) {
         for (int var4 = 0; var4 < 4; var4++) {
-            int var5 = 7 * var4;
-            Vector3f var6 = new Vector3f(
-                Float.intBitsToFloat(this.f_5007946[var5]), Float.intBitsToFloat(this.f_5007946[var5 + 1]), Float.intBitsToFloat(this.f_5007946[var5 + 2])
-            );
-            var6.sub(var1);
-            var2.transform(var6);
-            var6.x = var6.x * var3.x;
-            var6.y = var6.y * var3.y;
-            var6.z = var6.z * var3.z;
-            var6.add(var1);
-            this.f_5007946[var5] = this.f_0846623[var5] = Float.floatToRawIntBits(var6.x);
-            this.f_5007946[var5 + 1] = this.f_0846623[var5 + 1] = Float.floatToRawIntBits(var6.y);
-            this.f_5007946[var5 + 2] = this.f_0846623[var5 + 2] = Float.floatToRawIntBits(var6.z);
+            this.m_0467196(var4, var1, var2, var3);
         }
 
         return this;
     }
 
-    public BakedQuad m_4244577(Vector3f var1, Vector3f var2, Vector3f var3) {
-        float var4 = var2.x == 0.0F ? 0.0F : 1.0F;
-        float var5 = var2.y == 0.0F ? 0.0F : 1.0F;
-        float var6 = var2.z == 0.0F ? 0.0F : 1.0F;
-        Matrix4f var7 = new Matrix4f();
-        var7.setIdentity();
-        var7.setRotation(new AxisAngle4f(var4, 0.0F, 0.0F, var2.x * (float) (Math.PI / 180.0)));
-        Matrix4f var8 = new Matrix4f();
-        var8.setIdentity();
-        var8.setRotation(new AxisAngle4f(0.0F, var5, 0.0F, var2.y * (float) (Math.PI / 180.0)));
-        Matrix4f var9 = new Matrix4f();
-        var9.setIdentity();
-        var9.setRotation(new AxisAngle4f(0.0F, 0.0F, var6, var2.z * (float) (Math.PI / 180.0)));
-        Matrix4f var10 = new Matrix4f();
-        var10.mul(var7, var8);
-        var10.mul(var10, var9);
-        return this.m_9031464(var1, var10, var3);
+    private void m_0467196(int var1, Vector3d var2, Matrix4d var3, Vector3d var4) {
+        int var5 = 7 * var1;
+        Vector3d var6 = new Vector3d(
+            Float.intBitsToFloat(this.vertices[var5]), Float.intBitsToFloat(this.vertices[var5 + 1]), Float.intBitsToFloat(this.vertices[var5 + 2])
+        );
+        var6.sub(var2);
+        var3.transform(var6);
+        var6.x = var6.x * var4.x;
+        var6.y = var6.y * var4.y;
+        var6.z = var6.z * var4.z;
+        var6.add(var2);
+        this.vertices[var5] = Float.floatToRawIntBits((float)var6.x);
+        this.vertices[var5 + 1] = Float.floatToRawIntBits((float)var6.y);
+        this.vertices[var5 + 2] = Float.floatToRawIntBits((float)var6.z);
     }
 
-    public BakedQuad m_2773182(Vector3f var1) {
-        for (int var2 = 0; var2 < 4; var2++) {
-            int var3 = 7 * var2;
-            Vector3f var4 = new Vector3f(
-                Float.intBitsToFloat(this.f_5007946[var3]), Float.intBitsToFloat(this.f_5007946[var3 + 1]), Float.intBitsToFloat(this.f_5007946[var3 + 2])
-            );
-            var4.add(var1);
-            this.f_5007946[var3] = this.f_0846623[var3] = Float.floatToRawIntBits(var4.x);
-            this.f_5007946[var3 + 1] = this.f_0846623[var3 + 1] = Float.floatToRawIntBits(var4.y);
-            this.f_5007946[var3 + 2] = this.f_0846623[var3 + 2] = Float.floatToRawIntBits(var4.z);
+    public BakedQuad m_5894940(Vector3d var1, Vector3d var2, Vector3d var3) {
+        Matrix4d var4 = this.m_0096729();
+        if (var2.x != 0.0) {
+            var4.mul(this.m_8126390(new AxisAngle4d(1.0, 0.0, 0.0, var2.x * (Math.PI / 180.0))));
         }
 
-        return this;
+        if (var2.y != 0.0) {
+            var4.mul(this.m_8126390(new AxisAngle4d(0.0, 1.0, 0.0, var2.y * (Math.PI / 180.0))));
+        }
+
+        if (var2.z != 0.0) {
+            var4.mul(this.m_8126390(new AxisAngle4d(0.0, 0.0, 1.0, var2.z * (Math.PI / 180.0))));
+        }
+
+        return this.rotate(var1, var4, var3);
     }
 
-    public final int[] m_1466324() {
-        return this.f_5007946;
+    protected Matrix4d m_8126390(AxisAngle4d var1) {
+        Matrix4d var2 = this.m_0096729();
+        var2.setRotation(var1);
+        return var2;
     }
 
-    public final int[] m_2092025() {
-        return this.f_0846623;
+    protected Matrix4d m_0096729() {
+        Matrix4d var1 = new Matrix4d();
+        var1.setIdentity();
+        return var1;
+    }
+
+    public final int[] getVertices() {
+        return this.vertices;
     }
 
     public final Direction getNormal() {
-        return this.normal;
+        return this.element.getNormal();
     }
 
-    public final Direction getBlockFace() {
-        return this.blockFace;
-    }
-
-    public final Vector3f getFrom() {
-        return this.from;
-    }
-
-    public final Vector3f getTo() {
-        return this.to;
+    public final Direction getFace() {
+        return this.element.getFace();
     }
 
     public boolean hasTint() {
-        return this.tint;
+        return this.element.hasTint();
     }
 
     public boolean isOverlay() {
-        return this.overlay;
+        return this.element.isOverlay();
     }
 }
 

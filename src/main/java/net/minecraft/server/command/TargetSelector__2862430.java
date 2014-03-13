@@ -1,16 +1,15 @@
 package net.minecraft.server.command;
 
+import com.google.common.base.Predicate;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityFilter;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 
-final class TargetSelector__2862430 implements EntityFilter {
+final class TargetSelector__2862430 implements Predicate {
     TargetSelector__2862430(int var1, int var2) {
         this.f_8170382 = var1;
         this.f_1144617 = var2;
     }
 
-    @Override
     public boolean apply(Entity var1) {
         if (!(var1 instanceof ServerPlayerEntity)) {
             return false;

@@ -1,9 +1,9 @@
 package net.minecraft.entity.living.mob.monster;
 
-import net.minecraft.entity.EntityFilter;
+import com.google.common.base.Predicate;
 import net.minecraft.entity.SpawnableEntity;
 
 public interface Monster extends SpawnableEntity {
-    EntityFilter FILTER = new Monster__7127389();
+    Predicate FILTER = new Monster__7127389();
 }
 

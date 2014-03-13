@@ -3,6 +3,7 @@ package net.minecraft.world.gen.feature;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.DirtBlock__Variant;
 import net.minecraft.block.material.Material;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -96,7 +97,7 @@ public class GiantSpruceTreeFeature extends GiantTreeFeature {
             BlockPos var4 = var2.up(var3);
             Block var5 = var1.getBlock(var4);
             if (var5 == Blocks.GRASS || var5 == Blocks.DIRT) {
-                this.setBlockWithMetadata(var1, var4, Blocks.DIRT, 2);
+                this.setBlockWithMetadata(var1, var4, Blocks.DIRT, DirtBlock__Variant.PODZOL.getId());
                 break;
             }
 

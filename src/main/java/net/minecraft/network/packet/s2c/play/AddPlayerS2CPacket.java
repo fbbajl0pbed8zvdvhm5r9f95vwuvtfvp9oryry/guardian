@@ -3,6 +3,7 @@ package net.minecraft.network.packet.s2c.play;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
 import java.util.List;
+import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
@@ -45,14 +46,15 @@ public class AddPlayerS2CPacket extends Packet {
     @Override
     public void read(PacketByteBuf var1) {
         this.id = var1.readVarInt();
-        this.profile = new GameProfile(var1.readString(36), var1.readString(16));
-        int var2 = var1.readVarInt();
+        UUID var2 = UUID.fromString(var1.readString(36));
+        this.profile = new GameProfile(var2, var1.readString(16));
+        int var3 = var1.readVarInt();
 
-        for (int var3 = 0; var3 < var2; var3++) {
-            String var4 = var1.readString(32767);
+        for (int var4 = 0; var4 < var3; var4++) {
             String var5 = var1.readString(32767);
             String var6 = var1.readString(32767);
-            this.profile.getProperties().put(var4, new Property(var4, var5, var6));
+            String var7 = var1.readString(32767);
+            this.profile.getProperties().put(var5, new Property(var5, var6, var7));
         }
 
         this.x = var1.readInt();
@@ -67,14 +69,15 @@ public class AddPlayerS2CPacket extends Packet {
     @Override
     public void write(PacketByteBuf var1) {
         var1.writeVarInt(this.id);
-        var1.writeString(this.profile.getId());
+        UUID var2 = this.profile.getId();
+        var1.writeString(var2 == null ? "" : var2.toString());
         var1.writeString(this.profile.getName());
         var1.writeVarInt(this.profile.getProperties().size());
 
-        for (Property var3 : this.profile.getProperties().values()) {
-            var1.writeString(var3.getName());
-            var1.writeString(var3.getValue());
-            var1.writeString(var3.getSignature());
+        for (Property var4 : this.profile.getProperties().values()) {
+            var1.writeString(var4.getName());
+            var1.writeString(var4.getValue());
+            var1.writeString(var4.getSignature());
         }
 
         var1.writeInt(this.x);

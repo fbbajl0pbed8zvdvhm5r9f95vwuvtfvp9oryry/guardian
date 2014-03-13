@@ -1,5 +1,7 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
@@ -17,6 +19,26 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class FenceGateBlock extends HorizontalFacingBlock {
+    protected static final List MODEL_VARIANTS = Lists.newArrayList(
+        "inventory",
+        "closed_south",
+        "closed_west",
+        "closed_north",
+        "closed_east",
+        "open_south",
+        "open_west",
+        "open_north",
+        "open_east",
+        "wall_closed_south",
+        "wall_closed_west",
+        "wall_closed_north",
+        "wall_closed_east",
+        "wall_open_south",
+        "wall_open_west",
+        "wall_open_north",
+        "wall_open_east"
+    );
+
     public FenceGateBlock() {
         super(Material.WOOD);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
@@ -73,7 +95,12 @@ public class FenceGateBlock extends HorizontalFacingBlock {
 
     @Override
     public int getRenderType() {
-        return 21;
+        return 43;
+    }
+
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     @Override

@@ -16,6 +16,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.SkullItem;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -126,9 +127,11 @@ public class SkullBlock extends BlockWithBlockEntity {
                 SkullBlockEntity var5 = (SkullBlockEntity)var1.getBlockEntity(var2);
                 if (var5 != null) {
                     ItemStack var6 = new ItemStack(Items.SKULL, 1, this.getPickItemMetadata(var1, var2));
-                    if (var5.getType() == 3 && var5.getExtraType() != null && var5.getExtraType().length() > 0) {
+                    if (var5.getType() == 3 && var5.getProfile() != null) {
                         var6.setNbt(new NbtCompound());
-                        var6.getNbt().putString("SkullOwner", var5.getExtraType());
+                        NbtCompound var7 = new NbtCompound();
+                        NbtUtils.writeProfile(var7, var5.getProfile());
+                        var6.getNbt().put("SkullOwner", var7);
                     }
 
                     this.dropItem(var1, var2, var6);

@@ -1,8 +1,13 @@
 package net.minecraft.client.render.block.entity;
 
+import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.minecraft.MinecraftProfileTexture;
+import com.mojang.authlib.minecraft.MinecraftProfileTexture.Type;
+import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.SkullBlockEntity;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.render.model.block.entity.HumanoidSkullModel;
 import net.minecraft.client.render.model.block.entity.SkullModel;
@@ -28,7 +33,7 @@ public class SkullRenderer extends BlockEntityRenderer {
             Direction.byId(var1.getBlockMetadata() & 7),
             var1.getRotation() * 360 / 16.0F,
             var1.getType(),
-            var1.getExtraType()
+            var1.getProfile()
         );
     }
 
@@ -38,7 +43,7 @@ public class SkullRenderer extends BlockEntityRenderer {
         INSTANCE = this;
     }
 
-    public void render(float var1, float var2, float var3, Direction var4, float var5, int var6, String var7) {
+    public void render(float var1, float var2, float var3, Direction var4, float var5, int var6, GameProfile var7) {
         SkullModel var8 = this.model;
         switch (var6) {
             case 0:
@@ -55,9 +60,12 @@ public class SkullRenderer extends BlockEntityRenderer {
             case 3:
                 var8 = this.humanoidModel;
                 Identifier var9 = ClientPlayerEntity.STEVE_LOCATION;
-                if (var7 != null && var7.length() > 0) {
-                    var9 = ClientPlayerEntity.getHeadTextureLocation(var7);
-                    ClientPlayerEntity.loadSkinTexture(var9, var7);
+                if (var7 != null) {
+                    Minecraft var10 = Minecraft.getInstance();
+                    Map var11 = var10.getSkinManager().getTextures(var7);
+                    if (var11.containsKey(Type.SKIN)) {
+                        var9 = var10.getSkinManager().register((MinecraftProfileTexture)var11.get(Type.SKIN), Type.SKIN);
+                    }
                 }
 
                 this.bindTexture(var9);
@@ -90,11 +98,11 @@ public class SkullRenderer extends BlockEntityRenderer {
             GL11.glTranslatef(var1 + 0.5F, var2, var3 + 0.5F);
         }
 
-        float var10 = 0.0625F;
+        float var12 = 0.0625F;
         GL11.glEnable(32826);
         GL11.glScalef(-1.0F, -1.0F, 1.0F);
         GL11.glEnable(3008);
-        var8.render(null, 0.0F, 0.0F, 0.0F, var5, 0.0F, var10);
+        var8.render(null, 0.0F, 0.0F, 0.0F, var5, 0.0F, var12);
         GL11.glPopMatrix();
     }
 }

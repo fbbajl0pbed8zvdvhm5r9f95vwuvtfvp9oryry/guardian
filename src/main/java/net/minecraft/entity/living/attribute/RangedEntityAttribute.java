@@ -1,5 +1,7 @@
 package net.minecraft.entity.living.attribute;
 
+import net.minecraft.util.math.MathHelper;
+
 public class RangedEntityAttribute extends BaseEntityAttribute {
     private final double min;
     private final double max;
@@ -33,15 +35,7 @@ public class RangedEntityAttribute extends BaseEntityAttribute {
 
     @Override
     public double clamp(double var1) {
-        if (var1 < this.min) {
-            var1 = this.min;
-        }
-
-        if (var1 > this.max) {
-            var1 = this.max;
-        }
-
-        return var1;
+        return MathHelper.clamp(var1, this.min, this.max);
     }
 }
 

@@ -60,6 +60,7 @@ public class ZombieEntity extends MonsterEntity {
         this.getNavigation().setCanOpenDoors(true);
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(2, new MeleeAttackGoal(this, PlayerEntity.class, 1.0, false));
+        this.goalSelector.addGoal(2, this.fleeExplodingCreeperGoal);
         this.goalSelector.addGoal(5, new WanderThroughVillageGoal(this, 1.0));
         this.goalSelector.addGoal(7, new WanderAroundGoal(this, 1.0));
         this.goalSelector.addGoal(8, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));

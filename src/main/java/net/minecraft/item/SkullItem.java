@@ -1,5 +1,6 @@
 package net.minecraft.item;
 
+import com.mojang.authlib.GameProfile;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -11,6 +12,8 @@ import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.locale.I18n;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -55,12 +58,22 @@ public class SkullItem extends Item {
 
         BlockEntity var10 = var3.getBlockEntity(var4);
         if (var10 != null && var10 instanceof SkullBlockEntity) {
-            String var11 = "";
-            if (var1.hasNbt() && var1.getNbt().contains("SkullOwner", 8)) {
-                var11 = var1.getNbt().getString("SkullOwner");
+            if (var1.getMetadata() == 3) {
+                GameProfile var11 = null;
+                if (var1.hasNbt()) {
+                    NbtCompound var12 = var1.getNbt();
+                    if (var12.contains("SkullOwner", 10)) {
+                        var11 = NbtUtils.readProfile(var12.getCompound("SkullOwner"));
+                    } else if (var12.contains("SkullOwner", 8)) {
+                        var11 = new GameProfile(null, var12.getString("SkullOwner"));
+                    }
+                }
+
+                ((SkullBlockEntity)var10).setProfile(var11);
+            } else {
+                ((SkullBlockEntity)var10).setSkullType(var1.getMetadata());
             }
 
-            ((SkullBlockEntity)var10).setSkullType(var1.getMetadata(), var11);
             ((SkullBlockEntity)var10).setRotation(var9);
             ((SkullBlock)Blocks.SKULL).trySpawn(var3, var4, (SkullBlockEntity)var10);
         }

@@ -4,6 +4,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class NoteBlockBlockEntity extends BlockEntity {
@@ -20,13 +21,7 @@ public class NoteBlockBlockEntity extends BlockEntity {
     public void readNbt(NbtCompound var1) {
         super.readNbt(var1);
         this.note = var1.getByte("note");
-        if (this.note < 0) {
-            this.note = 0;
-        }
-
-        if (this.note > 24) {
-            this.note = 24;
-        }
+        this.note = (byte)MathHelper.clamp(this.note, 0, 24);
     }
 
     public void tunePitch() {

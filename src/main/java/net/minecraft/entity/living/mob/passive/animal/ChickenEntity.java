@@ -63,14 +63,7 @@ public class ChickenEntity extends AnimalEntity {
         this.lastFlapProgress = this.flapProgress;
         this.lastFlapSpeed = this.flapSpeed;
         this.flapSpeed = (float)(this.flapSpeed + (this.onGround ? -1 : 4) * 0.3);
-        if (this.flapSpeed < 0.0F) {
-            this.flapSpeed = 0.0F;
-        }
-
-        if (this.flapSpeed > 1.0F) {
-            this.flapSpeed = 1.0F;
-        }
-
+        this.flapSpeed = MathHelper.clamp(this.flapSpeed, 0.0F, 1.0F);
         if (!this.onGround && this.flapping < 1.0F) {
             this.flapping = 1.0F;
         }

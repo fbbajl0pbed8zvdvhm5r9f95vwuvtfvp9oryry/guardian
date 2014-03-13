@@ -1,8 +1,9 @@
 package net.minecraft.entity.ai.goal;
 
+import com.google.common.base.Predicate;
+import com.google.common.base.Predicates;
 import java.util.Collections;
 import java.util.List;
-import net.minecraft.entity.ChainedEntityFilter;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
@@ -11,7 +12,7 @@ public class ActiveTargetGoal extends TrackTargetGoal {
     protected final Class targetType;
     private final int chanceToStartGoal;
     protected final ActiveTargetGoal__EntityDistanceComparator comparator;
-    protected final EntityFilter targetFilter;
+    protected final Predicate targetFilter;
     protected LivingEntity target;
 
     public ActiveTargetGoal(PathFinderMobEntity var1, Class var2, boolean var3) {
@@ -22,7 +23,7 @@ public class ActiveTargetGoal extends TrackTargetGoal {
         this(var1, var2, 10, var3, var4, null);
     }
 
-    public ActiveTargetGoal(PathFinderMobEntity var1, Class var2, int var3, boolean var4, boolean var5, EntityFilter var6) {
+    public ActiveTargetGoal(PathFinderMobEntity var1, Class var2, int var3, boolean var4, boolean var5, Predicate var6) {
         super(var1, var4, var5);
         this.targetType = var2;
         this.chanceToStartGoal = var3;
@@ -40,9 +41,7 @@ public class ActiveTargetGoal extends TrackTargetGoal {
         double var1 = this.getFollowRange();
         List var3 = this.mob
             .world
-            .getEntitiesOfType(
-                this.targetType, this.mob.getShape().grown(var1, 4.0, var1), ChainedEntityFilter.and(this.targetFilter, EntityFilter.NOT_SPECTATOR)
-            );
+            .getEntitiesOfType(this.targetType, this.mob.getShape().grown(var1, 4.0, var1), Predicates.and(this.targetFilter, EntityFilter.NOT_SPECTATOR));
         Collections.sort(var3, this.comparator);
         if (var3.isEmpty()) {
             return false;

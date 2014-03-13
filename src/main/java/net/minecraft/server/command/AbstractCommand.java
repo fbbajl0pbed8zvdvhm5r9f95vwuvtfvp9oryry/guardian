@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.Item;
@@ -19,10 +20,10 @@ import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
-import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 
 public abstract class AbstractCommand implements Command {
+    private static final Pattern UUID_PATTERN = Pattern.compile("[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}");
     private static CommandListener listener;
 
     public int getRequiredPermissionLevel() {
@@ -155,7 +156,7 @@ public abstract class AbstractCommand implements Command {
 
         if (var3 == null) {
             try {
-                UUID var5 = Utils.getUuidFromString(var1);
+                UUID var5 = UUID.fromString(var1);
                 var3 = var4.getEntity(var5);
                 if (var3 == null) {
                     var3 = var4.getPlayerManager().get(var5);

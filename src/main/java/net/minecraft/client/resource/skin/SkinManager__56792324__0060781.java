@@ -15,8 +15,13 @@ class SkinManager__56792324__0060781 implements Runnable {
 
     @Override
     public void run() {
-        this.f_3553952.f_3144091.register((MinecraftProfileTexture)this.f_6780218.get(Type.SKIN), Type.SKIN, this.f_3553952.f_2330547);
-        this.f_3553952.f_3144091.register((MinecraftProfileTexture)this.f_6780218.get(Type.CAPE), Type.CAPE, this.f_3553952.f_2330547);
+        if (this.f_6780218.containsKey(Type.SKIN)) {
+            this.f_3553952.f_3144091.register((MinecraftProfileTexture)this.f_6780218.get(Type.SKIN), Type.SKIN, this.f_3553952.f_2330547);
+        }
+
+        if (this.f_6780218.containsKey(Type.CAPE)) {
+            this.f_3553952.f_3144091.register((MinecraftProfileTexture)this.f_6780218.get(Type.CAPE), Type.CAPE, this.f_3553952.f_2330547);
+        }
     }
 }
 

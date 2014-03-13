@@ -2,6 +2,8 @@ package net.minecraft.entity.living.mob.monster;
 
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.ai.goal.FleeEntityGoal;
+import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
@@ -13,6 +15,8 @@ import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 
 public abstract class MonsterEntity extends PathFinderMobEntity implements Monster {
+    protected final Goal fleeExplodingCreeperGoal = new FleeEntityGoal(this, new MonsterEntity__3812050(this), 4.0F, 1.0, 2.0);
+
     public MonsterEntity(World var1) {
         super(var1);
         this.xpDrop = 5;

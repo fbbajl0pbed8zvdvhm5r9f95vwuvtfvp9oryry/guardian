@@ -66,7 +66,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler {
     public void acceptLogin() {
         if (!this.profile.isComplete()) {
             UUID var1 = UUID.nameUUIDFromBytes(("OfflinePlayer:" + this.profile.getName()).getBytes(Charsets.UTF_8));
-            this.profile = new GameProfile(var1.toString().replaceAll("-", ""), this.profile.getName());
+            this.profile = new GameProfile(var1, this.profile.getName());
         }
 
         String var2 = this.server.getPlayerManager().canLogin(this.connection.getAddress(), this.profile);

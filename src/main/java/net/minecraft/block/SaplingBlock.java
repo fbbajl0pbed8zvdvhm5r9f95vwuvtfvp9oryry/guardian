@@ -1,10 +1,16 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.EnumProperty;
+import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
@@ -12,8 +18,8 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
 import net.minecraft.world.gen.feature.AcaciaTreeFeature;
 import net.minecraft.world.gen.feature.BirchTreeFeature;
@@ -39,8 +45,10 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
         "acacia_stage1",
         "dark_oak_stage1"
     );
-    public static final String[] VARIANTS = new String[]{"oak", "spruce", "birch", "jungle", "acacia", "roofed_oak"};
-    private static final Sprite[] SPRITES = new Sprite[VARIANTS.length];
+    private static final EnumProperty TYPE = EnumProperty.of("type", PlanksBlock__Variant.class);
+    private static final IntegerProperty STAGE = IntegerProperty.of("stage", 0, 1);
+    private final StateDefinition stateDefinition = new StateDefinition(TYPE, STAGE);
+    private final Sprite[] SPRITES = new Sprite[PlanksBlock__Variant.values().length];
 
     protected SaplingBlock() {
         float var1 = 0.4F;
@@ -61,8 +69,7 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(Direction var1, int var2) {
-        var2 &= 7;
-        return SPRITES[MathHelper.clamp(var2, 0, 5)];
+        return this.SPRITES[var2 & 7];
     }
 
     @Override
@@ -85,18 +92,15 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
         int var6 = 0;
         int var7 = 0;
         boolean var8 = false;
-        switch (var4) {
-            case 0:
-            default:
-                break;
-            case 1:
+        switch (PlanksBlock__Variant.byId(var4)) {
+            case SPRUCE:
                 label80:
                 for (var6 = 0; var6 >= -1; var6--) {
                     for (var7 = 0; var7 >= -1; var7--) {
-                        if (this.isSapling(var1, var2.add(var6, 0, var7), 1)
-                            && this.isSapling(var1, var2.add(var6 + 1, 0, var7), 1)
-                            && this.isSapling(var1, var2.add(var6, 0, var7 + 1), 1)
-                            && this.isSapling(var1, var2.add(var6 + 1, 0, var7 + 1), 1)) {
+                        if (this.isSapling(var1, var2.add(var6, 0, var7), PlanksBlock__Variant.SPRUCE)
+                            && this.isSapling(var1, var2.add(var6 + 1, 0, var7), PlanksBlock__Variant.SPRUCE)
+                            && this.isSapling(var1, var2.add(var6, 0, var7 + 1), PlanksBlock__Variant.SPRUCE)
+                            && this.isSapling(var1, var2.add(var6 + 1, 0, var7 + 1), PlanksBlock__Variant.SPRUCE)) {
                             var5 = new GiantSpruceTreeFeature(false, var3.nextBoolean());
                             var8 = true;
                             break label80;
@@ -110,17 +114,17 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
                     var5 = new SpruceTreeFeature(true);
                 }
                 break;
-            case 2:
+            case BIRCH:
                 var5 = new BirchTreeFeature(true, false);
                 break;
-            case 3:
+            case JUNGLE:
                 label97:
                 for (var6 = 0; var6 >= -1; var6--) {
                     for (var7 = 0; var7 >= -1; var7--) {
-                        if (this.isSapling(var1, var2.add(var6, 0, var7), 3)
-                            && this.isSapling(var1, var2.add(var6 + 1, 0, var7), 3)
-                            && this.isSapling(var1, var2.add(var6, 0, var7 + 1), 3)
-                            && this.isSapling(var1, var2.add(var6 + 1, 0, var7 + 1), 3)) {
+                        if (this.isSapling(var1, var2.add(var6, 0, var7), PlanksBlock__Variant.JUNGLE)
+                            && this.isSapling(var1, var2.add(var6 + 1, 0, var7), PlanksBlock__Variant.JUNGLE)
+                            && this.isSapling(var1, var2.add(var6, 0, var7 + 1), PlanksBlock__Variant.JUNGLE)
+                            && this.isSapling(var1, var2.add(var6 + 1, 0, var7 + 1), PlanksBlock__Variant.JUNGLE)) {
                             var5 = new GiantJungleTreeFeature(true, 10, 20, 3, 3);
                             var8 = true;
                             break label97;
@@ -134,17 +138,17 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
                     var5 = new TreeFeature(true, 4 + var3.nextInt(7), 3, 3, false);
                 }
                 break;
-            case 4:
+            case ACACIA:
                 var5 = new AcaciaTreeFeature(true);
                 break;
-            case 5:
+            case DARK_OAK:
                 label114:
                 for (var6 = 0; var6 >= -1; var6--) {
                     for (var7 = 0; var7 >= -1; var7--) {
-                        if (this.isSapling(var1, var2.add(var6, 0, var7), 5)
-                            && this.isSapling(var1, var2.add(var6 + 1, 0, var7), 5)
-                            && this.isSapling(var1, var2.add(var6, 0, var7 + 1), 5)
-                            && this.isSapling(var1, var2.add(var6 + 1, 0, var7 + 1), 5)) {
+                        if (this.isSapling(var1, var2.add(var6, 0, var7), PlanksBlock__Variant.DARK_OAK)
+                            && this.isSapling(var1, var2.add(var6 + 1, 0, var7), PlanksBlock__Variant.DARK_OAK)
+                            && this.isSapling(var1, var2.add(var6, 0, var7 + 1), PlanksBlock__Variant.DARK_OAK)
+                            && this.isSapling(var1, var2.add(var6 + 1, 0, var7 + 1), PlanksBlock__Variant.DARK_OAK)) {
                             var5 = new DarkOakTreeFeature(true);
                             var8 = true;
                             break label114;
@@ -155,6 +159,7 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
                 if (!var8) {
                     return;
                 }
+            case OAK:
         }
 
         Block var9 = Blocks.AIR;
@@ -179,13 +184,13 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
         }
     }
 
-    public boolean isSapling(World var1, BlockPos var2, int var3) {
-        return var1.getBlock(var2) == this && (var1.getBlockMetadata(var2) & 7) == var3;
+    public boolean isSapling(World var1, BlockPos var2, PlanksBlock__Variant var3) {
+        return var1.getBlock(var2) == this && (var1.getBlockMetadata(var2) & 7) == var3.getId();
     }
 
     @Override
     public int getDropItemMetadata(int var1) {
-        return MathHelper.clamp(var1 & 7, 0, 5);
+        return var1 & 7;
     }
 
     @Override
@@ -196,19 +201,16 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
     @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
-        var3.add(new ItemStack(var1, 1, 0));
-        var3.add(new ItemStack(var1, 1, 1));
-        var3.add(new ItemStack(var1, 1, 2));
-        var3.add(new ItemStack(var1, 1, 3));
-        var3.add(new ItemStack(var1, 1, 4));
-        var3.add(new ItemStack(var1, 1, 5));
+        for (PlanksBlock__Variant var7 : PlanksBlock__Variant.values()) {
+            var3.add(new ItemStack(var1, 1, var7.getId()));
+        }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
-        for (int var2 = 0; var2 < SPRITES.length; var2++) {
-            SPRITES[var2] = var1.registerSprite(this.getSpriteName() + "_" + VARIANTS[var2]);
+        for (int var2 = 0; var2 < this.SPRITES.length; var2++) {
+            this.SPRITES[var2] = var1.registerSprite(this.getSpriteName() + "_" + PlanksBlock__Variant.byId(var2).getTreeType());
         }
     }
 
@@ -220,6 +222,16 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
     @Override
     public void grow(World var1, Random var2, BlockPos var3) {
         this.tryGrow(var1, var3, var2);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2) {
+        HashMap var3 = Maps.newHashMap();
+        int var4 = var1.getBlockMetadata(var2);
+        var3.put(TYPE, PlanksBlock__Variant.byId(var4 & 7));
+        var3.put(STAGE, (var4 & 8) >> 3);
+        return this.stateDefinition.get(var3);
     }
 }
 

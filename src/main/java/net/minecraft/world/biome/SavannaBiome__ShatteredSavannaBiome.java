@@ -3,6 +3,7 @@ package net.minecraft.world.biome;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.DirtBlock__Variant;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
@@ -24,7 +25,7 @@ public class SavannaBiome__ShatteredSavannaBiome extends MutatedBiome {
             this.subsurfaceBlock = Blocks.STONE;
         } else if (var7 > -0.5) {
             this.surfaceBlock = Blocks.DIRT;
-            this.surfaceBlockMetadata = 1;
+            this.surfaceBlockMetadata = DirtBlock__Variant.DOARSE_DIRT.getId();
         }
 
         this.buildSurfaces(var1, var2, var3, var4, var5, var6, var7);

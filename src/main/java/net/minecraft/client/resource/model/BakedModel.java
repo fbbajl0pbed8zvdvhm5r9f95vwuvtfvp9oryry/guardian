@@ -5,8 +5,8 @@ import com.google.common.collect.Maps;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
-import javax.vecmath.Matrix4f;
-import javax.vecmath.Vector3f;
+import javax.vecmath.Matrix4d;
+import javax.vecmath.Vector3d;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.math.Direction;
@@ -14,13 +14,13 @@ import net.minecraft.util.math.Direction;
 @Environment(EnvType.CLIENT)
 public class BakedModel {
     public static final EnumMap f_6209940 = Maps.newEnumMap(Direction.class);
-    private String id;
-    private List faces = Lists.newArrayList();
-    private boolean ambientOcclusion = true;
-    private boolean offsetX = false;
-    private boolean offsetY = false;
-    private boolean offsetZ = false;
-    private boolean gui3d = true;
+    private final String id;
+    private final List faces = Lists.newArrayList();
+    private final boolean ambientOcclusion;
+    private final boolean offsetX;
+    private final boolean offsetY;
+    private final boolean offsetZ;
+    private final boolean gui3d;
 
     public BakedModel(String var1, boolean var2, boolean var3, boolean var4, boolean var5, boolean var6) {
         this.id = var1;
@@ -35,12 +35,12 @@ public class BakedModel {
         }
     }
 
-    public void bakeFaces(Vector3f var1, Matrix4f var2) {
-        Vector3f var3 = new Vector3f(1.0F, 1.0F, 1.0F);
+    public void bakeFaces(Vector3d var1, Matrix4d var2) {
+        Vector3d var3 = new Vector3d(1.0, 1.0, 1.0);
 
         for (List var5 : this.faces) {
             for (BakedQuad var7 : var5) {
-                var7.m_9031464(var1, var2, var3);
+                var7.rotate(var1, var2, var3);
             }
         }
     }
@@ -75,10 +75,6 @@ public class BakedModel {
 
     public boolean isOffset() {
         return this.offsetX || this.offsetY || this.offsetZ;
-    }
-
-    public List m_5090708() {
-        return this.faces;
     }
 
     public boolean isGui3d() {

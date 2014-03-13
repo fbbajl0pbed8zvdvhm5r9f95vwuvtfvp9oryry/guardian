@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -52,27 +53,20 @@ public class CompassSprite extends TextureAtlasSprite {
                     var18 -= Math.PI * 2;
                 }
 
-                if (var18 < -1.0) {
-                    var18 = -1.0;
-                }
-
-                if (var18 > 1.0) {
-                    var18 = 1.0;
-                }
-
+                var18 = MathHelper.clamp(var18, -1.0, 1.0);
                 this.angleDelta += var18 * 0.1;
                 this.angleDelta *= 0.8;
                 this.angle = this.angle + this.angleDelta;
             }
 
-            int var19 = (int)((this.angle / (Math.PI * 2) + 1.0) * this.frames.size()) % this.frames.size();
+            int var20 = (int)((this.angle / (Math.PI * 2) + 1.0) * this.frames.size()) % this.frames.size();
 
-            while (var19 < 0) {
-                var19 = (var19 + this.frames.size()) % this.frames.size();
+            while (var20 < 0) {
+                var20 = (var20 + this.frames.size()) % this.frames.size();
             }
 
-            if (var19 != this.activeFrame) {
-                this.activeFrame = var19;
+            if (var20 != this.activeFrame) {
+                this.activeFrame = var20;
                 TextureUtil.upload((int[][])this.frames.get(this.activeFrame), this.width, this.height, this.x, this.y, false, false);
             }
         }
