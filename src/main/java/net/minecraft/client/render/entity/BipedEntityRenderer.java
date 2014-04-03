@@ -1,6 +1,7 @@
 package net.minecraft.client.render.entity;
 
 import com.google.common.collect.Maps;
+import com.mojang.authlib.GameProfile;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -15,6 +16,8 @@ import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtHelper;
 import net.minecraft.util.Identifier;
 import org.lwjgl.opengl.GL11;
 
@@ -162,9 +165,14 @@ public class BipedEntityRenderer extends MobEntityRenderer {
             } else if (var5 == Items.SKULL) {
                 float var12 = 1.0625F;
                 GL11.glScalef(var12, -var12, -var12);
-                String var7 = "";
-                if (var4.hasNbt() && var4.getNbt().contains("SkullOwner", 8)) {
-                    var7 = var4.getNbt().getString("SkullOwner");
+                GameProfile var7 = null;
+                if (var4.hasNbt()) {
+                    NbtCompound var8 = var4.getNbt();
+                    if (var8.contains("SkullOwner", 10)) {
+                        var7 = NbtHelper.toGameProfile(var8.getCompound("SkullOwner"));
+                    } else if (var8.contains("SkullOwner", 8)) {
+                        var7 = new GameProfile(null, var8.getString("SkullOwner"));
+                    }
                 }
 
                 SkullBlockEntityRenderer.instance.method_4363(-0.5F, 0.0F, -0.5F, 1, 180.0F, var4.getData(), var7);
@@ -222,18 +230,18 @@ public class BipedEntityRenderer extends MobEntityRenderer {
             if (var3.getItem().method_3397()) {
                 for (int var20 = 0; var20 <= 1; var20++) {
                     int var22 = var3.getItem().getDisplayColor(var3, var20);
-                    float var23 = (var22 >> 16 & 0xFF) / 255.0F;
-                    float var24 = (var22 >> 8 & 0xFF) / 255.0F;
+                    float var24 = (var22 >> 16 & 0xFF) / 255.0F;
+                    float var25 = (var22 >> 8 & 0xFF) / 255.0F;
                     float var10 = (var22 & 0xFF) / 255.0F;
-                    GL11.glColor4f(var23, var24, var10, 1.0F);
+                    GL11.glColor4f(var24, var25, var10, 1.0F);
                     this.dispatcher.heldItemRenderer.method_5731(var1, var3, var20);
                 }
             } else {
                 int var19 = var3.getItem().getDisplayColor(var3, 0);
                 float var21 = (var19 >> 16 & 0xFF) / 255.0F;
-                float var8 = (var19 >> 8 & 0xFF) / 255.0F;
+                float var23 = (var19 >> 8 & 0xFF) / 255.0F;
                 float var9 = (var19 & 0xFF) / 255.0F;
-                GL11.glColor4f(var21, var8, var9, 1.0F);
+                GL11.glColor4f(var21, var23, var9, 1.0F);
                 this.dispatcher.heldItemRenderer.method_5731(var1, var3, 0);
             }
 

@@ -65,7 +65,6 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.util.CanSleepEnum;
 import net.minecraft.util.UseAction;
-import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -1637,7 +1636,7 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
     }
 
     public static UUID getUuidFromProfile(GameProfile var0) {
-        UUID var1 = Util.method_22398(var0.getId());
+        UUID var1 = var0.getId();
         if (var1 == null) {
             var1 = UUID.nameUUIDFromBytes(("OfflinePlayer:" + var0.getName()).getBytes(Charsets.UTF_8));
         }

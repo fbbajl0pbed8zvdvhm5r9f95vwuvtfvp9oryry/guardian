@@ -75,6 +75,7 @@ import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.ScreenHandlerListener;
 import net.minecraft.screen.VillagerScreenHandler;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.OperatorEntry;
 import net.minecraft.server.network.ServerPlayNetworkHandler;
 import net.minecraft.server.network.ServerPlayerInteractionManager;
 import net.minecraft.server.world.ServerWorld;
@@ -142,7 +143,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
         }
 
         this.server = var1;
-        this.statHandler = var1.getPlayerManager().method_8224(this.getTranslationKey());
+        this.statHandler = var1.getPlayerManager().createStatHandler(this);
         this.stepHeight = 0.0F;
         this.heightOffset = 0.0F;
         this.refreshPositionAndAngles(var6 + 0.5, var8, var7 + 0.5, 0.0F, 0.0F);
@@ -805,8 +806,15 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
     public boolean canUseCommand(int var1, String var2) {
         if ("seed".equals(var2) && !this.server.isDedicated()) {
             return true;
-        } else if (!"tell".equals(var2) && !"help".equals(var2) && !"me".equals(var2)) {
-            return this.server.getPlayerManager().method_8232(this.getTranslationKey()) ? this.server.getOpPermissionLevel() >= var1 : false;
+        }
+
+        if (!"tell".equals(var2) && !"help".equals(var2) && !"me".equals(var2)) {
+            if (this.server.getPlayerManager().isOperator(this.getGameProfile())) {
+                OperatorEntry var3 = (OperatorEntry)this.server.getPlayerManager().getOpList().get(this.getGameProfile());
+                return var3 != null ? var3.getPermissionLevel() >= var1 : this.server.getOpPermissionLevel() >= var1;
+            } else {
+                return false;
+            }
         } else {
             return true;
         }

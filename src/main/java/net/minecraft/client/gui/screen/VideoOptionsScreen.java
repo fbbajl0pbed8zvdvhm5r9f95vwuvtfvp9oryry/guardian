@@ -29,7 +29,6 @@ public class VideoOptionsScreen extends Screen {
         GameOption.GAMMA,
         GameOption.RENDER_CLOUDS,
         GameOption.PARTICLES,
-        GameOption.USE_SERVER_TEXTURES,
         GameOption.USE_FULLSCREEN,
         GameOption.ENABLE_VSYNC,
         GameOption.MIPMAP_LEVELS,

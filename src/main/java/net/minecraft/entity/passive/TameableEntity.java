@@ -1,5 +1,6 @@
 package net.minecraft.entity.passive;
 
+import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.LivingEntity;
@@ -7,6 +8,7 @@ import net.minecraft.entity.Tameable;
 import net.minecraft.entity.ai.goal.SitGoal;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.scoreboard.AbstractTeam;
+import net.minecraft.server.ServerConfigHandler;
 import net.minecraft.world.World;
 
 public abstract class TameableEntity extends AnimalEntity implements Tameable {
@@ -27,9 +29,9 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
     public void writeCustomDataToNbt(NbtCompound var1) {
         super.writeCustomDataToNbt(var1);
         if (this.getOwnerId() == null) {
-            var1.putString("Owner", "");
+            var1.putString("OwnerUUID", "");
         } else {
-            var1.putString("Owner", this.getOwnerId());
+            var1.putString("OwnerUUID", this.getOwnerId());
         }
 
         var1.putBoolean("Sitting", this.isSitting());
@@ -38,7 +40,14 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
     @Override
     public void readCustomDataFromNbt(NbtCompound var1) {
         super.readCustomDataFromNbt(var1);
-        String var2 = var1.getString("Owner");
+        String var2 = "";
+        if (var1.contains("OwnerUUID", 8)) {
+            var2 = var1.getString("OwnerUUID");
+        } else {
+            String var3 = var1.getString("Owner");
+            var2 = ServerConfigHandler.getPlayerUuidByName(var3);
+        }
+
         if (var2.length() > 0) {
             this.method_2713(var2);
             this.setTamed(true);
@@ -119,7 +128,16 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
     }
 
     public LivingEntity getOwner() {
-        return this.world.getPlayerByName(this.getOwnerId());
+        try {
+            UUID var1 = UUID.fromString(this.getOwnerId());
+            return var1 == null ? null : this.world.getPlayerByUuid(var1);
+        } catch (IllegalArgumentException var2) {
+            return null;
+        }
+    }
+
+    public boolean isOwner(LivingEntity var1) {
+        return var1 == this.getOwner();
     }
 
     public SitGoal getSitGoal() {

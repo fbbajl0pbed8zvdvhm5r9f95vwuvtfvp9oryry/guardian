@@ -1,5 +1,6 @@
 package net.minecraft.item;
 
+import com.mojang.authlib.GameProfile;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -11,6 +12,8 @@ import net.minecraft.client.Texture;
 import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtHelper;
 import net.minecraft.util.CommonI18n;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -73,12 +76,22 @@ public class SkullItem extends Item {
 
         BlockEntity var12 = var3.getBlockEntity(var4, var5, var6);
         if (var12 != null && var12 instanceof SkullBlockEntity) {
-            String var13 = "";
-            if (var1.hasNbt() && var1.getNbt().contains("SkullOwner", 8)) {
-                var13 = var1.getNbt().getString("SkullOwner");
+            if (var1.getData() == 3) {
+                GameProfile var13 = null;
+                if (var1.hasNbt()) {
+                    NbtCompound var14 = var1.getNbt();
+                    if (var14.contains("SkullOwner", 10)) {
+                        var13 = NbtHelper.toGameProfile(var14.getCompound("SkullOwner"));
+                    } else if (var14.contains("SkullOwner", 8)) {
+                        var13 = new GameProfile(null, var14.getString("SkullOwner"));
+                    }
+                }
+
+                ((SkullBlockEntity)var12).setOwnerAndType(var13);
+            } else {
+                ((SkullBlockEntity)var12).setSkullType(var1.getData());
             }
 
-            ((SkullBlockEntity)var12).method_22357(var1.getData(), var13);
             ((SkullBlockEntity)var12).setRotation(var11);
             ((SkullBlock)Blocks.SKULL).method_4176(var3, var4, var5, var6, (SkullBlockEntity)var12);
         }

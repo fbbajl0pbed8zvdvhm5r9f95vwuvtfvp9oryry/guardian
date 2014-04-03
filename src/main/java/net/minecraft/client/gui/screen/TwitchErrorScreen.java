@@ -105,7 +105,7 @@ public class TwitchErrorScreen extends Screen {
                     case UNKNOWN:
                     case LIBRARY_FAILURE:
                     case INITIALIZATION_FAILURE:
-                        this.setUrl("http://mojang.atlassian.net/browse/MC");
+                        this.setUrl("http://bugs.mojang.com/browse/MC");
                 }
             }
 

@@ -59,7 +59,7 @@ public class class_5016 extends Screen {
                 this.field_22534.setScreen(this.field_22632);
             } else if (var1.id == 0) {
                 Session var2 = this.field_22534.getSession();
-                class_5058 var3 = new class_5058(var2.getSessionId(), var2.getUsername(), "1.7.5", MinecraftClient.getInstance().getNetworkProxy());
+                class_5058 var3 = new class_5058(var2.getSessionId(), var2.getUsername(), "1.7.6-pre1", MinecraftClient.getInstance().getNetworkProxy());
                 if (this.field_22629.getText() == null || this.field_22629.getText().isEmpty()) {
                     return;
                 }
@@ -101,6 +101,10 @@ public class class_5016 extends Screen {
 
         if (var2 == 28 || var2 == 156) {
             this.method_21930((ButtonWidget)this.field_22537.get(0));
+        }
+
+        if (var2 == 1) {
+            this.field_22534.setScreen(this.field_22632);
         }
     }
 

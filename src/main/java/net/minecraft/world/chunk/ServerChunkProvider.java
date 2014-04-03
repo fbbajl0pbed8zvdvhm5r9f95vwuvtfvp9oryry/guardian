@@ -1,5 +1,6 @@
 package net.minecraft.world.chunk;
 
+import com.google.common.collect.Lists;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -170,16 +171,17 @@ public class ServerChunkProvider implements ChunkProvider {
     @Override
     public boolean saveChunks(boolean var1, ProgressListener var2) {
         int var3 = 0;
+        ArrayList var4 = Lists.newArrayList(this.chunks);
 
-        for (int var4 = 0; var4 < this.chunks.size(); var4++) {
-            Chunk var5 = (Chunk)this.chunks.get(var4);
+        for (int var5 = 0; var5 < var4.size(); var5++) {
+            Chunk var6 = (Chunk)var4.get(var5);
             if (var1) {
-                this.saveEntities(var5);
+                this.saveEntities(var6);
             }
 
-            if (var5.shouldSave(var1)) {
-                this.saveChunk(var5);
-                var5.modified = false;
+            if (var6.shouldSave(var1)) {
+                this.saveChunk(var6);
+                var6.modified = false;
                 if (++var3 == 24 && !var1) {
                     return false;
                 }
@@ -203,12 +205,15 @@ public class ServerChunkProvider implements ChunkProvider {
                 if (!this.chunksToUnload.isEmpty()) {
                     Long var2 = (Long)this.chunksToUnload.iterator().next();
                     Chunk var3 = (Chunk)this.chunkStorage.get(var2);
-                    var3.unloadFromWorld();
-                    this.saveChunk(var3);
-                    this.saveEntities(var3);
+                    if (var3 != null) {
+                        var3.unloadFromWorld();
+                        this.saveChunk(var3);
+                        this.saveEntities(var3);
+                        this.chunks.remove(var3);
+                    }
+
                     this.chunksToUnload.remove(var2);
                     this.chunkStorage.remove(var2);
-                    this.chunks.remove(var3);
                 }
             }
 

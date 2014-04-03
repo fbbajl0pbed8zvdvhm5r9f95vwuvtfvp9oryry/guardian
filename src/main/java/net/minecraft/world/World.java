@@ -8,6 +8,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
+import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.AbstractFluidBlock;
@@ -2534,29 +2535,41 @@ public abstract class World implements BlockView {
 
     public PlayerEntity getPlayerByName(String var1) {
         for (int var2 = 0; var2 < this.playerEntities.size(); var2++) {
-            if (var1.equals(((PlayerEntity)this.playerEntities.get(var2)).getTranslationKey())) {
-                return (PlayerEntity)this.playerEntities.get(var2);
+            PlayerEntity var3 = (PlayerEntity)this.playerEntities.get(var2);
+            if (var1.equals(var3.getTranslationKey())) {
+                return var3;
             }
         }
 
         return null;
     }
 
-    public void readSaveLock() {
-        this.saveHandler.readSessionLock();
+    public PlayerEntity getPlayerByUuid(UUID var1) {
+        for (int var2 = 0; var2 < this.playerEntities.size(); var2++) {
+            PlayerEntity var3 = (PlayerEntity)this.playerEntities.get(var2);
+            if (var1.equals(var3.getUuid())) {
+                return var3;
+            }
+        }
+
+        return null;
     }
 
     @Environment(EnvType.CLIENT)
     public void disconnect() {
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setTime(long var1) {
-        this.levelProperties.setTime(var1);
+    public void readSaveLock() {
+        this.saveHandler.readSessionLock();
     }
 
     public long getSeed() {
         return this.levelProperties.getSeed();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setTime(long var1) {
+        this.levelProperties.setTime(var1);
     }
 
     public long getLastUpdateTime() {
@@ -2579,6 +2592,10 @@ public abstract class World implements BlockView {
         this.levelProperties.setSpawnPos(var1, var2, var3);
     }
 
+    public boolean method_3637(PlayerEntity var1, int var2, int var3, int var4) {
+        return true;
+    }
+
     @Environment(EnvType.CLIENT)
     public void loadEntity(Entity var1) {
         int var2 = MathHelper.floor(var1.x / 16.0);
@@ -2594,10 +2611,6 @@ public abstract class World implements BlockView {
         if (!this.loadedEntities.contains(var1)) {
             this.loadedEntities.add(var1);
         }
-    }
-
-    public boolean method_3637(PlayerEntity var1, int var2, int var3, int var4) {
-        return true;
     }
 
     public void sendEntityStatus(Entity var1, byte var2) {
@@ -2630,24 +2643,24 @@ public abstract class World implements BlockView {
         return (this.thunderGradientPrev + (this.thunderGradient - this.thunderGradientPrev) * var1) * this.getRainGradient(var1);
     }
 
-    public float getRainGradient(float var1) {
-        return this.rainGradientPrev + (this.rainGradient - this.rainGradientPrev) * var1;
-    }
-
     @Environment(EnvType.CLIENT)
     public void setThunderGradient(float var1) {
         this.thunderGradientPrev = var1;
         this.thunderGradient = var1;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setRainGradient(float var1) {
-        this.rainGradientPrev = var1;
-        this.rainGradient = var1;
+    public float getRainGradient(float var1) {
+        return this.rainGradientPrev + (this.rainGradient - this.rainGradientPrev) * var1;
     }
 
     public boolean isThundering() {
         return this.getThunderGradient(1.0F) > 0.9;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setRainGradient(float var1) {
+        this.rainGradientPrev = var1;
+        this.rainGradient = var1;
     }
 
     public boolean isRaining() {
@@ -2733,17 +2746,6 @@ public abstract class World implements BlockView {
         return this.getChunkProvider().getFeatureLocation(this, var1, var2, var3, var4);
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean isEmpty() {
-        return false;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public double getHorizonHeight() {
-        return this.levelProperties.getGeneratorType() == LevelGeneratorType.FLAT ? 0.0 : 63.0;
-    }
-
     public CrashReportSection addToCrashReport(CrashReport var1) {
         CrashReportSection var2 = var1.addElement("Affected level", 1);
         var2.add("Level name", this.levelProperties == null ? "????" : this.levelProperties.getLevelName());
@@ -2757,6 +2759,17 @@ public abstract class World implements BlockView {
         }
 
         return var2;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean isEmpty() {
+        return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public double getHorizonHeight() {
+        return this.levelProperties.getGeneratorType() == LevelGeneratorType.FLAT ? 0.0 : 63.0;
     }
 
     public void method_3698(int var1, int var2, int var3, int var4, int var5) {
@@ -2774,12 +2787,12 @@ public abstract class World implements BlockView {
         return this.calender;
     }
 
-    public Scoreboard getScoreboard() {
-        return this.scoreboard;
-    }
-
     @Environment(EnvType.CLIENT)
     public void addFireworkParticle(double var1, double var3, double var5, double var7, double var9, double var11, NbtCompound var13) {
+    }
+
+    public Scoreboard getScoreboard() {
+        return this.scoreboard;
     }
 
     public void method_4725(int var1, int var2, int var3, Block var4) {

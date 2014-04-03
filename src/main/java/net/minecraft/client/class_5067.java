@@ -5,10 +5,12 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5068;
 import net.minecraft.class_5086;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
@@ -70,6 +72,7 @@ public class class_5067 extends class_5080 {
             var1.field_22855 = class_5086.method_22350("owner", var0, null);
             if (var0.get("invited").isJsonArray()) {
                 var1.field_22856 = method_22319(var0.get("invited").getAsJsonArray());
+                method_22323(var1);
             } else {
                 var1.field_22856 = new ArrayList();
             }
@@ -85,6 +88,10 @@ public class class_5067 extends class_5080 {
         }
 
         return var1;
+    }
+
+    private static void method_22323(class_5067 var0) {
+        Collections.sort(var0.field_22856, new class_5068());
     }
 
     private static List method_22319(JsonArray var0) {

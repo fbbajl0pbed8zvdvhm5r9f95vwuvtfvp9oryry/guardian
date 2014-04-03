@@ -310,7 +310,7 @@ public class WolfEntity extends TameableEntity {
                 }
             }
 
-            if (var1.getTranslationKey().equalsIgnoreCase(this.getOwnerId()) && !this.world.isClient && !this.isBreedingItem(var2)) {
+            if (this.isOwner(var1) && !this.world.isClient && !this.isBreedingItem(var2)) {
                 this.sitGoal.setEnabledWithOwner(!this.isSitting());
                 this.jumping = false;
                 this.method_2684(null);
@@ -333,7 +333,7 @@ public class WolfEntity extends TameableEntity {
                     this.setTarget(null);
                     this.sitGoal.setEnabledWithOwner(true);
                     this.setHealth(20.0F);
-                    this.method_2713(var1.getTranslationKey());
+                    this.method_2713(var1.getUuid().toString());
                     this.showEmoteParticle(true);
                     this.world.sendEntityStatus(this, (byte)7);
                 } else {

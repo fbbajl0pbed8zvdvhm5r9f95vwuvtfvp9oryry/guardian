@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screen;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.screen.multiplayer.ServerResourcePackMode;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.network.ServerInfo;
@@ -10,10 +11,11 @@ import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public class AddServerScreen extends Screen {
-    private Screen parent;
+    private final Screen parent;
+    private final ServerInfo server;
     private TextFieldWidget addressField;
     private TextFieldWidget serverNameField;
-    private ServerInfo server;
+    private ButtonWidget resourcePackOptionButton;
 
     public AddServerScreen(Screen var1, ServerInfo var2) {
         this.parent = var1;
@@ -30,8 +32,17 @@ public class AddServerScreen extends Screen {
     public void method_21947() {
         Keyboard.enableRepeatEvents(true);
         this.field_22537.clear();
-        this.field_22537.add(new ButtonWidget(0, this.field_22535 / 2 - 100, this.field_22536 / 4 + 96 + 12, I18n.translate("addServer.add")));
-        this.field_22537.add(new ButtonWidget(1, this.field_22535 / 2 - 100, this.field_22536 / 4 + 120 + 12, I18n.translate("gui.cancel")));
+        this.field_22537.add(new ButtonWidget(0, this.field_22535 / 2 - 100, this.field_22536 / 4 + 96 + 18, I18n.translate("addServer.add")));
+        this.field_22537.add(new ButtonWidget(1, this.field_22535 / 2 - 100, this.field_22536 / 4 + 120 + 18, I18n.translate("gui.cancel")));
+        this.field_22537
+            .add(
+                this.resourcePackOptionButton = new ButtonWidget(
+                    2,
+                    this.field_22535 / 2 - 100,
+                    this.field_22536 / 4 + 72,
+                    I18n.translate("addServer.resourcePack") + ": " + this.server.method_6849().getText().asFormattedString()
+                )
+            );
         this.serverNameField = new TextFieldWidget(this.field_22540, this.field_22535 / 2 - 100, 66, 200, 20);
         this.serverNameField.setFocused(true);
         this.serverNameField.setText(this.server.name);
@@ -51,7 +62,12 @@ public class AddServerScreen extends Screen {
     @Override
     protected void method_21930(ButtonWidget var1) {
         if (var1.field_22511) {
-            if (var1.id == 1) {
+            if (var1.id == 2) {
+                this.server.method_6846(ServerResourcePackMode.values()[(this.server.method_6849().ordinal() + 1) % ServerResourcePackMode.values().length]);
+                this.resourcePackOptionButton.field_22510 = I18n.translate("addServer.resourcePack")
+                    + ": "
+                    + this.server.method_6849().getText().asFormattedString();
+            } else if (var1.id == 1) {
                 this.parent.method_22355(false, 0);
             } else if (var1.id == 0) {
                 this.server.name = this.serverNameField.getText();

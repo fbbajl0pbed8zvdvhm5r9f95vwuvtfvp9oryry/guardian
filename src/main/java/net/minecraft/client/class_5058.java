@@ -6,6 +6,7 @@ import java.net.URISyntaxException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.class_5057;
+import net.minecraft.class_5073;
 import net.minecraft.class_5077;
 
 @Environment(EnvType.CLIENT)
@@ -118,6 +119,26 @@ public class class_5058 {
         String var3 = "/minigames/$WORLD_ID".replace("$WORLD_ID", String.valueOf(var1));
         String var4 = this.method_22270("worlds" + var3);
         return Boolean.valueOf(this.method_22261(class_5060.method_22298(var4)));
+    }
+
+    public class_5073 method_22281(long var1) {
+        String var3 = "/$WORLD_ID".replace("$WORLD_ID", String.valueOf(var1));
+        String var4 = this.method_22270("ops" + var3);
+        return class_5073.method_22331(this.method_22261(class_5060.method_22294(var4)));
+    }
+
+    public class_5073 method_22276(long var1, String var3) {
+        String var4 = class_5057.method_22253("profileName", var3).method_22254();
+        String var5 = "/$WORLD_ID".replace("$WORLD_ID", String.valueOf(var1));
+        String var6 = this.method_22263("ops" + var5, var4);
+        return class_5073.method_22331(this.method_22261(class_5060.method_22302(var6, "")));
+    }
+
+    public class_5073 method_22279(long var1, String var3) {
+        String var4 = class_5057.method_22253("profileName", var3).method_22254();
+        String var5 = "/$WORLD_ID".replace("$WORLD_ID", String.valueOf(var1));
+        String var6 = this.method_22263("ops" + var5, var4);
+        return class_5073.method_22331(this.method_22261(class_5060.method_22298(var6)));
     }
 
     public Boolean method_22284(long var1) {

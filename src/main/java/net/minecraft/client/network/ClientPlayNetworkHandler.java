@@ -46,6 +46,7 @@ import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen;
 import net.minecraft.client.gui.screen.ingame.VillagerTradingScreen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
+import net.minecraft.client.gui.screen.multiplayer.ServerResourcePackMode;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.particle.DamageParticle;
 import net.minecraft.client.particle.ItemPickupParticle;
@@ -1192,20 +1193,18 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
             this.client.field_3805.method_5711(new String(var1.getPayload(), Charsets.UTF_8));
         } else if ("MC|RPack".equals(var1.getChannel())) {
             String var12 = new String(var1.getPayload(), Charsets.UTF_8);
-            if (this.client.options.field_22910) {
-                if (this.client.getCurrentServerEntry() != null && this.client.getCurrentServerEntry().acceptedResourcePack()) {
-                    this.client.getResourcePackLoader().method_7036(var12);
-                } else if (this.client.getCurrentServerEntry() == null || this.client.getCurrentServerEntry().shouldAskForResourcePack()) {
-                    this.client
-                        .setScreen(
-                            new ConfirmScreen(
-                                new class_1846(this, var12),
-                                I18n.translate("multiplayer.texturePrompt.line1"),
-                                I18n.translate("multiplayer.texturePrompt.line2"),
-                                0
-                            )
-                        );
-                }
+            if (this.client.getCurrentServerEntry() != null && this.client.getCurrentServerEntry().method_6849() == ServerResourcePackMode.ENABLED) {
+                this.client.getResourcePackLoader().method_7036(var12);
+            } else if (this.client.getCurrentServerEntry() == null || this.client.getCurrentServerEntry().method_6849() == ServerResourcePackMode.PROMPT) {
+                this.client
+                    .setScreen(
+                        new ConfirmScreen(
+                            new class_1846(this, var12),
+                            I18n.translate("multiplayer.texturePrompt.line1"),
+                            I18n.translate("multiplayer.texturePrompt.line2"),
+                            0
+                        )
+                    );
             }
         }
     }

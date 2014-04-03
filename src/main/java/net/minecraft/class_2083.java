@@ -9,6 +9,7 @@ import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 import com.mojang.authlib.GameProfile;
 import java.lang.reflect.Type;
+import java.util.UUID;
 import net.minecraft.util.JsonHelper;
 
 public class class_2083 implements JsonDeserializer, JsonSerializer {
@@ -22,7 +23,8 @@ public class class_2083 implements JsonDeserializer, JsonSerializer {
 
                 for (int var8 = 0; var8 < var7.length; var8++) {
                     JsonObject var9 = JsonHelper.asObject(var6.get(var8), "player[" + var8 + "]");
-                    var7[var8] = new GameProfile(JsonHelper.getString(var9, "id"), JsonHelper.getString(var9, "name"));
+                    String var10 = JsonHelper.getString(var9, "id");
+                    var7[var8] = new GameProfile(UUID.fromString(var10), JsonHelper.getString(var9, "name"));
                 }
 
                 var5.method_8078(var7);
@@ -41,7 +43,8 @@ public class class_2083 implements JsonDeserializer, JsonSerializer {
 
             for (int var6 = 0; var6 < var1.method_8080().length; var6++) {
                 JsonObject var7 = new JsonObject();
-                var7.addProperty("id", var1.method_8080()[var6].getId());
+                UUID var8 = var1.method_8080()[var6].getId();
+                var7.addProperty("id", var8 == null ? "" : var8.toString());
                 var7.addProperty("name", var1.method_8080()[var6].getName());
                 var5.add(var7);
             }

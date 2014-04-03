@@ -1,11 +1,13 @@
 package net.minecraft.server.dedicated.command;
 
+import com.mojang.authlib.GameProfile;
 import java.util.List;
-import net.minecraft.class_5089;
 import net.minecraft.command.AbstractCommand;
+import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.entity.player.ServerPlayerEntity;
+import net.minecraft.server.BannedPlayerEntry;
 import net.minecraft.server.MinecraftServer;
 
 public class BanCommand extends AbstractCommand {
@@ -26,22 +28,28 @@ public class BanCommand extends AbstractCommand {
 
     @Override
     public boolean isAccessible(CommandSource var1) {
-        return MinecraftServer.getServer().getPlayerManager().method_8233().method_22390() && super.isAccessible(var1);
+        return MinecraftServer.getServer().getPlayerManager().getUserBanList().isEnabled() && super.isAccessible(var1);
     }
 
     @Override
     public void execute(CommandSource var1, String[] var2) {
         if (var2.length >= 1 && var2[0].length() > 0) {
-            ServerPlayerEntity var3 = MinecraftServer.getServer().getPlayerManager().getPlayer(var2[0]);
-            class_5089 var4 = new class_5089(var2[0]);
-            var4.method_22376(var1.getTranslationKey());
-            if (var2.length >= 2) {
-                var4.method_22379(method_4635(var1, var2, 1).asUnformattedString());
+            MinecraftServer var3 = MinecraftServer.getServer();
+            GameProfile var4 = var3.getUserCache().findByName(var2[0]);
+            if (var4 == null) {
+                throw new CommandException("commands.ban.failed", var2[0]);
             }
 
-            MinecraftServer.getServer().getPlayerManager().method_8233().method_22388(var4);
-            if (var3 != null) {
-                var3.networkHandler.disconnect("You are banned from this server.");
+            String var5 = null;
+            if (var2.length >= 2) {
+                var5 = method_4635(var1, var2, 1).asUnformattedString();
+            }
+
+            BannedPlayerEntry var6 = new BannedPlayerEntry(var4, null, var1.getTranslationKey(), null, var5);
+            var3.getPlayerManager().getUserBanList().add(var6);
+            ServerPlayerEntity var7 = var3.getPlayerManager().getPlayer(var2[0]);
+            if (var7 != null) {
+                var7.networkHandler.disconnect("You are banned from this server.");
             }
 
             run(var1, this, "commands.ban.success", var2[0]);

@@ -163,7 +163,7 @@ public class OcelotEntity extends TameableEntity {
     public boolean method_2537(PlayerEntity var1) {
         ItemStack var2 = var1.inventory.getMainHandStack();
         if (this.isTamed()) {
-            if (var1.getTranslationKey().equalsIgnoreCase(this.getOwnerId()) && !this.world.isClient && !this.isBreedingItem(var2)) {
+            if (this.isOwner(var1) && !this.world.isClient && !this.isBreedingItem(var2)) {
                 this.sitGoal.setEnabledWithOwner(!this.isSitting());
             }
         } else if (this.field_3705.isActive() && var2 != null && var2.getItem() == Items.RAW_FISH && var1.squaredDistanceTo(this) < 9.0) {
@@ -179,7 +179,7 @@ public class OcelotEntity extends TameableEntity {
                 if (this.random.nextInt(3) == 0) {
                     this.setTamed(true);
                     this.setCatVariant(1 + this.world.random.nextInt(3));
-                    this.method_2713(var1.getTranslationKey());
+                    this.method_2713(var1.getUuid().toString());
                     this.showEmoteParticle(true);
                     this.sitGoal.setEnabledWithOwner(true);
                     this.world.sendEntityStatus(this, (byte)7);

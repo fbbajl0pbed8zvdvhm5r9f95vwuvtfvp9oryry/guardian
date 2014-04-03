@@ -51,7 +51,7 @@ public class class_5056 extends Screen {
 
     private void method_22246(long var1) {
         Session var3 = this.field_22534.getSession();
-        class_5058 var4 = new class_5058(var3.getSessionId(), var3.getUsername(), "1.7.5", MinecraftClient.getInstance().getNetworkProxy());
+        class_5058 var4 = new class_5058(var3.getSessionId(), var3.getUsername(), "1.7.6-pre1", MinecraftClient.getInstance().getNetworkProxy());
 
         try {
             class_5078 var5 = var4.method_22288(var1);
@@ -86,6 +86,13 @@ public class class_5056 extends Screen {
         }
     }
 
+    @Override
+    protected void method_21924(char var1, int var2) {
+        if (var2 == 1) {
+            this.field_22534.setScreen(this.field_22821);
+        }
+    }
+
     private String method_22249() {
         String var1 = this.field_22534.getSession().getSessionId();
         String[] var2 = var1.split(":");
@@ -101,10 +108,6 @@ public class class_5056 extends Screen {
         } catch (Throwable var5) {
             field_22820.error("Couldn't open link");
         }
-    }
-
-    @Override
-    protected void method_21924(char var1, int var2) {
     }
 
     @Override

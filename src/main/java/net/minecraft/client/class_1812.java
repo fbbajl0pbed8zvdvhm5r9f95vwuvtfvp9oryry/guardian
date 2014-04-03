@@ -39,7 +39,7 @@ class class_1812 extends Thread {
                         ConnectScreen.method_1212(this.field_7758), this.field_7758.field_22534, ConnectScreen.method_5130(this.field_7758)
                     )
                 );
-            ConnectScreen.method_1212(this.field_7758).send(new HandshakeC2SPacket(4, this.field_7756, this.field_7757, NetworkState.LOGIN));
+            ConnectScreen.method_1212(this.field_7758).send(new HandshakeC2SPacket(5, this.field_7756, this.field_7757, NetworkState.LOGIN));
             ConnectScreen.method_1212(this.field_7758).send(new LoginHelloC2SPacket(this.field_7758.field_22534.getSession().getProfile()));
         } catch (UnknownHostException var5) {
             if (ConnectScreen.method_1210(this.field_7758)) {

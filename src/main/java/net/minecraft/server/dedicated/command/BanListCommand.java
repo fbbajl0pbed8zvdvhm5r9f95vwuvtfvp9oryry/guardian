@@ -21,8 +21,8 @@ public class BanListCommand extends AbstractCommand {
     @Override
     public boolean isAccessible(CommandSource var1) {
         return (
-                MinecraftServer.getServer().getPlayerManager().method_2008().method_22390()
-                    || MinecraftServer.getServer().getPlayerManager().method_8233().method_22390()
+                MinecraftServer.getServer().getPlayerManager().getIpBanList().isEnabled()
+                    || MinecraftServer.getServer().getPlayerManager().getUserBanList().isEnabled()
             )
             && super.isAccessible(var1);
     }
@@ -35,13 +35,13 @@ public class BanListCommand extends AbstractCommand {
     @Override
     public void execute(CommandSource var1, String[] var2) {
         if (var2.length >= 1 && var2[0].equalsIgnoreCase("ips")) {
-            var1.sendMessage(new TranslatableText("commands.banlist.ips", MinecraftServer.getServer().getPlayerManager().method_2008().method_22393().size()));
-            var1.sendMessage(new LiteralText(concat(MinecraftServer.getServer().getPlayerManager().method_2008().method_22393().keySet().toArray())));
+            var1.sendMessage(new TranslatableText("commands.banlist.ips", MinecraftServer.getServer().getPlayerManager().getIpBanList().getNames().length));
+            var1.sendMessage(new LiteralText(concat(MinecraftServer.getServer().getPlayerManager().getIpBanList().getNames())));
         } else {
             var1.sendMessage(
-                new TranslatableText("commands.banlist.players", MinecraftServer.getServer().getPlayerManager().method_8233().method_22393().size())
+                new TranslatableText("commands.banlist.players", MinecraftServer.getServer().getPlayerManager().getUserBanList().getNames().length)
             );
-            var1.sendMessage(new LiteralText(concat(MinecraftServer.getServer().getPlayerManager().method_8233().method_22393().keySet().toArray())));
+            var1.sendMessage(new LiteralText(concat(MinecraftServer.getServer().getPlayerManager().getUserBanList().getNames())));
         }
     }
 

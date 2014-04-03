@@ -67,6 +67,9 @@ public class class_5019 extends Screen {
 
     @Override
     protected void method_21924(char var1, int var2) {
+        if (var2 == 1) {
+            this.method_22047();
+        }
     }
 
     @Override
@@ -83,11 +86,15 @@ public class class_5019 extends Screen {
     @Override
     protected void method_21930(ButtonWidget var1) {
         if (var1.id == 666 || var1.id == 667) {
-            this.field_22658 = true;
-            this.field_22534.setScreen(this.field_22653);
+            this.method_22047();
         }
 
         this.field_22660.method_22049(var1);
+    }
+
+    private void method_22047() {
+        this.field_22658 = true;
+        this.field_22534.setScreen(this.field_22653);
     }
 
     @Override

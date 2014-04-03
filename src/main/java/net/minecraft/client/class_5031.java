@@ -83,11 +83,11 @@ class class_5031 extends class_5021 {
             GL11.glPushMatrix();
             this.field_22741.method_21883(var2 + 10, var3 + 6, 0, 146, 40, 20);
             GL11.glPopMatrix();
-            float var11 = 0.5F + (1.0F + MathHelper.sin(class_5029.method_22156(this.field_22741) * 0.25F)) * 0.25F;
-            int var12 = 0xFF000000 | (int)(127.0F * var11) << 16 | (int)(255.0F * var11) << 8 | (int)(127.0F * var11);
+            float var12 = 0.5F + (1.0F + MathHelper.sin(class_5029.method_22156(this.field_22741) * 0.25F)) * 0.25F;
+            int var13 = 0xFF000000 | (int)(127.0F * var12) << 16 | (int)(255.0F * var12) << 8 | (int)(127.0F * var12);
             this.field_22741
                 .method_21881(
-                    class_5029.method_22157(this.field_22741), I18n.translate("mco.selectServer.uninitialized"), var2 + 10 + 40 + 75, var3 + 12, var12
+                    class_5029.method_22157(this.field_22741), I18n.translate("mco.selectServer.uninitialized"), var2 + 10 + 40 + 75, var3 + 12, var13
                 );
         } else {
             if (var4.method_22317(MinecraftClient.getTime())) {
@@ -112,32 +112,36 @@ class class_5031 extends class_5021 {
                 class_5029.method_22140(this.field_22741, var2 + var6, var3 + var7, this.field_22667, this.field_22668);
             }
 
-            this.field_22741
-                .method_21884(
-                    class_5029.method_22161(this.field_22741),
-                    var4.field_22865,
-                    var2 + 200 - class_5029.method_22163(this.field_22741).getStringWidth(var4.field_22865),
-                    var3 + 1,
-                    8421504
-                );
+            String var8 = "§70";
+            if (!var4.field_22865.equals(var8)) {
+                this.field_22741
+                    .method_21884(
+                        class_5029.method_22161(this.field_22741),
+                        var4.field_22865,
+                        var2 + 200 - class_5029.method_22163(this.field_22741).getStringWidth(var4.field_22865),
+                        var3 + 1,
+                        8421504
+                    );
+            }
+
             if (var4.field_22859) {
-                int var8 = 9206892;
+                int var9 = 9206892;
                 if (class_5029.method_22156(this.field_22741) % 10 < 5) {
-                    var8 = 13413468;
+                    var9 = 13413468;
                 }
 
-                String var9 = I18n.translate("mco.selectServer.minigame") + " ";
-                int var10 = class_5029.method_22165(this.field_22741).getStringWidth(var9);
-                this.field_22741.method_21884(class_5029.method_22167(this.field_22741), var9, var2 + 2, var3 + 12, var8);
-                this.field_22741.method_21884(class_5029.method_22169(this.field_22741), var4.method_22316(), var2 + 2 + var10, var3 + 12, 7105644);
+                String var10 = I18n.translate("mco.selectServer.minigame") + " ";
+                int var11 = class_5029.method_22165(this.field_22741).getStringWidth(var10);
+                this.field_22741.method_21884(class_5029.method_22167(this.field_22741), var10, var2 + 2, var3 + 12, var9);
+                this.field_22741.method_21884(class_5029.method_22169(this.field_22741), var4.method_22316(), var2 + 2 + var11, var3 + 12, 7105644);
             } else {
                 this.field_22741.method_21884(class_5029.method_22171(this.field_22741), var4.method_22316(), var2 + 2, var3 + 12, 7105644);
             }
 
             this.field_22741.method_21884(class_5029.method_22173(this.field_22741), var4.field_22855, var2 + 2, var3 + 12 + 11, 5000268);
-            Identifier var13 = AbstractClientPlayerEntity.getSkinId(var4.field_22855);
-            AbstractClientPlayerEntity.getCapeTexture(var13, var4.field_22855);
-            class_5029.method_22175(this.field_22741).getTextureManager().bindTexture(var13);
+            Identifier var14 = AbstractClientPlayerEntity.getSkinId(var4.field_22855);
+            AbstractClientPlayerEntity.loadSkin(var14, var4.field_22855);
+            class_5029.method_22175(this.field_22741).getTextureManager().bindTexture(var14);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             DrawableHelper.method_21876(var2 - 36, var3, 8.0F, 8.0F, 8, 8, 32, 32, 64.0F, 32.0F);
         }

@@ -59,12 +59,23 @@ public class class_5022 extends Screen {
             if (var1.id == 1) {
                 this.method_22088();
             } else if (var1.id == 0) {
-                this.field_22684.method_22237(null);
-                this.field_22534.setScreen(this.field_22684);
+                this.method_22086();
             } else {
                 this.field_22687.method_22064(var1);
             }
         }
+    }
+
+    @Override
+    protected void method_21924(char var1, int var2) {
+        if (var2 == 1) {
+            this.method_22086();
+        }
+    }
+
+    private void method_22086() {
+        this.field_22684.method_22237(null);
+        this.field_22534.setScreen(this.field_22684);
     }
 
     private void method_22088() {

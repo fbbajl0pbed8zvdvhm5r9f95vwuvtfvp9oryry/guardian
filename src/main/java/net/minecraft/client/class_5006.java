@@ -44,7 +44,7 @@ public class class_5006 extends Screen {
 
     private void method_21991() {
         Session var1 = this.field_22534.getSession();
-        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.5", MinecraftClient.getInstance().getNetworkProxy());
+        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.6-pre1", MinecraftClient.getInstance().getNetworkProxy());
         class_5047.field_22791.submit(new class_5007(this, var2));
     }
 
@@ -64,6 +64,9 @@ public class class_5006 extends Screen {
 
     @Override
     protected void method_21924(char var1, int var2) {
+        if (var2 == 1) {
+            this.field_22534.setScreen(this.field_22568);
+        }
     }
 
     @Override

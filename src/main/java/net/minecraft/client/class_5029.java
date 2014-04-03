@@ -76,7 +76,7 @@ public class class_5029 extends Screen {
             );
         this.field_22537
             .add(this.field_22738 = new ButtonWidget(2, this.field_22535 / 2 - 48, this.field_22536 - 28, 102, 20, I18n.translate("mco.selectServer.buy")));
-        this.field_22537.add(new ButtonWidget(0, this.field_22535 / 2 + 58, this.field_22536 - 28, 102, 20, I18n.translate("gui.cancel")));
+        this.field_22537.add(new ButtonWidget(0, this.field_22535 / 2 + 58, this.field_22536 - 28, 102, 20, I18n.translate("gui.back")));
         class_5067 var1 = this.method_22117(this.field_22734);
         this.field_22737.field_22511 = var1 != null && var1.field_22854 == class_5070.OPEN && !var1.field_22858;
         this.field_22735.field_22511 = var1 != null
@@ -222,7 +222,7 @@ public class class_5029 extends Screen {
 
     private class_5067 method_22132(long var1) {
         Session var3 = this.field_22534.getSession();
-        class_5058 var4 = new class_5058(var3.getSessionId(), var3.getUsername(), "1.7.5", MinecraftClient.getInstance().getNetworkProxy());
+        class_5058 var4 = new class_5058(var3.getSessionId(), var3.getUsername(), "1.7.6-pre1", MinecraftClient.getInstance().getNetworkProxy());
 
         try {
             return var4.method_22257(var1);
@@ -240,10 +240,13 @@ public class class_5029 extends Screen {
         if (var2 == 59) {
             this.field_22534.options.hideServerAddress = !this.field_22534.options.hideServerAddress;
             this.field_22534.options.save();
-        } else if (var2 != 28 && var2 != 156) {
-            super.method_21924(var1, var2);
-        } else {
+        } else if (var2 == 28 || var2 == 156) {
             this.method_21930((ButtonWidget)this.field_22537.get(0));
+        } else if (var2 == 1) {
+            this.method_22166();
+            this.field_22534.setScreen(this.field_22732);
+        } else {
+            super.method_21924(var1, var2);
         }
     }
 

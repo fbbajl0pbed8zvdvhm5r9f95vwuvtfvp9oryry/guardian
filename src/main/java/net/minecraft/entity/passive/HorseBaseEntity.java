@@ -997,7 +997,7 @@ public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryList
     }
 
     public boolean bondWithPlayer(PlayerEntity var1) {
-        this.method_6234(var1.getTranslationKey());
+        this.method_6234(var1.getUuid().toString());
         this.setTame(true);
         return true;
     }
@@ -1080,7 +1080,7 @@ public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryList
         var1.putInt("Variant", this.getVariant());
         var1.putInt("Temper", this.getTemper());
         var1.putBoolean("Tame", this.isTame());
-        var1.putString("OwnerName", this.getOwnerUuid());
+        var1.putString("OwnerUUID", this.getOwnerUuid());
         if (this.hasChest()) {
             NbtList var2 = new NbtList();
 
@@ -1117,8 +1117,8 @@ public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryList
         this.setVariant(var1.getInt("Variant"));
         this.setTemper(var1.getInt("Temper"));
         this.setTame(var1.getBoolean("Tame"));
-        if (var1.contains("OwnerName", 8)) {
-            this.method_6234(var1.getString("OwnerName"));
+        if (var1.contains("OwnerUUID", 8)) {
+            this.method_6234(var1.getString("OwnerUUID"));
         }
 
         EntityAttributeInstance var2 = this.getAttributeContainer().get("Speed");

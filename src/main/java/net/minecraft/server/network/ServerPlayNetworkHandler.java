@@ -11,7 +11,6 @@ import java.util.Random;
 import net.minecraft.class_2055;
 import net.minecraft.class_2062;
 import net.minecraft.class_2108;
-import net.minecraft.class_5089;
 import net.minecraft.advancement.AchievementsAndCriterions;
 import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
@@ -70,6 +69,7 @@ import net.minecraft.screen.AnvilScreenHandler;
 import net.minecraft.screen.BeaconScreenHandler;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.VillagerScreenHandler;
+import net.minecraft.server.BannedPlayerEntry;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.LiteralText;
@@ -556,7 +556,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketListener {
             }
 
             this.messageCooldown += 20;
-            if (this.messageCooldown > 200 && !this.server.getPlayerManager().method_8232(this.player.getTranslationKey())) {
+            if (this.messageCooldown > 200 && !this.server.getPlayerManager().isOperator(this.player.getGameProfile())) {
                 this.disconnect("disconnect.spam");
             }
         }
@@ -638,9 +638,10 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketListener {
                         this.player.networkHandler.disconnect("You have died. Game over, man, it's game over!");
                         this.server.method_2980();
                     } else {
-                        class_5089 var3 = new class_5089(this.player.getTranslationKey());
-                        var3.method_22379("Death in Hardcore");
-                        this.server.getPlayerManager().method_8233().method_22388(var3);
+                        BannedPlayerEntry var3 = new BannedPlayerEntry(
+                            this.player.getGameProfile(), null, "(You just lost the game)", null, "Death in Hardcore"
+                        );
+                        this.server.getPlayerManager().getUserBanList().add(var3);
                         this.player.networkHandler.disconnect("You have died. Game over, man, it's game over!");
                     }
                 } else {

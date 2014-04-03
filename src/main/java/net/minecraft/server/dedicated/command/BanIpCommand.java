@@ -3,12 +3,12 @@ package net.minecraft.server.dedicated.command;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import net.minecraft.class_5089;
 import net.minecraft.command.AbstractCommand;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.command.PlayerNotFoundException;
 import net.minecraft.entity.player.ServerPlayerEntity;
+import net.minecraft.server.BannedIpEntry;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.Text;
 
@@ -29,7 +29,7 @@ public class BanIpCommand extends AbstractCommand {
 
     @Override
     public boolean isAccessible(CommandSource var1) {
-        return MinecraftServer.getServer().getPlayerManager().method_2008().method_22390() && super.isAccessible(var1);
+        return MinecraftServer.getServer().getPlayerManager().getIpBanList().isEnabled() && super.isAccessible(var1);
     }
 
     @Override
@@ -67,13 +67,8 @@ public class BanIpCommand extends AbstractCommand {
     }
 
     protected void method_2054(CommandSource var1, String var2, String var3) {
-        class_5089 var4 = new class_5089(var2);
-        var4.method_22376(var1.getTranslationKey());
-        if (var3 != null) {
-            var4.method_22379(var3);
-        }
-
-        MinecraftServer.getServer().getPlayerManager().method_2008().method_22388(var4);
+        BannedIpEntry var4 = new BannedIpEntry(var2, null, var1.getTranslationKey(), null, var3);
+        MinecraftServer.getServer().getPlayerManager().getIpBanList().add(var4);
         List var5 = MinecraftServer.getServer().getPlayerManager().getPlayersByIp(var2);
         String[] var6 = new String[var5.size()];
         int var7 = 0;

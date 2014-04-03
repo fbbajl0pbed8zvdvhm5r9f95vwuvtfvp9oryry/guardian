@@ -81,6 +81,22 @@ public class class_5012 extends class_5053 {
         }
     }
 
+    @Override
+    protected void method_21924(char var1, int var2) {
+        this.field_22601.keyPressed(var1, var2);
+        if (var2 == 15) {
+            this.field_22601.setFocused(!this.field_22601.isFocused());
+        }
+
+        if (var2 == 28 || var2 == 156) {
+            this.method_21930((ButtonWidget)this.field_22537.get(0));
+        }
+
+        if (var2 == 1) {
+            this.field_22534.setScreen(this.field_22600);
+        }
+    }
+
     private void method_22038() {
         if (this.method_22039()) {
             class_5013 var1 = new class_5013(this, this.field_22599, this.field_22601.getText(), this.field_22608);
@@ -93,18 +109,6 @@ public class class_5012 extends class_5053 {
     private boolean method_22039() {
         this.field_22606 = this.field_22601.getText() == null || this.field_22601.getText().trim().equals("");
         return !this.field_22606;
-    }
-
-    @Override
-    protected void method_21924(char var1, int var2) {
-        this.field_22601.keyPressed(var1, var2);
-        if (var2 == 15) {
-            this.field_22601.setFocused(!this.field_22601.isFocused());
-        }
-
-        if (var2 == 28 || var2 == 156) {
-            this.method_21930((ButtonWidget)this.field_22537.get(0));
-        }
     }
 
     @Override

@@ -42,7 +42,7 @@ class class_1937 implements Runnable {
                 return;
             }
 
-            class_5028.method_22110(this.field_8364).send(new HandshakeC2SPacket(4, this.field_8362, this.field_8363, NetworkState.LOGIN));
+            class_5028.method_22110(this.field_8364).send(new HandshakeC2SPacket(5, this.field_8362, this.field_8363, NetworkState.LOGIN));
             if (this.field_8364.method_22054()) {
                 return;
             }

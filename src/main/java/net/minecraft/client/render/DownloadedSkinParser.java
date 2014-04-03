@@ -31,6 +31,10 @@ public class DownloadedSkinParser implements BufferedImageSkinProvider {
         return var2;
     }
 
+    @Override
+    public void setAvailable() {
+    }
+
     private void setTransparent(int var1, int var2, int var3, int var4) {
         if (!this.hasTransparency(var1, var2, var3, var4)) {
             for (int var5 = var1; var5 < var3; var5++) {

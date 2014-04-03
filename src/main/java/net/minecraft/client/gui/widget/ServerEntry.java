@@ -60,8 +60,8 @@ public class ServerEntry implements class_1803 {
             SERVER_PINGER_THREAD_POOL.submit(new class_1826(this));
         }
 
-        boolean var10 = this.serverInfo.protocolVersion > 4;
-        boolean var11 = this.serverInfo.protocolVersion < 4;
+        boolean var10 = this.serverInfo.protocolVersion > 5;
+        boolean var11 = this.serverInfo.protocolVersion < 5;
         boolean var12 = var10 || var11;
         this.client.textRenderer.draw(this.serverInfo.name, var2 + 32 + 3, var3 + 1, 16777215);
         List var13 = this.client.textRenderer.wrapLines(this.serverInfo.label, var4 - 32 - 2);

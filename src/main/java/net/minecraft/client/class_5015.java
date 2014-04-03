@@ -84,9 +84,29 @@ public class class_5015 extends Screen {
         }
     }
 
+    @Override
+    protected void method_21924(char var1, int var2) {
+        this.field_22621.keyPressed(var1, var2);
+        this.field_22620.keyPressed(var1, var2);
+        if (var2 == 15) {
+            this.field_22621.setFocused(!this.field_22621.isFocused());
+            this.field_22620.setFocused(!this.field_22620.isFocused());
+        }
+
+        if (var2 == 28 || var2 == 156) {
+            this.method_22040();
+        }
+
+        if (var2 == 1) {
+            this.field_22534.setScreen(this.field_22618);
+        }
+
+        this.field_22623.field_22511 = this.field_22621.getText() != null && !this.field_22621.getText().trim().equals("");
+    }
+
     private void method_22040() {
         Session var1 = this.field_22534.getSession();
-        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.5", MinecraftClient.getInstance().getNetworkProxy());
+        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.6-pre1", MinecraftClient.getInstance().getNetworkProxy());
 
         try {
             String var3 = this.field_22620.getText() != null && !this.field_22620.getText().trim().equals("") ? this.field_22620.getText() : null;
@@ -102,22 +122,6 @@ public class class_5015 extends Screen {
         } catch (UnsupportedEncodingException var5) {
             field_22617.error("Couldn't edit world");
         }
-    }
-
-    @Override
-    protected void method_21924(char var1, int var2) {
-        this.field_22621.keyPressed(var1, var2);
-        this.field_22620.keyPressed(var1, var2);
-        if (var2 == 15) {
-            this.field_22621.setFocused(!this.field_22621.isFocused());
-            this.field_22620.setFocused(!this.field_22620.isFocused());
-        }
-
-        if (var2 == 28 || var2 == 156) {
-            this.method_22040();
-        }
-
-        this.field_22623.field_22511 = this.field_22621.getText() != null && !this.field_22621.getText().trim().equals("");
     }
 
     @Override

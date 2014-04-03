@@ -791,7 +791,7 @@ public abstract class MobEntity extends LivingEntity {
                 return true;
             }
 
-            if (var1.getTranslationKey().equalsIgnoreCase(((TameableEntity)this).getOwnerId())) {
+            if (((TameableEntity)this).isOwner(var1)) {
                 this.attachLeash(var1, true);
                 var2.count--;
                 return true;

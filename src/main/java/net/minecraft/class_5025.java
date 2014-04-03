@@ -49,6 +49,9 @@ public class class_5025 extends class_5053 {
 
     @Override
     protected void method_21924(char var1, int var2) {
+        if (var2 == 1) {
+            this.field_22534.setScreen(this.field_22695);
+        }
     }
 
     @Override

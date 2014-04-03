@@ -1,6 +1,7 @@
 package net.minecraft.nbt;
 
 import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.DataInput;
@@ -33,7 +34,7 @@ public class NbtIo {
     }
 
     public static void writeCompressed(NbtCompound var0, OutputStream var1) {
-        DataOutputStream var2 = new DataOutputStream(new GZIPOutputStream(var1));
+        DataOutputStream var2 = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(var1)));
 
         try {
             write(var0, var2);

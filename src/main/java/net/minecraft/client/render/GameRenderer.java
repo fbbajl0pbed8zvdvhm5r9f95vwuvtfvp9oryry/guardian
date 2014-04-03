@@ -390,7 +390,7 @@ public class GameRenderer implements ResourceReloadListener {
         PlayerEntity var3 = (PlayerEntity)this.client.field_6279;
         float var4 = 70.0F;
         if (var2) {
-            var4 += this.client.options.fov * 40.0F;
+            var4 = this.client.options.fov;
             var4 *= this.lastMovementFovMultiplier + (this.movementFovMultiplier - this.lastMovementFovMultiplier) * var1;
         }
 

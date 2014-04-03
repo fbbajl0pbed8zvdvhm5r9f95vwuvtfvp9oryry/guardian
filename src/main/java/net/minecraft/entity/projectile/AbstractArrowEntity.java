@@ -288,7 +288,7 @@ public class AbstractArrowEntity extends Entity implements Projectile {
                     this.blockX = var4.x;
                     this.blockY = var4.y;
                     this.blockZ = var4.z;
-                    this.block = var16;
+                    this.block = this.world.getBlock(this.blockX, this.blockY, this.blockZ);
                     this.blockData = this.world.getBlockData(this.blockX, this.blockY, this.blockZ);
                     this.velocityX = (float)(var4.pos.x - this.x);
                     this.velocityY = (float)(var4.pos.y - this.y);

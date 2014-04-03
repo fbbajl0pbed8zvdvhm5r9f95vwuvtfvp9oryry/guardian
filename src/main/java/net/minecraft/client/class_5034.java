@@ -59,6 +59,13 @@ public class class_5034 extends Screen {
         }
     }
 
+    @Override
+    protected void method_21924(char var1, int var2) {
+        if (var2 == 1) {
+            this.field_22534.setScreen(this.field_22755);
+        }
+    }
+
     private void method_22199() {
         if (this.field_22758 >= 0 && this.field_22758 < this.field_22757.size()) {
             class_5047.field_22791.submit(new class_5036(this));

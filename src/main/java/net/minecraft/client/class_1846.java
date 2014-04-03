@@ -3,6 +3,7 @@ package net.minecraft.client;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.multiplayer.ServerResourcePackMode;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.option.ServerList;
 
@@ -17,7 +18,7 @@ class class_1846 extends Screen {
     public void method_22355(boolean var1, int var2) {
         this.field_22534 = MinecraftClient.getInstance();
         if (this.field_22534.getCurrentServerEntry() != null) {
-            this.field_22534.getCurrentServerEntry().setResourcePackChoice(var1);
+            this.field_22534.getCurrentServerEntry().method_6846(ServerResourcePackMode.ENABLED);
             ServerList.updateServerListEntry(this.field_22534.getCurrentServerEntry());
         }
 

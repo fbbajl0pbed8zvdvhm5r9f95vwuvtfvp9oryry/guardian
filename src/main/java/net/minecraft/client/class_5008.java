@@ -39,7 +39,7 @@ public class class_5008 extends Screen {
 
     @Override
     protected void method_21924(char var1, int var2) {
-        if (var2 == 28 || var2 == 156) {
+        if (var2 == 28 || var2 == 156 || var2 == 1) {
             this.field_22534.setScreen(this.field_22574);
         }
     }

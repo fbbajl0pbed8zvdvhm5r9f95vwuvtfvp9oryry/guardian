@@ -3,6 +3,12 @@ package net.minecraft.client;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Multimap;
+import com.google.common.collect.Queues;
+import com.google.common.util.concurrent.Futures;
+import com.google.common.util.concurrent.ListenableFuture;
+import com.google.common.util.concurrent.ListenableFutureTask;
+import com.mojang.authlib.minecraft.MinecraftSessionService;
+import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import com.mojang.blaze3d.platform.GLX;
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -19,6 +25,11 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Queue;
+import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.Executors;
+import java.util.concurrent.FutureTask;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -79,6 +90,7 @@ import net.minecraft.client.sound.MusicTracker;
 import net.minecraft.client.sound.SoundManager;
 import net.minecraft.client.sound.class_1905;
 import net.minecraft.client.texture.NativeImageBackedTexture;
+import net.minecraft.client.texture.PlayerSkinProvider;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.twitch.TwitchAuth;
@@ -152,6 +164,7 @@ import net.minecraft.world.level.LevelInfo;
 import net.minecraft.world.level.LevelProperties;
 import net.minecraft.world.level.storage.AnvilLevelStorage;
 import net.minecraft.world.level.storage.LevelStorageAccess;
+import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.LWJGLException;
@@ -241,6 +254,10 @@ public class MinecraftClient implements Snoopable {
     private SoundManager soundManager;
     private MusicTracker musicTracker;
     private Identifier mojang;
+    private final MinecraftSessionService sessionService;
+    private PlayerSkinProvider skinProvider;
+    private final Queue tasks = Queues.newArrayDeque();
+    private final Thread currentThread = Thread.currentThread();
     volatile boolean running = true;
     public String fpsDebugString = "";
     long time = getTime();
@@ -260,6 +277,7 @@ public class MinecraftClient implements Snoopable {
         this.defaultResourcePack = new DefaultResourcePack(new AssetsIndex(var7, var12).getIndex());
         this.method_5574();
         this.networkProxy = var9 == null ? Proxy.NO_PROXY : var9;
+        this.sessionService = new YggdrasilAuthenticationService(var9, UUID.randomUUID().toString()).createMinecraftSessionService();
         this.initializeTimerHackThread();
         this.session = var1;
         LOGGER.info("Setting user: " + var1.getUsername());
@@ -347,7 +365,7 @@ public class MinecraftClient implements Snoopable {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.7.5");
+        Display.setTitle("Minecraft 1.7.6-pre1");
         LOGGER.info("LWJGL Version: " + Sys.getVersion());
         OperatingSystem var1 = Util.method_6318();
         if (var1 != OperatingSystem.OSX) {
@@ -406,6 +424,7 @@ public class MinecraftClient implements Snoopable {
         this.reloadResources();
         this.textureManager = new TextureManager(this.resourceManager);
         this.resourceManager.registerListener(this.textureManager);
+        this.skinProvider = new PlayerSkinProvider(this.textureManager, new File(this.assetDirectory, "skins"), this.sessionService);
         this.method_2915();
         this.soundManager = new SoundManager(this.resourceManager, this.options);
         this.resourceManager.registerListener(this.soundManager);
@@ -1205,6 +1224,14 @@ public class MinecraftClient implements Snoopable {
     }
 
     public void tick() {
+        this.profiler.push("scheduledExecutables");
+        synchronized (this.tasks) {
+            while (!this.tasks.isEmpty()) {
+                ((FutureTask)this.tasks.poll()).run();
+            }
+        }
+
+        this.profiler.pop();
         if (this.blockPlaceDelay > 0) {
             this.blockPlaceDelay--;
         }
@@ -1254,10 +1281,10 @@ public class MinecraftClient implements Snoopable {
                 try {
                     this.currentScreen.method_21936();
                 } catch (Throwable var5) {
-                    CrashReport var12 = CrashReport.create(var5, "Ticking screen");
-                    CrashReportSection var15 = var12.addElement("Affected screen");
-                    var15.add("Screen name", new TickingScreenNameProvider(this));
-                    throw new CrashException(var12);
+                    CrashReport var14 = CrashReport.create(var5, "Ticking screen");
+                    CrashReportSection var17 = var14.addElement("Affected screen");
+                    var17.add("Screen name", new TickingScreenNameProvider(this));
+                    throw new CrashException(var14);
                 }
             }
         }
@@ -1266,14 +1293,14 @@ public class MinecraftClient implements Snoopable {
             this.profiler.swap("mouse");
 
             while (Mouse.next()) {
-                int var1 = Mouse.getEventButton();
-                KeyBinding.setKeyPressed(var1 - 100, Mouse.getEventButtonState());
+                int var9 = Mouse.getEventButton();
+                KeyBinding.setKeyPressed(var9 - 100, Mouse.getEventButtonState());
                 if (Mouse.getEventButtonState()) {
-                    KeyBinding.onKeyPressed(var1 - 100);
+                    KeyBinding.onKeyPressed(var9 - 100);
                 }
 
-                long var13 = getTime() - this.sysTime;
-                if (var13 <= 200L) {
+                long var15 = getTime() - this.sysTime;
+                if (var15 <= 200L) {
                     int var4 = Mouse.getEventDWheel();
                     if (var4 != 0) {
                         this.field_3805.inventory.scrollInHotbar(var4);
@@ -1346,8 +1373,8 @@ public class MinecraftClient implements Snoopable {
                         }
 
                         if (Keyboard.getEventKey() == 33 && Keyboard.isKeyDown(61)) {
-                            boolean var8 = Keyboard.isKeyDown(42) | Keyboard.isKeyDown(54);
-                            this.options.setOption(GameOption.RENDER_DISTANCE, var8 ? -1 : 1);
+                            boolean var10 = Keyboard.isKeyDown(42) | Keyboard.isKeyDown(54);
+                            this.options.setOption(GameOption.RENDER_DISTANCE, var10 ? -1 : 1);
                         }
 
                         if (Keyboard.getEventKey() == 30 && Keyboard.isKeyDown(61)) {
@@ -1394,22 +1421,22 @@ public class MinecraftClient implements Snoopable {
                             this.handleProfilerKeyPress(0);
                         }
 
-                        for (int var9 = 0; var9 < 9; var9++) {
-                            if (Keyboard.getEventKey() == 2 + var9) {
-                                this.handleProfilerKeyPress(var9 + 1);
+                        for (int var11 = 0; var11 < 9; var11++) {
+                            if (Keyboard.getEventKey() == 2 + var11) {
+                                this.handleProfilerKeyPress(var11 + 1);
                             }
                         }
                     }
                 }
             }
 
-            for (int var10 = 0; var10 < 9; var10++) {
-                if (this.options.hotbarKeys[var10].wasPressed()) {
-                    this.field_3805.inventory.selectedSlot = var10;
+            for (int var12 = 0; var12 < 9; var12++) {
+                if (this.options.hotbarKeys[var12].wasPressed()) {
+                    this.field_3805.inventory.selectedSlot = var12;
                 }
             }
 
-            boolean var11 = this.options.field_7671 != ChatVisibility.HIDDEN;
+            boolean var13 = this.options.field_7671 != ChatVisibility.HIDDEN;
 
             while (this.options.inventoryKey.wasPressed()) {
                 if (this.interactionManager.hasRidingInventory()) {
@@ -1424,11 +1451,11 @@ public class MinecraftClient implements Snoopable {
                 this.field_3805.dropSelectedItem(Screen.method_21944());
             }
 
-            while (this.options.chatKey.wasPressed() && var11) {
+            while (this.options.chatKey.wasPressed() && var13) {
                 this.setScreen(new ChatScreen());
             }
 
-            if (this.currentScreen == null && this.options.commandKey.wasPressed() && var11) {
+            if (this.currentScreen == null && this.options.commandKey.wasPressed() && var13) {
                 this.setScreen(new ChatScreen("/"));
             }
 
@@ -1507,15 +1534,15 @@ public class MinecraftClient implements Snoopable {
                 try {
                     this.world.tick();
                 } catch (Throwable var7) {
-                    CrashReport var14 = CrashReport.create(var7, "Exception in world tick");
+                    CrashReport var16 = CrashReport.create(var7, "Exception in world tick");
                     if (this.world == null) {
-                        CrashReportSection var16 = var14.addElement("Affected level");
-                        var16.add("Problem", "Level is null!");
+                        CrashReportSection var18 = var16.addElement("Affected level");
+                        var18.add("Problem", "Level is null!");
                     } else {
-                        this.world.addToCrashReport(var14);
+                        this.world.addToCrashReport(var16);
                     }
 
-                    throw new CrashException(var14);
+                    throw new CrashException(var16);
                 }
             }
 
@@ -1583,7 +1610,7 @@ public class MinecraftClient implements Snoopable {
         SocketAddress var11 = this.server.getNetworkIo().bindLocal();
         ClientConnection var12 = ClientConnection.connectLocal(var11);
         var12.setPacketListener(new ClientLoginNetworkHandler(var12, this, null));
-        var12.send(new HandshakeC2SPacket(4, var11.toString(), 0, NetworkState.LOGIN));
+        var12.send(new HandshakeC2SPacket(5, var11.toString(), 0, NetworkState.LOGIN));
         var12.send(new LoginHelloC2SPacket(this.getSession().getProfile()));
         this.clientConnection = var12;
     }
@@ -2118,6 +2145,40 @@ public class MinecraftClient implements Snoopable {
                 }
             }
         }
+    }
+
+    public ListenableFuture execute(Callable var1) {
+        Validate.notNull(var1);
+        if (!this.method_6640()) {
+            ListenableFutureTask var2 = ListenableFutureTask.create(var1);
+            synchronized (this.tasks) {
+                this.tasks.add(var2);
+                return var2;
+            }
+        } else {
+            try {
+                return Futures.immediateFuture(var1.call());
+            } catch (Exception var6) {
+                return Futures.immediateFailedCheckedFuture(var6);
+            }
+        }
+    }
+
+    public ListenableFuture method_6635(Runnable var1) {
+        Validate.notNull(var1);
+        return this.execute(Executors.callable(var1));
+    }
+
+    public boolean method_6640() {
+        return Thread.currentThread() == this.currentThread;
+    }
+
+    public MinecraftSessionService getSessionService() {
+        return this.sessionService;
+    }
+
+    public PlayerSkinProvider getSkinProvider() {
+        return this.skinProvider;
     }
 }
 

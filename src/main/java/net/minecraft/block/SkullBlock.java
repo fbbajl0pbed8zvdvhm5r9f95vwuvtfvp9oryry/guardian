@@ -17,6 +17,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.SkullItem;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtHelper;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockView;
@@ -120,9 +121,11 @@ public class SkullBlock extends BlockWithEntity {
             if ((var6 & 8) == 0) {
                 ItemStack var7 = new ItemStack(Items.SKULL, 1, this.method_463(var1, var2, var3, var4));
                 SkullBlockEntity var8 = (SkullBlockEntity)var1.getBlockEntity(var2, var3, var4);
-                if (var8.getSkullType() == 3 && var8.method_6526() != null && var8.method_6526().length() > 0) {
+                if (var8.getSkullType() == 3 && var8.getOwner() != null) {
                     var7.setNbt(new NbtCompound());
-                    var7.getNbt().putString("SkullOwner", var8.method_6526());
+                    NbtCompound var9 = new NbtCompound();
+                    NbtHelper.method_7368(var9, var8.getOwner());
+                    var7.getNbt().put("SkullOwner", var9);
                 }
 
                 this.method_422(var1, var2, var3, var4, var7);

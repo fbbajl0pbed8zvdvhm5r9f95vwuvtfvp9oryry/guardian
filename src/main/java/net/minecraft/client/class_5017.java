@@ -39,6 +39,13 @@ public class class_5017 extends Screen {
     }
 
     @Override
+    protected void method_21924(char var1, int var2) {
+        if (var2 == 1) {
+            this.field_22638.method_22355(false, 1);
+        }
+    }
+
+    @Override
     public void method_21925(int var1, int var2, float var3) {
         this.method_21946();
         this.method_21881(this.field_22540, this.field_22642.field_22648, this.field_22535 / 2, 70, this.field_22642.field_22647);

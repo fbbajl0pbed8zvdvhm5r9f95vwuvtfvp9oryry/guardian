@@ -73,6 +73,10 @@ public class class_5051 extends class_5053 {
         if (var2 == 28 || var2 == 156) {
             this.method_21930(this.field_22804);
         }
+
+        if (var2 == 1) {
+            this.field_22534.setScreen(this.field_22797);
+        }
     }
 
     @Override

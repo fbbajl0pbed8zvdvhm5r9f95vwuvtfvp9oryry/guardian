@@ -138,7 +138,7 @@ public class MultiplayerScreen extends Screen {
                 this.editSelected = true;
                 ServerInfo var3 = ((ServerEntry)var2).getServer();
                 this.selectedEntry = new ServerInfo(var3.name, var3.address);
-                this.selectedEntry.setHideAddress(var3.shouldHideAddress());
+                this.selectedEntry.copyFrom(var3);
                 this.field_22534.setScreen(new AddServerScreen(this, this.selectedEntry));
             } else if (var1.id == 0) {
                 this.field_22534.setScreen(this.parent);
@@ -188,7 +188,7 @@ public class MultiplayerScreen extends Screen {
                 ServerInfo var4 = ((ServerEntry)var3).getServer();
                 var4.name = this.selectedEntry.name;
                 var4.address = this.selectedEntry.address;
-                var4.setHideAddress(this.selectedEntry.shouldHideAddress());
+                var4.copyFrom(this.selectedEntry);
                 this.serverList.saveFile();
                 this.serverListWidget.setServers(this.serverList);
             }

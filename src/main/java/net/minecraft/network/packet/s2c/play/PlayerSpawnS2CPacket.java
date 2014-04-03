@@ -1,7 +1,9 @@
 package net.minecraft.network.packet.s2c.play;
 
 import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.properties.Property;
 import java.util.List;
+import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.data.DataTracker;
@@ -44,7 +46,17 @@ public class PlayerSpawnS2CPacket extends Packet {
     @Override
     public void read(PacketByteBuf var1) {
         this.id = var1.readVarInt();
-        this.field_8560 = new GameProfile(var1.readString(36), var1.readString(16));
+        UUID var2 = UUID.fromString(var1.readString(36));
+        this.field_8560 = new GameProfile(var2, var1.readString(16));
+        int var3 = var1.readVarInt();
+
+        for (int var4 = 0; var4 < var3; var4++) {
+            String var5 = var1.readString(32767);
+            String var6 = var1.readString(32767);
+            String var7 = var1.readString(32767);
+            this.field_8560.getProperties().put(var5, new Property(var5, var6, var7));
+        }
+
         this.x = var1.readInt();
         this.y = var1.readInt();
         this.z = var1.readInt();
@@ -57,8 +69,17 @@ public class PlayerSpawnS2CPacket extends Packet {
     @Override
     public void write(PacketByteBuf var1) {
         var1.writeVarInt(this.id);
-        var1.method_7423(this.field_8560.getId());
+        UUID var2 = this.field_8560.getId();
+        var1.method_7423(var2 == null ? "" : var2.toString());
         var1.method_7423(this.field_8560.getName());
+        var1.writeVarInt(this.field_8560.getProperties().size());
+
+        for (Property var4 : this.field_8560.getProperties().values()) {
+            var1.method_7423(var4.getName());
+            var1.method_7423(var4.getValue());
+            var1.method_7423(var4.getSignature());
+        }
+
         var1.writeInt(this.x);
         var1.writeInt(this.y);
         var1.writeInt(this.z);

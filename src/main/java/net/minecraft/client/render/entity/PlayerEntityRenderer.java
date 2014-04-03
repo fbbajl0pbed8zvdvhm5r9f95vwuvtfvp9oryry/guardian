@@ -1,5 +1,6 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.authlib.GameProfile;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -15,6 +16,8 @@ import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtHelper;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardPlayerScore;
@@ -138,9 +141,14 @@ public class PlayerEntityRenderer extends LivingEntityRenderer {
             } else if (var3.getItem() == Items.SKULL) {
                 float var20 = 1.0625F;
                 GL11.glScalef(var20, -var20, -var20);
-                String var5 = "";
-                if (var3.hasNbt() && var3.getNbt().contains("SkullOwner", 8)) {
-                    var5 = var3.getNbt().getString("SkullOwner");
+                GameProfile var5 = null;
+                if (var3.hasNbt()) {
+                    NbtCompound var6 = var3.getNbt();
+                    if (var6.contains("SkullOwner", 10)) {
+                        var5 = NbtHelper.toGameProfile(var6.getCompound("SkullOwner"));
+                    } else if (var6.contains("SkullOwner", 8)) {
+                        var5 = new GameProfile(null, var6.getString("SkullOwner"));
+                    }
                 }
 
                 SkullBlockEntityRenderer.instance.method_4363(-0.5F, 0.0F, -0.5F, 1, 180.0F, var3.getData(), var5);
@@ -149,18 +157,18 @@ public class PlayerEntityRenderer extends LivingEntityRenderer {
             GL11.glPopMatrix();
         }
 
-        if (var1.getTranslationKey().equals("deadmau5") && var1.getCapeTexture().method_22374()) {
+        if (var1.getTranslationKey().equals("deadmau5") && var1.hasSkinTexture()) {
             this.bindTexture(var1.getCapeId());
 
             for (int var21 = 0; var21 < 2; var21++) {
                 float var23 = var1.prevYaw + (var1.yaw - var1.prevYaw) * var2 - (var1.prevBodyYaw + (var1.bodyYaw - var1.prevBodyYaw) * var2);
-                float var6 = var1.prevPitch + (var1.pitch - var1.prevPitch) * var2;
+                float var26 = var1.prevPitch + (var1.pitch - var1.prevPitch) * var2;
                 GL11.glPushMatrix();
                 GL11.glRotatef(var23, 0.0F, 1.0F, 0.0F);
-                GL11.glRotatef(var6, 1.0F, 0.0F, 0.0F);
+                GL11.glRotatef(var26, 1.0F, 0.0F, 0.0F);
                 GL11.glTranslatef(0.375F * (var21 * 2 - 1), 0.0F, 0.0F);
                 GL11.glTranslatef(0.0F, -0.375F, 0.0F);
-                GL11.glRotatef(-var6, 1.0F, 0.0F, 0.0F);
+                GL11.glRotatef(-var26, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(-var23, 0.0F, 1.0F, 0.0F);
                 float var7 = 1.3333334F;
                 GL11.glScalef(var7, var7, var7);
@@ -169,18 +177,18 @@ public class PlayerEntityRenderer extends LivingEntityRenderer {
             }
         }
 
-        boolean var22 = var1.getSkinTexture().method_22374();
+        boolean var22 = var1.canRenderCapeTexture();
         if (var22 && !var1.isInvisible() && !var1.method_4577()) {
             this.bindTexture(var1.getSkinId());
             GL11.glPushMatrix();
             GL11.glTranslatef(0.0F, 0.0F, 0.125F);
             double var24 = var1.capeX + (var1.prevCapeX - var1.capeX) * var2 - (var1.prevX + (var1.x - var1.prevX) * var2);
-            double var27 = var1.capeY + (var1.prevCapeY - var1.capeY) * var2 - (var1.prevY + (var1.y - var1.prevY) * var2);
+            double var28 = var1.capeY + (var1.prevCapeY - var1.capeY) * var2 - (var1.prevY + (var1.y - var1.prevY) * var2);
             double var9 = var1.capeZ + (var1.prevCapeZ - var1.capeZ) * var2 - (var1.prevZ + (var1.z - var1.prevZ) * var2);
             float var11 = var1.prevBodyYaw + (var1.bodyYaw - var1.prevBodyYaw) * var2;
             double var12 = MathHelper.sin(var11 * (float) Math.PI / 180.0F);
             double var14 = -MathHelper.cos(var11 * (float) Math.PI / 180.0F);
-            float var16 = (float)var27 * 10.0F;
+            float var16 = (float)var28 * 10.0F;
             if (var16 < -6.0F) {
                 var16 = -6.0F;
             }
@@ -218,33 +226,33 @@ public class PlayerEntityRenderer extends LivingEntityRenderer {
                 var25 = new ItemStack(Items.STICK);
             }
 
-            UseAction var26 = null;
+            UseAction var27 = null;
             if (var1.getItemUseTicks() > 0) {
-                var26 = var25.getUseAction();
+                var27 = var25.getUseAction();
             }
 
             if (var25.getItem() instanceof BlockItem && BlockRenderer.method_1455(Block.getBlockFromItem(var25.getItem()).getBlockType())) {
-                float var31 = 0.5F;
+                float var32 = 0.5F;
                 GL11.glTranslatef(0.0F, 0.1875F, -0.3125F);
-                var31 *= 0.75F;
+                var32 *= 0.75F;
                 GL11.glRotatef(20.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
-                GL11.glScalef(-var31, -var31, var31);
+                GL11.glScalef(-var32, -var32, var32);
             } else if (var25.getItem() == Items.BOW) {
-                float var28 = 0.625F;
+                float var29 = 0.625F;
                 GL11.glTranslatef(0.0F, 0.125F, 0.3125F);
                 GL11.glRotatef(-20.0F, 0.0F, 1.0F, 0.0F);
-                GL11.glScalef(var28, -var28, var28);
+                GL11.glScalef(var29, -var29, var29);
                 GL11.glRotatef(-100.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
             } else if (var25.getItem().isHandheld()) {
-                float var29 = 0.625F;
+                float var30 = 0.625F;
                 if (var25.getItem().shouldRotate()) {
                     GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
                     GL11.glTranslatef(0.0F, -0.125F, 0.0F);
                 }
 
-                if (var1.getItemUseTicks() > 0 && var26 == UseAction.BLOCK) {
+                if (var1.getItemUseTicks() > 0 && var27 == UseAction.BLOCK) {
                     GL11.glTranslatef(0.05F, 0.0F, -0.1F);
                     GL11.glRotatef(-50.0F, 0.0F, 1.0F, 0.0F);
                     GL11.glRotatef(-10.0F, 1.0F, 0.0F, 0.0F);
@@ -252,33 +260,33 @@ public class PlayerEntityRenderer extends LivingEntityRenderer {
                 }
 
                 GL11.glTranslatef(0.0F, 0.1875F, 0.0F);
-                GL11.glScalef(var29, -var29, var29);
+                GL11.glScalef(var30, -var30, var30);
                 GL11.glRotatef(-100.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
             } else {
-                float var30 = 0.375F;
+                float var31 = 0.375F;
                 GL11.glTranslatef(0.25F, 0.1875F, -0.1875F);
-                GL11.glScalef(var30, var30, var30);
+                GL11.glScalef(var31, var31, var31);
                 GL11.glRotatef(60.0F, 0.0F, 0.0F, 1.0F);
                 GL11.glRotatef(-90.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(20.0F, 0.0F, 0.0F, 1.0F);
             }
 
             if (var25.getItem().method_3397()) {
-                for (int var34 = 0; var34 <= 1; var34++) {
-                    int var35 = var25.getItem().getDisplayColor(var25, var34);
-                    float var37 = (var35 >> 16 & 0xFF) / 255.0F;
-                    float var38 = (var35 >> 8 & 0xFF) / 255.0F;
-                    float var39 = (var35 & 0xFF) / 255.0F;
-                    GL11.glColor4f(var37, var38, var39, 1.0F);
-                    this.dispatcher.heldItemRenderer.method_5731(var1, var25, var34);
+                for (int var35 = 0; var35 <= 1; var35++) {
+                    int var36 = var25.getItem().getDisplayColor(var25, var35);
+                    float var38 = (var36 >> 16 & 0xFF) / 255.0F;
+                    float var39 = (var36 >> 8 & 0xFF) / 255.0F;
+                    float var40 = (var36 & 0xFF) / 255.0F;
+                    GL11.glColor4f(var38, var39, var40, 1.0F);
+                    this.dispatcher.heldItemRenderer.method_5731(var1, var25, var35);
                 }
             } else {
-                int var33 = var25.getItem().getDisplayColor(var25, 0);
-                float var8 = (var33 >> 16 & 0xFF) / 255.0F;
-                float var36 = (var33 >> 8 & 0xFF) / 255.0F;
-                float var10 = (var33 & 0xFF) / 255.0F;
-                GL11.glColor4f(var8, var36, var10, 1.0F);
+                int var34 = var25.getItem().getDisplayColor(var25, 0);
+                float var8 = (var34 >> 16 & 0xFF) / 255.0F;
+                float var37 = (var34 >> 8 & 0xFF) / 255.0F;
+                float var10 = (var34 & 0xFF) / 255.0F;
+                GL11.glColor4f(var8, var37, var10, 1.0F);
                 this.dispatcher.heldItemRenderer.method_5731(var1, var25, 0);
             }
 

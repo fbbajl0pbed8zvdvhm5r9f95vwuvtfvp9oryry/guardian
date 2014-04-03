@@ -27,7 +27,7 @@ public class ListCommand extends AbstractCommand {
         var1.sendMessage(
             new TranslatableText("commands.players.list", MinecraftServer.getServer().getCurrentPlayerCount(), MinecraftServer.getServer().getMaxPlayerCount())
         );
-        var1.sendMessage(new LiteralText(MinecraftServer.getServer().getPlayerManager().method_8226()));
+        var1.sendMessage(new LiteralText(MinecraftServer.getServer().getPlayerManager().method_8226(var2.length > 0 && "uuids".equalsIgnoreCase(var2[0]))));
     }
 }
 

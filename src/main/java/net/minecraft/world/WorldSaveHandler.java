@@ -28,7 +28,7 @@ public class WorldSaveHandler implements SaveHandler, PlayerDataHandler {
     public WorldSaveHandler(File var1, String var2, boolean var3) {
         this.worldDir = new File(var1, var2);
         this.worldDir.mkdirs();
-        this.playerDataDir = new File(this.worldDir, "players");
+        this.playerDataDir = new File(this.worldDir, "playerdata");
         this.dataDir = new File(this.worldDir, "data");
         this.dataDir.mkdirs();
         this.worldName = var2;
@@ -173,8 +173,8 @@ public class WorldSaveHandler implements SaveHandler, PlayerDataHandler {
         try {
             NbtCompound var2 = new NbtCompound();
             var1.writePlayerData(var2);
-            File var3 = new File(this.playerDataDir, var1.getTranslationKey() + ".dat.tmp");
-            File var4 = new File(this.playerDataDir, var1.getTranslationKey() + ".dat");
+            File var3 = new File(this.playerDataDir, var1.getUuid().toString() + ".dat.tmp");
+            File var4 = new File(this.playerDataDir, var1.getUuid().toString() + ".dat");
             NbtIo.writeCompressed(var2, new FileOutputStream(var3));
             if (var4.exists()) {
                 var4.delete();
@@ -188,25 +188,22 @@ public class WorldSaveHandler implements SaveHandler, PlayerDataHandler {
 
     @Override
     public NbtCompound getPlayerData(PlayerEntity var1) {
-        NbtCompound var2 = this.method_22358(var1.getTranslationKey());
+        NbtCompound var2 = null;
+
+        try {
+            File var3 = new File(this.playerDataDir, var1.getUuid().toString() + ".dat");
+            if (var3.exists() && var3.isFile()) {
+                var2 = NbtIo.readCompressed(new FileInputStream(var3));
+            }
+        } catch (Exception var4) {
+            LOGGER.warn("Failed to load player data for " + var1.getTranslationKey());
+        }
+
         if (var2 != null) {
             var1.fromNbt(var2);
         }
 
         return var2;
-    }
-
-    public NbtCompound method_22358(String var1) {
-        try {
-            File var2 = new File(this.playerDataDir, var1 + ".dat");
-            if (var2.exists()) {
-                return NbtIo.readCompressed(new FileInputStream(var2));
-            }
-        } catch (Exception var3) {
-            LOGGER.warn("Failed to load player data for " + var1);
-        }
-
-        return null;
     }
 
     @Override

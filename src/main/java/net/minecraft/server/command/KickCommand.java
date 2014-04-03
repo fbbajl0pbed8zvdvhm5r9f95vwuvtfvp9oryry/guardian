@@ -16,7 +16,7 @@ public class KickCommand extends AbstractCommand {
 
     @Override
     public int getPermissionLevel() {
-        return 3;
+        return 2;
     }
 
     @Override
