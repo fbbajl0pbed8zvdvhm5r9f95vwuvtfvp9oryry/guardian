@@ -323,14 +323,17 @@ public class ServerConfigHandler {
     @Environment(EnvType.SERVER)
     private static boolean checkPlayerConversionSuccess(AbstractPropertiesHandler var0) {
         File var1 = getLevelPlayersFolder(var0);
-        if (!var1.exists() || !var1.isDirectory() || var1.list().length <= 0 && var1.delete()) {
-            return true;
+        if (var1.exists() && var1.isDirectory()) {
+            String[] var2 = var1.list(new class_2129());
+            if (var2.length > 0) {
+                LOGGER.warn("**** DETECTED OLD PLAYER FILES IN THE WORLD SAVE");
+                LOGGER.warn("**** THIS USUALLY HAPPENS WHEN THE AUTOMATIC CONVERSION FAILED IN SOME WAY");
+                LOGGER.warn("** please restart the server and if the problem persists, remove the directory '{}'", new Object[]{var1.getPath()});
+                return false;
+            }
         }
 
-        LOGGER.warn("**** DETECTED OLD PLAYER DIRECTORY IN THE WORLD SAVE");
-        LOGGER.warn("**** THIS USUALLY HAPPENS WHEN THE AUTOMATIC CONVERSION FAILED IN SOME WAY");
-        LOGGER.warn("** please restart the server and if the problem persists, remove the directory '{}'", new Object[]{var1.getPath()});
-        return false;
+        return true;
     }
 
     @Environment(EnvType.SERVER)

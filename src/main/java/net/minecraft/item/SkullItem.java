@@ -60,43 +60,38 @@ public class SkullItem extends Item {
             var4++;
         }
 
-        if (!var2.method_4570(var4, var5, var6, var7, var1)) {
-            return false;
-        }
-
-        if (!Blocks.SKULL.canPlaceBlockAt(var3, var4, var5, var6)) {
-            return false;
-        }
-
-        var3.setBlock(var4, var5, var6, Blocks.SKULL, var7, 2);
-        int var11 = 0;
-        if (var7 == 1) {
-            var11 = MathHelper.floor(var2.yaw * 16.0F / 360.0F + 0.5) & 15;
-        }
-
-        BlockEntity var12 = var3.getBlockEntity(var4, var5, var6);
-        if (var12 != null && var12 instanceof SkullBlockEntity) {
-            if (var1.getData() == 3) {
-                GameProfile var13 = null;
-                if (var1.hasNbt()) {
-                    NbtCompound var14 = var1.getNbt();
-                    if (var14.contains("SkullOwner", 10)) {
-                        var13 = NbtHelper.toGameProfile(var14.getCompound("SkullOwner"));
-                    } else if (var14.contains("SkullOwner", 8)) {
-                        var13 = new GameProfile(null, var14.getString("SkullOwner"));
-                    }
-                }
-
-                ((SkullBlockEntity)var12).setOwnerAndType(var13);
-            } else {
-                ((SkullBlockEntity)var12).setSkullType(var1.getData());
+        if (!var3.isClient) {
+            var3.setBlock(var4, var5, var6, Blocks.SKULL, var7, 2);
+            int var11 = 0;
+            if (var7 == 1) {
+                var11 = MathHelper.floor(var2.yaw * 16.0F / 360.0F + 0.5) & 15;
             }
 
-            ((SkullBlockEntity)var12).setRotation(var11);
-            ((SkullBlock)Blocks.SKULL).method_4176(var3, var4, var5, var6, (SkullBlockEntity)var12);
+            BlockEntity var12 = var3.getBlockEntity(var4, var5, var6);
+            if (var12 != null && var12 instanceof SkullBlockEntity) {
+                if (var1.getData() == 3) {
+                    GameProfile var13 = null;
+                    if (var1.hasNbt()) {
+                        NbtCompound var14 = var1.getNbt();
+                        if (var14.contains("SkullOwner", 10)) {
+                            var13 = NbtHelper.toGameProfile(var14.getCompound("SkullOwner"));
+                        } else if (var14.contains("SkullOwner", 8) && var14.getString("SkullOwner").length() > 0) {
+                            var13 = new GameProfile(null, var14.getString("SkullOwner"));
+                        }
+                    }
+
+                    ((SkullBlockEntity)var12).setOwnerAndType(var13);
+                } else {
+                    ((SkullBlockEntity)var12).setSkullType(var1.getData());
+                }
+
+                ((SkullBlockEntity)var12).setRotation(var11);
+                ((SkullBlock)Blocks.SKULL).method_4176(var3, var4, var5, var6, (SkullBlockEntity)var12);
+            }
+
+            var1.count--;
         }
 
-        var1.count--;
         return true;
     }
 

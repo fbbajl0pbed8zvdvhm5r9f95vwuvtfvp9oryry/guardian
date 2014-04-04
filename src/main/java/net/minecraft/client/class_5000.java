@@ -16,7 +16,7 @@ class class_5000 extends Thread {
     @Override
     public void run() {
         Session var1 = this.field_22546.field_22534.getSession();
-        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.6-pre1", MinecraftClient.getInstance().getNetworkProxy());
+        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.6-pre2", MinecraftClient.getInstance().getNetworkProxy());
         boolean var3 = false;
 
         for (int var4 = 0; var4 < 3; var4++) {

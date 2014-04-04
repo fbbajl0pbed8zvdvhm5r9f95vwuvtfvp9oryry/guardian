@@ -16,7 +16,7 @@ class class_5010 extends Thread {
     @Override
     public void run() {
         Session var1 = class_5009.method_21993(this.field_22596).getSession();
-        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.6-pre1", class_5009.method_21997(this.field_22596).getNetworkProxy());
+        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.6-pre2", class_5009.method_21997(this.field_22596).getNetworkProxy());
 
         try {
             class_5009.method_21996(this.field_22596, var2.method_22281(class_5009.method_22002(this.field_22596).field_22850).field_22878);

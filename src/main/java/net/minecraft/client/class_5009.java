@@ -173,7 +173,7 @@ public class class_5009 extends Screen {
 
     private void method_22027() {
         Session var1 = this.field_22534.getSession();
-        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.6-pre1", MinecraftClient.getInstance().getNetworkProxy());
+        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.6-pre2", MinecraftClient.getInstance().getNetworkProxy());
         String var3 = (String)this.field_22587.field_22856.get(this.field_22592);
 
         try {
@@ -186,7 +186,7 @@ public class class_5009 extends Screen {
 
     private void method_22028() {
         Session var1 = this.field_22534.getSession();
-        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.6-pre1", MinecraftClient.getInstance().getNetworkProxy());
+        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.6-pre2", MinecraftClient.getInstance().getNetworkProxy());
         String var3 = (String)this.field_22587.field_22856.get(this.field_22592);
 
         try {
@@ -199,7 +199,7 @@ public class class_5009 extends Screen {
 
     private void method_22029() {
         Session var1 = this.field_22534.getSession();
-        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.6-pre1", MinecraftClient.getInstance().getNetworkProxy());
+        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.6-pre2", MinecraftClient.getInstance().getNetworkProxy());
 
         try {
             Boolean var3 = var2.method_22284(this.field_22587.field_22850);
@@ -217,7 +217,7 @@ public class class_5009 extends Screen {
 
     private void method_22030() {
         Session var1 = this.field_22534.getSession();
-        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.6-pre1", MinecraftClient.getInstance().getNetworkProxy());
+        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.6-pre2", MinecraftClient.getInstance().getNetworkProxy());
 
         try {
             boolean var3 = var2.method_22287(this.field_22587.field_22850);
@@ -246,7 +246,7 @@ public class class_5009 extends Screen {
         if (var2 == 3) {
             if (var1) {
                 Session var3 = this.field_22534.getSession();
-                class_5058 var4 = new class_5058(var3.getSessionId(), var3.getUsername(), "1.7.6-pre1", MinecraftClient.getInstance().getNetworkProxy());
+                class_5058 var4 = new class_5058(var3.getSessionId(), var3.getUsername(), "1.7.6-pre2", MinecraftClient.getInstance().getNetworkProxy());
 
                 try {
                     var4.method_22258(this.field_22587.field_22850, this.field_22593);

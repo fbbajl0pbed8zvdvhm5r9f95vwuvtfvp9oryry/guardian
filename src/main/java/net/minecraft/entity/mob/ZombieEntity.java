@@ -352,7 +352,7 @@ public class ZombieEntity extends HostileEntity {
     public void onKilledOther(LivingEntity var1) {
         super.onKilledOther(var1);
         if ((this.world.difficulty == Difficulty.NORMAL || this.world.difficulty == Difficulty.HARD) && var1 instanceof VillagerEntity) {
-            if (this.random.nextBoolean()) {
+            if (this.world.difficulty != Difficulty.HARD && this.random.nextBoolean()) {
                 return;
             }
 
