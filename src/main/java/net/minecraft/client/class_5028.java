@@ -28,7 +28,7 @@ public class class_5028 extends class_5020 {
     public void run() {
         this.method_22053(I18n.translate("mco.connect.connecting"));
         Session var1 = this.method_22052().getSession();
-        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.6-pre2", MinecraftClient.getInstance().getNetworkProxy());
+        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.6", MinecraftClient.getInstance().getNetworkProxy());
         boolean var3 = false;
         boolean var4 = false;
         int var5 = 5;
@@ -92,7 +92,11 @@ public class class_5028 extends class_5020 {
     @Override
     public void method_22048() {
         if (this.field_22718 != null) {
-            this.field_22718.tick();
+            if (this.field_22718.isOpen()) {
+                this.field_22718.tick();
+            } else if (this.field_22718.getDisconnectReason() != null) {
+                this.field_22718.getPacketListener().onDisconnected(this.field_22718.getDisconnectReason());
+            }
         }
     }
 }

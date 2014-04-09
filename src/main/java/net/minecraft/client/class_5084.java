@@ -20,7 +20,9 @@ public class class_5084 extends Exception {
 
     @Override
     public String toString() {
-        return this.field_22907 != -1 ? "Realms ( ErrorCode: " + this.field_22907 + " ): " + this.field_22908 : "Realms: " + this.field_22906;
+        return this.field_22907 != -1
+            ? "Realms ( ErrorCode: " + this.field_22907 + " ): " + this.field_22908
+            : "Realms (" + this.field_22905 + ") " + this.field_22906;
     }
 }
 

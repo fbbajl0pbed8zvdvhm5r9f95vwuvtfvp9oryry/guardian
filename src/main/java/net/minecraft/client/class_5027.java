@@ -41,7 +41,7 @@ public abstract class class_5027 {
         this.field_22710 = var2 + 5;
         this.field_22711 = var3 + var5 - 10;
         this.field_22703 -= 15;
-        this.field_22707 = new ButtonWidget(1000, this.field_22710, this.field_22711, var4 - 10, 15, var7);
+        this.field_22707 = new ButtonWidget(1000, this.field_22710, this.field_22711, var4 - 10, 20, var7);
     }
 
     protected abstract int method_22097();

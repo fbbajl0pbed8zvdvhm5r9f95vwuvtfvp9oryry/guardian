@@ -22,7 +22,7 @@ public class class_5045 {
     private final List field_22784 = Collections.synchronizedList(new ArrayList());
 
     public void method_22225(class_5067 var1) {
-        if (var1.field_22857 != null && !var1.field_22857.startsWith("0.0.0.0")) {
+        if (var1.field_22857 != null && !var1.field_22857.startsWith("0.0.0.0") && !var1.field_22857.isEmpty()) {
             ServerAddress var2 = ServerAddress.parse(var1.field_22857);
             ClientConnection var3 = ClientConnection.connect(InetAddress.getByName(var2.getAddress()), var2.getPort());
             this.field_22784.add(var3);

@@ -20,7 +20,8 @@ public class NbtDouble extends AbstractNbtNumber {
     }
 
     @Override
-    void read(DataInput var1, int var2) {
+    void read(DataInput var1, int var2, PositionTracker var3) {
+        var3.add(64L);
         this.value = var1.readDouble();
     }
 

@@ -54,7 +54,7 @@ public class ThreadedAnvilChunkStorage implements ChunkStorage, FileIoCallback {
                 return null;
             }
 
-            var4 = NbtIo.method_7362(var10);
+            var4 = NbtIo.read(var10);
         }
 
         return this.validateChunk(var1, var2, var3, var4);

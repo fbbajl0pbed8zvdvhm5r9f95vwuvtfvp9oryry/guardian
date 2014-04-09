@@ -170,7 +170,7 @@ public class AnvilLevelStorage extends LevelStorage {
                         if (var12 == null) {
                             LOGGER.warn("Failed to fetch input stream");
                         } else {
-                            NbtCompound var13 = NbtIo.method_7362(var12);
+                            NbtCompound var13 = NbtIo.read(var12);
                             var12.close();
                             NbtCompound var14 = var13.getCompound("Level");
                             class_1201 var15 = AlphaChunkIo.method_3955(var14);

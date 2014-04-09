@@ -6,11 +6,11 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Iterator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.class_5068;
+import net.minecraft.class_5076;
 import net.minecraft.class_5086;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
@@ -35,7 +35,7 @@ public class class_5067 extends class_5080 {
     public int field_22862;
     public int field_22863;
     public String field_22864 = "";
-    public String field_22865 = "§70";
+    public String field_22865 = "0";
     public long field_22866 = 0L;
 
     public String method_22316() {
@@ -57,6 +57,7 @@ public class class_5067 extends class_5080 {
     public void method_22318(class_5067 var1) {
         this.field_22864 = var1.field_22864;
         this.field_22863 = var1.field_22863;
+        this.field_22865 = var1.field_22865;
         this.field_22866 = var1.field_22866;
     }
 
@@ -70,8 +71,8 @@ public class class_5067 extends class_5080 {
             var1.field_22853 = class_5086.method_22350("motd", var0, null);
             var1.field_22854 = method_22326(class_5086.method_22350("state", var0, class_5070.CLOSED.name()));
             var1.field_22855 = class_5086.method_22350("owner", var0, null);
-            if (var0.get("invited").isJsonArray()) {
-                var1.field_22856 = method_22319(var0.get("invited").getAsJsonArray());
+            if (var0.get("players") != null && var0.get("players").isJsonArray()) {
+                var1.field_22856 = method_22319(var0.get("players").getAsJsonArray());
                 method_22323(var1);
             } else {
                 var1.field_22856 = new ArrayList();
@@ -96,10 +97,17 @@ public class class_5067 extends class_5080 {
 
     private static List method_22319(JsonArray var0) {
         ArrayList var1 = new ArrayList();
-        Iterator var2 = var0.iterator();
 
-        while (var2.hasNext()) {
-            var1.add(((JsonElement)var2.next()).getAsString());
+        for (JsonElement var3 : var0) {
+            try {
+                JsonObject var4 = var3.getAsJsonObject();
+                class_5076 var5 = new class_5076();
+                var5.method_22335(class_5086.method_22350("name", var4, null));
+                var5.method_22338(class_5086.method_22350("uuid", var4, null));
+                var5.method_22336(class_5086.method_22351("operator", var4, false));
+                var1.add(var5);
+            } catch (Exception var6) {
+            }
         }
 
         return var1;

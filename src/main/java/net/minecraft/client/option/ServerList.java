@@ -27,7 +27,7 @@ public class ServerList {
     public void loadFile() {
         try {
             this.servers.clear();
-            NbtCompound var1 = NbtIo.method_7365(new File(this.client.runDirectory, "servers.dat"));
+            NbtCompound var1 = NbtIo.read(new File(this.client.runDirectory, "servers.dat"));
             if (var1 == null) {
                 return;
             }

@@ -6,6 +6,7 @@ import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
@@ -112,36 +113,37 @@ class class_5031 extends class_5021 {
                 class_5029.method_22140(this.field_22741, var2 + var6, var3 + var7, this.field_22667, this.field_22668);
             }
 
-            String var8 = "§70";
+            String var8 = "0";
             if (!var4.field_22865.equals(var8)) {
+                String var9 = Formatting.GRAY + "" + var4.field_22865;
                 this.field_22741
                     .method_21884(
                         class_5029.method_22161(this.field_22741),
-                        var4.field_22865,
-                        var2 + 200 - class_5029.method_22163(this.field_22741).getStringWidth(var4.field_22865),
+                        var9,
+                        var2 + 200 - class_5029.method_22163(this.field_22741).getStringWidth(var9),
                         var3 + 1,
                         8421504
                     );
             }
 
             if (var4.field_22859) {
-                int var9 = 9206892;
+                int var14 = 9206892;
                 if (class_5029.method_22156(this.field_22741) % 10 < 5) {
-                    var9 = 13413468;
+                    var14 = 13413468;
                 }
 
                 String var10 = I18n.translate("mco.selectServer.minigame") + " ";
                 int var11 = class_5029.method_22165(this.field_22741).getStringWidth(var10);
-                this.field_22741.method_21884(class_5029.method_22167(this.field_22741), var10, var2 + 2, var3 + 12, var9);
+                this.field_22741.method_21884(class_5029.method_22167(this.field_22741), var10, var2 + 2, var3 + 12, var14);
                 this.field_22741.method_21884(class_5029.method_22169(this.field_22741), var4.method_22316(), var2 + 2 + var11, var3 + 12, 7105644);
             } else {
                 this.field_22741.method_21884(class_5029.method_22171(this.field_22741), var4.method_22316(), var2 + 2, var3 + 12, 7105644);
             }
 
             this.field_22741.method_21884(class_5029.method_22173(this.field_22741), var4.field_22855, var2 + 2, var3 + 12 + 11, 5000268);
-            Identifier var14 = AbstractClientPlayerEntity.getSkinId(var4.field_22855);
-            AbstractClientPlayerEntity.loadSkin(var14, var4.field_22855);
-            class_5029.method_22175(this.field_22741).getTextureManager().bindTexture(var14);
+            Identifier var15 = AbstractClientPlayerEntity.getSkinId(var4.field_22855);
+            AbstractClientPlayerEntity.loadSkin(var15, var4.field_22855);
+            class_5029.method_22175(this.field_22741).getTextureManager().bindTexture(var15);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             DrawableHelper.method_21876(var2 - 36, var3, 8.0F, 8.0F, 8, 8, 32, 32, 64.0F, 32.0F);
         }

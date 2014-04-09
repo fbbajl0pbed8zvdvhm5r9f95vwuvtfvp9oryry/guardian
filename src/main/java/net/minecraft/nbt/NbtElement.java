@@ -10,7 +10,7 @@ public abstract class NbtElement {
 
     abstract void write(DataOutput output);
 
-    abstract void read(DataInput input, int depth);
+    abstract void read(DataInput input, int depth, PositionTracker tracker);
 
     @Override
     public abstract String toString();

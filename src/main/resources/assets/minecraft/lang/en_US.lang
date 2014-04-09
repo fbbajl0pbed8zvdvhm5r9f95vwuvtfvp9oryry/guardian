@@ -153,6 +153,7 @@ multiplayer.downloadingTerrain=Downloading terrain
 multiplayer.downloadingStats=Downloading statistics & achievements...
 multiplayer.stopSleeping=Leave Bed
 multiplayer.player.joined=%s joined the game
+multiplayer.player.joined.renamed=%s (formerly known as %s) joined the game
 multiplayer.player.left=%s left the game
 
 chat.cannotSend=Cannot send chat message

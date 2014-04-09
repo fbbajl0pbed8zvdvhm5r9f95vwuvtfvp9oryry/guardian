@@ -21,8 +21,8 @@ public class CustomPayloadS2CPacket extends Packet {
     public CustomPayloadS2CPacket(String var1, byte[] var2) {
         this.channel = var1;
         this.payload = var2;
-        if (var2.length >= 32767) {
-            throw new IllegalArgumentException("Payload may not be larger than 32767 bytes");
+        if (var2.length >= 1048576) {
+            throw new IllegalArgumentException("Payload may not be larger than 1048576 bytes");
         }
     }
 

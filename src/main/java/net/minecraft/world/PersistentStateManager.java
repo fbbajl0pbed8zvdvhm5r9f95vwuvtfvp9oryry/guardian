@@ -111,7 +111,7 @@ public class PersistentStateManager {
             File var1 = this.saveHandler.getDataFile("idcounts");
             if (var1 != null && var1.exists()) {
                 DataInputStream var2 = new DataInputStream(new FileInputStream(var1));
-                NbtCompound var3 = NbtIo.method_7362(var2);
+                NbtCompound var3 = NbtIo.read(var2);
                 var2.close();
 
                 for (String var5 : var3.getKeys()) {

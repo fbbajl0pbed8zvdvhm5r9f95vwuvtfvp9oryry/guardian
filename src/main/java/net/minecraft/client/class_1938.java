@@ -11,7 +11,6 @@ import net.minecraft.network.packet.s2c.query.QueryResponseS2CPacket;
 import net.minecraft.server.ServerMetadata;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 
 @Environment(EnvType.CLIENT)
 class class_1938 implements ClientQueryPacketListener {
@@ -28,7 +27,7 @@ class class_1938 implements ClientQueryPacketListener {
     public void onResponse(QueryResponseS2CPacket var1) {
         ServerMetadata var2 = var1.getServerMetadata();
         if (var2.method_8074() != null) {
-            this.field_8365.field_22865 = Formatting.GRAY + "" + var2.method_8074().method_8079();
+            this.field_8365.field_22865 = String.valueOf(var2.method_8074().method_8079());
         }
 
         this.field_8366.send(new QueryPingC2SPacket(MinecraftClient.getTime()));

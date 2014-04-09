@@ -16,6 +16,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.PositionTracker;
 
 public class PacketByteBuf extends ByteBuf {
     private final ByteBuf parent;
@@ -79,7 +80,7 @@ public class PacketByteBuf extends ByteBuf {
 
         byte[] var2 = new byte[var1];
         this.readBytes(var2);
-        return NbtIo.method_7366(var2);
+        return NbtIo.readCompressed(var2, new PositionTracker(2097152L));
     }
 
     public void writeItemStack(ItemStack var1) {

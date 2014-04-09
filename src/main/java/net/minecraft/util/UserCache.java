@@ -127,6 +127,11 @@ public class UserCache {
         return var1.toArray(new String[var1.size()]);
     }
 
+    public GameProfile getByUuid(UUID var1) {
+        class_2119 var2 = (class_2119)this.byUuid.get(var1);
+        return var2 == null ? null : var2.method_8192();
+    }
+
     private class_2119 method_8190(UUID var1) {
         class_2119 var2 = (class_2119)this.byUuid.get(var1);
         if (var2 != null) {

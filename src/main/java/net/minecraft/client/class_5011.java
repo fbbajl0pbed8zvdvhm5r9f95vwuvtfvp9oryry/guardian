@@ -2,6 +2,7 @@ package net.minecraft.client;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5076;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.Tessellator;
@@ -63,7 +64,7 @@ class class_5011 extends class_5027 {
         if (var3 >= this.field_22702 - 21 && var3 <= this.field_22702 - 12 && var4 >= var6 && var4 <= var6 + 9) {
             if (class_5009.method_22013(this.field_22597) >= 0
                 && class_5009.method_22013(this.field_22597) < class_5009.method_22002(this.field_22597).field_22856.size()) {
-                String var7 = (String)class_5009.method_22002(this.field_22597).field_22856.get(class_5009.method_22013(this.field_22597));
+                String var7 = ((class_5076)class_5009.method_22002(this.field_22597).field_22856.get(class_5009.method_22013(this.field_22597))).method_22334();
                 if (class_5009.method_22016(this.field_22597) != null) {
                     if (class_5009.method_22016(this.field_22597).contains(var7)) {
                         class_5009.method_22019(this.field_22597);
@@ -89,7 +90,7 @@ class class_5011 extends class_5027 {
     }
 
     private void method_22032(int var1, int var2, int var3, int var4, Tessellator var5) {
-        String var6 = (String)class_5009.method_22002(this.field_22597).field_22856.get(var1);
+        String var6 = ((class_5076)class_5009.method_22002(this.field_22597).field_22856.get(var1)).method_22334();
         this.field_22597.method_21884(class_5009.method_22025(this.field_22597), var6, var2 + 2 + 12, var3 + 1, 16777215);
         if (class_5009.method_22016(this.field_22597) != null && class_5009.method_22016(this.field_22597).contains(var6)) {
             class_5009.method_21995(this.field_22597, this.field_22702 - 20, var3 + 1, this.field_22705, this.field_22706);

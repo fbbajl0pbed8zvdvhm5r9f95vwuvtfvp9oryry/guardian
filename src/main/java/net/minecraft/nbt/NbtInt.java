@@ -19,7 +19,8 @@ public class NbtInt extends AbstractNbtNumber {
     }
 
     @Override
-    void read(DataInput var1, int var2) {
+    void read(DataInput var1, int var2, PositionTracker var3) {
+        var3.add(32L);
         this.value = var1.readInt();
     }
 

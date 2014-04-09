@@ -165,6 +165,14 @@ public abstract class class_5060 {
         }
     }
 
+    public String method_22301(String var1) {
+        try {
+            return this.field_22837.getHeaderField(var1);
+        } catch (Exception var3) {
+            return "";
+        }
+    }
+
     public String method_22307() {
         try {
             return this.field_22837.getHeaderField("Error-Msg");

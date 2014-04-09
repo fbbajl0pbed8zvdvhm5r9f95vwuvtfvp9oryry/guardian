@@ -52,6 +52,7 @@ import net.minecraft.stat.Stats;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Formatting;
+import net.minecraft.util.UserCache;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.GameMode;
@@ -91,63 +92,72 @@ public abstract class PlayerManager {
 
     public void onPlayerConnect(ClientConnection var1, ServerPlayerEntity var2) {
         GameProfile var3 = var2.getGameProfile();
-        this.server.getUserCache().add(var3);
-        NbtCompound var4 = this.loadPlayerData(var2);
+        UserCache var4 = this.server.getUserCache();
+        GameProfile var5 = var4.getByUuid(var3.getId());
+        String var6 = var5 == null ? var3.getName() : var5.getName();
+        var4.add(var3);
+        NbtCompound var7 = this.loadPlayerData(var2);
         var2.setWorld(this.server.getWorld(var2.dimension));
         var2.interactionManager.setWorld((ServerWorld)var2.world);
-        String var5 = "local";
+        String var8 = "local";
         if (var1.getAddress() != null) {
-            var5 = var1.getAddress().toString();
+            var8 = var1.getAddress().toString();
         }
 
         LOGGER.info(
-            var2.getTranslationKey() + "[" + var5 + "] logged in with entity id " + var2.getEntityId() + " at (" + var2.x + ", " + var2.y + ", " + var2.z + ")"
+            var2.getTranslationKey() + "[" + var8 + "] logged in with entity id " + var2.getEntityId() + " at (" + var2.x + ", " + var2.y + ", " + var2.z + ")"
         );
-        ServerWorld var6 = this.server.getWorld(var2.dimension);
-        BlockPos var7 = var6.getWorldSpawnPos();
-        this.setGameMode(var2, null, var6);
-        ServerPlayNetworkHandler var8 = new ServerPlayNetworkHandler(this.server, var1, var2);
-        var8.sendPacket(
+        ServerWorld var9 = this.server.getWorld(var2.dimension);
+        BlockPos var10 = var9.getWorldSpawnPos();
+        this.setGameMode(var2, null, var9);
+        ServerPlayNetworkHandler var11 = new ServerPlayNetworkHandler(this.server, var1, var2);
+        var11.sendPacket(
             new GameJoinS2CPacket(
                 var2.getEntityId(),
                 var2.interactionManager.getGameMode(),
-                var6.getLevelProperties().isHardcore(),
-                var6.dimension.dimensionType,
-                var6.difficulty,
+                var9.getLevelProperties().isHardcore(),
+                var9.dimension.dimensionType,
+                var9.difficulty,
                 this.getMaxPlayerCount(),
-                var6.getLevelProperties().getGeneratorType()
+                var9.getLevelProperties().getGeneratorType()
             )
         );
-        var8.sendPacket(new CustomPayloadS2CPacket("MC|Brand", this.getServer().getServerModName().getBytes(Charsets.UTF_8)));
-        var8.sendPacket(new PlayerSpawnPositionS2CPacket(var7.x, var7.y, var7.z));
-        var8.sendPacket(new PlayerAbilitiesS2CPacket(var2.abilities));
-        var8.sendPacket(new HeldItemChangeS2CPacket(var2.inventory.selectedSlot));
+        var11.sendPacket(new CustomPayloadS2CPacket("MC|Brand", this.getServer().getServerModName().getBytes(Charsets.UTF_8)));
+        var11.sendPacket(new PlayerSpawnPositionS2CPacket(var10.x, var10.y, var10.z));
+        var11.sendPacket(new PlayerAbilitiesS2CPacket(var2.abilities));
+        var11.sendPacket(new HeldItemChangeS2CPacket(var2.inventory.selectedSlot));
         var2.getStatHandler().updateStatSet();
         var2.getStatHandler().method_8275(var2);
-        this.sendScoreboard((ServerScoreboard)var6.getScoreboard(), var2);
+        this.sendScoreboard((ServerScoreboard)var9.getScoreboard(), var2);
         this.server.forcePlayerSampleUpdate();
-        TranslatableText var9 = new TranslatableText("multiplayer.player.joined", var2.getName());
-        var9.getStyle().setFormatting(Formatting.YELLOW);
-        this.sendToAll(var9);
+        TranslatableText var12;
+        if (!var2.getTranslationKey().equalsIgnoreCase(var6)) {
+            var12 = new TranslatableText("multiplayer.player.joined.renamed", var2.getName(), var6);
+        } else {
+            var12 = new TranslatableText("multiplayer.player.joined", var2.getName());
+        }
+
+        var12.getStyle().setFormatting(Formatting.YELLOW);
+        this.sendToAll(var12);
         this.sendPlayerList(var2);
-        var8.requestTeleport(var2.x, var2.y, var2.z, var2.yaw, var2.pitch);
-        this.sendWorldInfo(var2, var6);
+        var11.requestTeleport(var2.x, var2.y, var2.z, var2.yaw, var2.pitch);
+        this.sendWorldInfo(var2, var9);
         if (this.server.getResourcePackUrl().length() > 0) {
             var2.method_8134(this.server.getResourcePackUrl());
         }
 
-        for (StatusEffectInstance var11 : var2.getStatusEffectInstances()) {
-            var8.sendPacket(new EntityStatusEffectS2CPacket(var2.getEntityId(), var11));
+        for (StatusEffectInstance var14 : var2.getStatusEffectInstances()) {
+            var11.sendPacket(new EntityStatusEffectS2CPacket(var2.getEntityId(), var14));
         }
 
         var2.listenToScreenHandler();
-        if (var4 != null && var4.contains("Riding", 10)) {
-            Entity var12 = EntityType.createInstanceFromNbt(var4.getCompound("Riding"), var6);
-            if (var12 != null) {
-                var12.teleporting = true;
-                var6.spawnEntity(var12);
-                var2.startRiding(var12);
-                var12.teleporting = false;
+        if (var7 != null && var7.contains("Riding", 10)) {
+            Entity var15 = EntityType.createInstanceFromNbt(var7.getCompound("Riding"), var9);
+            if (var15 != null) {
+                var15.teleporting = true;
+                var9.spawnEntity(var15);
+                var2.startRiding(var15);
+                var15.teleporting = false;
             }
         }
     }

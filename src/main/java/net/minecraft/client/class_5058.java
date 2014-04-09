@@ -8,9 +8,12 @@ import net.fabricmc.api.Environment;
 import net.minecraft.class_5057;
 import net.minecraft.class_5073;
 import net.minecraft.class_5077;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class class_5058 {
+    private static final Logger field_22831 = LogManager.getLogger();
     private final String field_22832;
     private final String field_22833;
     private final String field_22834;
@@ -243,11 +246,17 @@ public class class_5058 {
             if (var2 == 503) {
                 int var3 = var1.method_22297();
                 throw new class_5085(var3);
-            } else if (var2 >= 200 && var2 < 300) {
-                return var1.method_22300();
-            } else {
-                throw new class_5084(var1.method_22292(), var1.method_22300(), var1.method_22306(), var1.method_22307());
             }
+
+            if (var2 >= 200 && var2 < 300) {
+                return var1.method_22300();
+            }
+
+            if (var2 == 401) {
+                field_22831.info("Could not authorize you against Realms server: " + var1.method_22301("WWW-Authenticate"));
+            }
+
+            throw new class_5084(var1.method_22292(), var1.method_22300(), var1.method_22306(), var1.method_22307());
         } catch (class_5083 var4) {
             throw new class_5084(500, "Server not available!", -1, "");
         }
