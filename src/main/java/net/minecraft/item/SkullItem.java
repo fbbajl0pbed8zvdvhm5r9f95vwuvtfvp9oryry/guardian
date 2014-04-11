@@ -130,9 +130,17 @@ public class SkullItem extends Item {
 
     @Override
     public String getDisplayName(ItemStack var1) {
-        return var1.getData() == 3 && var1.hasNbt() && var1.getNbt().contains("SkullOwner", 8)
-            ? CommonI18n.translate("item.skull.player.name", var1.getNbt().getString("SkullOwner"))
-            : super.getDisplayName(var1);
+        if (var1.getData() == 3 && var1.hasNbt()) {
+            if (var1.getNbt().contains("SkullOwner", 10)) {
+                return CommonI18n.translate("item.skull.player.name", NbtHelper.toGameProfile(var1.getNbt().getCompound("SkullOwner")).getName());
+            }
+
+            if (var1.getNbt().contains("SkullOwner", 8)) {
+                return CommonI18n.translate("item.skull.player.name", var1.getNbt().getString("SkullOwner"));
+            }
+        }
+
+        return super.getDisplayName(var1);
     }
 
     @Environment(EnvType.CLIENT)

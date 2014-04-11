@@ -70,7 +70,7 @@ public class class_5025 extends class_5053 {
     }
 
     @Override
-    public void method_22355(boolean var1, int var2) {
+    public void confirmResult(boolean var1, int var2) {
         if (var2 == 2) {
             if (var1) {
                 this.method_22096();

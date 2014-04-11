@@ -11,6 +11,7 @@ import net.minecraft.class_5076;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.IdentifiableBooleanConsumer;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.util.Session;
 import net.minecraft.util.Identifier;
@@ -20,7 +21,7 @@ import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class class_5009 extends Screen {
+public class class_5009 extends Screen implements IdentifiableBooleanConsumer {
     private static final Logger field_22582 = LogManager.getLogger();
     private static final Identifier field_22583 = new Identifier("textures/gui/widgets.png");
     private static final Identifier field_22584 = new Identifier("textures/gui/icons.png");
@@ -174,7 +175,7 @@ public class class_5009 extends Screen {
 
     private void method_22027() {
         Session var1 = this.field_22534.getSession();
-        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.6", MinecraftClient.getInstance().getNetworkProxy());
+        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.8", MinecraftClient.getInstance().getNetworkProxy());
         String var3 = ((class_5076)this.field_22587.field_22856.get(this.field_22592)).method_22334();
 
         try {
@@ -187,7 +188,7 @@ public class class_5009 extends Screen {
 
     private void method_22028() {
         Session var1 = this.field_22534.getSession();
-        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.6", MinecraftClient.getInstance().getNetworkProxy());
+        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.8", MinecraftClient.getInstance().getNetworkProxy());
         String var3 = ((class_5076)this.field_22587.field_22856.get(this.field_22592)).method_22334();
 
         try {
@@ -200,7 +201,7 @@ public class class_5009 extends Screen {
 
     private void method_22029() {
         Session var1 = this.field_22534.getSession();
-        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.6", MinecraftClient.getInstance().getNetworkProxy());
+        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.8", MinecraftClient.getInstance().getNetworkProxy());
 
         try {
             Boolean var3 = var2.method_22284(this.field_22587.field_22850);
@@ -218,7 +219,7 @@ public class class_5009 extends Screen {
 
     private void method_22030() {
         Session var1 = this.field_22534.getSession();
-        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.6", MinecraftClient.getInstance().getNetworkProxy());
+        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.8", MinecraftClient.getInstance().getNetworkProxy());
 
         try {
             boolean var3 = var2.method_22287(this.field_22587.field_22850);
@@ -246,11 +247,11 @@ public class class_5009 extends Screen {
     }
 
     @Override
-    public void method_22355(boolean var1, int var2) {
+    public void confirmResult(boolean var1, int var2) {
         if (var2 == 3) {
             if (var1) {
                 Session var3 = this.field_22534.getSession();
-                class_5058 var4 = new class_5058(var3.getSessionId(), var3.getUsername(), "1.7.6", MinecraftClient.getInstance().getNetworkProxy());
+                class_5058 var4 = new class_5058(var3.getSessionId(), var3.getUsername(), "1.7.8", MinecraftClient.getInstance().getNetworkProxy());
 
                 try {
                     var4.method_22258(this.field_22587.field_22850, this.field_22593);

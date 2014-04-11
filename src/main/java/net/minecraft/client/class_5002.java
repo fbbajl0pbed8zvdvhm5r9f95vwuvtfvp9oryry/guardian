@@ -127,7 +127,7 @@ public class class_5002 extends Screen {
 
     private void method_21983() {
         Session var1 = this.field_22534.getSession();
-        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.6", MinecraftClient.getInstance().getNetworkProxy());
+        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.8", MinecraftClient.getInstance().getNetworkProxy());
 
         try {
             String var3 = var2.method_22289(this.field_22555);
@@ -153,7 +153,7 @@ public class class_5002 extends Screen {
     }
 
     @Override
-    public void method_22355(boolean var1, int var2) {
+    public void confirmResult(boolean var1, int var2) {
         if (var1 && var2 == 1) {
             this.method_21984();
         } else if (var1 && var2 == 2) {

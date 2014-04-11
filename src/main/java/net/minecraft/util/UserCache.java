@@ -77,14 +77,17 @@ public class UserCache {
             var2 = var4.getTime();
         }
 
-        String var9 = var1.getName().toLowerCase(Locale.ROOT);
+        String var10 = var1.getName().toLowerCase(Locale.ROOT);
         class_2119 var5 = new class_2119(this, var1, var2, null);
         synchronized (this.profiles) {
             if (this.byUuid.containsKey(var3)) {
+                class_2119 var7 = (class_2119)this.byUuid.get(var3);
+                this.byName.remove(var7.method_8192().getName().toLowerCase(Locale.ROOT));
+                this.byName.put(var1.getName().toLowerCase(Locale.ROOT), var5);
                 this.profiles.remove(var1);
             } else {
                 this.byUuid.put(var3, var5);
-                this.byName.put(var9, var5);
+                this.byName.put(var10, var5);
             }
 
             this.profiles.addFirst(var1);

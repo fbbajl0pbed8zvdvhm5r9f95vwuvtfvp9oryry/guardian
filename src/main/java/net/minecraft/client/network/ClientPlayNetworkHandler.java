@@ -1,6 +1,9 @@
 package net.minecraft.client.network;
 
 import com.google.common.base.Charsets;
+import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.minecraft.InsecureTextureException;
+import com.mojang.authlib.minecraft.InsecureTextureException.OutdatedTextureException;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import java.io.ByteArrayInputStream;
@@ -399,22 +402,37 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
         double var6 = var1.getZ() / 32.0;
         float var8 = var1.getYaw() * 360 / 256.0F;
         float var9 = var1.getPitch() * 360 / 256.0F;
-        OtherClientPlayerEntity var10 = new OtherClientPlayerEntity(this.client.world, var1.method_7663());
-        var10.prevX = var10.prevTickX = var10.trackedX = var1.getX();
-        var10.prevY = var10.prevTickY = var10.trackedY = var1.getY();
-        var10.prevZ = var10.prevTickZ = var10.trackedZ = var1.getZ();
-        int var11 = var1.getHandStackId();
-        if (var11 == 0) {
-            var10.inventory.main[var10.inventory.selectedSlot] = null;
-        } else {
-            var10.inventory.main[var10.inventory.selectedSlot] = new ItemStack(Item.byRawId(var11), 1, 0);
+        GameProfile var10 = var1.method_7663();
+        if (this.world.getPlayerByUuid(var10.getId()) != null) {
+            this.connection.disconnect(new TranslatableText("disconnect.genericReason", "Server sent invalid player data."));
         }
 
-        var10.updatePositionAndAngles(var2, var4, var6, var8, var9);
-        this.world.addEntity(var1.getId(), var10);
-        List var12 = var1.getDataTrackerEntries();
-        if (var12 != null) {
-            var10.getDataTracker().writeUpdatedEntries(var12);
+        if (this.connection.method_22353() && this.client.getCurrentServerEntry() != null && !this.client.getCurrentServerEntry().isLocal()) {
+            try {
+                this.client.getSessionService().getTextures(var10, true);
+            } catch (InsecureTextureException var14) {
+                if (!(var14 instanceof OutdatedTextureException)) {
+                    this.connection.disconnect(new TranslatableText("disconnect.genericReason", "Outdated server! Pretending to be 1.7.8"));
+                }
+            }
+        }
+
+        OtherClientPlayerEntity var11 = new OtherClientPlayerEntity(this.client.world, var1.method_7663());
+        var11.prevX = var11.prevTickX = var11.trackedX = var1.getX();
+        var11.prevY = var11.prevTickY = var11.trackedY = var1.getY();
+        var11.prevZ = var11.prevTickZ = var11.trackedZ = var1.getZ();
+        int var12 = var1.getHandStackId();
+        if (var12 == 0) {
+            var11.inventory.main[var11.inventory.selectedSlot] = null;
+        } else {
+            var11.inventory.main[var11.inventory.selectedSlot] = new ItemStack(Item.byRawId(var12), 1, 0);
+        }
+
+        var11.updatePositionAndAngles(var2, var4, var6, var8, var9);
+        this.world.addEntity(var1.getId(), var11);
+        List var13 = var1.getDataTrackerEntries();
+        if (var13 != null) {
+            var11.getDataTracker().writeUpdatedEntries(var13);
         }
     }
 

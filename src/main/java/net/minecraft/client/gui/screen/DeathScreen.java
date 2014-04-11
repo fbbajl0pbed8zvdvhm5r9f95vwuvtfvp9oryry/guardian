@@ -3,12 +3,13 @@ package net.minecraft.client.gui.screen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.IdentifiableBooleanConsumer;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.util.Formatting;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class DeathScreen extends Screen {
+public class DeathScreen extends Screen implements IdentifiableBooleanConsumer {
     private int ticksSinceDeath;
     private boolean isHardcore = false;
 
@@ -55,7 +56,7 @@ public class DeathScreen extends Screen {
     }
 
     @Override
-    public void method_22355(boolean var1, int var2) {
+    public void confirmResult(boolean var1, int var2) {
         if (var1) {
             this.field_22534.world.disconnect();
             this.field_22534.connect(null);

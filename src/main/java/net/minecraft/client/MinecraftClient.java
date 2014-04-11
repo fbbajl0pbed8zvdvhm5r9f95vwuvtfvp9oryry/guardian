@@ -44,6 +44,7 @@ import net.minecraft.client.gui.AchievementNotification;
 import net.minecraft.client.gui.hud.ChatVisibility;
 import net.minecraft.client.gui.hud.InGameHud;
 import net.minecraft.client.gui.screen.ChatScreen;
+import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.ConnectScreen;
 import net.minecraft.client.gui.screen.CreditsScreen;
 import net.minecraft.client.gui.screen.DeathScreen;
@@ -365,7 +366,7 @@ public class MinecraftClient implements Snoopable {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.7.6");
+        Display.setTitle("Minecraft 1.7.8");
         LOGGER.info("LWJGL Version: " + Sys.getVersion());
         OperatingSystem var1 = Util.method_6318();
         if (var1 != OperatingSystem.OSX) {
@@ -2115,7 +2116,7 @@ public class MinecraftClient implements Snoopable {
                         if (this.getTwitchStreamProvider().isLive()) {
                             this.getTwitchStreamProvider().stopStream();
                         } else if (this.getTwitchStreamProvider().isReady()) {
-                            this.getTwitchStreamProvider().initializeStreamProperties();
+                            this.setScreen(new ConfirmScreen(new class_1792(this), I18n.translate("stream.confirm_start"), "", 0));
                         } else if (!this.getTwitchStreamProvider().isRunning() || !this.getTwitchStreamProvider().isLoginSuccessful()) {
                             TwitchErrorScreen.openNew(this.currentScreen);
                         } else if (this.world != null) {

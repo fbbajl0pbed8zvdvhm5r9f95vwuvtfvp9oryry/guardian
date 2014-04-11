@@ -25,7 +25,7 @@ public abstract class AbstractClientPlayerEntity extends PlayerEntity implements
     public AbstractClientPlayerEntity(World var1, GameProfile var2) {
         super(var1, var2);
         String var3 = this.getTranslationKey();
-        if (!var3.isEmpty()) {
+        if (!var3.isEmpty() && var2.getId() != null && var2.getId().version() == 4) {
             PlayerSkinProvider var4 = MinecraftClient.getInstance().getSkinProvider();
             var4.method_7043(var2, this, true);
         }

@@ -3,12 +3,13 @@ package net.minecraft.client.gui.screen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.IdentifiableBooleanConsumer;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)
 public class ConfirmScreen extends Screen {
-    protected Screen field_7752;
+    protected IdentifiableBooleanConsumer consumer;
     protected String title;
     private String subtitle;
     protected String yesText;
@@ -16,8 +17,8 @@ public class ConfirmScreen extends Screen {
     protected int identifier;
     private int buttonEnableTimer;
 
-    public ConfirmScreen(Screen var1, String var2, String var3, int var4) {
-        this.field_7752 = var1;
+    public ConfirmScreen(IdentifiableBooleanConsumer var1, String var2, String var3, int var4) {
+        this.consumer = var1;
         this.title = var2;
         this.subtitle = var3;
         this.identifier = var4;
@@ -25,8 +26,8 @@ public class ConfirmScreen extends Screen {
         this.noText = I18n.translate("gui.no");
     }
 
-    public ConfirmScreen(Screen var1, String var2, String var3, String var4, String var5, int var6) {
-        this.field_7752 = var1;
+    public ConfirmScreen(IdentifiableBooleanConsumer var1, String var2, String var3, String var4, String var5, int var6) {
+        this.consumer = var1;
         this.title = var2;
         this.subtitle = var3;
         this.yesText = var4;
@@ -42,7 +43,7 @@ public class ConfirmScreen extends Screen {
 
     @Override
     protected void method_21930(ButtonWidget var1) {
-        this.field_7752.method_22355(var1.id == 0, this.identifier);
+        this.consumer.confirmResult(var1.id == 0, this.identifier);
     }
 
     @Override

@@ -25,7 +25,7 @@ class class_5055 extends class_5020 {
     @Override
     public void run() {
         Session var1 = class_5054.method_22238(this.field_22817).getSession();
-        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.6", MinecraftClient.getInstance().getNetworkProxy());
+        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.8", MinecraftClient.getInstance().getNetworkProxy());
         String var3 = I18n.translate("mco.minigame.world.starting.screen.title");
         this.method_22053(var3);
 

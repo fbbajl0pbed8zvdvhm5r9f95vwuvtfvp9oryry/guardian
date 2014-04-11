@@ -22,7 +22,7 @@ import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_5088;
+import net.minecraft.class_5087;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.dedicated.AbstractPropertiesHandler;
 import net.minecraft.server.dedicated.MinecraftDedicatedServer;
@@ -43,7 +43,7 @@ public class ServerConfigHandler {
 
         for (String var4 : var2) {
             var4 = var4.trim();
-            if (!var4.startsWith("#")) {
+            if (!var4.startsWith("#") && var4.length() >= 1) {
                 String[] var5 = var4.split("\\|");
                 var1.put(var5[0].toLowerCase(Locale.ROOT), var5);
             }
@@ -72,7 +72,7 @@ public class ServerConfigHandler {
     }
 
     private static void lookupProfile(MinecraftServer var0, Collection var1, ProfileLookupCallback var2) {
-        String[] var3 = Iterators.toArray(Iterators.filter(var1.iterator(), new class_5088()), String.class);
+        String[] var3 = Iterators.toArray(Iterators.filter(var1.iterator(), new class_5087()), String.class);
         if (var0.isOnlineMode()) {
             var0.getGameProfileRepo().findProfilesByNames(var3, Agent.MINECRAFT, var2);
         } else {
@@ -112,7 +112,7 @@ public class ServerConfigHandler {
                 return false;
             }
         } else {
-            return false;
+            return true;
         }
     }
 
@@ -134,28 +134,22 @@ public class ServerConfigHandler {
 
                 for (String var4 : var2.keySet()) {
                     String[] var5 = (String[])var2.get(var4);
-
-                    try {
-                        Date var6 = var5.length > 1 ? BanEntry.DATE_FORMAT.parse(var5[1]) : null;
-                        String var7 = var5.length > 2 ? var5[2] : null;
-                        Date var8 = var5.length > 3 ? BanEntry.DATE_FORMAT.parse(var5[3]) : null;
-                        String var9 = var5.length > 4 ? var5[4] : null;
-                        var1.add(new BannedIpEntry(var4, var6, var7, var8, var9));
-                    } catch (ParseException var10) {
-                        LOGGER.warn("Could not convert ip banlist entry for " + var4, var10);
-                        var1.add(new BannedIpEntry(var4));
-                    }
+                    Date var6 = var5.length > 1 ? stringToDate(var5[1], null) : null;
+                    String var7 = var5.length > 2 ? var5[2] : null;
+                    Date var8 = var5.length > 3 ? stringToDate(var5[3], null) : null;
+                    String var9 = var5.length > 4 ? var5[4] : null;
+                    var1.add(new BannedIpEntry(var4, var6, var7, var8, var9));
                 }
 
                 var1.save();
                 markFileConverted(BANNED_IPS_FILE);
                 return true;
-            } catch (IOException var12) {
-                LOGGER.warn("Could not parse old ip banlist to convert it!", var12);
+            } catch (IOException var10) {
+                LOGGER.warn("Could not parse old ip banlist to convert it!", var10);
                 return false;
             }
         } else {
-            return false;
+            return true;
         }
     }
 
@@ -186,7 +180,7 @@ public class ServerConfigHandler {
                 return false;
             }
         } else {
-            return false;
+            return true;
         }
     }
 
@@ -217,7 +211,7 @@ public class ServerConfigHandler {
                 return false;
             }
         } else {
-            return false;
+            return true;
         }
     }
 
@@ -347,6 +341,18 @@ public class ServerConfigHandler {
     private static void markFileConverted(File var0) {
         File var1 = new File(var0.getName() + ".converted");
         var0.renameTo(var1);
+    }
+
+    @Environment(EnvType.SERVER)
+    private static Date stringToDate(String var0, Date var1) {
+        Date var2;
+        try {
+            var2 = BanEntry.DATE_FORMAT.parse(var0);
+        } catch (ParseException var4) {
+            var2 = var1;
+        }
+
+        return var2;
     }
 }
 

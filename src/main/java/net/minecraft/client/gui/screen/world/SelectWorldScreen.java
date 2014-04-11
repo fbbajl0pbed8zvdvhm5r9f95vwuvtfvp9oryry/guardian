@@ -12,6 +12,7 @@ import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.FatalErrorScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.IdentifiableBooleanConsumer;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.GameMode;
@@ -23,7 +24,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class SelectWorldScreen extends Screen {
+public class SelectWorldScreen extends Screen implements IdentifiableBooleanConsumer {
     private static final Logger LOGGER = LogManager.getLogger();
     private final DateFormat dateFormat = new SimpleDateFormat();
     protected Screen parent;
@@ -111,7 +112,7 @@ public class SelectWorldScreen extends Screen {
                 String var2 = this.getWorldName(this.selectedWorld);
                 if (var2 != null) {
                     this.confimingDelete = true;
-                    ConfirmScreen var3 = method_1072(this, var2, this.selectedWorld);
+                    ConfirmScreen var3 = createDeleteWarningScreen(this, var2, this.selectedWorld);
                     this.field_22534.setScreen(var3);
                 }
             } else if (var1.id == 1) {
@@ -156,7 +157,7 @@ public class SelectWorldScreen extends Screen {
     }
 
     @Override
-    public void method_22355(boolean var1, int var2) {
+    public void confirmResult(boolean var1, int var2) {
         if (this.confimingDelete) {
             this.confimingDelete = false;
             if (var1) {
@@ -182,7 +183,7 @@ public class SelectWorldScreen extends Screen {
         super.method_21925(var1, var2, var3);
     }
 
-    public static ConfirmScreen method_1072(Screen var0, String var1, int var2) {
+    public static ConfirmScreen createDeleteWarningScreen(IdentifiableBooleanConsumer var0, String var1, int var2) {
         String var3 = I18n.translate("selectWorld.deleteQuestion");
         String var4 = "'" + var1 + "' " + I18n.translate("selectWorld.deleteWarning");
         String var5 = I18n.translate("selectWorld.deleteButton");

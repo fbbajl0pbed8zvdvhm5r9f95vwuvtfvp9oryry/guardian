@@ -14,6 +14,7 @@ import net.minecraft.client.gui.screen.ConnectScreen;
 import net.minecraft.client.gui.screen.DirectConnectScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.IdentifiableBooleanConsumer;
 import net.minecraft.client.gui.widget.LanServerEntry;
 import net.minecraft.client.gui.widget.ServerEntry;
 import net.minecraft.client.network.MultiplayerServerListPinger;
@@ -25,7 +26,7 @@ import org.apache.logging.log4j.Logger;
 import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
-public class MultiplayerScreen extends Screen {
+public class MultiplayerScreen extends Screen implements IdentifiableBooleanConsumer {
     private static final Logger LOGGER = LogManager.getLogger();
     private final MultiplayerServerListPinger pinger = new MultiplayerServerListPinger();
     private Screen parent;
@@ -153,7 +154,7 @@ public class MultiplayerScreen extends Screen {
     }
 
     @Override
-    public void method_22355(boolean var1, int var2) {
+    public void confirmResult(boolean var1, int var2) {
         class_1803 var3 = this.serverListWidget.getSelected() < 0 ? null : this.serverListWidget.method_6697(this.serverListWidget.getSelected());
         if (this.deleteSelected) {
             this.deleteSelected = false;
@@ -278,7 +279,7 @@ public class MultiplayerScreen extends Screen {
             this.connect(((ServerEntry)var1).getServer());
         } else if (var1 instanceof LanServerEntry) {
             net.minecraft.client.network.ServerEntry var2 = ((LanServerEntry)var1).method_6786();
-            this.connect(new ServerInfo(var2.getName(), var2.getAddress()));
+            this.connect(new ServerInfo(var2.getName(), var2.getAddress(), true));
         }
     }
 

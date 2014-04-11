@@ -22,6 +22,7 @@ import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.screen.options.LanguageOptionsScreen;
 import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.IdentifiableBooleanConsumer;
 import net.minecraft.client.gui.widget.LanguageButton;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.resource.language.I18n;
@@ -41,7 +42,7 @@ import org.lwjgl.opengl.GLContext;
 import org.lwjgl.util.glu.Project;
 
 @Environment(EnvType.CLIENT)
-public class TitleScreen extends Screen {
+public class TitleScreen extends Screen implements IdentifiableBooleanConsumer {
     private static final AtomicInteger field_22542 = new AtomicInteger(0);
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Random RANDOM = new Random();
@@ -241,7 +242,7 @@ public class TitleScreen extends Screen {
             LevelStorageAccess var2 = this.field_22534.getCurrentSave();
             LevelProperties var3 = var2.getLevelProperties("Demo_World");
             if (var3 != null) {
-                ConfirmScreen var4 = SelectWorldScreen.method_1072(this, var3.getLevelName(), 12);
+                ConfirmScreen var4 = SelectWorldScreen.createDeleteWarningScreen(this, var3.getLevelName(), 12);
                 this.field_22534.setScreen(var4);
             }
         }
@@ -249,7 +250,7 @@ public class TitleScreen extends Screen {
 
     private void method_21953() {
         Session var1 = this.field_22534.getSession();
-        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.6", MinecraftClient.getInstance().getNetworkProxy());
+        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.8", MinecraftClient.getInstance().getNetworkProxy());
 
         try {
             if (var2.method_22267()) {
@@ -265,7 +266,7 @@ public class TitleScreen extends Screen {
     }
 
     @Override
-    public void method_22355(boolean var1, int var2) {
+    public void confirmResult(boolean var1, int var2) {
         if (var1 && var2 == 12) {
             LevelStorageAccess var6 = this.field_22534.getCurrentSave();
             var6.clearAll();
@@ -453,7 +454,7 @@ public class TitleScreen extends Screen {
         GL11.glScalef(var8, var8, var8);
         this.method_21881(this.field_22540, this.splashText, 0, -8, -256);
         GL11.glPopMatrix();
-        String var9 = "Minecraft 1.7.6";
+        String var9 = "Minecraft 1.7.8";
         if (this.field_22534.isDemo()) {
             var9 = var9 + " Demo";
         }

@@ -47,19 +47,27 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketListener {
         String var3 = var1.getServerId();
         PublicKey var4 = var1.getPublicKey();
         String var5 = new BigInteger(NetworkEncryptionUtils.generateServerId(var3, var4, var2)).toString(16);
+        boolean var6 = this.client.getCurrentServerEntry() == null || !this.client.getCurrentServerEntry().isLocal();
 
         try {
             this.getSessionService().joinServer(this.client.getSession().getProfile(), this.client.getSession().getAccessToken(), var5);
-        } catch (AuthenticationUnavailableException var7) {
-            this.connection
-                .disconnect(new TranslatableText("disconnect.loginFailedInfo", new TranslatableText("disconnect.loginFailedInfo.serversUnavailable")));
-            return;
-        } catch (InvalidCredentialsException var8) {
-            this.connection.disconnect(new TranslatableText("disconnect.loginFailedInfo", new TranslatableText("disconnect.loginFailedInfo.invalidSession")));
-            return;
-        } catch (AuthenticationException var9) {
-            this.connection.disconnect(new TranslatableText("disconnect.loginFailedInfo", var9.getMessage()));
-            return;
+        } catch (AuthenticationUnavailableException var8) {
+            if (var6) {
+                this.connection
+                    .disconnect(new TranslatableText("disconnect.loginFailedInfo", new TranslatableText("disconnect.loginFailedInfo.serversUnavailable")));
+                return;
+            }
+        } catch (InvalidCredentialsException var9) {
+            if (var6) {
+                this.connection
+                    .disconnect(new TranslatableText("disconnect.loginFailedInfo", new TranslatableText("disconnect.loginFailedInfo.invalidSession")));
+                return;
+            }
+        } catch (AuthenticationException var10) {
+            if (var6) {
+                this.connection.disconnect(new TranslatableText("disconnect.loginFailedInfo", var10.getMessage()));
+                return;
+            }
         }
 
         this.connection.send(new LoginKeyC2SPacket(var2, var4, var1.getNonce()), new class_1844(this, var2));

@@ -68,13 +68,12 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketListener {
 
     public void acceptPlayer() {
         if (!this.profile.isComplete()) {
-            UUID var1 = UUID.nameUUIDFromBytes(("OfflinePlayer:" + this.profile.getName()).getBytes(Charsets.UTF_8));
-            this.profile = new GameProfile(var1, this.profile.getName());
+            this.profile = this.toOfflineProfile(this.profile);
         }
 
-        String var2 = this.server.getPlayerManager().checkCanJoin(this.connection.getAddress(), this.profile);
-        if (var2 != null) {
-            this.disconnect(var2);
+        String var1 = this.server.getPlayerManager().checkCanJoin(this.connection.getAddress(), this.profile);
+        if (var1 != null) {
+            this.disconnect(var1);
         } else {
             this.field_8957 = class_2114.ACCEPTED;
             this.connection.send(new LoginSuccessS2CPacket(this.profile));
@@ -123,6 +122,11 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketListener {
         this.field_8957 = class_2114.AUTHENTICATING;
         this.connection.setupEncryption(this.secretKey);
         new class_2113(this, "User Authenticator #" + authenticatorThreadId.incrementAndGet()).start();
+    }
+
+    protected GameProfile toOfflineProfile(GameProfile var1) {
+        UUID var2 = UUID.nameUUIDFromBytes(("OfflinePlayer:" + var1.getName()).getBytes(Charsets.UTF_8));
+        return new GameProfile(var2, var1.getName());
     }
 }
 

@@ -7,6 +7,7 @@ import net.minecraft.client.gui.screen.options.ChatOptionsScreen;
 import net.minecraft.client.gui.screen.options.ControlsOptionsScreen;
 import net.minecraft.client.gui.screen.options.LanguageOptionsScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.IdentifiableBooleanConsumer;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.gui.widget.OptionSliderWidget;
 import net.minecraft.client.option.GameOption;
@@ -15,7 +16,7 @@ import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.util.TwitchStreamProvider;
 
 @Environment(EnvType.CLIENT)
-public class SettingsScreen extends Screen {
+public class SettingsScreen extends Screen implements IdentifiableBooleanConsumer {
     private static final GameOption[] field_1216 = new GameOption[]{GameOption.FOV, GameOption.DIFFICULTY};
     private final Screen parent;
     private final GameOptions options;

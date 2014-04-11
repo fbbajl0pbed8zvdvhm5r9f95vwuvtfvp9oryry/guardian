@@ -37,7 +37,7 @@ public class SkullBlockEntity extends BlockEntity {
         if (this.skullType == 3) {
             if (var1.contains("Owner", 10)) {
                 this.owner = NbtHelper.toGameProfile(var1.getCompound("Owner"));
-            } else if (var1.contains("ExtraType", 8)) {
+            } else if (var1.contains("ExtraType", 8) && !ChatUtil.isEmpty(var1.getString("ExtraType"))) {
                 this.owner = new GameProfile(null, var1.getString("ExtraType"));
                 this.loadOwnerProperties();
             }
@@ -73,7 +73,7 @@ public class SkullBlockEntity extends BlockEntity {
                 if (var1 != null) {
                     Property var2 = Iterables.getFirst(var1.getProperties().get("textures"), null);
                     if (var2 == null) {
-                        var1 = MinecraftServer.getServer().getSessionService().fillProfileProperties(var1);
+                        var1 = MinecraftServer.getServer().getSessionService().fillProfileProperties(var1, true);
                     }
 
                     this.owner = var1;

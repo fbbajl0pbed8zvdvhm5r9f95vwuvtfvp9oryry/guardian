@@ -21,6 +21,7 @@ import net.minecraft.nbt.NbtHelper;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardPlayerScore;
+import net.minecraft.util.ChatUtil;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.UseAction;
 import net.minecraft.util.math.MathHelper;
@@ -146,7 +147,7 @@ public class PlayerEntityRenderer extends LivingEntityRenderer {
                     NbtCompound var6 = var3.getNbt();
                     if (var6.contains("SkullOwner", 10)) {
                         var5 = NbtHelper.toGameProfile(var6.getCompound("SkullOwner"));
-                    } else if (var6.contains("SkullOwner", 8)) {
+                    } else if (var6.contains("SkullOwner", 8) && !ChatUtil.isEmpty(var6.getString("SkullOwner"))) {
                         var5 = new GameProfile(null, var6.getString("SkullOwner"));
                     }
                 }

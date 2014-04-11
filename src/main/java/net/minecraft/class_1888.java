@@ -1,7 +1,8 @@
 package net.minecraft;
 
+import com.google.common.collect.Maps;
 import com.mojang.authlib.GameProfile;
-import java.util.Map;
+import java.util.HashMap;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -18,10 +19,15 @@ class class_1888 implements Runnable {
 
     @Override
     public void run() {
-        Map var1 = PlayerSkinProvider.method_7041(this.field_8129).getTextures(this.field_8126, this.field_8127);
-        if (var1.isEmpty()) {
-            GameProfile var2 = PlayerSkinProvider.method_7041(this.field_8129).fillProfileProperties(this.field_8126);
-            var1.putAll(PlayerSkinProvider.method_7041(this.field_8129).getTextures(var2, false));
+        HashMap var1 = Maps.newHashMap();
+
+        try {
+            var1.putAll(PlayerSkinProvider.method_7041(this.field_8129).getTextures(this.field_8126, this.field_8127));
+        } catch (Throwable var4) {
+            GameProfile var3 = PlayerSkinProvider.method_7041(this.field_8129).fillProfileProperties(this.field_8126, false);
+            if (var3.getName().equals(this.field_8126.getName()) && this.field_8126.getId().equals(var3.getId())) {
+                var1.putAll(PlayerSkinProvider.method_7041(this.field_8129).getTextures(var3, false));
+            }
         }
 
         MinecraftClient.getInstance().method_6635(new class_1889(this, var1));

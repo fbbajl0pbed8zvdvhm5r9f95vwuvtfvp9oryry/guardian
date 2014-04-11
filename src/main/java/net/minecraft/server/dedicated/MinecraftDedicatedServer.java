@@ -54,7 +54,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         class_2096 var1 = new class_2096(this, "Server console handler");
         var1.setDaemon(true);
         var1.start();
-        LOGGER.info("Starting minecraft server version 1.7.6");
+        LOGGER.info("Starting minecraft server version 1.7.8");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -375,12 +375,69 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     }
 
     protected boolean convertData() {
-        boolean var1 = ServerConfigHandler.convertBannedPlayers(this);
-        boolean var2 = ServerConfigHandler.convertBannedIps(this);
-        boolean var3 = ServerConfigHandler.convertOperators(this);
-        boolean var4 = ServerConfigHandler.convertWhitelist(this);
-        boolean var5 = ServerConfigHandler.convertPlayerFiles(this, this.abstractPropertiesHandler);
-        return var1 || var2 || var3 || var4 || var5;
+        boolean var2 = false;
+
+        for (int var1 = 0; !var2 && var1 <= 2; var1++) {
+            if (var1 > 0) {
+                LOGGER.warn("Encountered a problem while converting the user banlist, retrying in a few seconds");
+                this.sleepFiveSeconds();
+            }
+
+            var2 = ServerConfigHandler.convertBannedPlayers(this);
+        }
+
+        boolean var3 = false;
+
+        for (int var7 = 0; !var3 && var7 <= 2; var7++) {
+            if (var7 > 0) {
+                LOGGER.warn("Encountered a problem while converting the ip banlist, retrying in a few seconds");
+                this.sleepFiveSeconds();
+            }
+
+            var3 = ServerConfigHandler.convertBannedIps(this);
+        }
+
+        boolean var4 = false;
+
+        for (int var8 = 0; !var4 && var8 <= 2; var8++) {
+            if (var8 > 0) {
+                LOGGER.warn("Encountered a problem while converting the op list, retrying in a few seconds");
+                this.sleepFiveSeconds();
+            }
+
+            var4 = ServerConfigHandler.convertOperators(this);
+        }
+
+        boolean var5 = false;
+
+        for (int var9 = 0; !var5 && var9 <= 2; var9++) {
+            if (var9 > 0) {
+                LOGGER.warn("Encountered a problem while converting the whitelist, retrying in a few seconds");
+                this.sleepFiveSeconds();
+            }
+
+            var5 = ServerConfigHandler.convertWhitelist(this);
+        }
+
+        boolean var6 = false;
+
+        for (int var10 = 0; !var6 && var10 <= 2; var10++) {
+            if (var10 > 0) {
+                LOGGER.warn("Encountered a problem while converting the player save files, retrying in a few seconds");
+                this.sleepFiveSeconds();
+            }
+
+            var6 = ServerConfigHandler.convertPlayerFiles(this, this.abstractPropertiesHandler);
+        }
+
+        return var2 || var3 || var4 || var5 || var6;
+    }
+
+    private void sleepFiveSeconds() {
+        try {
+            Thread.sleep(5000L);
+        } catch (InterruptedException var2) {
+        }
     }
 }
 

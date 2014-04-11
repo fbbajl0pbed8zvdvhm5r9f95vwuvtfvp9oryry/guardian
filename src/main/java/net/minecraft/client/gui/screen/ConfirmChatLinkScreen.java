@@ -3,16 +3,17 @@ package net.minecraft.client.gui.screen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.IdentifiableBooleanConsumer;
 import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)
 public class ConfirmChatLinkScreen extends ConfirmScreen {
-    private String warning;
-    private String copy;
-    private String link;
+    private final String warning;
+    private final String copy;
+    private final String link;
     private boolean drawWarning = true;
 
-    public ConfirmChatLinkScreen(Screen var1, String var2, int var3, boolean var4) {
+    public ConfirmChatLinkScreen(IdentifiableBooleanConsumer var1, String var2, int var3, boolean var4) {
         super(var1, I18n.translate(var4 ? "chat.link.confirmTrusted" : "chat.link.confirm"), var2, var3);
         this.yesText = I18n.translate(var4 ? "chat.link.open" : "gui.yes");
         this.noText = I18n.translate(var4 ? "gui.cancel" : "gui.no");
@@ -34,7 +35,7 @@ public class ConfirmChatLinkScreen extends ConfirmScreen {
             this.copyToClipboard();
         }
 
-        this.field_7752.method_22355(var1.id == 0, this.identifier);
+        this.consumer.confirmResult(var1.id == 0, this.identifier);
     }
 
     public void copyToClipboard() {

@@ -54,6 +54,7 @@ public class ClientConnection extends SimpleChannelInboundHandler {
     private PacketListener packetListener;
     private NetworkState state;
     private Text disconnectReason;
+    private boolean encrypted;
 
     public ClientConnection(boolean var1) {
         this.isClient = var1;
@@ -193,6 +194,7 @@ public class ClientConnection extends SimpleChannelInboundHandler {
     public void setupEncryption(SecretKey var1) {
         this.channel.pipeline().addBefore("splitter", "decrypt", new PacketDecryptor(NetworkEncryptionUtils.cipherFromKey(2, var1)));
         this.channel.pipeline().addBefore("prepender", "encrypt", new PacketEncryptor(NetworkEncryptionUtils.cipherFromKey(1, var1)));
+        this.encrypted = true;
     }
 
     public boolean isOpen() {
@@ -209,6 +211,11 @@ public class ClientConnection extends SimpleChannelInboundHandler {
 
     public void disableAutoRead() {
         this.channel.config().setAutoRead(false);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean method_22353() {
+        return this.encrypted;
     }
 }
 

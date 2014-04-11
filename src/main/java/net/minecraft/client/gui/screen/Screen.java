@@ -281,7 +281,7 @@ public class Screen extends DrawableHelper {
         return true;
     }
 
-    public void method_22355(boolean var1, int var2) {
+    public void confirmResult(boolean var1, int var2) {
     }
 
     public static boolean method_21944() {

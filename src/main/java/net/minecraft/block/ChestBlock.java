@@ -7,7 +7,6 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.TextureRegistry;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.passive.OcelotEntity;
@@ -408,8 +407,8 @@ public class ChestBlock extends BlockWithEntity {
     }
 
     private static boolean method_289(World var0, int var1, int var2, int var3) {
-        for (Entity var5 : var0.getEntitiesInBox(OcelotEntity.class, Box.of(var1, var2 + 1, var3, var1 + 1, var2 + 2, var3 + 1))) {
-            OcelotEntity var6 = (OcelotEntity)var5;
+        for (OcelotEntity var5 : var0.getEntitiesInBox(OcelotEntity.class, Box.of(var1, var2 + 1, var3, var1 + 1, var2 + 2, var3 + 1))) {
+            OcelotEntity var6 = var5;
             if (var6.isSitting()) {
                 return true;
             }

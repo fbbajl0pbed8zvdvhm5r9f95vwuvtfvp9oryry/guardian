@@ -5,7 +5,7 @@ import net.minecraft.command.Command;
 import net.minecraft.command.CommandProvider;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.class_1794;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.dedicated.command.BanCommand;
 import net.minecraft.server.dedicated.command.BanIpCommand;
@@ -92,7 +92,7 @@ public class CommandManager extends CommandRegistry implements CommandProvider {
         var7.getStyle().setFormatting(Formatting.GRAY);
         var7.getStyle().setItalic(true);
         if (var6) {
-            for (PlayerEntity var9 : MinecraftServer.getServer().getPlayerManager().players) {
+            for (ServerPlayerEntity var9 : MinecraftServer.getServer().getPlayerManager().players) {
                 if (var9 != var1
                     && MinecraftServer.getServer().getPlayerManager().isOperator(var9.getGameProfile())
                     && var2.isAccessible(var9)

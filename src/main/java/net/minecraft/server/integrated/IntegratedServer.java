@@ -84,8 +84,8 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean setupServer() {
-        LOGGER.info("Starting integrated minecraft server version 1.7.6");
-        this.setOnlineMode(false);
+        LOGGER.info("Starting integrated minecraft server version 1.7.8");
+        this.setOnlineMode(true);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
         this.setPvpEnabled(true);

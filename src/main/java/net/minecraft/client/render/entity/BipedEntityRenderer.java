@@ -18,6 +18,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtHelper;
+import net.minecraft.util.ChatUtil;
 import net.minecraft.util.Identifier;
 import org.lwjgl.opengl.GL11;
 
@@ -170,7 +171,7 @@ public class BipedEntityRenderer extends MobEntityRenderer {
                     NbtCompound var8 = var4.getNbt();
                     if (var8.contains("SkullOwner", 10)) {
                         var7 = NbtHelper.toGameProfile(var8.getCompound("SkullOwner"));
-                    } else if (var8.contains("SkullOwner", 8)) {
+                    } else if (var8.contains("SkullOwner", 8) && !ChatUtil.isEmpty(var8.getString("SkullOwner"))) {
                         var7 = new GameProfile(null, var8.getString("SkullOwner"));
                     }
                 }

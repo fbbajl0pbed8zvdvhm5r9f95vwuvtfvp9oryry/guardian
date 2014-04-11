@@ -95,7 +95,7 @@ public class class_5051 extends class_5053 {
     }
 
     @Override
-    public void method_22355(boolean var1, int var2) {
+    public void confirmResult(boolean var1, int var2) {
         if (var1 && var2 == 1) {
             this.method_22236();
         } else {

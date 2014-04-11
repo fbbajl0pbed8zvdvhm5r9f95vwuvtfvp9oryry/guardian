@@ -48,10 +48,10 @@ public class DirectConnectScreen extends Screen {
     protected void method_21930(ButtonWidget var1) {
         if (var1.field_22511) {
             if (var1.id == 1) {
-                this.parent.method_22355(false, 0);
+                this.parent.confirmResult(false, 0);
             } else if (var1.id == 0) {
                 this.info.address = this.serverField.getText();
-                this.parent.method_22355(true, 0);
+                this.parent.confirmResult(true, 0);
             }
         }
     }

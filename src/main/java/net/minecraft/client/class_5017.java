@@ -35,13 +35,13 @@ public class class_5017 extends Screen {
 
     @Override
     protected void method_21930(ButtonWidget var1) {
-        this.field_22638.method_22355(var1.id == 0, this.field_22641);
+        this.field_22638.confirmResult(var1.id == 0, this.field_22641);
     }
 
     @Override
     protected void method_21924(char var1, int var2) {
         if (var2 == 1) {
-            this.field_22638.method_22355(false, 1);
+            this.field_22638.confirmResult(false, 1);
         }
     }
 

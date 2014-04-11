@@ -624,6 +624,10 @@ public class GameOptions {
                         this.sensitivity = this.parseFloat(var3[1]);
                     }
 
+                    if (var3[0].equals("invertYMouse")) {
+                        this.invertYMouse = var3[1].equals("true");
+                    }
+
                     if (var3[0].equals("fov")) {
                         this.fov = this.parseFloat(var3[1]);
                     }

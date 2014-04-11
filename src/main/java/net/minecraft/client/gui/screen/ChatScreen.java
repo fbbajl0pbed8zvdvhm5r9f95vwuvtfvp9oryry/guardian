@@ -12,6 +12,7 @@ import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancement.Achievement;
+import net.minecraft.client.gui.widget.IdentifiableBooleanConsumer;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -38,7 +39,7 @@ import org.lwjgl.opengl.GL11;
 import tv.twitch.chat.ChatUserInfo;
 
 @Environment(EnvType.CLIENT)
-public class ChatScreen extends Screen {
+public class ChatScreen extends Screen implements IdentifiableBooleanConsumer {
     private static final Set field_7750 = Sets.newHashSet("http", "https");
     private static final Logger LOGGER = LogManager.getLogger();
     private String originalChatText = "";
@@ -191,7 +192,7 @@ public class ChatScreen extends Screen {
     }
 
     @Override
-    public void method_22355(boolean var1, int var2) {
+    public void confirmResult(boolean var1, int var2) {
         if (var2 == 0) {
             if (var1) {
                 this.method_6739(this.field_1073);
