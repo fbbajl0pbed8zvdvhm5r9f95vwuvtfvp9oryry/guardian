@@ -110,7 +110,7 @@ public class DirtBlock extends Block {
     @Override
     public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
         var3.add(new ItemStack(this, 1, DirtBlock__Variant.DIRT.getId()));
-        var3.add(new ItemStack(this, 1, DirtBlock__Variant.DOARSE_DIRT.getId()));
+        var3.add(new ItemStack(this, 1, DirtBlock__Variant.PODZOL.getId()));
     }
 
     @Environment(EnvType.CLIENT)

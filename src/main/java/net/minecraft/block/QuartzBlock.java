@@ -16,7 +16,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class QuartzBlock extends Block {
-    private static final List MODEL_VARIANTS = Lists.newArrayList("upright", "side_n", "side_e");
+    private static final List MODEL_VARIANTS = Lists.newArrayList("normal", "chiseled", "upright", "side_n", "side_e");
     public static final String[] VARIANTS = new String[]{"default", "chiseled", "lines"};
     private static final String[] SPRITE_NAMES = new String[]{"side", "chiseled", "lines", null, null};
     @Environment(EnvType.CLIENT)

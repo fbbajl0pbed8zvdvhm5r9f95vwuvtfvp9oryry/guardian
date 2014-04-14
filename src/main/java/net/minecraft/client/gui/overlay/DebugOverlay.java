@@ -81,7 +81,7 @@ public class DebugOverlay extends GuiElement {
         Entity var2 = this.minecraft.getCamera();
         Direction var3 = var2.getHorizontalFacing();
         ArrayList var4 = Lists.newArrayList(
-            "Minecraft 14w11a (" + this.minecraft.fpsDebugInfo + ")",
+            "Minecraft 14w11b (" + this.minecraft.fpsDebugInfo + ")",
             this.minecraft.worldRenderer.getChunkDebugInfo(),
             this.minecraft.worldRenderer.getEntityDebugInfo(),
             "P: " + this.minecraft.particleManager.getDebugInfo() + ". T: " + this.minecraft.world.getDebugInfo(),
@@ -137,7 +137,7 @@ public class DebugOverlay extends GuiElement {
             Block var11 = this.minecraft.world.getBlock(var10);
             BlockState var12 = var11.getStateFromMetadata(this.minecraft.world, var10);
             var9.add("");
-            var9.add("Block: " + var11.getName());
+            var9.add("Block: " + Block.REGISTRY.getKey(var11) + "/" + this.minecraft.world.getBlockMetadata(var10));
             if (var12 == null) {
                 var9.add("State: " + Formatting.RED + "null");
             } else {

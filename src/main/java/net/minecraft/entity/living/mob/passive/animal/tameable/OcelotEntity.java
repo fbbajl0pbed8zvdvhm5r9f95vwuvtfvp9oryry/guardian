@@ -32,7 +32,7 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 
 public class OcelotEntity extends TameableEntity {
-    private final FleeEntityGoal fleeGoal = new FleeEntityGoal(this, new OcelotEntity__12043182(this), 16.0F, 0.8, 1.33);
+    private FleeEntityGoal fleeGoal = null;
     private TemptGoal temptGoal;
 
     public OcelotEntity(World var1) {
@@ -275,6 +275,10 @@ public class OcelotEntity extends TameableEntity {
 
     @Override
     protected void onTamedChanged() {
+        if (this.fleeGoal == null) {
+            this.fleeGoal = new FleeEntityGoal(this, new OcelotEntity__12043182(this), 16.0F, 0.8, 1.33);
+        }
+
         this.goalSelector.removeGoal(this.fleeGoal);
         if (!this.isTamed()) {
             this.goalSelector.addGoal(4, this.fleeGoal);

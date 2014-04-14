@@ -43,11 +43,7 @@ public class TripwireHookBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(Direction var1, int var2) {
-        if (var1 == Direction.DOWN) {
-            return this.sprite;
-        } else {
-            return var1 == Direction.UP ? Blocks.PLANKS.getSprite(var1) : Blocks.TRIPWIRE.getSprite(var1);
-        }
+        return this.sprite;
     }
 
     @Override

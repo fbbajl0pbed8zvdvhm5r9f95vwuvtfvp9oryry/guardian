@@ -44,6 +44,10 @@ public enum SandBlock__Variant {
     }
 
     public static SandBlock__Variant byId(int var0) {
+        if (var0 < 0 || var0 >= BY_ID.length) {
+            var0 = 0;
+        }
+
         return BY_ID[var0];
     }
 

@@ -50,7 +50,7 @@ public class TripwireHookRenderer extends BlockRenderer {
 
         this.tesselateBlock(var1, var2);
         if (!var9) {
-            this.setForcedSprite(this.getSprite(Blocks.TRIPWIRE_HOOK, Direction.DOWN));
+            this.setForcedSprite(this.getSprite(Blocks.TRIPWIRE_HOOK, Direction.UP));
         }
 
         var3.brightness(var1.getLightColor(this.world, var2));

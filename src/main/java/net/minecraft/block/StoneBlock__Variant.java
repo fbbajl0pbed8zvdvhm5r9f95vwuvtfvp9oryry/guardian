@@ -42,6 +42,10 @@ public enum StoneBlock__Variant {
     }
 
     public static StoneBlock__Variant byId(int var0) {
+        if (var0 < 0 || var0 >= BY_ID.length) {
+            var0 = 0;
+        }
+
         return BY_ID[var0];
     }
 

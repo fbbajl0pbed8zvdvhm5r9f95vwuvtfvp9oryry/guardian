@@ -245,32 +245,32 @@ public class BlockModelRenderer extends BlockRenderer {
         this.faceShape[Direction.UP.getId() + Direction.values().length] = 1.0F - var8;
         this.faceShape[Direction.NORTH.getId() + Direction.values().length] = 1.0F - var6;
         this.faceShape[Direction.SOUTH.getId() + Direction.values().length] = 1.0F - var9;
-        float var14 = 0.005F;
-        float var15 = 15.995F;
+        float var14 = 1.0E-4F;
+        float var15 = 15.9999F;
         switch (var3) {
             case DOWN:
-                this.shapeState.set(1, var4 >= 0.005F || var6 >= 0.005F || var7 <= 15.995F || var9 <= 15.995F);
-                this.shapeState.set(0, var5 < 0.005F || var1.isCube());
+                this.shapeState.set(1, var4 >= 1.0E-4F || var6 >= 1.0E-4F || var7 <= 15.9999F || var9 <= 15.9999F);
+                this.shapeState.set(0, var5 < 1.0E-4F || var1.isCube());
                 break;
             case UP:
-                this.shapeState.set(1, var4 >= 0.005F || var6 >= 0.005F || var7 <= 15.995F || var9 <= 15.995F);
-                this.shapeState.set(0, var8 > 15.995F || var1.isCube());
+                this.shapeState.set(1, var4 >= 1.0E-4F || var6 >= 1.0E-4F || var7 <= 15.9999F || var9 <= 15.9999F);
+                this.shapeState.set(0, var8 > 15.9999F || var1.isCube());
                 break;
             case NORTH:
-                this.shapeState.set(1, var4 >= 0.005F || var5 >= 0.005F || var7 <= 15.995F || var8 <= 15.995F);
-                this.shapeState.set(0, var6 < 0.005F || var1.isCube());
+                this.shapeState.set(1, var4 >= 1.0E-4F || var5 >= 1.0E-4F || var7 <= 15.9999F || var8 <= 15.9999F);
+                this.shapeState.set(0, var6 < 1.0E-4F || var1.isCube());
                 break;
             case SOUTH:
-                this.shapeState.set(1, var4 >= 0.005F || var5 >= 0.005F || var7 <= 15.995F || var8 <= 15.995F);
-                this.shapeState.set(0, var8 > 15.995F || var1.isCube());
+                this.shapeState.set(1, var4 >= 1.0E-4F || var5 >= 1.0E-4F || var7 <= 15.9999F || var8 <= 15.9999F);
+                this.shapeState.set(0, var8 > 15.9999F || var1.isCube());
                 break;
             case WEST:
-                this.shapeState.set(1, var5 >= 0.005F || var6 >= 0.005F || var8 <= 15.995F || var9 <= 15.995F);
-                this.shapeState.set(0, var4 < 0.005F || var1.isCube());
+                this.shapeState.set(1, var5 >= 1.0E-4F || var6 >= 1.0E-4F || var8 <= 15.9999F || var9 <= 15.9999F);
+                this.shapeState.set(0, var4 < 1.0E-4F || var1.isCube());
                 break;
             case EAST:
-                this.shapeState.set(1, var5 >= 0.005F || var6 >= 0.005F || var8 <= 15.995F || var9 <= 15.995F);
-                this.shapeState.set(0, var6 > 15.995F || var1.isCube());
+                this.shapeState.set(1, var5 >= 1.0E-4F || var6 >= 1.0E-4F || var8 <= 15.9999F || var9 <= 15.9999F);
+                this.shapeState.set(0, var6 > 15.9999F || var1.isCube());
         }
     }
 
