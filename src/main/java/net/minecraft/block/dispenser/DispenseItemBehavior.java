@@ -26,18 +26,19 @@ public class DispenseItemBehavior implements DispenseBehavior {
     }
 
     public static void spawnItem(World var0, ItemStack var1, int var2, Direction var3, IPosition var4) {
-        double var5 = var4.getX();
-        double var7 = var4.getY();
-        double var9 = var4.getZ();
-        ItemEntity var11 = new ItemEntity(var0, var5, var7 - 0.3, var9, var1);
-        double var12 = var0.random.nextDouble() * 0.1 + 0.2;
-        var11.velocityX = var3.getOffsetX() * var12;
-        var11.velocityY = 0.2F;
-        var11.velocityZ = var3.getOffsetZ() * var12;
-        var11.velocityX = var11.velocityX + var0.random.nextGaussian() * 0.0075F * var2;
-        var11.velocityY = var11.velocityY + var0.random.nextGaussian() * 0.0075F * var2;
-        var11.velocityZ = var11.velocityZ + var0.random.nextGaussian() * 0.0075F * var2;
-        var0.addEntity(var11);
+        boolean var5 = var3.getAxis().isHorizontal();
+        double var6 = var4.getX();
+        double var8 = var4.getY() - (var5 ? 0.3 : 0.0);
+        double var10 = var4.getZ();
+        ItemEntity var12 = new ItemEntity(var0, var6, var8, var10, var1);
+        double var13 = var0.random.nextDouble() * 0.1 + 0.2;
+        var12.velocityX = var3.getOffsetX() * var13;
+        var12.velocityY = 0.2F;
+        var12.velocityZ = var3.getOffsetZ() * var13;
+        var12.velocityX = var12.velocityX + var0.random.nextGaussian() * 0.0075F * var2;
+        var12.velocityY = var12.velocityY + var0.random.nextGaussian() * 0.0075F * var2;
+        var12.velocityZ = var12.velocityZ + var0.random.nextGaussian() * 0.0075F * var2;
+        var0.addEntity(var12);
     }
 
     protected void playSound(IBlockSource var1) {

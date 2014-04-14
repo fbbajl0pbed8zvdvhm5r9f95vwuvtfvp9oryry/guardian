@@ -3,9 +3,12 @@ package net.minecraft.entity.living.mob.monster;
 import net.minecraft.block.Block;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
+import net.minecraft.entity.ai.goal.LookAroundGoal;
+import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
+import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -22,6 +25,9 @@ public class EndermiteEntity extends MonsterEntity {
         this.setSize(0.4F, 0.3F);
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(4, new MeleeAttackGoal(this, PlayerEntity.class, 1.0, false));
+        this.goalSelector.addGoal(7, new WanderAroundGoal(this, 1.0));
+        this.goalSelector.addGoal(8, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
+        this.goalSelector.addGoal(8, new LookAroundGoal(this));
         this.targetSelector.addGoal(1, new RevengeGoal(this, true));
         this.targetSelector.addGoal(2, new ActiveTargetGoal(this, PlayerEntity.class, true));
     }
@@ -104,7 +110,10 @@ public class EndermiteEntity extends MonsterEntity {
                     );
             }
         } else {
-            this.lifeTime++;
+            if (!this.hasCustomName()) {
+                this.lifeTime++;
+            }
+
             if (this.lifeTime >= 2400) {
                 this.remove();
             }

@@ -38,7 +38,11 @@ public class SkullBlockEntity extends BlockEntity {
             if (var1.contains("Owner", 10)) {
                 this.profile = NbtUtils.readProfile(var1.getCompound("Owner"));
             } else if (var1.contains("ExtraType", 8)) {
-                this.profile = new GameProfile(null, var1.getString("ExtraType"));
+                String var2 = var1.getString("ExtraType");
+                if (!StringUtils.isStringEmpty(var2)) {
+                    this.profile = new GameProfile(null, var2);
+                    this.updateProfile();
+                }
             }
         }
     }

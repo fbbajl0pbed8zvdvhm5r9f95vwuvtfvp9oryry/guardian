@@ -218,5 +218,10 @@ public class PortalBlock extends TransparentBlock {
             return var1 == 2 ? Direction__Axis.Z : null;
         }
     }
+
+    @Override
+    public int getRenderType() {
+        return 0;
+    }
 }
 

@@ -774,7 +774,7 @@ public class Block {
     }
 
     public int getRenderType() {
-        return 0;
+        return 43;
     }
 
     protected Block setStrength(float var1) {

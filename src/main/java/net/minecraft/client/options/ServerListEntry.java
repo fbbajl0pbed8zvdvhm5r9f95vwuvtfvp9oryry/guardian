@@ -12,7 +12,7 @@ public class ServerListEntry {
     public String motd;
     public long ping;
     public int protocol = 14;
-    public String version = "14w11a";
+    public String version = "14w11b";
     public boolean loaded;
     public String onlinePlayers;
     private boolean mustAcceptTextures = true;

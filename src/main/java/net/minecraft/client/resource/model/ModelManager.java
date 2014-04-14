@@ -4,6 +4,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.client.render.model.block.BlockModelDefinition;
 import net.minecraft.client.resource.ModelIdentifier;
 import net.minecraft.client.resource.manager.ResourceManager;
@@ -30,6 +31,10 @@ public class ModelManager implements ResourceReloadListener {
 
             if (var5.getRenderType() == 43) {
                 List var6 = var5.getModelVariants();
+                if (var5 == Blocks.BRICKS) {
+                    System.out.println("asdklgjadfg");
+                }
+
                 BlockModelDefinition var7 = var2.loadDefinition(var4);
 
                 for (String var9 : var6) {

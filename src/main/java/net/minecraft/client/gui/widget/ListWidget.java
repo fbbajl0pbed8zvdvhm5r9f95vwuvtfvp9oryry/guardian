@@ -117,7 +117,7 @@ public abstract class ListWidget {
     }
 
     public int getMaxScroll() {
-        return this.getHeight() - (this.maxY - this.minY - 4);
+        return Math.max(0, this.getHeight() - (this.maxY - this.minY - 4));
     }
 
     public int getScrollAmount() {
