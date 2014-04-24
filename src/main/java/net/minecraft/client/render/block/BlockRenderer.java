@@ -87,41 +87,8 @@ public class BlockRenderer {
         return this.forcedSprite != null;
     }
 
-    public void prepare(double var1, double var3, double var5, double var7, double var9, double var11) {
-        if (!this.inItemFrame) {
-            this.faceShape[Direction.WEST.getId()] = var1;
-            this.faceShape[Direction.EAST.getId()] = var7;
-            this.faceShape[Direction.DOWN.getId()] = var3;
-            this.faceShape[Direction.UP.getId()] = var9;
-            this.faceShape[Direction.NORTH.getId()] = var5;
-            this.faceShape[Direction.SOUTH.getId()] = var11;
-            this.faceShape[Direction.values().length + Direction.WEST.getId()] = 1.0 - var1;
-            this.faceShape[Direction.values().length + Direction.EAST.getId()] = 1.0 - var7;
-            this.faceShape[Direction.values().length + Direction.DOWN.getId()] = 1.0 - var3;
-            this.faceShape[Direction.values().length + Direction.UP.getId()] = 1.0 - var9;
-            this.faceShape[Direction.values().length + Direction.NORTH.getId()] = 1.0 - var5;
-            this.faceShape[Direction.values().length + Direction.SOUTH.getId()] = 1.0 - var11;
-            this.textureDelta[Direction.WEST.getId()] = var1 * 16.0;
-            this.textureDelta[Direction.EAST.getId()] = var7 * 16.0;
-            this.textureDelta[Direction.DOWN.getId()] = var3 * 16.0;
-            this.textureDelta[Direction.UP.getId()] = var9 * 16.0;
-            this.textureDelta[Direction.NORTH.getId()] = var5 * 16.0;
-            this.textureDelta[Direction.SOUTH.getId()] = var11 * 16.0;
-            this.textureDelta[Direction.values().length + Direction.WEST.getId()] = 16.0 - this.textureDelta[Direction.WEST.getId()];
-            this.textureDelta[Direction.values().length + Direction.EAST.getId()] = 16.0 - this.textureDelta[Direction.EAST.getId()];
-            this.textureDelta[Direction.values().length + Direction.DOWN.getId()] = 16.0 - this.textureDelta[Direction.DOWN.getId()];
-            this.textureDelta[Direction.values().length + Direction.UP.getId()] = 16.0 - this.textureDelta[Direction.UP.getId()];
-            this.textureDelta[Direction.values().length + Direction.NORTH.getId()] = 16.0 - this.textureDelta[Direction.NORTH.getId()];
-            this.textureDelta[Direction.values().length + Direction.SOUTH.getId()] = 16.0 - this.textureDelta[Direction.SOUTH.getId()];
-            this.minX = var1;
-            this.maxX = var7;
-            this.minY = var3;
-            this.maxY = var9;
-            this.minZ = var5;
-            this.maxZ = var11;
-            this.maxAmbientOcclusion = this.minecraft.options.ambientOcclusion >= 2
-                && (this.minX > 0.0 || this.maxX < 1.0 || this.minY > 0.0 || this.maxY < 1.0 || this.minZ > 0.0 || this.maxZ < 1.0);
-        }
+    public void setRenderFaceAlways(boolean var1) {
+        this.renderFaceAlways = var1;
     }
 
     public void prepare(Block var1) {
@@ -207,39 +174,6 @@ public class BlockRenderer {
         return this.tesselateBlock(var1, var2);
     }
 
-    public void tesselateCross(Sprite var1, double var2, double var4, double var6, float var8) {
-        Tesselator var9 = Tesselator.INSTANCE;
-        if (this.hasForcedSprite()) {
-            var1 = this.forcedSprite;
-        }
-
-        double var10 = var1.getUMin();
-        double var12 = var1.getVMin();
-        double var14 = var1.getUMax();
-        double var16 = var1.getVMax();
-        double var18 = 0.45 * var8;
-        double var20 = var2 + 0.5 - var18;
-        double var22 = var2 + 0.5 + var18;
-        double var24 = var6 + 0.5 - var18;
-        double var26 = var6 + 0.5 + var18;
-        var9.vertex(var20, var4 + var8, var24, var10, var12);
-        var9.vertex(var20, var4 + 0.0, var24, var10, var16);
-        var9.vertex(var22, var4 + 0.0, var26, var14, var16);
-        var9.vertex(var22, var4 + var8, var26, var14, var12);
-        var9.vertex(var22, var4 + var8, var26, var10, var12);
-        var9.vertex(var22, var4 + 0.0, var26, var10, var16);
-        var9.vertex(var20, var4 + 0.0, var24, var14, var16);
-        var9.vertex(var20, var4 + var8, var24, var14, var12);
-        var9.vertex(var20, var4 + var8, var26, var10, var12);
-        var9.vertex(var20, var4 + 0.0, var26, var10, var16);
-        var9.vertex(var22, var4 + 0.0, var24, var14, var16);
-        var9.vertex(var22, var4 + var8, var24, var14, var12);
-        var9.vertex(var22, var4 + var8, var24, var10, var12);
-        var9.vertex(var22, var4 + 0.0, var24, var10, var16);
-        var9.vertex(var20, var4 + 0.0, var26, var14, var16);
-        var9.vertex(var20, var4 + var8, var26, var14, var12);
-    }
-
     public void tesselateFallingBlock(Block var1, World var2, BlockPos var3, int var4) {
         Tesselator var5 = Tesselator.INSTANCE;
         var5.begin();
@@ -284,21 +218,23 @@ public class BlockRenderer {
             if (this.renderFaceAlways || var1.shouldRenderFace(this.world, var2.offset(var13), var13)) {
                 this.ambientOcclusionFace.compute(var1, var2, var13, var8, var3, var4, var5, var6);
                 this.tesselateFace(var2, this.getSprite(var1, this.world, var2, var13), var13);
-                Sprite var14 = var1.getModelSprite(this.world, var2, var13);
-                if (var14 != null && fancyGraphics && !this.hasForcedSprite()) {
-                    this.vertex1R *= var3;
-                    this.vertex2R *= var3;
-                    this.vertex3R *= var3;
-                    this.vertex4R *= var3;
-                    this.vertex1G *= var4;
-                    this.vertex2G *= var4;
-                    this.vertex3G *= var4;
-                    this.vertex4G *= var4;
-                    this.vertex1B *= var5;
-                    this.vertex2B *= var5;
-                    this.vertex3B *= var5;
-                    this.vertex4B *= var5;
-                    this.tesselateFace(var2, var14, var13);
+                if (fancyGraphics && !this.hasForcedSprite()) {
+                    Sprite var14 = var1.getModelSprite(this.world, var2, var13);
+                    if (var14 != null) {
+                        this.vertex1R *= var3;
+                        this.vertex2R *= var3;
+                        this.vertex3R *= var3;
+                        this.vertex4R *= var3;
+                        this.vertex1G *= var4;
+                        this.vertex2G *= var4;
+                        this.vertex3G *= var4;
+                        this.vertex4G *= var4;
+                        this.vertex1B *= var5;
+                        this.vertex2B *= var5;
+                        this.vertex3B *= var5;
+                        this.vertex4B *= var5;
+                        this.tesselateFace(var2, var14, var13);
+                    }
                 }
 
                 var7 = true;
@@ -328,10 +264,12 @@ public class BlockRenderer {
                 }
 
                 this.tesselateFace(var2, this.getSprite(var1, this.world, var2, var12), var12);
-                Sprite var16 = var1.getModelSprite(this.world, var2, var12);
-                if (var16 != null && fancyGraphics && !this.hasForcedSprite()) {
-                    var6.color(var13.weight * var3, var13.weight * var4, var13.weight * var5);
-                    this.tesselateFace(var2, var16, var12);
+                if (fancyGraphics && !this.hasForcedSprite()) {
+                    Sprite var16 = var1.getModelSprite(this.world, var2, var12);
+                    if (var16 != null) {
+                        var6.color(var13.weight * var3, var13.weight * var4, var13.weight * var5);
+                        this.tesselateFace(var2, var16, var12);
+                    }
                 }
 
                 var7 = true;
@@ -526,11 +464,7 @@ public class BlockRenderer {
     }
 
     public Sprite getSprite(Block var1, Direction var2) {
-        return this.getSpriteOrMissing(var1.getSprite(var2));
-    }
-
-    public Sprite getTopSprite(Block var1) {
-        return this.getSpriteOrMissing(var1.getSprite(Direction.UP));
+        return this.getSprite(var1, var2, 0);
     }
 
     public Sprite getSpriteOrMissing(Sprite var1) {

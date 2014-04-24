@@ -1,11 +1,17 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.BooleanProperty;
+import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.LivingEntity;
@@ -14,7 +20,6 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.SkullItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.stat.achievement.Achievements;
@@ -29,6 +34,9 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class SkullBlock extends BlockWithBlockEntity {
+    public static final DirectionProperty FACING = DirectionProperty.of("facing");
+    public static final BooleanProperty NODROP = BooleanProperty.of("nodrop");
+
     protected SkullBlock() {
         super(Material.DECORATION);
         this.setShape(0.25F, 0.0F, 0.25F, 0.75F, 0.5F, 0.75F);
@@ -245,6 +253,11 @@ public class SkullBlock extends BlockWithBlockEntity {
         return var4 != null && var4 instanceof SkullBlockEntity ? ((SkullBlockEntity)var4).getType() == var3 : false;
     }
 
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, FACING, NODROP);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
@@ -258,8 +271,23 @@ public class SkullBlock extends BlockWithBlockEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public String getItemSpriteName() {
-        return this.getSpriteName() + "_" + SkullItem.PLAYER_SKULL_TYPES[0];
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        var4.put(FACING, Direction.byId(var3 & 7));
+        var4.put(NODROP, (var3 & 8) > 0);
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        int var2 = 0;
+        var2 |= ((Direction)var1.get(FACING)).getId();
+        if ((Boolean)var1.get(NODROP)) {
+            var2 |= 8;
+        }
+
+        return var2;
     }
 }
 

@@ -6,8 +6,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.AbstractLogBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.ColoredBlock;
 import net.minecraft.block.Fertilizable;
+import net.minecraft.block.PlanksBlock__Variant;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
@@ -20,12 +20,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class DyeItem extends Item {
-    public static final String[] TRANSLATION_KEYS = new String[]{
-        "black", "red", "green", "brown", "blue", "purple", "cyan", "silver", "gray", "pink", "lime", "yellow", "lightBlue", "magenta", "orange", "white"
-    };
-    public static final String[] COLOR_NAMES = new String[]{
-        "black", "red", "green", "brown", "blue", "purple", "cyan", "silver", "gray", "pink", "lime", "yellow", "light_blue", "magenta", "orange", "white"
-    };
     public static final int[] COLORS = new int[]{
         1973019, 11743532, 3887386, 5320730, 2437522, 8073150, 2651799, 11250603, 4408131, 14188952, 4312372, 14602026, 6719955, 12801229, 15435844, 15790320
     };
@@ -47,8 +41,8 @@ public class DyeItem extends Item {
 
     @Override
     public String getTranslationKey(ItemStack var1) {
-        int var2 = MathHelper.clamp(var1.getMetadata(), 0, 15);
-        return super.getTranslationKey() + "." + TRANSLATION_KEYS[var2];
+        int var2 = var1.getMetadata();
+        return super.getTranslationKey() + "." + DyeColor.byMetadata(var2).getName();
     }
 
     @Override
@@ -57,7 +51,8 @@ public class DyeItem extends Item {
             return false;
         }
 
-        if (var1.getMetadata() == 15) {
+        DyeColor var9 = DyeColor.byMetadata(var1.getMetadata());
+        if (var9 == DyeColor.WHITE) {
             if (fertilize(var1, var3, var4)) {
                 if (!var3.isClient) {
                     var3.doEvent(2005, var4, 0);
@@ -65,10 +60,10 @@ public class DyeItem extends Item {
 
                 return true;
             }
-        } else if (var1.getMetadata() == 3) {
-            Block var9 = var3.getBlock(var4);
-            int var10 = var3.getBlockMetadata(var4);
-            if (var9 == Blocks.LOG && AbstractLogBlock.getLogAxis(var10) == 3) {
+        } else if (var9 == DyeColor.BROWN) {
+            Block var10 = var3.getBlock(var4);
+            int var11 = var3.getBlockMetadata(var4);
+            if (var10 == Blocks.LOG && AbstractLogBlock.getLogAxis(var11) == PlanksBlock__Variant.JUNGLE.getId()) {
                 if (var5 == Direction.DOWN) {
                     return false;
                 }
@@ -79,8 +74,8 @@ public class DyeItem extends Item {
 
                 var4 = var4.offset(var5);
                 if (var3.isAir(var4)) {
-                    int var11 = Blocks.COCOA.getPlacementMetadata(var3, var4, var5, var6, var7, var8, 0);
-                    var3.setBlockWithMetadata(var4, Blocks.COCOA, var11, 2);
+                    int var12 = Blocks.COCOA.getPlacementMetadata(var3, var4, var5, var6, var7, var8, 0);
+                    var3.setBlockWithMetadata(var4, Blocks.COCOA, var12, 2);
                     if (!var2.abilities.creativeMode) {
                         var1.size--;
                     }
@@ -117,7 +112,7 @@ public class DyeItem extends Item {
     public boolean interact(ItemStack var1, PlayerEntity var2, LivingEntity var3) {
         if (var3 instanceof SheepEntity) {
             SheepEntity var4 = (SheepEntity)var3;
-            int var5 = ColoredBlock.getBlockMetadataForItemMetadata(var1.getMetadata());
+            DyeColor var5 = DyeColor.byMetadata(var1.getMetadata());
             if (!var4.isSheared() && var4.getColor() != var5) {
                 var4.setColor(var5);
                 var1.size--;
@@ -167,10 +162,10 @@ public class DyeItem extends Item {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
-        this.itemSprites = new Sprite[COLOR_NAMES.length];
+        this.itemSprites = new Sprite[DyeColor.values().length];
 
-        for (int var2 = 0; var2 < COLOR_NAMES.length; var2++) {
-            this.itemSprites[var2] = var1.registerSprite(this.getSpriteName() + "_" + COLOR_NAMES[var2]);
+        for (int var2 = 0; var2 < DyeColor.values().length; var2++) {
+            this.itemSprites[var2] = var1.registerSprite(this.getSpriteName() + "_" + DyeColor.byMetadata(var2).getKey());
         }
     }
 }

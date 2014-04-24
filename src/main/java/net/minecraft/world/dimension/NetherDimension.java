@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.FixedBiomeSource;
+import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.gen.chunk.NetherChunkGenerator;
 
@@ -72,6 +73,11 @@ public class NetherDimension extends Dimension {
     @Override
     public String getDataSuffix() {
         return "_nether";
+    }
+
+    @Override
+    public WorldBorder createWorldBorder() {
+        return new NetherDimension__3030911(this);
     }
 }
 

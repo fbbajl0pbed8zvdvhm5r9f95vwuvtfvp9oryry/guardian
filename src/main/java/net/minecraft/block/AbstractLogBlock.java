@@ -6,6 +6,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
@@ -18,6 +19,7 @@ public abstract class AbstractLogBlock extends AxisBlock {
     @Environment(EnvType.CLIENT)
     protected Sprite[] topSprites;
     private List modelVariants;
+    protected static final EnumProperty LOG_AXIS = EnumProperty.of("axis", AbstractLogBlock__LogAxis.class);
 
     public AbstractLogBlock() {
         super(Material.WOOD);
@@ -65,7 +67,7 @@ public abstract class AbstractLogBlock extends AxisBlock {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 
     @Override

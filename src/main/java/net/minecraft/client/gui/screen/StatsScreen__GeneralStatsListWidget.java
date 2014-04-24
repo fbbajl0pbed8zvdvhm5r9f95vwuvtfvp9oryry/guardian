@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screen;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.stat.Stat;
@@ -9,8 +10,8 @@ import net.minecraft.stat.Stats;
 
 @Environment(EnvType.CLIENT)
 class StatsScreen__GeneralStatsListWidget extends ListWidget {
-    public StatsScreen__GeneralStatsListWidget(StatsScreen var1) {
-        super(StatsScreen.m_9662080(var1), var1.width, var1.height, 32, var1.height - 64, 10);
+    public StatsScreen__GeneralStatsListWidget(StatsScreen var1, Minecraft var2) {
+        super(var2, var1.width, var1.height, 32, var1.height - 64, 10);
         this.f_0258353 = var1;
         this.setRenderSelectionHighlight(false);
     }

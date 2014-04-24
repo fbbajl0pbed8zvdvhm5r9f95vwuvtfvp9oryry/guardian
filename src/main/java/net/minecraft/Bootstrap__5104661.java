@@ -2,6 +2,7 @@ package net.minecraft;
 
 import net.minecraft.block.DispenserBlock;
 import net.minecraft.block.dispenser.DispenseItemBehavior;
+import net.minecraft.item.DyeColor;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
@@ -13,7 +14,7 @@ final class Bootstrap__5104661 extends DispenseItemBehavior {
 
     @Override
     protected ItemStack dispenseItem(IBlockSource var1, ItemStack var2) {
-        if (var2.getMetadata() == 15) {
+        if (DyeColor.WHITE == DyeColor.byMetadata(var2.getMetadata())) {
             World var3 = var1.getWorld();
             BlockPos var4 = var1.getPos().offset(DispenserBlock.getDirection(var1.getBlockMetadata()));
             if (DyeItem.fertilize(var2, var3, var4)) {

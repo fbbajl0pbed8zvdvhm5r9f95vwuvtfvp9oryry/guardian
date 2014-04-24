@@ -2,7 +2,10 @@ package net.minecraft.crafting;
 
 import net.minecraft.block.Blocks;
 import net.minecraft.block.SandBlock__Variant;
+import net.minecraft.block.SandstoneBlock__Type;
 import net.minecraft.block.StoneBlock__Variant;
+import net.minecraft.block.StoneSlabBlock__Variant;
+import net.minecraft.block.StonebrickBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 
@@ -14,13 +17,27 @@ public class BlockRecipes {
         var1.registerShaped(new ItemStack(Blocks.FURNACE), "###", "# #", "###", '#', Blocks.COBBLESTONE);
         var1.registerShaped(new ItemStack(Blocks.CRAFTING_TABLE), "##", "##", '#', Blocks.PLANKS);
         var1.registerShaped(new ItemStack(Blocks.SANDSTONE), "##", "##", '#', new ItemStack(Blocks.SAND, 1, SandBlock__Variant.SAND.getId()));
-        var1.registerShaped(new ItemStack(Blocks.SANDSTONE, 4, 2), "##", "##", '#', Blocks.SANDSTONE);
-        var1.registerShaped(new ItemStack(Blocks.SANDSTONE, 1, 1), "#", "#", '#', new ItemStack(Blocks.STONE_SLAB, 1, 1));
-        var1.registerShaped(new ItemStack(Blocks.QUARTZ_BLOCK, 1, 1), "#", "#", '#', new ItemStack(Blocks.STONE_SLAB, 1, 7));
+        var1.registerShaped(new ItemStack(Blocks.SANDSTONE, 4, SandstoneBlock__Type.SMOOTH.getId()), "##", "##", '#', Blocks.SANDSTONE);
+        var1.registerShaped(
+            new ItemStack(Blocks.SANDSTONE, 1, SandstoneBlock__Type.CHISELED.getId()),
+            "#",
+            "#",
+            '#',
+            new ItemStack(Blocks.STONE_SLAB, 1, StoneSlabBlock__Variant.SAND.getId())
+        );
+        var1.registerShaped(
+            new ItemStack(Blocks.QUARTZ_BLOCK, 1, 1), "#", "#", '#', new ItemStack(Blocks.STONE_SLAB, 1, StoneSlabBlock__Variant.QUARTZ.getId())
+        );
         var1.registerShaped(new ItemStack(Blocks.QUARTZ_BLOCK, 2, 2), "#", "#", '#', new ItemStack(Blocks.QUARTZ_BLOCK, 1, 0));
         var1.registerShaped(new ItemStack(Blocks.STONE_BRICKS, 4), "##", "##", '#', new ItemStack(Blocks.STONE, 1, StoneBlock__Variant.STONE.getId()));
-        var1.registerShaped(new ItemStack(Blocks.STONE_BRICKS, 1, 3), "#", "#", '#', new ItemStack(Blocks.STONE_SLAB, 1, 5));
-        var1.registerShapeless(new ItemStack(Blocks.STONE_BRICKS, 1, 1), Blocks.STONE_BRICKS, Blocks.VINE);
+        var1.registerShaped(
+            new ItemStack(Blocks.STONE_BRICKS, 1, StonebrickBlock.CHISELED_ID),
+            "#",
+            "#",
+            '#',
+            new ItemStack(Blocks.STONE_SLAB, 1, StoneSlabBlock__Variant.SMOOTHBRICK.getId())
+        );
+        var1.registerShapeless(new ItemStack(Blocks.STONE_BRICKS, 1, StonebrickBlock.MOSSY_ID), Blocks.STONE_BRICKS, Blocks.VINE);
         var1.registerShapeless(new ItemStack(Blocks.MOSSY_COBBLESTONE, 1), Blocks.COBBLESTONE, Blocks.VINE);
         var1.registerShaped(new ItemStack(Blocks.IRON_BARS, 16), "###", "###", '#', Items.IRON_INGOT);
         var1.registerShaped(new ItemStack(Blocks.GLASS_PANE, 16), "###", "###", '#', Blocks.GLASS);

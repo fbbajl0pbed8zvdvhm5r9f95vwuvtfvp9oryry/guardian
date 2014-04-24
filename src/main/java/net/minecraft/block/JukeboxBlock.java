@@ -1,9 +1,14 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.ItemEntity;
@@ -15,8 +20,10 @@ import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class JukeboxBlock extends BlockWithBlockEntity {
+    public static final BooleanProperty HAS_RECORD = BooleanProperty.of("has_record");
     @Environment(EnvType.CLIENT)
     private Sprite topSprite;
 
@@ -112,7 +119,26 @@ public class JukeboxBlock extends BlockWithBlockEntity {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, HAS_RECORD);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        var4.put(HAS_RECORD, var3 > 0);
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        return var1.get(HAS_RECORD) ? 1 : 0;
     }
 }
 

@@ -20,9 +20,11 @@ public class BiomeSource {
     private Layer noiseBiomes;
     private Layer biomes;
     private BiomeCache cache = new BiomeCache(this);
-    private List biomesForSpawnPoint = Lists.newArrayList();
+    private List biomesForSpawnPoint;
+    private String generatorOptions = "";
 
     protected BiomeSource() {
+        this.biomesForSpawnPoint = Lists.newArrayList();
         this.biomesForSpawnPoint.add(Biome.FOREST);
         this.biomesForSpawnPoint.add(Biome.PLAINS);
         this.biomesForSpawnPoint.add(Biome.TAIGA);
@@ -32,15 +34,16 @@ public class BiomeSource {
         this.biomesForSpawnPoint.add(Biome.JUNGLE_HILLS);
     }
 
-    public BiomeSource(long var1, WorldGeneratorType var3) {
+    public BiomeSource(long var1, WorldGeneratorType var3, String var4) {
         this();
-        Layer[] var4 = Layer.init(var1, var3);
-        this.noiseBiomes = var4[0];
-        this.biomes = var4[1];
+        this.generatorOptions = var4;
+        Layer[] var5 = Layer.init(var1, var3, var4);
+        this.noiseBiomes = var5[0];
+        this.biomes = var5[1];
     }
 
     public BiomeSource(World var1) {
-        this(var1.getSeed(), var1.getData().getGeneratorType());
+        this(var1.getSeed(), var1.getData().getGeneratorType(), var1.getData().getGeneratorOptions());
     }
 
     public List getBiomesForSpawnPoint() {

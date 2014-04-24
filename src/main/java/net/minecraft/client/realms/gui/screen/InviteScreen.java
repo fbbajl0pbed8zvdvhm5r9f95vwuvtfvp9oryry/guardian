@@ -23,8 +23,6 @@ public class InviteScreen extends Screen {
     private RealmsServer server;
     private final Screen parent;
     private final ConfigureRealmsWorldScreen configureWorldScreen;
-    private final int inviteButtonId = 0;
-    private final int cancelButtonId = 1;
     private String couldNotInviteError = "Could not invite the provided name";
     private String error;
     private boolean isError;
@@ -46,7 +44,7 @@ public class InviteScreen extends Screen {
         this.buttons.clear();
         this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 96 + 12, I18n.translate("mco.configure.world.buttons.invite")));
         this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 120 + 12, I18n.translate("gui.cancel")));
-        this.textField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 66, 200, 20);
+        this.textField = new TextFieldWidget(2, this.textRenderer, this.width / 2 - 100, 66, 200, 20);
         this.textField.setFocused(true);
     }
 
@@ -62,7 +60,7 @@ public class InviteScreen extends Screen {
                 this.minecraft.openScreen(this.configureWorldScreen);
             } else if (var1.id == 0) {
                 Session var2 = this.minecraft.getSession();
-                RealmsClient var3 = new RealmsClient(var2.getSessionId(), var2.getUsername(), "14w11b", Minecraft.getInstance().getNetworkProxy());
+                RealmsClient var3 = new RealmsClient(var2.getSessionId(), var2.getUsername(), "14w17a", Minecraft.getInstance().getNetworkProxy());
                 if (this.textField.getText() == null || this.textField.getText().isEmpty()) {
                     return;
                 }

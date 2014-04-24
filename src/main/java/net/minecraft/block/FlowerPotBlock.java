@@ -1,5 +1,7 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
+import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -7,6 +9,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.FlowerPotBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.block.BlockLayer;
+import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
@@ -15,8 +18,34 @@ import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class FlowerPotBlock extends BlockWithBlockEntity {
+    private static final List MODEL_VARIANTS = Lists.newArrayList(
+        "empty",
+        "rose",
+        "orchid",
+        "allium",
+        "houstonia",
+        "tulip_red",
+        "tulip_orange",
+        "tulip_white",
+        "tulip_pink",
+        "daisy",
+        "dandelion",
+        "oak",
+        "spruce",
+        "birch",
+        "jungle",
+        "acacia",
+        "dark_oak",
+        "mushroom_red",
+        "mushroom_brown",
+        "dead_bush",
+        "fern",
+        "cactus"
+    );
+
     public FlowerPotBlock() {
         super(Material.DECORATION);
         this.resetShape();
@@ -36,12 +65,57 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
 
     @Override
     public int getRenderType() {
-        return 33;
+        return 3;
+    }
+
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     @Override
     public boolean isCube() {
         return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Sprite getSprite(WorldView var1, BlockPos var2, Direction var3) {
+        FlowerPotBlockEntity var4 = (FlowerPotBlockEntity)var1.getBlockEntity(var2);
+        if (var3 == Direction.UP) {
+            return Blocks.DIRT.getSprite(var3);
+        }
+
+        if (var4 != null && var3 != Direction.DOWN) {
+            Item var5 = var4.getPlant();
+            int var6 = var4.getMetadata();
+            if (var5 instanceof BlockItem) {
+                Block var7 = Block.byItem(var5);
+                return var7.getSprite(var3, var6);
+            } else {
+                return this.getSprite(Direction.DOWN);
+            }
+        } else {
+            return this.getSprite(Direction.DOWN);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getColor(WorldView var1, BlockPos var2) {
+        FlowerPotBlockEntity var3 = (FlowerPotBlockEntity)var1.getBlockEntity(var2);
+        if (var3 == null) {
+            return 16777215;
+        } else {
+            Item var4 = var3.getPlant();
+            int var5 = var3.getMetadata();
+            if (var4 instanceof BlockItem) {
+                Block var6 = Block.byItem(var4);
+                return var6.getColor(var1, var2);
+            } else {
+                return 16777215;
+            }
+        }
     }
 
     @Override
@@ -87,7 +161,7 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
                 || var1 == Blocks.SAPLING
                 || var1 == Blocks.DEADBUSH
             ? true
-            : var1 == Blocks.TALLGRASS && var2 == 2;
+            : var1 == Blocks.TALLGRASS && var2 == TallPlantBlock__Type.FERN.getId();
     }
 
     @Environment(EnvType.CLIENT)
@@ -160,7 +234,7 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
         switch (var2) {
             case 1:
                 var3 = Blocks.RED_FLOWER;
-                var4 = 0;
+                var4 = FlowerBlock__Type.POPPY.getId();
                 break;
             case 2:
                 var3 = Blocks.YELLOW_FLOWER;
@@ -195,7 +269,7 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
                 break;
             case 11:
                 var3 = Blocks.TALLGRASS;
-                var4 = 2;
+                var4 = TallPlantBlock__Type.FERN.getId();
                 break;
             case 12:
                 var3 = Blocks.SAPLING;

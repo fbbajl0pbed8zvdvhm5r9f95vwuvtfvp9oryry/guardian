@@ -8,7 +8,7 @@ import net.minecraft.util.math.MathHelper;
 public enum GameOptions__Option {
     INVERT_MOUSE("options.invertMouse", false, true),
     SENSITIVITY("options.sensitivity", true, false),
-    FOV("options.fov", true, false),
+    FOV("options.fov", true, false, 30.0F, 110.0F, 1.0F),
     GAMMA("options.gamma", true, false),
     SATURATION("options.saturation", true, false),
     RENDER_DISTANCE("options.renderDistance", true, false, 2.0F, 16.0F, 1.0F),
@@ -27,7 +27,6 @@ public enum GameOptions__Option {
     CHAT_LINKS("options.chat.links", false, true),
     CHAT_OPACITY("options.chat.opacity", true, false),
     CHAT_LINKS_PROMPT("options.chat.links.prompt", false, true),
-    USE_SERVER_TEXTURES("options.serverTextures", false, true),
     SNOOPER_ENABLED("options.snooper", false, true),
     USE_FULLSCREEN("options.fullscreen", false, true),
     ENABLE_VSYNC("options.vsync", false, true),

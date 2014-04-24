@@ -76,6 +76,12 @@ public class MultiplayerScreen extends Screen implements ConfirmationListener {
         this.addButtons();
     }
 
+    @Override
+    public void handleMouse() {
+        super.handleMouse();
+        this.serverList.handleMouse();
+    }
+
     public void addButtons() {
         this.buttons.add(this.editButton = new ButtonWidget(7, this.width / 2 - 154, this.height - 28, 70, 20, I18n.translate("selectServer.edit")));
         this.buttons.add(this.deleteButton = new ButtonWidget(2, this.width / 2 - 74, this.height - 28, 70, 20, I18n.translate("selectServer.delete")));
@@ -139,7 +145,7 @@ public class MultiplayerScreen extends Screen implements ConfirmationListener {
                 this.editServerDialogOpen = true;
                 ServerListEntry var3 = ((ServerListEntryWidget)var2).fetchServer();
                 this.newServer = new ServerListEntry(var3.name, var3.ip);
-                this.newServer.setHideAdress(var3.hideAddress());
+                this.newServer.set(var3);
                 this.minecraft.openScreen(new AddServerScreen(this, this.newServer));
             } else if (var1.id == 0) {
                 this.minecraft.openScreen(this.parent);
@@ -189,7 +195,7 @@ public class MultiplayerScreen extends Screen implements ConfirmationListener {
                 ServerListEntry var4 = ((ServerListEntryWidget)var3).fetchServer();
                 var4.name = this.newServer.name;
                 var4.ip = this.newServer.ip;
-                var4.setHideAdress(this.newServer.hideAddress());
+                var4.set(this.newServer);
                 this.servers.save();
                 this.serverList.setServers(this.servers);
             }
@@ -324,6 +330,34 @@ public class MultiplayerScreen extends Screen implements ConfirmationListener {
 
     public ServerList getServerList() {
         return this.servers;
+    }
+
+    public boolean canMoveUp(ServerListEntryWidget var1, int var2) {
+        return var2 > 0;
+    }
+
+    public boolean canMoveDown(ServerListEntryWidget var1, int var2) {
+        return var2 < this.servers.size() - 1;
+    }
+
+    public void moveUp(ServerListEntryWidget var1, int var2, boolean var3) {
+        int var4 = var3 ? 0 : var2 - 1;
+        this.servers.swap(var2, var4);
+        if (this.serverList.getCurrentServerIndex() == var2) {
+            this.moveToServer(var4);
+        }
+
+        this.serverList.setServers(this.servers);
+    }
+
+    public void moveDown(ServerListEntryWidget var1, int var2, boolean var3) {
+        int var4 = var3 ? this.servers.size() - 1 : var2 + 1;
+        this.servers.swap(var2, var4);
+        if (this.serverList.getCurrentServerIndex() == var2) {
+            this.moveToServer(var4);
+        }
+
+        this.serverList.setServers(this.servers);
     }
 }
 

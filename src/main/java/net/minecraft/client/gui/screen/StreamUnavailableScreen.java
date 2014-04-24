@@ -104,7 +104,7 @@ public class StreamUnavailableScreen extends Screen {
                     case f_6456564:
                     case f_6540847:
                     case f_7573801:
-                        this.m_8312728("http://mojang.atlassian.net/browse/MC");
+                        this.m_8312728("http://bugs.mojang.com/browse/MC");
                 }
             }
 

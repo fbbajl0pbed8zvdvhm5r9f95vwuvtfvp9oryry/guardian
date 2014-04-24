@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.SandstoneBlock__Type;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
@@ -175,11 +176,11 @@ abstract class VillagePieces__VillagePiece extends StructurePiece {
             }
 
             if (var1 == Blocks.COBBLESTONE) {
-                return 0;
+                return SandstoneBlock__Type.DEFAULT.getId();
             }
 
             if (var1 == Blocks.PLANKS) {
-                return 2;
+                return SandstoneBlock__Type.SMOOTH.getId();
             }
         }
 

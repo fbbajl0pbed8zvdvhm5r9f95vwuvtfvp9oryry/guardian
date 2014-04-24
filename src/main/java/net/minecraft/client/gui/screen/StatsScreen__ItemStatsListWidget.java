@@ -3,6 +3,7 @@ package net.minecraft.client.gui.screen;
 import com.google.common.collect.Lists;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.item.Item;
 import net.minecraft.stat.ItemStat;
@@ -10,24 +11,24 @@ import net.minecraft.stat.Stats;
 
 @Environment(EnvType.CLIENT)
 class StatsScreen__ItemStatsListWidget extends StatsScreen__AbstractStatsListWidget {
-    public StatsScreen__ItemStatsListWidget(StatsScreen var1) {
-        super(var1);
+    public StatsScreen__ItemStatsListWidget(StatsScreen var1, Minecraft var2) {
+        super(var1, var2);
         this.f_2839217 = var1;
         this.entries = Lists.newArrayList();
 
-        for (ItemStat var3 : Stats.USED) {
-            boolean var4 = false;
-            int var5 = Item.getId(var3.getItem());
-            if (StatsScreen.m_1540510(var1).get(var3) > 0) {
-                var4 = true;
-            } else if (Stats.ITEMS_BROKEN[var5] != null && StatsScreen.m_1540510(var1).get(Stats.ITEMS_BROKEN[var5]) > 0) {
-                var4 = true;
-            } else if (Stats.ITEMS_CRAFTED[var5] != null && StatsScreen.m_1540510(var1).get(Stats.ITEMS_CRAFTED[var5]) > 0) {
-                var4 = true;
+        for (ItemStat var4 : Stats.USED) {
+            boolean var5 = false;
+            int var6 = Item.getId(var4.getItem());
+            if (StatsScreen.m_1540510(var1).get(var4) > 0) {
+                var5 = true;
+            } else if (Stats.ITEMS_BROKEN[var6] != null && StatsScreen.m_1540510(var1).get(Stats.ITEMS_BROKEN[var6]) > 0) {
+                var5 = true;
+            } else if (Stats.ITEMS_CRAFTED[var6] != null && StatsScreen.m_1540510(var1).get(Stats.ITEMS_CRAFTED[var6]) > 0) {
+                var5 = true;
             }
 
-            if (var4) {
-                this.entries.add(var3);
+            if (var5) {
+                this.entries.add(var4);
             }
         }
 

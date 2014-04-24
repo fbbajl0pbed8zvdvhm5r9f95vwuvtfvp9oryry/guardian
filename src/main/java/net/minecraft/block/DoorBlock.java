@@ -30,10 +30,14 @@ import net.minecraft.world.WorldView;
 
 public class DoorBlock extends Block {
     private static final List MODEL_VARIANTS = Lists.newArrayList(
-        "bottom_closed_east",
-        "bottom_closed_south",
-        "bottom_closed_west",
-        "bottom_closed_north",
+        "bottom_lh_closed_east",
+        "bottom_lh_closed_south",
+        "bottom_lh_closed_west",
+        "bottom_lh_closed_north",
+        "bottom_rh_closed_east",
+        "bottom_rh_closed_south",
+        "bottom_rh_closed_west",
+        "bottom_rh_closed_north",
         "bottom_lh_open_east",
         "bottom_lh_open_south",
         "bottom_lh_open_west",
@@ -42,10 +46,14 @@ public class DoorBlock extends Block {
         "bottom_rh_open_south",
         "bottom_rh_open_west",
         "bottom_rh_open_north",
-        "top_closed_east",
-        "top_closed_south",
-        "top_closed_west",
-        "top_closed_north",
+        "top_lh_closed_east",
+        "top_lh_closed_south",
+        "top_lh_closed_west",
+        "top_lh_closed_north",
+        "top_rh_closed_east",
+        "top_rh_closed_south",
+        "top_rh_closed_west",
+        "top_rh_closed_north",
         "top_lh_open_east",
         "top_lh_open_south",
         "top_lh_open_west",
@@ -60,7 +68,6 @@ public class DoorBlock extends Block {
     private static final EnumProperty HINGE = EnumProperty.of("hinge", DoorBlock__Hinge.class);
     private static final BooleanProperty POWERED = BooleanProperty.of("powered");
     private static final EnumProperty HALF = EnumProperty.of("half", DoorBlock__Half.class);
-    private final StateDefinition stateDefinition = new StateDefinition(HALF, FACING, OPEN, HINGE, POWERED);
     @Environment(EnvType.CLIENT)
     private Sprite[] spriteUpper;
     @Environment(EnvType.CLIENT)
@@ -73,24 +80,24 @@ public class DoorBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(Direction var1, int var2) {
-        return this.spriteLower[0];
+        if (var1 != Direction.UP && var1 != Direction.DOWN) {
+            boolean var3 = isRightHinge(var2);
+            if (isOpen(var2)) {
+                var3 = !var3;
+            }
+
+            int var4 = var3 ? 1 : 0;
+            return isUpperHalf(var2) ? this.spriteUpper[var4] : this.spriteLower[var4];
+        } else {
+            return this.spriteLower[0];
+        }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(WorldView var1, BlockPos var2, Direction var3) {
-        if (var3 != Direction.UP && var3 != Direction.DOWN) {
-            int var4 = getCombinedMetadata(var1, var2);
-            boolean var5 = (var4 & 16) != 0;
-            if ((var4 & 4) != 0) {
-                var5 = !var5;
-            }
-
-            int var6 = var5 ? 1 : 0;
-            return (var4 & 8) != 0 ? this.spriteUpper[var6] : this.spriteLower[var6];
-        } else {
-            return this.spriteLower[0];
-        }
+        int var4 = getCombinedMetadata(var1, var2);
+        return this.getSprite(var3, var4);
     }
 
     @Environment(EnvType.CLIENT)
@@ -111,8 +118,7 @@ public class DoorBlock extends Block {
 
     @Override
     public boolean canWalkThrough(WorldView var1, BlockPos var2) {
-        int var3 = getCombinedMetadata(var1, var2);
-        return (var3 & 4) != 0;
+        return isOpen(getCombinedMetadata(var1, var2));
     }
 
     @Override
@@ -122,7 +128,7 @@ public class DoorBlock extends Block {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 
     @Override
@@ -148,22 +154,10 @@ public class DoorBlock extends Block {
         this.updateShape(getCombinedMetadata(var1, var2));
     }
 
-    public static int getFacing(WorldView var0, BlockPos var1) {
-        return getCombinedMetadata(var0, var1) & 3;
-    }
-
-    public boolean isOpen(WorldView var1, BlockPos var2) {
-        return (getCombinedMetadata(var1, var2) & 4) != 0;
-    }
-
-    public boolean isPowered(WorldView var1, BlockPos var2) {
-        return (getCombinedMetadata(var1, var2) & 32) != 0;
-    }
-
     public void updatePoweredState(World var1, BlockPos var2, boolean var3) {
-        if (this.isPowered(var1, var2) != var3) {
-            int var4 = getCombinedMetadata(var1, var2);
-            BlockPos var5 = (var4 & 8) == 0 ? var2.up() : var2;
+        int var4 = getCombinedMetadata(var1, var2);
+        if (isPowered(var4) != var3) {
+            BlockPos var5 = isUpperHalf(var4) ? var2 : var2.up();
             int var6 = var1.getBlockMetadata(var5);
             var6 ^= 2;
             var1.setBlockMetadata(var5, var6, 2);
@@ -173,9 +167,9 @@ public class DoorBlock extends Block {
     private void updateShape(int var1) {
         float var2 = 0.1875F;
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 2.0F, 1.0F);
-        Direction var3 = getFacing(var1 & 3);
-        boolean var4 = (var1 & 4) != 0;
-        boolean var5 = (var1 & 16) != 0;
+        Direction var3 = getFacing(var1);
+        boolean var4 = isOpen(var1);
+        boolean var5 = isRightHinge(var1);
         if (var4) {
             if (var3 == Direction.EAST) {
                 if (!var5) {
@@ -220,34 +214,29 @@ public class DoorBlock extends Block {
         }
 
         int var8 = getCombinedMetadata(var1, var2);
-        int var9 = var8 & 7;
-        var9 ^= 4;
-        if ((var8 & 8) == 0) {
-            var1.setBlockMetadata(var2, var9, 2);
-            var1.notifyRegionChanged(var2, var2);
-        } else {
-            var1.setBlockMetadata(var2.down(), var9, 2);
-            var1.notifyRegionChanged(var2.down(), var2);
+        BlockPos var9 = var2;
+        if (isUpperHalf(var8)) {
+            var9 = var2.down();
         }
 
+        int var10 = getLowerHalfMetadata(var8) ^ 4;
+        var1.setBlockMetadata(var9, var10, 2);
+        var1.notifyRegionChanged(var9, var2);
         var1.doEvent(var3, 1003, var2, 0);
         return true;
     }
 
     public void updateOpenState(World var1, BlockPos var2, boolean var3) {
         int var4 = getCombinedMetadata(var1, var2);
-        boolean var5 = (var4 & 4) != 0;
-        if (var5 != var3) {
-            int var6 = var4 & 7;
-            var6 ^= 4;
-            if ((var4 & 8) == 0) {
-                var1.setBlockMetadata(var2, var6, 2);
-                var1.notifyRegionChanged(var2, var2);
-            } else {
-                var1.setBlockMetadata(var2.down(), var6, 2);
-                var1.notifyRegionChanged(var2.down(), var2);
+        if (isOpen(var4) != var3) {
+            BlockPos var5 = var2;
+            if (isUpperHalf(var4)) {
+                var5 = var2.down();
             }
 
+            int var6 = getLowerHalfMetadata(var4) ^ 4;
+            var1.setBlockMetadata(var5, var6, 2);
+            var1.notifyRegionChanged(var5, var2);
             var1.doEvent(null, 1003, var2, 0);
         }
     }
@@ -287,16 +276,12 @@ public class DoorBlock extends Block {
                 }
             } else {
                 boolean var8 = var1.hasNeighborSignal(var2) || var1.hasNeighborSignal(var6);
-                if ((var8 || var3.isSignalSource()) && var3 != this && var8 != this.isPowered(var1, var2)) {
+                if ((var8 || var3.isSignalSource()) && var3 != this && var8 != isPowered(var1, var2)) {
                     this.updatePoweredState(var1, var2, var8);
                     this.updateOpenState(var1, var2, var8);
                 }
             }
         }
-    }
-
-    protected static boolean isUpperHalf(int var0) {
-        return (var0 & 8) != 0;
     }
 
     @Override
@@ -331,7 +316,7 @@ public class DoorBlock extends Block {
         int var5 = var3 ? var2 : var0.getBlockMetadata(var1.up());
         boolean var6 = (var5 & 1) != 0;
         boolean var7 = (var5 & 2) != 0;
-        return var4 & 7 | (var3 ? 8 : 0) | (var6 ? 16 : 0) | (var7 ? 32 : 0);
+        return getLowerHalfMetadata(var4) | (var3 ? 8 : 0) | (var6 ? 16 : 0) | (var7 ? 32 : 0);
     }
 
     @Override
@@ -358,21 +343,82 @@ public class DoorBlock extends Block {
         return var0.clockwiseY().getIdHorizontal();
     }
 
-    public static Direction getFacing(int var0) {
-        return Direction.byIdHorizontal(var0).counterClockwiseY();
+    protected static int getLowerHalfMetadata(int var0) {
+        return var0 & 7;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2) {
-        HashMap var3 = Maps.newHashMap();
-        int var4 = getCombinedMetadata(var1, var2);
-        var3.put(FACING, getFacing(var4 & 3));
-        var3.put(OPEN, (var4 & 4) != 0);
-        var3.put(HINGE, (var4 & 16) != 0 ? DoorBlock__Hinge.RIGHT : DoorBlock__Hinge.LEFT);
-        var3.put(POWERED, (var4 & 32) != 0);
-        var3.put(HALF, (var4 & 8) != 0 ? DoorBlock__Half.UPPER : DoorBlock__Half.LOWER);
-        return this.stateDefinition.get(var3);
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        int var5 = getCombinedMetadata(var1, var2);
+        var4.put(FACING, getFacing(var5));
+        var4.put(OPEN, isOpen(var5));
+        var4.put(HINGE, isRightHinge(var5) ? DoorBlock__Hinge.RIGHT : DoorBlock__Hinge.LEFT);
+        var4.put(POWERED, isPowered(var5));
+        var4.put(HALF, isUpperHalf(var5) ? DoorBlock__Half.UPPER : DoorBlock__Half.LOWER);
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        int var2 = 0;
+        if (var1.get(HALF) == DoorBlock__Half.UPPER) {
+            var2 |= 8;
+            if (var1.get(HINGE) == DoorBlock__Hinge.RIGHT) {
+                var2 |= 1;
+            }
+
+            if ((Boolean)var1.get(POWERED)) {
+                var2 |= 2;
+            }
+        } else {
+            if ((Boolean)var1.get(OPEN)) {
+                var2 |= 4;
+            }
+
+            var2 |= getMetadataClosedLowerHalf((Direction)var1.get(FACING));
+        }
+
+        return var2;
+    }
+
+    public static boolean isOpen(WorldView var0, BlockPos var1) {
+        return isOpen(getCombinedMetadata(var0, var1));
+    }
+
+    public static boolean isPowered(WorldView var0, BlockPos var1) {
+        return isPowered(getCombinedMetadata(var0, var1));
+    }
+
+    public static Direction getFacing(WorldView var0, BlockPos var1) {
+        return getFacing(getCombinedMetadata(var0, var1));
+    }
+
+    public static Direction getFacing(int var0) {
+        return Direction.byIdHorizontal(var0 & 3).counterClockwiseY();
+    }
+
+    protected static boolean isOpen(int var0) {
+        return (var0 & 4) != 0;
+    }
+
+    protected static boolean isPowered(int var0) {
+        return (var0 & 32) != 0;
+    }
+
+    protected static boolean isUpperHalf(int var0) {
+        return (var0 & 8) != 0;
+    }
+
+    protected static boolean isRightHinge(int var0) {
+        return (var0 & 16) != 0;
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, HALF, FACING, OPEN, HINGE, POWERED);
     }
 }
 

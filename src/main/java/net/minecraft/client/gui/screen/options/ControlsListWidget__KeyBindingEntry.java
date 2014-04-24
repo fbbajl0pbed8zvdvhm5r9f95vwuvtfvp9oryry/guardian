@@ -81,5 +81,9 @@ public class ControlsListWidget__KeyBindingEntry implements EntryListWidget__Ent
         this.keyBindingButton.mouseReleased(var2, var3);
         this.resetButton.mouseReleased(var2, var3);
     }
+
+    @Override
+    public void renderOutOfBounds(int var1, int var2, int var3) {
+    }
 }
 

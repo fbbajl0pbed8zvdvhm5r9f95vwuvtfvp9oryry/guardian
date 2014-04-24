@@ -188,7 +188,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
             super.init();
             this.buttons.clear();
             Keyboard.enableRepeatEvents(true);
-            this.searchField = new TextFieldWidget(this.textRenderer, this.x + 82, this.y + 6, 89, this.textRenderer.fontHeight);
+            this.searchField = new TextFieldWidget(0, this.textRenderer, this.x + 82, this.y + 6, 89, this.textRenderer.fontHeight);
             this.searchField.setMaxLength(15);
             this.searchField.setHasBorder(false);
             this.searchField.setVisible(false);

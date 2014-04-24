@@ -15,14 +15,16 @@ public class BlockModel {
     private final boolean offsetY;
     private final boolean offsetZ;
     private final boolean gui3d;
+    private final boolean rotateVariants;
 
-    public BlockModel(boolean var1, boolean var2, boolean var3, boolean var4, boolean var5, List var6) {
+    public BlockModel(boolean var1, boolean var2, boolean var3, boolean var4, boolean var5, boolean var6, List var7) {
         this.ambientOcclusion = var1;
         this.offsetX = var2;
         this.offsetY = var3;
         this.offsetZ = var4;
         this.gui3d = var5;
-        this.elements = var6;
+        this.rotateVariants = var6;
+        this.elements = var7;
     }
 
     public BakedModel bake(BlockModelDefinition__Variant var1) {
@@ -36,7 +38,9 @@ public class BlockModel {
         }
 
         if (var2 != ModelRotation.X0_Y0) {
-            var5.bakeFaces(new Vector3d(0.5, 0.5, 0.5), var2.getRotationVector());
+            var5.bakeFaces(new Vector3d(0.5, 0.5, 0.5), var2.getRotationVector(), !this.rotateVariants);
+        } else if (!this.rotateVariants) {
+            var5.calculateTextureCoords();
         }
 
         return var5;

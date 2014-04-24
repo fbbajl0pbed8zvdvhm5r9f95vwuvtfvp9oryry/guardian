@@ -246,7 +246,7 @@ public enum Direction {
 
     @Override
     public String toString() {
-        return this.key + " (" + this.axisDir + " " + this.axis + ")";
+        return this.key;
     }
 
     @Environment(EnvType.CLIENT)

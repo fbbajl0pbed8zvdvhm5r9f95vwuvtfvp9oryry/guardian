@@ -5,7 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.FlowerBlock;
+import net.minecraft.block.FlowerBlock__Type;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.living.mob.monster.SlimeEntity;
 import net.minecraft.util.math.BlockPos;
@@ -48,8 +48,8 @@ public class SwampBiome extends Biome {
     }
 
     @Override
-    public String getRandomFlower(Random var1, BlockPos var2) {
-        return FlowerBlock.RED_TYPES[1];
+    public FlowerBlock__Type getRandomFlower(Random var1, BlockPos var2) {
+        return FlowerBlock__Type.BLUE_ORCHID;
     }
 
     @Override

@@ -480,11 +480,5 @@ public class Tesselator {
         this.offsetY = var3;
         this.offsetZ = var5;
     }
-
-    public void addOffset(float var1, float var2, float var3) {
-        this.offsetX += var1;
-        this.offsetY += var2;
-        this.offsetZ += var3;
-    }
 }
 

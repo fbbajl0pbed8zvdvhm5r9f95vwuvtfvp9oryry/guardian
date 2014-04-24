@@ -1,11 +1,16 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
@@ -20,6 +25,7 @@ import net.minecraft.world.WorldView;
 
 public class CakeBlock extends Block {
     private static final List MODEL_VARIANTS = Lists.newArrayList("uneaten", "slice1", "slice2", "slice3", "slice4", "slice5", "slice6");
+    private static final IntegerProperty BITES = IntegerProperty.of("bites", 0, 5);
     @Environment(EnvType.CLIENT)
     private Sprite spriteTop;
     @Environment(EnvType.CLIENT)
@@ -154,7 +160,7 @@ public class CakeBlock extends Block {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 
     @Environment(EnvType.CLIENT)
@@ -167,6 +173,25 @@ public class CakeBlock extends Block {
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        var4.put(BITES, var3);
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        return (Integer)var1.get(BITES);
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, BITES);
     }
 }
 

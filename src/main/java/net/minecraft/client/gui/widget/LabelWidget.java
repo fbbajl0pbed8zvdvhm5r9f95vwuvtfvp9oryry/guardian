@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.widget;
 
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -7,17 +8,19 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.resource.language.I18n;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class LabelWidget extends GuiElement {
-    protected int width;
-    protected int height;
+    protected int width = 200;
+    protected int height = 20;
     public int x;
     public int y;
     private List text;
+    public int id;
     private boolean centered;
-    public boolean visible;
+    public boolean visible = true;
     private boolean hasBorder;
     private int textColor;
     private int fillColor;
@@ -25,6 +28,32 @@ public class LabelWidget extends GuiElement {
     private int lineColor2;
     private TextRenderer textRenderer;
     private int offset;
+
+    public LabelWidget(TextRenderer var1, int var2, int var3, int var4, int var5, int var6, int var7) {
+        this.textRenderer = var1;
+        this.id = var2;
+        this.x = var3;
+        this.y = var4;
+        this.width = var5;
+        this.height = var6;
+        this.text = Lists.newArrayList();
+        this.centered = false;
+        this.hasBorder = false;
+        this.textColor = var7;
+        this.fillColor = -1;
+        this.lineColor1 = -1;
+        this.lineColor2 = -1;
+        this.offset = 0;
+    }
+
+    public void add(String var1) {
+        this.text.add(I18n.translate(var1));
+    }
+
+    public LabelWidget setCentered() {
+        this.centered = true;
+        return this;
+    }
 
     public void render(Minecraft var1, int var2, int var3) {
         if (this.visible) {

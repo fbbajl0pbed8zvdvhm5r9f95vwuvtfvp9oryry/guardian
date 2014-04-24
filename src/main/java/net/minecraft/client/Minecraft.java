@@ -105,6 +105,8 @@ import net.minecraft.client.resource.skin.SkinManager;
 import net.minecraft.client.sound.MusicManager;
 import net.minecraft.client.sound.MusicManager__Music;
 import net.minecraft.client.sound.system.SoundManager;
+import net.minecraft.client.texture.BlockSpriteSource;
+import net.minecraft.client.texture.ItemSpriteSource;
 import net.minecraft.client.twitch.ErrorTwitchStream;
 import net.minecraft.client.twitch.Twitch;
 import net.minecraft.client.twitch.TwitchStream;
@@ -372,7 +374,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 14w11b");
+        Display.setTitle("Minecraft 14w17a");
         LOGGER.info("LWJGL Version: " + Sys.getVersion());
         Utils__OS var1 = Utils.getOS();
         if (var1 != Utils__OS.MACOS) {
@@ -470,11 +472,11 @@ public class Minecraft implements SnooperPopulator {
         GL11.glMatrixMode(5888);
         this.logGlError("Startup");
         this.worldRenderer = new WorldRenderer(this);
-        this.blocksAtlas = new TextureAtlas(0, "textures/blocks");
+        this.blocksAtlas = new TextureAtlas(0, "textures/blocks", new BlockSpriteSource());
         this.blocksAtlas.setAnisotropicFiltering(this.options.anisotropicFiltering);
         this.blocksAtlas.setMaxMipLevel(this.options.mipmapLevels);
         this.textureManager.registerAtlas(TextureAtlas.BLOCKS_LOCATION, this.blocksAtlas);
-        this.textureManager.registerAtlas(TextureAtlas.ITEMS_LOCATION, new TextureAtlas(1, "textures/items"));
+        this.textureManager.registerAtlas(TextureAtlas.ITEMS_LOCATION, new TextureAtlas(1, "textures/items", new ItemSpriteSource()));
         this.modelManager = new ModelManager();
         this.resourceManager.addListener(this.modelManager);
         this.blockRenderer = new BlockRenderDispatcher(this.modelManager);
@@ -1622,7 +1624,7 @@ public class Minecraft implements SnooperPopulator {
         SocketAddress var11 = this.server.getConnection().bindLocal();
         Connection var12 = Connection.connectLocal(var11);
         var12.setListener(new ClientLoginNetworkHandler(var12, this, null));
-        var12.send(new HandshakeC2SPacket(14, var11.toString(), 0, NetworkProtocol.LOGIN));
+        var12.send(new HandshakeC2SPacket(15, var11.toString(), 0, NetworkProtocol.LOGIN));
         var12.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = var12;
     }

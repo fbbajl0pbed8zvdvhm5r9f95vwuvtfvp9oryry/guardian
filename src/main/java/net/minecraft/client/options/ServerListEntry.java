@@ -11,13 +11,11 @@ public class ServerListEntry {
     public String status;
     public String motd;
     public long ping;
-    public int protocol = 14;
-    public String version = "14w11b";
+    public int protocol = 15;
+    public String version = "14w17a";
     public boolean loaded;
     public String onlinePlayers;
-    private boolean mustAcceptTextures = true;
-    private boolean acceptsTextures;
-    private boolean hideAddress;
+    private ServerListEntry__ResourcePackStatus resourcePackStatus = ServerListEntry__ResourcePackStatus.PROMPT;
     private String icon;
 
     public ServerListEntry(String var1, String var2) {
@@ -29,48 +27,41 @@ public class ServerListEntry {
         NbtCompound var1 = new NbtCompound();
         var1.putString("name", this.name);
         var1.putString("ip", this.ip);
-        var1.putBoolean("hideAddress", this.hideAddress);
         if (this.icon != null) {
             var1.putString("icon", this.icon);
         }
 
-        if (!this.mustAcceptTextures) {
-            var1.putBoolean("acceptTextures", this.acceptsTextures);
+        if (this.resourcePackStatus == ServerListEntry__ResourcePackStatus.ENABLED) {
+            var1.putBoolean("acceptTextures", true);
+        } else if (this.resourcePackStatus == ServerListEntry__ResourcePackStatus.DISABLED) {
+            var1.putBoolean("acceptTextures", false);
         }
 
         return var1;
     }
 
-    public boolean acceptTextures() {
-        return this.acceptsTextures;
+    public ServerListEntry__ResourcePackStatus getResourcePackStatus() {
+        return this.resourcePackStatus;
     }
 
-    public boolean mustAcceptTextures() {
-        return this.mustAcceptTextures;
-    }
-
-    public void setAcceptsTextures(boolean var1) {
-        this.acceptsTextures = var1;
-        this.mustAcceptTextures = false;
-    }
-
-    public boolean hideAddress() {
-        return this.hideAddress;
-    }
-
-    public void setHideAdress(boolean var1) {
-        this.hideAddress = var1;
+    public void setResourcePackStatus(ServerListEntry__ResourcePackStatus var1) {
+        this.resourcePackStatus = var1;
     }
 
     public static ServerListEntry fromNbt(NbtCompound var0) {
         ServerListEntry var1 = new ServerListEntry(var0.getString("name"), var0.getString("ip"));
-        var1.hideAddress = var0.getBoolean("hideAddress");
         if (var0.contains("icon", 8)) {
             var1.setIcon(var0.getString("icon"));
         }
 
-        if (var0.contains("acceptTextures", 99)) {
-            var1.setAcceptsTextures(var0.getBoolean("acceptTextures"));
+        if (var0.contains("acceptTextures", 1)) {
+            if (var0.getBoolean("acceptTextures")) {
+                var1.setResourcePackStatus(ServerListEntry__ResourcePackStatus.ENABLED);
+            } else {
+                var1.setResourcePackStatus(ServerListEntry__ResourcePackStatus.DISABLED);
+            }
+        } else {
+            var1.setResourcePackStatus(ServerListEntry__ResourcePackStatus.PROMPT);
         }
 
         return var1;
@@ -82,6 +73,13 @@ public class ServerListEntry {
 
     public void setIcon(String var1) {
         this.icon = var1;
+    }
+
+    public void set(ServerListEntry var1) {
+        this.ip = var1.ip;
+        this.name = var1.name;
+        this.setResourcePackStatus(var1.getResourcePackStatus());
+        this.icon = var1.icon;
     }
 }
 

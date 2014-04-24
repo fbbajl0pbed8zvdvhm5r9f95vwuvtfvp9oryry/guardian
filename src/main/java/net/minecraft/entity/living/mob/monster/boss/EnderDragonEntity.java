@@ -27,7 +27,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 @EnvironmentInterfaces(@EnvironmentInterface(value = EnvType.CLIENT, itf = Boss.class))
-public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon, Monster {
+public class EnderDragonEntity extends MobEntity implements Monster, Boss, EnderDragon {
     public double targetX;
     public double targetY;
     public double targetZ;

@@ -88,6 +88,7 @@ import net.minecraft.network.packet.s2c.play.SoundEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.SpawnPointS2CPacket;
 import net.minecraft.network.packet.s2c.play.StatsS2CPacket;
 import net.minecraft.network.packet.s2c.play.TeamS2CPacket;
+import net.minecraft.network.packet.s2c.play.WorldBorderS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldChunkS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldChunksS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldEventS2CPacket;
@@ -163,6 +164,7 @@ enum NetworkProtocol__8208686 {
         this.registerS2C(65, DifficultyS2CPacket.class);
         this.registerS2C(66, PlayerCombatS2CPacket.class);
         this.registerS2C(67, CameraS2CPacket.class);
+        this.registerS2C(68, WorldBorderS2CPacket.class);
         this.registerC2S(0, KeepAliveC2SPacket.class);
         this.registerC2S(1, ChatMessageC2SPacket.class);
         this.registerC2S(2, PlayerInteractEntityC2SPacket.class);

@@ -39,7 +39,7 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
         Keyboard.enableRepeatEvents(true);
         int var1 = (this.width - this.backgroundWidth) / 2;
         int var2 = (this.height - this.backgroundHeight) / 2;
-        this.renameTextField = new TextFieldWidget(this.textRenderer, var1 + 62, var2 + 24, 103, 12);
+        this.renameTextField = new TextFieldWidget(0, this.textRenderer, var1 + 62, var2 + 24, 103, 12);
         this.renameTextField.setEditableColor(-1);
         this.renameTextField.setUneditableColor(-1);
         this.renameTextField.setHasBorder(false);

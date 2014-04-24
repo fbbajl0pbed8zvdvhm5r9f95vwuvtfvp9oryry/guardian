@@ -25,7 +25,6 @@ public class DirtBlock extends Block {
     private static final List MODEL_VARIANTS = Lists.newArrayList("dirt", "podzol");
     private static final EnumProperty VARIANT = EnumProperty.of("variant", DirtBlock__Variant.class);
     private static final BooleanProperty SNOWY = BooleanProperty.of("snowy");
-    private final StateDefinition stateDefinition = new StateDefinition(VARIANT, SNOWY);
     @Environment(EnvType.CLIENT)
     private Sprite spriteTop;
     @Environment(EnvType.CLIENT)
@@ -56,25 +55,21 @@ public class DirtBlock extends Block {
     @Override
     public Sprite getSprite(WorldView var1, BlockPos var2, Direction var3) {
         int var4 = var1.getBlockMetadata(var2);
-        if (var4 == DirtBlock__Variant.PODZOL.getId()) {
-            if (var3 == Direction.UP) {
-                return this.spriteTop;
+        Sprite var5 = this.getSprite(var3, var4);
+        if (var4 == DirtBlock__Variant.PODZOL.getId() && var3.getAxis().isHorizontal()) {
+            Block var6 = var1.getBlock(var2.up());
+            Material var7 = var6.getMaterial();
+            if (var7 == Material.SNOW_LAYER || var7 == Material.SNOW) {
+                return Blocks.GRASS.getSprite(var1, var2, var3);
             }
 
-            if (var3 != Direction.DOWN) {
-                Material var5 = var1.getBlock(var2.up()).getMaterial();
-                if (var5 == Material.SNOW_LAYER || var5 == Material.SNOW) {
-                    return Blocks.GRASS.getSprite(var1, var2, var3);
-                }
-
-                Block var6 = var1.getBlock(var2.up());
-                if (var6 != Blocks.DIRT && var6 != Blocks.GRASS) {
-                    return this.spriteSide;
-                }
+            Block var8 = var6;
+            if (var8 == Blocks.DIRT || var8 == Blocks.GRASS) {
+                return this.sprite;
             }
         }
 
-        return this.sprite;
+        return var5;
     }
 
     @Override
@@ -123,17 +118,28 @@ public class DirtBlock extends Block {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, VARIANT, SNOWY);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2) {
-        HashMap var3 = Maps.newHashMap();
-        Material var4 = var1.getBlock(var2.up()).getMaterial();
-        var3.put(VARIANT, DirtBlock__Variant.byId(var1.getBlockMetadata(var2)));
-        var3.put(SNOWY, var4 == Material.SNOW_LAYER || var4 == Material.SNOW);
-        return this.stateDefinition.get(var3);
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        Material var5 = var1.getBlock(var2.up()).getMaterial();
+        var4.put(VARIANT, DirtBlock__Variant.byId(var3));
+        var4.put(SNOWY, var5 == Material.SNOW_LAYER || var5 == Material.SNOW);
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        return ((DirtBlock__Variant)var1.get(VARIANT)).getId();
     }
 }
 

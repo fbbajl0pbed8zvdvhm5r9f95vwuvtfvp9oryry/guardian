@@ -10,6 +10,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.DyeColor;
 import net.minecraft.item.FishItem__Type;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -34,7 +35,7 @@ public class FishingBobberEntity extends Entity {
         new FishingLootEntry(new ItemStack(Items.FISHING_ROD), 2).setDamage(0.9F),
         new FishingLootEntry(new ItemStack(Items.BOWL), 10),
         new FishingLootEntry(new ItemStack(Items.STICK), 5),
-        new FishingLootEntry(new ItemStack(Items.DYE, 10, 0), 1),
+        new FishingLootEntry(new ItemStack(Items.DYE, 10, DyeColor.BLACK.getMetadata()), 1),
         new FishingLootEntry(new ItemStack(Blocks.TRIPWIRE_HOOK), 10),
         new FishingLootEntry(new ItemStack(Items.ROTTEN_FLESH), 10)
     );

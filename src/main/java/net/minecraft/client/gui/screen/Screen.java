@@ -293,5 +293,9 @@ public class Screen extends GuiElement {
     public static boolean isShiftDown() {
         return Keyboard.isKeyDown(42) || Keyboard.isKeyDown(54);
     }
+
+    public static boolean isAltDown() {
+        return Keyboard.isKeyDown(56) || Keyboard.isKeyDown(184);
+    }
 }
 

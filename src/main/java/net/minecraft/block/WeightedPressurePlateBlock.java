@@ -1,12 +1,21 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Maps;
+import java.util.HashMap;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class WeightedPressurePlateBlock extends AbstractPressurePlateBlock {
+    public static final IntegerProperty POWER = IntegerProperty.of("power", 0, 15);
     private final int weight;
 
     protected WeightedPressurePlateBlock(String var1, Material var2, int var3) {
@@ -38,6 +47,25 @@ public class WeightedPressurePlateBlock extends AbstractPressurePlateBlock {
     @Override
     public int getTickRate(World var1) {
         return 10;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        var4.put(POWER, var3);
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        return (Integer)var1.get(POWER);
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, POWER);
     }
 }
 

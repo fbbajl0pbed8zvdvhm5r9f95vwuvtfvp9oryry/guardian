@@ -2,6 +2,7 @@ package net.minecraft.world.gen.structure;
 
 import java.util.Random;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.PlanksBlock__Variant;
 import net.minecraft.entity.living.mob.monster.WitchEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
@@ -35,13 +36,27 @@ public class TemplePieces__WitchHut extends TemplePieces__ScatteredStructurePiec
             return false;
         }
 
-        this.fillWithOutline(var1, var3, 1, 1, 1, 5, 1, 7, Blocks.PLANKS, 1, Blocks.PLANKS, 1, false);
-        this.fillWithOutline(var1, var3, 1, 4, 2, 5, 4, 7, Blocks.PLANKS, 1, Blocks.PLANKS, 1, false);
-        this.fillWithOutline(var1, var3, 2, 1, 0, 4, 1, 0, Blocks.PLANKS, 1, Blocks.PLANKS, 1, false);
-        this.fillWithOutline(var1, var3, 2, 2, 2, 3, 3, 2, Blocks.PLANKS, 1, Blocks.PLANKS, 1, false);
-        this.fillWithOutline(var1, var3, 1, 2, 3, 1, 3, 6, Blocks.PLANKS, 1, Blocks.PLANKS, 1, false);
-        this.fillWithOutline(var1, var3, 5, 2, 3, 5, 3, 6, Blocks.PLANKS, 1, Blocks.PLANKS, 1, false);
-        this.fillWithOutline(var1, var3, 2, 2, 7, 4, 3, 7, Blocks.PLANKS, 1, Blocks.PLANKS, 1, false);
+        this.fillWithOutline(
+            var1, var3, 1, 1, 1, 5, 1, 7, Blocks.PLANKS, PlanksBlock__Variant.SPRUCE.getId(), Blocks.PLANKS, PlanksBlock__Variant.SPRUCE.getId(), false
+        );
+        this.fillWithOutline(
+            var1, var3, 1, 4, 2, 5, 4, 7, Blocks.PLANKS, PlanksBlock__Variant.SPRUCE.getId(), Blocks.PLANKS, PlanksBlock__Variant.SPRUCE.getId(), false
+        );
+        this.fillWithOutline(
+            var1, var3, 2, 1, 0, 4, 1, 0, Blocks.PLANKS, PlanksBlock__Variant.SPRUCE.getId(), Blocks.PLANKS, PlanksBlock__Variant.SPRUCE.getId(), false
+        );
+        this.fillWithOutline(
+            var1, var3, 2, 2, 2, 3, 3, 2, Blocks.PLANKS, PlanksBlock__Variant.SPRUCE.getId(), Blocks.PLANKS, PlanksBlock__Variant.SPRUCE.getId(), false
+        );
+        this.fillWithOutline(
+            var1, var3, 1, 2, 3, 1, 3, 6, Blocks.PLANKS, PlanksBlock__Variant.SPRUCE.getId(), Blocks.PLANKS, PlanksBlock__Variant.SPRUCE.getId(), false
+        );
+        this.fillWithOutline(
+            var1, var3, 5, 2, 3, 5, 3, 6, Blocks.PLANKS, PlanksBlock__Variant.SPRUCE.getId(), Blocks.PLANKS, PlanksBlock__Variant.SPRUCE.getId(), false
+        );
+        this.fillWithOutline(
+            var1, var3, 2, 2, 7, 4, 3, 7, Blocks.PLANKS, PlanksBlock__Variant.SPRUCE.getId(), Blocks.PLANKS, PlanksBlock__Variant.SPRUCE.getId(), false
+        );
         this.fillWithOutline(var1, var3, 1, 0, 2, 1, 3, 2, Blocks.LOG, Blocks.LOG, false);
         this.fillWithOutline(var1, var3, 5, 0, 2, 5, 3, 2, Blocks.LOG, Blocks.LOG, false);
         this.fillWithOutline(var1, var3, 1, 0, 7, 1, 3, 7, Blocks.LOG, Blocks.LOG, false);

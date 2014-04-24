@@ -57,58 +57,30 @@ public class RedstoneTorchBlock extends TorchBlock {
         }
 
         if (this.lit) {
-            var1.updateNeighbors(var2.down(), this);
-            var1.updateNeighbors(var2.up(), this);
-            var1.updateNeighbors(var2.west(), this);
-            var1.updateNeighbors(var2.east(), this);
-            var1.updateNeighbors(var2.north(), this);
-            var1.updateNeighbors(var2.south(), this);
+            for (Direction var6 : Direction.values()) {
+                var1.updateNeighbors(var2.offset(var6), this);
+            }
         }
     }
 
     @Override
     public void onRemoved(World var1, BlockPos var2, Block var3, int var4) {
         if (this.lit) {
-            var1.updateNeighbors(var2.down(), this);
-            var1.updateNeighbors(var2.up(), this);
-            var1.updateNeighbors(var2.west(), this);
-            var1.updateNeighbors(var2.east(), this);
-            var1.updateNeighbors(var2.north(), this);
-            var1.updateNeighbors(var2.south(), this);
+            for (Direction var8 : Direction.values()) {
+                var1.updateNeighbors(var2.offset(var8), this);
+            }
         }
     }
 
     @Override
     public int getSignal(WorldView var1, BlockPos var2, Direction var3) {
-        if (!this.lit) {
-            return 0;
-        } else {
-            int var4 = var1.getBlockMetadata(var2);
-            if (var4 == 5 && var3 == Direction.UP) {
-                return 0;
-            } else if (var4 == 3 && var3 == Direction.SOUTH) {
-                return 0;
-            } else if (var4 == 4 && var3 == Direction.NORTH) {
-                return 0;
-            } else if (var4 == 1 && var3 == Direction.EAST) {
-                return 0;
-            } else {
-                return var4 == 2 && var3 == Direction.WEST ? 0 : 15;
-            }
-        }
+        return this.lit && getFacing(var1.getBlockMetadata(var2)) != var3 ? 15 : 0;
     }
 
     private boolean hasNeighborSignal(World var1, BlockPos var2) {
-        int var3 = var1.getBlockMetadata(var2);
-        if (var3 == 5 && var1.hasSignal(var2.down(), Direction.DOWN)) {
-            return true;
-        } else if (var3 == 3 && var1.hasSignal(var2.north(), Direction.NORTH)) {
-            return true;
-        } else if (var3 == 4 && var1.hasSignal(var2.south(), Direction.SOUTH)) {
-            return true;
-        } else {
-            return var3 == 1 && var1.hasSignal(var2.west(), Direction.WEST) ? true : var3 == 2 && var1.hasSignal(var2.east(), Direction.EAST);
-        }
+        Direction var3 = getFacing(var1.getBlockMetadata(var2));
+        Direction var4 = var3.getOpposite();
+        return var1.hasSignal(var2.offset(var4), var4);
     }
 
     @Override
@@ -175,20 +147,15 @@ public class RedstoneTorchBlock extends TorchBlock {
     @Override
     public void randomDisplayTick(World var1, BlockPos var2, Random var3) {
         if (this.lit) {
-            int var4 = var1.getBlockMetadata(var2);
+            Direction var4 = getFacing(var1.getBlockMetadata(var2));
             double var5 = var2.getX() + 0.5F + (var3.nextFloat() - 0.5F) * 0.2;
             double var7 = var2.getY() + 0.7F + (var3.nextFloat() - 0.5F) * 0.2;
             double var9 = var2.getZ() + 0.5F + (var3.nextFloat() - 0.5F) * 0.2;
             double var11 = 0.22F;
             double var13 = 0.27F;
-            if (var4 == 1) {
-                var1.addParticle("reddust", var5 - var13, var7 + var11, var9, 0.0, 0.0, 0.0);
-            } else if (var4 == 2) {
-                var1.addParticle("reddust", var5 + var13, var7 + var11, var9, 0.0, 0.0, 0.0);
-            } else if (var4 == 3) {
-                var1.addParticle("reddust", var5, var7 + var11, var9 - var13, 0.0, 0.0, 0.0);
-            } else if (var4 == 4) {
-                var1.addParticle("reddust", var5, var7 + var11, var9 + var13, 0.0, 0.0, 0.0);
+            if (var4.getAxis().isHorizontal()) {
+                Direction var15 = var4.getOpposite();
+                var1.addParticle("reddust", var5 + var13 * var15.getOffsetX(), var7 + var11, var9 + var13 * var15.getOffsetZ(), 0.0, 0.0, 0.0);
             } else {
                 var1.addParticle("reddust", var5, var7, var9, 0.0, 0.0, 0.0);
             }

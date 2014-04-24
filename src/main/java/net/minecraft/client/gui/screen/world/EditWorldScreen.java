@@ -35,7 +35,7 @@ public class EditWorldScreen extends Screen {
         WorldStorageSource var1 = this.minecraft.getWorldStorageSource();
         WorldData var2 = var1.getData(this.worldName);
         String var3 = var2.getName();
-        this.searchField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 60, 200, 20);
+        this.searchField = new TextFieldWidget(2, this.textRenderer, this.width / 2 - 100, 60, 200, 20);
         this.searchField.setFocused(true);
         this.searchField.setText(var3);
     }

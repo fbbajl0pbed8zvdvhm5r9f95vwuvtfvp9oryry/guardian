@@ -249,110 +249,109 @@ public class ItemInHandRenderer {
 
         if (var8 != null && var8.getItem() == Items.FILLED_MAP) {
             GL11.glPushMatrix();
-            float var24 = 0.8F;
-            float var30 = var3.getAttackAnimationProgress(var1);
-            float var39 = MathHelper.sin(var30 * (float) Math.PI);
-            float var47 = MathHelper.sin(MathHelper.sqrt(var30) * (float) Math.PI);
-            GL11.glTranslatef(-var47 * 0.4F, MathHelper.sin(MathHelper.sqrt(var30) * (float) Math.PI * 2.0F) * 0.2F, -var39 * 0.2F);
-            var30 = 1.0F - var4 / 45.0F + 0.1F;
-            var30 = MathHelper.clamp(var30, 0.0F, 1.0F);
-            var30 = -MathHelper.cos(var30 * (float) Math.PI) * 0.5F + 0.5F;
-            GL11.glTranslatef(0.0F, 0.0F * var24 - (1.0F - var2) * 1.2F - var30 * 0.5F + 0.04F, -0.9F * var24);
+            float var26 = 0.8F;
+            float var32 = var3.getAttackAnimationProgress(var1);
+            float var41 = MathHelper.sin(var32 * (float) Math.PI);
+            float var48 = MathHelper.sin(MathHelper.sqrt(var32) * (float) Math.PI);
+            GL11.glTranslatef(-var48 * 0.4F, MathHelper.sin(MathHelper.sqrt(var32) * (float) Math.PI * 2.0F) * 0.2F, -var41 * 0.2F);
+            var32 = 1.0F - var4 / 45.0F + 0.1F;
+            var32 = MathHelper.clamp(var32, 0.0F, 1.0F);
+            var32 = -MathHelper.cos(var32 * (float) Math.PI) * 0.5F + 0.5F;
+            GL11.glTranslatef(0.0F, 0.0F * var26 - (1.0F - var2) * 1.2F - var32 * 0.5F + 0.04F, -0.9F * var26);
             GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
-            GL11.glRotatef(var30 * -85.0F, 0.0F, 0.0F, 1.0F);
+            GL11.glRotatef(var32 * -85.0F, 0.0F, 0.0F, 1.0F);
             GL11.glEnable(32826);
             this.minecraft.getTextureManager().bind(var3.getSkinTextureLocation());
-
-            for (int var40 = 0; var40 < 2; var40++) {
-                int var48 = var40 * 2 - 1;
-                GL11.glPushMatrix();
-                GL11.glTranslatef(-0.0F, -0.6F, 1.1F * var48);
-                GL11.glRotatef(-45 * var48, 1.0F, 0.0F, 0.0F);
-                GL11.glRotatef(-90.0F, 0.0F, 0.0F, 1.0F);
-                GL11.glRotatef(59.0F, 0.0F, 0.0F, 1.0F);
-                GL11.glRotatef(-65 * var48, 0.0F, 1.0F, 0.0F);
-                EntityRenderer var55 = EntityRenderDispatcher.INSTANCE.getRenderer(this.minecraft.player);
-                PlayerRenderer var60 = (PlayerRenderer)var55;
-                float var64 = 1.0F;
-                GL11.glScalef(var64, var64, var64);
-                var60.renderRightHand(this.minecraft.player);
-                GL11.glPopMatrix();
-            }
-
-            var39 = var3.getAttackAnimationProgress(var1);
-            var47 = MathHelper.sin(var39 * var39 * (float) Math.PI);
-            float var56 = MathHelper.sin(MathHelper.sqrt(var39) * (float) Math.PI);
-            GL11.glRotatef(-var47 * 20.0F, 0.0F, 1.0F, 0.0F);
-            GL11.glRotatef(-var56 * 20.0F, 0.0F, 0.0F, 1.0F);
-            GL11.glRotatef(-var56 * 80.0F, 1.0F, 0.0F, 0.0F);
-            float var61 = 0.38F;
-            GL11.glScalef(var61, var61, var61);
+            EntityRenderer var42 = EntityRenderDispatcher.INSTANCE.getRenderer(this.minecraft.player);
+            PlayerRenderer var49 = (PlayerRenderer)var42;
+            GL11.glPushMatrix();
+            GL11.glRotatef(54.0F, 0.0F, 1.0F, 0.0F);
+            GL11.glRotatef(64.0F, 1.0F, 0.0F, 0.0F);
+            GL11.glRotatef(-62.0F, 0.0F, 0.0F, 1.0F);
+            GL11.glTranslatef(0.25F, -0.85F, 0.75F);
+            var49.renderRightHand(this.minecraft.player);
+            GL11.glPopMatrix();
+            GL11.glPushMatrix();
+            GL11.glRotatef(92.0F, 0.0F, 1.0F, 0.0F);
+            GL11.glRotatef(45.0F, 1.0F, 0.0F, 0.0F);
+            GL11.glRotatef(41.0F, 0.0F, 0.0F, 1.0F);
+            GL11.glTranslatef(-0.3F, -1.1F, 0.45F);
+            var49.renderPlayerLeftHandModel(this.minecraft.player);
+            GL11.glPopMatrix();
+            float var55 = var3.getAttackAnimationProgress(var1);
+            float var59 = MathHelper.sin(var55 * var55 * (float) Math.PI);
+            float var62 = MathHelper.sin(MathHelper.sqrt(var55) * (float) Math.PI);
+            GL11.glRotatef(-var59 * 20.0F, 0.0F, 1.0F, 0.0F);
+            GL11.glRotatef(-var62 * 20.0F, 0.0F, 0.0F, 1.0F);
+            GL11.glRotatef(-var62 * 80.0F, 1.0F, 0.0F, 0.0F);
+            float var65 = 0.38F;
+            GL11.glScalef(var65, var65, var65);
             GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
             GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
             GL11.glTranslatef(-1.0F, -1.0F, 0.0F);
-            float var65 = 0.015625F;
-            GL11.glScalef(var65, var65, var65);
+            float var67 = 0.015625F;
+            GL11.glScalef(var67, var67, var67);
             this.minecraft.getTextureManager().bind(MAP_BACKGROUND_LOCATION);
-            Tesselator var68 = Tesselator.INSTANCE;
+            Tesselator var21 = Tesselator.INSTANCE;
             GL11.glNormal3f(0.0F, 0.0F, -1.0F);
-            var68.begin();
-            byte var70 = 7;
-            var68.vertex(0 - var70, 128 + var70, 0.0, 0.0, 1.0);
-            var68.vertex(128 + var70, 128 + var70, 0.0, 1.0, 1.0);
-            var68.vertex(128 + var70, 0 - var70, 0.0, 1.0, 0.0);
-            var68.vertex(0 - var70, 0 - var70, 0.0, 0.0, 0.0);
-            var68.end();
-            SavedMapData var21 = Items.FILLED_MAP.getSavedMapData(var8, this.minecraft.world);
-            if (var21 != null) {
-                this.minecraft.gameRenderer.getMapRenderer().draw(var21, false);
+            var21.begin();
+            byte var22 = 7;
+            var21.vertex(0 - var22, 128 + var22, 0.0, 0.0, 1.0);
+            var21.vertex(128 + var22, 128 + var22, 0.0, 1.0, 1.0);
+            var21.vertex(128 + var22, 0 - var22, 0.0, 1.0, 0.0);
+            var21.vertex(0 - var22, 0 - var22, 0.0, 0.0, 0.0);
+            var21.end();
+            SavedMapData var23 = Items.FILLED_MAP.getSavedMapData(var8, this.minecraft.world);
+            if (var23 != null) {
+                this.minecraft.gameRenderer.getMapRenderer().draw(var23, false);
             }
 
             GL11.glPopMatrix();
         } else if (var8 != null) {
             GL11.glPushMatrix();
-            float var22 = 0.8F;
+            float var24 = 0.8F;
             if (var3.getItemUseTimer() > 0) {
-                UseAction var26 = var8.getUseAction();
-                if (var26 == UseAction.EAT || var26 == UseAction.DRINK) {
-                    float var35 = var3.getItemUseTimer() - var1 + 1.0F;
-                    float var43 = 1.0F - var35 / var8.getUseDuration();
-                    float var16 = 1.0F - var43;
+                UseAction var28 = var8.getUseAction();
+                if (var28 == UseAction.EAT || var28 == UseAction.DRINK) {
+                    float var37 = var3.getItemUseTimer() - var1 + 1.0F;
+                    float var44 = 1.0F - var37 / var8.getUseDuration();
+                    float var16 = 1.0F - var44;
                     var16 = var16 * var16 * var16;
                     var16 = var16 * var16 * var16;
                     var16 = var16 * var16 * var16;
                     float var17 = 1.0F - var16;
-                    GL11.glTranslatef(0.0F, MathHelper.abs(MathHelper.cos(var35 / 4.0F * (float) Math.PI) * 0.1F) * (var43 > 0.2 ? 1 : 0), 0.0F);
+                    GL11.glTranslatef(0.0F, MathHelper.abs(MathHelper.cos(var37 / 4.0F * (float) Math.PI) * 0.1F) * (var44 > 0.2 ? 1 : 0), 0.0F);
                     GL11.glTranslatef(var17 * 0.6F, -var17 * 0.5F, 0.0F);
                     GL11.glRotatef(var17 * 90.0F, 0.0F, 1.0F, 0.0F);
                     GL11.glRotatef(var17 * 10.0F, 1.0F, 0.0F, 0.0F);
                     GL11.glRotatef(var17 * 30.0F, 0.0F, 0.0F, 1.0F);
                 }
             } else {
-                float var25 = var3.getAttackAnimationProgress(var1);
-                float var34 = MathHelper.sin(var25 * (float) Math.PI);
-                float var42 = MathHelper.sin(MathHelper.sqrt(var25) * (float) Math.PI);
-                GL11.glTranslatef(-var42 * 0.4F, MathHelper.sin(MathHelper.sqrt(var25) * (float) Math.PI * 2.0F) * 0.2F, -var34 * 0.2F);
+                float var27 = var3.getAttackAnimationProgress(var1);
+                float var36 = MathHelper.sin(var27 * (float) Math.PI);
+                float var43 = MathHelper.sin(MathHelper.sqrt(var27) * (float) Math.PI);
+                GL11.glTranslatef(-var43 * 0.4F, MathHelper.sin(MathHelper.sqrt(var27) * (float) Math.PI * 2.0F) * 0.2F, -var36 * 0.2F);
             }
 
-            GL11.glTranslatef(0.7F * var22, -0.65F * var22 - (1.0F - var2) * 0.6F, -0.9F * var22);
+            GL11.glTranslatef(0.7F * var24, -0.65F * var24 - (1.0F - var2) * 0.6F, -0.9F * var24);
             GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
             GL11.glEnable(32826);
-            float var27 = var3.getAttackAnimationProgress(var1);
-            float var36 = MathHelper.sin(var27 * var27 * (float) Math.PI);
-            float var44 = MathHelper.sin(MathHelper.sqrt(var27) * (float) Math.PI);
-            GL11.glRotatef(-var36 * 20.0F, 0.0F, 1.0F, 0.0F);
-            GL11.glRotatef(-var44 * 20.0F, 0.0F, 0.0F, 1.0F);
-            GL11.glRotatef(-var44 * 80.0F, 1.0F, 0.0F, 0.0F);
+            float var29 = var3.getAttackAnimationProgress(var1);
+            float var38 = MathHelper.sin(var29 * var29 * (float) Math.PI);
+            float var45 = MathHelper.sin(MathHelper.sqrt(var29) * (float) Math.PI);
+            GL11.glRotatef(-var38 * 20.0F, 0.0F, 1.0F, 0.0F);
+            GL11.glRotatef(-var45 * 20.0F, 0.0F, 0.0F, 1.0F);
+            GL11.glRotatef(-var45 * 80.0F, 1.0F, 0.0F, 0.0F);
             float var53 = 0.4F;
             GL11.glScalef(var53, var53, var53);
             if (var3.getItemUseTimer() > 0) {
-                UseAction var57 = var8.getUseAction();
-                if (var57 == UseAction.BLOCK) {
+                UseAction var56 = var8.getUseAction();
+                if (var56 == UseAction.BLOCK) {
                     GL11.glTranslatef(-0.5F, 0.2F, 0.0F);
                     GL11.glRotatef(30.0F, 0.0F, 1.0F, 0.0F);
                     GL11.glRotatef(-80.0F, 1.0F, 0.0F, 0.0F);
                     GL11.glRotatef(60.0F, 0.0F, 1.0F, 0.0F);
-                } else if (var57 == UseAction.BOW) {
+                } else if (var56 == UseAction.BOW) {
                     GL11.glRotatef(-18.0F, 0.0F, 0.0F, 1.0F);
                     GL11.glRotatef(-12.0F, 0.0F, 1.0F, 0.0F);
                     GL11.glRotatef(-8.0F, 1.0F, 0.0F, 0.0F);
@@ -386,11 +385,11 @@ public class ItemInHandRenderer {
 
             if (var8.getItem().isLayered()) {
                 this.render(var3, var8, 0);
-                int var58 = var8.getItem().getDisplayColor(var8, 1);
-                float var62 = (var58 >> 16 & 0xFF) / 255.0F;
-                float var67 = (var58 >> 8 & 0xFF) / 255.0F;
-                float var69 = (var58 & 0xFF) / 255.0F;
-                GL11.glColor4f(1.0F * var62, 1.0F * var67, 1.0F * var69, 1.0F);
+                int var57 = var8.getItem().getDisplayColor(var8, 1);
+                float var60 = (var57 >> 16 & 0xFF) / 255.0F;
+                float var64 = (var57 >> 8 & 0xFF) / 255.0F;
+                float var66 = (var57 & 0xFF) / 255.0F;
+                GL11.glColor4f(1.0F * var60, 1.0F * var64, 1.0F * var66, 1.0F);
                 this.render(var3, var8, 1);
             } else {
                 this.render(var3, var8, 0);
@@ -399,19 +398,19 @@ public class ItemInHandRenderer {
             GL11.glPopMatrix();
         } else if (!var3.isInvisible()) {
             GL11.glPushMatrix();
-            float var23 = 0.8F;
-            float var28 = var3.getAttackAnimationProgress(var1);
-            float var37 = MathHelper.sin(var28 * (float) Math.PI);
-            float var45 = MathHelper.sin(MathHelper.sqrt(var28) * (float) Math.PI);
-            GL11.glTranslatef(-var45 * 0.3F, MathHelper.sin(MathHelper.sqrt(var28) * (float) Math.PI * 2.0F) * 0.4F, -var37 * 0.4F);
-            GL11.glTranslatef(0.8F * var23, -0.75F * var23 - (1.0F - var2) * 0.6F, -0.9F * var23);
+            float var25 = 0.8F;
+            float var30 = var3.getAttackAnimationProgress(var1);
+            float var39 = MathHelper.sin(var30 * (float) Math.PI);
+            float var46 = MathHelper.sin(MathHelper.sqrt(var30) * (float) Math.PI);
+            GL11.glTranslatef(-var46 * 0.3F, MathHelper.sin(MathHelper.sqrt(var30) * (float) Math.PI * 2.0F) * 0.4F, -var39 * 0.4F);
+            GL11.glTranslatef(0.8F * var25, -0.75F * var25 - (1.0F - var2) * 0.6F, -0.9F * var25);
             GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
             GL11.glEnable(32826);
-            var28 = var3.getAttackAnimationProgress(var1);
-            var37 = MathHelper.sin(var28 * var28 * (float) Math.PI);
-            var45 = MathHelper.sin(MathHelper.sqrt(var28) * (float) Math.PI);
-            GL11.glRotatef(var45 * 70.0F, 0.0F, 1.0F, 0.0F);
-            GL11.glRotatef(-var37 * 20.0F, 0.0F, 0.0F, 1.0F);
+            var30 = var3.getAttackAnimationProgress(var1);
+            var39 = MathHelper.sin(var30 * var30 * (float) Math.PI);
+            var46 = MathHelper.sin(MathHelper.sqrt(var30) * (float) Math.PI);
+            GL11.glRotatef(var46 * 70.0F, 0.0F, 1.0F, 0.0F);
+            GL11.glRotatef(-var39 * 20.0F, 0.0F, 0.0F, 1.0F);
             this.minecraft.getTextureManager().bind(var3.getSkinTextureLocation());
             GL11.glTranslatef(-1.0F, 3.6F, 3.5F);
             GL11.glRotatef(120.0F, 0.0F, 0.0F, 1.0F);
@@ -420,10 +419,10 @@ public class ItemInHandRenderer {
             GL11.glScalef(1.0F, 1.0F, 1.0F);
             GL11.glTranslatef(5.6F, 0.0F, 0.0F);
             EntityRenderer var54 = EntityRenderDispatcher.INSTANCE.getRenderer(this.minecraft.player);
-            PlayerRenderer var59 = (PlayerRenderer)var54;
-            float var63 = 1.0F;
-            GL11.glScalef(var63, var63, var63);
-            var59.renderRightHand(this.minecraft.player);
+            PlayerRenderer var58 = (PlayerRenderer)var54;
+            float var61 = 1.0F;
+            GL11.glScalef(var61, var61, var61);
+            var58.renderRightHand(this.minecraft.player);
             GL11.glPopMatrix();
         }
 

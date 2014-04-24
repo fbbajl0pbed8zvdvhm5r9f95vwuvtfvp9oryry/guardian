@@ -10,6 +10,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.biome.source.FixedBiomeSource;
+import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.gen.WorldGeneratorType;
 import net.minecraft.world.gen.chunk.FlatChunkGenerator;
@@ -46,18 +47,23 @@ public abstract class Dimension {
     }
 
     protected void initBiomeSource() {
-        if (this.world.getData().getGeneratorType() == WorldGeneratorType.FLAT) {
-            FlatWorldGeneratorSettings var1 = FlatWorldGeneratorSettings.of(this.world.getData().getGeneratorOptions());
-            this.biomeSource = new FixedBiomeSource(Biome.byId(var1.getBiome(), Biome.DEFAULT), 0.5F);
+        WorldGeneratorType var1 = this.world.getData().getGeneratorType();
+        if (var1 == WorldGeneratorType.FLAT) {
+            FlatWorldGeneratorSettings var2 = FlatWorldGeneratorSettings.of(this.world.getData().getGeneratorOptions());
+            this.biomeSource = new FixedBiomeSource(Biome.byId(var2.getBiome(), Biome.DEFAULT), 0.5F);
         } else {
             this.biomeSource = new BiomeSource(this.world);
         }
     }
 
     public ChunkSource createChunkGenerator() {
-        return this.generatorType == WorldGeneratorType.FLAT
-            ? new FlatChunkGenerator(this.world, this.world.getSeed(), this.world.getData().allowStructures(), this.generatorOptions)
-            : new OverworldChunkGenerator(this.world, this.world.getSeed(), this.world.getData().allowStructures());
+        if (this.generatorType == WorldGeneratorType.FLAT) {
+            return new FlatChunkGenerator(this.world, this.world.getSeed(), this.world.getData().allowStructures(), this.generatorOptions);
+        } else {
+            return this.generatorType == WorldGeneratorType.CUSTOMIZED
+                ? new OverworldChunkGenerator(this.world, this.world.getSeed(), this.world.getData().allowStructures(), this.generatorOptions)
+                : new OverworldChunkGenerator(this.world, this.world.getSeed(), this.world.getData().allowStructures(), this.generatorOptions);
+        }
     }
 
     public boolean isValidSpawnPoint(int var1, int var2) {
@@ -189,6 +195,10 @@ public abstract class Dimension {
 
     public int getId() {
         return this.id;
+    }
+
+    public WorldBorder createWorldBorder() {
+        return new WorldBorder();
     }
 }
 

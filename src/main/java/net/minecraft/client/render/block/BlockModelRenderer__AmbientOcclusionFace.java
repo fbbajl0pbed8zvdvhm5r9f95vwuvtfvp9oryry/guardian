@@ -84,9 +84,11 @@ class BlockModelRenderer__AmbientOcclusionFace {
             var29 = var1.getLightColor(this.f_0470897.world, var43);
         }
 
-        int var44 = BlockModelRenderer.m_0277912(this.f_0470897).get(0)
-            ? var1.getLightColor(this.f_0470897.world, var4)
-            : var1.getLightColor(this.f_0470897.world, var2);
+        int var44 = var1.getLightColor(this.f_0470897.world, var2);
+        if (BlockModelRenderer.m_0277912(this.f_0470897).get(0) || !this.f_0470897.world.getBlock(var2.offset(var3)).isSolidRender()) {
+            var44 = var1.getLightColor(this.f_0470897.world, var2.offset(var3));
+        }
+
         float var31 = BlockModelRenderer.m_0277912(this.f_0470897).get(0)
             ? this.f_0470897.world.getBlock(var4).getAmbientOcclusionLight()
             : this.f_0470897.world.getBlock(var2).getAmbientOcclusionLight();

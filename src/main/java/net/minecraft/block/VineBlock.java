@@ -69,7 +69,6 @@ public class VineBlock extends Block {
     public static final int NORTH_METADATA = getMetadataForConnection(Direction.NORTH);
     public static final int EAST_METADATA = getMetadataForConnection(Direction.EAST);
     public static final int WEST_METADATA = getMetadataForConnection(Direction.WEST);
-    private final StateDefinition stateDefinition = new StateDefinition(UP, NORTH, EAST, SOUTH, WEST);
 
     public VineBlock() {
         super(Material.REPLACEABLE_PLANT);
@@ -84,7 +83,7 @@ public class VineBlock extends Block {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 
     @Override
@@ -372,6 +371,11 @@ public class VineBlock extends Block {
         }
     }
 
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, UP, NORTH, EAST, SOUTH, WEST);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
@@ -380,15 +384,37 @@ public class VineBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2) {
-        HashMap var3 = Maps.newHashMap();
-        int var4 = var1.getBlockMetadata(var2);
-        var3.put(UP, var1.getBlock(var2.up()).blocksAmbientLight());
-        var3.put(NORTH, (var4 & NORTH_METADATA) > 0);
-        var3.put(EAST, (var4 & EAST_METADATA) > 0);
-        var3.put(SOUTH, (var4 & SOUTH_METADATA) > 0);
-        var3.put(WEST, (var4 & WEST_METADATA) > 0);
-        return this.stateDefinition.get(var3);
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        var4.put(UP, var1.getBlock(var2.up()).blocksAmbientLight());
+        var4.put(NORTH, (var3 & NORTH_METADATA) > 0);
+        var4.put(EAST, (var3 & EAST_METADATA) > 0);
+        var4.put(SOUTH, (var3 & SOUTH_METADATA) > 0);
+        var4.put(WEST, (var3 & WEST_METADATA) > 0);
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        int var2 = 0;
+        if ((Boolean)var1.get(NORTH)) {
+            var2 |= NORTH_METADATA;
+        }
+
+        if ((Boolean)var1.get(EAST)) {
+            var2 |= EAST_METADATA;
+        }
+
+        if ((Boolean)var1.get(SOUTH)) {
+            var2 |= SOUTH_METADATA;
+        }
+
+        if ((Boolean)var1.get(WEST)) {
+            var2 |= WEST_METADATA;
+        }
+
+        return var2;
     }
 }
 

@@ -54,7 +54,7 @@ public class BeaconBlock extends BlockWithBlockEntity {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 
     @Environment(EnvType.CLIENT)

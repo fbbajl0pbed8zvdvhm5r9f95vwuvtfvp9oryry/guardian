@@ -28,8 +28,7 @@ class CustomizeFlatWorldScreen__LayerListWidget extends ListWidget {
         GL11.glEnable(32826);
         if (var3 != null && var3.getItem() != null) {
             Lighting.turnOnGui();
-            CustomizeFlatWorldScreen.getItemRenderer()
-                .renderGuiItem(this.parent.textRenderer, this.parent.minecraft.getTextureManager(), var3, var1 + 2, var2 + 2);
+            CustomizeFlatWorldScreen.getItemRenderer().renderGuiItem(this.parent.textRenderer, this.minecraft.getTextureManager(), var3, var1 + 2, var2 + 2);
             Lighting.turnOff();
         }
 
@@ -42,7 +41,7 @@ class CustomizeFlatWorldScreen__LayerListWidget extends ListWidget {
 
     private void renderIcon(int var1, int var2, int var3, int var4) {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.parent.minecraft.getTextureManager().bind(GuiElement.STATS_ICONS_LOCATION);
+        this.minecraft.getTextureManager().bind(GuiElement.STATS_ICONS_LOCATION);
         float var5 = 0.0078125F;
         float var6 = 0.0078125F;
         byte var7 = 18;

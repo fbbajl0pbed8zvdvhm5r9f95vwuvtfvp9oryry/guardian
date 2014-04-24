@@ -5,6 +5,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.Item;
 import net.minecraft.util.math.BlockPos;
@@ -14,6 +15,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public abstract class SlabBlock extends Block {
+    public static final EnumProperty HALF = EnumProperty.of("half", SlabBlock__Half.class);
     protected final boolean doubleSlab;
 
     public SlabBlock(boolean var1, Material var2) {
@@ -64,7 +66,7 @@ public abstract class SlabBlock extends Block {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 
     @Override

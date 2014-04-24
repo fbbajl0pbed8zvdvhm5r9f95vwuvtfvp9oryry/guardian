@@ -19,9 +19,6 @@ public class CreateRealmsServerScreen extends ScreenWithServerInfo {
     private Screen parent;
     private TextFieldWidget nameField;
     private String name;
-    private static int createWorldButtonId = 0;
-    private static int cancelButtonId = 1;
-    private static int setNameButtonId = 2;
     private boolean nameIsEmpty;
     private String emptyNameError = "You must enter a name!";
     private ServerInfoValueObject serverInfo;
@@ -41,23 +38,18 @@ public class CreateRealmsServerScreen extends ScreenWithServerInfo {
     public void init() {
         Keyboard.enableRepeatEvents(true);
         this.buttons.clear();
-        this.buttons.add(new ButtonWidget(createWorldButtonId, this.width / 2 - 100, this.height / 4 + 120 + 17, 97, 20, I18n.translate("mco.create.world")));
-        this.buttons.add(new ButtonWidget(cancelButtonId, this.width / 2 + 5, this.height / 4 + 120 + 17, 95, 20, I18n.translate("gui.cancel")));
-        this.nameField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 65, 200, 20);
+        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 120 + 17, 97, 20, I18n.translate("mco.create.world")));
+        this.buttons.add(new ButtonWidget(1, this.width / 2 + 5, this.height / 4 + 120 + 17, 95, 20, I18n.translate("gui.cancel")));
+        this.nameField = new TextFieldWidget(3, this.textRenderer, this.width / 2 - 100, 65, 200, 20);
         this.nameField.setFocused(true);
         if (this.name != null) {
             this.nameField.setText(this.name);
         }
 
         if (this.serverInfo == null) {
-            this.buttons.add(new ButtonWidget(setNameButtonId, this.width / 2 - 100, 107, 200, 20, I18n.translate("mco.template.default.name")));
+            this.buttons.add(new ButtonWidget(2, this.width / 2 - 100, 107, 200, 20, I18n.translate("mco.template.default.name")));
         } else {
-            this.buttons
-                .add(
-                    new ButtonWidget(
-                        setNameButtonId, this.width / 2 - 100, 107, 200, 20, I18n.translate("mco.template.name") + ": " + this.serverInfo.serverName
-                    )
-                );
+            this.buttons.add(new ButtonWidget(2, this.width / 2 - 100, 107, 200, 20, I18n.translate("mco.template.name") + ": " + this.serverInfo.serverName));
         }
     }
 
@@ -69,11 +61,11 @@ public class CreateRealmsServerScreen extends ScreenWithServerInfo {
     @Override
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.active) {
-            if (var1.id == cancelButtonId) {
+            if (var1.id == 1) {
                 this.minecraft.openScreen(this.parent);
-            } else if (var1.id == createWorldButtonId) {
+            } else if (var1.id == 0) {
                 this.tryCreateServer();
-            } else if (var1.id == setNameButtonId) {
+            } else if (var1.id == 2) {
                 this.minecraft.openScreen(new RealmsWorldTemplateScreen(this, this.serverInfo));
             }
         }

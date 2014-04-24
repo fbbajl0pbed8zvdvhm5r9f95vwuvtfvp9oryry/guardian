@@ -25,7 +25,6 @@ public class StoneBlock extends Block {
         "stone", "granite", "granite_smooth", "diorite", "diorite_smooth", "andesite", "andesite_smooth"
     );
     private static final EnumProperty VARIANT = EnumProperty.of("variant", StoneBlock__Variant.class);
-    private final StateDefinition stateDefinition = new StateDefinition(VARIANT);
     @Environment(EnvType.CLIENT)
     private Sprite[] sprites;
 
@@ -61,7 +60,7 @@ public class StoneBlock extends Block {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 
     @Environment(EnvType.CLIENT)
@@ -84,10 +83,21 @@ public class StoneBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2) {
-        HashMap var3 = Maps.newHashMap();
-        var3.put(VARIANT, StoneBlock__Variant.byId(var1.getBlockMetadata(var2)));
-        return this.stateDefinition.get(var3);
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        var4.put(VARIANT, StoneBlock__Variant.byId(var3));
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        return ((StoneBlock__Variant)var1.get(VARIANT)).getId();
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, VARIANT);
     }
 }
 

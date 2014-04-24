@@ -5,10 +5,10 @@ import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
@@ -72,6 +72,7 @@ public class Block {
     public float gravity = 1.0F;
     protected final Material material;
     public float slipperiness = 0.6F;
+    protected final StateDefinition stateDefinition;
     private String key;
     @Environment(EnvType.CLIENT)
     protected Sprite sprite;
@@ -225,8 +226,10 @@ public class Block {
         REGISTRY.register(34, "piston_head", new PistonHeadBlock());
         REGISTRY.register(35, "wool", new ColoredBlock(Material.WOOL).setStrength(0.8F).setSounds(CLOTH_SOUNDS).setKey("cloth").setSpriteName("wool_colored"));
         REGISTRY.register(36, "piston_extension", new MovingBlock());
-        REGISTRY.register(37, "yellow_flower", new FlowerBlock(0).setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("flower1").setSpriteName("flower_dandelion"));
-        REGISTRY.register(38, "red_flower", new FlowerBlock(1).setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("flower2").setSpriteName("flower_rose"));
+        REGISTRY.register(
+            37, "yellow_flower", new YellowFlowerBlock().setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("flower1").setSpriteName("flower_dandelion")
+        );
+        REGISTRY.register(38, "red_flower", new RedFlowerBlock().setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("flower2").setSpriteName("flower_rose"));
         REGISTRY.register(
             39,
             "brown_mushroom",
@@ -314,9 +317,7 @@ public class Block {
             61, "furnace", new FurnaceBlock(false).setStrength(3.5F).setSounds(STONE_SOUNDS).setKey("furnace").setCreativeModeTab(CreativeModeTab.DECORATIONS)
         );
         REGISTRY.register(62, "lit_furnace", new FurnaceBlock(true).setStrength(3.5F).setSounds(STONE_SOUNDS).setLight(0.875F).setKey("furnace"));
-        REGISTRY.register(
-            63, "standing_sign", new SignBlock(SignBlockEntity.class, true).setStrength(1.0F).setSounds(WOOD_SOUNDS).setKey("sign").disableStats()
-        );
+        REGISTRY.register(63, "standing_sign", new StandingSignBlock().setStrength(1.0F).setSounds(WOOD_SOUNDS).setKey("sign").disableStats());
         REGISTRY.register(
             64,
             "wooden_door",
@@ -325,7 +326,7 @@ public class Block {
         REGISTRY.register(65, "ladder", new LadderBlock().setStrength(0.4F).setSounds(LADDER_SOUNDS).setKey("ladder").setSpriteName("ladder"));
         REGISTRY.register(66, "rail", new RailBlock().setStrength(0.7F).setSounds(METAL_SOUNDS).setKey("rail").setSpriteName("rail_normal"));
         REGISTRY.register(67, "stone_stairs", new StairsBlock(var0, 0).setKey("stairsStone"));
-        REGISTRY.register(68, "wall_sign", new SignBlock(SignBlockEntity.class, false).setStrength(1.0F).setSounds(WOOD_SOUNDS).setKey("sign").disableStats());
+        REGISTRY.register(68, "wall_sign", new WallSignBlock().setStrength(1.0F).setSounds(WOOD_SOUNDS).setKey("sign").disableStats());
         REGISTRY.register(69, "lever", new LeverBlock().setStrength(0.5F).setSounds(WOOD_SOUNDS).setKey("lever").setSpriteName("lever"));
         REGISTRY.register(
             70,
@@ -575,9 +576,9 @@ public class Block {
                 .setKey("blockEmerald")
                 .setSpriteName("emerald_block")
         );
-        REGISTRY.register(134, "spruce_stairs", new StairsBlock(var1, 1).setKey("stairsWoodSpruce"));
-        REGISTRY.register(135, "birch_stairs", new StairsBlock(var1, 2).setKey("stairsWoodBirch"));
-        REGISTRY.register(136, "jungle_stairs", new StairsBlock(var1, 3).setKey("stairsWoodJungle"));
+        REGISTRY.register(134, "spruce_stairs", new StairsBlock(var1, PlanksBlock__Variant.SPRUCE.getId()).setKey("stairsWoodSpruce"));
+        REGISTRY.register(135, "birch_stairs", new StairsBlock(var1, PlanksBlock__Variant.BIRCH.getId()).setKey("stairsWoodBirch"));
+        REGISTRY.register(136, "jungle_stairs", new StairsBlock(var1, PlanksBlock__Variant.JUNGLE.getId()).setKey("stairsWoodJungle"));
         REGISTRY.register(
             137, "command_block", new CommandBlock().setUnbreakable().setBlastResistance(6000000.0F).setKey("commandBlock").setSpriteName("command_block")
         );
@@ -661,8 +662,8 @@ public class Block {
         );
         REGISTRY.register(161, "leaves2", new Leaves2Block().setKey("leaves").setSpriteName("leaves"));
         REGISTRY.register(162, "log2", new Log2Block().setKey("log").setSpriteName("log"));
-        REGISTRY.register(163, "acacia_stairs", new StairsBlock(var1, 4).setKey("stairsWoodAcacia"));
-        REGISTRY.register(164, "dark_oak_stairs", new StairsBlock(var1, 5).setKey("stairsWoodDarkOak"));
+        REGISTRY.register(163, "acacia_stairs", new StairsBlock(var1, 4 + PlanksBlock__Variant.ACACIA.getId() - 4).setKey("stairsWoodAcacia"));
+        REGISTRY.register(164, "dark_oak_stairs", new StairsBlock(var1, 4 + PlanksBlock__Variant.DARK_OAK.getId() - 4).setKey("stairsWoodDarkOak"));
         REGISTRY.register(165, "slime", new SlimeBlock().setKey("slime"));
         REGISTRY.register(166, "barrier", new BarrierBlock().setKey("barrier"));
         REGISTRY.register(
@@ -705,7 +706,7 @@ public class Block {
                 var11.useNeighborLight = false;
             } else {
                 boolean var12 = false;
-                boolean var13 = var11.getRenderType() == 10;
+                boolean var13 = var11 instanceof StairsBlock;
                 boolean var14 = var11 instanceof SlabBlock;
                 boolean var15 = var11 == var4;
                 boolean var16 = var11.isTranslucent;
@@ -720,8 +721,17 @@ public class Block {
     }
 
     @Environment(EnvType.CLIENT)
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2) {
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
         return new Block__7860693(this);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getMetadataFromState(BlockState var1) {
+        if (var1 != null && !var1.properties().isEmpty()) {
+            throw new IllegalArgumentException("Don't know how to convert " + var1 + " back into data...");
+        } else {
+            return 0;
+        }
     }
 
     protected Block(Material var1) {
@@ -730,6 +740,7 @@ public class Block {
         this.opaqueCube = this.isSolidRender();
         this.opacity = this.isSolidRender() ? 255 : 0;
         this.isTranslucent = !var1.isOpaque();
+        this.stateDefinition = this.createStateDefinition();
     }
 
     protected Block setSounds(Block__Sounds var1) {
@@ -774,7 +785,7 @@ public class Block {
     }
 
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 
     protected Block setStrength(float var1) {
@@ -867,13 +878,13 @@ public class Block {
     }
 
     @Environment(EnvType.CLIENT)
-    public Sprite getSprite(Direction var1, int var2) {
-        return this.sprite;
+    public final Sprite getSprite(Direction var1) {
+        return this.getSprite(var1, 0);
     }
 
     @Environment(EnvType.CLIENT)
-    public final Sprite getSprite(Direction var1) {
-        return this.getSprite(var1, 0);
+    public Sprite getSprite(Direction var1, int var2) {
+        return this.sprite;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1316,19 +1327,16 @@ public class Block {
     public void beforeMinedByPlayer(World var1, BlockPos var2, int var3, PlayerEntity var4) {
     }
 
-    public void beforeRemoved(World var1, BlockPos var2, int var3) {
-    }
-
     public void randomPrecipitationTick(World var1, BlockPos var2) {
-    }
-
-    public boolean acceptsImmediateTicks() {
-        return true;
     }
 
     @Environment(EnvType.CLIENT)
     public boolean hasPickItemMetadata() {
         return false;
+    }
+
+    public boolean acceptsImmediateTicks() {
+        return true;
     }
 
     public boolean shouldDropItemsOnExplosion(Explosion var1) {
@@ -1360,14 +1368,13 @@ public class Block {
         return this;
     }
 
-    @Environment(EnvType.CLIENT)
-    protected String getSpriteName() {
-        return this.spriteName == null ? "MISSING_ICON_BLOCK_" + getId(this) + "_" + this.key : this.spriteName;
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this);
     }
 
     @Environment(EnvType.CLIENT)
-    public Sprite getSpriteForColor(Direction var1, int var2) {
-        return this.getSprite(var1, var2);
+    protected String getSpriteName() {
+        return this.spriteName == null ? "MISSING_ICON_BLOCK_" + getId(this) + "_" + this.key : this.spriteName;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1376,13 +1383,13 @@ public class Block {
     }
 
     @Environment(EnvType.CLIENT)
-    public String getItemSpriteName() {
-        return null;
+    public int getMetadataForRendering(int var1) {
+        return -1;
     }
 
     @Environment(EnvType.CLIENT)
-    public int getMetadataForRendering(int var1) {
-        return -1;
+    public StateDefinition stateDefinition() {
+        return this.stateDefinition;
     }
 }
 

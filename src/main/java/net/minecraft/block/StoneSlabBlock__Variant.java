@@ -1,0 +1,49 @@
+package net.minecraft.block;
+
+public enum StoneSlabBlock__Variant {
+    STONE(0, "stone"),
+    SAND(1, "sand"),
+    WOOD(2, "wood"),
+    COBBLESTONE(3, "cobble"),
+    BRICK(4, "brick"),
+    SMOOTHBRICK(5, "smoothStoneBrick"),
+    NETHERBRICK(6, "netherBrick"),
+    QUARTZ(7, "quartz");
+
+    private static final StoneSlabBlock__Variant[] BY_ID = new StoneSlabBlock__Variant[values().length];
+    private final int id;
+    private final String key;
+
+    StoneSlabBlock__Variant(int var3, String var4) {
+        this.id = var3;
+        this.key = var4;
+    }
+
+    public int getId() {
+        return this.id;
+    }
+
+    public String getName() {
+        return this.key;
+    }
+
+    @Override
+    public String toString() {
+        return this.key;
+    }
+
+    public static StoneSlabBlock__Variant byId(int var0) {
+        if (var0 < 0 || var0 >= BY_ID.length) {
+            var0 = 0;
+        }
+
+        return BY_ID[var0];
+    }
+
+    static {
+        for (StoneSlabBlock__Variant var3 : values()) {
+            BY_ID[var3.getId()] = var3;
+        }
+    }
+}
+

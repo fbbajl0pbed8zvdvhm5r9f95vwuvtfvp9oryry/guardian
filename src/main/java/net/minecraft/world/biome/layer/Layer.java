@@ -5,6 +5,8 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.WorldGeneratorType;
+import net.minecraft.world.gen.chunk.OverworldGeneratorOptions;
+import net.minecraft.world.gen.chunk.OverworldGeneratorOptions__Builder;
 
 public abstract class Layer {
     private long localWorldSeed;
@@ -12,8 +14,7 @@ public abstract class Layer {
     private long chunkSeed;
     protected long seed;
 
-    public static Layer[] init(long var0, WorldGeneratorType var2) {
-        boolean var3 = false;
+    public static Layer[] init(long var0, WorldGeneratorType var2, String var3) {
         Layer var4 = new IslandLayer(1L);
         var4 = new FuzzyZoomLayer(2000L, var4);
         var4 = new AddIslandLayer(1L, var4);
@@ -33,52 +34,53 @@ public abstract class Layer {
         var4 = new AddMushroomIslandLayer(5L, var4);
         var4 = new AddDeepOceanLayer(4L, var4);
         var4 = NormalZoomLayer.zoom(1000L, var4, 0);
-        byte var5 = 4;
+        OverworldGeneratorOptions var5 = null;
+        int var6 = 4;
+        int var7 = var6;
+        if (var2 == WorldGeneratorType.CUSTOMIZED && var3.length() > 0) {
+            var5 = OverworldGeneratorOptions__Builder.fromJson(var3).build();
+            var6 = var5.biomeSize;
+            var7 = var5.riverSize;
+        }
+
         if (var2 == WorldGeneratorType.LARGE_BIOMES) {
-            var5 = 6;
+            var6 = 6;
         }
 
-        if (var3) {
-            var5 = 4;
-        }
+        Layer var8 = var4;
+        var8 = NormalZoomLayer.zoom(1000L, var8, 0);
+        var8 = new RiverInitLayer(100L, var8);
+        OceanRiverMixerLayer var9 = var4;
+        var9 = new BiomeInitLayer(200L, var9, var2, var3);
+        var9 = NormalZoomLayer.zoom(1000L, var9, 2);
+        var9 = new BiomeEdgeLayer(1000L, var9);
+        Layer var10 = var8;
+        var10 = NormalZoomLayer.zoom(1000L, var10, 2);
+        var9 = new RegionHillsLayer(1000L, var9, var10);
+        var8 = NormalZoomLayer.zoom(1000L, var8, 1);
+        var8 = NormalZoomLayer.zoom(1000L, var8, var7);
+        var8 = new RiverLayer(1L, var8);
+        var8 = new SmoothLayer(1000L, var8);
+        var9 = new AddSunflowerPlainsLayer(1001L, var9);
 
-        Layer var6 = var4;
-        var6 = NormalZoomLayer.zoom(1000L, var6, 0);
-        var6 = new RiverInitLayer(100L, var6);
-        OceanRiverMixerLayer var7 = var4;
-        var7 = new BiomeInitLayer(200L, var7, var2);
-        if (!var3) {
-            var7 = NormalZoomLayer.zoom(1000L, var7, 2);
-            var7 = new BiomeEdgeLayer(1000L, var7);
-        }
-
-        Layer var8 = var6;
-        var8 = NormalZoomLayer.zoom(1000L, var8, 2);
-        var7 = new RegionHillsLayer(1000L, var7, var8);
-        var6 = NormalZoomLayer.zoom(1000L, var6, 2);
-        var6 = NormalZoomLayer.zoom(1000L, var6, var5);
-        var6 = new RiverLayer(1L, var6);
-        var6 = new SmoothLayer(1000L, var6);
-        var7 = new AddSunflowerPlainsLayer(1001L, var7);
-
-        for (int var9 = 0; var9 < var5; var9++) {
-            var7 = new NormalZoomLayer(1000 + var9, var7);
-            if (var9 == 0) {
-                var7 = new AddIslandLayer(3L, var7);
+        for (int var11 = 0; var11 < var6; var11++) {
+            var9 = new NormalZoomLayer(1000 + var11, var9);
+            if (var11 == 0) {
+                var9 = new AddIslandLayer(3L, var9);
             }
 
-            if (var9 == 1) {
-                var7 = new ShoreLayer(1000L, var7);
+            if (var11 == 1 || var6 == 1) {
+                var9 = new ShoreLayer(1000L, var9);
             }
         }
 
-        var7 = new SmoothLayer(1000L, var7);
-        var7 = new OceanRiverMixerLayer(100L, var7, var6);
-        OceanRiverMixerLayer var42 = var7;
-        VoronoiZoomLayer var10 = new VoronoiZoomLayer(10L, var7);
-        var7.setLocalWorldSeed(var0);
-        var10.setLocalWorldSeed(var0);
-        return new Layer[]{var7, var10, var42};
+        var9 = new SmoothLayer(1000L, var9);
+        var9 = new OceanRiverMixerLayer(100L, var9, var8);
+        OceanRiverMixerLayer var46 = var9;
+        VoronoiZoomLayer var12 = new VoronoiZoomLayer(10L, var9);
+        var9.setLocalWorldSeed(var0);
+        var12.setLocalWorldSeed(var0);
+        return new Layer[]{var9, var12, var46};
     }
 
     public Layer(long var1) {

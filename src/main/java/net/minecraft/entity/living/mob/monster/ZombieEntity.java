@@ -551,5 +551,10 @@ public class ZombieEntity extends MonsterEntity {
     protected final void setDimensions(float var1) {
         super.setSize(this.zombieWidth * var1, this.zombieHeight * var1);
     }
+
+    @Override
+    public double getRideHeight() {
+        return super.getRideHeight() - 0.5;
+    }
 }
 

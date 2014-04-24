@@ -34,6 +34,7 @@ import net.minecraft.entity.living.mob.monster.Monster;
 import net.minecraft.entity.living.mob.monster.WitchEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.SimpleInventory;
+import net.minecraft.item.DyeColor;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -197,7 +198,9 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
                         },
                         {
                                 new VillagerEntity__EmeraldsForVillagerTypeItem(Items.REDSTONE, new VillagerEntity__RandomAmount(-4, -1)),
-                                new VillagerEntity__EmeraldsForVillagerTypeItem(new ItemStack(Items.DYE, 1, 4), new VillagerEntity__RandomAmount(-2, -1))
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(
+                                    new ItemStack(Items.DYE, 1, DyeColor.BLUE.getMetadata()), new VillagerEntity__RandomAmount(-2, -1)
+                                )
                         },
                         {
                                 new VillagerEntity__EmeraldsForVillagerTypeItem(Items.ENDER_EYE, new VillagerEntity__RandomAmount(7, 11)),

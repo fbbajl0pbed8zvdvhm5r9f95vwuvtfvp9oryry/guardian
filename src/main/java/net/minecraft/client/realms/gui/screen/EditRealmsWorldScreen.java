@@ -57,11 +57,11 @@ public class EditRealmsWorldScreen extends Screen {
                 )
             );
         this.buttons.add(new ButtonWidget(1, this.buttonRight, this.height / 4 + 120 + 22, this.buttonLeft, 20, I18n.translate("gui.cancel")));
-        this.serverNameTextField = new TextFieldWidget(this.textRenderer, this.width, 56, 212, 20);
+        this.serverNameTextField = new TextFieldWidget(4, this.textRenderer, this.width, 56, 212, 20);
         this.serverNameTextField.setFocused(true);
         this.serverNameTextField.setMaxLength(32);
         this.serverNameTextField.setText(this.server.getName());
-        this.serverMotdTextWidget = new TextFieldWidget(this.textRenderer, this.width, 96, 212, 20);
+        this.serverMotdTextWidget = new TextFieldWidget(5, this.textRenderer, this.width, 96, 212, 20);
         this.serverMotdTextWidget.setMaxLength(32);
         this.serverMotdTextWidget.setText(this.server.getMotd());
         this.editWorldScreenHelper = new EditWorldScreenHelper(this.width, this.height, this.width, 122, this.server.difficulty, this.server.gameMode);
@@ -90,7 +90,7 @@ public class EditRealmsWorldScreen extends Screen {
 
     private void applyChangesToServer() {
         Session var1 = this.minecraft.getSession();
-        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "14w11b", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "14w17a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             String var3 = this.serverMotdTextWidget.getText() != null && !this.serverMotdTextWidget.getText().trim().equals("")

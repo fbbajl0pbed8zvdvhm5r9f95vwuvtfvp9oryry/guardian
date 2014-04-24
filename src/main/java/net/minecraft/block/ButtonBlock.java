@@ -1,11 +1,17 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.BooleanProperty;
+import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -33,6 +39,8 @@ public abstract class ButtonBlock extends Block {
         "pressed_south",
         "pressed_north"
     );
+    public static final DirectionProperty FACING = DirectionProperty.of("facing");
+    public static final BooleanProperty POWERED = BooleanProperty.of("powered");
     private final boolean wooden;
 
     protected ButtonBlock(boolean var1) {
@@ -70,7 +78,7 @@ public abstract class ButtonBlock extends Block {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 
     @Override
@@ -317,6 +325,27 @@ public abstract class ButtonBlock extends Block {
     public void registerSprites(SpriteRegistry var1) {
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        var4.put(FACING, getFacingFromMetadata(var3));
+        var4.put(POWERED, (var3 & 8) > 0);
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        int var2 = 0;
+        var2 |= getMetadataFromFacing((Direction)var1.get(FACING));
+        if ((Boolean)var1.get(POWERED)) {
+            var2 |= 8;
+        }
+
+        return var2;
+    }
+
     public static int getMetadataFromFacing(Direction var0) {
         switch (var0) {
             case EAST:
@@ -334,6 +363,11 @@ public abstract class ButtonBlock extends Block {
             default:
                 return 5;
         }
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, FACING, POWERED);
     }
 }
 

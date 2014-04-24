@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.options.GameOptions__Option;
 import net.minecraft.client.render.vertex.Tesselator;
@@ -17,15 +18,15 @@ class LanguageOptionsScreen__LanguageSelectionListWidget extends ListWidget {
     private final List languageCodes;
     private final Map languages;
 
-    public LanguageOptionsScreen__LanguageSelectionListWidget(LanguageOptionsScreen var1) {
-        super(var1.minecraft, var1.width, var1.height, 32, var1.height - 65 + 4, 18);
+    public LanguageOptionsScreen__LanguageSelectionListWidget(LanguageOptionsScreen var1, Minecraft var2) {
+        super(var2, var1.width, var1.height, 32, var1.height - 65 + 4, 18);
         this.f_5260448 = var1;
         this.languageCodes = Lists.newArrayList();
         this.languages = Maps.newHashMap();
 
-        for (Language var3 : LanguageOptionsScreen.getLanguageManager(var1).getLanguages()) {
-            this.languages.put(var3.getCode(), var3);
-            this.languageCodes.add(var3.getCode());
+        for (Language var4 : LanguageOptionsScreen.getLanguageManager(var1).getLanguages()) {
+            this.languages.put(var4.getCode(), var4);
+            this.languageCodes.add(var4.getCode());
         }
     }
 
@@ -39,7 +40,7 @@ class LanguageOptionsScreen__LanguageSelectionListWidget extends ListWidget {
         Language var5 = (Language)this.languages.get(this.languageCodes.get(var1));
         LanguageOptionsScreen.getLanguageManager(this.f_5260448).setLanguage(var5);
         LanguageOptionsScreen.m_3452067(this.f_5260448).language = var5.getCode();
-        this.f_5260448.minecraft.reloadResources();
+        this.minecraft.reloadResources();
         this.f_5260448
             .textRenderer
             .setUnicode(

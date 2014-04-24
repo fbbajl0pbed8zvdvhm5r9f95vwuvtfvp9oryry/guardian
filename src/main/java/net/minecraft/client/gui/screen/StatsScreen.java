@@ -41,6 +41,14 @@ public class StatsScreen extends Screen implements StatsListener {
         this.minecraft.getNetworkHandler().sendPacket(new ClientStatusC2SPacket(ClientStatusC2SPacket__Status.REQUEST_STATS));
     }
 
+    @Override
+    public void handleMouse() {
+        super.handleMouse();
+        if (this.selectedStatsList != null) {
+            this.selectedStatsList.handleMouse();
+        }
+    }
+
     public void createButtons() {
         this.buttons.add(new ButtonWidget(0, this.width / 2 + 4, this.height - 28, 150, 20, I18n.translate("gui.done")));
         this.buttons.add(new ButtonWidget(1, this.width / 2 - 160, this.height - 52, 80, 20, I18n.translate("stat.generalButton")));
@@ -104,13 +112,13 @@ public class StatsScreen extends Screen implements StatsListener {
     @Override
     public void onStatsReady() {
         if (this.downloadingStats) {
-            this.generalStats = new StatsScreen__GeneralStatsListWidget(this);
+            this.generalStats = new StatsScreen__GeneralStatsListWidget(this, this.minecraft);
             this.generalStats.setScrollButtonIds(1, 1);
-            this.itemStats = new StatsScreen__ItemStatsListWidget(this);
+            this.itemStats = new StatsScreen__ItemStatsListWidget(this, this.minecraft);
             this.itemStats.setScrollButtonIds(1, 1);
-            this.blockStats = new StatsScreen__StatsListWidget(this);
+            this.blockStats = new StatsScreen__StatsListWidget(this, this.minecraft);
             this.blockStats.setScrollButtonIds(1, 1);
-            this.mobStats = new StatsScreen__EntityStatsListWidget(this);
+            this.mobStats = new StatsScreen__EntityStatsListWidget(this, this.minecraft);
             this.mobStats.setScrollButtonIds(1, 1);
             this.selectedStatsList = this.generalStats;
             this.createButtons();

@@ -35,6 +35,7 @@ import net.minecraft.network.packet.s2c.play.PlayerXpS2CPacket;
 import net.minecraft.network.packet.s2c.play.SelectSlotS2CPacket;
 import net.minecraft.network.packet.s2c.play.SpawnPointS2CPacket;
 import net.minecraft.network.packet.s2c.play.TeamS2CPacket;
+import net.minecraft.network.packet.s2c.play.WorldBorderS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldTimeS2CPacket;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.team.AbstractTeam;
@@ -53,6 +54,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings__GameMode;
+import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.storage.PlayerDataStorage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -89,63 +91,72 @@ public abstract class PlayerManager {
 
     public void onLogin(Connection var1, ServerPlayerEntity var2) {
         GameProfile var3 = var2.getGameProfile();
-        this.server.getGameProfileCache().add(var3);
-        NbtCompound var4 = this.load(var2);
+        GameProfileCache var4 = this.server.getGameProfileCache();
+        GameProfile var5 = var4.get(var3.getId());
+        String var6 = var5 == null ? var3.getName() : var5.getName();
+        var4.add(var3);
+        NbtCompound var7 = this.load(var2);
         var2.setWorld(this.server.getWorld(var2.dimension));
         var2.interactionManager.setWorld((ServerWorld)var2.world);
-        String var5 = "local";
+        String var8 = "local";
         if (var1.getAddress() != null) {
-            var5 = var1.getAddress().toString();
+            var8 = var1.getAddress().toString();
         }
 
-        LOGGER.info(var2.getName() + "[" + var5 + "] logged in with entity id " + var2.getNetworkId() + " at (" + var2.x + ", " + var2.y + ", " + var2.z + ")");
-        ServerWorld var6 = this.server.getWorld(var2.dimension);
-        WorldData var7 = var6.getData();
-        BlockPos var8 = var6.getSpawnPoint();
-        this.copyGameMode(var2, null, var6);
-        ServerPlayNetworkHandler var9 = new ServerPlayNetworkHandler(this.server, var1, var2);
-        var9.sendPacket(
+        LOGGER.info(var2.getName() + "[" + var8 + "] logged in with entity id " + var2.getNetworkId() + " at (" + var2.x + ", " + var2.y + ", " + var2.z + ")");
+        ServerWorld var9 = this.server.getWorld(var2.dimension);
+        WorldData var10 = var9.getData();
+        BlockPos var11 = var9.getSpawnPoint();
+        this.copyGameMode(var2, null, var9);
+        ServerPlayNetworkHandler var12 = new ServerPlayNetworkHandler(this.server, var1, var2);
+        var12.sendPacket(
             new LoginS2CPacket(
                 var2.getNetworkId(),
                 var2.interactionManager.getGameMode(),
-                var7.isHardcore(),
-                var6.dimension.getId(),
-                var6.getDifficulty(),
+                var10.isHardcore(),
+                var9.dimension.getId(),
+                var9.getDifficulty(),
                 this.getMaxCount(),
-                var7.getGeneratorType()
+                var10.getGeneratorType()
             )
         );
-        var9.sendPacket(new CustomPayloadS2CPacket("MC|Brand", this.getServer().getServerModName().getBytes(Charsets.UTF_8)));
-        var9.sendPacket(new DifficultyS2CPacket(var7.getDifficulty(), var7.isDifficultyLocked()));
-        var9.sendPacket(new SpawnPointS2CPacket(var8));
-        var9.sendPacket(new PlayerAbilitiesS2CPacket(var2.abilities));
-        var9.sendPacket(new SelectSlotS2CPacket(var2.inventory.selectedSlot));
+        var12.sendPacket(new CustomPayloadS2CPacket("MC|Brand", this.getServer().getServerModName().getBytes(Charsets.UTF_8)));
+        var12.sendPacket(new DifficultyS2CPacket(var10.getDifficulty(), var10.isDifficultyLocked()));
+        var12.sendPacket(new SpawnPointS2CPacket(var11));
+        var12.sendPacket(new PlayerAbilitiesS2CPacket(var2.abilities));
+        var12.sendPacket(new SelectSlotS2CPacket(var2.inventory.selectedSlot));
         var2.getStats().markAllDirty();
         var2.getStats().sendAchievements(var2);
-        this.updateScoreboard((ServerScoreboard)var6.getScoreboard(), var2);
+        this.updateScoreboard((ServerScoreboard)var9.getScoreboard(), var2);
         this.server.forcePlayerSampleUpdate();
-        TranslatableText var10 = new TranslatableText("multiplayer.player.joined", var2.getDisplayName());
-        var10.getStyle().setColor(Formatting.YELLOW);
-        this.sendSystemMessage(var10);
+        TranslatableText var13;
+        if (!var2.getName().equalsIgnoreCase(var6)) {
+            var13 = new TranslatableText("multiplayer.player.joined.renamed", var2.getDisplayName(), var6);
+        } else {
+            var13 = new TranslatableText("multiplayer.player.joined", var2.getDisplayName());
+        }
+
+        var13.getStyle().setColor(Formatting.YELLOW);
+        this.sendSystemMessage(var13);
         this.add(var2);
-        var9.teleport(var2.x, var2.y, var2.z, var2.yaw, var2.pitch);
-        this.sendWorldInfo(var2, var6);
+        var12.teleport(var2.x, var2.y, var2.z, var2.yaw, var2.pitch);
+        this.sendWorldInfo(var2, var9);
         if (this.server.getResourcePackUrl().length() > 0) {
             var2.sendResourcePack(this.server.getResourcePackUrl());
         }
 
-        for (StatusEffectInstance var12 : var2.getStatusEffects()) {
-            var9.sendPacket(new EntityStatusEffectS2CPacket(var2.getNetworkId(), var12));
+        for (StatusEffectInstance var15 : var2.getStatusEffects()) {
+            var12.sendPacket(new EntityStatusEffectS2CPacket(var2.getNetworkId(), var15));
         }
 
         var2.initMenu();
-        if (var4 != null && var4.contains("Riding", 10)) {
-            Entity var13 = Entities.create(var4.getCompound("Riding"), var6);
-            if (var13 != null) {
-                var13.teleporting = true;
-                var6.addEntity(var13);
-                var2.startRiding(var13);
-                var13.teleporting = false;
+        if (var7 != null && var7.contains("Riding", 10)) {
+            Entity var16 = Entities.create(var7.getCompound("Riding"), var9);
+            if (var16 != null) {
+                var16.teleporting = true;
+                var9.addEntity(var16);
+                var2.startRiding(var16);
+                var16.teleporting = false;
             }
         }
     }
@@ -171,6 +182,7 @@ public abstract class PlayerManager {
 
     public void setWorld(ServerWorld[] var1) {
         this.dataStorage = var1[0].getStorage().getPlayerDataStorage();
+        var1[0].getWorldBorder().addListener(new PlayerManager__7769770(this));
     }
 
     public void onChangedDimension(ServerPlayerEntity var1, ServerWorld var2) {
@@ -609,6 +621,9 @@ public abstract class PlayerManager {
     }
 
     public void sendWorldInfo(ServerPlayerEntity var1, ServerWorld var2) {
+        WorldBorder var3 = this.server.worlds[0].getWorldBorder();
+        var1.networkHandler.sendPacket(new WorldBorderS2CPacket(var3.getCenterX(), var3.getCenterZ()));
+        var1.networkHandler.sendPacket(new WorldBorderS2CPacket(var3.getLerpSize()));
         var1.networkHandler.sendPacket(new WorldTimeS2CPacket(var2.getTime(), var2.getTimeOfDay(), var2.getGameRules().getBoolean("doDaylightCycle")));
         if (var2.isRaining()) {
             var1.networkHandler.sendPacket(new GameEventS2CPacket(1, 0.0F));

@@ -32,5 +32,9 @@ class GameRules__Value {
     public boolean getBoolean() {
         return this.booleanValue;
     }
+
+    public int getInt() {
+        return this.intValue;
+    }
 }
 

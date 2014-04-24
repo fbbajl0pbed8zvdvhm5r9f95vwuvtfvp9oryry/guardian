@@ -23,7 +23,7 @@ public class MappedRegistry implements Registry {
     @Override
     public void put(Object var1, Object var2) {
         if (this.entries.containsKey(var1)) {
-            LOGGER.warn("Adding duplicate key '" + var1 + "' to registry");
+            LOGGER.debug("Adding duplicate key '" + var1 + "' to registry");
         }
 
         this.entries.put(var1, var2);

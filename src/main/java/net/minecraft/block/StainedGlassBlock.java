@@ -10,7 +10,7 @@ import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
-import net.minecraft.item.DyeItem;
+import net.minecraft.item.DyeColor;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.Direction;
@@ -43,11 +43,6 @@ public class StainedGlassBlock extends TransparentBlock {
     }
 
     @Environment(EnvType.CLIENT)
-    public static int getColorFromId(int var0) {
-        return ~var0 & 15;
-    }
-
-    @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
         for (int var4 = 0; var4 < TEXTURES.length; var4++) {
@@ -65,7 +60,7 @@ public class StainedGlassBlock extends TransparentBlock {
     @Override
     public void registerSprites(SpriteRegistry var1) {
         for (int var2 = 0; var2 < TEXTURES.length; var2++) {
-            TEXTURES[var2] = var1.registerSprite(this.getSpriteName() + "_" + DyeItem.COLOR_NAMES[getColorFromId(var2)]);
+            TEXTURES[var2] = var1.registerSprite(this.getSpriteName() + "_" + DyeColor.byId(var2).getKey());
         }
     }
 
@@ -86,7 +81,7 @@ public class StainedGlassBlock extends TransparentBlock {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 }
 

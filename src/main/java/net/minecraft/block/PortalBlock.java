@@ -1,9 +1,14 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.Item;
@@ -16,6 +21,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class PortalBlock extends TransparentBlock {
+    public static final EnumProperty AXIS = EnumProperty.of("axis", Direction__Axis.class, Direction__Axis.X, Direction__Axis.Z);
+
     public PortalBlock() {
         super("portal", Material.PORTAL, false);
         this.setTicksRandomly(true);
@@ -222,6 +229,30 @@ public class PortalBlock extends TransparentBlock {
     @Override
     public int getRenderType() {
         return 0;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        Direction__Axis var5 = getAxis(var3);
+        if (var5 == null) {
+            var5 = Direction__Axis.X;
+        }
+
+        var4.put(AXIS, var5);
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        return getMetadata((Direction__Axis)var1.get(AXIS));
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, AXIS);
     }
 }
 

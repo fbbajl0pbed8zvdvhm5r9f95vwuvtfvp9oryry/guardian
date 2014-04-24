@@ -45,6 +45,7 @@ import net.minecraft.client.gui.screen.menu.StatsListener;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.network.PlayerInfo;
 import net.minecraft.client.options.GameOptions;
+import net.minecraft.client.options.ServerListEntry__ResourcePackStatus;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.twitch.AchievementMetadata;
 import net.minecraft.client.twitch.PlayerCombatMetadata;
@@ -168,6 +169,7 @@ import net.minecraft.network.packet.s2c.play.SoundEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.SpawnPointS2CPacket;
 import net.minecraft.network.packet.s2c.play.StatsS2CPacket;
 import net.minecraft.network.packet.s2c.play.TeamS2CPacket;
+import net.minecraft.network.packet.s2c.play.WorldBorderS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldChunkS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldChunksS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldEventS2CPacket;
@@ -1102,6 +1104,11 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     }
 
     @Override
+    public void handleWorldBorder(WorldBorderS2CPacket var1) {
+        var1.apply(this.world.getWorldBorder());
+    }
+
+    @Override
     public void handleEntityRemoveStatusEffect(EntityRemoveStatusEffectS2CPacket var1) {
         Entity var2 = this.world.getEntity(var1.getId());
         if (var2 instanceof LivingEntity) {
@@ -1196,20 +1203,20 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 return;
             }
 
-            if (this.minecraft.options.serverTextures) {
-                if (this.minecraft.getCurrentServerEntry() != null && this.minecraft.getCurrentServerEntry().acceptTextures()) {
-                    this.minecraft.getResourcePacks().downloadServerPack(var12);
-                } else if (this.minecraft.getCurrentServerEntry() == null || this.minecraft.getCurrentServerEntry().mustAcceptTextures()) {
-                    this.minecraft
-                        .openScreen(
-                            new ConfirmScreen(
-                                new ClientPlayNetworkHandler__7484650(this, var12),
-                                I18n.translate("multiplayer.texturePrompt.line1"),
-                                I18n.translate("multiplayer.texturePrompt.line2"),
-                                0
-                            )
-                        );
-                }
+            if (this.minecraft.getCurrentServerEntry() != null
+                && this.minecraft.getCurrentServerEntry().getResourcePackStatus() == ServerListEntry__ResourcePackStatus.ENABLED) {
+                this.minecraft.getResourcePacks().downloadServerPack(var12);
+            } else if (this.minecraft.getCurrentServerEntry() == null
+                || this.minecraft.getCurrentServerEntry().getResourcePackStatus() == ServerListEntry__ResourcePackStatus.PROMPT) {
+                this.minecraft
+                    .openScreen(
+                        new ConfirmScreen(
+                            new ClientPlayNetworkHandler__7484650(this, var12),
+                            I18n.translate("multiplayer.texturePrompt.line1"),
+                            I18n.translate("multiplayer.texturePrompt.line2"),
+                            0
+                        )
+                    );
             }
         }
     }

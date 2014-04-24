@@ -13,7 +13,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.FlowerBlock;
+import net.minecraft.block.FlowerBlock__Type;
+import net.minecraft.block.TallPlantBlock__Type;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.world.color.FoliageColors;
 import net.minecraft.client.world.color.GrassColors;
@@ -92,7 +93,7 @@ public abstract class Biome {
         .setTemperatureAndDownfall(0.8F, 0.9F);
     public static final Biome RIVER = new RiverBiome(7).setColor(255).setName("River").setHeight(RIVER_HEIGHT);
     public static final Biome HELL = new HellBiome(8).setColor(16711680).setName("Hell").disableRain().setTemperatureAndDownfall(2.0F, 0.0F);
-    public static final Biome THE_END = new TheEndBiome(9).setColor(8421631).setName("Sky").disableRain();
+    public static final Biome THE_END = new TheEndBiome(9).setColor(8421631).setName("The End").disableRain();
     public static final Biome FROZEN_OCEAN = new OceanBiome(10)
         .setColor(9474208)
         .setName("FrozenOcean")
@@ -319,11 +320,11 @@ public abstract class Biome {
     }
 
     public Feature pickPlant(Random var1) {
-        return new TallPlantFeature(1);
+        return new TallPlantFeature(TallPlantBlock__Type.GRASS.getId());
     }
 
-    public String getRandomFlower(Random var1, BlockPos var2) {
-        return var1.nextInt(3) > 0 ? FlowerBlock.YELLOW_TYPES[0] : FlowerBlock.RED_TYPES[0];
+    public FlowerBlock__Type getRandomFlower(Random var1, BlockPos var2) {
+        return var1.nextInt(3) > 0 ? FlowerBlock__Type.DANDELION : FlowerBlock__Type.POPPY;
     }
 
     protected Biome setSnowy() {

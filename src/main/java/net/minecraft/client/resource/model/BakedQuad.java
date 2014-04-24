@@ -26,6 +26,51 @@ public class BakedQuad {
         return this;
     }
 
+    public BakedQuad calculateTextureCoords() {
+        for (int var1 = 0; var1 < 4; var1++) {
+            this.calculateTextureCoords(var1);
+        }
+
+        return this;
+    }
+
+    private void calculateTextureCoords(int var1) {
+        int var2 = 7 * var1;
+        float var3 = Float.intBitsToFloat(this.vertices[var2]);
+        float var4 = Float.intBitsToFloat(this.vertices[var2 + 1]);
+        float var5 = Float.intBitsToFloat(this.vertices[var2 + 2]);
+        float var6 = 0.0F;
+        float var7 = 0.0F;
+        switch (this.element.getFace()) {
+            case DOWN:
+                var6 = var3 * 16.0F;
+                var7 = (1.0F - var5) * 16.0F;
+                break;
+            case UP:
+                var6 = var3 * 16.0F;
+                var7 = var5 * 16.0F;
+                break;
+            case NORTH:
+                var6 = (1.0F - var3) * 16.0F;
+                var7 = (1.0F - var4) * 16.0F;
+                break;
+            case SOUTH:
+                var6 = var3 * 16.0F;
+                var7 = (1.0F - var4) * 16.0F;
+                break;
+            case WEST:
+                var6 = var5 * 16.0F;
+                var7 = (1.0F - var4) * 16.0F;
+                break;
+            case EAST:
+                var6 = (1.0F - var5) * 16.0F;
+                var7 = (1.0F - var4) * 16.0F;
+        }
+
+        this.vertices[var2 + 4] = Float.floatToRawIntBits(var6);
+        this.vertices[var2 + 4 + 1] = Float.floatToRawIntBits(var7);
+    }
+
     private void m_0467196(int var1, Vector3d var2, Matrix4d var3, Vector3d var4) {
         int var5 = 7 * var1;
         Vector3d var6 = new Vector3d(

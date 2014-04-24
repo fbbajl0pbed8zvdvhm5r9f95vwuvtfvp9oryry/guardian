@@ -42,7 +42,7 @@ public class UserConverter {
 
         for (String var4 : var2) {
             var4 = var4.trim();
-            if (!var4.startsWith("#")) {
+            if (!var4.startsWith("#") && var4.length() >= 1) {
                 String[] var5 = var4.split("\\|");
                 var1.put(var5[0].toLowerCase(Locale.ROOT), var5);
             }
@@ -111,7 +111,7 @@ public class UserConverter {
                 return false;
             }
         } else {
-            return false;
+            return true;
         }
     }
 
@@ -133,28 +133,22 @@ public class UserConverter {
 
                 for (String var4 : var2.keySet()) {
                     String[] var5 = (String[])var2.get(var4);
-
-                    try {
-                        Date var6 = var5.length > 1 ? BanEntry.DATE_FORMAT.parse(var5[1]) : null;
-                        String var7 = var5.length > 2 ? var5[2] : null;
-                        Date var8 = var5.length > 3 ? BanEntry.DATE_FORMAT.parse(var5[3]) : null;
-                        String var9 = var5.length > 4 ? var5[4] : null;
-                        var1.add(new IpBanEntry(var4, var6, var7, var8, var9));
-                    } catch (ParseException var10) {
-                        LOGGER.warn("Could not convert ip banlist entry for " + var4, var10);
-                        var1.add(new IpBanEntry(var4));
-                    }
+                    Date var6 = var5.length > 1 ? parseDateOrDefault(var5[1], null) : null;
+                    String var7 = var5.length > 2 ? var5[2] : null;
+                    Date var8 = var5.length > 3 ? parseDateOrDefault(var5[3], null) : null;
+                    String var9 = var5.length > 4 ? var5[4] : null;
+                    var1.add(new IpBanEntry(var4, var6, var7, var8, var9));
                 }
 
                 var1.save();
                 markUserListConverted(IP_BANS_FILE);
                 return true;
-            } catch (IOException var12) {
-                LOGGER.warn("Could not parse old ip banlist to convert it!", var12);
+            } catch (IOException var10) {
+                LOGGER.warn("Could not parse old ip banlist to convert it!", var10);
                 return false;
             }
         } else {
-            return false;
+            return true;
         }
     }
 
@@ -185,7 +179,7 @@ public class UserConverter {
                 return false;
             }
         } else {
-            return false;
+            return true;
         }
     }
 
@@ -216,7 +210,7 @@ public class UserConverter {
                 return false;
             }
         } else {
-            return false;
+            return true;
         }
     }
 
@@ -343,6 +337,18 @@ public class UserConverter {
     private static void markUserListConverted(File var0) {
         File var1 = new File(var0.getName() + ".converted");
         var0.renameTo(var1);
+    }
+
+    @Environment(EnvType.SERVER)
+    private static Date parseDateOrDefault(String var0, Date var1) {
+        Date var2;
+        try {
+            var2 = BanEntry.DATE_FORMAT.parse(var0);
+        } catch (ParseException var4) {
+            var2 = var1;
+        }
+
+        return var2;
     }
 }
 

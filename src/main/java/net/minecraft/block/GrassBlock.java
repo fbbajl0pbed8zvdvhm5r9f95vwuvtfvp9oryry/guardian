@@ -25,7 +25,6 @@ import org.apache.logging.log4j.Logger;
 public class GrassBlock extends Block implements Fertilizable {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final BooleanProperty SNOWY = BooleanProperty.of("snowy");
-    private final StateDefinition stateDefinition = new StateDefinition(SNOWY);
     @Environment(EnvType.CLIENT)
     private Sprite topSprite;
     @Environment(EnvType.CLIENT)
@@ -140,12 +139,14 @@ public class GrassBlock extends Block implements Fertilizable {
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getModelSprite(WorldView var1, BlockPos var2, Direction var3) {
-        if (var3.getAxis().isVertical()) {
-            return null;
+        if (var3.getAxis().isHorizontal()) {
+            Material var4 = var1.getBlock(var2.up()).getMaterial();
+            if (var4 != Material.SNOW_LAYER && var4 != Material.SNOW) {
+                return this.sideOverlaySprite;
+            }
         }
 
-        Material var4 = var1.getBlock(var2.up()).getMaterial();
-        return var4 != Material.SNOW_LAYER && var4 != Material.SNOW ? this.sideOverlaySprite : null;
+        return null;
     }
 
     @Override
@@ -174,15 +175,14 @@ public class GrassBlock extends Block implements Fertilizable {
             if (var1.getBlock(var5).material == Material.AIR) {
                 if (var2.nextInt(8) != 0) {
                     if (Blocks.TALLGRASS.canSurvive(var1, var5)) {
-                        var1.setBlockWithMetadata(var5, Blocks.TALLGRASS, 1, 3);
+                        var1.setBlockWithMetadata(var5, Blocks.TALLGRASS, TallPlantBlock__Type.GRASS.getId(), 3);
                     }
                 } else {
-                    String var9 = var1.getBiome(var5).getRandomFlower(var2, var5);
-                    LOGGER.debug("Flower in " + var1.getBiome(var5).name + ": " + var9);
-                    FlowerBlock var7 = FlowerBlock.getFlower(var9);
+                    FlowerBlock__Type var8 = var1.getBiome(var5).getRandomFlower(var2, var5);
+                    LOGGER.debug("Flower in " + var1.getBiome(var5).name + ": " + var8);
+                    FlowerBlock var7 = var8.getGroup().getBlock();
                     if (var7 != null && var7.canSurvive(var1, var5)) {
-                        int var8 = FlowerBlock.getFlowerVariant(var9);
-                        var1.setBlockWithMetadata(var5, var7, var8, 3);
+                        var1.setBlockWithMetadata(var5, var7, var8.getId(), 3);
                     }
                 }
             }
@@ -191,7 +191,7 @@ public class GrassBlock extends Block implements Fertilizable {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 
     @Environment(EnvType.CLIENT)
@@ -202,11 +202,22 @@ public class GrassBlock extends Block implements Fertilizable {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2) {
-        HashMap var3 = Maps.newHashMap();
-        Material var4 = var1.getBlock(var2.up()).getMaterial();
-        var3.put(SNOWY, var4 == Material.SNOW_LAYER || var4 == Material.SNOW);
-        return this.stateDefinition.get(var3);
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        Material var5 = var1.getBlock(var2.up()).getMaterial();
+        var4.put(SNOWY, var5 == Material.SNOW_LAYER || var5 == Material.SNOW);
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        return 0;
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, SNOWY);
     }
 }
 

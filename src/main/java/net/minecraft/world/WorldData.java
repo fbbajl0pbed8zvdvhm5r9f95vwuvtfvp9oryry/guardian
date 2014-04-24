@@ -36,6 +36,9 @@ public class WorldData {
     private boolean initialized;
     private Difficulty difficulty;
     private boolean difficultyLocked;
+    private double borderCenterX;
+    private double borderCenterZ;
+    private double borderSize = 6.0E7;
     private GameRules gameRules = new GameRules();
 
     protected WorldData() {
@@ -117,6 +120,18 @@ public class WorldData {
         if (var1.contains("DifficultyLocked", 1)) {
             this.difficultyLocked = var1.getBoolean("DifficultyLocked");
         }
+
+        if (var1.contains("BorderCenterX", 99)) {
+            this.borderCenterX = var1.getDouble("BorderCenterX");
+        }
+
+        if (var1.contains("BorderCenterZ", 99)) {
+            this.borderCenterZ = var1.getDouble("BorderCenterZ");
+        }
+
+        if (var1.contains("BorderSize", 99)) {
+            this.borderSize = var1.getDouble("BorderSize");
+        }
     }
 
     public WorldData(WorldSettings var1, String var2) {
@@ -163,6 +178,9 @@ public class WorldData {
         this.gameRules = var1.gameRules;
         this.difficulty = var1.difficulty;
         this.difficultyLocked = var1.difficultyLocked;
+        this.borderCenterX = var1.borderCenterX;
+        this.borderCenterZ = var1.borderCenterZ;
+        this.borderSize = var1.borderSize;
     }
 
     public NbtCompound toNbt() {
@@ -201,6 +219,9 @@ public class WorldData {
         var1.putBoolean("hardcore", this.hardcore);
         var1.putBoolean("allowCommands", this.allowCommands);
         var1.putBoolean("initialized", this.initialized);
+        var1.putDouble("BorderCenterX", this.borderCenterX);
+        var1.putDouble("BorderCenterZ", this.borderCenterZ);
+        var1.putDouble("BorderSize", this.borderSize);
         if (this.difficulty != null) {
             var1.putByte("Difficulty", (byte)this.difficulty.getId());
         }
@@ -379,11 +400,43 @@ public class WorldData {
         return this.gameRules;
     }
 
+    public double getBorderCenterX() {
+        return this.borderCenterX;
+    }
+
+    public double getBorderCenterZ() {
+        return this.borderCenterZ;
+    }
+
+    public double getBorderDamagePerBlock() {
+        return this.borderSize;
+    }
+
+    public void setBorderSize(double var1) {
+        this.borderSize = var1;
+    }
+
+    public void setBorderCenterZ(double var1) {
+        this.borderCenterZ = var1;
+    }
+
+    public void setBorderCenterX(double var1) {
+        this.borderCenterX = var1;
+    }
+
     public Difficulty getDifficulty() {
+        if (this.difficulty == null) {
+            System.out.println("Oh noooo");
+        }
+
         return this.difficulty;
     }
 
     public void setDifficulty(Difficulty var1) {
+        if (var1 == null) {
+            System.out.println("Oh noooo");
+        }
+
         this.difficulty = var1;
     }
 

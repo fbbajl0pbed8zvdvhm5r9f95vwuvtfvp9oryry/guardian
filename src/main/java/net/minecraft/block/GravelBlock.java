@@ -16,7 +16,7 @@ public class GravelBlock extends FallingBlock {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 }
 

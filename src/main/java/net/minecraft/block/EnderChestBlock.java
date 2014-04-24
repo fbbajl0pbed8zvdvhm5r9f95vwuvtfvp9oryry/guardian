@@ -37,7 +37,7 @@ public class EnderChestBlock extends BlockWithBlockEntity {
 
     @Override
     public int getRenderType() {
-        return 22;
+        return 2;
     }
 
     @Override

@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
@@ -23,8 +24,8 @@ abstract class StatsScreen__AbstractStatsListWidget extends ListWidget {
     protected int selectedTab;
     protected int statSortOrder;
 
-    protected StatsScreen__AbstractStatsListWidget(StatsScreen var1) {
-        super(StatsScreen.m_8501057(var1), var1.width, var1.height, 32, var1.height - 64, 20);
+    protected StatsScreen__AbstractStatsListWidget(StatsScreen var1, Minecraft var2) {
+        super(var2, var1.width, var1.height, 32, var1.height - 64, 20);
         this.f_3644695 = var1;
         this.clickedIconId = -1;
         this.selectedTab = -1;
@@ -100,7 +101,7 @@ abstract class StatsScreen__AbstractStatsListWidget extends ListWidget {
 
         if (this.clickedIconId >= 0) {
             this.click(this.clickedIconId);
-            StatsScreen.m_7854051(this.f_3644695).getSoundManager().play(SimpleSoundInstance.of(new Identifier("gui.button.press"), 1.0F));
+            this.minecraft.getSoundManager().play(SimpleSoundInstance.of(new Identifier("gui.button.press"), 1.0F));
         }
     }
 

@@ -1,11 +1,17 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.DirectionProperty;
+import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.Item;
@@ -13,6 +19,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -21,6 +28,8 @@ public class StemBlock extends PlantBlock implements Fertilizable {
     private static final List MODEL_VARIANTS = Lists.newArrayList(
         "growth0", "growth1", "growth2", "growth3", "growth4", "growth5", "growth6", "growth7", "fruit_west", "fruit_east", "fruit_north", "fruit_south"
     );
+    public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 7);
+    public static final DirectionProperty FACING = DirectionProperty.of("facing", new StemBlock__4368515());
     private final Block plant;
     @Environment(EnvType.CLIENT)
     private Sprite connectedSprite;
@@ -48,41 +57,15 @@ public class StemBlock extends PlantBlock implements Fertilizable {
                 if (var5 < 7) {
                     var1.setBlockMetadata(var2, ++var5, 2);
                 } else {
-                    if (var1.getBlock(var2.west()) == this.plant) {
-                        return;
+                    for (Direction var9 : Direction__Plane.HORIZONTAL.get()) {
+                        if (var1.getBlock(var2.offset(var9)) == this.plant) {
+                            return;
+                        }
                     }
 
-                    if (var1.getBlock(var2.east()) == this.plant) {
-                        return;
-                    }
-
-                    if (var1.getBlock(var2.north()) == this.plant) {
-                        return;
-                    }
-
-                    if (var1.getBlock(var2.south()) == this.plant) {
-                        return;
-                    }
-
-                    int var6 = var3.nextInt(4);
-                    if (var6 == 0) {
-                        var2 = var2.west();
-                    }
-
-                    if (var6 == 1) {
-                        var2 = var2.east();
-                    }
-
-                    if (var6 == 2) {
-                        var2 = var2.north();
-                    }
-
-                    if (var6 == 3) {
-                        var2 = var2.south();
-                    }
-
-                    Block var7 = var1.getBlock(var2.down());
-                    if (var1.getBlock(var2).material == Material.AIR && (var7 == Blocks.FARMLAND || var7 == Blocks.DIRT || var7 == Blocks.GRASS)) {
+                    var2 = var2.offset(Direction__Plane.HORIZONTAL.pick(var3));
+                    Block var12 = var1.getBlock(var2.down());
+                    if (var1.getBlock(var2).material == Material.AIR && (var12 == Blocks.FARMLAND || var12 == Blocks.DIRT || var12 == Blocks.GRASS)) {
                         var1.setBlock(var2, this.plant);
                     }
                 }
@@ -170,7 +153,7 @@ public class StemBlock extends PlantBlock implements Fertilizable {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 
     @Override
@@ -261,6 +244,34 @@ public class StemBlock extends PlantBlock implements Fertilizable {
     @Override
     public void grow(World var1, Random var2, BlockPos var3) {
         this.grow(var1, var3);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        var4.put(AGE, var3);
+        var4.put(FACING, Direction.UP);
+
+        for (Direction var8 : Direction__Plane.HORIZONTAL.get()) {
+            if (var1.getBlock(var2.offset(var8)) == this.plant) {
+                var4.put(FACING, var8);
+                break;
+            }
+        }
+
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        return (Integer)var1.get(AGE);
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, AGE, FACING);
     }
 }
 

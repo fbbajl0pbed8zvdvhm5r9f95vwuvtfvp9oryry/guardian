@@ -3,11 +3,14 @@ package net.minecraft.world.gen.feature.decorator;
 import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FlowerBlock;
+import net.minecraft.block.FlowerBlock__Type;
 import net.minecraft.block.StoneBlock__Variant;
 import net.minecraft.block.material.Material;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.gen.chunk.OverworldGeneratorOptions;
+import net.minecraft.world.gen.chunk.OverworldGeneratorOptions__Builder;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
 import net.minecraft.world.gen.feature.BlockPatchFeature;
 import net.minecraft.world.gen.feature.CactusFeature;
@@ -26,20 +29,21 @@ public class FeatureDecorator {
     protected World world;
     protected Random random;
     protected BlockPos pos;
+    protected OverworldGeneratorOptions options;
     protected Feature clayPatch = new ClayPatchFeature(4);
     protected Feature sandPatch = new BlockPatchFeature(Blocks.SAND, 7);
     protected Feature gravelPatch = new BlockPatchFeature(Blocks.GRAVEL, 6);
-    protected Feature dirtVein = new VeinFeature(Blocks.DIRT, 32);
-    protected Feature gravelVein = new VeinFeature(Blocks.GRAVEL, 32);
-    protected Feature graniteVein = new VeinFeature(Blocks.STONE, StoneBlock__Variant.GRANITE.getId(), 32);
-    protected Feature dioriteVein = new VeinFeature(Blocks.STONE, StoneBlock__Variant.DIORITE.getId(), 32);
-    protected Feature andesiteVein = new VeinFeature(Blocks.STONE, StoneBlock__Variant.ANDESITE.getId(), 32);
-    protected Feature coalOreVein = new VeinFeature(Blocks.COAL_ORE, 16);
-    protected Feature ironOreVein = new VeinFeature(Blocks.IRON_ORE, 8);
-    protected Feature goldOreVein = new VeinFeature(Blocks.GOLD_ORE, 8);
-    protected Feature redstoneOreVein = new VeinFeature(Blocks.REDSTONE_ORE, 7);
-    protected Feature diamondOreVein = new VeinFeature(Blocks.DIAMOND_ORE, 7);
-    protected Feature lapisOreVein = new VeinFeature(Blocks.LAPIS_ORE, 6);
+    protected Feature dirtVein;
+    protected Feature gravelVein;
+    protected Feature graniteVein;
+    protected Feature dioriteVein;
+    protected Feature andesiteVein;
+    protected Feature coalOreVein;
+    protected Feature ironOreVein;
+    protected Feature goldOreVein;
+    protected Feature redstoneOreVein;
+    protected Feature diamondOreVein;
+    protected Feature lapisOreVein;
     protected PlantFeature flower = new PlantFeature(Blocks.YELLOW_FLOWER);
     protected Feature brownMushroom = new PlantFeature(Blocks.BROWN_MUSHROOM);
     protected Feature redMushroom = new PlantFeature(Blocks.RED_MUSHROOM);
@@ -67,8 +71,26 @@ public class FeatureDecorator {
         }
 
         this.world = var1;
+        String var5 = var1.getData().getGeneratorOptions();
+        if (var5 != null) {
+            this.options = OverworldGeneratorOptions__Builder.fromJson(var5).build();
+        } else {
+            this.options = OverworldGeneratorOptions__Builder.fromJson("").build();
+        }
+
         this.random = var2;
         this.pos = var4;
+        this.dirtVein = new VeinFeature(Blocks.DIRT, this.options.dirtSize);
+        this.gravelVein = new VeinFeature(Blocks.GRAVEL, this.options.gravelSize);
+        this.graniteVein = new VeinFeature(Blocks.STONE, StoneBlock__Variant.GRANITE.getId(), this.options.graniteSize);
+        this.dioriteVein = new VeinFeature(Blocks.STONE, StoneBlock__Variant.DIORITE.getId(), this.options.dioriteSize);
+        this.andesiteVein = new VeinFeature(Blocks.STONE, StoneBlock__Variant.ANDESITE.getId(), this.options.andesiteSize);
+        this.coalOreVein = new VeinFeature(Blocks.COAL_ORE, this.options.coalSize);
+        this.ironOreVein = new VeinFeature(Blocks.IRON_ORE, this.options.ironSize);
+        this.goldOreVein = new VeinFeature(Blocks.GOLD_ORE, this.options.goldSize);
+        this.redstoneOreVein = new VeinFeature(Blocks.REDSTONE_ORE, this.options.redstoneSize);
+        this.diamondOreVein = new VeinFeature(Blocks.DIAMOND_ORE, this.options.diamondSize);
+        this.lapisOreVein = new VeinFeature(Blocks.LAPIS_ORE, this.options.lapisSize);
         this.decorate(var3);
         this.world = null;
         this.random = null;
@@ -122,10 +144,10 @@ public class FeatureDecorator {
             int var49 = this.random.nextInt(16) + 8;
             int var61 = this.random.nextInt(this.world.getHeight(this.pos.add(var34, 0, var49)).getY() + 32);
             BlockPos var70 = this.pos.add(var34, var61, var49);
-            String var8 = var1.getRandomFlower(this.random, var70);
-            FlowerBlock var9 = FlowerBlock.getFlower(var8);
+            FlowerBlock__Type var8 = var1.getRandomFlower(this.random, var70);
+            FlowerBlock var9 = var8.getGroup().getBlock();
             if (var9.getMaterial() != Material.AIR) {
-                this.flower.set(var9, FlowerBlock.getFlowerVariant(var8));
+                this.flower.set(var9, var8.getId());
                 this.flower.place(this.world, this.random, var70);
             }
         }
@@ -250,17 +272,17 @@ public class FeatureDecorator {
     }
 
     protected void placeVeins() {
-        this.placeVeinLinear(10, this.dirtVein, 0, 256);
-        this.placeVeinLinear(8, this.gravelVein, 0, 256);
-        this.placeVeinLinear(10, this.dioriteVein, 0, 80);
-        this.placeVeinLinear(10, this.graniteVein, 0, 80);
-        this.placeVeinLinear(10, this.andesiteVein, 0, 80);
-        this.placeVeinLinear(20, this.coalOreVein, 0, 128);
-        this.placeVeinLinear(20, this.ironOreVein, 0, 64);
-        this.placeVeinLinear(2, this.goldOreVein, 0, 32);
-        this.placeVeinLinear(8, this.redstoneOreVein, 0, 16);
-        this.placeVeinLinear(1, this.diamondOreVein, 0, 16);
-        this.placeVeinTriangular(1, this.lapisOreVein, 16, 16);
+        this.placeVeinLinear(this.options.dirtCount, this.dirtVein, this.options.dirtMinHeight, this.options.dirtMaxHeight);
+        this.placeVeinLinear(this.options.gravelCount, this.gravelVein, this.options.gravelMinHeight, this.options.gravelMaxHeight);
+        this.placeVeinLinear(this.options.dioriteCount, this.dioriteVein, this.options.dioriteMinHeight, this.options.dioriteMaxHeight);
+        this.placeVeinLinear(this.options.graniteCount, this.graniteVein, this.options.graniteMinHeight, this.options.graniteMaxHeight);
+        this.placeVeinLinear(this.options.andesiteCount, this.andesiteVein, this.options.andesiteMinHeight, this.options.andesiteMaxHeight);
+        this.placeVeinLinear(this.options.coalCount, this.coalOreVein, this.options.coalMinHeight, this.options.coalMaxHeight);
+        this.placeVeinLinear(this.options.ironCount, this.ironOreVein, this.options.ironMinHeight, this.options.ironMaxHeight);
+        this.placeVeinLinear(this.options.goldCount, this.goldOreVein, this.options.goldMinHeight, this.options.goldMaxHeight);
+        this.placeVeinLinear(this.options.redstoneCount, this.redstoneOreVein, this.options.redstoneMinHeight, this.options.redstoneMaxHeight);
+        this.placeVeinLinear(this.options.diamondCount, this.diamondOreVein, this.options.diamondMinHeight, this.options.diamondMaxHeight);
+        this.placeVeinTriangular(this.options.lapisCount, this.lapisOreVein, this.options.lapisMinHeight, this.options.lapisMaxHeight);
     }
 }
 

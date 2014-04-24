@@ -1,10 +1,15 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.LivingEntity;
@@ -38,6 +43,8 @@ public class FenceGateBlock extends HorizontalFacingBlock {
         "wall_open_north",
         "wall_open_east"
     );
+    private static final BooleanProperty OPEN = BooleanProperty.of("open");
+    private static final BooleanProperty POWERED = BooleanProperty.of("powered");
 
     public FenceGateBlock() {
         super(Material.WOOD);
@@ -95,7 +102,7 @@ public class FenceGateBlock extends HorizontalFacingBlock {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 
     @Override
@@ -155,6 +162,11 @@ public class FenceGateBlock extends HorizontalFacingBlock {
         return (var0 & 8) != 0;
     }
 
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, FACING, OPEN, POWERED);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
@@ -164,6 +176,32 @@ public class FenceGateBlock extends HorizontalFacingBlock {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        var4.put(FACING, getFacing(var3));
+        var4.put(OPEN, (var3 & 4) != 0);
+        var4.put(POWERED, (var3 & 8) != 0);
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        int var2 = 0;
+        var2 |= ((Direction)var1.get(FACING)).getIdHorizontal();
+        if ((Boolean)var1.get(POWERED)) {
+            var2 |= 8;
+        }
+
+        if ((Boolean)var1.get(OPEN)) {
+            var2 |= 4;
+        }
+
+        return var2;
     }
 }
 

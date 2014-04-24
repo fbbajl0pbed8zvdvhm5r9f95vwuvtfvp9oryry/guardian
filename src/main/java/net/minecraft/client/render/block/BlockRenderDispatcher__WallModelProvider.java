@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.WallBlock;
+import net.minecraft.block.WallBlock__Variant;
 import net.minecraft.client.resource.ModelIdentifier;
 import net.minecraft.client.resource.model.BlockModelProvider;
 import net.minecraft.util.math.BlockPos;
@@ -68,7 +69,7 @@ class BlockRenderDispatcher__WallModelProvider implements BlockModelProvider {
             int var8 = var5.shouldConnectTo(var1, var2.south()) ? 4 : 0;
             int var9 = var5.shouldConnectTo(var1, var2.east()) ? 2 : 0;
             int var10 = var5.shouldConnectTo(var1, var2.west()) ? 1 : 0;
-            int var11 = var1.getBlockMetadata(var2) == 1 ? 16 : 0;
+            int var11 = WallBlock__Variant.byId(var1.getBlockMetadata(var2)) == WallBlock__Variant.MOSSY ? 16 : 0;
             var4 = var6 | var11 | var7 | var8 | var9 | var10;
         }
 

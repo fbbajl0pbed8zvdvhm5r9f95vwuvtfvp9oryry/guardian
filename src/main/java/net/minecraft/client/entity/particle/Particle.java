@@ -155,15 +155,12 @@ public class Particle extends Entity {
     }
 
     public void setTexture(Sprite var1) {
-        if (this.getAtlasType() == 1) {
-            this.sprite = var1;
-        } else {
-            if (this.getAtlasType() != 2) {
-                throw new RuntimeException("Invalid call to Particle.setTex, use coordinate methods");
-            }
-
-            this.sprite = var1;
+        int var2 = this.getAtlasType();
+        if (var2 != 1 && var2 != 2) {
+            throw new RuntimeException("Invalid call to Particle.setTex, use coordinate methods");
         }
+
+        this.sprite = var1;
     }
 
     public void setTextureCoordinates(int var1) {

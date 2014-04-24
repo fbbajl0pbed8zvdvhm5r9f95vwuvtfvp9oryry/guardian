@@ -1,11 +1,16 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
@@ -16,11 +21,13 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class FarmlandBlock extends Block {
     private static final List MODEL_VARIANTS = Lists.newArrayList(
         "dry", "dry_moist1", "dry_moist2", "dry_moist3", "dry_moist4", "dry_moist5", "dry_moist6", "moist"
     );
+    public static final IntegerProperty MOISTURE = IntegerProperty.of("moisture", 0, 7);
     @Environment(EnvType.CLIENT)
     private Sprite spriteWet;
     @Environment(EnvType.CLIENT)
@@ -50,7 +57,7 @@ public class FarmlandBlock extends Block {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 
     @Environment(EnvType.CLIENT)
@@ -140,6 +147,11 @@ public class FarmlandBlock extends Block {
         return Blocks.DIRT.getDropItem(0, var2, var3);
     }
 
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, MOISTURE);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public Item getPickItem(World var1, BlockPos var2) {
@@ -151,6 +163,20 @@ public class FarmlandBlock extends Block {
     public void registerSprites(SpriteRegistry var1) {
         this.spriteWet = var1.registerSprite(this.getSpriteName() + "_wet");
         this.spriteDry = var1.registerSprite(this.getSpriteName() + "_dry");
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        var4.put(MOISTURE, var3 & 7);
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        return (Integer)var1.get(MOISTURE);
     }
 }
 

@@ -3,6 +3,7 @@ package net.minecraft.client.gui.screen.world;
 import java.util.Date;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.language.I18n;
@@ -12,8 +13,8 @@ import net.minecraft.world.storage.WorldSaveInfo;
 
 @Environment(EnvType.CLIENT)
 class SelectWorldScreen__WorldListWidget extends ListWidget {
-    public SelectWorldScreen__WorldListWidget(SelectWorldScreen var1) {
-        super(var1.minecraft, var1.width, var1.height, 32, var1.height - 64, 36);
+    public SelectWorldScreen__WorldListWidget(SelectWorldScreen var1, Minecraft var2) {
+        super(var2, var1.width, var1.height, 32, var1.height - 64, 36);
         this.parent = var1;
     }
 

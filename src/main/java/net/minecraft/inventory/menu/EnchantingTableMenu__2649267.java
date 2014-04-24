@@ -2,6 +2,7 @@ package net.minecraft.inventory.menu;
 
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.InventorySlot;
+import net.minecraft.item.DyeColor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 
@@ -13,7 +14,7 @@ class EnchantingTableMenu__2649267 extends InventorySlot {
 
     @Override
     public boolean isItemAllowed(ItemStack var1) {
-        return var1.getItem() == Items.DYE && var1.getMetadata() == 4;
+        return var1.getItem() == Items.DYE && DyeColor.byMetadata(var1.getMetadata()) == DyeColor.BLUE;
     }
 }
 

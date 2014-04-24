@@ -3,6 +3,7 @@ package net.minecraft.world.gen.feature;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.PlanksBlock__Variant;
 import net.minecraft.block.material.Material;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -67,7 +68,7 @@ public class AcaciaTreeFeature extends AbstractTreeFeature {
                     BlockPos var15 = new BlockPos(var10, var14, var11);
                     Material var16 = var1.getBlock(var15).getMaterial();
                     if (var16 == Material.AIR || var16 == Material.LEAVES) {
-                        this.setBlockWithMetadata(var1, var15, Blocks.LOG2, 0);
+                        this.setBlockWithMetadata(var1, var15, Blocks.LOG2, PlanksBlock__Variant.ACACIA.getId() - 4);
                         var12 = var14;
                     }
                 }
@@ -110,7 +111,7 @@ public class AcaciaTreeFeature extends AbstractTreeFeature {
                             BlockPos var18 = new BlockPos(var10, var17, var11);
                             Material var19 = var1.getBlock(var18).getMaterial();
                             if (var19 == Material.AIR || var19 == Material.LEAVES) {
-                                this.setBlockWithMetadata(var1, var18, Blocks.LOG2, 0);
+                                this.setBlockWithMetadata(var1, var18, Blocks.LOG2, PlanksBlock__Variant.ACACIA.getId() - 4);
                                 var12 = var17;
                             }
                         }

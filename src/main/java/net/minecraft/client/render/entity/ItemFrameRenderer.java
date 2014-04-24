@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.PlanksBlock__Variant;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.block.BlockRenderer;
@@ -79,7 +80,7 @@ public class ItemFrameRenderer extends EntityRenderer {
         var5.clearForcedSprite();
         var5.clearInItemFrame();
         GL11.glPopMatrix();
-        var5.setForcedSprite(Blocks.PLANKS.getSprite(Direction.UP, 2));
+        var5.setForcedSprite(Blocks.PLANKS.getSprite(Direction.UP, PlanksBlock__Variant.BIRCH.getId()));
         GL11.glPushMatrix();
         var5.prepareInItemFrame(0.0, 0.5F - var2, 0.5F - var2, var1 + 1.0E-4F, var1 + 0.5F - var2, 0.5F + var2);
         var5.tesselateAsItem(var4, 0, 1.0F);

@@ -445,10 +445,6 @@ public class WorldChunk {
             var12 = var5 >= var8;
         }
 
-        if (!this.world.isClient) {
-            var9.beforeRemoved(this.world, var1, var10);
-        }
-
         var11.setBlock(var4, var5 & 15, var6, var2);
         if (!this.world.isClient) {
             var9.onRemoved(this.world, var1, var9, var10);

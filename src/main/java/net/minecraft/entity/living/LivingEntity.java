@@ -169,17 +169,22 @@ public abstract class LivingEntity extends Entity {
         this.lastAttackAnimationProgress = this.attackAnimationProgress;
         super.baseTick();
         this.world.profiler.push("livingEntityBaseTick");
-        if (this.isAlive() && this.isInWall()) {
-            this.takeDamage(DamageSource.IN_WALL, 1.0F);
+        if (this.isAlive()) {
+            if (this.isInWall()) {
+                this.takeDamage(DamageSource.IN_WALL, 1.0F);
+            } else if (!this.world.getWorldBorder().contains(MathHelper.floor(this.x), Math.floor(this.z))) {
+                double var1 = this.world.getWorldBorder().getDistanceFrom(this);
+                this.takeDamage(DamageSource.IN_WALL, Math.max(1, MathHelper.floor(-var1 / 5.0)));
+            }
         }
 
         if (this.isImmuneToFire() || this.world.isClient) {
             this.extinguish();
         }
 
-        boolean var1 = this instanceof PlayerEntity && ((PlayerEntity)this).abilities.invulnerable;
+        boolean var6 = this instanceof PlayerEntity && ((PlayerEntity)this).abilities.invulnerable;
         if (this.isAlive() && this.isSubmergedIn(Material.WATER)) {
-            if (!this.canBreatheUnderwater() && !this.hasStatusEffect(StatusEffect.WATER_BREATHING.id) && !var1) {
+            if (!this.canBreatheUnderwater() && !this.hasStatusEffect(StatusEffect.WATER_BREATHING.id) && !var6) {
                 this.setBreath(this.updateBreathUnderwater(this.getBreath()));
                 if (this.getBreath() == -20) {
                     this.setBreath(0);

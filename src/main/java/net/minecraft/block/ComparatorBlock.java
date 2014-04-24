@@ -1,6 +1,8 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -8,6 +10,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityProvider;
 import net.minecraft.block.entity.ComparatorBlockEntity;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.BooleanProperty;
+import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -38,6 +44,8 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
         "lit_subtract_south",
         "lit_subtract_west"
     );
+    private static final BooleanProperty POWERED = BooleanProperty.of("powered");
+    private static final EnumProperty MODE = EnumProperty.of("mode", ComparatorBlock__Mode.class);
 
     public ComparatorBlock(boolean var1) {
         super(var1);
@@ -72,7 +80,7 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 
     @Environment(EnvType.CLIENT)
@@ -249,6 +257,37 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
     @Override
     public BlockEntity createBlockEntity(World var1, int var2) {
         return new ComparatorBlockEntity();
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, FACING, MODE, POWERED);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        var4.put(FACING, getFacing(var3));
+        var4.put(POWERED, (var3 & 8) > 0);
+        var4.put(MODE, (var3 & 4) > 0 ? ComparatorBlock__Mode.SUBTRACT : ComparatorBlock__Mode.COMPARE);
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        int var2 = 0;
+        var2 |= ((Direction)var1.get(FACING)).getIdHorizontal();
+        if ((Boolean)var1.get(POWERED)) {
+            var2 |= 8;
+        }
+
+        if (var1.get(MODE) == ComparatorBlock__Mode.SUBTRACT) {
+            var2 |= 4;
+        }
+
+        return var2;
     }
 }
 

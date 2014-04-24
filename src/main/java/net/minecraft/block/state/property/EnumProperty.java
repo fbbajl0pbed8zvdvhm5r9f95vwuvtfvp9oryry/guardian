@@ -28,6 +28,10 @@ public class EnumProperty extends AbstractProperty {
         return of(var0, var1, Collections2.filter(Lists.newArrayList(var1.getEnumConstants()), var2));
     }
 
+    public static EnumProperty of(String var0, Class var1, Enum... var2) {
+        return of(var0, var1, Lists.newArrayList(var2));
+    }
+
     public static EnumProperty of(String var0, Class var1, Collection var2) {
         return new EnumProperty(var0, var1, var2);
     }

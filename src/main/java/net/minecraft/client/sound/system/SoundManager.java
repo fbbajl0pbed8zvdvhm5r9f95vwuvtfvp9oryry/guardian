@@ -8,7 +8,6 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.lang.reflect.ParameterizedType;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Map.Entry;
@@ -55,11 +54,7 @@ public class SoundManager implements ResourceReloadListener, Tickable {
 
         for (String var3 : var1.getNamespaces()) {
             try {
-                List var4 = var1.getResources(new Identifier(var3, "sounds.json"));
-
-                for (int var5 = var4.size() - 1; var5 >= 0; var5--) {
-                    Resource var6 = (Resource)var4.get(var5);
-
+                for (Resource var6 : var1.getResources(new Identifier(var3, "sounds.json"))) {
                     try {
                         Map var7 = GSON.fromJson(new InputStreamReader(var6.asStream()), TYPE);
 
@@ -80,6 +75,7 @@ public class SoundManager implements ResourceReloadListener, Tickable {
         if (this.registry.containsKey(var1) && !var2.isReplacable()) {
             var3 = (SoundPool)this.registry.get(var1);
         } else {
+            LOGGER.debug("Registered/replaced new sound event location {}", new Object[]{var1});
             var3 = new SoundPool(var1, 1.0, 1.0, var2.getCategory());
             this.registry.add(var3);
         }

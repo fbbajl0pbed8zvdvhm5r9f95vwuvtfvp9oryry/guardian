@@ -3,6 +3,7 @@ package net.minecraft.world.gen.structure;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.StoneSlabBlock__Variant;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Direction__Plane;
@@ -78,21 +79,21 @@ public class StrongholdPieces__SpiralStaircase extends StrongholdPieces__Strongh
         this.generateEntrance(var1, var2, var3, StrongholdPieces__StrongholdPiece__EntranceType.OPENING, 1, 1, 4);
         this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, 2, 6, 1, var3);
         this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, 1, 5, 1, var3);
-        this.setBlockWithMetadata(var1, Blocks.STONE_SLAB, 0, 1, 6, 1, var3);
+        this.setBlockWithMetadata(var1, Blocks.STONE_SLAB, StoneSlabBlock__Variant.STONE.getId(), 1, 6, 1, var3);
         this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, 1, 5, 2, var3);
         this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, 1, 4, 3, var3);
-        this.setBlockWithMetadata(var1, Blocks.STONE_SLAB, 0, 1, 5, 3, var3);
+        this.setBlockWithMetadata(var1, Blocks.STONE_SLAB, StoneSlabBlock__Variant.STONE.getId(), 1, 5, 3, var3);
         this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, 2, 4, 3, var3);
         this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, 3, 3, 3, var3);
-        this.setBlockWithMetadata(var1, Blocks.STONE_SLAB, 0, 3, 4, 3, var3);
+        this.setBlockWithMetadata(var1, Blocks.STONE_SLAB, StoneSlabBlock__Variant.STONE.getId(), 3, 4, 3, var3);
         this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, 3, 3, 2, var3);
         this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, 3, 2, 1, var3);
-        this.setBlockWithMetadata(var1, Blocks.STONE_SLAB, 0, 3, 3, 1, var3);
+        this.setBlockWithMetadata(var1, Blocks.STONE_SLAB, StoneSlabBlock__Variant.STONE.getId(), 3, 3, 1, var3);
         this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, 2, 2, 1, var3);
         this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, 1, 1, 1, var3);
-        this.setBlockWithMetadata(var1, Blocks.STONE_SLAB, 0, 1, 2, 1, var3);
+        this.setBlockWithMetadata(var1, Blocks.STONE_SLAB, StoneSlabBlock__Variant.STONE.getId(), 1, 2, 1, var3);
         this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, 1, 1, 2, var3);
-        this.setBlockWithMetadata(var1, Blocks.STONE_SLAB, 0, 1, 1, 3, var3);
+        this.setBlockWithMetadata(var1, Blocks.STONE_SLAB, StoneSlabBlock__Variant.STONE.getId(), 1, 1, 3, var3);
         return true;
     }
 }

@@ -18,15 +18,16 @@ import net.minecraft.world.World;
 
 public class EndermiteEntity extends MonsterEntity {
     private int lifeTime = 0;
+    private boolean playerSpawned = false;
 
     public EndermiteEntity(World var1) {
         super(var1);
         this.xpDrop = 3;
         this.setSize(0.4F, 0.3F);
         this.goalSelector.addGoal(1, new SwimGoal(this));
-        this.goalSelector.addGoal(4, new MeleeAttackGoal(this, PlayerEntity.class, 1.0, false));
-        this.goalSelector.addGoal(7, new WanderAroundGoal(this, 1.0));
-        this.goalSelector.addGoal(8, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
+        this.goalSelector.addGoal(2, new MeleeAttackGoal(this, PlayerEntity.class, 1.0, false));
+        this.goalSelector.addGoal(3, new WanderAroundGoal(this, 1.0));
+        this.goalSelector.addGoal(7, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.addGoal(8, new LookAroundGoal(this));
         this.targetSelector.addGoal(1, new RevengeGoal(this, true));
         this.targetSelector.addGoal(2, new ActiveTargetGoal(this, PlayerEntity.class, true));
@@ -79,18 +80,28 @@ public class EndermiteEntity extends MonsterEntity {
     public void readCustomNbt(NbtCompound var1) {
         super.readCustomNbt(var1);
         this.lifeTime = var1.getInt("Lifetime");
+        this.playerSpawned = var1.getBoolean("PlayerSpawned");
     }
 
     @Override
     public void writeCustomNbt(NbtCompound var1) {
         super.writeCustomNbt(var1);
         var1.putInt("Lifetime", this.lifeTime);
+        var1.putBoolean("PlayerSpawned", this.playerSpawned);
     }
 
     @Override
     public void tick() {
         this.bodyYaw = this.yaw;
         super.tick();
+    }
+
+    public boolean isPlayerSpawned() {
+        return this.playerSpawned;
+    }
+
+    public void setPlayerSpawned(boolean var1) {
+        this.playerSpawned = var1;
     }
 
     @Override
@@ -102,7 +113,7 @@ public class EndermiteEntity extends MonsterEntity {
                     .addParticle(
                         "portal",
                         this.x + (this.random.nextDouble() - 0.5) * this.width,
-                        this.y + this.random.nextDouble() * this.height - 0.25,
+                        this.y + this.random.nextDouble() * this.height,
                         this.z + (this.random.nextDouble() - 0.5) * this.width,
                         (this.random.nextDouble() - 0.5) * 2.0,
                         -this.random.nextDouble(),
@@ -110,7 +121,7 @@ public class EndermiteEntity extends MonsterEntity {
                     );
             }
         } else {
-            if (!this.hasCustomName()) {
+            if (!this.isPersistent()) {
                 this.lifeTime++;
             }
 

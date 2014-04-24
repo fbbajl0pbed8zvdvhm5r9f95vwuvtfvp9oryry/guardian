@@ -29,7 +29,6 @@ public class VideoOptionsScreen extends Screen {
         GameOptions__Option.GAMMA,
         GameOptions__Option.RENDER_CLOUDS,
         GameOptions__Option.PARTICLES,
-        GameOptions__Option.USE_SERVER_TEXTURES,
         GameOptions__Option.USE_FULLSCREEN,
         GameOptions__Option.ENABLE_VSYNC,
         GameOptions__Option.MAPMAP_LEVELS,
@@ -61,6 +60,12 @@ public class VideoOptionsScreen extends Screen {
 
             this.listWidget = new OptionListWidget(this.minecraft, this.width, this.height, 32, this.height - 32, 25, var1);
         }
+    }
+
+    @Override
+    public void handleMouse() {
+        super.handleMouse();
+        this.listWidget.handleMouse();
     }
 
     @Override

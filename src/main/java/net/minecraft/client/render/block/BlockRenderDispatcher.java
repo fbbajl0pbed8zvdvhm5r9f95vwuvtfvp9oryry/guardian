@@ -36,18 +36,13 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
     public BlockRenderDispatcher(ModelManager var1) {
         this.modelManager = var1;
         this.register(0, new BlockRenderer());
-        this.register(40, new DoublePlantRenderer());
-        this.register(22, new AnimatedBlockEntityRenderer());
-        this.register(3, new FireRenderer());
-        this.register(33, new FlowerPotRenderer());
-        this.register(16, new PistonBaseRenderer());
-        this.register(17, new PistonHeadRenderer());
-        this.register(5, new RedstoneWireRenderer());
-        this.register(10, new StairsRenderer());
-        this.register(30, new TripwireRenderer());
-        this.register(29, new TripwireHookRenderer());
-        this.register(4, new LiquidRenderer());
+        this.register(2, new AnimatedBlockEntityRenderer());
+        this.register(1, new LiquidRenderer());
         this.registerModels();
+    }
+
+    public BlockModelShaper getModelShaper() {
+        return this.modelShaper;
     }
 
     private void registerModels() {
@@ -395,6 +390,44 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         this.modelShaper.register(Blocks.DISPENSER, 11, new ModelIdentifier("dispenser", "south"));
         this.modelShaper.register(Blocks.DISPENSER, 12, new ModelIdentifier("dispenser", "west"));
         this.modelShaper.register(Blocks.DISPENSER, 13, new ModelIdentifier("dispenser", "east"));
+        this.modelShaper.register(Blocks.PISTON_HEAD, 0, new ModelIdentifier("piston_head", "down"));
+        this.modelShaper.register(Blocks.PISTON_HEAD, 1, new ModelIdentifier("piston_head", "up"));
+        this.modelShaper.register(Blocks.PISTON_HEAD, 2, new ModelIdentifier("piston_head", "north"));
+        this.modelShaper.register(Blocks.PISTON_HEAD, 3, new ModelIdentifier("piston_head", "south"));
+        this.modelShaper.register(Blocks.PISTON_HEAD, 4, new ModelIdentifier("piston_head", "west"));
+        this.modelShaper.register(Blocks.PISTON_HEAD, 5, new ModelIdentifier("piston_head", "east"));
+        this.modelShaper.register(Blocks.PISTON_HEAD, 8, new ModelIdentifier("piston_head", "sticky_down"));
+        this.modelShaper.register(Blocks.PISTON_HEAD, 9, new ModelIdentifier("piston_head", "sticky_up"));
+        this.modelShaper.register(Blocks.PISTON_HEAD, 10, new ModelIdentifier("piston_head", "sticky_north"));
+        this.modelShaper.register(Blocks.PISTON_HEAD, 11, new ModelIdentifier("piston_head", "sticky_south"));
+        this.modelShaper.register(Blocks.PISTON_HEAD, 12, new ModelIdentifier("piston_head", "sticky_west"));
+        this.modelShaper.register(Blocks.PISTON_HEAD, 13, new ModelIdentifier("piston_head", "sticky_east"));
+        this.modelShaper.register(Blocks.PISTON, 0, new ModelIdentifier("piston", "down"));
+        this.modelShaper.register(Blocks.PISTON, 1, new ModelIdentifier("piston", "up"));
+        this.modelShaper.register(Blocks.PISTON, 2, new ModelIdentifier("piston", "north"));
+        this.modelShaper.register(Blocks.PISTON, 3, new ModelIdentifier("piston", "south"));
+        this.modelShaper.register(Blocks.PISTON, 4, new ModelIdentifier("piston", "west"));
+        this.modelShaper.register(Blocks.PISTON, 5, new ModelIdentifier("piston", "east"));
+        this.modelShaper.register(Blocks.PISTON, 8, new ModelIdentifier("piston", "extended_down"));
+        this.modelShaper.register(Blocks.PISTON, 9, new ModelIdentifier("piston", "extended_up"));
+        this.modelShaper.register(Blocks.PISTON, 10, new ModelIdentifier("piston", "extended_north"));
+        this.modelShaper.register(Blocks.PISTON, 11, new ModelIdentifier("piston", "extended_south"));
+        this.modelShaper.register(Blocks.PISTON, 12, new ModelIdentifier("piston", "extended_west"));
+        this.modelShaper.register(Blocks.PISTON, 13, new ModelIdentifier("piston", "extended_east"));
+        this.modelShaper.register(Blocks.PISTON, new ModelIdentifier("piston", "inventory"));
+        this.modelShaper.register(Blocks.STICKY_PISTON, 0, new ModelIdentifier("sticky_piston", "down"));
+        this.modelShaper.register(Blocks.STICKY_PISTON, 1, new ModelIdentifier("sticky_piston", "up"));
+        this.modelShaper.register(Blocks.STICKY_PISTON, 2, new ModelIdentifier("sticky_piston", "north"));
+        this.modelShaper.register(Blocks.STICKY_PISTON, 3, new ModelIdentifier("sticky_piston", "south"));
+        this.modelShaper.register(Blocks.STICKY_PISTON, 4, new ModelIdentifier("sticky_piston", "west"));
+        this.modelShaper.register(Blocks.STICKY_PISTON, 5, new ModelIdentifier("sticky_piston", "east"));
+        this.modelShaper.register(Blocks.STICKY_PISTON, 8, new ModelIdentifier("sticky_piston", "extended_down"));
+        this.modelShaper.register(Blocks.STICKY_PISTON, 9, new ModelIdentifier("sticky_piston", "extended_up"));
+        this.modelShaper.register(Blocks.STICKY_PISTON, 10, new ModelIdentifier("sticky_piston", "extended_north"));
+        this.modelShaper.register(Blocks.STICKY_PISTON, 11, new ModelIdentifier("sticky_piston", "extended_south"));
+        this.modelShaper.register(Blocks.STICKY_PISTON, 12, new ModelIdentifier("sticky_piston", "extended_west"));
+        this.modelShaper.register(Blocks.STICKY_PISTON, 13, new ModelIdentifier("sticky_piston", "extended_east"));
+        this.modelShaper.register(Blocks.STICKY_PISTON, new ModelIdentifier("sticky_piston", "inventory"));
         this.modelShaper.register(Blocks.DROPPER, 0, new ModelIdentifier("dropper", "down"));
         this.modelShaper.register(Blocks.DROPPER, 1, new ModelIdentifier("dropper", "up"));
         this.modelShaper.register(Blocks.DROPPER, 2, new ModelIdentifier("dropper", "north"));
@@ -516,6 +549,7 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         this.modelShaper.register(Blocks.TORCH, 3, new ModelIdentifier("torch", "wall_e"));
         this.modelShaper.register(Blocks.TORCH, 4, new ModelIdentifier("torch", "wall_w"));
         this.modelShaper.register(Blocks.TORCH, 5, new ModelIdentifier("torch", "standing"));
+        this.modelShaper.register(Blocks.TORCH, 15, new ModelIdentifier("torch", "standing"));
         this.modelShaper.register(Blocks.POWERED_COMPARATOR, 0, new ModelIdentifier("powered_comparator", "unlit_north"));
         this.modelShaper.register(Blocks.POWERED_COMPARATOR, 1, new ModelIdentifier("powered_comparator", "unlit_east"));
         this.modelShaper.register(Blocks.POWERED_COMPARATOR, 2, new ModelIdentifier("powered_comparator", "unlit_south"));
@@ -614,7 +648,11 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         this.modelShaper.register(Blocks.WOODEN_BUTTON, 11, new ModelIdentifier("wooden_button", "pressed_south"));
         this.modelShaper.register(Blocks.WOODEN_BUTTON, 12, new ModelIdentifier("wooden_button", "pressed_north"));
         this.modelShaper.register(Blocks.WOODEN_BUTTON, 13, new ModelIdentifier("wooden_button", "pressed_up"));
+        this.modelShaper.register(Blocks.REDSTONE_WIRE, new BlockRenderDispatcher__RedstoneWireModelProvider());
+        this.modelShaper.register(Blocks.TRIPWIRE_HOOK, new BlockRenderDispatcher__TripwireHookModelProvider());
+        this.modelShaper.register(Blocks.TRIPWIRE, new BlockRenderDispatcher__TripwireModelProvider());
         this.modelShaper.register(Blocks.VINE, new BlockRenderDispatcher__VineModelProvider());
+        this.modelShaper.register(Blocks.FIRE, new BlockRenderDispatcher__FireModelProvider());
         this.modelShaper.register(Blocks.REPEATER, new BlockRenderDispatcher__DiodeModelProvider(Blocks.REPEATER));
         this.modelShaper.register(Blocks.POWERED_REPEATER, new BlockRenderDispatcher__DiodeModelProvider(Blocks.POWERED_REPEATER));
         this.modelShaper.register(Blocks.WOODEN_DOOR, new BlockRenderDispatcher__DoorModelProvider(Blocks.WOODEN_DOOR));
@@ -629,6 +667,20 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         this.modelShaper.register(Blocks.FENCE, new BlockRenderDispatcher__FenceModelProvider(Blocks.FENCE));
         this.modelShaper.register(Blocks.NETHER_BRICK_FENCE, new BlockRenderDispatcher__FenceModelProvider(Blocks.NETHER_BRICK_FENCE));
         this.modelShaper.register(Blocks.FENCE_GATE, new BlockRenderDispatcher__FenceGateModelProvider());
+        this.modelShaper.register(Blocks.FLOWER_POT, new BlockRenderDispatcher__FlowerPotModelProvider());
+        this.modelShaper.register(Blocks.DOUBLE_PLANT, new BlockRenderDispatcher__DoublePlantModelProvider());
+        this.modelShaper.register(Blocks.OAK_STAIRS, new BlockRenderDispatcher__StairsModelProvider(Blocks.OAK_STAIRS));
+        this.modelShaper.register(Blocks.STONE_STAIRS, new BlockRenderDispatcher__StairsModelProvider(Blocks.STONE_STAIRS));
+        this.modelShaper.register(Blocks.BRICK_STAIRS, new BlockRenderDispatcher__StairsModelProvider(Blocks.BRICK_STAIRS));
+        this.modelShaper.register(Blocks.STONE_BRICK_STAIRS, new BlockRenderDispatcher__StairsModelProvider(Blocks.STONE_BRICK_STAIRS));
+        this.modelShaper.register(Blocks.NETHER_BRICK_STAIRS, new BlockRenderDispatcher__StairsModelProvider(Blocks.NETHER_BRICK_STAIRS));
+        this.modelShaper.register(Blocks.SANDSTONE_STAIRS, new BlockRenderDispatcher__StairsModelProvider(Blocks.SANDSTONE_STAIRS));
+        this.modelShaper.register(Blocks.SPRUCE_STAIRS, new BlockRenderDispatcher__StairsModelProvider(Blocks.SPRUCE_STAIRS));
+        this.modelShaper.register(Blocks.BIRCH_STAIRS, new BlockRenderDispatcher__StairsModelProvider(Blocks.BIRCH_STAIRS));
+        this.modelShaper.register(Blocks.JUNGLE_STAIRS, new BlockRenderDispatcher__StairsModelProvider(Blocks.JUNGLE_STAIRS));
+        this.modelShaper.register(Blocks.QUARTZ_STAIRS, new BlockRenderDispatcher__StairsModelProvider(Blocks.QUARTZ_STAIRS));
+        this.modelShaper.register(Blocks.ACACIA_STAIRS, new BlockRenderDispatcher__StairsModelProvider(Blocks.ACACIA_STAIRS));
+        this.modelShaper.register(Blocks.DARK_OAK_STAIRS, new BlockRenderDispatcher__StairsModelProvider(Blocks.DARK_OAK_STAIRS));
         this.registerColoredBlockModels(Blocks.WOOL, "wool");
         this.registerColoredBlockModels(Blocks.STAINED_HARDENED_CLAY, "stained_hardened_clay");
         this.registerColoredBlockModels(Blocks.STAINED_GLASS, "stained_glass");
@@ -807,18 +859,6 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         }
     }
 
-    public void renderMovingBlock(Block var1, BlockPos var2, WorldView var3) {
-        int var4 = var1.getRenderType();
-        if (var4 != -1) {
-            BlockRenderer var5 = this.getRenderer(var1, var3.getBlockMetadata(var2), var3, var2);
-            var5.setWorld(var3);
-            var5.renderFaceAlways = true;
-            var5.tesselateInWorld(var1, var2);
-            var5.renderFaceAlways = false;
-            this.missingModel = false;
-        }
-    }
-
     public boolean render(Block var1, BlockPos var2, WorldView var3) {
         int var4 = var1.getRenderType();
         if (var4 == -1) {
@@ -855,7 +895,7 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
 
     public BlockRenderer getRenderer(Block var1, int var2, WorldView var3, BlockPos var4) {
         int var5 = var1.getRenderType();
-        if (var5 == 43) {
+        if (var5 == 3) {
             BakedModel var6 = this.modelShaper.getModel(var1, var2, var3, var4);
             this.missingModel = var6 == null;
             if (this.missingModel) {
@@ -871,7 +911,7 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
 
     public BlockRenderer getRenderer(Block var1, int var2) {
         int var3 = var1.getRenderType();
-        if (var3 == 43) {
+        if (var3 == 3) {
             BakedModel var4 = this.modelShaper.getModel(var1, var2);
             this.missingModel = var4 == null;
             if (this.missingModel) {
@@ -887,7 +927,7 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
 
     public void renderAsItem(Block var1, int var2, float var3) {
         int var4 = var1.getRenderType();
-        if (var4 != -1 && (var4 < this.renderers.size() || var4 == 43)) {
+        if (var4 != -1 && (var4 < this.renderers.size() || var4 == 3)) {
             BlockRenderer var5 = this.getRenderer(var1, var2);
             if (this.missingModel) {
                 var5.setForcedSprite(this.sprite);
@@ -903,16 +943,12 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
 
     public boolean isItem3d(Block var1, int var2) {
         int var3 = var1.getRenderType();
-        if (var3 == 43) {
+        if (var3 == 3) {
             BakedModel var4 = this.modelShaper.getModel(var1, var2);
             return var4 != null ? var4.isGui3d() : false;
         } else if (var3 == 0) {
             return true;
-        } else if (var3 == 10) {
-            return true;
-        } else if (var3 == 22) {
-            return true;
-        } else if (var3 == 16) {
+        } else if (var3 == 2) {
             return true;
         } else {
             return var3 == -1 ? false : false;

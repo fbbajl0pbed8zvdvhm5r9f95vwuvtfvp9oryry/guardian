@@ -42,7 +42,7 @@ public class VeinFeature extends Feature {
         double var13 = var3.getY() + var2.nextInt(3) - 2;
         double var15 = var3.getY() + var2.nextInt(3) - 2;
 
-        for (int var17 = 0; var17 <= this.size; var17++) {
+        for (int var17 = 0; var17 < this.size; var17++) {
             double var18 = var5 + (var7 - var5) * var17 / this.size;
             double var20 = var13 + (var15 - var13) * var17 / this.size;
             double var22 = var9 + (var11 - var9) * var17 / this.size;

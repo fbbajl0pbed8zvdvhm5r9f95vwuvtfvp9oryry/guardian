@@ -62,9 +62,15 @@ public class SelectWorldScreen extends Screen implements ConfirmationListener {
         this.gameModeTexts[WorldSettings__GameMode.SURVIVAL.getId()] = I18n.translate("gameMode.survival");
         this.gameModeTexts[WorldSettings__GameMode.CREATIVE.getId()] = I18n.translate("gameMode.creative");
         this.gameModeTexts[WorldSettings__GameMode.ADVENTURE.getId()] = I18n.translate("gameMode.adventure");
-        this.worldList = new SelectWorldScreen__WorldListWidget(this);
+        this.worldList = new SelectWorldScreen__WorldListWidget(this, this.minecraft);
         this.worldList.setScrollButtonIds(4, 5);
         this.addButtons();
+    }
+
+    @Override
+    public void handleMouse() {
+        super.handleMouse();
+        this.worldList.handleMouse();
     }
 
     private void getSaves() {

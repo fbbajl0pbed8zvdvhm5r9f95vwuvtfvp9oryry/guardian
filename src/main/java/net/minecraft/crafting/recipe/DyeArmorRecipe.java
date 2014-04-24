@@ -2,11 +2,11 @@ package net.minecraft.crafting.recipe;
 
 import com.google.common.collect.Lists;
 import java.util.ArrayList;
-import net.minecraft.block.ColoredBlock;
 import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ArmorItem__Tier;
+import net.minecraft.item.DyeColor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.world.World;
@@ -75,7 +75,7 @@ public class DyeArmorRecipe implements Recipe {
                         return null;
                     }
 
-                    float[] var17 = SheepEntity.DYE_COLORS[ColoredBlock.getBlockMetadataForItemMetadata(var8.getMetadata())];
+                    float[] var17 = SheepEntity.getColorRgb(DyeColor.byMetadata(var8.getMetadata()));
                     int var20 = (int)(var17[0] * 255.0F);
                     int var22 = (int)(var17[1] * 255.0F);
                     int var24 = (int)(var17[2] * 255.0F);

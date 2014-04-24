@@ -3,6 +3,7 @@ package net.minecraft.block;
 import java.util.Random;
 import net.minecraft.block.material.Material;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.item.DyeColor;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
@@ -72,12 +73,12 @@ public class OreBlock extends Block {
 
     @Override
     public int getDropItemMetadata(int var1) {
-        return this == Blocks.LAPIS_ORE ? 4 : 0;
+        return this == Blocks.LAPIS_ORE ? DyeColor.BLUE.getMetadata() : 0;
     }
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 }
 

@@ -8,9 +8,8 @@ import net.minecraft.block.PistonBaseBlock;
 import net.minecraft.block.entity.MovingBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.render.block.BlockModelRenderer;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
-import net.minecraft.client.render.block.PistonBaseRenderer;
-import net.minecraft.client.render.block.PistonHeadRenderer;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
@@ -21,8 +20,6 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public class MovingBlockRenderer extends BlockEntityRenderer {
     private final BlockRenderDispatcher blockRenderDispatcher = Minecraft.getInstance().getBlockRenderDispatcher();
-    private final PistonHeadRenderer headRenderer = (PistonHeadRenderer)this.blockRenderDispatcher.getRenderer(Blocks.PISTON_HEAD, 0, null, null);
-    private final PistonBaseRenderer baseRenderer = (PistonBaseRenderer)this.blockRenderDispatcher.getRenderer(Blocks.PISTON, 0, null, null);
 
     public void render(MovingBlockEntity var1, double var2, double var4, double var6, float var8) {
         Block var9 = var1.getMovedBlock();
@@ -48,19 +45,29 @@ public class MovingBlockRenderer extends BlockEntityRenderer {
                 (float)var6 - var11.getZ() + var1.getRenderOffsetZ(var8)
             );
             var10.color(1.0F, 1.0F, 1.0F);
-            this.baseRenderer.setWorld(this.getWorld());
             if (var9 == Blocks.PISTON_HEAD && var1.getProgress(var8) < 0.5F) {
-                this.headRenderer.setWorld(this.getWorld());
-                this.headRenderer.renderPistonHead(var9, var11, false);
+                BlockModelRenderer var15 = (BlockModelRenderer)this.blockRenderDispatcher
+                    .getRenderer(Blocks.PISTON_HEAD, this.getWorld().getBlockMetadata(var11), null, null);
+                var15.setWorld(this.getWorld());
+                var15.tesselateBlock(var9, var11);
             } else if (var1.isSource() && !var1.isExtending()) {
                 Blocks.PISTON_HEAD.setForcedSprite(((PistonBaseBlock)var9).getTopSprite());
-                this.headRenderer.setWorld(this.getWorld());
-                this.headRenderer.renderPistonHead(Blocks.PISTON_HEAD, var11, var1.getProgress(var8) < 0.5F);
+                BlockModelRenderer var14 = (BlockModelRenderer)this.blockRenderDispatcher
+                    .getRenderer(Blocks.PISTON_HEAD, this.getWorld().getBlockMetadata(var11), null, null);
+                var14.setWorld(this.getWorld());
+                var14.tesselateBlock(Blocks.PISTON_HEAD, var11);
                 Blocks.PISTON_HEAD.clearForcedSprite();
                 var10.offset((float)var2 - var11.getX(), (float)var4 - var11.getY(), (float)var6 - var11.getZ());
-                this.baseRenderer.renderExtendedPistonBase(var9, var11);
+                BlockModelRenderer var13 = (BlockModelRenderer)this.blockRenderDispatcher
+                    .getRenderer(Blocks.PISTON, this.getWorld().getBlockMetadata(var11) | 8, null, null);
+                var13.tesselateBlock(var9, var11);
             } else {
-                this.blockRenderDispatcher.renderMovingBlock(var9, var11, this.getWorld());
+                BlockModelRenderer var12 = (BlockModelRenderer)this.blockRenderDispatcher
+                    .getRenderer(Blocks.PISTON, this.getWorld().getBlockMetadata(var11), null, null);
+                var12.setWorld(this.getWorld());
+                var12.setRenderFaceAlways(true);
+                var12.tesselateBlock(var9, var11);
+                var12.setRenderFaceAlways(false);
             }
 
             var10.offset(0.0, 0.0, 0.0);

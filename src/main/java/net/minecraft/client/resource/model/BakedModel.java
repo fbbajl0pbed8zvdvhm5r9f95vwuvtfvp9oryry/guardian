@@ -35,12 +35,23 @@ public class BakedModel {
         }
     }
 
-    public void bakeFaces(Vector3d var1, Matrix4d var2) {
-        Vector3d var3 = new Vector3d(1.0, 1.0, 1.0);
+    public void calculateTextureCoords() {
+        for (List var2 : this.faces) {
+            for (BakedQuad var4 : var2) {
+                var4.calculateTextureCoords();
+            }
+        }
+    }
 
-        for (List var5 : this.faces) {
-            for (BakedQuad var7 : var5) {
-                var7.rotate(var1, var2, var3);
+    public void bakeFaces(Vector3d var1, Matrix4d var2, boolean var3) {
+        Vector3d var4 = new Vector3d(1.0, 1.0, 1.0);
+
+        for (List var6 : this.faces) {
+            for (BakedQuad var8 : var6) {
+                var8.rotate(var1, var2, var4);
+                if (var3) {
+                    var8.calculateTextureCoords();
+                }
             }
         }
     }

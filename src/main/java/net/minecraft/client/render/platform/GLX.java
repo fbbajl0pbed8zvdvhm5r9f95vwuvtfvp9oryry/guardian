@@ -46,6 +46,7 @@ public class GLX {
     private static boolean useMultitextureArb;
     public static int GL_TEXTURE0;
     public static int GL_TEXTURE1;
+    public static int GL_TEXTURE2;
     private static boolean useTextureEnvCombineArb;
     public static int GL_COMBINE;
     public static int GL_INTERPOLATE;
@@ -80,10 +81,12 @@ public class GLX {
             glCapsInfo = glCapsInfo + "Using ARB_multitexture.\n";
             GL_TEXTURE0 = 33984;
             GL_TEXTURE1 = 33985;
+            GL_TEXTURE2 = 33986;
         } else {
             glCapsInfo = glCapsInfo + "Using GL 1.3 multitexturing.\n";
             GL_TEXTURE0 = 33984;
             GL_TEXTURE1 = 33985;
+            GL_TEXTURE2 = 33986;
         }
 
         if (useTextureEnvCombineArb) {

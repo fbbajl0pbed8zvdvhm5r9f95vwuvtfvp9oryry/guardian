@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.language.I18n;
@@ -14,15 +15,15 @@ import net.minecraft.entity.Entities__SpawnEggData;
 class StatsScreen__EntityStatsListWidget extends ListWidget {
     private final List entries;
 
-    public StatsScreen__EntityStatsListWidget(StatsScreen var1) {
-        super(StatsScreen.m_1149380(var1), var1.width, var1.height, 32, var1.height - 64, StatsScreen.m_8318801(var1).fontHeight * 4);
+    public StatsScreen__EntityStatsListWidget(StatsScreen var1, Minecraft var2) {
+        super(var2, var1.width, var1.height, 32, var1.height - 64, StatsScreen.m_8318801(var1).fontHeight * 4);
         this.f_5723317 = var1;
         this.entries = Lists.newArrayList();
         this.setRenderSelectionHighlight(false);
 
-        for (Entities__SpawnEggData var3 : Entities.SPAWN_EGG_DATA.values()) {
-            if (StatsScreen.m_1540510(var1).get(var3.killEntityStat) > 0 || StatsScreen.m_1540510(var1).get(var3.entityKilledByStat) > 0) {
-                this.entries.add(var3);
+        for (Entities__SpawnEggData var4 : Entities.SPAWN_EGG_DATA.values()) {
+            if (StatsScreen.m_1540510(var1).get(var4.killEntityStat) > 0 || StatsScreen.m_1540510(var1).get(var4.entityKilledByStat) > 0) {
+                this.entries.add(var4);
             }
         }
     }

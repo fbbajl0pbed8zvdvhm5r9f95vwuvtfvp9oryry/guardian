@@ -21,6 +21,8 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.border.WorldBorder;
 
 public abstract class AbstractCommand implements Command {
     private static final Pattern UUID_PATTERN = Pattern.compile("[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}");
@@ -70,10 +72,11 @@ public abstract class AbstractCommand implements Command {
 
     public static BlockPos parseBlockPos(CommandSource var0, String[] var1, int var2, boolean var3) {
         BlockPos var4 = var0.getCommandSourceBlockPos();
+        WorldBorder var5 = var0.getCommandSourceWorld().getWorldBorder();
         return new BlockPos(
-            parseCoordinate(var4.getX(), var1[var2 + 0], -30000000, 30000000, var3),
+            parseCoordinate(var4.getX(), var1[var2 + 0], MathHelper.floor(var5.getMinX()), MathHelper.floor(var5.getMaxX()), var3),
             parseCoordinate(var4.getY(), var1[var2 + 1], 0, 256, false),
-            parseCoordinate(var4.getZ(), var1[var2 + 2], -30000000, 30000000, var3)
+            parseCoordinate(var4.getZ(), var1[var2 + 2], MathHelper.floor(var5.getMinZ()), MathHelper.floor(var5.getMaxZ()), var3)
         );
     }
 

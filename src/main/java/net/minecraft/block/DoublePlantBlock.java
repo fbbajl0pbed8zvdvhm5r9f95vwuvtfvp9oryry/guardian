@@ -1,10 +1,17 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.DirectionProperty;
+import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.LivingEntity;
@@ -21,7 +28,23 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class DoublePlantBlock extends PlantBlock implements Fertilizable {
-    public static final String[] TEXTURES = new String[]{"sunflower", "syringa", "grass", "fern", "rose", "paeonia"};
+    private static final List MODEL_VARIANTS = Lists.newArrayList(
+        "sunflower_bottom",
+        "sunflower_top",
+        "syringa_bottom",
+        "syringa_top",
+        "grass_bottom",
+        "grass_top",
+        "fern_bottom",
+        "fern_top",
+        "rose_bottom",
+        "rose_top",
+        "paeonia_bottom",
+        "paeonia_top"
+    );
+    public static EnumProperty VARIANT = EnumProperty.of("variant", DoublePlantBlock__Variant.class);
+    public static EnumProperty HALF = EnumProperty.of("half", DoublePlantBlock__Half.class);
+    public static DirectionProperty FACING = DirectionProperty.of("facing", new DoublePlantBlock__7023945());
     @Environment(EnvType.CLIENT)
     private Sprite[] bottomSprites;
     @Environment(EnvType.CLIENT)
@@ -38,7 +61,12 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
 
     @Override
     public int getRenderType() {
-        return 40;
+        return 3;
+    }
+
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     @Override
@@ -89,7 +117,7 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
         }
 
         int var4 = getVariant(var1);
-        return var4 != 3 && var4 != 2 ? Item.byBlock(this) : null;
+        return var4 != DoublePlantBlock__Variant.FERN.getId() && var4 != DoublePlantBlock__Variant.GRASS.getId() ? Item.byBlock(this) : null;
     }
 
     @Override
@@ -108,7 +136,24 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(Direction var1, int var2) {
-        return !isBottomHalf(var2) && var2 < this.bottomSprites.length ? this.bottomSprites[var2 & 7] : this.bottomSprites[0];
+        if (var1 == Direction.UP) {
+            return !isBottomHalf(var2) && var2 < this.bottomSprites.length ? this.bottomSprites[var2 & 7] : this.topSprites[var2 & 7];
+        } else if (var1 == Direction.NORTH) {
+            return this.sunflowerSprite[0];
+        } else {
+            return var1 == Direction.SOUTH ? this.sunflowerSprite[1] : this.bottomSprites[var2 & 7];
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Sprite getSprite(WorldView var1, BlockPos var2, Direction var3) {
+        int var4 = var1.getBlockMetadata(var2);
+        if (isBottomHalf(var4)) {
+            var4 = var4 & 8 | var1.getBlockMetadata(var2.down());
+        }
+
+        return this.getSprite(var3, var4);
     }
 
     @Environment(EnvType.CLIENT)
@@ -120,7 +165,9 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
     @Override
     public int getColor(WorldView var1, BlockPos var2) {
         int var3 = this.getVariant(var1, var2);
-        return var3 != 2 && var3 != 3 ? 16777215 : var1.getBiome(var2).getGrassColor(var2);
+        return var3 != DoublePlantBlock__Variant.GRASS.getId() && var3 != DoublePlantBlock__Variant.FERN.getId()
+            ? 16777215
+            : var1.getBiome(var2).getGrassColor(var2);
     }
 
     public void place(World var1, BlockPos var2, int var3, int var4) {
@@ -152,7 +199,7 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
                 if (!var4.abilities.creativeMode) {
                     int var5 = var1.getBlockMetadata(var2.down());
                     int var6 = getVariant(var5);
-                    if (var6 != 3 && var6 != 2) {
+                    if (var6 != DoublePlantBlock__Variant.FERN.getId() && var6 != DoublePlantBlock__Variant.GRASS.getId()) {
                         var1.breakBlock(var2.down(), true);
                     } else {
                         if (!var1.isClient && var4.getItemInHand() != null && var4.getItemInHand().getItem() == Items.SHEARS) {
@@ -174,14 +221,14 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
 
     private boolean onMinedByPlayer(World var1, BlockPos var2, int var3, PlayerEntity var4) {
         int var5 = getVariant(var3);
-        if (var5 != 3 && var5 != 2) {
+        if (var5 != DoublePlantBlock__Variant.FERN.getId() && var5 != DoublePlantBlock__Variant.GRASS.getId()) {
             return false;
         }
 
         var4.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)]);
-        byte var6 = 1;
-        if (var5 == 3) {
-            var6 = 2;
+        int var6 = TallPlantBlock__Type.GRASS.getId();
+        if (var5 == DoublePlantBlock__Variant.FERN.getId()) {
+            var6 = TallPlantBlock__Type.FERN.getId();
         }
 
         this.dropItem(var1, var2, new ItemStack(Blocks.TALLGRASS, 2, var6));
@@ -197,12 +244,13 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
-        this.bottomSprites = new Sprite[TEXTURES.length];
-        this.topSprites = new Sprite[TEXTURES.length];
+        this.bottomSprites = new Sprite[DoublePlantBlock__Variant.values().length];
+        this.topSprites = new Sprite[DoublePlantBlock__Variant.values().length];
 
         for (int var2 = 0; var2 < this.bottomSprites.length; var2++) {
-            this.bottomSprites[var2] = var1.registerSprite("double_plant_" + TEXTURES[var2] + "_bottom");
-            this.topSprites[var2] = var1.registerSprite("double_plant_" + TEXTURES[var2] + "_top");
+            DoublePlantBlock__Variant var3 = DoublePlantBlock__Variant.byId(var2);
+            this.bottomSprites[var2] = var1.registerSprite("double_plant_" + var3.getKey() + "_bottom");
+            this.topSprites[var2] = var1.registerSprite("double_plant_" + var3.getKey() + "_top");
         }
 
         this.sunflowerSprite = new Sprite[2];
@@ -221,7 +269,7 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
     @Override
     public boolean canGrow(World var1, BlockPos var2, boolean var3) {
         int var4 = this.getVariant(var1, var2);
-        return var4 != 2 && var4 != 3;
+        return var4 != DoublePlantBlock__Variant.GRASS.getId() && var4 != DoublePlantBlock__Variant.FERN.getId();
     }
 
     @Override
@@ -233,6 +281,38 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
     public void grow(World var1, Random var2, BlockPos var3) {
         int var4 = this.getVariant(var1, var3);
         this.dropItem(var1, var3, new ItemStack(this, 1, var4));
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, HALF, FACING, VARIANT);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        boolean var5 = isBottomHalf(var3);
+        int var6 = var5 ? var3 : var1.getBlockMetadata(var2.up());
+        int var7 = var5 ? var1.getBlockMetadata(var2.down()) : var3;
+        var4.put(HALF, var5 ? DoublePlantBlock__Half.UPPER : DoublePlantBlock__Half.LOWER);
+        var4.put(FACING, Direction.byIdHorizontal(var6 & 7));
+        var4.put(VARIANT, DoublePlantBlock__Variant.byId(getVariant(var7)));
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        int var2 = 0;
+        if (var1.get(HALF) == DoublePlantBlock__Half.UPPER) {
+            var2 |= 8;
+            var2 |= ((Direction)var1.get(FACING)).getIdHorizontal();
+        } else {
+            var2 |= ((DoublePlantBlock__Variant)var1.get(VARIANT)).getId();
+        }
+
+        return var2;
     }
 }
 

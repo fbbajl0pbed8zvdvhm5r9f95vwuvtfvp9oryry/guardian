@@ -43,7 +43,7 @@ public class NetherChunkGenerator implements ChunkSource {
     private final FirePatchFeature firePatch = new FirePatchFeature();
     private final UpsideDownGlowstoneClusterFeature upsideDownGlowstoneCluster = new UpsideDownGlowstoneClusterFeature();
     private final GlowstoneClusterFeature glowstoneCluster = new GlowstoneClusterFeature();
-    private final Feature quartzOreVein = new VeinFeature(Blocks.QUARTZ_ORE, 13, Blocks.NETHERRACK);
+    private final Feature quartzOreVein = new VeinFeature(Blocks.QUARTZ_ORE, 14, Blocks.NETHERRACK);
     private final LiquidPocketFeature exposedLavaPocket = new LiquidPocketFeature(Blocks.FLOWING_LAVA, true);
     private final LiquidPocketFeature lavaPocket = new LiquidPocketFeature(Blocks.FLOWING_LAVA, false);
     private final PlantFeature brownMushroom = new PlantFeature(Blocks.BROWN_MUSHROOM);

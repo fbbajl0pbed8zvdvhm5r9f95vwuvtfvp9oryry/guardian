@@ -3,6 +3,7 @@ package net.minecraft.world.gen.structure;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.StoneSlabBlock__Variant;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
@@ -76,13 +77,13 @@ public class StrongholdPieces__ChestCorridor extends StrongholdPieces__Stronghol
         this.generateEntrance(var1, var2, var3, this.entranceType, 1, 1, 0);
         this.generateEntrance(var1, var2, var3, StrongholdPieces__StrongholdPiece__EntranceType.OPENING, 1, 1, 6);
         this.fillWithOutline(var1, var3, 3, 1, 2, 3, 1, 4, Blocks.STONE_BRICKS, Blocks.STONE_BRICKS, false);
-        this.setBlockWithMetadata(var1, Blocks.STONE_SLAB, 5, 3, 1, 1, var3);
-        this.setBlockWithMetadata(var1, Blocks.STONE_SLAB, 5, 3, 1, 5, var3);
-        this.setBlockWithMetadata(var1, Blocks.STONE_SLAB, 5, 3, 2, 2, var3);
-        this.setBlockWithMetadata(var1, Blocks.STONE_SLAB, 5, 3, 2, 4, var3);
+        this.setBlockWithMetadata(var1, Blocks.STONE_SLAB, StoneSlabBlock__Variant.SMOOTHBRICK.getId(), 3, 1, 1, var3);
+        this.setBlockWithMetadata(var1, Blocks.STONE_SLAB, StoneSlabBlock__Variant.SMOOTHBRICK.getId(), 3, 1, 5, var3);
+        this.setBlockWithMetadata(var1, Blocks.STONE_SLAB, StoneSlabBlock__Variant.SMOOTHBRICK.getId(), 3, 2, 2, var3);
+        this.setBlockWithMetadata(var1, Blocks.STONE_SLAB, StoneSlabBlock__Variant.SMOOTHBRICK.getId(), 3, 2, 4, var3);
 
         for (int var4 = 2; var4 <= 4; var4++) {
-            this.setBlockWithMetadata(var1, Blocks.STONE_SLAB, 5, 2, 1, var4, var3);
+            this.setBlockWithMetadata(var1, Blocks.STONE_SLAB, StoneSlabBlock__Variant.SMOOTHBRICK.getId(), 2, 1, var4, var3);
         }
 
         if (!this.hasChest && var3.contains(new BlockPos(this.transformX(3, 3), this.transformY(2), this.transformZ(3, 3)))) {

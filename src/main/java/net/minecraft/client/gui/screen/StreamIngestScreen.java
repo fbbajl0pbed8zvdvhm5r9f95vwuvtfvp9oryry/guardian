@@ -18,13 +18,19 @@ public class StreamIngestScreen extends Screen {
     @Override
     public void init() {
         this.title = I18n.translate("options.stream.ingest.title");
-        this.ingest = new StreamIngestScreen__IngestList(this);
+        this.ingest = new StreamIngestScreen__IngestList(this, this.minecraft);
         if (!this.minecraft.getTwitchStream().isIngestTesting()) {
             this.minecraft.getTwitchStream().startIngestTesting();
         }
 
         this.buttons.add(new ButtonWidget(1, this.width / 2 - 155, this.height - 24 - 6, 150, 20, I18n.translate("gui.done")));
         this.buttons.add(new ButtonWidget(2, this.width / 2 + 5, this.height - 24 - 6, 150, 20, I18n.translate("options.stream.ingest.reset")));
+    }
+
+    @Override
+    public void handleMouse() {
+        super.handleMouse();
+        this.ingest.handleMouse();
     }
 
     @Override

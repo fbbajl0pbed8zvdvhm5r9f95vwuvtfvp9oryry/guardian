@@ -39,8 +39,14 @@ public class LanguageOptionsScreen extends Screen {
                 )
             );
         this.buttons.add(this.doneButton = new OptionButtonWidget(6, this.width / 2 - 155 + 160, this.height - 38, I18n.translate("gui.done")));
-        this.languageSelectionListWidget = new LanguageOptionsScreen__LanguageSelectionListWidget(this);
+        this.languageSelectionListWidget = new LanguageOptionsScreen__LanguageSelectionListWidget(this, this.minecraft);
         this.languageSelectionListWidget.setScrollButtonIds(7, 8);
+    }
+
+    @Override
+    public void handleMouse() {
+        super.handleMouse();
+        this.languageSelectionListWidget.handleMouse();
     }
 
     @Override

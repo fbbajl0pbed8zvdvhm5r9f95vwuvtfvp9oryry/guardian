@@ -1,6 +1,7 @@
 package net.minecraft.client.resource.skin;
 
 import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.minecraft.InsecureTextureException;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -18,9 +19,16 @@ class SkinManager__8974155 implements Runnable {
     @Override
     public void run() {
         Map var1 = SkinManager.m_5208288(this.f_3144091).getTextures(this.f_1936746, this.f_6632001);
-        if (var1.isEmpty()) {
-            GameProfile var2 = SkinManager.m_5208288(this.f_3144091).fillProfileProperties(this.f_1936746);
-            var1.putAll(SkinManager.m_5208288(this.f_3144091).getTextures(var2, false));
+
+        try {
+            var1.putAll(SkinManager.m_5208288(this.f_3144091).getTextures(this.f_1936746, this.f_6632001));
+        } catch (InsecureTextureException var3) {
+        }
+
+        if (var1.isEmpty() && this.f_1936746.getId().equals(Minecraft.getInstance().getSession().getProfile().getId())) {
+            var1.putAll(
+                SkinManager.m_5208288(this.f_3144091).getTextures(SkinManager.m_5208288(this.f_3144091).fillProfileProperties(this.f_1936746, false), false)
+            );
         }
 
         Minecraft.getInstance().execute(new SkinManager__56792324__0060781(this, var1));

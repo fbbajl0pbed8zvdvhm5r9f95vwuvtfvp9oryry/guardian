@@ -146,6 +146,10 @@ public abstract class ResourcePackEntry implements EntryListWidget__Entry {
     }
 
     @Override
+    public void renderOutOfBounds(int var1, int var2, int var3) {
+    }
+
+    @Override
     public void mouseReleased(int var1, int var2, int var3, int var4, int var5, int var6) {
     }
 }

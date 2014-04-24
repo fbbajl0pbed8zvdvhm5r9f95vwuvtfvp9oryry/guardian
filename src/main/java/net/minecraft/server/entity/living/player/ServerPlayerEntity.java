@@ -121,7 +121,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     private int spawnProtectionTicks = 60;
     private PlayerEntity__ChatVisibility chatVisibility;
     private boolean chatColors = true;
-    private long lastActionTime = 0L;
+    private long lastActionTime = System.currentTimeMillis();
     private Entity camera = null;
     private int menuId;
     public boolean useItemCooldown;
@@ -143,7 +143,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         this.stepHeight = 0.0F;
         this.refreshPositionAndAngles(var5, 0.0F, 0.0F);
 
-        while (!var2.getCollisions(this, this.getShape()).isEmpty()) {
+        while (!var2.getCollisions(this, this.getShape()).isEmpty() && this.y < 255.0) {
             this.setPosition(this.x, this.y + 1.0, this.z);
         }
     }
@@ -258,12 +258,6 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             }
         }
 
-        if (this.lastActionTime > 0L
-            && this.server.getPlayerIdleTimeout() > 0
-            && MinecraftServer.getTimeMillis() - this.lastActionTime > this.server.getPlayerIdleTimeout() * 1000 * 60) {
-            this.networkHandler.disconnect("You have been idle for too long!");
-        }
-
         Entity var7 = this.getCamera();
         if (var7 != this) {
             if (!var7.isAlive()) {
@@ -328,35 +322,33 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     protected void updateExploredBiomes() {
         Biome var1 = this.world.getBiome(new BlockPos(MathHelper.floor(this.x), 0, MathHelper.floor(this.z)));
-        if (var1 != null) {
-            String var2 = var1.name;
-            AchievementProgress var3 = (AchievementProgress)this.getStats().getProgress(Achievements.ENTER_ALL_BIOMES);
-            if (var3 == null) {
-                var3 = (AchievementProgress)this.getStats().setProgress(Achievements.ENTER_ALL_BIOMES, new AchievementProgress());
-            }
+        String var2 = var1.name;
+        AchievementProgress var3 = (AchievementProgress)this.getStats().getProgress(Achievements.ENTER_ALL_BIOMES);
+        if (var3 == null) {
+            var3 = (AchievementProgress)this.getStats().setProgress(Achievements.ENTER_ALL_BIOMES, new AchievementProgress());
+        }
 
-            var3.add(var2);
-            if (this.getStats().hasParentAchievement(Achievements.ENTER_ALL_BIOMES) && var3.size() == Biome.EXPLORABLE.size()) {
-                HashSet var4 = Sets.newHashSet(Biome.EXPLORABLE);
+        var3.add(var2);
+        if (this.getStats().hasParentAchievement(Achievements.ENTER_ALL_BIOMES) && var3.size() >= Biome.EXPLORABLE.size()) {
+            HashSet var4 = Sets.newHashSet(Biome.EXPLORABLE);
 
-                for (String var6 : var3) {
-                    Iterator var7 = var4.iterator();
+            for (String var6 : var3) {
+                Iterator var7 = var4.iterator();
 
-                    while (var7.hasNext()) {
-                        Biome var8 = (Biome)var7.next();
-                        if (var8.name.equals(var6)) {
-                            var7.remove();
-                        }
-                    }
-
-                    if (var4.isEmpty()) {
-                        break;
+                while (var7.hasNext()) {
+                    Biome var8 = (Biome)var7.next();
+                    if (var8.name.equals(var6)) {
+                        var7.remove();
                     }
                 }
 
                 if (var4.isEmpty()) {
-                    this.incrementStat(Achievements.ENTER_ALL_BIOMES);
+                    break;
                 }
+            }
+
+            if (var4.isEmpty()) {
+                this.incrementStat(Achievements.ENTER_ALL_BIOMES);
             }
         }
     }
@@ -918,6 +910,10 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         } else {
             super.attack(var1);
         }
+    }
+
+    public long getLastActionTime() {
+        return this.lastActionTime;
     }
 }
 

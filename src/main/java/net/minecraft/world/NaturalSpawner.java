@@ -44,7 +44,7 @@ public final class NaturalSpawner {
                         ChunkPos var14 = new ChunkPos(var11 + var8, var12 + var9);
                         if (!this.mobSpawningChunks.contains(var14)) {
                             var5++;
-                            if (!var13) {
+                            if (!var13 && var1.getWorldBorder().contains(var14)) {
                                 this.mobSpawningChunks.add(var14);
                             }
                         }
@@ -61,7 +61,7 @@ public final class NaturalSpawner {
                 int var42 = var1.getEntityCount(var41.getType());
                 int var43 = var41.getCap() * var5 / MOB_CAPACITY_CHUNK_AREA;
                 if (var42 <= var43) {
-                    label123:
+                    label125:
                     for (ChunkPos var15 : this.mobSpawningChunks) {
                         BlockPos var16 = getRandomPosInChunk(var1, var15.x, var15.z);
                         int var17 = var16.getX();
@@ -111,7 +111,7 @@ public final class NaturalSpawner {
                                                 var1.addEntity(var33);
                                                 var28 = var33.initialize(var1.getLocalDifficulty(new BlockPos(var33)), var28);
                                                 if (var21 >= var33.getLimitPerChunk()) {
-                                                    continue label123;
+                                                    continue label125;
                                                 }
                                             }
 
@@ -139,6 +139,10 @@ public final class NaturalSpawner {
     }
 
     public static boolean isValidSpawnPos(MobCategory var0, World var1, BlockPos var2) {
+        if (!var1.getWorldBorder().contains(var2)) {
+            return false;
+        }
+
         Block var3 = var1.getBlock(var2);
         if (var0.getSpawnableMaterial() == Material.WATER) {
             return var3.getMaterial().isLiquid() && var1.getBlock(var2.down()).getMaterial().isLiquid() && !var1.getBlock(var2.up()).isSolid();
