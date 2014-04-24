@@ -1,10 +1,16 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.BooleanProperty;
+import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -36,6 +42,8 @@ public class LeverBlock extends Block {
         "on_floor_e",
         "on_ceil_n"
     );
+    public static final EnumProperty FACING = EnumProperty.of("facing", LeverBlock__Facing.class);
+    public static final BooleanProperty POWERED = BooleanProperty.of("powered");
 
     protected LeverBlock() {
         super(Material.DECORATION);
@@ -70,22 +78,12 @@ public class LeverBlock extends Block {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 
     @Override
     public boolean canBePlaced(World var1, BlockPos var2, Direction var3) {
-        if (var3 == Direction.DOWN && var1.getBlock(var2.up()).isSolid()) {
-            return true;
-        } else if (var3 == Direction.UP && World.hasSolidTop(var1, var2.down())) {
-            return true;
-        } else if (var3 == Direction.NORTH && var1.getBlock(var2.south()).isSolid()) {
-            return true;
-        } else if (var3 == Direction.SOUTH && var1.getBlock(var2.north()).isSolid()) {
-            return true;
-        } else {
-            return var3 == Direction.WEST && var1.getBlock(var2.east()).isSolid() ? true : var3 == Direction.EAST && var1.getBlock(var2.west()).isSolid();
-        }
+        return var3 == Direction.UP && World.hasSolidTop(var1, var2.down()) ? true : var1.getBlock(var2.offset(var3.getOpposite())).isSolid();
     }
 
     @Override
@@ -337,6 +335,32 @@ public class LeverBlock extends Block {
     @Override
     public boolean isSignalSource() {
         return true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        var4.put(FACING, LeverBlock__Facing.byId(var3 & 7));
+        var4.put(POWERED, (var3 & 8) > 0);
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        int var2 = 0;
+        var2 |= ((LeverBlock__Facing)var1.get(FACING)).getId();
+        if ((Boolean)var1.get(POWERED)) {
+            var2 |= 8;
+        }
+
+        return var2;
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, FACING, POWERED);
     }
 }
 

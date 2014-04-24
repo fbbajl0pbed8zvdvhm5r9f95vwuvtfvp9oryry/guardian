@@ -16,8 +16,6 @@ import net.minecraft.world.World;
 
 public class BlockItem extends Item {
     protected final Block block;
-    @Environment(EnvType.CLIENT)
-    private Sprite blockSprite;
 
     public BlockItem(Block var1) {
         this.block = var1;
@@ -31,13 +29,13 @@ public class BlockItem extends Item {
     @Environment(EnvType.CLIENT)
     @Override
     public int getAtlasType() {
-        return this.block.getItemSpriteName() != null ? 1 : 0;
+        return 0;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(int var1) {
-        return this.blockSprite != null ? this.blockSprite : this.block.getSprite(Direction.UP);
+        return this.block.getSprite(Direction.UP);
     }
 
     @Override
@@ -123,6 +121,11 @@ public class BlockItem extends Item {
         return var1.canPlace(this.block, var2, false, var3, null, var5);
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+    }
+
     @Override
     public String getTranslationKey(ItemStack var1) {
         return this.block.getTranslationKey();
@@ -143,15 +146,6 @@ public class BlockItem extends Item {
     @Override
     public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
         this.block.addToCreativeMenu(var1, var2, var3);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerSprites(SpriteRegistry var1) {
-        String var2 = this.block.getItemSpriteName();
-        if (var2 != null) {
-            this.blockSprite = var1.registerSprite(var2);
-        }
     }
 }
 

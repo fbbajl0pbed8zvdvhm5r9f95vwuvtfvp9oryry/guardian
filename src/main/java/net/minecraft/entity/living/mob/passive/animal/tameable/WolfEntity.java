@@ -3,7 +3,6 @@ package net.minecraft.entity.living.mob.passive.animal.tameable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.block.ColoredBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
@@ -31,6 +30,7 @@ import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
+import net.minecraft.item.DyeColor;
 import net.minecraft.item.FoodItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -101,7 +101,7 @@ public class WolfEntity extends TameableEntity {
         super.registerSyncedData();
         this.syncedData.register(18, new Float(this.getHealth()));
         this.syncedData.register(19, new Byte((byte)0));
-        this.syncedData.register(20, new Byte((byte)ColoredBlock.getBlockMetadataForItemMetadata(1)));
+        this.syncedData.register(20, new Byte((byte)DyeColor.RED.getId()));
     }
 
     @Override
@@ -113,7 +113,7 @@ public class WolfEntity extends TameableEntity {
     public void writeCustomNbt(NbtCompound var1) {
         super.writeCustomNbt(var1);
         var1.putBoolean("Angry", this.isAngry());
-        var1.putByte("CollarColor", (byte)this.getCollarColor());
+        var1.putByte("CollarColor", (byte)this.getCollarColor().getMetadata());
     }
 
     @Override
@@ -121,7 +121,7 @@ public class WolfEntity extends TameableEntity {
         super.readCustomNbt(var1);
         this.setAngry(var1.getBoolean("Angry"));
         if (var1.contains("CollarColor", 99)) {
-            this.setCollarColor(var1.getByte("CollarColor"));
+            this.setCollarColor(DyeColor.byMetadata(var1.getByte("CollarColor")));
         }
     }
 
@@ -297,7 +297,7 @@ public class WolfEntity extends TameableEntity {
                         return true;
                     }
                 } else if (var2.getItem() == Items.DYE) {
-                    int var4 = ColoredBlock.getBlockMetadataForItemMetadata(var2.getMetadata());
+                    DyeColor var4 = DyeColor.byMetadata(var2.getMetadata());
                     if (var4 != this.getCollarColor()) {
                         this.setCollarColor(var4);
                         if (!var1.abilities.creativeMode && --var2.size <= 0) {
@@ -394,12 +394,12 @@ public class WolfEntity extends TameableEntity {
         }
     }
 
-    public int getCollarColor() {
-        return this.syncedData.getByte(20) & 15;
+    public DyeColor getCollarColor() {
+        return DyeColor.byMetadata(this.syncedData.getByte(20) & 15);
     }
 
-    public void setCollarColor(int var1) {
-        this.syncedData.update(20, (byte)(var1 & 15));
+    public void setCollarColor(DyeColor var1) {
+        this.syncedData.update(20, (byte)(var1.getMetadata() & 15));
     }
 
     public WolfEntity makeChild(PassiveEntity var1) {

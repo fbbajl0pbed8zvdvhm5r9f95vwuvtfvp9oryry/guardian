@@ -104,7 +104,7 @@ public class StreamUnavailableScreen extends Screen {
                     case UNKNOWN:
                     case LIBRARY_FAILURE:
                     case INITIALIZATION_FAILURE:
-                        this.m_42386135("http://mojang.atlassian.net/browse/MC");
+                        this.m_42386135("http://bugs.mojang.com/browse/MC");
                 }
             }
 

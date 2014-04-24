@@ -1,10 +1,13 @@
 package net.minecraft.client.gui.widget;
 
+import com.google.common.base.Predicate;
+import com.google.common.base.Predicates;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.world.OverworldGeneratorOptionsWidget__Controller;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.util.math.MathHelper;
@@ -12,9 +15,10 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class TextFieldWidget extends GuiElement {
+    private final int id;
     private final TextRenderer textRenderer;
-    private final int x;
-    private final int y;
+    public int x;
+    public int y;
     private final int width;
     private final int height;
     private String text = "";
@@ -30,13 +34,20 @@ public class TextFieldWidget extends GuiElement {
     private int editableColor = 14737632;
     private int uneditableColor = 7368816;
     private boolean visible = true;
+    private OverworldGeneratorOptionsWidget__Controller controller;
+    private Predicate filter = Predicates.alwaysTrue();
 
-    public TextFieldWidget(TextRenderer var1, int var2, int var3, int var4, int var5) {
-        this.textRenderer = var1;
-        this.x = var2;
-        this.y = var3;
-        this.width = var4;
-        this.height = var5;
+    public TextFieldWidget(int var1, TextRenderer var2, int var3, int var4, int var5, int var6) {
+        this.id = var1;
+        this.textRenderer = var2;
+        this.x = var3;
+        this.y = var4;
+        this.width = var5;
+        this.height = var6;
+    }
+
+    public void setController(OverworldGeneratorOptionsWidget__Controller var1) {
+        this.controller = var1;
     }
 
     public void tick() {
@@ -44,13 +55,15 @@ public class TextFieldWidget extends GuiElement {
     }
 
     public void setText(String var1) {
-        if (var1.length() > this.maxLength) {
-            this.text = var1.substring(0, this.maxLength);
-        } else {
-            this.text = var1;
-        }
+        if (this.filter.apply(var1)) {
+            if (var1.length() > this.maxLength) {
+                this.text = var1.substring(0, this.maxLength);
+            } else {
+                this.text = var1;
+            }
 
-        this.setCursorToEnd();
+            this.setCursorToEnd();
+        }
     }
 
     public String getText() {
@@ -61,6 +74,10 @@ public class TextFieldWidget extends GuiElement {
         int var1 = this.selectionStart < this.selectionEnd ? this.selectionStart : this.selectionEnd;
         int var2 = this.selectionStart < this.selectionEnd ? this.selectionEnd : this.selectionStart;
         return this.text.substring(var1, var2);
+    }
+
+    public void setFilter(Predicate var1) {
+        this.filter = var1;
     }
 
     public void write(String var1) {
@@ -86,8 +103,13 @@ public class TextFieldWidget extends GuiElement {
             var2 = var2 + this.text.substring(var5);
         }
 
-        this.text = var2;
-        this.moveCursor(var4 - this.selectionEnd + var7);
+        if (this.filter.apply(var2)) {
+            this.text = var2;
+            this.moveCursor(var4 - this.selectionEnd + var7);
+            if (this.controller != null) {
+                this.controller.setValue(this.id, this.text);
+            }
+        }
     }
 
     public void eraseWords(int var1) {
@@ -121,8 +143,16 @@ public class TextFieldWidget extends GuiElement {
                 if (var2) {
                     this.moveCursor(var1);
                 }
+
+                if (this.controller != null) {
+                    this.controller.setValue(this.id, this.text);
+                }
             }
         }
+    }
+
+    public int getId() {
+        return this.id;
     }
 
     public int getWordSkipPosition(int var1) {

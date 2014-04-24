@@ -101,10 +101,10 @@ public class CreateWorldScreen extends Screen {
         this.allowCommandsButton.visible = false;
         this.buttons.add(this.customizeButton = new ButtonWidget(8, this.width / 2 + 5, 120, 150, 20, I18n.translate("selectWorld.customizeType")));
         this.customizeButton.visible = false;
-        this.displayNameField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 60, 200, 20);
+        this.displayNameField = new TextFieldWidget(9, this.textRenderer, this.width / 2 - 100, 60, 200, 20);
         this.displayNameField.setFocused(true);
         this.displayNameField.setText(this.worldName);
-        this.seedField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 60, 200, 20);
+        this.seedField = new TextFieldWidget(10, this.textRenderer, this.width / 2 - 100, 60, 200, 20);
         this.seedField.setText(this.seed);
         this.setScreen(this.moreOptionsOpen);
         this.getSaveDirectoryName();
@@ -277,7 +277,11 @@ public class CreateWorldScreen extends Screen {
                 this.allowCommands = !this.allowCommands;
                 this.updateSettingsLabels();
             } else if (var1.id == 8) {
-                this.minecraft.openScreen(new CustomizeFlatWorldScreen(this, this.generatorOptions));
+                if (WorldGeneratorType.BY_ID[this.generatorType] == WorldGeneratorType.FLAT) {
+                    this.minecraft.openScreen(new CustomizeFlatWorldScreen(this, this.generatorOptions));
+                } else {
+                    this.minecraft.openScreen(new CustomizeWorldScreen(this, this.generatorOptions));
+                }
             }
         }
     }
@@ -289,11 +293,15 @@ public class CreateWorldScreen extends Screen {
     private void setScreen(boolean var1) {
         this.moreOptionsOpen = var1;
         this.gameMode.visible = !this.moreOptionsOpen;
-        this.generateStructures.visible = this.moreOptionsOpen;
+        this.generateStructures.visible = this.moreOptionsOpen && WorldGeneratorType.BY_ID[this.generatorType] != WorldGeneratorType.CUSTOMIZED;
         this.bonusChestButton.visible = this.moreOptionsOpen;
         this.mapTypeButton.visible = this.moreOptionsOpen;
         this.allowCommandsButton.visible = this.moreOptionsOpen;
-        this.customizeButton.visible = this.moreOptionsOpen && WorldGeneratorType.BY_ID[this.generatorType] == WorldGeneratorType.FLAT;
+        this.customizeButton.visible = this.moreOptionsOpen
+            && (
+                WorldGeneratorType.BY_ID[this.generatorType] == WorldGeneratorType.FLAT
+                    || WorldGeneratorType.BY_ID[this.generatorType] == WorldGeneratorType.CUSTOMIZED
+            );
         if (this.moreOptionsOpen) {
             this.moreWorldOptions.message = I18n.translate("gui.done");
         } else {
@@ -336,7 +344,10 @@ public class CreateWorldScreen extends Screen {
         if (this.moreOptionsOpen) {
             this.drawString(this.textRenderer, I18n.translate("selectWorld.enterSeed"), this.width / 2 - 100, 47, -6250336);
             this.drawString(this.textRenderer, I18n.translate("selectWorld.seedInfo"), this.width / 2 - 100, 85, -6250336);
-            this.drawString(this.textRenderer, I18n.translate("selectWorld.mapFeatures.info"), this.width / 2 - 150, 122, -6250336);
+            if (WorldGeneratorType.BY_ID[this.generatorType] != WorldGeneratorType.CUSTOMIZED) {
+                this.drawString(this.textRenderer, I18n.translate("selectWorld.mapFeatures.info"), this.width / 2 - 150, 122, -6250336);
+            }
+
             this.drawString(this.textRenderer, I18n.translate("selectWorld.allowCommands.info"), this.width / 2 - 150, 172, -6250336);
             this.seedField.render();
             if (WorldGeneratorType.BY_ID[this.generatorType].hasInfo()) {

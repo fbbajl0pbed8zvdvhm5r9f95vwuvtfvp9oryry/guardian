@@ -1,6 +1,8 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -8,6 +10,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BrewingStandBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
@@ -24,12 +29,16 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class BrewingStandBlock extends BlockWithBlockEntity {
     protected static final List MODEL_VARIANTS = Lists.newArrayList(
         "empty", "bottles_1", "bottles_2", "bottles_3", "bottles_12", "bottles_13", "bottles_23", "bottles_123"
     );
-    private Random random = new Random();
+    public static final BooleanProperty[] HAS_BOTTLE = new BooleanProperty[]{
+        BooleanProperty.of("has_bottle_0"), BooleanProperty.of("has_bottle_1"), BooleanProperty.of("has_bottle_2")
+    };
+    private final Random random = new Random();
     @Environment(EnvType.CLIENT)
     private Sprite baseSprite;
 
@@ -44,7 +53,7 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 
     @Override
@@ -182,6 +191,37 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+
+        for (int var5 = 0; var5 < 3; var5++) {
+            var4.put(HAS_BOTTLE[var5], (var3 & 1 << var5) > 0);
+        }
+
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        int var2 = 0;
+
+        for (int var3 = 0; var3 < 3; var3++) {
+            if ((Boolean)var1.get(HAS_BOTTLE[var3])) {
+                var2 |= 1 << var3;
+            }
+        }
+
+        return var2;
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, HAS_BOTTLE[0], HAS_BOTTLE[1], HAS_BOTTLE[2]);
     }
 }
 

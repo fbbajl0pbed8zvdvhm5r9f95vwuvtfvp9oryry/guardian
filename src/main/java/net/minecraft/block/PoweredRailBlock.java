@@ -1,14 +1,21 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.BooleanProperty;
+import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class PoweredRailBlock extends AbstractRailBlock {
     private static final List MODEL_VARIANTS = Lists.newArrayList(
@@ -25,6 +32,8 @@ public class PoweredRailBlock extends AbstractRailBlock {
         "active_raised_n",
         "active_raised_s"
     );
+    protected static final EnumProperty SHAPE = EnumProperty.of("shape", AbstractRailBlock__Shape.class, new PoweredRailBlock__17890923());
+    private static final BooleanProperty POWERED = BooleanProperty.of("powered");
     @Environment(EnvType.CLIENT)
     protected Sprite sprite;
 
@@ -169,6 +178,32 @@ public class PoweredRailBlock extends AbstractRailBlock {
                 var1.updateNeighbors(var2.up(), this);
             }
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        var4.put(SHAPE, AbstractRailBlock__Shape.byId(var3 & 7));
+        var4.put(POWERED, (var3 & 8) > 0);
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        int var2 = 0;
+        var2 |= ((AbstractRailBlock__Shape)var1.get(SHAPE)).getId();
+        if ((Boolean)var1.get(POWERED)) {
+            var2 |= 8;
+        }
+
+        return var2;
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, SHAPE, POWERED);
     }
 }
 

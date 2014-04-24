@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.ConfirmationListener;
 import net.minecraft.client.options.ServerList;
+import net.minecraft.client.options.ServerListEntry__ResourcePackStatus;
 
 @Environment(EnvType.CLIENT)
 class ClientPlayNetworkHandler__42536472 implements ConfirmationListener {
@@ -17,7 +18,7 @@ class ClientPlayNetworkHandler__42536472 implements ConfirmationListener {
     public void confirmResult(boolean var1, int var2) {
         ClientPlayNetworkHandler.m_25152050(this.f_68590807, Minecraft.getInstance());
         if (ClientPlayNetworkHandler.m_68124937(this.f_68590807).getCurrentServerEntry() != null) {
-            ClientPlayNetworkHandler.m_68124937(this.f_68590807).getCurrentServerEntry().setAcceptsTextures(var1);
+            ClientPlayNetworkHandler.m_68124937(this.f_68590807).getCurrentServerEntry().setResourcePackStatus(ServerListEntry__ResourcePackStatus.ENABLED);
             ServerList.update(ClientPlayNetworkHandler.m_68124937(this.f_68590807).getCurrentServerEntry());
         }
 

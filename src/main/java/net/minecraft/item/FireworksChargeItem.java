@@ -106,10 +106,10 @@ public class FireworksChargeItem extends Item {
                 var4 = false;
                 boolean var10 = false;
 
-                for (int var11 = 0; var11 < 16; var11++) {
+                for (int var11 = 0; var11 < DyeItem.COLORS.length; var11++) {
                     if (var9 == DyeItem.COLORS[var11]) {
                         var10 = true;
-                        var5 = var5 + I18n.translate("item.fireworksCharge." + DyeItem.TRANSLATION_KEYS[var11]);
+                        var5 = var5 + I18n.translate("item.fireworksCharge." + DyeColor.byMetadata(var11).getName());
                         break;
                     }
                 }
@@ -138,7 +138,7 @@ public class FireworksChargeItem extends Item {
                 for (int var12 = 0; var12 < 16; var12++) {
                     if (var21 == DyeItem.COLORS[var12]) {
                         var22 = true;
-                        var16 = var16 + I18n.translate("item.fireworksCharge." + DyeItem.TRANSLATION_KEYS[var12]);
+                        var16 = var16 + I18n.translate("item.fireworksCharge." + DyeColor.byMetadata(var12).getName());
                         break;
                     }
                 }

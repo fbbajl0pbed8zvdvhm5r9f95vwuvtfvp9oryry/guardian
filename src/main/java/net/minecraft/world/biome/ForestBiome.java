@@ -3,7 +3,8 @@ package net.minecraft.world.biome;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.FlowerBlock;
+import net.minecraft.block.DoublePlantBlock__Variant;
+import net.minecraft.block.FlowerBlock__Type;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -72,15 +73,11 @@ public class ForestBiome extends Biome {
     }
 
     @Override
-    public String getRandomFlower(Random var1, BlockPos var2) {
+    public FlowerBlock__Type getRandomFlower(Random var1, BlockPos var2) {
         if (this.variant == 1) {
             double var3 = MathHelper.clamp((1.0 + FOLIAGE_NOISE.getValue(var2.getX() / 48.0, var2.getZ() / 48.0)) / 2.0, 0.0, 0.9999);
-            int var5 = (int)(var3 * FlowerBlock.RED_TYPES.length);
-            if (var5 == 1) {
-                var5 = 0;
-            }
-
-            return FlowerBlock.RED_TYPES[var5];
+            FlowerBlock__Type var5 = FlowerBlock__Type.values()[(int)(var3 * FlowerBlock__Type.values().length)];
+            return var5 == FlowerBlock__Type.BLUE_ORCHID ? FlowerBlock__Type.POPPY : var5;
         } else {
             return super.getRandomFlower(var1, var2);
         }
@@ -116,11 +113,11 @@ public class ForestBiome extends Biome {
         for (int var12 = 0; var12 < var11; var12++) {
             int var13 = var2.nextInt(3);
             if (var13 == 0) {
-                DOUBLE_PLANT.setVariant(1);
+                DOUBLE_PLANT.setVariant(DoublePlantBlock__Variant.SYRINGA);
             } else if (var13 == 1) {
-                DOUBLE_PLANT.setVariant(4);
+                DOUBLE_PLANT.setVariant(DoublePlantBlock__Variant.ROSE);
             } else if (var13 == 2) {
-                DOUBLE_PLANT.setVariant(5);
+                DOUBLE_PLANT.setVariant(DoublePlantBlock__Variant.PAEONIA);
             }
 
             for (int var14 = 0; var14 < 5; var14++) {

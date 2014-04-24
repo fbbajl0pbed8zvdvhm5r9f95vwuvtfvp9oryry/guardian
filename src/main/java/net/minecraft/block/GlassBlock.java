@@ -36,7 +36,7 @@ public class GlassBlock extends TransparentBlock {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 }
 

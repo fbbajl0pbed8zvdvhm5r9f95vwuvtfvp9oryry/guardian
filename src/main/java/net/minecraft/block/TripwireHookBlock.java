@@ -1,19 +1,58 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.BooleanProperty;
+import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class TripwireHookBlock extends Block {
+    private static final List MODEL_VARIANTS = Lists.newArrayList(
+        "north",
+        "south",
+        "west",
+        "east",
+        "attached_north",
+        "attached_south",
+        "attached_west",
+        "attached_east",
+        "attached_suspended_north",
+        "attached_suspended_south",
+        "attached_suspended_west",
+        "attached_suspended_east",
+        "powered_north",
+        "powered_south",
+        "powered_west",
+        "powered_east",
+        "attached_powered_north",
+        "attached_powered_south",
+        "attached_powered_west",
+        "attached_powered_east",
+        "attached_suspended_powered_north",
+        "attached_suspended_powered_south",
+        "attached_suspended_powered_west",
+        "attached_suspended_powered_east"
+    );
+    public static final DirectionProperty FACING = DirectionProperty.of("facing", new TripwireHookBlock__51038765());
+    public static final BooleanProperty POWERED = BooleanProperty.of("powered");
+    public static final BooleanProperty ATTACHED = BooleanProperty.of("attached");
+
     public TripwireHookBlock() {
         super(Material.DECORATION);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
@@ -37,13 +76,22 @@ public class TripwireHookBlock extends Block {
 
     @Override
     public int getRenderType() {
-        return 29;
+        return 3;
+    }
+
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(Direction var1, int var2) {
-        return this.sprite;
+        if (var1 == Direction.NORTH) {
+            return Blocks.PLANKS.getSprite(var1, 0);
+        } else {
+            return var1 == Direction.SOUTH ? Blocks.TRIPWIRE.getSprite(var1, 0) : this.sprite;
+        }
     }
 
     @Override
@@ -53,46 +101,23 @@ public class TripwireHookBlock extends Block {
 
     @Override
     public boolean canBePlaced(World var1, BlockPos var2, Direction var3) {
-        if (var3 == Direction.NORTH && var1.getBlock(var2.south()).isSolid()) {
-            return true;
-        } else if (var3 == Direction.SOUTH && var1.getBlock(var2.north()).isSolid()) {
-            return true;
-        } else {
-            return var3 == Direction.WEST && var1.getBlock(var2.east()).isSolid() ? true : var3 == Direction.EAST && var1.getBlock(var2.west()).isSolid();
-        }
+        return var3.getAxis().isHorizontal() && var1.getBlock(var2.offset(var3.getOpposite())).isSolid();
     }
 
     @Override
     public boolean canBePlaced(World var1, BlockPos var2) {
-        if (var1.getBlock(var2.west()).isSolid()) {
-            return true;
-        } else if (var1.getBlock(var2.east()).isSolid()) {
-            return true;
-        } else {
-            return var1.getBlock(var2.north()).isSolid() ? true : var1.getBlock(var2.south()).isSolid();
+        for (Direction var6 : Direction__Plane.HORIZONTAL.get()) {
+            if (var1.getBlock(var2.offset(var6)).isSolid()) {
+                return true;
+            }
         }
+
+        return false;
     }
 
     @Override
     public int getPlacementMetadata(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7) {
-        int var8 = 0;
-        if (var3 == Direction.NORTH && var1.isSolidBlockingCube(var2.south(), true)) {
-            var8 = Direction.NORTH.getIdHorizontal();
-        }
-
-        if (var3 == Direction.SOUTH && var1.isSolidBlockingCube(var2.north(), true)) {
-            var8 = Direction.SOUTH.getIdHorizontal();
-        }
-
-        if (var3 == Direction.WEST && var1.isSolidBlockingCube(var2.east(), true)) {
-            var8 = Direction.WEST.getIdHorizontal();
-        }
-
-        if (var3 == Direction.EAST && var1.isSolidBlockingCube(var2.west(), true)) {
-            var8 = Direction.EAST.getIdHorizontal();
-        }
-
-        return var8;
+        return var3.getIdHorizontal();
     }
 
     @Override
@@ -226,15 +251,18 @@ public class TripwireHookBlock extends Block {
     public void updateShape(WorldView var1, BlockPos var2) {
         int var3 = var1.getBlockMetadata(var2) & 3;
         float var4 = 0.1875F;
-        Direction var5 = Direction.byIdHorizontal(var3);
-        if (var5 == Direction.EAST) {
-            this.setShape(0.0F, 0.2F, 0.5F - var4, var4 * 2.0F, 0.8F, 0.5F + var4);
-        } else if (var5 == Direction.WEST) {
-            this.setShape(1.0F - var4 * 2.0F, 0.2F, 0.5F - var4, 1.0F, 0.8F, 0.5F + var4);
-        } else if (var5 == Direction.SOUTH) {
-            this.setShape(0.5F - var4, 0.2F, 0.0F, 0.5F + var4, 0.8F, var4 * 2.0F);
-        } else if (var5 == Direction.NORTH) {
-            this.setShape(0.5F - var4, 0.2F, 1.0F - var4 * 2.0F, 0.5F + var4, 0.8F, 1.0F);
+        switch (Direction.byIdHorizontal(var3)) {
+            case EAST:
+                this.setShape(0.0F, 0.2F, 0.5F - var4, var4 * 2.0F, 0.8F, 0.5F + var4);
+                break;
+            case WEST:
+                this.setShape(1.0F - var4 * 2.0F, 0.2F, 0.5F - var4, 1.0F, 0.8F, 0.5F + var4);
+                break;
+            case SOUTH:
+                this.setShape(0.5F - var4, 0.2F, 0.0F, 0.5F + var4, 0.8F, var4 * 2.0F);
+                break;
+            case NORTH:
+                this.setShape(0.5F - var4, 0.2F, 1.0F - var4 * 2.0F, 0.5F + var4, 0.8F, 1.0F);
         }
     }
 
@@ -277,7 +305,38 @@ public class TripwireHookBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
-        return BlockLayer.TRANSLUCENT;
+        return BlockLayer.CUTOUT_MIPPED;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        var4.put(FACING, Direction.byIdHorizontal(var3 & 3));
+        var4.put(POWERED, (var3 & 8) > 0);
+        var4.put(ATTACHED, (var3 & 4) > 0);
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        int var2 = 0;
+        var2 |= ((Direction)var1.get(FACING)).getIdHorizontal();
+        if ((Boolean)var1.get(POWERED)) {
+            var2 |= 8;
+        }
+
+        if ((Boolean)var1.get(ATTACHED)) {
+            var2 |= 4;
+        }
+
+        return var2;
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, FACING, POWERED, ATTACHED);
     }
 }
 

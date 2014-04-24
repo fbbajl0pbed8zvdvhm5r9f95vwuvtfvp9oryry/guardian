@@ -20,7 +20,7 @@ public class BarrierBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(Direction var1, int var2) {
-        return Blocks.REDSTONE_BLOCK.getSprite(var1, var2);
+        return Blocks.REDSTONE_BLOCK.getSprite(var1);
     }
 
     @Override
@@ -41,12 +41,6 @@ public class BarrierBlock extends Block {
 
     @Override
     public void dropItems(World var1, BlockPos var2, int var3, float var4, int var5) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public String getItemSpriteName() {
-        return "barrier";
     }
 }
 

@@ -72,13 +72,16 @@ public class GameProfileCache {
             var2 = var4.getTime();
         }
 
-        String var6 = var1.getName().toLowerCase(Locale.ROOT);
+        String var7 = var1.getName().toLowerCase(Locale.ROOT);
         GameProfileCache__Entry var5 = new GameProfileCache__Entry(this, var1, var2, null);
         if (this.profilesByUuid.containsKey(var3)) {
+            GameProfileCache__Entry var6 = (GameProfileCache__Entry)this.profilesByUuid.get(var3);
+            this.profilesByName.remove(var6.getProfile().getName().toLowerCase(Locale.ROOT));
+            this.profilesByName.put(var1.getName().toLowerCase(Locale.ROOT), var5);
             this.saveQueue.remove(var1);
         } else {
             this.profilesByUuid.put(var3, var5);
-            this.profilesByName.put(var6, var5);
+            this.profilesByName.put(var7, var5);
         }
 
         this.saveQueue.addFirst(var1);
@@ -113,6 +116,11 @@ public class GameProfileCache {
     public String[] getNames() {
         ArrayList var1 = Lists.newArrayList(this.profilesByName.keySet());
         return var1.toArray(new String[var1.size()]);
+    }
+
+    public GameProfile get(UUID var1) {
+        GameProfileCache__Entry var2 = (GameProfileCache__Entry)this.profilesByUuid.get(var1);
+        return var2 == null ? null : var2.getProfile();
     }
 
     private GameProfileCache__Entry getEntry(UUID var1) {

@@ -15,6 +15,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
+import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.options.ServerListEntry;
 import net.minecraft.client.render.texture.DynamicTexture;
@@ -32,13 +33,14 @@ public class ServerListEntryWidget implements EntryListWidget__Entry {
     private static final ThreadPoolExecutor EXECUTOR = new ScheduledThreadPoolExecutor(
         5, new ThreadFactoryBuilder().setNameFormat("Server Pinger #%d").setDaemon(true).build()
     );
+    private static final Identifier UNKNOWN_SERVER_LOCATION = new Identifier("textures/misc/unknown_server.png");
+    private static final Identifier SERVER_SELECTION_LOCATION = new Identifier("textures/gui/server_selection.png");
     private final MultiplayerScreen screen;
     private final Minecraft minecraft;
     private final ServerListEntry entry;
-    private long lastClickTime;
+    private final Identifier iconIdentifier;
     private String icon;
     private DynamicTexture iconTexture;
-    private Identifier iconIdentifier;
 
     protected ServerListEntryWidget(MultiplayerScreen var1, ServerListEntry var2) {
         this.screen = var1;
@@ -58,8 +60,8 @@ public class ServerListEntryWidget implements EntryListWidget__Entry {
             EXECUTOR.submit(new ServerListEntryWidget__23781818(this));
         }
 
-        boolean var10 = this.entry.protocol > 14;
-        boolean var11 = this.entry.protocol < 14;
+        boolean var10 = this.entry.protocol > 15;
+        boolean var11 = this.entry.protocol < 15;
         boolean var12 = var10 || var11;
         this.minecraft.textRenderer.draw(this.entry.name, var2 + 32 + 3, var3 + 1, 16777215);
         List var13 = this.minecraft.textRenderer.split(this.entry.motd, var4 - 32 - 2);
@@ -68,9 +70,9 @@ public class ServerListEntryWidget implements EntryListWidget__Entry {
             this.minecraft.textRenderer.draw((String)var13.get(var14), var2 + 32 + 3, var3 + 12 + this.minecraft.textRenderer.fontHeight * var14, 8421504);
         }
 
-        String var22 = var12 ? Formatting.DARK_RED + this.entry.version : this.entry.status;
-        int var15 = this.minecraft.textRenderer.getWidth(var22);
-        this.minecraft.textRenderer.draw(var22, var2 + var4 - var15 - 15 - 2, var3 + 1, 8421504);
+        String var24 = var12 ? Formatting.DARK_RED + this.entry.version : this.entry.status;
+        int var15 = this.minecraft.textRenderer.getWidth(var24);
+        this.minecraft.textRenderer.draw(var24, var2 + var4 - var15 - 15 - 2, var3 + 1, 8421504);
         byte var16 = 0;
         String var18 = null;
         int var17;
@@ -120,10 +122,9 @@ public class ServerListEntryWidget implements EntryListWidget__Entry {
         }
 
         if (this.iconTexture != null) {
-            this.minecraft.getTextureManager().bind(this.iconIdentifier);
-            GL11.glEnable(3042);
-            GuiElement.drawTexture(var2, var3, 0.0F, 0.0F, 32, 32, 32.0F, 32.0F);
-            GL11.glDisable(3042);
+            this.drawIcon(var2, var3, this.iconIdentifier);
+        } else {
+            this.drawIcon(var2, var3, UNKNOWN_SERVER_LOCATION);
         }
 
         int var20 = var7 - var2;
@@ -133,6 +134,48 @@ public class ServerListEntryWidget implements EntryListWidget__Entry {
         } else if (var20 >= var4 - var15 - 15 - 2 && var20 <= var4 - 15 - 2 && var21 >= 0 && var21 <= 8) {
             this.screen.setTooltip(var18);
         }
+
+        if (this.minecraft.options.touchscreen || var9) {
+            this.minecraft.getTextureManager().bind(SERVER_SELECTION_LOCATION);
+            GuiElement.fill(var2, var3, var2 + 32, var3 + 32, -1601138544);
+            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            int var22 = var7 - var2;
+            int var23 = var8 - var3;
+            if (this.m_83024103()) {
+                if (var22 < 32 && var22 > 16) {
+                    GuiElement.drawTexture(var2, var3, 0.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+                } else {
+                    GuiElement.drawTexture(var2, var3, 0.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                }
+            }
+
+            if (this.screen.canMoveUp(this, var1)) {
+                if (var22 < 16 && var23 < 16) {
+                    GuiElement.drawTexture(var2, var3, 96.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+                } else {
+                    GuiElement.drawTexture(var2, var3, 96.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                }
+            }
+
+            if (this.screen.canMoveDown(this, var1)) {
+                if (var22 < 16 && var23 > 16) {
+                    GuiElement.drawTexture(var2, var3, 64.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+                } else {
+                    GuiElement.drawTexture(var2, var3, 64.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                }
+            }
+        }
+    }
+
+    protected void drawIcon(int var1, int var2, Identifier var3) {
+        this.minecraft.getTextureManager().bind(var3);
+        GL11.glEnable(3042);
+        GuiElement.drawTexture(var1, var2, 0.0F, 0.0F, 32, 32, 32.0F, 32.0F);
+        GL11.glDisable(3042);
+    }
+
+    private boolean m_83024103() {
+        return true;
     }
 
     private void loadServerIcon() {
@@ -173,13 +216,30 @@ public class ServerListEntryWidget implements EntryListWidget__Entry {
 
     @Override
     public boolean mouseClicked(int var1, int var2, int var3, int var4, int var5, int var6) {
-        this.screen.moveToServer(var1);
-        if (Minecraft.getTime() - this.lastClickTime < 250L) {
-            this.screen.connect();
+        if (var5 <= 32) {
+            if (var5 < 32 && var5 > 16 && this.m_83024103()) {
+                this.screen.moveToServer(var1);
+                this.screen.connect();
+                return true;
+            }
+
+            if (var5 < 16 && var6 < 16 && this.screen.canMoveUp(this, var1)) {
+                this.screen.moveUp(this, var1, Screen.isShiftDown());
+                return true;
+            }
+
+            if (var5 < 16 && var6 > 16 && this.screen.canMoveDown(this, var1)) {
+                this.screen.moveDown(this, var1, Screen.isShiftDown());
+                return true;
+            }
         }
 
-        this.lastClickTime = Minecraft.getTime();
+        this.screen.moveToServer(var1);
         return false;
+    }
+
+    @Override
+    public void renderOutOfBounds(int var1, int var2, int var3) {
     }
 
     @Override

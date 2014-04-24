@@ -11,16 +11,13 @@ import java.util.Map.Entry;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
-import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.Resource;
 import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.client.resource.metadata.AnimationMetadata;
 import net.minecraft.client.resource.metadata.TextureMetadata;
-import net.minecraft.item.Item;
+import net.minecraft.client.texture.SpriteSource;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -42,10 +39,11 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
     private int anisotropicFiltering = 1;
     private final TextureAtlasSprite missingSprite = new TextureAtlasSprite("missingno");
 
-    public TextureAtlas(int var1, String var2) {
+    public TextureAtlas(int var1, String var2, SpriteSource var3) {
         this.type = var1;
         this.path = var2;
-        this.registerSprites();
+        this.sourcedSprites.clear();
+        var3.registerSprites(this);
     }
 
     private void loadMissingTexture() {
@@ -85,9 +83,9 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
         int var4 = Integer.MAX_VALUE;
 
         for (Entry var6 : this.sourcedSprites.entrySet()) {
-            Identifier var7 = new Identifier((String)var6.getKey());
-            TextureAtlasSprite var8 = (TextureAtlasSprite)var6.getValue();
-            Identifier var9 = this.getResourceId(var7, 0);
+            TextureAtlasSprite var7 = (TextureAtlasSprite)var6.getValue();
+            Identifier var8 = new Identifier(var7.getName());
+            Identifier var9 = this.getResourceId(var8, 0);
 
             try {
                 Resource var10 = var1.getResource(var9);
@@ -106,7 +104,7 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
 
                     for (int var39 : var13) {
                         if (var39 > 0 && var39 < var11.length - 1 && var11[var39] == null) {
-                            Identifier var16 = this.getResourceId(var7, var39);
+                            Identifier var16 = this.getResourceId(var8, var39);
 
                             try {
                                 var11[var39] = ImageIO.read(var1.getResource(var16).asStream());
@@ -118,7 +116,7 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
                 }
 
                 AnimationMetadata var37 = (AnimationMetadata)var10.getMetadata("animation");
-                var8.load(var11, var37, this.anisotropicFiltering > 1.0F);
+                var7.load(var11, var37, this.anisotropicFiltering > 1.0F);
             } catch (RuntimeException var22) {
                 LOGGER.error("Unable to parse metadata from " + var9, var22);
                 continue;
@@ -127,8 +125,8 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
                 continue;
             }
 
-            var4 = Math.min(var4, Math.min(var8.getWidth(), var8.getHeight()));
-            var3.registerSprite(var8);
+            var4 = Math.min(var4, Math.min(var7.getWidth(), var7.getHeight()));
+            var3.registerSprite(var7);
         }
 
         int var24 = MathHelper.log2(var4);
@@ -195,26 +193,6 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
         return var2 == 0
             ? new Identifier(var1.getNamespace(), String.format("%s/%s%s", this.path, var1.getPath(), ".png"))
             : new Identifier(var1.getNamespace(), String.format("%s/mipmaps/%s.%d%s", this.path, var1.getPath(), var2, ".png"));
-    }
-
-    private void registerSprites() {
-        this.sourcedSprites.clear();
-        if (this.type == 0) {
-            for (Block var2 : Block.REGISTRY) {
-                if (var2.getMaterial() != Material.AIR && var2.getRenderType() != -1) {
-                    var2.registerSprites(this);
-                }
-            }
-
-            Minecraft.getInstance().worldRenderer.registerSprites(this);
-            EntityRenderDispatcher.INSTANCE.registerSprites(this);
-        }
-
-        for (Item var4 : Item.REGISTRY) {
-            if (var4 != null && var4.getAtlasType() == this.type) {
-                var4.registerSprites(this);
-            }
-        }
     }
 
     public TextureAtlasSprite getSprite(String var1) {

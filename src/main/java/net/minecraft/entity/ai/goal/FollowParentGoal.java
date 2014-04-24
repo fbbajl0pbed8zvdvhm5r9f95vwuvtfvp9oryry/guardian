@@ -48,6 +48,10 @@ public class FollowParentGoal extends Goal {
 
     @Override
     public boolean shouldContinue() {
+        if (this.childAnimal.getBreedingAge() >= 0) {
+            return false;
+        }
+
         if (!this.parentAnimalEntity.isAlive()) {
             return false;
         }

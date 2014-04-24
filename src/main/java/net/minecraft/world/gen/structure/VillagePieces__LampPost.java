@@ -3,6 +3,7 @@ package net.minecraft.world.gen.structure;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Blocks;
+import net.minecraft.item.DyeColor;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
@@ -36,7 +37,7 @@ public class VillagePieces__LampPost extends VillagePieces__VillagePiece {
         this.setBlockWithMetadata(var1, Blocks.FENCE, 0, 1, 0, 0, var3);
         this.setBlockWithMetadata(var1, Blocks.FENCE, 0, 1, 1, 0, var3);
         this.setBlockWithMetadata(var1, Blocks.FENCE, 0, 1, 2, 0, var3);
-        this.setBlockWithMetadata(var1, Blocks.WOOL, 15, 1, 3, 0, var3);
+        this.setBlockWithMetadata(var1, Blocks.WOOL, DyeColor.WHITE.getMetadata(), 1, 3, 0, var3);
         this.setBlockWithMetadata(var1, Blocks.TORCH, 0, 0, 3, 0, var3);
         this.setBlockWithMetadata(var1, Blocks.TORCH, 0, 1, 3, 1, var3);
         this.setBlockWithMetadata(var1, Blocks.TORCH, 0, 2, 3, 0, var3);

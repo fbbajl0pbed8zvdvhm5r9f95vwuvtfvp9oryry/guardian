@@ -104,6 +104,11 @@ public class PlayerModel extends HumanoidModel {
         this.rightSleeve.render(0.0625F);
     }
 
+    public void renderLeftArm() {
+        this.leftArm.render(0.0625F);
+        this.leftSleeve.render(0.0625F);
+    }
+
     @Override
     public void setVisible(boolean var1) {
         super.setVisible(var1);

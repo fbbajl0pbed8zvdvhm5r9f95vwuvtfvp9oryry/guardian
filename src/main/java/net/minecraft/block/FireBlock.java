@@ -1,10 +1,17 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
@@ -16,6 +23,192 @@ import net.minecraft.world.WorldView;
 import net.minecraft.world.dimension.TheEndDimension;
 
 public class FireBlock extends Block {
+    private static final List MODEL_VARIANTS = Lists.newArrayList(
+        "floor",
+        "u1",
+        "u2",
+        "s",
+        "w",
+        "ws",
+        "n",
+        "ns",
+        "nw",
+        "nws",
+        "e",
+        "es",
+        "ew",
+        "ews",
+        "en",
+        "ens",
+        "enw",
+        "enws",
+        "u1s",
+        "u1w",
+        "u1ws",
+        "u1n",
+        "u1ns",
+        "u1nw",
+        "u1nws",
+        "u1e",
+        "u1es",
+        "u1ew",
+        "u1ews",
+        "u1en",
+        "u1ens",
+        "u1enw",
+        "u1enws",
+        "u2s",
+        "u2w",
+        "u2ws",
+        "u2n",
+        "u2ns",
+        "u2nw",
+        "u2nws",
+        "u2e",
+        "u2es",
+        "u2ew",
+        "u2ews",
+        "u2en",
+        "u2ens",
+        "u2enw",
+        "u2enws",
+        "s_alt",
+        "w_alt",
+        "ws_alt",
+        "n_alt",
+        "ns_alt",
+        "nw_alt",
+        "nws_alt",
+        "e_alt",
+        "es_alt",
+        "ew_alt",
+        "ews_alt",
+        "en_alt",
+        "ens_alt",
+        "enw_alt",
+        "enws_alt",
+        "u1s_alt",
+        "u1w_alt",
+        "u1ws_alt",
+        "u1n_alt",
+        "u1ns_alt",
+        "u1nw_alt",
+        "u1nws_alt",
+        "u1e_alt",
+        "u1es_alt",
+        "u1ew_alt",
+        "u1ews_alt",
+        "u1en_alt",
+        "u1ens_alt",
+        "u1enw_alt",
+        "u1enws_alt",
+        "u2s_alt",
+        "u2w_alt",
+        "u2ws_alt",
+        "u2n_alt",
+        "u2ns_alt",
+        "u2nw_alt",
+        "u2nws_alt",
+        "u2e_alt",
+        "u2es_alt",
+        "u2ew_alt",
+        "u2ews_alt",
+        "u2en_alt",
+        "u2ens_alt",
+        "u2enw_alt",
+        "u2enws_alt",
+        "s_flip",
+        "w_flip",
+        "ws_flip",
+        "n_flip",
+        "ns_flip",
+        "nw_flip",
+        "nws_flip",
+        "e_flip",
+        "es_flip",
+        "ew_flip",
+        "ews_flip",
+        "en_flip",
+        "ens_flip",
+        "enw_flip",
+        "enws_flip",
+        "u1s_flip",
+        "u1w_flip",
+        "u1ws_flip",
+        "u1n_flip",
+        "u1ns_flip",
+        "u1nw_flip",
+        "u1nws_flip",
+        "u1e_flip",
+        "u1es_flip",
+        "u1ew_flip",
+        "u1ews_flip",
+        "u1en_flip",
+        "u1ens_flip",
+        "u1enw_flip",
+        "u1enws_flip",
+        "u2s_flip",
+        "u2w_flip",
+        "u2ws_flip",
+        "u2n_flip",
+        "u2ns_flip",
+        "u2nw_flip",
+        "u2nws_flip",
+        "u2e_flip",
+        "u2es_flip",
+        "u2ew_flip",
+        "u2ews_flip",
+        "u2en_flip",
+        "u2ens_flip",
+        "u2enw_flip",
+        "u2enws_flip",
+        "s_alt_flip",
+        "w_alt_flip",
+        "ws_alt_flip",
+        "n_alt_flip",
+        "ns_alt_flip",
+        "nw_alt_flip",
+        "nws_alt_flip",
+        "e_alt_flip",
+        "es_alt_flip",
+        "ew_alt_flip",
+        "ews_alt_flip",
+        "en_alt_flip",
+        "ens_alt_flip",
+        "enw_alt_flip",
+        "enws_alt_flip",
+        "u1s_alt_flip",
+        "u1w_alt_flip",
+        "u1ws_alt_flip",
+        "u1n_alt_flip",
+        "u1ns_alt_flip",
+        "u1nw_alt_flip",
+        "u1nws_alt_flip",
+        "u1e_alt_flip",
+        "u1es_alt_flip",
+        "u1ew_alt_flip",
+        "u1ews_alt_flip",
+        "u1en_alt_flip",
+        "u1ens_alt_flip",
+        "u1enw_alt_flip",
+        "u1enws_alt_flip",
+        "u2s_alt_flip",
+        "u2w_alt_flip",
+        "u2ws_alt_flip",
+        "u2n_alt_flip",
+        "u2ns_alt_flip",
+        "u2nw_alt_flip",
+        "u2nws_alt_flip",
+        "u2e_alt_flip",
+        "u2es_alt_flip",
+        "u2ew_alt_flip",
+        "u2ews_alt_flip",
+        "u2en_alt_flip",
+        "u2ens_alt_flip",
+        "u2enw_alt_flip",
+        "u2enws_alt_flip"
+    );
+    private static final IntegerProperty AGE = IntegerProperty.of("age", 0, 15);
     private int[] flammability = new int[256];
     private int[] burnChance = new int[256];
     @Environment(EnvType.CLIENT)
@@ -76,6 +269,11 @@ public class FireBlock extends Block {
     @Override
     public int getRenderType() {
         return 3;
+    }
+
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     @Override
@@ -345,7 +543,7 @@ public class FireBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(Direction var1, int var2) {
-        return this.fireSprite[0];
+        return var1 != Direction.UP ? this.fireSprite[1] : this.fireSprite[0];
     }
 
     @Override
@@ -353,10 +551,29 @@ public class FireBlock extends Block {
         return MapColor.LAVA;
     }
 
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, AGE);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        var4.put(AGE, var3);
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        return (Integer)var1.get(AGE);
     }
 }
 

@@ -47,7 +47,6 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
     );
     private static final EnumProperty TYPE = EnumProperty.of("type", PlanksBlock__Variant.class);
     private static final IntegerProperty STAGE = IntegerProperty.of("stage", 0, 1);
-    private final StateDefinition stateDefinition = new StateDefinition(TYPE, STAGE);
     private final Sprite[] SPRITES = new Sprite[PlanksBlock__Variant.values().length];
 
     protected SaplingBlock() {
@@ -125,7 +124,7 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
                             && this.isSapling(var1, var2.add(var6 + 1, 0, var7), PlanksBlock__Variant.JUNGLE)
                             && this.isSapling(var1, var2.add(var6, 0, var7 + 1), PlanksBlock__Variant.JUNGLE)
                             && this.isSapling(var1, var2.add(var6 + 1, 0, var7 + 1), PlanksBlock__Variant.JUNGLE)) {
-                            var5 = new GiantJungleTreeFeature(true, 10, 20, 3, 3);
+                            var5 = new GiantJungleTreeFeature(true, 10, 20, PlanksBlock__Variant.JUNGLE.getId(), 3);
                             var8 = true;
                             break label97;
                         }
@@ -135,7 +134,7 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
                 if (!var8) {
                     var7 = 0;
                     var6 = 0;
-                    var5 = new TreeFeature(true, 4 + var3.nextInt(7), 3, 3, false);
+                    var5 = new TreeFeature(true, 4 + var3.nextInt(7), PlanksBlock__Variant.JUNGLE.getId(), 3, false);
                 }
                 break;
             case ACACIA:
@@ -226,12 +225,24 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2) {
-        HashMap var3 = Maps.newHashMap();
-        int var4 = var1.getBlockMetadata(var2);
-        var3.put(TYPE, PlanksBlock__Variant.byId(var4 & 7));
-        var3.put(STAGE, (var4 & 8) >> 3);
-        return this.stateDefinition.get(var3);
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        var4.put(TYPE, PlanksBlock__Variant.byId(var3 & 7));
+        var4.put(STAGE, (var3 & 8) >> 3);
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        int var2 = 0;
+        var2 |= ((PlanksBlock__Variant)var1.get(TYPE)).getId();
+        return var2 | (Integer)var1.get(STAGE) << 3;
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, TYPE, STAGE);
     }
 }
 

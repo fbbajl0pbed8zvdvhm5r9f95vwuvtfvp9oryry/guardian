@@ -66,20 +66,20 @@ public class FurnaceMinecartEntity extends MinecartEntity {
     }
 
     @Override
-    protected void moveOnRail(BlockPos var1, double var2, Block var4, int var5) {
-        super.moveOnRail(var1, var2, var4, var5);
-        double var6 = this.pushX * this.pushX + this.pushZ * this.pushZ;
-        if (var6 > 1.0E-4 && this.velocityX * this.velocityX + this.velocityZ * this.velocityZ > 0.001) {
-            var6 = MathHelper.sqrt(var6);
-            this.pushX /= var6;
-            this.pushZ /= var6;
+    protected void moveOnRail(BlockPos var1, Block var2, int var3) {
+        super.moveOnRail(var1, var2, var3);
+        double var4 = this.pushX * this.pushX + this.pushZ * this.pushZ;
+        if (var4 > 1.0E-4 && this.velocityX * this.velocityX + this.velocityZ * this.velocityZ > 0.001) {
+            var4 = MathHelper.sqrt(var4);
+            this.pushX /= var4;
+            this.pushZ /= var4;
             if (this.pushX * this.velocityX + this.pushZ * this.velocityZ < 0.0) {
                 this.pushX = 0.0;
                 this.pushZ = 0.0;
             } else {
-                double var8 = var6 / this.getMaxSpeed();
-                this.pushX *= var8;
-                this.pushZ *= var8;
+                double var6 = var4 / this.getMaxSpeed();
+                this.pushX *= var6;
+                this.pushZ *= var6;
             }
         }
     }

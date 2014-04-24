@@ -15,6 +15,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.Window;
+import net.minecraft.client.resource.model.BakedModel;
 import net.minecraft.entity.Entity;
 import net.minecraft.text.Formatting;
 import net.minecraft.util.math.BlockPos;
@@ -81,7 +82,7 @@ public class DebugOverlay extends GuiElement {
         Entity var2 = this.minecraft.getCamera();
         Direction var3 = var2.getHorizontalFacing();
         ArrayList var4 = Lists.newArrayList(
-            "Minecraft 14w11b (" + this.minecraft.fpsDebugInfo + ")",
+            "Minecraft 14w17a (" + this.minecraft.fpsDebugInfo + ")",
             this.minecraft.worldRenderer.getChunkDebugInfo(),
             this.minecraft.worldRenderer.getEntityDebugInfo(),
             "P: " + this.minecraft.particleManager.getDebugInfo() + ". T: " + this.minecraft.world.getDebugInfo(),
@@ -135,22 +136,56 @@ public class DebugOverlay extends GuiElement {
             && this.minecraft.crosshairTarget.getPos() != null) {
             BlockPos var10 = this.minecraft.crosshairTarget.getPos();
             Block var11 = this.minecraft.world.getBlock(var10);
-            BlockState var12 = var11.getStateFromMetadata(this.minecraft.world, var10);
+            int var12 = this.minecraft.world.getBlockMetadata(var10);
+            BlockState var13 = var11.getStateFromMetadata(this.minecraft.world, var10, var12);
+            BakedModel var14 = this.minecraft.getBlockRenderDispatcher().getModelShaper().getModel(var11, var12, this.minecraft.world, var10);
             var9.add("");
-            var9.add("Block: " + Block.REGISTRY.getKey(var11) + "/" + this.minecraft.world.getBlockMetadata(var10));
-            if (var12 == null) {
+            var9.add("Block: " + Block.REGISTRY.getKey(var11) + "/" + var12);
+            if (var14 == null) {
+                var9.add("Model: " + Formatting.RED + "null");
+            } else {
+                var9.add("Model: " + var14.getId());
+            }
+
+            if (var13 == null) {
                 var9.add("State: " + Formatting.RED + "null");
             } else {
-                for (Entry var14 : var12.values().entrySet()) {
-                    Serializable var15 = var14.getValue().toString();
-                    if (var14.getValue() == Boolean.TRUE) {
-                        var15 = Formatting.GREEN + var15;
-                    } else if (var14.getValue() == Boolean.FALSE) {
-                        var15 = Formatting.RED + var15;
+                for (Entry var16 : var13.values().entrySet()) {
+                    Serializable var17 = var16.getValue().toString();
+                    if (var16.getValue() == Boolean.TRUE) {
+                        var17 = Formatting.GREEN + var17;
+                    } else if (var16.getValue() == Boolean.FALSE) {
+                        var17 = Formatting.RED + var17;
                     }
 
-                    var9.add(((Property)var14.getKey()).getName() + ": " + var15);
+                    var9.add(((Property)var16.getKey()).getName() + ": " + var17);
                 }
+            }
+
+            try {
+                int var22 = var13 == null ? 0 : var11.getMetadataFromState(var13);
+                if (var22 != var12) {
+                    var9.add("");
+                    Formatting var24 = Minecraft.getTime() / 500L % 2L == 0L ? Formatting.LIGHT_PURPLE : Formatting.DARK_PURPLE;
+                    var9.add(var24 + "Round trip different");
+                    var9.add("A | E");
+
+                    for (int var25 = 0; var25 < 4; var25++) {
+                        int var18 = 1 << var25;
+                        int var19 = (var12 & var18) >> var25;
+                        int var20 = (var22 & var18) >> var25;
+                        if (var19 == var20) {
+                            var9.add("0x" + Integer.toHexString(var18) + ": " + Formatting.GREEN.toString() + var19 + " | " + var20);
+                        } else {
+                            var9.add("0x" + Integer.toHexString(var18) + ": " + Formatting.RED.toString() + var19 + " | " + var20);
+                        }
+                    }
+                }
+            } catch (Throwable var21) {
+                var9.add("");
+                Formatting var23 = Minecraft.getTime() / 500L % 2L == 0L ? Formatting.RED : Formatting.DARK_RED;
+                var9.add(var23 + "Round trip failed");
+                var9.add(var21.getClass().getSimpleName());
             }
         }
 

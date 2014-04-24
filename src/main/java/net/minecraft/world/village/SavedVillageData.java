@@ -157,7 +157,7 @@ public class SavedVillageData extends SavedData {
     }
 
     private void addDoor(BlockPos var1) {
-        Direction var2 = DoorBlock.getFacing(DoorBlock.getFacing(this.world, var1));
+        Direction var2 = DoorBlock.getFacing(this.world, var1);
         Direction var3 = var2.getOpposite();
         int var4 = this.getDistanceToSkyAccess(var1, var2, 5);
         int var5 = this.getDistanceToSkyAccess(var1, var3, var4 + 1);

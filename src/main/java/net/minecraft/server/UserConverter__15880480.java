@@ -3,7 +3,6 @@ package net.minecraft.server;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.ProfileLookupCallback;
 import com.mojang.authlib.yggdrasil.ProfileNotFoundException;
-import java.text.ParseException;
 import java.util.Date;
 import java.util.Locale;
 import java.util.Map;
@@ -27,16 +26,11 @@ final class UserConverter__15880480 implements ProfileLookupCallback {
             throw new UserConverter__ConversionException("Profile not in the conversionlist", null);
         }
 
-        try {
-            Date var3 = var2.length > 1 ? BanEntry.DATE_FORMAT.parse(var2[1]) : null;
-            String var4 = var2.length > 2 ? var2[2] : null;
-            Date var5 = var2.length > 3 ? BanEntry.DATE_FORMAT.parse(var2[3]) : null;
-            String var6 = var2.length > 4 ? var2[4] : null;
-            this.f_89735524.add(new PlayerBanEntry(var1, var3, var4, var5, var6));
-        } catch (ParseException var7) {
-            UserConverter.m_58866156().warn("Could not parse user banlist entry for " + var1.getName(), var7);
-            this.f_89735524.add(new PlayerBanEntry(var1));
-        }
+        Date var3 = var2.length > 1 ? UserConverter.m_73189841(var2[1], null) : null;
+        String var4 = var2.length > 2 ? var2[2] : null;
+        Date var5 = var2.length > 3 ? UserConverter.m_73189841(var2[3], null) : null;
+        String var6 = var2.length > 4 ? var2[4] : null;
+        this.f_89735524.add(new PlayerBanEntry(var1, var3, var4, var5, var6));
     }
 
     @Override

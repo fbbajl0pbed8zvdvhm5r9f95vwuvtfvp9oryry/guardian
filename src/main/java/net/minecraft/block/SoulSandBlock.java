@@ -27,7 +27,7 @@ public class SoulSandBlock extends Block {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 }
 

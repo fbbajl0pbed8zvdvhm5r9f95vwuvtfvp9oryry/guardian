@@ -79,7 +79,7 @@ public class DropperBlock extends DispenserBlock {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 
     @Environment(EnvType.CLIENT)

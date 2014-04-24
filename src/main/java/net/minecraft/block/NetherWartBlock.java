@@ -1,10 +1,15 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.Item;
@@ -13,9 +18,11 @@ import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class NetherWartBlock extends PlantBlock {
     private static final List MODEL_VARIANTS = Lists.newArrayList("growth_stage0", "growth_stage1", "growth_stage2", "grown");
+    protected static final IntegerProperty AGE = IntegerProperty.of("age", 0, 3);
     @Environment(EnvType.CLIENT)
     private Sprite[] sprites;
 
@@ -63,7 +70,7 @@ public class NetherWartBlock extends PlantBlock {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 
     @Override
@@ -93,6 +100,11 @@ public class NetherWartBlock extends PlantBlock {
         return 0;
     }
 
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, AGE);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public Item getPickItem(World var1, BlockPos var2) {
@@ -107,6 +119,20 @@ public class NetherWartBlock extends PlantBlock {
         for (int var2 = 0; var2 < this.sprites.length; var2++) {
             this.sprites[var2] = var1.registerSprite(this.getSpriteName() + "_stage_" + var2);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        var4.put(AGE, var3);
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        return (Integer)var1.get(AGE);
     }
 }
 

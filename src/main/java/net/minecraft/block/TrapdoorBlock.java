@@ -1,10 +1,17 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.BooleanProperty;
+import net.minecraft.block.state.property.DirectionProperty;
+import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
@@ -18,6 +25,9 @@ import net.minecraft.world.WorldView;
 
 public class TrapdoorBlock extends Block {
     private static final List MODEL_VARIANTS = Lists.newArrayList("bottom", "top", "open_n", "open_s", "open_w", "open_e");
+    private static final DirectionProperty FACING = DirectionProperty.of("facing", new TrapdoorBlock__26097651());
+    private static final BooleanProperty OPEN = BooleanProperty.of("open");
+    private static final EnumProperty HALF = EnumProperty.of("half", TrapdoorBlock__Half.class);
 
     protected TrapdoorBlock(Material var1) {
         super(var1);
@@ -49,7 +59,7 @@ public class TrapdoorBlock extends Block {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 
     @Environment(EnvType.CLIENT)
@@ -195,45 +205,82 @@ public class TrapdoorBlock extends Block {
 
     @Override
     public boolean canBePlaced(World var1, BlockPos var2, Direction var3) {
-        if (var3 == Direction.DOWN) {
-            return false;
-        }
-
-        if (var3 == Direction.UP) {
-            return false;
-        }
-
-        if (var3 == Direction.NORTH) {
-            var2 = var2.south();
-        }
-
-        if (var3 == Direction.SOUTH) {
-            var2 = var2.north();
-        }
-
-        if (var3 == Direction.WEST) {
-            var2 = var2.east();
-        }
-
-        if (var3 == Direction.EAST) {
-            var2 = var2.west();
-        }
-
-        return canBePlacedOn(var1.getBlock(var2));
+        return !var3.getAxis().isVertical() && canBePlacedOn(var1.getBlock(var2.offset(var3.getOpposite())));
     }
 
     public static boolean isOpen(int var0) {
         return (var0 & 4) != 0;
     }
 
+    @Environment(EnvType.CLIENT)
+    protected static Direction getFacing(int var0) {
+        switch (var0 & 3) {
+            case 0:
+                return Direction.NORTH;
+            case 1:
+                return Direction.SOUTH;
+            case 2:
+                return Direction.WEST;
+            case 3:
+            default:
+                return Direction.EAST;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    protected static int getMetadataClosed(Direction var0) {
+        switch (var0) {
+            case NORTH:
+                return 0;
+            case SOUTH:
+                return 1;
+            case WEST:
+                return 2;
+            case EAST:
+            default:
+                return 3;
+        }
+    }
+
     private static boolean canBePlacedOn(Block var0) {
         return var0.material.isSolidBlocking() && var0.isCube() || var0 == Blocks.GLOWSTONE || var0 instanceof SlabBlock || var0 instanceof StairsBlock;
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, FACING, OPEN, HALF);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        var4.put(FACING, getFacing(var3));
+        var4.put(OPEN, isOpen(var3));
+        var4.put(HALF, (var3 & 8) == 0 ? TrapdoorBlock__Half.BOTTOM : TrapdoorBlock__Half.TOP);
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        int var2 = 0;
+        var2 |= getMetadataClosed((Direction)var1.get(FACING));
+        if ((Boolean)var1.get(OPEN)) {
+            var2 |= 4;
+        }
+
+        if (var1.get(HALF) == TrapdoorBlock__Half.TOP) {
+            var2 |= 8;
+        }
+
+        return var2;
     }
 }
 

@@ -1,10 +1,16 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.BooleanProperty;
+import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
@@ -56,7 +62,12 @@ public class WallBlock extends Block {
         "above_mossy_ns",
         "above_mossy_ew"
     );
-    public static final String[] VARIANTS = new String[]{"normal", "mossy"};
+    private static final BooleanProperty UP = BooleanProperty.of("up");
+    private static final BooleanProperty NORTH = BooleanProperty.of("north");
+    private static final BooleanProperty EAST = BooleanProperty.of("east");
+    private static final BooleanProperty SOUTH = BooleanProperty.of("south");
+    private static final BooleanProperty WEST = BooleanProperty.of("west");
+    private static final EnumProperty VARIANT = EnumProperty.of("variant", WallBlock__Variant.class);
 
     public WallBlock(Block var1) {
         super(var1.material);
@@ -69,7 +80,13 @@ public class WallBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(Direction var1, int var2) {
-        return var2 == 1 ? Blocks.MOSSY_COBBLESTONE.getSprite(var1) : Blocks.COBBLESTONE.getSprite(var1);
+        switch (WallBlock__Variant.byId(var2)) {
+            case MOSSY:
+                return Blocks.MOSSY_COBBLESTONE.getSprite(var1);
+            case NORMAL:
+            default:
+                return Blocks.COBBLESTONE.getSprite(var1);
+        }
     }
 
     @Override
@@ -79,7 +96,7 @@ public class WallBlock extends Block {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 
     @Override
@@ -158,13 +175,19 @@ public class WallBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
-        var3.add(new ItemStack(var1, 1, 0));
-        var3.add(new ItemStack(var1, 1, 1));
+        for (WallBlock__Variant var7 : WallBlock__Variant.values()) {
+            var3.add(new ItemStack(var1, 1, var7.getId()));
+        }
     }
 
     @Override
     public int getDropItemMetadata(int var1) {
         return var1;
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, UP, NORTH, EAST, WEST, SOUTH, VARIANT);
     }
 
     @Environment(EnvType.CLIENT)
@@ -176,6 +199,25 @@ public class WallBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        var4.put(UP, !var1.isAir(var2.up()));
+        var4.put(NORTH, this.shouldConnectTo(var1, var2.north()));
+        var4.put(EAST, this.shouldConnectTo(var1, var2.east()));
+        var4.put(SOUTH, this.shouldConnectTo(var1, var2.south()));
+        var4.put(WEST, this.shouldConnectTo(var1, var2.west()));
+        var4.put(VARIANT, WallBlock__Variant.byId(var3));
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        return ((WallBlock__Variant)var1.get(VARIANT)).getId();
     }
 }
 

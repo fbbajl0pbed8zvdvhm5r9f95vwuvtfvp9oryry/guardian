@@ -1,7 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
 import com.google.common.base.Predicate;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 
@@ -11,11 +10,7 @@ class ActiveTargetGoal__87413105 implements Predicate {
         this.f_66293727 = var2;
     }
 
-    public boolean apply(Entity var1) {
-        if (!(var1 instanceof LivingEntity)) {
-            return false;
-        }
-
+    public boolean apply(LivingEntity var1) {
         if (this.f_66293727 != null && !this.f_66293727.apply(var1)) {
             return false;
         }
@@ -40,7 +35,7 @@ class ActiveTargetGoal__87413105 implements Predicate {
             }
         }
 
-        return this.f_27919480.canTarget((LivingEntity)var1, false);
+        return this.f_27919480.canTarget(var1, false);
     }
 }
 

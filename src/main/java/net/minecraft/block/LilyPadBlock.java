@@ -25,7 +25,7 @@ public class LilyPadBlock extends PlantBlock {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 
     @Override

@@ -1,19 +1,29 @@
 package net.minecraft.block.state;
 
-import com.google.common.base.Objects;
-import com.google.common.base.Objects.ToStringHelper;
 import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Table;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.Map;
-import java.util.Map.Entry;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
 import net.minecraft.block.state.property.Property;
 
-class StateDefinition__BlockStateImpl implements BlockState {
+class StateDefinition__BlockStateImpl extends AbstractBlockState {
+    private final Block block;
     private final Map values;
     private final Table neighbors = HashBasedTable.create();
 
-    private StateDefinition__BlockStateImpl(Map var1) {
-        this.values = var1;
+    private StateDefinition__BlockStateImpl(Block var1, Map var2) {
+        this.block = var1;
+        this.values = var2;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Collection properties() {
+        return Collections.unmodifiableCollection(this.values.keySet());
     }
 
     @Override
@@ -28,6 +38,11 @@ class StateDefinition__BlockStateImpl implements BlockState {
     @Override
     public Map values() {
         return this.values;
+    }
+
+    @Override
+    public Block getBlock() {
+        return this.block;
     }
 
     private void addNeighbor(Property var1, Object var2, BlockState var3) {
@@ -49,17 +64,6 @@ class StateDefinition__BlockStateImpl implements BlockState {
     @Override
     public int hashCode() {
         return this.values.hashCode();
-    }
-
-    @Override
-    public String toString() {
-        ToStringHelper var1 = Objects.toStringHelper(this);
-
-        for (Entry var3 : this.values.entrySet()) {
-            var1.add(((Property)var3.getKey()).getName(), var3.getValue());
-        }
-
-        return var1.toString();
     }
 }
 

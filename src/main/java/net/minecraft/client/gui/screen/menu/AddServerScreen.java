@@ -6,15 +6,17 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.options.ServerListEntry;
+import net.minecraft.client.options.ServerListEntry__ResourcePackStatus;
 import net.minecraft.client.resource.language.I18n;
 import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public class AddServerScreen extends Screen {
-    private Screen parent;
+    private final Screen parent;
+    private final ServerListEntry server;
     private TextFieldWidget addressField;
     private TextFieldWidget serverNameField;
-    private ServerListEntry server;
+    private ButtonWidget resourcePackButton;
 
     public AddServerScreen(Screen var1, ServerListEntry var2) {
         this.parent = var1;
@@ -31,12 +33,21 @@ public class AddServerScreen extends Screen {
     public void init() {
         Keyboard.enableRepeatEvents(true);
         this.buttons.clear();
-        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 96 + 12, I18n.translate("addServer.add")));
-        this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 120 + 12, I18n.translate("gui.cancel")));
-        this.serverNameField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 66, 200, 20);
+        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 96 + 18, I18n.translate("addServer.add")));
+        this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 120 + 18, I18n.translate("gui.cancel")));
+        this.buttons
+            .add(
+                this.resourcePackButton = new ButtonWidget(
+                    2,
+                    this.width / 2 - 100,
+                    this.height / 4 + 72,
+                    I18n.translate("addServer.resourcePack") + ": " + this.server.getResourcePackStatus().getMessage().getFormattedString()
+                )
+            );
+        this.serverNameField = new TextFieldWidget(0, this.textRenderer, this.width / 2 - 100, 66, 200, 20);
         this.serverNameField.setFocused(true);
         this.serverNameField.setText(this.server.name);
-        this.addressField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 106, 200, 20);
+        this.addressField = new TextFieldWidget(1, this.textRenderer, this.width / 2 - 100, 106, 200, 20);
         this.addressField.setMaxLength(128);
         this.addressField.setText(this.server.ip);
         ((ButtonWidget)this.buttons.get(0)).active = this.addressField.getText().length() > 0
@@ -52,7 +63,16 @@ public class AddServerScreen extends Screen {
     @Override
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.active) {
-            if (var1.id == 1) {
+            if (var1.id == 2) {
+                this.server
+                    .setResourcePackStatus(
+                        ServerListEntry__ResourcePackStatus.values()[(this.server.getResourcePackStatus().ordinal() + 1)
+                            % ServerListEntry__ResourcePackStatus.values().length]
+                    );
+                this.resourcePackButton.message = I18n.translate("addServer.resourcePack")
+                    + ": "
+                    + this.server.getResourcePackStatus().getMessage().getFormattedString();
+            } else if (var1.id == 1) {
                 this.parent.confirmResult(false, 0);
             } else if (var1.id == 0) {
                 this.server.name = this.serverNameField.getText();

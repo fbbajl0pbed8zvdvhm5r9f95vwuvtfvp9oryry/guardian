@@ -86,8 +86,8 @@ public class TextureCoordinates {
 
     @Override
     public int hashCode() {
-        int var1 = this.u != null ? Arrays.hashCode(this.u) : 0;
-        var1 = 31 * var1 + (this.v != null ? Arrays.hashCode(this.v) : 0);
+        int var1 = Arrays.hashCode(this.u);
+        var1 = 31 * var1 + Arrays.hashCode(this.v);
         return 31 * var1 + (this.facing != null ? this.facing.hashCode() : 0);
     }
 }

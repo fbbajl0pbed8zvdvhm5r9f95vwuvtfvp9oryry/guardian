@@ -1,11 +1,16 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.mob.monster.SilverfishEntity;
@@ -15,11 +20,12 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 import org.apache.commons.lang3.tuple.ImmutablePair;
 
 public class InfestedBlock extends Block {
     private static final List MODEL_VARIANTS = Lists.newArrayList("stone", "cobblestone", "stone_brick", "mossy_brick", "cracked", "chiseled");
-    public static final String[] VARIANTS = new String[]{"stone", "cobble", "brick", "mossybrick", "crackedbrick", "chiseledbrick"};
+    public static final EnumProperty VARIANT = EnumProperty.of("variant", InfestedBlock__Variant.class);
 
     public InfestedBlock() {
         super(Material.CLAY);
@@ -30,16 +36,16 @@ public class InfestedBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(Direction var1, int var2) {
-        switch (var2) {
-            case 1:
+        switch (InfestedBlock__Variant.byId(var2)) {
+            case COBBLESTONE:
                 return Blocks.COBBLESTONE.getSprite(var1);
-            case 2:
+            case STONEBRICK:
                 return Blocks.STONE_BRICKS.getSprite(var1);
-            case 3:
+            case MOSSY_STONEBRICK:
                 return Blocks.STONE_BRICKS.getSprite(var1, 1);
-            case 4:
+            case CRACKED_STONEBRICK:
                 return Blocks.STONE_BRICKS.getSprite(var1, 2);
-            case 5:
+            case CHISELED_STONEBRICK:
                 return Blocks.STONE_BRICKS.getSprite(var1, 3);
             default:
                 return Blocks.STONE.getSprite(var1);
@@ -67,45 +73,45 @@ public class InfestedBlock extends Block {
     }
 
     public static boolean canBeInfested(Block var0, int var1) {
-        boolean var2 = var0 == Blocks.STONE ? var1 == 0 : false;
+        boolean var2 = var0 == Blocks.STONE && var1 == 0;
         return var2 || var0 == Blocks.COBBLESTONE || var0 == Blocks.STONE_BRICKS;
     }
 
     public static int getVariant(Block var0, int var1) {
         if (var1 == 0) {
             if (var0 == Blocks.COBBLESTONE) {
-                return 1;
+                return InfestedBlock__Variant.COBBLESTONE.getId();
             }
 
             if (var0 == Blocks.STONE_BRICKS) {
-                return 2;
+                return InfestedBlock__Variant.STONEBRICK.getId();
             }
         } else if (var0 == Blocks.STONE_BRICKS) {
-            switch (var1) {
-                case 1:
-                    return 3;
-                case 2:
-                    return 4;
-                case 3:
-                    return 5;
+            switch (StonebrickBlock__Variant.byId(var1)) {
+                case MOSSY:
+                    return InfestedBlock__Variant.MOSSY_STONEBRICK.getId();
+                case CRACKED:
+                    return InfestedBlock__Variant.CRACKED_STONEBRICK.getId();
+                case CHISELED:
+                    return InfestedBlock__Variant.CHISELED_STONEBRICK.getId();
             }
         }
 
-        return 0;
+        return InfestedBlock__Variant.STONE.getId();
     }
 
     public static ImmutablePair getHostBlock(int var0) {
-        switch (var0) {
-            case 1:
+        switch (InfestedBlock__Variant.byId(var0)) {
+            case COBBLESTONE:
                 return new ImmutablePair<>(Blocks.COBBLESTONE, 0);
-            case 2:
+            case STONEBRICK:
                 return new ImmutablePair<>(Blocks.STONE_BRICKS, 0);
-            case 3:
-                return new ImmutablePair<>(Blocks.STONE_BRICKS, 1);
-            case 4:
-                return new ImmutablePair<>(Blocks.STONE_BRICKS, 2);
-            case 5:
-                return new ImmutablePair<>(Blocks.STONE_BRICKS, 3);
+            case MOSSY_STONEBRICK:
+                return new ImmutablePair<>(Blocks.STONE_BRICKS, StonebrickBlock__Variant.MOSSY.getId());
+            case CRACKED_STONEBRICK:
+                return new ImmutablePair<>(Blocks.STONE_BRICKS, StonebrickBlock__Variant.CRACKED.getId());
+            case CHISELED_STONEBRICK:
+                return new ImmutablePair<>(Blocks.STONE_BRICKS, StonebrickBlock__Variant.CHISELED.getId());
             default:
                 return new ImmutablePair<>(Blocks.STONE, 0);
         }
@@ -113,17 +119,17 @@ public class InfestedBlock extends Block {
 
     @Override
     protected ItemStack getSilkTouchDrop(int var1) {
-        switch (var1) {
-            case 1:
+        switch (InfestedBlock__Variant.byId(var1)) {
+            case COBBLESTONE:
                 return new ItemStack(Blocks.COBBLESTONE);
-            case 2:
+            case STONEBRICK:
                 return new ItemStack(Blocks.STONE_BRICKS);
-            case 3:
-                return new ItemStack(Blocks.STONE_BRICKS, 1, 1);
-            case 4:
-                return new ItemStack(Blocks.STONE_BRICKS, 1, 2);
-            case 5:
-                return new ItemStack(Blocks.STONE_BRICKS, 1, 3);
+            case MOSSY_STONEBRICK:
+                return new ItemStack(Blocks.STONE_BRICKS, 1, StonebrickBlock__Variant.MOSSY.getId());
+            case CRACKED_STONEBRICK:
+                return new ItemStack(Blocks.STONE_BRICKS, 1, StonebrickBlock__Variant.CRACKED.getId());
+            case CHISELED_STONEBRICK:
+                return new ItemStack(Blocks.STONE_BRICKS, 1, StonebrickBlock__Variant.CHISELED.getId());
             default:
                 return new ItemStack(Blocks.STONE);
         }
@@ -146,15 +152,34 @@ public class InfestedBlock extends Block {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
-        for (int var4 = 0; var4 < VARIANTS.length; var4++) {
-            var3.add(new ItemStack(var1, 1, var4));
+        for (InfestedBlock__Variant var7 : InfestedBlock__Variant.values()) {
+            var3.add(new ItemStack(var1, 1, var7.getId()));
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        var4.put(VARIANT, InfestedBlock__Variant.byId(var3));
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        return ((InfestedBlock__Variant)var1.get(VARIANT)).getId();
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, VARIANT);
     }
 }
 

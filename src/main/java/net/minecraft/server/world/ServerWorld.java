@@ -138,6 +138,8 @@ public class ServerWorld extends World {
 
         var3.setScoreboard(this.scoreboard);
         ((ServerScoreboard)this.scoreboard).setSavedData(var3);
+        this.getWorldBorder().setCenter(this.data.getBorderCenterX(), this.data.getBorderCenterZ());
+        this.getWorldBorder().setSize(this.data.getBorderDamagePerBlock());
         return this;
     }
 
@@ -297,15 +299,15 @@ public class ServerWorld extends World {
             this.profiler.swap("iceandsnow");
             if (this.random.nextInt(16) == 0) {
                 this.randomTickLCG = this.randomTickLCG * 3 + 1013904223;
-                int var18 = this.randomTickLCG >> 2;
-                BlockPos var20 = this.getPrecipitationHeight(new BlockPos(var5 + (var18 & 15), 0, var6 + (var18 >> 8 & 15)));
-                BlockPos var10 = var20.down();
+                int var19 = this.randomTickLCG >> 2;
+                BlockPos var21 = this.getPrecipitationHeight(new BlockPos(var5 + (var19 & 15), 0, var6 + (var19 >> 8 & 15)));
+                BlockPos var10 = var21.down();
                 if (this.canFreezeNaturally(var10)) {
                     this.setBlock(var10, Blocks.ICE);
                 }
 
-                if (this.isRaining() && this.canSnowFall(var20, true)) {
-                    this.setBlock(var20, Blocks.SNOW_LAYER);
+                if (this.isRaining() && this.canSnowFall(var21, true)) {
+                    this.setBlock(var21, Blocks.SNOW_LAYER);
                 }
 
                 if (this.isRaining() && this.getBiome(var10).isRainy()) {
@@ -314,20 +316,22 @@ public class ServerWorld extends World {
             }
 
             this.profiler.swap("tickBlocks");
-
-            for (WorldChunkSection var11 : var7.getSections()) {
-                if (var11 != null && var11.hasRandomTickingBlocks()) {
-                    for (int var12 = 0; var12 < 3; var12++) {
-                        this.randomTickLCG = this.randomTickLCG * 3 + 1013904223;
-                        int var13 = this.randomTickLCG >> 2;
-                        int var14 = var13 & 15;
-                        int var15 = var13 >> 8 & 15;
-                        int var16 = var13 >> 16 & 15;
-                        var2++;
-                        Block var17 = var11.getBlock(var14, var16, var15);
-                        if (var17.ticksRandomly()) {
-                            var1++;
-                            var17.tick(this, new BlockPos(var14 + var5, var16 + var11.getOffsetY(), var15 + var6), this.random);
+            int var20 = this.getGameRules().getInt("randomTickSpeed");
+            if (var20 > 0) {
+                for (WorldChunkSection var12 : var7.getSections()) {
+                    if (var12 != null && var12.hasRandomTickingBlocks()) {
+                        for (int var13 = 0; var13 < var20; var13++) {
+                            this.randomTickLCG = this.randomTickLCG * 3 + 1013904223;
+                            int var14 = this.randomTickLCG >> 2;
+                            int var15 = var14 & 15;
+                            int var16 = var14 >> 8 & 15;
+                            int var17 = var14 >> 16 & 15;
+                            var2++;
+                            Block var18 = var12.getBlock(var15, var17, var16);
+                            if (var18.ticksRandomly()) {
+                                var1++;
+                                var18.tick(this, new BlockPos(var15 + var5, var17 + var12.getOffsetY(), var16 + var6), this.random);
+                            }
                         }
                     }
                 }
@@ -663,6 +667,9 @@ public class ServerWorld extends World {
 
     protected void saveData() {
         this.checkSessionLock();
+        this.data.setBorderSize(this.getWorldBorder().getLerpSize());
+        this.data.setBorderCenterX(this.getWorldBorder().getCenterX());
+        this.data.setBorderCenterZ(this.getWorldBorder().getCenterZ());
         this.storage.saveData(this.data, this.server.getPlayerManager().getSingleplayerData());
         this.savedDataStorage.save();
     }

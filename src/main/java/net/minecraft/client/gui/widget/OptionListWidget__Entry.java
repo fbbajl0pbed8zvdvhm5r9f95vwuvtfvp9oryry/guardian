@@ -61,5 +61,9 @@ public class OptionListWidget__Entry implements EntryListWidget__Entry {
             this.right.mouseReleased(var2, var3);
         }
     }
+
+    @Override
+    public void renderOutOfBounds(int var1, int var2, int var3) {
+    }
 }
 

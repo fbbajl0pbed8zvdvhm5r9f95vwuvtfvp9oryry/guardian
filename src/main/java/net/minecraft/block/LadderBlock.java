@@ -1,11 +1,16 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
@@ -16,6 +21,7 @@ import net.minecraft.world.WorldView;
 
 public class LadderBlock extends Block {
     private static final List MODEL_VARIANTS = Lists.newArrayList("north", "south", "west", "east");
+    public static final DirectionProperty FACING = DirectionProperty.of("facing", new LadderBlock__65577176());
 
     protected LadderBlock() {
         super(Material.DECORATION);
@@ -72,7 +78,7 @@ public class LadderBlock extends Block {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 
     @Override
@@ -150,6 +156,25 @@ public class LadderBlock extends Block {
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        var4.put(FACING, Direction.byId(var3));
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        return ((Direction)var1.get(FACING)).getId();
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, FACING);
     }
 }
 

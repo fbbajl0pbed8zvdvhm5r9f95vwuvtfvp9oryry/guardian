@@ -1,13 +1,14 @@
 package net.minecraft.crafting;
 
 import net.minecraft.block.Blocks;
+import net.minecraft.item.DyeColor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 
 public class FoodRecipes {
     public void register(CraftingManager var1) {
         var1.registerShapeless(new ItemStack(Items.MUSHROOM_STEW), Blocks.BROWN_MUSHROOM, Blocks.RED_MUSHROOM, Items.BOWL);
-        var1.registerShaped(new ItemStack(Items.COOKIE, 8), "#X#", 'X', new ItemStack(Items.DYE, 1, 3), '#', Items.WHEAT);
+        var1.registerShaped(new ItemStack(Items.COOKIE, 8), "#X#", 'X', new ItemStack(Items.DYE, 1, DyeColor.BROWN.getMetadata()), '#', Items.WHEAT);
         var1.registerShaped(new ItemStack(Blocks.MELON_BLOCK), "MMM", "MMM", "MMM", 'M', Items.MELON);
         var1.registerShaped(new ItemStack(Items.MELON_SEEDS), "M", 'M', Items.MELON);
         var1.registerShaped(new ItemStack(Items.PUMPKIN_SEEDS, 4), "M", 'M', Blocks.PUMPKIN);

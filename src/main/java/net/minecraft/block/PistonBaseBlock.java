@@ -1,5 +1,8 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -7,6 +10,10 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityProvider;
 import net.minecraft.block.entity.MovingBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.BooleanProperty;
+import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
@@ -22,6 +29,23 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class PistonBaseBlock extends Block {
+    private static final List MODEL_VARIANTS = Lists.newArrayList(
+        "inventory",
+        "down",
+        "up",
+        "north",
+        "south",
+        "west",
+        "east",
+        "extended_down",
+        "extended_up",
+        "extended_north",
+        "extended_south",
+        "extended_west",
+        "extended_east"
+    );
+    private static final DirectionProperty FACING = DirectionProperty.of("facing");
+    private static final BooleanProperty EXTENDED = BooleanProperty.of("extended");
     private final boolean sticky;
     @Environment(EnvType.CLIENT)
     private Sprite pistonInnerSprite;
@@ -44,28 +68,14 @@ public class PistonBaseBlock extends Block {
     }
 
     @Environment(EnvType.CLIENT)
-    public void setShapeForRendering(float var1, float var2, float var3, float var4, float var5, float var6) {
-        this.setShape(var1, var2, var3, var4, var5, var6);
-    }
-
-    @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(Direction var1, int var2) {
-        Direction var3 = getFacing(var2);
-        if (var3 == null) {
+        if (var1 == Direction.NORTH) {
             return this.pistonTopSprite;
-        } else if (var1 == var3) {
-            return !isExtended(var2)
-                    && !(this.minX > 0.0)
-                    && !(this.minY > 0.0)
-                    && !(this.minZ > 0.0)
-                    && !(this.maxX < 1.0)
-                    && !(this.maxY < 1.0)
-                    && !(this.maxZ < 1.0)
-                ? this.pistonTopSprite
-                : this.pistonInnerSprite;
+        } else if (var1 == Direction.SOUTH) {
+            return this.pistonBottomSprite;
         } else {
-            return var1 == var3.getOpposite() ? this.pistonBottomSprite : this.sprite;
+            return var1 == Direction.UP ? this.pistonInnerSprite : this.sprite;
         }
     }
 
@@ -93,7 +103,12 @@ public class PistonBaseBlock extends Block {
 
     @Override
     public int getRenderType() {
-        return 16;
+        return 3;
+    }
+
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
     @Override
@@ -444,10 +459,36 @@ public class PistonBaseBlock extends Block {
         return true;
     }
 
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, FACING, EXTENDED);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public int getMetadataForRendering(int var1) {
         return Direction.UP.getId();
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        var4.put(FACING, getFacing(var3));
+        var4.put(EXTENDED, (var3 & 8) > 0);
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        int var2 = 0;
+        var2 |= ((Direction)var1.get(FACING)).getId();
+        if ((Boolean)var1.get(EXTENDED)) {
+            var2 |= 8;
+        }
+
+        return var2;
     }
 }
 

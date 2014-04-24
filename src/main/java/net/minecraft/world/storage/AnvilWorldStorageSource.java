@@ -115,7 +115,7 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
         if (var10.getGeneratorType() == WorldGeneratorType.FLAT) {
             var11 = new FixedBiomeSource(Biome.PLAINS, 0.5F);
         } else {
-            var11 = new BiomeSource(var10.getSeed(), var10.getGeneratorType());
+            var11 = new BiomeSource(var10.getSeed(), var10.getGeneratorType(), var10.getGeneratorOptions());
         }
 
         this.convertRegionsToAnvil(new File(var6, "region"), var3, var11, 0, var9, var2);

@@ -4,6 +4,7 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DirtBlock__Variant;
+import net.minecraft.block.PlanksBlock__Variant;
 import net.minecraft.block.material.Material;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -13,7 +14,7 @@ public class GiantSpruceTreeFeature extends GiantTreeFeature {
     private boolean sparseLeaves;
 
     public GiantSpruceTreeFeature(boolean var1, boolean var2) {
-        super(var1, 13, 15, 1, 1);
+        super(var1, 13, 15, PlanksBlock__Variant.SPRUCE.getId(), 1);
         this.sparseLeaves = var2;
     }
 

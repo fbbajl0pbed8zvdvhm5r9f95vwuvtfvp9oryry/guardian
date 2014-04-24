@@ -46,7 +46,7 @@ public class EndermanEntity extends MonsterEntity {
         this.goalSelector.addGoal(11, new EndermanEntity__PickUpBlockGoal(this));
         this.targetSelector.addGoal(1, new RevengeGoal(this, false));
         this.targetSelector.addGoal(2, new EndermanEntity__LookAtPlayerGoal(this));
-        this.targetSelector.addGoal(3, new ActiveTargetGoal(this, EndermiteEntity.class, true));
+        this.targetSelector.addGoal(3, new ActiveTargetGoal(this, EndermiteEntity.class, 10, true, false, new EndermanEntity__47257802(this)));
     }
 
     @Override

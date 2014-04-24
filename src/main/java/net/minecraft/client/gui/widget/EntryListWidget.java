@@ -29,6 +29,11 @@ public abstract class EntryListWidget extends ListWidget {
         this.getEntry(var1).render(var1, var2, var3, this.getRowWidth(), var4, var5, var6, var7, this.getEntryAt(var6, var7) == var1);
     }
 
+    @Override
+    protected void renderEntryOutOfBounds(int var1, int var2, int var3) {
+        this.getEntry(var1).renderOutOfBounds(var1, var2, var3);
+    }
+
     public boolean mouseClicked(int var1, int var2, int var3) {
         if (this.isMouseInList(var2)) {
             int var4 = this.getEntryAt(var1, var2);

@@ -114,40 +114,39 @@ public class BlockModelRenderer extends BlockRenderer {
         double var13 = var2.getZ();
         if (this.model.isOffset()) {
             int var15 = var2.getX();
-            int var16 = var2.getY();
-            int var17 = var2.getZ();
-            long var18 = var15 * 3129871 ^ var17 * 116129781L ^ var16;
-            var18 = var18 * var18 * 42317861L + var18 * 11L;
+            int var16 = var2.getZ();
+            long var17 = var15 * 3129871 ^ var16 * 116129781L;
+            var17 = var17 * var17 * 42317861L + var17 * 11L;
             if (this.model.isOffsetX()) {
-                var9 += ((float)(var18 >> 16 & 15L) / 15.0F - 0.5) * 0.5;
+                var9 += ((float)(var17 >> 16 & 15L) / 15.0F - 0.5) * 0.5;
             }
 
             if (this.model.isOffsetY()) {
-                var11 += ((float)(var18 >> 20 & 15L) / 15.0F - 1.0) * 0.2;
+                var11 += ((float)(var17 >> 20 & 15L) / 15.0F - 1.0) * 0.2;
             }
 
             if (this.model.isOffsetZ()) {
-                var13 += ((float)(var18 >> 24 & 15L) / 15.0F - 0.5) * 0.5;
+                var13 += ((float)(var17 >> 24 & 15L) / 15.0F - 0.5) * 0.5;
             }
         }
 
         for (BakedQuad var22 : this.model.getQuads(var3)) {
-            Sprite var24 = var8;
+            Sprite var18 = var8;
             if (var22.isOverlay() && fancyGraphics && !this.hasForcedSprite()) {
-                var24 = var1.getModelSprite(this.world, var2, var22.getNormal());
+                var18 = var1.getModelSprite(this.world, var2, var22.getNormal());
             } else {
                 if (var22.isOverlay() && !fancyGraphics) {
                     continue;
                 }
 
-                if (var24 == null) {
-                    var24 = this.getSprite(var1, this.world, var2, var22.getNormal());
+                if (var18 == null) {
+                    var18 = this.getSprite(var1, this.world, var2, var22.getNormal());
                 }
             }
 
             this.computeFaceShape(var1, var22.getVertices(), var22.getFace());
             this.ambientOcclusionFace.compute(var1, var2, var22.getFace());
-            if (var24 != null) {
+            if (var18 != null) {
                 var7.vertices(var22.getVertices());
                 var7.position(
                     BlockModelRenderer__AmbientOcclusionFace.m_94429572(this.ambientOcclusionFace)[0],
@@ -208,7 +207,7 @@ public class BlockModelRenderer extends BlockRenderer {
                 }
 
                 var7.postPosition(var9, var11, var13);
-                var7.texture(var24);
+                var7.texture(var18);
             }
         }
     }
@@ -246,31 +245,31 @@ public class BlockModelRenderer extends BlockRenderer {
         this.faceShape[Direction.NORTH.getId() + Direction.values().length] = 1.0F - var6;
         this.faceShape[Direction.SOUTH.getId() + Direction.values().length] = 1.0F - var9;
         float var14 = 1.0E-4F;
-        float var15 = 15.9999F;
+        float var15 = 0.9999F;
         switch (var3) {
             case DOWN:
-                this.shapeState.set(1, var4 >= 1.0E-4F || var6 >= 1.0E-4F || var7 <= 15.9999F || var9 <= 15.9999F);
+                this.shapeState.set(1, var4 >= 1.0E-4F || var6 >= 1.0E-4F || var7 <= 0.9999F || var9 <= 0.9999F);
                 this.shapeState.set(0, var5 < 1.0E-4F || var1.isCube());
                 break;
             case UP:
-                this.shapeState.set(1, var4 >= 1.0E-4F || var6 >= 1.0E-4F || var7 <= 15.9999F || var9 <= 15.9999F);
-                this.shapeState.set(0, var8 > 15.9999F || var1.isCube());
+                this.shapeState.set(1, var4 >= 1.0E-4F || var6 >= 1.0E-4F || var7 <= 0.9999F || var9 <= 0.9999F);
+                this.shapeState.set(0, var8 > 0.9999F || var1.isCube());
                 break;
             case NORTH:
-                this.shapeState.set(1, var4 >= 1.0E-4F || var5 >= 1.0E-4F || var7 <= 15.9999F || var8 <= 15.9999F);
+                this.shapeState.set(1, var4 >= 1.0E-4F || var5 >= 1.0E-4F || var7 <= 0.9999F || var8 <= 0.9999F);
                 this.shapeState.set(0, var6 < 1.0E-4F || var1.isCube());
                 break;
             case SOUTH:
-                this.shapeState.set(1, var4 >= 1.0E-4F || var5 >= 1.0E-4F || var7 <= 15.9999F || var8 <= 15.9999F);
-                this.shapeState.set(0, var8 > 15.9999F || var1.isCube());
+                this.shapeState.set(1, var4 >= 1.0E-4F || var5 >= 1.0E-4F || var7 <= 0.9999F || var8 <= 0.9999F);
+                this.shapeState.set(0, var9 > 0.9999F || var1.isCube());
                 break;
             case WEST:
-                this.shapeState.set(1, var5 >= 1.0E-4F || var6 >= 1.0E-4F || var8 <= 15.9999F || var9 <= 15.9999F);
+                this.shapeState.set(1, var5 >= 1.0E-4F || var6 >= 1.0E-4F || var8 <= 0.9999F || var9 <= 0.9999F);
                 this.shapeState.set(0, var4 < 1.0E-4F || var1.isCube());
                 break;
             case EAST:
-                this.shapeState.set(1, var5 >= 1.0E-4F || var6 >= 1.0E-4F || var8 <= 15.9999F || var9 <= 15.9999F);
-                this.shapeState.set(0, var6 > 15.9999F || var1.isCube());
+                this.shapeState.set(1, var5 >= 1.0E-4F || var6 >= 1.0E-4F || var8 <= 0.9999F || var9 <= 0.9999F);
+                this.shapeState.set(0, var7 > 0.9999F || var1.isCube());
         }
     }
 
@@ -286,38 +285,37 @@ public class BlockModelRenderer extends BlockRenderer {
         double var15 = var2.getZ();
         if (this.model.isOffset()) {
             int var17 = var2.getX();
-            int var18 = var2.getY();
-            int var19 = var2.getZ();
-            long var20 = var17 * 3129871 ^ var19 * 116129781L ^ var18;
-            var20 = var20 * var20 * 42317861L + var20 * 11L;
+            int var18 = var2.getZ();
+            long var19 = var17 * 3129871 ^ var18 * 116129781L;
+            var19 = var19 * var19 * 42317861L + var19 * 11L;
             if (this.model.isOffsetX()) {
-                var11 += ((float)(var20 >> 16 & 15L) / 15.0F - 0.5) * 0.5;
+                var11 += ((float)(var19 >> 16 & 15L) / 15.0F - 0.5) * 0.5;
             }
 
             if (this.model.isOffsetY()) {
-                var13 += ((float)(var20 >> 20 & 15L) / 15.0F - 1.0) * 0.2;
+                var13 += ((float)(var19 >> 20 & 15L) / 15.0F - 1.0) * 0.2;
             }
 
             if (this.model.isOffsetZ()) {
-                var15 += ((float)(var20 >> 24 & 15L) / 15.0F - 0.5) * 0.5;
+                var15 += ((float)(var19 >> 24 & 15L) / 15.0F - 0.5) * 0.5;
             }
         }
 
         for (BakedQuad var24 : this.model.getQuads(var3)) {
-            Sprite var26 = var10;
+            Sprite var20 = var10;
             if (var24.isOverlay() && fancyGraphics && !this.hasForcedSprite()) {
-                var26 = var1.getModelSprite(this.world, var2, var24.getNormal());
+                var20 = var1.getModelSprite(this.world, var2, var24.getNormal());
             } else {
                 if (var24.isOverlay() && !fancyGraphics) {
                     continue;
                 }
 
-                if (var26 == null) {
-                    var26 = this.getSprite(var1, this.world, var2, var24.getNormal());
+                if (var20 == null) {
+                    var20 = this.getSprite(var1, this.world, var2, var24.getNormal());
                 }
             }
 
-            if (var26 != null) {
+            if (var20 != null) {
                 if (var8) {
                     this.computeFaceShape(var1, var24.getVertices(), var24.getFace());
                     var7 = this.shapeState.get(0) ? var1.getLightColor(this.world, var2.offset(var24.getFace())) : var1.getLightColor(this.world, var2);
@@ -333,7 +331,7 @@ public class BlockModelRenderer extends BlockRenderer {
                 }
 
                 var9.postPosition(var11, var13, var15);
-                var9.texture(var26);
+                var9.texture(var20);
             }
         }
     }

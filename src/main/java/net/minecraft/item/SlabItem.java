@@ -4,7 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.SlabBlock;
-import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -22,12 +21,6 @@ public class SlabItem extends BlockItem {
         this.isDouble = var4;
         this.setMaxDamage(0);
         this.setHasCustomData(true);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Sprite getSprite(int var1) {
-        return Block.byItem(this).getSprite(Direction.NORTH, var1);
     }
 
     @Override
@@ -77,6 +70,25 @@ public class SlabItem extends BlockItem {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean onPlace(World var1, BlockPos var2, Direction var3, PlayerEntity var4, ItemStack var5) {
+        BlockPos var6 = var2;
+        Block var7 = var1.getBlock(var2);
+        int var8 = var1.getBlockMetadata(var2);
+        int var9 = var8 & 7;
+        boolean var10 = (var8 & 8) != 0;
+        if ((var3 == Direction.UP && !var10 || var3 == Direction.DOWN && var10) && var7 == this.singleSlab && var9 == var5.getMetadata()) {
+            return true;
+        }
+
+        var2 = var2.offset(var3);
+        Block var11 = var1.getBlock(var2);
+        int var12 = var1.getBlockMetadata(var2);
+        var9 = var12 & 7;
+        return var11 == this.singleSlab && var9 == var5.getMetadata() ? true : super.onPlace(var1, var6, var3, var4, var5);
+    }
+
     private boolean combineSlabs(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5) {
         var4 = var4.offset(var5);
         Block var6 = var3.getBlock(var4);
@@ -99,25 +111,6 @@ public class SlabItem extends BlockItem {
         } else {
             return false;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean onPlace(World var1, BlockPos var2, Direction var3, PlayerEntity var4, ItemStack var5) {
-        BlockPos var6 = var2;
-        Block var7 = var1.getBlock(var2);
-        int var8 = var1.getBlockMetadata(var2);
-        int var9 = var8 & 7;
-        boolean var10 = (var8 & 8) != 0;
-        if ((var3 == Direction.UP && !var10 || var3 == Direction.DOWN && var10) && var7 == this.singleSlab && var9 == var5.getMetadata()) {
-            return true;
-        }
-
-        var2 = var2.offset(var3);
-        Block var11 = var1.getBlock(var2);
-        int var12 = var1.getBlockMetadata(var2);
-        var9 = var12 & 7;
-        return var11 == this.singleSlab && var9 == var5.getMetadata() ? true : super.onPlace(var1, var6, var3, var4, var5);
     }
 }
 

@@ -42,6 +42,22 @@ public class ChunkPos {
         return (this.z << 4) + 8;
     }
 
+    public int getMinBlockPosX() {
+        return this.x << 4;
+    }
+
+    public int getMinBlockPosZ() {
+        return this.z << 4;
+    }
+
+    public int getMaxBlockPosX() {
+        return (this.x << 4) + 15;
+    }
+
+    public int getMaxBlockPosZ() {
+        return (this.z << 4) + 15;
+    }
+
     public BlockPos getCenterPos(int var1) {
         return new BlockPos(this.getCenterX(), var1, this.getCenterZ());
     }

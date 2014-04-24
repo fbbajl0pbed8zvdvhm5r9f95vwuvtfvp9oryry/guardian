@@ -35,12 +35,7 @@ public class LeavesItem extends BlockItem {
 
     @Override
     public String getTranslationKey(ItemStack var1) {
-        int var2 = var1.getMetadata();
-        if (var2 < 0 || var2 >= this.block.getVariants().length) {
-            var2 = 0;
-        }
-
-        return super.getTranslationKey() + "." + this.block.getVariants()[var2];
+        return super.getTranslationKey() + "." + this.block.getVariant(var1.getMetadata()).getName();
     }
 }
 

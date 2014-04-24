@@ -68,6 +68,12 @@ public class CustomizeFlatWorldScreen extends Screen {
     }
 
     @Override
+    public void handleMouse() {
+        super.handleMouse();
+        this.layers.handleMouse();
+    }
+
+    @Override
     protected void buttonClicked(ButtonWidget var1) {
         int var2 = this.generator.getLayers().size() - this.layers.focusedEntry - 1;
         if (var1.id == 1) {

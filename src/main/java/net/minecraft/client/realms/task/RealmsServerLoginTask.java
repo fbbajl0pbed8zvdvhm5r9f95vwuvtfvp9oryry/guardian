@@ -35,7 +35,7 @@ public class RealmsServerLoginTask extends RealmsTask {
     public void run() {
         this.setTitle(I18n.translate("mco.connect.connecting"));
         Session var1 = this.getMinecraft().getSession();
-        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "14w11b", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "14w17a", Minecraft.getInstance().getNetworkProxy());
         boolean var3 = false;
         boolean var4 = false;
         int var5 = 5;

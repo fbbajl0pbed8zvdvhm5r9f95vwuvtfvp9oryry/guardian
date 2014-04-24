@@ -73,7 +73,7 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 
     protected boolean isPowered(int var1) {

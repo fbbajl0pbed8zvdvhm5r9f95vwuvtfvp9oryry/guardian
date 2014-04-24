@@ -68,7 +68,7 @@ public abstract class AbstractRailBlock extends Block {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 
     @Override

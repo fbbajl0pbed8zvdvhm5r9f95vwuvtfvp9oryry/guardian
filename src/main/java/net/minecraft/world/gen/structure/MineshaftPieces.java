@@ -3,6 +3,7 @@ package net.minecraft.world.gen.structure;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Blocks;
+import net.minecraft.item.DyeColor;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.Direction;
@@ -12,7 +13,7 @@ public class MineshaftPieces {
         new LootEntry(Items.IRON_INGOT, 0, 1, 5, 10),
         new LootEntry(Items.GOLD_INGOT, 0, 1, 3, 5),
         new LootEntry(Items.REDSTONE, 0, 4, 9, 5),
-        new LootEntry(Items.DYE, 4, 4, 9, 5),
+        new LootEntry(Items.DYE, DyeColor.BLUE.getMetadata(), 4, 9, 5),
         new LootEntry(Items.DIAMOND, 0, 1, 2, 3),
         new LootEntry(Items.COAL, 0, 3, 8, 10),
         new LootEntry(Items.BREAD, 0, 1, 3, 15),

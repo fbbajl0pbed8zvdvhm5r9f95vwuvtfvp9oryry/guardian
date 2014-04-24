@@ -1,11 +1,17 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.BooleanProperty;
+import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
@@ -24,6 +30,8 @@ public class BedBlock extends HorizontalFacingBlock {
     private static final List MODEL_VARIANTS = Lists.newArrayList(
         "foot_north", "foot_south", "foot_west", "foot_east", "head_north", "head_south", "head_west", "head_east"
     );
+    private static final EnumProperty PART = EnumProperty.of("part", BedBlock__Part.class);
+    private static final BooleanProperty OCCUPIED = BooleanProperty.of("occupied");
     private Sprite[] spritesTop = new Sprite[2];
     private Sprite[] spritesSide = new Sprite[2];
     private Sprite[] spritesEnd = new Sprite[2];
@@ -122,7 +130,7 @@ public class BedBlock extends HorizontalFacingBlock {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 
     @Environment(EnvType.CLIENT)
@@ -261,6 +269,43 @@ public class BedBlock extends HorizontalFacingBlock {
                 var1.removeBlock(var6);
             }
         }
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, FACING, PART, OCCUPIED);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        Direction var5 = getFacing(var3);
+        BedBlock__Part var6 = (var3 & 8) > 0 ? BedBlock__Part.HEAD : BedBlock__Part.FOOT;
+        var4.put(FACING, var5);
+        var4.put(PART, var6);
+        if (var6 == BedBlock__Part.HEAD) {
+            var4.put(OCCUPIED, (var3 & 4) > 0);
+        } else {
+            var4.put(OCCUPIED, (var1.getBlockMetadata(var2.offset(var5)) & 4) > 0);
+        }
+
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        int var2 = 0;
+        var2 |= ((Direction)var1.get(FACING)).getIdHorizontal();
+        if (var1.get(PART) == BedBlock__Part.HEAD) {
+            var2 |= 8;
+            if ((Boolean)var1.get(OCCUPIED)) {
+                var2 |= 4;
+            }
+        }
+
+        return var2;
     }
 }
 

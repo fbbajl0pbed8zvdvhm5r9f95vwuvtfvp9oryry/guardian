@@ -343,7 +343,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
                 long var1 = getTimeMillis();
                 long var51 = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus__Version("14w11b", 14));
+                this.status.setVersion(new ServerStatus__Version("14w17a", 15));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -568,7 +568,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         Bootstrap.init();
 
         try {
-            boolean var1 = !GraphicsEnvironment.isHeadless();
+            boolean var1 = true;
             String var2 = null;
             String var3 = ".";
             String var4 = null;
@@ -630,7 +630,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
                 var15.enableBonusChest(true);
             }
 
-            if (var1) {
+            if (var1 && !GraphicsEnvironment.isHeadless()) {
                 var15.createGui();
             }
 
@@ -668,7 +668,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     public String getGameVersion() {
-        return "14w11b";
+        return "14w17a";
     }
 
     @Environment(EnvType.SERVER)

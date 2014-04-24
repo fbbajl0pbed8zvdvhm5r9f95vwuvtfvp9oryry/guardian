@@ -1,11 +1,16 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
@@ -22,9 +27,11 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class CauldronBlock extends Block {
     private static final List MODEL_VARIANTS = Lists.newArrayList("empty", "level1", "level2", "level3");
+    private static final IntegerProperty LEVEL = IntegerProperty.of("level", 0, 3);
     @Environment(EnvType.CLIENT)
     private Sprite spriteInner;
     @Environment(EnvType.CLIENT)
@@ -92,7 +99,7 @@ public class CauldronBlock extends Block {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 
     @Override
@@ -152,7 +159,10 @@ public class CauldronBlock extends Block {
 
                     this.setLevel(var1, var2, var10 - 1);
                 }
-            } else if (var10 > 0 && var8.getItem() instanceof ArmorItem && ((ArmorItem)var8.getItem()).getTier() == ArmorItem__Tier.CLOTH) {
+            } else if (var10 > 0
+                && var8.getItem() instanceof ArmorItem
+                && ((ArmorItem)var8.getItem()).getTier() == ArmorItem__Tier.CLOTH
+                && ((ArmorItem)var8.getItem()).hasColor(var8)) {
                 ArmorItem var12 = (ArmorItem)var8.getItem();
                 var12.removeColor(var8);
                 this.setLevel(var1, var2, var10 - 1);
@@ -202,6 +212,25 @@ public class CauldronBlock extends Block {
 
     public static int getLevel(int var0) {
         return var0;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        var4.put(LEVEL, getLevel(var3));
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        return (Integer)var1.get(LEVEL);
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, LEVEL);
     }
 }
 

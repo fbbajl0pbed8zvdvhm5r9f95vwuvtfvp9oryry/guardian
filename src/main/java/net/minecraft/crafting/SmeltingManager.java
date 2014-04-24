@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.item.DyeColor;
 import net.minecraft.item.FishItem__Type;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -30,7 +31,7 @@ public class SmeltingManager {
         this.register(Blocks.COBBLESTONE, new ItemStack(Blocks.STONE), 0.1F);
         this.register(Items.CLAY_BALL, new ItemStack(Items.BRICK), 0.3F);
         this.register(Blocks.CLAY, new ItemStack(Blocks.HARDENED_CLAY), 0.35F);
-        this.register(Blocks.CACTUS, new ItemStack(Items.DYE, 1, 2), 0.2F);
+        this.register(Blocks.CACTUS, new ItemStack(Items.DYE, 1, DyeColor.GREEN.getMetadata()), 0.2F);
         this.register(Blocks.LOG, new ItemStack(Items.COAL, 1, 1), 0.15F);
         this.register(Blocks.LOG2, new ItemStack(Items.COAL, 1, 1), 0.15F);
         this.register(Blocks.EMERALD_ORE, new ItemStack(Items.EMERALD), 1.0F);
@@ -45,7 +46,7 @@ public class SmeltingManager {
 
         this.register(Blocks.COAL_ORE, new ItemStack(Items.COAL), 0.1F);
         this.register(Blocks.REDSTONE_ORE, new ItemStack(Items.REDSTONE), 0.7F);
-        this.register(Blocks.LAPIS_ORE, new ItemStack(Items.DYE, 1, 4), 0.2F);
+        this.register(Blocks.LAPIS_ORE, new ItemStack(Items.DYE, 1, DyeColor.BLUE.getMetadata()), 0.2F);
         this.register(Blocks.QUARTZ_ORE, new ItemStack(Items.QUARTZ), 0.2F);
     }
 

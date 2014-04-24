@@ -1,9 +1,14 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
@@ -14,6 +19,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class MyceliumBlock extends Block {
+    private static final BooleanProperty SNOWY = BooleanProperty.of("snowy");
     @Environment(EnvType.CLIENT)
     private Sprite topSprite;
     @Environment(EnvType.CLIENT)
@@ -90,6 +96,26 @@ public class MyceliumBlock extends Block {
         if (var3.nextInt(10) == 0) {
             var1.addParticle("townaura", var2.getX() + var3.nextFloat(), var2.getY() + 1.1F, var2.getZ() + var3.nextFloat(), 0.0, 0.0, 0.0);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        Material var5 = var1.getBlock(var2.up()).getMaterial();
+        var4.put(SNOWY, var5 == Material.SNOW_LAYER || var5 == Material.SNOW);
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        return 0;
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, SNOWY);
     }
 }
 

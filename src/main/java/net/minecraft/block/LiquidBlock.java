@@ -1,9 +1,14 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
@@ -17,6 +22,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public abstract class LiquidBlock extends Block {
+    public static final IntegerProperty LEVEL = IntegerProperty.of("level", 0, 15);
     @Environment(EnvType.CLIENT)
     private Sprite[] sprites;
 
@@ -138,7 +144,7 @@ public abstract class LiquidBlock extends Block {
 
     @Override
     public int getRenderType() {
-        return 4;
+        return 1;
     }
 
     @Override
@@ -395,15 +401,34 @@ public abstract class LiquidBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     public static Sprite getSprite(String var0) {
-        if (var0 == "water_still") {
+        if ("water_still".equals(var0)) {
             return Blocks.FLOWING_WATER.sprites[0];
-        } else if (var0 == "water_flow") {
+        } else if ("water_flow".equals(var0)) {
             return Blocks.FLOWING_WATER.sprites[1];
-        } else if (var0 == "lava_still") {
+        } else if ("lava_still".equals(var0)) {
             return Blocks.FLOWING_LAVA.sprites[0];
         } else {
-            return var0 == "lava_flow" ? Blocks.FLOWING_LAVA.sprites[1] : null;
+            return "lava_flow".equals(var0) ? Blocks.FLOWING_LAVA.sprites[1] : null;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        var4.put(LEVEL, var3);
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        return (Integer)var1.get(LEVEL);
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, LEVEL);
     }
 }
 

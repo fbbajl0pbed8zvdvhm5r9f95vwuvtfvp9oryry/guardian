@@ -2,6 +2,7 @@ package net.minecraft.entity.ai.goal;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.SlabBlock;
+import net.minecraft.block.StairsBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.ai.pathing.PathFinder;
 import net.minecraft.entity.ai.pathing.PathNode;
@@ -145,7 +146,7 @@ public class PlayerControlGoal extends Goal {
     }
 
     private boolean canStepOnto(Block var1) {
-        return var1.getRenderType() == 10 || var1 instanceof SlabBlock;
+        return var1 instanceof StairsBlock || var1 instanceof SlabBlock;
     }
 
     public boolean isMoving() {

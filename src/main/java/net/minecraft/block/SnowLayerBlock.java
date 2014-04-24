@@ -1,11 +1,16 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
@@ -22,6 +27,7 @@ import net.minecraft.world.WorldView;
 
 public class SnowLayerBlock extends Block {
     private static final List MODEL_VARIANTS = Lists.newArrayList("height2", "height4", "height6", "height8", "height10", "height12", "height14", "height16");
+    public static final IntegerProperty LAYERS = IntegerProperty.of("layers", 1, 8);
 
     protected SnowLayerBlock() {
         super(Material.SNOW_LAYER);
@@ -63,7 +69,7 @@ public class SnowLayerBlock extends Block {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 
     @Override
@@ -142,10 +148,29 @@ public class SnowLayerBlock extends Block {
         }
     }
 
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, LAYERS);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
         return var3 == Direction.UP ? true : super.shouldRenderFace(var1, var2, var3);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        var4.put(LAYERS, (var3 & 7) + 1);
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        return (Integer)var1.get(LAYERS) - 1;
     }
 }
 

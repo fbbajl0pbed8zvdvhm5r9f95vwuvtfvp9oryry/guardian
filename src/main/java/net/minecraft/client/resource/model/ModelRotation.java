@@ -61,28 +61,12 @@ public enum ModelRotation {
         Direction var2 = var1;
 
         for (int var3 = 0; var3 < this.stepsX; var3++) {
-            var2 = var2.clockwise(Direction__Axis.X);
-        }
-
-        if (var1 != Direction.UP && var1 != Direction.DOWN) {
-            for (int var4 = 0; var4 < this.stepsY; var4++) {
-                var2 = var2.clockwise(Direction__Axis.Y);
-            }
-        }
-
-        return var2;
-    }
-
-    public Direction counterClockwise(Direction var1) {
-        Direction var2 = var1;
-
-        for (int var3 = 0; var3 < this.stepsX; var3++) {
             var2 = var2.counterClockwise(Direction__Axis.X);
         }
 
         if (var1 != Direction.UP && var1 != Direction.DOWN) {
             for (int var4 = 0; var4 < this.stepsY; var4++) {
-                var2 = var2.counterClockwise(Direction__Axis.Y);
+                var2 = var2.clockwise(Direction__Axis.Y);
             }
         }
 

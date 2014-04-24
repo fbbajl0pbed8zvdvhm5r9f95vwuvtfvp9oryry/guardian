@@ -22,7 +22,6 @@ import net.minecraft.world.WorldView;
 public class SandBlock extends FallingBlock {
     private static final List MODEL_VARIANTS = Lists.newArrayList("normal", "red");
     private static final EnumProperty VARIANT = EnumProperty.of("variant", SandBlock__Variant.class);
-    private final StateDefinition stateDefinition = new StateDefinition(VARIANT);
     private final Sprite[] sprites = new Sprite[SandBlock__Variant.values().length];
 
     @Environment(EnvType.CLIENT)
@@ -64,15 +63,26 @@ public class SandBlock extends FallingBlock {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2) {
-        HashMap var3 = Maps.newHashMap();
-        var3.put(VARIANT, SandBlock__Variant.byId(var1.getBlockMetadata(var2)));
-        return this.stateDefinition.get(var3);
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        var4.put(VARIANT, SandBlock__Variant.byId(var3));
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        return ((SandBlock__Variant)var1.get(VARIANT)).getId();
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, VARIANT);
     }
 }
 

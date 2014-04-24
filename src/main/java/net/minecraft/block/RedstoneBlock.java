@@ -24,7 +24,7 @@ public class RedstoneBlock extends MineralBlock {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 }
 

@@ -69,7 +69,6 @@ public class GameOptions {
     public boolean chatLinks = true;
     public boolean chatLinksPrompt = true;
     public float chatOpacity = 1.0F;
-    public boolean serverTextures = true;
     public boolean snooperEnabled = true;
     public boolean fullscreen;
     public boolean vsync = true;
@@ -174,7 +173,7 @@ public class GameOptions {
     public String lastServer = "";
     public boolean smoothCamera;
     public boolean debugCamera;
-    public float fov;
+    public float fov = 70.0F;
     public float gamma;
     public float saturation;
     public int guiScale;
@@ -383,10 +382,6 @@ public class GameOptions {
             this.chatLinksPrompt = !this.chatLinksPrompt;
         }
 
-        if (var1 == GameOptions__Option.USE_SERVER_TEXTURES) {
-            this.serverTextures = !this.serverTextures;
-        }
-
         if (var1 == GameOptions__Option.SNOOPER_ENABLED) {
             this.snooperEnabled = !this.snooperEnabled;
         }
@@ -470,8 +465,6 @@ public class GameOptions {
                 return this.chatLinks;
             case CHAT_LINKS_PROMPT:
                 return this.chatLinksPrompt;
-            case USE_SERVER_TEXTURES:
-                return this.serverTextures;
             case SNOOPER_ENABLED:
                 return this.snooperEnabled;
             case USE_FULLSCREEN:
@@ -509,10 +502,10 @@ public class GameOptions {
                     return var4 == 1.0F ? var2 + I18n.translate("options.sensitivity.max") : var2 + (int)(var4 * 200.0F) + "%";
                 }
             } else if (var1 == GameOptions__Option.FOV) {
-                if (var4 == 0.0F) {
+                if (var6 == 70.0F) {
                     return var2 + I18n.translate("options.fov.min");
                 } else {
-                    return var4 == 1.0F ? var2 + I18n.translate("options.fov.max") : var2 + (int)(70.0F + var4 * 40.0F);
+                    return var6 == 110.0F ? var2 + I18n.translate("options.fov.max") : var2 + (int)var6;
                 }
             } else {
                 if (var1 == GameOptions__Option.FRAMERATE_LIMIT) {
@@ -620,7 +613,7 @@ public class GameOptions {
                     }
 
                     if (var3[0].equals("fov")) {
-                        this.fov = this.parseFloat(var3[1]);
+                        this.fov = this.parseFloat(var3[1]) * 40.0F + 70.0F;
                     }
 
                     if (var3[0].equals("gamma")) {
@@ -722,10 +715,6 @@ public class GameOptions {
 
                     if (var3[0].equals("chatOpacity")) {
                         this.chatOpacity = this.parseFloat(var3[1]);
-                    }
-
-                    if (var3[0].equals("serverTextures")) {
-                        this.serverTextures = var3[1].equals("true");
                     }
 
                     if (var3[0].equals("snooperEnabled")) {
@@ -886,7 +875,7 @@ public class GameOptions {
             PrintWriter var1 = new PrintWriter(new FileWriter(this.file));
             var1.println("invertYMouse:" + this.invertMouseY);
             var1.println("mouseSensitivity:" + this.mouseSensitivity);
-            var1.println("fov:" + this.fov);
+            var1.println("fov:" + (this.fov - 70.0F) / 40.0F);
             var1.println("gamma:" + this.gamma);
             var1.println("saturation:" + this.saturation);
             var1.println("renderDistance:" + this.viewDistance);
@@ -909,7 +898,6 @@ public class GameOptions {
             var1.println("chatLinks:" + this.chatLinks);
             var1.println("chatLinksPrompt:" + this.chatLinksPrompt);
             var1.println("chatOpacity:" + this.chatOpacity);
-            var1.println("serverTextures:" + this.serverTextures);
             var1.println("snooperEnabled:" + this.snooperEnabled);
             var1.println("fullscreen:" + this.fullscreen);
             var1.println("enableVsync:" + this.vsync);

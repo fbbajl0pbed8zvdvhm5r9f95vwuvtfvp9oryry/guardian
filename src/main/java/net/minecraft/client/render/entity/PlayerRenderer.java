@@ -121,6 +121,17 @@ public class PlayerRenderer extends LivingEntityRenderer {
         var3.renderRightArm();
     }
 
+    public void renderPlayerLeftHandModel(ClientPlayerEntity var1) {
+        float var2 = 1.0F;
+        GL11.glColor3f(var2, var2, var2);
+        PlayerModel var3 = this.getModel();
+        this.setModelStatus(var1);
+        var3.sneaking = false;
+        var3.attackAnimationProgress = 0.0F;
+        var3.setupAnimation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F, var1);
+        var3.renderLeftArm();
+    }
+
     protected void applyTranslation(ClientPlayerEntity var1, double var2, double var4, double var6) {
         if (var1.isAlive() && var1.isSleeping()) {
             super.applyTranslation(var1, var2 + var1.sleepingCameraOffsetX, var4 + var1.sleepingCameraOffsetY, var6 + var1.sleepingCameraOffsetZ);

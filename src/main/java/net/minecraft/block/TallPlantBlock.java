@@ -1,11 +1,16 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.client.world.color.GrassColors;
@@ -22,7 +27,7 @@ import net.minecraft.world.WorldView;
 
 public class TallPlantBlock extends PlantBlock implements Fertilizable {
     private static final List MODEL_VARIANTS = Lists.newArrayList("dead_bush", "tallgrass", "fern");
-    private static final String[] SPRITE_NAMES = new String[]{"deadbush", "tallgrass", "fern"};
+    private static final EnumProperty TYPE = EnumProperty.of("type", TallPlantBlock__Type.class);
     @Environment(EnvType.CLIENT)
     private Sprite[] sprites;
 
@@ -63,14 +68,14 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
     @Environment(EnvType.CLIENT)
     @Override
     public int getColor(int var1) {
-        return var1 == 0 ? 16777215 : GrassColors.getColor(0.5, 1.0);
+        return var1 == TallPlantBlock__Type.DEAD_BUSH.getId() ? 16777215 : GrassColors.getColor(0.5, 1.0);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public int getColor(WorldView var1, BlockPos var2) {
         int var3 = var1.getBlockMetadata(var2);
-        return var3 == 0 ? 16777215 : var1.getBiome(var2).getGrassColor(var2);
+        return var3 == TallPlantBlock__Type.DEAD_BUSH.getId() ? 16777215 : var1.getBiome(var2).getGrassColor(var2);
     }
 
     @Override
@@ -109,17 +114,17 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
-        this.sprites = new Sprite[SPRITE_NAMES.length];
+        this.sprites = new Sprite[TallPlantBlock__Type.values().length];
 
         for (int var2 = 0; var2 < this.sprites.length; var2++) {
-            this.sprites[var2] = var1.registerSprite(SPRITE_NAMES[var2]);
+            this.sprites[var2] = var1.registerSprite(TallPlantBlock__Type.byId(var2).getName());
         }
     }
 
     @Override
     public boolean canGrow(World var1, BlockPos var2, boolean var3) {
         int var4 = var1.getBlockMetadata(var2);
-        return var4 != 0;
+        return var4 != TallPlantBlock__Type.DEAD_BUSH.getId();
     }
 
     @Override
@@ -130,9 +135,9 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
     @Override
     public void grow(World var1, Random var2, BlockPos var3) {
         int var4 = var1.getBlockMetadata(var3);
-        byte var5 = 2;
-        if (var4 == 2) {
-            var5 = 3;
+        int var5 = DoublePlantBlock__Variant.GRASS.getId();
+        if (var4 == TallPlantBlock__Type.FERN.getId()) {
+            var5 = DoublePlantBlock__Variant.FERN.getId();
         }
 
         if (Blocks.DOUBLE_PLANT.canBePlaced(var1, var3)) {
@@ -142,7 +147,26 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        var4.put(TYPE, TallPlantBlock__Type.byId(var3));
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        return ((TallPlantBlock__Type)var1.get(TYPE)).getId();
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, TYPE);
     }
 }
 

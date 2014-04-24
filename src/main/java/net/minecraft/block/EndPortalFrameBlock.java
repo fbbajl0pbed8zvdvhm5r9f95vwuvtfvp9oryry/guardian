@@ -1,11 +1,17 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.BooleanProperty;
+import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
@@ -17,9 +23,12 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class EndPortalFrameBlock extends Block {
     private static final List MODEL_VARIANTS = Lists.newArrayList("empty_s", "empty_w", "empty_n", "empty_e", "filled_s", "filled_w", "filled_n", "filled_e");
+    protected static final DirectionProperty FACING = DirectionProperty.of("facing", new EndPortalFrameBlock__80461462());
+    protected static final BooleanProperty EYE = BooleanProperty.of("eye");
     @Environment(EnvType.CLIENT)
     private Sprite spriteTop;
     @Environment(EnvType.CLIENT)
@@ -61,7 +70,7 @@ public class EndPortalFrameBlock extends Block {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 
     @Override
@@ -106,6 +115,32 @@ public class EndPortalFrameBlock extends Block {
     public int getAnalogSignal(World var1, BlockPos var2, int var3) {
         int var4 = var1.getBlockMetadata(var2);
         return hasEye(var4) ? 15 : 0;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        var4.put(EYE, hasEye(var3));
+        var4.put(FACING, Direction.byIdHorizontal(var3 & 3));
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        int var2 = 0;
+        var2 |= ((Direction)var1.get(FACING)).getIdHorizontal();
+        if ((Boolean)var1.get(EYE)) {
+            var2 |= 4;
+        }
+
+        return var2;
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, FACING, EYE);
     }
 }
 

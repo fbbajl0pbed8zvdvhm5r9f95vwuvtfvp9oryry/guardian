@@ -1,6 +1,8 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -10,6 +12,10 @@ import net.minecraft.block.dispenser.DispenseItemBehavior;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.BooleanProperty;
+import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.ItemEntity;
@@ -29,9 +35,12 @@ import net.minecraft.util.registry.Registry;
 import net.minecraft.world.BlockSource;
 import net.minecraft.world.IBlockSource;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class DispenserBlock extends BlockWithBlockEntity {
     private static final List MODEL_VARIANTS = Lists.newArrayList("down", "up", "north", "south", "west", "east");
+    protected static final DirectionProperty FACING = DirectionProperty.of("facing");
+    protected static final BooleanProperty TRIGGERED = BooleanProperty.of("triggered");
     public static final Registry BEHAVIORS = new DefaultedRegistry(new DispenseItemBehavior());
     protected Random random = new Random();
     @Environment(EnvType.CLIENT)
@@ -245,13 +254,39 @@ public class DispenserBlock extends BlockWithBlockEntity {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public int getMetadataForRendering(int var1) {
         return Direction.SOUTH.getId();
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        var4.put(FACING, getDirection(var3));
+        var4.put(TRIGGERED, (var3 & 8) > 0);
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        int var2 = 0;
+        var2 |= ((Direction)var1.get(FACING)).getId();
+        if ((Boolean)var1.get(TRIGGERED)) {
+            var2 |= 8;
+        }
+
+        return var2;
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, FACING, TRIGGERED);
     }
 }
 

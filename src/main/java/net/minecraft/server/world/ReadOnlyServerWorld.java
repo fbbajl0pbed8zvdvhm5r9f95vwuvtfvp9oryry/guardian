@@ -12,6 +12,7 @@ public class ReadOnlyServerWorld extends ServerWorld {
     public ReadOnlyServerWorld(MinecraftServer var1, WorldStorage var2, int var3, ServerWorld var4, Profiler var5) {
         super(var1, var2, new ReadOnlyWorldData(var4.getData()), var3, var5);
         this.delegate = var4;
+        var4.getWorldBorder().addListener(new ReadOnlyServerWorld__22209305(this));
     }
 
     @Override

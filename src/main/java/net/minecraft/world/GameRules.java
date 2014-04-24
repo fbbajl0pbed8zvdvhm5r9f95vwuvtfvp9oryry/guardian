@@ -18,6 +18,7 @@ public class GameRules {
         this.add("doDaylightCycle", "true");
         this.add("logAdminCommands", "true");
         this.add("showDeathMessages", "true");
+        this.add("randomTickSpeed", "3");
     }
 
     public void add(String var1, String var2) {
@@ -41,6 +42,11 @@ public class GameRules {
     public boolean getBoolean(String var1) {
         GameRules__Value var2 = (GameRules__Value)this.values.get(var1);
         return var2 != null ? var2.getBoolean() : false;
+    }
+
+    public int getInt(String var1) {
+        GameRules__Value var2 = (GameRules__Value)this.values.get(var1);
+        return var2 != null ? var2.getInt() : 0;
     }
 
     public NbtCompound toNbt() {

@@ -1,9 +1,14 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
@@ -16,9 +21,11 @@ import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 import net.minecraft.world.explosion.Explosion;
 
 public class TntBlock extends Block {
+    private static final BooleanProperty EXPLODE = BooleanProperty.of("explode");
     @Environment(EnvType.CLIENT)
     private Sprite topSprite;
     @Environment(EnvType.CLIENT)
@@ -115,7 +122,7 @@ public class TntBlock extends Block {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 
     @Environment(EnvType.CLIENT)
@@ -124,6 +131,25 @@ public class TntBlock extends Block {
         this.sprite = var1.registerSprite(this.getSpriteName() + "_side");
         this.topSprite = var1.registerSprite(this.getSpriteName() + "_top");
         this.bottomSprite = var1.registerSprite(this.getSpriteName() + "_bottom");
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        var4.put(EXPLODE, (var3 & 1) > 0);
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        return var1.get(EXPLODE) ? 1 : 0;
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, EXPLODE);
     }
 }
 

@@ -76,7 +76,7 @@ public class SkullBlockEntity extends BlockEntity {
                 if (var1 != null) {
                     Property var2 = Iterables.getFirst(var1.getProperties().get("textures"), null);
                     if (var2 == null) {
-                        var1 = MinecraftServer.getInstance().getSessionService().fillProfileProperties(var1);
+                        var1 = MinecraftServer.getInstance().getSessionService().fillProfileProperties(var1, true);
                     }
 
                     this.profile = var1;

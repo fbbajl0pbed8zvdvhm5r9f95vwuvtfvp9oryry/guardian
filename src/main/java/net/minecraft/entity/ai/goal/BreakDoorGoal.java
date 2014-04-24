@@ -1,6 +1,7 @@
 package net.minecraft.entity.ai.goal;
 
 import net.minecraft.block.Block;
+import net.minecraft.block.DoorBlock;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.world.Difficulty;
 
@@ -17,7 +18,7 @@ public class BreakDoorGoal extends AbstractDoorInteractGoal {
         if (!super.canStart()) {
             return false;
         } else {
-            return !this.mob.world.getGameRules().getBoolean("mobGriefing") ? false : !this.doorBlock.isOpen(this.mob.world, this.doorPos);
+            return !this.mob.world.getGameRules().getBoolean("mobGriefing") ? false : !DoorBlock.isOpen(this.mob.world, this.doorPos);
         }
     }
 
@@ -30,7 +31,7 @@ public class BreakDoorGoal extends AbstractDoorInteractGoal {
     @Override
     public boolean shouldContinue() {
         double var1 = this.mob.getSquaredDistanceTo(this.doorPos);
-        return this.breakProgress <= 240 && !this.doorBlock.isOpen(this.mob.world, this.doorPos) && var1 < 4.0;
+        return this.breakProgress <= 240 && !DoorBlock.isOpen(this.mob.world, this.doorPos) && var1 < 4.0;
     }
 
     @Override

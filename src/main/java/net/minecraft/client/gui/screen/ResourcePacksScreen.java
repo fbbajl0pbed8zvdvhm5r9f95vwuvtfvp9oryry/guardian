@@ -66,6 +66,13 @@ public class ResourcePacksScreen extends Screen {
         this.appliedPacksWidget.setScrollButtonIds(7, 8);
     }
 
+    @Override
+    public void handleMouse() {
+        super.handleMouse();
+        this.appliedPacksWidget.handleMouse();
+        this.availablePacksWidget.handleMouse();
+    }
+
     public boolean isApplied(ResourcePackEntry var1) {
         return this.appliedPacks.contains(var1);
     }

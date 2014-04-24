@@ -9,6 +9,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.DirtBlock__Variant;
 import net.minecraft.block.SandBlock__Variant;
 import net.minecraft.block.material.Material;
+import net.minecraft.item.DyeColor;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
@@ -147,7 +148,7 @@ public class MesaBiome extends Biome {
                             } else if (var21 > 66 + var16) {
                                 byte var24 = 16;
                                 if (var21 < 64 || var21 > 127) {
-                                    var24 = 1;
+                                    var24 = (byte)(~DyeColor.ORANGE.getMetadata() & 15);
                                 } else if (!var31) {
                                     var24 = this.getClayLayer(var5, var21, var6);
                                 }
@@ -166,14 +167,14 @@ public class MesaBiome extends Biome {
                         } else {
                             var3[var22] = var30;
                             if (var30 == Blocks.STAINED_HARDENED_CLAY) {
-                                var4[var22] = 1;
+                                var4[var22] = (byte)(~DyeColor.ORANGE.getMetadata() & 15);
                             }
                         }
                     } else if (var18 > 0) {
                         var18--;
                         if (var32) {
                             var3[var22] = Blocks.STAINED_HARDENED_CLAY;
-                            var4[var22] = 1;
+                            var4[var22] = (byte)(~DyeColor.ORANGE.getMetadata() & 15);
                         } else {
                             byte var33 = this.getClayLayer(var5, var21, var6);
                             if (var33 < 16) {
@@ -198,7 +199,7 @@ public class MesaBiome extends Biome {
         for (int var12 = 0; var12 < 64; var12++) {
             var12 += var3.nextInt(5) + 1;
             if (var12 < 64) {
-                this.clayLayers[var12] = 1;
+                this.clayLayers[var12] = (byte)(~DyeColor.ORANGE.getMetadata() & 15);
             }
         }
 
@@ -209,7 +210,7 @@ public class MesaBiome extends Biome {
             int var7 = var3.nextInt(64);
 
             for (int var8 = 0; var7 + var8 < 64 && var8 < var6; var8++) {
-                this.clayLayers[var7 + var8] = 4;
+                this.clayLayers[var7 + var8] = (byte)(~DyeColor.YELLOW.getMetadata() & 15);
             }
         }
 
@@ -220,7 +221,7 @@ public class MesaBiome extends Biome {
             int var20 = var3.nextInt(64);
 
             for (int var9 = 0; var20 + var9 < 64 && var9 < var17; var9++) {
-                this.clayLayers[var20 + var9] = 12;
+                this.clayLayers[var20 + var9] = (byte)(~DyeColor.BROWN.getMetadata() & 15);
             }
         }
 
@@ -231,7 +232,7 @@ public class MesaBiome extends Biome {
             int var23 = var3.nextInt(64);
 
             for (int var10 = 0; var23 + var10 < 64 && var10 < var21; var10++) {
-                this.clayLayers[var23 + var10] = 14;
+                this.clayLayers[var23 + var10] = (byte)(~DyeColor.RED.getMetadata() & 15);
             }
         }
 
@@ -243,13 +244,13 @@ public class MesaBiome extends Biome {
             var22 += var3.nextInt(16) + 4;
 
             for (int var11 = 0; var22 + var11 < 64 && var11 < var25; var11++) {
-                this.clayLayers[var22 + var11] = 0;
+                this.clayLayers[var22 + var11] = (byte)(~DyeColor.WHITE.getMetadata() & 15);
                 if (var22 + var11 > 1 && var3.nextBoolean()) {
-                    this.clayLayers[var22 + var11 - 1] = 8;
+                    this.clayLayers[var22 + var11 - 1] = (byte)(~DyeColor.SILVER.getMetadata() & 15);
                 }
 
                 if (var22 + var11 < 63 && var3.nextBoolean()) {
-                    this.clayLayers[var22 + var11 + 1] = 8;
+                    this.clayLayers[var22 + var11 + 1] = (byte)(~DyeColor.SILVER.getMetadata() & 15);
                 }
             }
         }

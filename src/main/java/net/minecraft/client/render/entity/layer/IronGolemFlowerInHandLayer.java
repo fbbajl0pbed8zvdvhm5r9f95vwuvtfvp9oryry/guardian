@@ -3,6 +3,7 @@ package net.minecraft.client.render.entity.layer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.FlowerBlock__Type;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.entity.IronGolemRenderer;
@@ -36,7 +37,7 @@ public class IronGolemFlowerInHandLayer implements EntityRenderLayer {
             GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var12 / 1.0F, var13 / 1.0F);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.parent.bindTexture(TextureAtlas.BLOCKS_LOCATION);
-            var9.renderAsItem(Blocks.RED_FLOWER, 0, 1.0F);
+            var9.renderAsItem(Blocks.RED_FLOWER, FlowerBlock__Type.POPPY.getId(), 1.0F);
             GL11.glPopMatrix();
             GL11.glDisable(32826);
         }

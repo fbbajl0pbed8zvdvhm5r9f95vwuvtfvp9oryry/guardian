@@ -14,6 +14,7 @@ import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.PlayerModelPart;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.MemoryTracker;
+import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -29,6 +30,7 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public abstract class LivingEntityRenderer extends EntityRenderer {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final DynamicTexture WHITE_TEXTURE = new DynamicTexture(16, 16);
     protected Model model;
     protected FloatBuffer tintBuffer = MemoryTracker.createFloatBuffer(4);
     protected List layers = Lists.newArrayList();
@@ -273,6 +275,18 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
 
         ((Buffer)this.tintBuffer).flip();
         GL11.glTexEnv(8960, 8705, this.tintBuffer);
+        GLX.activeTexture(GLX.GL_TEXTURE2);
+        GL11.glEnable(3553);
+        GL11.glBindTexture(3553, WHITE_TEXTURE.getGlId());
+        GL11.glTexEnvi(8960, 8704, GLX.GL_COMBINE);
+        GL11.glTexEnvi(8960, GLX.GL_COMBINE_RGB, 8448);
+        GL11.glTexEnvi(8960, GLX.GL_SOURCE0_RGB, GLX.GL_PREVIOUS);
+        GL11.glTexEnvi(8960, GLX.GL_SOURCE1_RGB, GLX.GL_TEXTURE1);
+        GL11.glTexEnvi(8960, GLX.GL_OPERAND0_RGB, 768);
+        GL11.glTexEnvi(8960, GLX.GL_OPERAND1_RGB, 768);
+        GL11.glTexEnvi(8960, GLX.GL_COMBINE_ALPHA, 7681);
+        GL11.glTexEnvi(8960, GLX.GL_SOURCE0_ALPHA, GLX.GL_PREVIOUS);
+        GL11.glTexEnvi(8960, GLX.GL_OPERAND0_ALPHA, 770);
         GLX.activeTexture(GLX.GL_TEXTURE0);
         return true;
     }
@@ -304,6 +318,18 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
         GL11.glTexEnvi(8960, GLX.GL_OPERAND0_ALPHA, 770);
         GL11.glTexEnvi(8960, GLX.GL_SOURCE0_ALPHA, 5890);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLX.activeTexture(GLX.GL_TEXTURE2);
+        GL11.glEnable(2903);
+        GL11.glBindTexture(3553, 0);
+        GL11.glTexEnvi(8960, 8704, GLX.GL_COMBINE);
+        GL11.glTexEnvi(8960, GLX.GL_COMBINE_RGB, 8448);
+        GL11.glTexEnvi(8960, GLX.GL_OPERAND0_RGB, 768);
+        GL11.glTexEnvi(8960, GLX.GL_OPERAND1_RGB, 768);
+        GL11.glTexEnvi(8960, GLX.GL_SOURCE0_RGB, 5890);
+        GL11.glTexEnvi(8960, GLX.GL_SOURCE1_RGB, GLX.GL_PREVIOUS);
+        GL11.glTexEnvi(8960, GLX.GL_COMBINE_ALPHA, 8448);
+        GL11.glTexEnvi(8960, GLX.GL_OPERAND0_ALPHA, 770);
+        GL11.glTexEnvi(8960, GLX.GL_SOURCE0_ALPHA, 5890);
         GLX.activeTexture(GLX.GL_TEXTURE0);
     }
 
@@ -437,6 +463,16 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
 
     public void setSolidRender(boolean var1) {
         this.solidRender = var1;
+    }
+
+    static {
+        int[] var0 = WHITE_TEXTURE.getPixels();
+
+        for (int var1 = 0; var1 < 256; var1++) {
+            var0[var1] = -1;
+        }
+
+        WHITE_TEXTURE.upload();
     }
 }
 

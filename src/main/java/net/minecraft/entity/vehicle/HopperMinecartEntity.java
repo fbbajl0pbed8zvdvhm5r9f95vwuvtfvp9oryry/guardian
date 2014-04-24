@@ -14,11 +14,13 @@ import net.minecraft.inventory.menu.HopperMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.Item;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class HopperMinecartEntity extends InventoryMinecartEntity implements Hopper {
     private boolean enabled = true;
     private int transferCooldown = -1;
+    private BlockPos f_63105603 = BlockPos.ORIGIN;
 
     public HopperMinecartEntity(World var1) {
         super(var1);
@@ -97,7 +99,13 @@ public class HopperMinecartEntity extends InventoryMinecartEntity implements Hop
     public void tick() {
         super.tick();
         if (!this.world.isClient && this.isAlive() && this.isEnabled()) {
-            this.transferCooldown--;
+            BlockPos var1 = new BlockPos(this);
+            if (var1.equals(this.f_63105603)) {
+                this.transferCooldown--;
+            } else {
+                this.setTransferCooldown(0);
+            }
+
             if (!this.hasTransferCooldown()) {
                 this.setTransferCooldown(0);
                 if (this.transferItems()) {

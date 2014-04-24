@@ -54,6 +54,12 @@ public class ControlsOptionsScreen extends Screen {
     }
 
     @Override
+    public void handleMouse() {
+        super.handleMouse();
+        this.controlsList.handleMouse();
+    }
+
+    @Override
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.id == 200) {
             this.minecraft.openScreen(this.parent);

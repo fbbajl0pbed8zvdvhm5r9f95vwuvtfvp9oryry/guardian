@@ -85,7 +85,7 @@ public class NoteBlock extends BlockWithBlockEntity {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 }
 

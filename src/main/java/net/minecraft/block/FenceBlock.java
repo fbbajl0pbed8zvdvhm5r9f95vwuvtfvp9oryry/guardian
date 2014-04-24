@@ -1,10 +1,15 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -20,6 +25,10 @@ public class FenceBlock extends Block {
     protected static final List MODEL_VARIANTS = Lists.newArrayList(
         "inventory", "none", "n", "e", "s", "w", "ne", "es", "sw", "nw", "ns", "ew", "nse", "sew", "swn", "new", "nsew"
     );
+    private static final BooleanProperty NORTH = BooleanProperty.of("north");
+    private static final BooleanProperty EAST = BooleanProperty.of("east");
+    private static final BooleanProperty SOUTH = BooleanProperty.of("south");
+    private static final BooleanProperty WEST = BooleanProperty.of("west");
     private final String blockSprite;
 
     public FenceBlock(String var1, Material var2) {
@@ -123,7 +132,7 @@ public class FenceBlock extends Block {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 
     @Override
@@ -161,6 +170,28 @@ public class FenceBlock extends Block {
     @Override
     public boolean use(World var1, BlockPos var2, PlayerEntity var3, Direction var4, float var5, float var6, float var7) {
         return var1.isClient ? true : LeadItem.attachLead(var3, var1, var2);
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, NORTH, EAST, WEST, SOUTH);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        var4.put(NORTH, this.shouldConnectTo(var1, var2.north()));
+        var4.put(EAST, this.shouldConnectTo(var1, var2.east()));
+        var4.put(SOUTH, this.shouldConnectTo(var1, var2.south()));
+        var4.put(WEST, this.shouldConnectTo(var1, var2.west()));
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        return 0;
     }
 }
 

@@ -25,7 +25,7 @@ class PresetsScreen__PresetsListWidget extends ListWidget {
         GL11.glEnable(32826);
         Lighting.turnOnGui();
         PresetsScreen.getPresetsItemRenderer()
-            .renderGuiItem(this.screen.textRenderer, this.screen.minecraft.getTextureManager(), new ItemStack(var3, 1, 0), var1 + 2, var2 + 2);
+            .renderGuiItem(this.screen.textRenderer, this.minecraft.getTextureManager(), new ItemStack(var3, 1, 0), var1 + 2, var2 + 2);
         Lighting.turnOff();
         GL11.glDisable(32826);
     }
@@ -36,7 +36,7 @@ class PresetsScreen__PresetsListWidget extends ListWidget {
 
     private void render(int var1, int var2, int var3, int var4) {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.screen.minecraft.getTextureManager().bind(GuiElement.STATS_ICONS_LOCATION);
+        this.minecraft.getTextureManager().bind(GuiElement.STATS_ICONS_LOCATION);
         float var5 = 0.0078125F;
         float var6 = 0.0078125F;
         byte var7 = 18;

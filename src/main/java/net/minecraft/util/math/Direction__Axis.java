@@ -1,8 +1,5 @@
 package net.minecraft.util.math;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-
 public enum Direction__Axis {
     X("X", Direction__Plane.HORIZONTAL),
     Y("Y", Direction__Plane.VERTICAL),
@@ -16,7 +13,6 @@ public enum Direction__Axis {
         this.plane = var4;
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean isVertical() {
         return this.plane == Direction__Plane.VERTICAL;
     }

@@ -3,6 +3,7 @@ package net.minecraft.world.gen.structure;
 import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeverBlock;
+import net.minecraft.block.StonebrickBlock;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.Direction;
@@ -219,9 +220,9 @@ public class TemplePieces__JungleTemple extends TemplePieces__ScatteredStructure
         this.setBlockWithMetadata(var1, Blocks.MOSSY_COBBLESTONE, 0, 8, -3, 5, var3);
         this.fill(var1, var3, 9, -1, 1, 9, -1, 5, false, var2, COBBLESTONE_PICKER);
         this.fillAir(var1, var3, 8, -3, 8, 10, -1, 10);
-        this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 3, 8, -2, 11, var3);
-        this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 3, 9, -2, 11, var3);
-        this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 3, 10, -2, 11, var3);
+        this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, StonebrickBlock.CHISELED_ID, 8, -2, 11, var3);
+        this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, StonebrickBlock.CHISELED_ID, 9, -2, 11, var3);
+        this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, StonebrickBlock.CHISELED_ID, 10, -2, 11, var3);
         this.setBlockWithMetadata(
             var1,
             Blocks.LEVER,

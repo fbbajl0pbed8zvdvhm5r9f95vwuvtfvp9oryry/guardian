@@ -61,7 +61,7 @@ public class CubeElement extends BlockElement {
                     }
                 }
 
-                float var10 = this.shade ? (Float)BakedModel.f_05216180.get(var2.counterClockwise(var6)) : 1.0F;
+                float var10 = this.shade ? (Float)BakedModel.f_05216180.get(var2.clockwise(var6)) : 1.0F;
                 BakedElement var11 = new BakedElement(var6, var8.getUv(), this.from, this.to, var10, var8.getTint(), false, var8.getUv().getFacing(), var7);
                 var1.getQuads(var9).add(new BakedQuad(var11).m_72477883(this.origin, this.rotation, this.scaledRotation));
                 if (var8.getOverlay()) {

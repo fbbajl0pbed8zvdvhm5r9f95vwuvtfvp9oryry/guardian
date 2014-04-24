@@ -1,11 +1,16 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
@@ -23,6 +28,10 @@ public class PaneBlock extends Block {
     protected static final List MODEL_VARIANTS = Lists.newArrayList(
         "none", "n", "e", "s", "w", "ne", "es", "sw", "nw", "ns", "ew", "nse", "sew", "swn", "new", "nsew"
     );
+    protected static final BooleanProperty NORTH = BooleanProperty.of("north");
+    protected static final BooleanProperty EAST = BooleanProperty.of("east");
+    protected static final BooleanProperty SOUTH = BooleanProperty.of("south");
+    protected static final BooleanProperty WEST = BooleanProperty.of("west");
     private final String topSpriteName;
     private final boolean hasDrops;
     private final String sideSpriteName;
@@ -54,7 +63,7 @@ public class PaneBlock extends Block {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 
     @Environment(EnvType.CLIENT)
@@ -166,6 +175,11 @@ public class PaneBlock extends Block {
         return new ItemStack(Item.byBlock(this), 1, var1);
     }
 
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, NORTH, EAST, WEST, SOUTH);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
@@ -177,6 +191,23 @@ public class PaneBlock extends Block {
     public void registerSprites(SpriteRegistry var1) {
         this.sprite = var1.registerSprite(this.sideSpriteName);
         this.topSprite = var1.registerSprite(this.topSpriteName);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        var4.put(NORTH, this.shouldConnectTo(var1.getBlock(var2.north())));
+        var4.put(EAST, this.shouldConnectTo(var1.getBlock(var2.east())));
+        var4.put(SOUTH, this.shouldConnectTo(var1.getBlock(var2.south())));
+        var4.put(WEST, this.shouldConnectTo(var1.getBlock(var2.west())));
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        return 0;
     }
 }
 

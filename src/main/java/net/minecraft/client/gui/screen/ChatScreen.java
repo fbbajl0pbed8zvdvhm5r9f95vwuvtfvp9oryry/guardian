@@ -64,7 +64,7 @@ public class ChatScreen extends Screen implements ConfirmationListener {
     public void init() {
         Keyboard.enableRepeatEvents(true);
         this.messageHistorySize = this.minecraft.gui.getChat().getRecentMessages().size();
-        this.chatField = new TextFieldWidget(this.textRenderer, 4, this.height - 12, this.width - 4, 12);
+        this.chatField = new TextFieldWidget(0, this.textRenderer, 4, this.height - 12, this.width - 4, 12);
         this.chatField.setMaxLength(100);
         this.chatField.setHasBorder(false);
         this.chatField.setFocused(true);

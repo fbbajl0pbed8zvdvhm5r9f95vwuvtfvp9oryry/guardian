@@ -1,6 +1,8 @@
 package net.minecraft.world.biome;
 
 import java.util.Random;
+import net.minecraft.block.PlanksBlock__Variant;
+import net.minecraft.block.TallPlantBlock__Type;
 import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
 import net.minecraft.util.math.BlockPos;
@@ -40,17 +42,17 @@ public class JungleBiome extends Biome {
         if (var1.nextInt(10) == 0) {
             return this.largeTree;
         } else if (var1.nextInt(2) == 0) {
-            return new BushFeature(3, 0);
+            return new BushFeature(PlanksBlock__Variant.JUNGLE.getId(), 0);
         } else {
             return !this.edge && var1.nextInt(3) == 0
-                ? new GiantJungleTreeFeature(false, 10, 20, 3, 3)
-                : new TreeFeature(false, 4 + var1.nextInt(7), 3, 3, true);
+                ? new GiantJungleTreeFeature(false, 10, 20, PlanksBlock__Variant.JUNGLE.getId(), 3)
+                : new TreeFeature(false, 4 + var1.nextInt(7), PlanksBlock__Variant.JUNGLE.getId(), 3, true);
         }
     }
 
     @Override
     public Feature pickPlant(Random var1) {
-        return var1.nextInt(4) == 0 ? new TallPlantFeature(2) : new TallPlantFeature(1);
+        return var1.nextInt(4) == 0 ? new TallPlantFeature(TallPlantBlock__Type.FERN.getId()) : new TallPlantFeature(TallPlantBlock__Type.GRASS.getId());
     }
 
     @Override

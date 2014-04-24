@@ -37,11 +37,11 @@ public class CommandBlockScreen extends Screen {
         this.buttons.clear();
         this.buttons.add(this.doneButton = new ButtonWidget(0, this.width / 2 - 4 - 150, this.height / 4 + 120 + 12, 150, 20, I18n.translate("gui.done")));
         this.buttons.add(this.cancelButton = new ButtonWidget(1, this.width / 2 + 4, this.height / 4 + 120 + 12, 150, 20, I18n.translate("gui.cancel")));
-        this.input = new TextFieldWidget(this.textRenderer, this.width / 2 - 150, 50, 300, 20);
+        this.input = new TextFieldWidget(2, this.textRenderer, this.width / 2 - 150, 50, 300, 20);
         this.input.setMaxLength(32767);
         this.input.setFocused(true);
         this.input.setText(this.executor.getCommand());
-        this.output = new TextFieldWidget(this.textRenderer, this.width / 2 - 150, 150, 300, 20);
+        this.output = new TextFieldWidget(3, this.textRenderer, this.width / 2 - 150, 150, 300, 20);
         this.output.setMaxLength(32767);
         this.output.setEditable(false);
         this.output.setText(this.executor.getCommand());

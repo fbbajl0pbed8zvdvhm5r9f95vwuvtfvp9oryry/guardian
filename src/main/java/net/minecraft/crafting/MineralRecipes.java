@@ -2,6 +2,7 @@ package net.minecraft.crafting;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.item.DyeColor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 
@@ -11,7 +12,7 @@ public class MineralRecipes {
         {Blocks.IRON_BLOCK, new ItemStack(Items.IRON_INGOT, 9)},
         {Blocks.DIAMOND_BLOCK, new ItemStack(Items.DIAMOND, 9)},
         {Blocks.EMERALD_BLOCK, new ItemStack(Items.EMERALD, 9)},
-        {Blocks.LAPIS_BLOCK, new ItemStack(Items.DYE, 9, 4)},
+        {Blocks.LAPIS_BLOCK, new ItemStack(Items.DYE, 9, DyeColor.BLUE.getMetadata())},
         {Blocks.REDSTONE_BLOCK, new ItemStack(Items.REDSTONE, 9)},
         {Blocks.COAL_BLOCK, new ItemStack(Items.COAL, 9, 0)},
         {Blocks.HAY, new ItemStack(Items.WHEAT, 9)},

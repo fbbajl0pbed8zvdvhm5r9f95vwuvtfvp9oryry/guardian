@@ -1,10 +1,14 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.LivingEntity;
@@ -18,10 +22,11 @@ import net.minecraft.util.math.Direction__Axis;
 import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class PumpkinBlock extends HorizontalFacingBlock {
     private static final List MODEL_VARIANTS = Lists.newArrayList("north", "south", "west", "east");
-    private boolean lit;
+    private final boolean lit;
     @Environment(EnvType.CLIENT)
     private Sprite topSprite;
     @Environment(EnvType.CLIENT)
@@ -172,7 +177,56 @@ public class PumpkinBlock extends HorizontalFacingBlock {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, FACING);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        var4.put(FACING, getFacing(var3));
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        return getMetadata((Direction)var1.get(FACING));
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static Direction getFacing(int var0) {
+        switch (var0 & 3) {
+            case 0:
+                return Direction.SOUTH;
+            case 1:
+            default:
+                return Direction.WEST;
+            case 2:
+                return Direction.NORTH;
+            case 3:
+                return Direction.EAST;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static int getMetadata(Direction var0) {
+        switch (var0) {
+            case NORTH:
+                return 2;
+            case EAST:
+                return 3;
+            case SOUTH:
+                return 0;
+            case WEST:
+            default:
+                return 1;
+        }
     }
 }
 

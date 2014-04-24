@@ -3,6 +3,7 @@ package net.minecraft.world.gen.feature;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.PlanksBlock__Variant;
 import net.minecraft.block.material.Material;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -70,10 +71,10 @@ public class DarkOakTreeFeature extends AbstractTreeFeature {
                     BlockPos var15 = new BlockPos(var10, var14, var11);
                     Material var16 = var1.getBlock(var15).getMaterial();
                     if (var16 == Material.AIR || var16 == Material.LEAVES) {
-                        this.setBlockWithMetadata(var1, var15, Blocks.LOG2, 1);
-                        this.setBlockWithMetadata(var1, var15.east(), Blocks.LOG2, 1);
-                        this.setBlockWithMetadata(var1, var15.south(), Blocks.LOG2, 1);
-                        this.setBlockWithMetadata(var1, var15.east().south(), Blocks.LOG2, 1);
+                        this.setBlockWithMetadata(var1, var15, Blocks.LOG2, PlanksBlock__Variant.DARK_OAK.getId() - 4);
+                        this.setBlockWithMetadata(var1, var15.east(), Blocks.LOG2, PlanksBlock__Variant.DARK_OAK.getId() - 4);
+                        this.setBlockWithMetadata(var1, var15.south(), Blocks.LOG2, PlanksBlock__Variant.DARK_OAK.getId() - 4);
+                        this.setBlockWithMetadata(var1, var15.east().south(), Blocks.LOG2, PlanksBlock__Variant.DARK_OAK.getId() - 4);
                         var12 = var14;
                     }
                 }
@@ -120,7 +121,12 @@ public class DarkOakTreeFeature extends AbstractTreeFeature {
                             int var30 = var2.nextInt(3) + 2;
 
                             for (int var31 = 0; var31 < var30; var31++) {
-                                this.setBlockWithMetadata(var1, new BlockPos(var3.getX() + var24, var12 - var31 - 1, var3.getZ() + var27), Blocks.LOG2, 1);
+                                this.setBlockWithMetadata(
+                                    var1,
+                                    new BlockPos(var3.getX() + var24, var12 - var31 - 1, var3.getZ() + var27),
+                                    Blocks.LOG2,
+                                    PlanksBlock__Variant.DARK_OAK.getId() - 4
+                                );
                             }
 
                             for (int var32 = -1; var32 <= 1; var32++) {

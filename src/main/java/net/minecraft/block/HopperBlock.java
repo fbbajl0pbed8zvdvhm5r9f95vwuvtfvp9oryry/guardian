@@ -1,6 +1,8 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -8,6 +10,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.BooleanProperty;
+import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
@@ -27,6 +33,8 @@ import net.minecraft.world.WorldView;
 
 public class HopperBlock extends BlockWithBlockEntity {
     private static final List MODEL_VARIANTS = Lists.newArrayList("down", "north", "south", "west", "east");
+    protected static final DirectionProperty FACING = DirectionProperty.of("facing", new HopperBlock__35666812());
+    protected static final BooleanProperty ENABLED = BooleanProperty.of("enabled");
     private final Random random = new Random();
     @Environment(EnvType.CLIENT)
     private Sprite hopperOutsideSprite;
@@ -163,7 +171,7 @@ public class HopperBlock extends BlockWithBlockEntity {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 
     @Override
@@ -229,14 +237,34 @@ public class HopperBlock extends BlockWithBlockEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public String getItemSpriteName() {
-        return "hopper";
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.CUTOUT_MIPPED;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public BlockLayer getRenderLayer() {
-        return BlockLayer.CUTOUT_MIPPED;
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        var4.put(FACING, getFacing(var3));
+        var4.put(ENABLED, isEnabled(var3));
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        int var2 = 0;
+        var2 |= ((Direction)var1.get(FACING)).getId();
+        if (!(Boolean)var1.get(ENABLED)) {
+            var2 |= 8;
+        }
+
+        return var2;
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, FACING, ENABLED);
     }
 }
 

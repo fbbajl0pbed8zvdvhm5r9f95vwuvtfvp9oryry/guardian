@@ -403,7 +403,7 @@ public class GameRenderer implements ResourceReloadListener {
         Entity var3 = this.minecraft.getCamera();
         float var4 = 70.0F;
         if (var2) {
-            var4 += this.minecraft.options.fov * 40.0F;
+            var4 = this.minecraft.options.fov;
             var4 *= this.lastFov + (this.movementFovMultiplier - this.lastFov) * var1;
         }
 
@@ -981,7 +981,7 @@ public class GameRenderer implements ResourceReloadListener {
             this.minecraft.profiler.swap("camera");
             this.setupCamera(var1, var18);
             Camera.setup(this.minecraft.player, this.minecraft.options.perspective == 2);
-            this.minecraft.profiler.swap("frustrum");
+            this.minecraft.profiler.swap("frustum");
             Frustum.getInstance();
             if (this.minecraft.options.viewDistance >= 4) {
                 this.setupFog(-1, var1);
@@ -1081,6 +1081,7 @@ public class GameRenderer implements ResourceReloadListener {
             this.minecraft.profiler.swap("weather");
             this.renderSnowAndRain(var1);
             GL11.glDepthMask(true);
+            var5.renderWorldBorder(var4, var1);
             GL11.glDisable(3042);
             GL11.glEnable(2884);
             GLX.blendFuncSeparate(770, 771, 1, 0);

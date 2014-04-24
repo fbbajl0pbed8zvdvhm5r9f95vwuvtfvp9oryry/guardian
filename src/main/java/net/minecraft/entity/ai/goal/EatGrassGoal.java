@@ -2,6 +2,7 @@ package net.minecraft.entity.ai.goal;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.TallPlantBlock__Type;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -27,7 +28,8 @@ public class EatGrassGoal extends Goal {
         int var1 = MathHelper.floor(this.mob.x);
         int var2 = MathHelper.floor(this.mob.y);
         int var3 = MathHelper.floor(this.mob.z);
-        return this.world.getBlock(new BlockPos(var1, var2, var3)) == Blocks.TALLGRASS && this.world.getBlockMetadata(new BlockPos(var1, var2, var3)) == 1
+        return this.world.getBlock(new BlockPos(var1, var2, var3)) == Blocks.TALLGRASS
+                && this.world.getBlockMetadata(new BlockPos(var1, var2, var3)) == TallPlantBlock__Type.GRASS.getId()
             ? true
             : this.world.getBlock(new BlockPos(var1, var2 - 1, var3)) == Blocks.GRASS;
     }

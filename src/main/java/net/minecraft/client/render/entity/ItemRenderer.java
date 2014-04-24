@@ -260,13 +260,12 @@ public class ItemRenderer extends EntityRenderer {
 
     public void renderGuiItem(TextRenderer var1, TextureManager var2, ItemStack var3, int var4, int var5) {
         int var6 = var3.getMetadata();
-        Sprite var7 = var3.getSprite();
-        BlockRenderDispatcher var8 = Minecraft.getInstance().getBlockRenderDispatcher();
-        if (var3.getAtlasType() == 0 && var8.isItem3d(Block.byItem(var3.getItem()), var6)) {
+        BlockRenderDispatcher var7 = Minecraft.getInstance().getBlockRenderDispatcher();
+        if (var3.getAtlasType() == 0 && var7.isItem3d(Block.byItem(var3.getItem()), var6)) {
             var2.bind(TextureAtlas.BLOCKS_LOCATION);
-            Block var17 = Block.byItem(var3.getItem());
+            Block var16 = Block.byItem(var3.getItem());
             GL11.glEnable(3008);
-            if (var17.getRenderLayer() == BlockLayer.TRANSLUCENT) {
+            if (var16.getRenderLayer() == BlockLayer.TRANSLUCENT) {
                 GL11.glAlphaFunc(516, 0.1F);
                 GL11.glEnable(3042);
                 GLX.blendFuncSeparate(770, 771, 1, 0);
@@ -282,24 +281,24 @@ public class ItemRenderer extends EntityRenderer {
             GL11.glScalef(1.0F, 1.0F, -1.0F);
             GL11.glRotatef(210.0F, 1.0F, 0.0F, 0.0F);
             GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
-            int var19 = var3.getItem().getDisplayColor(var3, 0);
-            float var21 = (var19 >> 16 & 0xFF) / 255.0F;
-            float var23 = (var19 >> 8 & 0xFF) / 255.0F;
-            float var25 = (var19 & 0xFF) / 255.0F;
+            int var18 = var3.getItem().getDisplayColor(var3, 0);
+            float var20 = (var18 >> 16 & 0xFF) / 255.0F;
+            float var22 = (var18 >> 8 & 0xFF) / 255.0F;
+            float var24 = (var18 & 0xFF) / 255.0F;
             if (this.useCustomDisplayColor) {
-                GL11.glColor4f(var21, var23, var25, 1.0F);
+                GL11.glColor4f(var20, var22, var24, 1.0F);
             }
 
             GL11.glRotatef(-90.0F, 0.0F, 1.0F, 0.0F);
-            if (var17.getRenderType() != -1) {
-                int var26 = var17.getMetadataForRendering(var6);
-                BlockRenderer var27 = var8.getRenderer(var17, var26 >= 0 ? var26 : var6);
+            if (var16.getRenderType() != -1) {
+                int var26 = var16.getMetadataForRendering(var6);
+                BlockRenderer var27 = var7.getRenderer(var16, var26 >= 0 ? var26 : var6);
                 var27.updateColor = this.useCustomDisplayColor;
-                var27.tesselateAsItem(var17, var6, 1.0F);
+                var27.tesselateAsItem(var16, var6, 1.0F);
                 var27.updateColor = true;
             }
 
-            if (var17.getRenderLayer() != BlockLayer.TRANSLUCENT) {
+            if (var16.getRenderLayer() != BlockLayer.TRANSLUCENT) {
                 GL11.glAlphaFunc(516, 0.1F);
             }
 
@@ -314,30 +313,30 @@ public class ItemRenderer extends EntityRenderer {
             GLX.blendFuncSeparate(0, 0, 0, 0);
             GL11.glColorMask(false, false, false, true);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            Tesselator var9 = Tesselator.INSTANCE;
-            var9.begin();
-            var9.color(-1);
-            var9.vertex(var4 - 2, var5 + 18, this.zOffset);
-            var9.vertex(var4 + 18, var5 + 18, this.zOffset);
-            var9.vertex(var4 + 18, var5 - 2, this.zOffset);
-            var9.vertex(var4 - 2, var5 - 2, this.zOffset);
-            var9.end();
+            Tesselator var8 = Tesselator.INSTANCE;
+            var8.begin();
+            var8.color(-1);
+            var8.vertex(var4 - 2, var5 + 18, this.zOffset);
+            var8.vertex(var4 + 18, var5 + 18, this.zOffset);
+            var8.vertex(var4 + 18, var5 - 2, this.zOffset);
+            var8.vertex(var4 - 2, var5 - 2, this.zOffset);
+            var8.end();
             GL11.glColorMask(true, true, true, true);
             GL11.glEnable(3553);
             GL11.glEnable(3008);
             GLX.blendFuncSeparate(770, 771, 1, 0);
 
-            for (int var10 = 0; var10 <= 1; var10++) {
-                Sprite var11 = var3.getItem().getSprite(var6, var10);
-                int var12 = var3.getItem().getDisplayColor(var3, var10);
-                float var13 = (var12 >> 16 & 0xFF) / 255.0F;
-                float var14 = (var12 >> 8 & 0xFF) / 255.0F;
-                float var15 = (var12 & 0xFF) / 255.0F;
+            for (int var9 = 0; var9 <= 1; var9++) {
+                Sprite var10 = var3.getItem().getSprite(var6, var9);
+                int var11 = var3.getItem().getDisplayColor(var3, var9);
+                float var12 = (var11 >> 16 & 0xFF) / 255.0F;
+                float var13 = (var11 >> 8 & 0xFF) / 255.0F;
+                float var14 = (var11 & 0xFF) / 255.0F;
                 if (this.useCustomDisplayColor) {
-                    GL11.glColor4f(var13, var14, var15, 1.0F);
+                    GL11.glColor4f(var12, var13, var14, 1.0F);
                 }
 
-                this.drawTexture(var4, var5, var11, 16, 16);
+                this.drawTexture(var4, var5, var10, 16, 16);
             }
 
             GL11.glEnable(2896);
@@ -345,21 +344,22 @@ public class ItemRenderer extends EntityRenderer {
             GL11.glDisable(2896);
             GL11.glEnable(3042);
             GLX.blendFuncSeparate(770, 771, 1, 0);
-            Identifier var16 = var2.getAtlas(var3.getAtlasType());
-            var2.bind(var16);
-            if (var7 == null) {
-                var7 = ((TextureAtlas)Minecraft.getInstance().getTextureManager().get(var16)).getSprite("missingno");
+            Identifier var15 = var2.getAtlas(var3.getAtlasType());
+            var2.bind(var15);
+            Sprite var17 = var3.getSprite();
+            if (var17 == null) {
+                var17 = ((TextureAtlas)Minecraft.getInstance().getTextureManager().get(var15)).getSprite("missingno");
             }
 
-            int var18 = var3.getItem().getDisplayColor(var3, 0);
-            float var20 = (var18 >> 16 & 0xFF) / 255.0F;
-            float var22 = (var18 >> 8 & 0xFF) / 255.0F;
-            float var24 = (var18 & 0xFF) / 255.0F;
+            int var19 = var3.getItem().getDisplayColor(var3, 0);
+            float var21 = (var19 >> 16 & 0xFF) / 255.0F;
+            float var23 = (var19 >> 8 & 0xFF) / 255.0F;
+            float var25 = (var19 & 0xFF) / 255.0F;
             if (this.useCustomDisplayColor) {
-                GL11.glColor4f(var20, var22, var24, 1.0F);
+                GL11.glColor4f(var21, var23, var25, 1.0F);
             }
 
-            this.drawTexture(var4, var5, var7, 16, 16);
+            this.drawTexture(var4, var5, var17, 16, 16);
             GL11.glEnable(2896);
             GL11.glDisable(3042);
         }

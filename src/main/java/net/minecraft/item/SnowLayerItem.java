@@ -7,9 +7,11 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
-public class SnowLayerItem extends LayeredBlockItem {
-    public SnowLayerItem(Block var1, Block var2) {
-        super(var1, var2);
+public class SnowLayerItem extends BlockItem {
+    public SnowLayerItem(Block var1) {
+        super(var1);
+        this.setMaxDamage(0);
+        this.setHasCustomData(true);
     }
 
     @Override
@@ -41,6 +43,11 @@ public class SnowLayerItem extends LayeredBlockItem {
         }
 
         return super.useOn(var1, var2, var3, var4, var5, var6, var7, var8);
+    }
+
+    @Override
+    public int getBlockMetadata(int var1) {
+        return var1;
     }
 }
 

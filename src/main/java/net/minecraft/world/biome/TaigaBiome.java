@@ -4,6 +4,8 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DirtBlock__Variant;
+import net.minecraft.block.DoublePlantBlock__Variant;
+import net.minecraft.block.TallPlantBlock__Type;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -49,7 +51,7 @@ public class TaigaBiome extends Biome {
 
     @Override
     public Feature pickPlant(Random var1) {
-        return var1.nextInt(5) > 0 ? new TallPlantFeature(2) : new TallPlantFeature(1);
+        return var1.nextInt(5) > 0 ? new TallPlantFeature(TallPlantBlock__Type.FERN.getId()) : new TallPlantFeature(TallPlantBlock__Type.GRASS.getId());
     }
 
     @Override
@@ -65,7 +67,7 @@ public class TaigaBiome extends Biome {
             }
         }
 
-        DOUBLE_PLANT.setVariant(3);
+        DOUBLE_PLANT.setVariant(DoublePlantBlock__Variant.FERN);
 
         for (int var9 = 0; var9 < 7; var9++) {
             int var10 = var2.nextInt(16) + 8;

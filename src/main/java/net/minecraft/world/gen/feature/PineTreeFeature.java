@@ -3,6 +3,7 @@ package net.minecraft.world.gen.feature;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.PlanksBlock__Variant;
 import net.minecraft.block.material.Material;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -75,7 +76,7 @@ public class PineTreeFeature extends AbstractTreeFeature {
                 for (int var21 = 0; var21 < var4 - 1; var21++) {
                     Block var23 = var1.getBlock(var3.up(var21));
                     if (var23.getMaterial() == Material.AIR || var23.getMaterial() == Material.LEAVES) {
-                        this.setBlockWithMetadata(var1, var3.up(var21), Blocks.LOG, 1);
+                        this.setBlockWithMetadata(var1, var3.up(var21), Blocks.LOG, PlanksBlock__Variant.SPRUCE.getId());
                     }
                 }
 

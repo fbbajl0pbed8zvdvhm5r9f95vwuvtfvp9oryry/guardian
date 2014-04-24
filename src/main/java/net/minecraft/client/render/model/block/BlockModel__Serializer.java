@@ -26,14 +26,15 @@ public class BlockModel__Serializer implements JsonDeserializer {
         boolean var7 = JsonUtils.getBooleanOrDefault(var4, "randomOffsetY", false);
         boolean var8 = JsonUtils.getBooleanOrDefault(var4, "randomOffsetZ", false);
         boolean var9 = JsonUtils.getBooleanOrDefault(var4, "inventoryRender3D", true);
-        JsonArray var10 = JsonUtils.getJsonArray(var4, "elements");
-        ArrayList var11 = Lists.newArrayList();
+        boolean var10 = JsonUtils.getBooleanOrDefault(var4, "rotateVariantTextures", true);
+        JsonArray var11 = JsonUtils.getJsonArray(var4, "elements");
+        ArrayList var12 = Lists.newArrayList();
 
-        for (JsonElement var13 : var10) {
-            var11.add((BlockElement)var3.deserialize(var13, BlockElement.class));
+        for (JsonElement var14 : var11) {
+            var12.add((BlockElement)var3.deserialize(var14, BlockElement.class));
         }
 
-        return new BlockModel(var5, var6, var7, var8, var9, var11);
+        return new BlockModel(var5, var6, var7, var8, var9, var10, var12);
     }
 }
 

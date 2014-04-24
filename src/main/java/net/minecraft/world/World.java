@@ -46,6 +46,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeSource;
+import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.dimension.Dimension;
@@ -94,6 +95,7 @@ public abstract class World implements WorldView {
     protected boolean spawnAnimals = true;
     protected boolean spawnMonsters = true;
     private boolean isTickingBlockEntities;
+    private final WorldBorder worldBorder;
     int[] lightPropagation = new int[32768];
 
     protected World(WorldStorage var1, WorldData var2, Dimension var3, Profiler var4, boolean var5) {
@@ -102,6 +104,7 @@ public abstract class World implements WorldView {
         this.data = var2;
         this.dimension = var3;
         this.isClient = var5;
+        this.worldBorder = var3.createWorldBorder();
     }
 
     public World load() {
@@ -828,6 +831,7 @@ public abstract class World implements WorldView {
         if (var1 instanceof PlayerEntity) {
             this.players.remove(var1);
             this.updatePlayersSleepingStatus();
+            this.notifyEntityRemoved(var1);
         }
     }
 
@@ -872,7 +876,7 @@ public abstract class World implements WorldView {
                     for (int var12 = var6 - 1; var12 < var7; var12++) {
                         BlockPos var14 = new BlockPos(var10, var12, var11);
                         Block var13;
-                        if (var10 >= -30000000 && var10 < 30000000 && var11 >= -30000000 && var11 < 30000000) {
+                        if (this.getWorldBorder().contains(var14)) {
                             var13 = this.getBlock(var14);
                         } else {
                             var13 = Blocks.STONE;
@@ -2105,7 +2109,7 @@ public abstract class World implements WorldView {
     public List getPlayers(Class var1, Predicate var2) {
         ArrayList var3 = Lists.newArrayList();
 
-        for (Entity var5 : this.players) {
+        for (PlayerEntity var5 : this.players) {
             if (var1.isAssignableFrom(var5.getClass()) && var2.apply(var5)) {
                 var3.add(var5);
             }
@@ -2419,6 +2423,10 @@ public abstract class World implements WorldView {
     }
 
     public WorldData getData() {
+        if (this.data == null) {
+            System.out.println("oh nooooo");
+        }
+
         return this.data;
     }
 
@@ -2650,6 +2658,10 @@ public abstract class World implements WorldView {
 
     public SavedVillageData getVillages() {
         return this.villages;
+    }
+
+    public WorldBorder getWorldBorder() {
+        return this.worldBorder;
     }
 }
 

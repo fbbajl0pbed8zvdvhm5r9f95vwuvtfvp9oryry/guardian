@@ -6,6 +6,7 @@ import net.minecraft.client.render.entity.SheepRenderer;
 import net.minecraft.client.render.model.entity.SheepFurModel;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
+import net.minecraft.item.DyeColor;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -22,19 +23,20 @@ public class SheepFurLayer implements EntityRenderLayer {
         if (!var1.isSheared() && !var1.isInvisible()) {
             this.parent.bindTexture(SHEEP_FUR_LOCATION);
             if (var1.hasCustomName() && "jeb_".equals(var1.getCustomName())) {
-                byte var14 = 25;
+                byte var17 = 25;
                 int var10 = var1.ticks / 25 + var1.getNetworkId();
-                int var11 = var10 % SheepEntity.DYE_COLORS.length;
-                int var12 = (var10 + 1) % SheepEntity.DYE_COLORS.length;
-                float var13 = (var1.ticks % 25 + var4) / 25.0F;
+                int var11 = DyeColor.values().length;
+                int var12 = var10 % var11;
+                int var13 = (var10 + 1) % var11;
+                float var14 = (var1.ticks % 25 + var4) / 25.0F;
+                float[] var15 = SheepEntity.getColorRgb(DyeColor.byId(var12));
+                float[] var16 = SheepEntity.getColorRgb(DyeColor.byId(var13));
                 GL11.glColor3f(
-                    SheepEntity.DYE_COLORS[var11][0] * (1.0F - var13) + SheepEntity.DYE_COLORS[var12][0] * var13,
-                    SheepEntity.DYE_COLORS[var11][1] * (1.0F - var13) + SheepEntity.DYE_COLORS[var12][1] * var13,
-                    SheepEntity.DYE_COLORS[var11][2] * (1.0F - var13) + SheepEntity.DYE_COLORS[var12][2] * var13
+                    var15[0] * (1.0F - var14) + var16[0] * var14, var15[1] * (1.0F - var14) + var16[1] * var14, var15[2] * (1.0F - var14) + var16[2] * var14
                 );
             } else {
-                int var9 = var1.getColor();
-                GL11.glColor3f(SheepEntity.DYE_COLORS[var9][0], SheepEntity.DYE_COLORS[var9][1], SheepEntity.DYE_COLORS[var9][2]);
+                float[] var9 = SheepEntity.getColorRgb(var1.getColor());
+                GL11.glColor3f(var9[0], var9[1], var9[2]);
             }
 
             this.model.copyPropertiesFrom(this.parent.getModel());

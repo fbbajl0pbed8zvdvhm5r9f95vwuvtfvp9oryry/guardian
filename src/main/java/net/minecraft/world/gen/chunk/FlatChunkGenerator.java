@@ -14,7 +14,6 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.chunk.WorldChunkSection;
-import net.minecraft.world.gen.Generator;
 import net.minecraft.world.gen.feature.DungeonFeature;
 import net.minecraft.world.gen.feature.LakeFeature;
 import net.minecraft.world.gen.structure.MineshaftStructure;
@@ -118,7 +117,7 @@ public class FlatChunkGenerator implements ChunkSource {
             var11[var12] = (byte)var10[var12].id;
         }
 
-        for (Generator var14 : this.structures) {
+        for (StructureFeature var14 : this.structures) {
             var14.place(this, this.world, var1, var2, null);
         }
 

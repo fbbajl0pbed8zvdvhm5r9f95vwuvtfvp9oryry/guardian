@@ -41,7 +41,7 @@ public class PresetsScreen extends Screen {
         this.titleText = I18n.translate("createWorld.customize.presets.title");
         this.shareText = I18n.translate("createWorld.customize.presets.share");
         this.listText = I18n.translate("createWorld.customize.presets.list");
-        this.customPresetField = new TextFieldWidget(this.textRenderer, 50, 40, this.width - 100, 20);
+        this.customPresetField = new TextFieldWidget(2, this.textRenderer, 50, 40, this.width - 100, 20);
         this.listWidget = new PresetsScreen__PresetsListWidget(this);
         this.customPresetField.setMaxLength(1230);
         this.customPresetField.setText(this.parent.getGeneratorOptions());
@@ -51,6 +51,12 @@ public class PresetsScreen extends Screen {
             );
         this.buttons.add(new ButtonWidget(1, this.width / 2 + 5, this.height - 28, 150, 20, I18n.translate("gui.cancel")));
         this.activateSelectButtonIfPresetSelected();
+    }
+
+    @Override
+    public void handleMouse() {
+        super.handleMouse();
+        this.listWidget.handleMouse();
     }
 
     @Override

@@ -1,10 +1,16 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.BooleanProperty;
+import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
@@ -50,6 +56,8 @@ public class RepeaterBlock extends DiodeBlock {
     );
     public static final double[] RANDOM_DISPLAY = new double[]{-0.0625, 0.0625, 0.1875, 0.3125};
     private static final int[] DELAY_SETTINGS = new int[]{1, 2, 3, 4};
+    private static final BooleanProperty LOCKED = BooleanProperty.of("locked");
+    private static final IntegerProperty DELAY = IntegerProperty.of("delay", 1, 4);
 
     protected RepeaterBlock(boolean var1) {
         super(var1);
@@ -101,7 +109,7 @@ public class RepeaterBlock extends DiodeBlock {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 
     @Override
@@ -164,6 +172,29 @@ public class RepeaterBlock extends DiodeBlock {
 
             var1.addParticle("reddust", var6 + var12, var8, var10 + var14, 0.0, 0.0, 0.0);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        var4.put(FACING, getFacing(var3));
+        var4.put(LOCKED, this.isLocked(var1, var2, var3));
+        var4.put(DELAY, DELAY_SETTINGS[(var3 & 12) >> 2]);
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        int var2 = 0;
+        var2 |= ((Direction)var1.get(FACING)).getIdHorizontal();
+        return var2 | (Integer)var1.get(DELAY) - 1 << 2;
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, FACING, DELAY, LOCKED);
     }
 }
 

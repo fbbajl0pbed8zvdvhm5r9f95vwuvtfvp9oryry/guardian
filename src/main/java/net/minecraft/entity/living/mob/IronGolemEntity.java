@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.FlowerBlock__Type;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
@@ -204,7 +205,7 @@ public class IronGolemEntity extends GolemEntity {
         int var3 = this.random.nextInt(3);
 
         for (int var4 = 0; var4 < var3; var4++) {
-            this.dropItem(Item.byBlock(Blocks.RED_FLOWER), 1, 0.0F);
+            this.dropItem(Item.byBlock(Blocks.RED_FLOWER), 1, FlowerBlock__Type.POPPY.getId());
         }
 
         int var6 = 3 + this.random.nextInt(3);

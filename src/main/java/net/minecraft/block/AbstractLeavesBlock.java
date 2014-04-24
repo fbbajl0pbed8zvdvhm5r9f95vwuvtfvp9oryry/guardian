@@ -4,6 +4,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.world.color.FoliageColors;
@@ -19,6 +20,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public abstract class AbstractLeavesBlock extends TranslucentBlock {
+    public static final BooleanProperty DECAYABLE = BooleanProperty.of("decayable");
+    public static final BooleanProperty CHECK_DECAY = BooleanProperty.of("check_decay");
     int[] decayRegion;
     @Environment(EnvType.CLIENT)
     protected int spriteIndex;
@@ -265,17 +268,17 @@ public abstract class AbstractLeavesBlock extends TranslucentBlock {
         this.spriteIndex = var1 ? 0 : 1;
     }
 
-    public abstract String[] getVariants();
-
-    @Override
-    public int getRenderType() {
-        return 43;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT_MIPPED;
     }
+
+    @Override
+    public int getRenderType() {
+        return 3;
+    }
+
+    public abstract PlanksBlock__Variant getVariant(int i);
 }
 

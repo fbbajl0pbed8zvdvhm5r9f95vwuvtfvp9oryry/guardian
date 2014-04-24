@@ -1,14 +1,23 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class PressurePlateBlock extends AbstractPressurePlateBlock {
+    public static final BooleanProperty POWERED = BooleanProperty.of("powered");
     private PressurePlateBlock__ActivationRule rule;
 
     protected PressurePlateBlock(String var1, Material var2, PressurePlateBlock__ActivationRule var3) {
@@ -50,6 +59,25 @@ public class PressurePlateBlock extends AbstractPressurePlateBlock {
         }
 
         return 0;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        var4.put(POWERED, var3 == 1);
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        return var1.get(POWERED) ? 1 : 0;
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, POWERED);
     }
 }
 

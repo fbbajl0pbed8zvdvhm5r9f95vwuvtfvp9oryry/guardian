@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.living.attribute.EntityAttributes;
+import net.minecraft.item.DyeColor;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -80,7 +81,7 @@ public class SquidEntity extends WaterMobEntity {
         int var3 = this.random.nextInt(3 + var2) + 1;
 
         for (int var4 = 0; var4 < var3; var4++) {
-            this.dropItem(new ItemStack(Items.DYE, 1, 0), 0.0F);
+            this.dropItem(new ItemStack(Items.DYE, 1, DyeColor.BLACK.getMetadata()), 0.0F);
         }
     }
 

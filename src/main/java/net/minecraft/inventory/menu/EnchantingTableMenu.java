@@ -11,6 +11,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.InventorySlot;
+import net.minecraft.item.DyeColor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
@@ -261,7 +262,7 @@ public class EnchantingTableMenu extends InventoryMenu {
                 if (!this.moveItem(var5, 2, 38, true)) {
                     return null;
                 }
-            } else if (var5.getItem() == Items.DYE && var5.getMetadata() == 4) {
+            } else if (var5.getItem() == Items.DYE && DyeColor.byMetadata(var5.getMetadata()) == DyeColor.BLUE) {
                 if (!this.moveItem(var5, 1, 2, true)) {
                     return null;
                 }

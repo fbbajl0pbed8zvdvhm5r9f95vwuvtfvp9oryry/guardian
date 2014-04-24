@@ -2,6 +2,7 @@ package net.minecraft.world.gen.feature;
 
 import java.util.Random;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.StoneSlabBlock__Variant;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
@@ -46,17 +47,17 @@ public class DesertWellFeature extends Feature {
             }
         }
 
-        var1.setBlockWithMetadata(var3.add(2, 1, 0), Blocks.STONE_SLAB, 1, 2);
-        var1.setBlockWithMetadata(var3.add(-2, 1, 0), Blocks.STONE_SLAB, 1, 2);
-        var1.setBlockWithMetadata(var3.add(0, 1, 2), Blocks.STONE_SLAB, 1, 2);
-        var1.setBlockWithMetadata(var3.add(0, 1, -2), Blocks.STONE_SLAB, 1, 2);
+        var1.setBlockWithMetadata(var3.add(2, 1, 0), Blocks.STONE_SLAB, StoneSlabBlock__Variant.SAND.getId(), 2);
+        var1.setBlockWithMetadata(var3.add(-2, 1, 0), Blocks.STONE_SLAB, StoneSlabBlock__Variant.SAND.getId(), 2);
+        var1.setBlockWithMetadata(var3.add(0, 1, 2), Blocks.STONE_SLAB, StoneSlabBlock__Variant.SAND.getId(), 2);
+        var1.setBlockWithMetadata(var3.add(0, 1, -2), Blocks.STONE_SLAB, StoneSlabBlock__Variant.SAND.getId(), 2);
 
         for (int var9 = -1; var9 <= 1; var9++) {
             for (int var13 = -1; var13 <= 1; var13++) {
                 if (var9 == 0 && var13 == 0) {
                     var1.setBlockWithMetadata(var3.add(var9, 4, var13), Blocks.SANDSTONE, 0, 2);
                 } else {
-                    var1.setBlockWithMetadata(var3.add(var9, 4, var13), Blocks.STONE_SLAB, 1, 2);
+                    var1.setBlockWithMetadata(var3.add(var9, 4, var13), Blocks.STONE_SLAB, StoneSlabBlock__Variant.SAND.getId(), 2);
                 }
             }
         }

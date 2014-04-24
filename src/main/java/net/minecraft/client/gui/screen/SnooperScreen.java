@@ -66,6 +66,12 @@ public class SnooperScreen extends Screen {
     }
 
     @Override
+    public void handleMouse() {
+        super.handleMouse();
+        this.snooperList.handleMouse();
+    }
+
+    @Override
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.active) {
             if (var1.id == 2) {

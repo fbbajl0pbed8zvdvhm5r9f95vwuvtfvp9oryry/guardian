@@ -1,11 +1,16 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.DaylightDetectorBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
@@ -17,6 +22,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class DaylightDetectorBlock extends BlockWithBlockEntity {
+    public static final IntegerProperty POWER = IntegerProperty.of("power", 0, 15);
     private Sprite[] sprites = new Sprite[2];
 
     public DaylightDetectorBlock() {
@@ -78,7 +84,7 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
 
     @Override
     public int getRenderType() {
-        return 43;
+        return 3;
     }
 
     @Override
@@ -102,6 +108,25 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
     public void registerSprites(SpriteRegistry var1) {
         this.sprites[0] = var1.registerSprite(this.getSpriteName() + "_top");
         this.sprites[1] = var1.registerSprite(this.getSpriteName() + "_side");
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        HashMap var4 = Maps.newHashMap();
+        var4.put(POWER, var3);
+        return this.stateDefinition().get(var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        return (Integer)var1.get(POWER);
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, POWER);
     }
 }
 
