@@ -59,6 +59,10 @@ public class HorseRenderer extends MobRenderer {
 
     private Identifier getArmoredTextureLocation(HorseBaseEntity var1) {
         String var2 = var1.getBaseTexturePath();
+        if (!var1.hasArmoredTexture()) {
+            return null;
+        }
+
         Identifier var3 = (Identifier)ARMORED_TEXTURE_LOCATIONS.get(var2);
         if (var3 == null) {
             var3 = new Identifier(var2);

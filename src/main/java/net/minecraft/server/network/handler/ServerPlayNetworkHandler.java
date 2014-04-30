@@ -388,13 +388,11 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
                 double var10 = var4 * var4 + var6 * var6 + var8 * var8;
                 if (var10 > 36.0) {
                     return;
+                } else if (var3.getY() >= this.server.getWorldHeight()) {
+                    return;
                 } else {
-                    if (var3.getY() >= this.server.getWorldHeight()) {
-                        return;
-                    }
-
                     if (var1.getAction() == PlayerHandActionC2SPacket__Action.START_DESTROY_BLOCK) {
-                        if (!this.server.isSpawnProtected(var2, var3, this.player)) {
+                        if (!this.server.isSpawnProtected(var2, var3, this.player) && var2.getWorldBorder().contains(var3)) {
                             this.player.interactionManager.startMiningBlock(var3, var1.getFace());
                         } else {
                             this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(var2, var3));
@@ -435,7 +433,8 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
         } else if (var5.getY() < this.server.getWorldHeight() - 1 || var6 != Direction.UP && var5.getY() < this.server.getWorldHeight()) {
             if (this.teleported
                 && this.player.squaredDistanceTo(var5.getX() + 0.5, var5.getY() + 0.5, var5.getZ() + 0.5) < 64.0
-                && !this.server.isSpawnProtected(var2, var5, this.player)) {
+                && !this.server.isSpawnProtected(var2, var5, this.player)
+                && var2.getWorldBorder().contains(var5)) {
                 this.player.interactionManager.useBlock(this.player, var2, var3, var5, var6, var1.getFaceX(), var1.getFaceY(), var1.getFaceZ());
             }
 

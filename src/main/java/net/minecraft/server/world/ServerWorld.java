@@ -114,6 +114,7 @@ public class ServerWorld extends World {
         this.portalForcer = new PortalForcer(this);
         this.initAmbientDarkness();
         this.initWeather();
+        this.getWorldBorder().setMaxSize(var1.getMaxWorldSize());
     }
 
     @Override
@@ -560,7 +561,7 @@ public class ServerWorld extends World {
 
     @Override
     public boolean canModify(PlayerEntity var1, BlockPos var2) {
-        return !this.server.isSpawnProtected(this, var2, var1);
+        return !this.server.isSpawnProtected(this, var2, var1) && this.getWorldBorder().contains(var2);
     }
 
     @Override

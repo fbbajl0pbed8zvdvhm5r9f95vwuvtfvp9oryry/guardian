@@ -195,7 +195,10 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
         boolean var8 = !var1.isInvisible();
         boolean var9 = !var8 && !var1.isInvisibleTo(Minecraft.getInstance().player);
         if (var8 || var9) {
-            this.bindTexture(var1);
+            if (!this.bindTexture(var1)) {
+                return;
+            }
+
             if (var9) {
                 GL11.glPushMatrix();
                 GL11.glColor4f(1.0F, 1.0F, 1.0F, 0.15F);
@@ -292,7 +295,6 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
     }
 
     protected void tearDownOverlayColor() {
-        GL11.glEnable(2903);
         GLX.activeTexture(GLX.GL_TEXTURE0);
         GL11.glEnable(3553);
         GL11.glTexEnvi(8960, 8704, GLX.GL_COMBINE);
@@ -307,7 +309,6 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
         GL11.glTexEnvi(8960, GLX.GL_OPERAND0_ALPHA, 770);
         GL11.glTexEnvi(8960, GLX.GL_OPERAND1_ALPHA, 770);
         GLX.activeTexture(GLX.GL_TEXTURE1);
-        GL11.glEnable(2903);
         GL11.glTexEnvi(8960, 8704, GLX.GL_COMBINE);
         GL11.glTexEnvi(8960, GLX.GL_COMBINE_RGB, 8448);
         GL11.glTexEnvi(8960, GLX.GL_OPERAND0_RGB, 768);
@@ -319,7 +320,7 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
         GL11.glTexEnvi(8960, GLX.GL_SOURCE0_ALPHA, 5890);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GLX.activeTexture(GLX.GL_TEXTURE2);
-        GL11.glEnable(2903);
+        GL11.glDisable(3553);
         GL11.glBindTexture(3553, 0);
         GL11.glTexEnvi(8960, 8704, GLX.GL_COMBINE);
         GL11.glTexEnvi(8960, GLX.GL_COMBINE_RGB, 8448);

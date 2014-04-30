@@ -20,15 +20,15 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldView;
 
-public class WoodenSlabBlock extends SlabBlock {
+public abstract class WoodenSlabBlock extends SlabBlock {
     private static final List SINGLE_MODEL_VARIANTS = Lists.newArrayList(
         "oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "oak_upper", "spruce_upper", "birch_upper", "jungle_upper", "acacia_upper", "dark_oak_upper"
     );
     private static final List DOUBLE_MODEL_VARIANTS = Lists.newArrayList("oak", "spruce", "birch", "jungle", "acacia", "dark_oak");
     private static final EnumProperty VARIANT = EnumProperty.of("variant", PlanksBlock__Variant.class);
 
-    public WoodenSlabBlock(boolean var1) {
-        super(var1, Material.WOOD);
+    public WoodenSlabBlock() {
+        super(Material.WOOD);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
@@ -40,7 +40,7 @@ public class WoodenSlabBlock extends SlabBlock {
 
     @Override
     public List getModelVariants() {
-        return this.doubleSlab ? DOUBLE_MODEL_VARIANTS : SINGLE_MODEL_VARIANTS;
+        return this.isDouble() ? DOUBLE_MODEL_VARIANTS : SINGLE_MODEL_VARIANTS;
     }
 
     @Override
@@ -78,7 +78,7 @@ public class WoodenSlabBlock extends SlabBlock {
     public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
         HashMap var4 = Maps.newHashMap();
         var4.put(VARIANT, PlanksBlock__Variant.byId(var3 & 7));
-        if (!this.doubleSlab) {
+        if (!this.isDouble()) {
             var4.put(HALF, (var3 & 8) == 0 ? SlabBlock__Half.BOTTOM : SlabBlock__Half.TOP);
         }
 
@@ -90,7 +90,7 @@ public class WoodenSlabBlock extends SlabBlock {
     public int getMetadataFromState(BlockState var1) {
         int var2 = 0;
         var2 |= ((PlanksBlock__Variant)var1.get(VARIANT)).getId();
-        if (!this.doubleSlab && var1.get(HALF) == SlabBlock__Half.TOP) {
+        if (!this.isDouble() && var1.get(HALF) == SlabBlock__Half.TOP) {
             var2 |= 8;
         }
 
@@ -99,7 +99,7 @@ public class WoodenSlabBlock extends SlabBlock {
 
     @Override
     protected StateDefinition createStateDefinition() {
-        return this.doubleSlab ? new StateDefinition(this, VARIANT) : new StateDefinition(this, HALF, VARIANT);
+        return this.isDouble() ? new StateDefinition(this, VARIANT) : new StateDefinition(this, HALF, VARIANT);
     }
 }
 

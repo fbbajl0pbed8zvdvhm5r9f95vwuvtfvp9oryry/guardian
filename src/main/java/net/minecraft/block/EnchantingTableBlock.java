@@ -101,6 +101,11 @@ public class EnchantingTableBlock extends BlockWithBlockEntity {
     }
 
     @Override
+    public int getRenderType() {
+        return 3;
+    }
+
+    @Override
     public void onPlaced(World var1, BlockPos var2, LivingEntity var3, ItemStack var4) {
         super.onPlaced(var1, var2, var3, var4);
         if (var4.hasCustomHoverName()) {

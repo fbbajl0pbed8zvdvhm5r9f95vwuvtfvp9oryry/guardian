@@ -14,6 +14,7 @@ import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.client.resource.manager.ResourceReloadListener;
 import net.minecraft.client.resource.model.BakedModel;
 import net.minecraft.client.resource.model.ModelManager;
+import net.minecraft.item.DyeColor;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -35,7 +36,6 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
 
     public BlockRenderDispatcher(ModelManager var1) {
         this.modelManager = var1;
-        this.register(0, new BlockRenderer());
         this.register(2, new AnimatedBlockEntityRenderer());
         this.register(1, new LiquidRenderer());
         this.registerModels();
@@ -461,6 +461,7 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         this.modelShaper.register(Blocks.BED, 13, new ModelIdentifier("bed", "head_west"));
         this.modelShaper.register(Blocks.BED, 14, new ModelIdentifier("bed", "head_north"));
         this.modelShaper.register(Blocks.BED, 15, new ModelIdentifier("bed", "head_east"));
+        this.modelShaper.register(Blocks.LIT_FURNACE, 0, new ModelIdentifier("lit_furnace", "south"));
         this.modelShaper.register(Blocks.LIT_FURNACE, 2, new ModelIdentifier("lit_furnace", "north"));
         this.modelShaper.register(Blocks.LIT_FURNACE, 3, new ModelIdentifier("lit_furnace", "south"));
         this.modelShaper.register(Blocks.LIT_FURNACE, 4, new ModelIdentifier("lit_furnace", "west"));
@@ -508,6 +509,7 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         this.modelShaper.register(Blocks.DIAMOND_ORE, 0, new ModelIdentifier("diamond_ore"));
         this.modelShaper.register(Blocks.DIAMOND_BLOCK, 0, new ModelIdentifier("diamond_block"));
         this.modelShaper.register(Blocks.LAPIS_ORE, 0, new ModelIdentifier("lapis_ore"));
+        this.modelShaper.register(Blocks.LAPIS_ORE, DyeColor.BLUE.getMetadata(), new ModelIdentifier("lapis_ore"));
         this.modelShaper.register(Blocks.LAPIS_BLOCK, 0, new ModelIdentifier("lapis_block"));
         this.modelShaper.register(Blocks.EMERALD_ORE, 0, new ModelIdentifier("emerald_ore"));
         this.modelShaper.register(Blocks.EMERALD_BLOCK, 0, new ModelIdentifier("emerald_block"));
@@ -543,6 +545,8 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         this.modelShaper.register(Blocks.MELON_BLOCK, 0, new ModelIdentifier("melon_block"));
         this.modelShaper.register(Blocks.QUARTZ_ORE, 0, new ModelIdentifier("quartz_ore"));
         this.modelShaper.register(Blocks.HARDENED_CLAY, 0, new ModelIdentifier("hardened_clay"));
+        this.modelShaper.register(Blocks.ENCHANTING_TABLE, 0, new ModelIdentifier("enchanting_table"));
+        this.modelShaper.register(Blocks.MOB_SPAWNER, 0, new ModelIdentifier("mob_spawner"));
         this.modelShaper.register(Blocks.TORCH, 0, new ModelIdentifier("torch", "standing"));
         this.modelShaper.register(Blocks.TORCH, 1, new ModelIdentifier("torch", "wall_n"));
         this.modelShaper.register(Blocks.TORCH, 2, new ModelIdentifier("torch", "wall_s"));
@@ -648,6 +652,7 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         this.modelShaper.register(Blocks.WOODEN_BUTTON, 11, new ModelIdentifier("wooden_button", "pressed_south"));
         this.modelShaper.register(Blocks.WOODEN_BUTTON, 12, new ModelIdentifier("wooden_button", "pressed_north"));
         this.modelShaper.register(Blocks.WOODEN_BUTTON, 13, new ModelIdentifier("wooden_button", "pressed_up"));
+        this.modelShaper.register(Blocks.NETHER_PORTAL, new BlockRenderDispatcher__PortalModelProvider());
         this.modelShaper.register(Blocks.REDSTONE_WIRE, new BlockRenderDispatcher__RedstoneWireModelProvider());
         this.modelShaper.register(Blocks.TRIPWIRE_HOOK, new BlockRenderDispatcher__TripwireHookModelProvider());
         this.modelShaper.register(Blocks.TRIPWIRE, new BlockRenderDispatcher__TripwireModelProvider());
@@ -946,8 +951,6 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         if (var3 == 3) {
             BakedModel var4 = this.modelShaper.getModel(var1, var2);
             return var4 != null ? var4.isGui3d() : false;
-        } else if (var3 == 0) {
-            return true;
         } else if (var3 == 2) {
             return true;
         } else {

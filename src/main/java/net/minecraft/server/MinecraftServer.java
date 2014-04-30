@@ -206,10 +206,9 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
             if (!this.isSingleplayer()) {
                 this.worlds[var10].getData().setDefaultGameMode(this.getDefaultGameMode());
             }
-
-            this.playerManager.setWorld(this.worlds);
         }
 
+        this.playerManager.setWorld(this.worlds);
         this.setDifficulty(this.getDefaultDifficulty());
         this.prepareWorlds();
     }
@@ -343,7 +342,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
                 long var1 = getTimeMillis();
                 long var51 = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus__Version("14w17a", 15));
+                this.status.setVersion(new ServerStatus__Version("14w18a", 16));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -668,7 +667,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     public String getGameVersion() {
-        return "14w17a";
+        return "14w18a";
     }
 
     @Environment(EnvType.SERVER)
@@ -1147,6 +1146,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     @Override
     public boolean sendCommandSuccessToOps() {
         return true;
+    }
+
+    public int getMaxWorldSize() {
+        return 29999984;
     }
 }
 

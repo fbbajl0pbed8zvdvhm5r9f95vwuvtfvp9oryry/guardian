@@ -150,6 +150,10 @@ public class ClientPlayerInteractionManager {
             }
         }
 
+        if (!this.minecraft.world.getWorldBorder().contains(var1)) {
+            return false;
+        }
+
         if (this.gameMode.isCreative()) {
             this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(PlayerHandActionC2SPacket__Action.START_DESTROY_BLOCK, var1, var2));
             instaMineBlock(this.minecraft, this, var1, var2);
@@ -198,7 +202,7 @@ public class ClientPlayerInteractionManager {
             return true;
         }
 
-        if (this.gameMode.isCreative()) {
+        if (this.gameMode.isCreative() && this.minecraft.world.getWorldBorder().contains(var1)) {
             this.miningCooldown = 5;
             this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(PlayerHandActionC2SPacket__Action.START_DESTROY_BLOCK, var1, var2));
             instaMineBlock(this.minecraft, this, var1, var2);
@@ -286,6 +290,10 @@ public class ClientPlayerInteractionManager {
         float var8 = (float)var6.y - var4.getY();
         float var9 = (float)var6.z - var4.getZ();
         boolean var10 = false;
+        if (!this.minecraft.world.getWorldBorder().contains(var4)) {
+            return false;
+        }
+
         if (this.gameMode != WorldSettings__GameMode.SPECTATOR) {
             Block var11 = var2.getBlock(var4);
             if ((!var1.isSneaking() || var1.getDisplayItemInHand() == null) && var11.use(var2, var4, var1, var5, var7, var8, var9)) {

@@ -16,12 +16,10 @@ import net.minecraft.world.WorldView;
 
 public abstract class SlabBlock extends Block {
     public static final EnumProperty HALF = EnumProperty.of("half", SlabBlock__Half.class);
-    protected final boolean doubleSlab;
 
-    public SlabBlock(boolean var1, Material var2) {
-        super(var2);
-        this.doubleSlab = var1;
-        if (var1) {
+    public SlabBlock(Material var1) {
+        super(var1);
+        if (this.isDouble()) {
             this.opaqueCube = true;
         } else {
             this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.5F, 1.0F);
@@ -32,7 +30,7 @@ public abstract class SlabBlock extends Block {
 
     @Override
     public void updateShape(WorldView var1, BlockPos var2) {
-        if (this.doubleSlab) {
+        if (this.isDouble()) {
             this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
         } else {
             boolean var3 = (var1.getBlockMetadata(var2) & 8) != 0;
@@ -46,7 +44,7 @@ public abstract class SlabBlock extends Block {
 
     @Override
     public void resetShape() {
-        if (this.doubleSlab) {
+        if (this.isDouble()) {
             this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
         } else {
             this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.5F, 1.0F);
@@ -61,7 +59,7 @@ public abstract class SlabBlock extends Block {
 
     @Override
     public boolean isSolidRender() {
-        return this.doubleSlab;
+        return this.isDouble();
     }
 
     @Override
@@ -71,7 +69,7 @@ public abstract class SlabBlock extends Block {
 
     @Override
     public int getPlacementMetadata(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7) {
-        if (this.doubleSlab) {
+        if (this.isDouble()) {
             return var7;
         } else {
             return var3 != Direction.DOWN && (var3 == Direction.UP || !(var5 > 0.5)) ? var7 : var7 | 8;
@@ -80,7 +78,7 @@ public abstract class SlabBlock extends Block {
 
     @Override
     public int getBaseDropCount(Random var1) {
-        return this.doubleSlab ? 2 : 1;
+        return this.isDouble() ? 2 : 1;
     }
 
     @Override
@@ -90,13 +88,13 @@ public abstract class SlabBlock extends Block {
 
     @Override
     public boolean isCube() {
-        return this.doubleSlab;
+        return this.isDouble();
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
-        if (this.doubleSlab) {
+        if (this.isDouble()) {
             return super.shouldRenderFace(var1, var2, var3);
         }
 
@@ -146,5 +144,7 @@ public abstract class SlabBlock extends Block {
             return this == Blocks.DOUBLE_WOODEN_SLAB ? Item.byBlock(Blocks.WOODEN_SLAB) : Item.byBlock(Blocks.STONE_SLAB);
         }
     }
+
+    public abstract boolean isDouble();
 }
 

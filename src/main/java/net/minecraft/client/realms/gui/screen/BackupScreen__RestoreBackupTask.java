@@ -30,7 +30,7 @@ class BackupScreen__RestoreBackupTask extends RealmsTask {
             }
 
             Session var1 = BackupScreen.m_24128440(this.f_19716062).getSession();
-            RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "14w17a", Minecraft.getInstance().getNetworkProxy());
+            RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "14w18a", Minecraft.getInstance().getNetworkProxy());
             var2.setBackupId(BackupScreen.m_75147626(this.f_19716062), this.serverInfo.backupId);
 
             try {

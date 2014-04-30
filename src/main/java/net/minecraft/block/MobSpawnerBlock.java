@@ -49,6 +49,11 @@ public class MobSpawnerBlock extends BlockWithBlockEntity {
         return BlockLayer.CUTOUT;
     }
 
+    @Override
+    public int getRenderType() {
+        return 3;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public Item getPickItem(World var1, BlockPos var2) {

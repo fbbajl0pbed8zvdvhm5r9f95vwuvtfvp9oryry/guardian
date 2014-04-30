@@ -21,7 +21,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldView;
 
-public class StoneSlabBlock extends SlabBlock {
+public abstract class StoneSlabBlock extends SlabBlock {
     private static final List DOUBLE_MODEL_VARIANTS = Lists.newArrayList(
         "stone",
         "sandstone",
@@ -63,8 +63,8 @@ public class StoneSlabBlock extends SlabBlock {
     @Environment(EnvType.CLIENT)
     private Sprite topSprite;
 
-    public StoneSlabBlock(boolean var1) {
-        super(var1, Material.STONE);
+    public StoneSlabBlock() {
+        super(Material.STONE);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
@@ -76,7 +76,7 @@ public class StoneSlabBlock extends SlabBlock {
             return this.sprite;
         }
 
-        if (this.doubleSlab && (Boolean)var3.get(SEAMLESS)) {
+        if (this.isDouble() && (Boolean)var3.get(SEAMLESS)) {
             var1 = Direction.UP;
         }
 
@@ -108,7 +108,7 @@ public class StoneSlabBlock extends SlabBlock {
 
     @Override
     public List getModelVariants() {
-        return this.doubleSlab ? SINGLE_MODEL_VARIANTS : DOUBLE_MODEL_VARIANTS;
+        return this.isDouble() ? SINGLE_MODEL_VARIANTS : DOUBLE_MODEL_VARIANTS;
     }
 
     @Override
@@ -156,7 +156,7 @@ public class StoneSlabBlock extends SlabBlock {
     public int getMetadataFromState(BlockState var1) {
         int var2 = 0;
         var2 |= ((StoneSlabBlock__Variant)var1.get(VARIANT)).getId();
-        if (this.doubleSlab) {
+        if (this.isDouble()) {
             if ((Boolean)var1.get(SEAMLESS)) {
                 var2 |= 8;
             }
@@ -171,7 +171,7 @@ public class StoneSlabBlock extends SlabBlock {
     private BlockState getStateFromMetadata(int var1) {
         HashMap var2 = Maps.newHashMap();
         var2.put(VARIANT, StoneSlabBlock__Variant.byId(var1 & 7));
-        if (this.doubleSlab) {
+        if (this.isDouble()) {
             var2.put(SEAMLESS, (var1 & 8) != 0);
         } else {
             var2.put(HALF, (var1 & 8) == 0 ? SlabBlock__Half.BOTTOM : SlabBlock__Half.TOP);
@@ -182,7 +182,7 @@ public class StoneSlabBlock extends SlabBlock {
 
     @Override
     protected StateDefinition createStateDefinition() {
-        return this.doubleSlab ? new StateDefinition(this, SEAMLESS, VARIANT) : new StateDefinition(this, HALF, VARIANT);
+        return this.isDouble() ? new StateDefinition(this, SEAMLESS, VARIANT) : new StateDefinition(this, HALF, VARIANT);
     }
 }
 

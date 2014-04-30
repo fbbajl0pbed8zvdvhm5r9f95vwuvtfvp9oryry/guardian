@@ -8,6 +8,16 @@ class NetherDimension__80633447 extends WorldBorder {
     }
 
     @Override
+    public double getCenterX() {
+        return super.getCenterX() / 8.0;
+    }
+
+    @Override
+    public double getCenterZ() {
+        return super.getCenterZ() / 8.0;
+    }
+
+    @Override
     public double getLerpSize() {
         return super.getLerpSize() / 8.0;
     }

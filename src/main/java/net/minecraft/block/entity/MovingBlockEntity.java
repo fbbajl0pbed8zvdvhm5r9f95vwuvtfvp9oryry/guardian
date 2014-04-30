@@ -76,7 +76,11 @@ public class MovingBlockEntity extends BlockEntity {
                 this.movedEntities.addAll(var4);
 
                 for (Entity var6 : this.movedEntities) {
-                    var6.move(var2 * this.facing.getOffsetX(), var2 * this.facing.getOffsetY(), var2 * this.facing.getOffsetZ());
+                    if (this.movedBlock == Blocks.SLIME && this.facing == Direction.UP && this.extending) {
+                        var6.velocityY = 1.0;
+                    } else {
+                        var6.move(var2 * this.facing.getOffsetX(), var2 * this.facing.getOffsetY(), var2 * this.facing.getOffsetZ());
+                    }
                 }
 
                 this.movedEntities.clear();

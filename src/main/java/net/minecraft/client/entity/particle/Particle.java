@@ -2,6 +2,7 @@ package net.minecraft.client.entity.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.Entity;
@@ -75,6 +76,12 @@ public class Particle extends Entity {
     }
 
     public void setAlpha(float var1) {
+        if (this.alpha == 1.0F && var1 < 1.0F) {
+            Minecraft.getInstance().particleManager.setTranslucent(this);
+        } else if (this.alpha < 1.0F && var1 == 1.0F) {
+            Minecraft.getInstance().particleManager.setOpaque(this);
+        }
+
         this.alpha = var1;
     }
 
@@ -88,6 +95,10 @@ public class Particle extends Entity {
 
     public float getBlue() {
         return this.blue;
+    }
+
+    public float getAlpha() {
+        return this.alpha;
     }
 
     @Override

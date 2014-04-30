@@ -39,8 +39,14 @@ public abstract class EntityRenderer {
         return this.isStatic;
     }
 
-    protected void bindTexture(Entity var1) {
-        this.bindTexture(this.getTextureLocation(var1));
+    protected boolean bindTexture(Entity var1) {
+        Identifier var2 = this.getTextureLocation(var1);
+        if (var2 == null) {
+            return false;
+        }
+
+        this.bindTexture(var2);
+        return true;
     }
 
     public void bindTexture(Identifier var1) {

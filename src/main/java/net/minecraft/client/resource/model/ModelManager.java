@@ -47,8 +47,15 @@ public class ModelManager implements ResourceReloadListener {
             }
         }
 
-        BlockModelDefinition var13 = var2.loadDefinition("missingno");
-        this.registry.put(new ModelIdentifier("missingno"), var2.bakeModel(var13.getVariant("missingno")));
+        BlockModelDefinition var13 = var2.parseDefinition("missingno", "{ \"variants\": { \"missingno\": { \"model\": \"missingno\" }}}");
+        this.registry
+            .put(
+                new ModelIdentifier("missingno"),
+                var2.bakeModel(
+                    var13.getVariant("missingno"),
+                    "{ \"elements\": [ { \"type\": \"cube\", \"from\": [ 0, 0, 0 ], \"to\": [ 16, 16, 16 ], \"faceData\": { \"down\": { \"uv\": [ 0, 0, 16, 16 ], \"textureFacing\": \"down\" }, \"up\": { \"uv\": [ 0, 0, 16, 16 ], \"textureFacing\": \"up\" }, \"north\": { \"uv\": [ 0, 0, 16, 16 ], \"textureFacing\": \"north\" }, \"south\": { \"uv\": [ 0, 0, 16, 16 ], \"textureFacing\": \"south\" }, \"west\": { \"uv\": [ 0, 0, 16, 16 ], \"textureFacing\": \"west\" }, \"east\": { \"uv\": [ 0, 0, 16, 16 ], \"textureFacing\": \"east\" }}}]}"
+                )
+            );
     }
 
     public BakedModel getModel(ModelIdentifier var1) {

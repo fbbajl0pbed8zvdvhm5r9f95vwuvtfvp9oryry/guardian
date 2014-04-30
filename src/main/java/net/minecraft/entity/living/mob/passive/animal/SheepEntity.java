@@ -140,7 +140,7 @@ public class SheepEntity extends AnimalEntity {
                 int var3 = 1 + this.random.nextInt(3);
 
                 for (int var4 = 0; var4 < var3; var4++) {
-                    ItemEntity var5 = this.dropItem(new ItemStack(Item.byBlock(Blocks.WOOL), 1, this.getColor().getMetadata()), 1.0F);
+                    ItemEntity var5 = this.dropItem(new ItemStack(Item.byBlock(Blocks.WOOL), 1, this.getColor().getId()), 1.0F);
                     var5.velocityY = var5.velocityY + this.random.nextFloat() * 0.05F;
                     var5.velocityX = var5.velocityX + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F;
                     var5.velocityZ = var5.velocityZ + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F;

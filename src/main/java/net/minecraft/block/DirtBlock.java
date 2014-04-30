@@ -94,11 +94,11 @@ public class DirtBlock extends Block {
     @Override
     public int getPickItemMetadata(World var1, BlockPos var2) {
         int var3 = var1.getBlockMetadata(var2);
-        if (var3 == DirtBlock__Variant.DOARSE_DIRT.getId() || DirtBlock__Variant.byId(var3) == null) {
-            var3 = DirtBlock__Variant.DIRT.getId();
+        if (var3 == DirtBlock__Variant.PODZOL.getId()) {
+            return DirtBlock__Variant.PODZOL.getId();
+        } else {
+            return var3 != DirtBlock__Variant.DOARSE_DIRT.getId() && DirtBlock__Variant.byId(var3) != null ? 0 : DirtBlock__Variant.DIRT.getId();
         }
-
-        return var3;
     }
 
     @Environment(EnvType.CLIENT)

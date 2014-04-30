@@ -343,7 +343,7 @@ public abstract class PlayerManager {
 
         var8.chunkCache.loadChunk((int)var7.x >> 4, (int)var7.z >> 4);
 
-        while (!var8.getCollisions(var7, var7.getShape()).isEmpty()) {
+        while (!var8.getCollisions(var7, var7.getShape()).isEmpty() && var7.y < 256.0) {
             var7.setPosition(var7.x, var7.y + 1.0, var7.z);
         }
 
@@ -622,8 +622,7 @@ public abstract class PlayerManager {
 
     public void sendWorldInfo(ServerPlayerEntity var1, ServerWorld var2) {
         WorldBorder var3 = this.server.worlds[0].getWorldBorder();
-        var1.networkHandler.sendPacket(new WorldBorderS2CPacket(var3.getCenterX(), var3.getCenterZ()));
-        var1.networkHandler.sendPacket(new WorldBorderS2CPacket(var3.getLerpSize()));
+        var1.networkHandler.sendPacket(new WorldBorderS2CPacket(var3));
         var1.networkHandler.sendPacket(new WorldTimeS2CPacket(var2.getTime(), var2.getTimeOfDay(), var2.getGameRules().getBoolean("doDaylightCycle")));
         if (var2.isRaining()) {
             var1.networkHandler.sendPacket(new GameEventS2CPacket(1, 0.0F));

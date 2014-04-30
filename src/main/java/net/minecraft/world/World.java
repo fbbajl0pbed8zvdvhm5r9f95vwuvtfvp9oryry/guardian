@@ -2379,7 +2379,12 @@ public abstract class World implements WorldView {
     }
 
     public BlockPos getSpawnPoint() {
-        return new BlockPos(this.data.getSpawnX(), this.data.getSpawnY(), this.data.getSpawnZ());
+        BlockPos var1 = new BlockPos(this.data.getSpawnX(), this.data.getSpawnY(), this.data.getSpawnZ());
+        if (!this.getWorldBorder().contains(var1)) {
+            var1 = this.getHeight(new BlockPos(this.getWorldBorder().getCenterX(), 0.0, this.getWorldBorder().getCenterZ()));
+        }
+
+        return var1;
     }
 
     public void setSpawnPoint(BlockPos var1) {

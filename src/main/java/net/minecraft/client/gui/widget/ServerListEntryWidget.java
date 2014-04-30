@@ -41,6 +41,7 @@ public class ServerListEntryWidget implements EntryListWidget__Entry {
     private final Identifier iconIdentifier;
     private String icon;
     private DynamicTexture iconTexture;
+    private long lastMouseClickedTime;
 
     protected ServerListEntryWidget(MultiplayerScreen var1, ServerListEntry var2) {
         this.screen = var1;
@@ -60,8 +61,8 @@ public class ServerListEntryWidget implements EntryListWidget__Entry {
             EXECUTOR.submit(new ServerListEntryWidget__23781818(this));
         }
 
-        boolean var10 = this.entry.protocol > 15;
-        boolean var11 = this.entry.protocol < 15;
+        boolean var10 = this.entry.protocol > 16;
+        boolean var11 = this.entry.protocol < 16;
         boolean var12 = var10 || var11;
         this.minecraft.textRenderer.draw(this.entry.name, var2 + 32 + 3, var3 + 1, 16777215);
         List var13 = this.minecraft.textRenderer.split(this.entry.motd, var4 - 32 - 2);
@@ -235,6 +236,11 @@ public class ServerListEntryWidget implements EntryListWidget__Entry {
         }
 
         this.screen.moveToServer(var1);
+        if (Minecraft.getTime() - this.lastMouseClickedTime < 250L) {
+            this.screen.connect();
+        }
+
+        this.lastMouseClickedTime = Minecraft.getTime();
         return false;
     }
 
