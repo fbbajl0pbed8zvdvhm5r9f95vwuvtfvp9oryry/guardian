@@ -43,11 +43,6 @@ public class SkullBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public int getRenderType() {
-        return -1;
-    }
-
-    @Override
     public boolean isSolidRender() {
         return false;
     }

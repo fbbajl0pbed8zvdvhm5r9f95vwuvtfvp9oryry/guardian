@@ -84,9 +84,9 @@ public class IntegratedServer extends MinecraftServer {
             }
 
             this.worlds[var9].addEventListener(new ServerWorldEventListener(this, this.worlds[var9]));
-            this.getPlayerManager().setWorld(this.worlds);
         }
 
+        this.getPlayerManager().setWorld(this.worlds);
         if (this.worlds[0].getData().getDifficulty() == null) {
             this.setDifficulty(this.minecraft.options.difficulty);
         }
@@ -96,7 +96,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean init() {
-        LOGGER.info("Starting integrated minecraft server version 14w17a");
+        LOGGER.info("Starting integrated minecraft server version 14w18a");
         this.setOnlineMode(false);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);

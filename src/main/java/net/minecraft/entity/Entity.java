@@ -173,7 +173,7 @@ public abstract class Entity {
     @Environment(EnvType.CLIENT)
     protected void resetPos() {
         if (this.world != null) {
-            while (this.y > 0.0) {
+            while (this.y > 0.0 && this.y < 256.0) {
                 this.setPosition(this.x, this.y, this.z);
                 if (this.world.getCollisions(this, this.getShape()).isEmpty()) {
                     break;

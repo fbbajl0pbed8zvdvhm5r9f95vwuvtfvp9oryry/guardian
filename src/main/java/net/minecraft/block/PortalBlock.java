@@ -1,7 +1,9 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -21,6 +23,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class PortalBlock extends TransparentBlock {
+    protected static final List MODEL_VARIANTS = Lists.newArrayList("eastwest", "northsouth");
     public static final EnumProperty AXIS = EnumProperty.of("axis", Direction__Axis.class, Direction__Axis.X, Direction__Axis.Z);
 
     public PortalBlock() {
@@ -85,7 +88,7 @@ public class PortalBlock extends TransparentBlock {
         if (var0 == Direction__Axis.X) {
             return 1;
         } else {
-            return var0 == Direction__Axis.Y ? 2 : 0;
+            return var0 == Direction__Axis.Z ? 2 : 0;
         }
     }
 
@@ -227,8 +230,18 @@ public class PortalBlock extends TransparentBlock {
     }
 
     @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
+    }
+
+    @Override
     public int getRenderType() {
-        return 0;
+        return 3;
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, AXIS);
     }
 
     @Environment(EnvType.CLIENT)
@@ -248,11 +261,6 @@ public class PortalBlock extends TransparentBlock {
     @Override
     public int getMetadataFromState(BlockState var1) {
         return getMetadata((Direction__Axis)var1.get(AXIS));
-    }
-
-    @Override
-    protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, AXIS);
     }
 }
 

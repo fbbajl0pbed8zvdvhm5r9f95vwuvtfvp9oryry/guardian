@@ -499,9 +499,9 @@ public class RedstoneWireBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(Direction var1, int var2) {
-        if (var1 == Direction.UP) {
+        if (var1 == Direction.DOWN) {
             return this.crossSprite;
-        } else if (var1 == Direction.DOWN) {
+        } else if (var1 == Direction.UP) {
             return this.crossOverlaySprite;
         } else {
             return var1 == Direction.NORTH ? this.lineSprite : this.lineOverlaySprite;

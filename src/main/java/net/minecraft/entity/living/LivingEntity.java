@@ -172,7 +172,7 @@ public abstract class LivingEntity extends Entity {
         if (this.isAlive()) {
             if (this.isInWall()) {
                 this.takeDamage(DamageSource.IN_WALL, 1.0F);
-            } else if (!this.world.getWorldBorder().contains(MathHelper.floor(this.x), Math.floor(this.z))) {
+            } else if (!this.world.getWorldBorder().contains(this.getShape())) {
                 double var1 = this.world.getWorldBorder().getDistanceFrom(this);
                 this.takeDamage(DamageSource.IN_WALL, Math.max(1, MathHelper.floor(-var1 / 5.0)));
             }

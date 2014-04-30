@@ -45,14 +45,12 @@ public class OverworldGeneratorOptions__Serializer implements JsonDeserializer, 
             var5.waterLakeChance = JsonUtils.getIntegerOrDefault(var4, "waterLakeChance", var5.waterLakeChance);
             var5.useLavaLakes = JsonUtils.getBooleanOrDefault(var4, "useLavaLakes", var5.useLavaLakes);
             var5.lavaLakeChance = JsonUtils.getIntegerOrDefault(var4, "lavaLakeChance", var5.lavaLakeChance);
-            var5.useLavaOceans = JsonUtils.getBooleanOrDefault(var4, "lavaLakeChance", var5.useLavaOceans);
+            var5.useLavaOceans = JsonUtils.getBooleanOrDefault(var4, "useLavaOceans", var5.useLavaOceans);
             var5.fixedBiome = JsonUtils.getIntegerOrDefault(var4, "fixedBiome", var5.fixedBiome);
             if (var5.fixedBiome >= 38 || var5.fixedBiome < -1) {
                 var5.fixedBiome = -1;
-            } else if (var5.fixedBiome == Biome.HELL.id) {
-                var5.fixedBiome = Biome.ICE_PLAINS.id + 128;
-            } else if (var5.fixedBiome >= Biome.THE_END.id) {
-                var5.fixedBiome++;
+            } else if (var5.fixedBiome >= Biome.HELL.id) {
+                var5.fixedBiome += 2;
             }
 
             var5.biomeSize = JsonUtils.getIntegerOrDefault(var4, "biomeSize", var5.biomeSize);

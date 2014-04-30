@@ -61,7 +61,11 @@ public class TorchBlock extends Block {
         }
 
         Block var3 = var1.getBlock(var2);
-        return var3 == Blocks.FENCE || var3 == Blocks.NETHER_BRICK_FENCE || var3 == Blocks.GLASS || var3 == Blocks.COBBLESTONE_WALL;
+        return var3 == Blocks.FENCE
+            || var3 == Blocks.NETHER_BRICK_FENCE
+            || var3 == Blocks.GLASS
+            || var3 == Blocks.COBBLESTONE_WALL
+            || var3 == Blocks.STAINED_GLASS;
     }
 
     @Override

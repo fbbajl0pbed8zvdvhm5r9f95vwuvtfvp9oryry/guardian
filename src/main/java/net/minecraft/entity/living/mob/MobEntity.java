@@ -426,6 +426,8 @@ public abstract class MobEntity extends LivingEntity {
                 } else if (var8 < 1024.0) {
                     this.farFromPlayerTicks = 0;
                 }
+            } else if (this.canDespawn()) {
+                this.remove();
             }
         }
     }

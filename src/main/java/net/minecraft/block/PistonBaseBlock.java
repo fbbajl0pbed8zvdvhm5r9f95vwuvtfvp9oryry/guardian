@@ -10,6 +10,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityProvider;
 import net.minecraft.block.entity.MovingBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.piston.PistonMoveStructureResolver;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
@@ -150,7 +151,7 @@ public class PistonBaseBlock extends Block {
         if (var4 != null) {
             boolean var5 = this.shouldExtend(var1, var2, var4);
             if (var5 && !isExtended(var3)) {
-                if (canExtend(var1, var2, var4)) {
+                if (new PistonMoveStructureResolver(var1, var2, var4, true).resolve()) {
                     var1.addBlockEvent(var2, this, 0, var4.getId());
                 }
             } else if (!var5 && isExtended(var3)) {
@@ -161,32 +162,25 @@ public class PistonBaseBlock extends Block {
     }
 
     private boolean shouldExtend(World var1, BlockPos var2, Direction var3) {
-        if (var3 != Direction.DOWN && var1.hasSignal(var2.down(), Direction.DOWN)) {
-            return true;
-        } else if (var3 != Direction.UP && var1.hasSignal(var2.up(), Direction.UP)) {
-            return true;
-        } else if (var3 != Direction.NORTH && var1.hasSignal(var2.north(), Direction.NORTH)) {
-            return true;
-        } else if (var3 != Direction.SOUTH && var1.hasSignal(var2.south(), Direction.SOUTH)) {
-            return true;
-        } else if (var3 != Direction.EAST && var1.hasSignal(var2.east(), Direction.EAST)) {
-            return true;
-        } else if (var3 != Direction.WEST && var1.hasSignal(var2.west(), Direction.WEST)) {
-            return true;
-        } else if (var1.hasSignal(var2, Direction.NORTH)) {
-            return true;
-        } else {
-            BlockPos var4 = var2.up();
-            if (var1.hasSignal(var4.up(), Direction.UP)) {
+        for (Direction var7 : Direction.values()) {
+            if (var7 != var3 && var1.hasSignal(var2.offset(var7), var7)) {
                 return true;
-            } else if (var1.hasSignal(var4.north(), Direction.NORTH)) {
-                return true;
-            } else if (var1.hasSignal(var4.south(), Direction.SOUTH)) {
-                return true;
-            } else {
-                return var1.hasSignal(var4.west(), Direction.WEST) ? true : var1.hasSignal(var4.east(), Direction.EAST);
             }
         }
+
+        if (var1.hasSignal(var2, Direction.NORTH)) {
+            return true;
+        }
+
+        BlockPos var9 = var2.up();
+
+        for (Direction var8 : Direction.values()) {
+            if (var8 != Direction.DOWN && var1.hasSignal(var9.offset(var8), var8)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     @Override
@@ -205,16 +199,16 @@ public class PistonBaseBlock extends Block {
         }
 
         if (var3 == 0) {
-            if (!this.push(var1, var2, var5)) {
+            if (!this.move(var1, var2, var5, true)) {
                 return false;
             }
 
             var1.setBlockMetadata(var2, var4 | 8, 2);
             var1.playSound(var2.getX() + 0.5, var2.getY() + 0.5, var2.getZ() + 0.5, "tile.piston.out", 0.5F, var1.random.nextFloat() * 0.25F + 0.6F);
         } else if (var3 == 1) {
-            BlockEntity var13 = var1.getBlockEntity(var2.offset(var5));
-            if (var13 instanceof MovingBlockEntity) {
-                ((MovingBlockEntity)var13).finish();
+            BlockEntity var12 = var1.getBlockEntity(var2.offset(var5));
+            if (var12 instanceof MovingBlockEntity) {
+                ((MovingBlockEntity)var12).finish();
             }
 
             var1.setBlockWithMetadata(var2, Blocks.MOVING_BLOCK, var4, 3);
@@ -222,33 +216,20 @@ public class PistonBaseBlock extends Block {
             if (this.sticky) {
                 BlockPos var7 = var2.add(var5.getOffsetX() * 2, var5.getOffsetY() * 2, var5.getOffsetZ() * 2);
                 Block var8 = var1.getBlock(var7);
-                int var9 = var1.getBlockMetadata(var7);
-                boolean var10 = false;
+                boolean var9 = false;
                 if (var8 == Blocks.MOVING_BLOCK) {
-                    BlockEntity var11 = var1.getBlockEntity(var7);
-                    if (var11 instanceof MovingBlockEntity) {
-                        MovingBlockEntity var12 = (MovingBlockEntity)var11;
-                        if (var12.getFacing() == var5 && var12.isExtending()) {
-                            var12.finish();
-                            var8 = var12.getMovedBlock();
-                            var9 = var12.getBlockMetadata();
-                            var10 = true;
+                    BlockEntity var10 = var1.getBlockEntity(var7);
+                    if (var10 instanceof MovingBlockEntity) {
+                        MovingBlockEntity var11 = (MovingBlockEntity)var10;
+                        if (var11.getFacing() == var5 && var11.isExtending()) {
+                            var11.finish();
+                            var9 = true;
                         }
                     }
                 }
 
-                if (var10
-                    || var8.getMaterial() == Material.AIR
-                    || !canMoveBlock(var8, var1, var7, false)
-                    || var8.getPistonMoveBehavior() != 0 && var8 != Blocks.PISTON && var8 != Blocks.STICKY_PISTON) {
-                    if (!var10) {
-                        var1.removeBlock(var2.offset(var5));
-                    }
-                } else {
-                    var2 = var2.offset(var5);
-                    var1.setBlockWithMetadata(var2, Blocks.MOVING_BLOCK, var9, 3);
-                    var1.setBlockEntity(var2, MovingBlock.createMovingBlockEntity(var8, var9, var5, false, false));
-                    var1.removeBlock(var7);
+                if (!var9) {
+                    this.move(var1, var2, var5, false);
                 }
             } else {
                 var1.removeBlock(var2.offset(var5));
@@ -338,8 +319,12 @@ public class PistonBaseBlock extends Block {
         return var2.getHorizontalFacing().getOpposite();
     }
 
-    private static boolean canMoveBlock(Block var0, World var1, BlockPos var2, boolean var3) {
+    public static boolean canMoveBlock(Block var0, World var1, BlockPos var2, boolean var3) {
         if (var0 == Blocks.OBSIDIAN) {
+            return false;
+        }
+
+        if (!var1.getWorldBorder().contains(var2)) {
             return false;
         }
 
@@ -366,102 +351,62 @@ public class PistonBaseBlock extends Block {
         return !(var0 instanceof BlockEntityProvider);
     }
 
-    private static boolean canExtend(World var0, BlockPos var1, Direction var2) {
-        BlockPos var3 = var1.offset(var2);
+    private boolean move(World var1, BlockPos var2, Direction var3, boolean var4) {
+        if (!var4) {
+            var1.removeBlock(var2.offset(var3));
+        }
 
-        for (int var4 = 0; var4 < 13; var4++) {
-            if (var3.getY() <= 0 || var3.getY() >= 255) {
-                return false;
-            }
+        PistonMoveStructureResolver var5 = new PistonMoveStructureResolver(var1, var2, var3, var4);
+        List var6 = var5.getToMove();
+        List var7 = var5.getToBreak();
+        if (!var5.resolve()) {
+            return false;
+        }
 
-            Block var5 = var0.getBlock(var3);
-            if (var5.getMaterial() != Material.AIR) {
-                if (!canMoveBlock(var5, var0, var3, true)) {
-                    return false;
-                }
+        int var8 = var6.size() + var7.size();
+        Block[] var9 = new Block[var8];
+        Direction var10 = var4 ? var3 : var3.getOpposite();
 
-                if (var5.getPistonMoveBehavior() != 1) {
-                    if (var4 == 12) {
-                        return false;
-                    }
+        for (int var11 = var7.size() - 1; var11 >= 0; var11--) {
+            BlockPos var12 = (BlockPos)var7.get(var11);
+            Block var13 = var1.getBlock(var12);
+            var13.dropItems(var1, var12, var1.getBlockMetadata(var12), 0);
+            var1.removeBlock(var12);
+            var9[--var8] = var13;
+        }
 
-                    var3 = var3.offset(var2);
-                    continue;
-                }
-            }
-            break;
+        for (int var15 = var6.size() - 1; var15 >= 0; var15--) {
+            BlockPos var17 = (BlockPos)var6.get(var15);
+            Block var22 = var1.getBlock(var17);
+            int var14 = var1.getBlockMetadata(var17);
+            var1.removeBlock(var17);
+            var17 = var17.offset(var10);
+            var1.setBlockWithMetadata(var17, Blocks.MOVING_BLOCK, var14, 4);
+            var1.setBlockEntity(var17, MovingBlock.createMovingBlockEntity(var22, var14, var3, var4, false));
+            var9[--var8] = var22;
+        }
+
+        BlockPos var16 = var2.offset(var3);
+        if (var4) {
+            int var19 = var3.getId() | (this.sticky ? 8 : 0);
+            var1.setBlockWithMetadata(var16, Blocks.MOVING_BLOCK, var19, 4);
+            var1.setBlockEntity(var16, MovingBlock.createMovingBlockEntity(Blocks.PISTON_HEAD, var19, var3, true, false));
+        }
+
+        for (int var20 = var7.size() - 1; var20 >= 0; var20--) {
+            var1.updateNeighbors((BlockPos)var7.get(var20), var9[var8++]);
+        }
+
+        for (int var21 = var6.size() - 1; var21 >= 0; var21--) {
+            var1.updateNeighbors((BlockPos)var6.get(var21), var9[var8++]);
+        }
+
+        if (var4) {
+            var1.updateNeighbors(var16, Blocks.PISTON_HEAD);
+            var1.updateNeighbors(var2, this);
         }
 
         return true;
-    }
-
-    private boolean push(World var1, BlockPos var2, Direction var3) {
-        BlockPos var4 = var2.offset(var3);
-        int var5 = 0;
-
-        while (var5 < 13) {
-            if (var4.getY() <= 0 || var4.getY() >= 255) {
-                return false;
-            }
-
-            Block var6 = var1.getBlock(var4);
-            if (var6.getMaterial() == Material.AIR) {
-                break;
-            }
-
-            if (!canMoveBlock(var6, var1, var4, true)) {
-                return false;
-            }
-
-            if (var6.getPistonMoveBehavior() != 1) {
-                if (var5 == 12) {
-                    return false;
-                }
-
-                var4 = var4.offset(var3);
-                var5++;
-            } else {
-                var6.dropItems(var1, var4, var1.getBlockMetadata(var4), 0);
-                var1.removeBlock(var4);
-                break;
-            }
-        }
-
-        BlockPos var12 = var4;
-        int var13 = 0;
-        Block[] var7 = new Block[13];
-
-        while (!var4.equals(var2)) {
-            BlockPos var8 = var4.offset(var3.getOpposite());
-            Block var9 = var1.getBlock(var8);
-            int var10 = var1.getBlockMetadata(var8);
-            if (var9 == this && var8.equals(var2)) {
-                var1.setBlockWithMetadata(var4, Blocks.MOVING_BLOCK, var3.getId() | (this.sticky ? 8 : 0), 4);
-                var1.setBlockEntity(var4, MovingBlock.createMovingBlockEntity(Blocks.PISTON_HEAD, var3.getId() | (this.sticky ? 8 : 0), var3, true, false));
-            } else {
-                var1.setBlockWithMetadata(var4, Blocks.MOVING_BLOCK, var10, 4);
-                var1.setBlockEntity(var4, MovingBlock.createMovingBlockEntity(var9, var10, var3, true, false));
-            }
-
-            var7[var13++] = var9;
-            var4 = var8;
-        }
-
-        var4 = var12;
-        var13 = 0;
-
-        while (!var4.equals(var2)) {
-            BlockPos var15 = var4.offset(var3.getOpposite());
-            var1.updateNeighbors(var15, var7[var13++]);
-            var4 = var15;
-        }
-
-        return true;
-    }
-
-    @Override
-    protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, FACING, EXTENDED);
     }
 
     @Environment(EnvType.CLIENT)
@@ -489,6 +434,11 @@ public class PistonBaseBlock extends Block {
         }
 
         return var2;
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, FACING, EXTENDED);
     }
 }
 

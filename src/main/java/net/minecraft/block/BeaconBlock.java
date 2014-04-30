@@ -60,10 +60,10 @@ public class BeaconBlock extends BlockWithBlockEntity {
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(Direction var1, int var2) {
-        if (var1 == Direction.UP) {
+        if (var1 == Direction.DOWN) {
             return Blocks.GLASS.getSprite(var1);
         } else {
-            return var1 == Direction.DOWN ? Blocks.OBSIDIAN.getSprite(var1) : this.sprite;
+            return var1 == Direction.UP ? Blocks.OBSIDIAN.getSprite(var1) : this.sprite;
         }
     }
 

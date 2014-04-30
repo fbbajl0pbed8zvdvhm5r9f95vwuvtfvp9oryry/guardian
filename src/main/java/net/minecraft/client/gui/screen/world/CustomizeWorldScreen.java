@@ -138,7 +138,7 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
                 I18n.translate("createWorld.customize.custom.lavaLakeChance"),
                 true,
                 this,
-                1.0F,
+                10.0F,
                 100.0F,
                 this.selectedOverworldGeneratorOptions.lavaLakeChance
             ),
@@ -146,7 +146,7 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
                 161, I18n.translate("createWorld.customize.custom.useLavaOceans"), true, this.selectedOverworldGeneratorOptions.useLavaOceans
             ),
             new OverworldGeneratorOptionsWidget__NumberOption(
-                162, I18n.translate("createWorld.customize.custom.fixedBiome"), true, this, -1.0F, 38.0F, this.selectedOverworldGeneratorOptions.fixedBiome
+                162, I18n.translate("createWorld.customize.custom.fixedBiome"), true, this, -1.0F, 37.0F, this.selectedOverworldGeneratorOptions.fixedBiome
             ),
             new OverworldGeneratorOptionsWidget__NumberOption(
                 163, I18n.translate("createWorld.customize.custom.biomeSize"), true, this, 1.0F, 8.0F, this.selectedOverworldGeneratorOptions.biomeSize
@@ -745,10 +745,8 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
             case 162:
                 if (var2 < 0.0F) {
                     return I18n.translate("gui.all");
-                } else if ((int)var2 == Biome.HELL.id) {
-                    return Biome.getAll()[Biome.ICE_PLAINS.id + 128].name;
                 } else {
-                    return (int)var2 >= Biome.THE_END.id ? Biome.getAll()[(int)var2 + 1].name : Biome.getAll()[(int)var2].name;
+                    return (int)var2 >= Biome.HELL.id ? Biome.getAll()[(int)var2 + 2].name : Biome.getAll()[(int)var2].name;
                 }
         }
     }

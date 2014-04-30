@@ -135,6 +135,15 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         BlockPos var5 = var2.getSpawnPoint();
         if (!var2.dimension.hasNoSky() && var2.getData().getDefaultGamemode() != WorldSettings__GameMode.ADVENTURE) {
             int var6 = Math.max(5, var1.getSpawnProtectionRadius() - 6);
+            int var7 = MathHelper.floor(var2.getWorldBorder().getDistanceFrom(var5.getX(), var5.getZ()));
+            if (var7 < var6) {
+                var6 = var7;
+            }
+
+            if (var7 <= 1) {
+                var6 = 1;
+            }
+
             var5 = var2.getSurfaceHeight(var5.add(this.random.nextInt(var6 * 2) - var6, 0, this.random.nextInt(var6 * 2) - var6));
         }
 

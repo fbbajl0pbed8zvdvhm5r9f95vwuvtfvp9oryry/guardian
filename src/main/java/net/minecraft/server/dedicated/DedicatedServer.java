@@ -51,7 +51,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         DedicatedServer__1484193 var1 = new DedicatedServer__1484193(this, "Server console handler");
         var1.setDaemon(true);
         var1.start();
-        LOGGER.info("Starting minecraft server version 14w17a");
+        LOGGER.info("Starting minecraft server version 14w18a");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -364,6 +364,18 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     @Override
     public boolean shouldAnnouncePlayerAchievements() {
         return this.properties.getBoolean("announce-player-achievements", true);
+    }
+
+    @Override
+    public int getMaxWorldSize() {
+        int var1 = this.properties.getInt("max-world-size", super.getMaxWorldSize());
+        if (var1 < 1) {
+            var1 = 1;
+        } else if (var1 > super.getMaxWorldSize()) {
+            var1 = super.getMaxWorldSize();
+        }
+
+        return var1;
     }
 
     protected boolean convertUsers() {

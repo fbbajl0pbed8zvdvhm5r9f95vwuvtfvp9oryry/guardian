@@ -11,9 +11,9 @@ import net.minecraft.item.Items;
 public class DyeRecipes {
     public void register(CraftingManager var1) {
         for (int var2 = 0; var2 < 16; var2++) {
-            var1.registerShapeless(new ItemStack(Blocks.WOOL, 1, var2), new ItemStack(Items.DYE, 1, var2), new ItemStack(Item.byBlock(Blocks.WOOL), 1, 0));
+            var1.registerShapeless(new ItemStack(Blocks.WOOL, 1, var2), new ItemStack(Items.DYE, 1, 15 - var2), new ItemStack(Item.byBlock(Blocks.WOOL), 1, 0));
             var1.registerShaped(
-                new ItemStack(Blocks.STAINED_HARDENED_CLAY, 8, var2),
+                new ItemStack(Blocks.STAINED_HARDENED_CLAY, 8, 15 - var2),
                 "###",
                 "#X#",
                 "###",
@@ -23,7 +23,14 @@ public class DyeRecipes {
                 new ItemStack(Items.DYE, 1, var2)
             );
             var1.registerShaped(
-                new ItemStack(Blocks.STAINED_GLASS, 8, var2), "###", "#X#", "###", '#', new ItemStack(Blocks.GLASS), 'X', new ItemStack(Items.DYE, 1, var2)
+                new ItemStack(Blocks.STAINED_GLASS, 8, 15 - var2),
+                "###",
+                "#X#",
+                "###",
+                '#',
+                new ItemStack(Blocks.GLASS),
+                'X',
+                new ItemStack(Items.DYE, 1, var2)
             );
             var1.registerShaped(new ItemStack(Blocks.STAINED_GLASS_PANE, 16, var2), "###", "###", '#', new ItemStack(Blocks.STAINED_GLASS, 1, var2));
         }

@@ -1230,11 +1230,9 @@ public class WorldRenderer implements WorldEventListener {
             var18 = var21;
         }
 
-        float var37 = (float)(var8 * 0.0);
-        float var39 = (float)(var10 * 0.0);
-        float var41 = 0.00390625F;
-        var37 = MathHelper.floor(var8) * var41;
-        var39 = MathHelper.floor(var10) * var41;
+        float var37 = 0.00390625F;
+        float var38 = MathHelper.floor(var8) * var37;
+        float var39 = MathHelper.floor(var10) * var37;
         float var22 = (float)(var8 - MathHelper.floor(var8));
         float var23 = (float)(var10 - MathHelper.floor(var10));
         byte var24 = 8;
@@ -1265,19 +1263,19 @@ public class WorldRenderer implements WorldEventListener {
                     if (var12 > -var5 - 1.0F) {
                         var3.color(var16 * 0.7F, var17 * 0.7F, var18 * 0.7F, 0.8F);
                         var3.normal(0.0F, -1.0F, 0.0F);
-                        var3.vertex(var32 + 0.0F, var12 + 0.0F, var33 + var24, (var30 + 0.0F) * var41 + var37, (var31 + var24) * var41 + var39);
-                        var3.vertex(var32 + var24, var12 + 0.0F, var33 + var24, (var30 + var24) * var41 + var37, (var31 + var24) * var41 + var39);
-                        var3.vertex(var32 + var24, var12 + 0.0F, var33 + 0.0F, (var30 + var24) * var41 + var37, (var31 + 0.0F) * var41 + var39);
-                        var3.vertex(var32 + 0.0F, var12 + 0.0F, var33 + 0.0F, (var30 + 0.0F) * var41 + var37, (var31 + 0.0F) * var41 + var39);
+                        var3.vertex(var32 + 0.0F, var12 + 0.0F, var33 + var24, (var30 + 0.0F) * var37 + var38, (var31 + var24) * var37 + var39);
+                        var3.vertex(var32 + var24, var12 + 0.0F, var33 + var24, (var30 + var24) * var37 + var38, (var31 + var24) * var37 + var39);
+                        var3.vertex(var32 + var24, var12 + 0.0F, var33 + 0.0F, (var30 + var24) * var37 + var38, (var31 + 0.0F) * var37 + var39);
+                        var3.vertex(var32 + 0.0F, var12 + 0.0F, var33 + 0.0F, (var30 + 0.0F) * var37 + var38, (var31 + 0.0F) * var37 + var39);
                     }
 
                     if (var12 <= var5 + 1.0F) {
                         var3.color(var16, var17, var18, 0.8F);
                         var3.normal(0.0F, 1.0F, 0.0F);
-                        var3.vertex(var32 + 0.0F, var12 + var5 - var26, var33 + var24, (var30 + 0.0F) * var41 + var37, (var31 + var24) * var41 + var39);
-                        var3.vertex(var32 + var24, var12 + var5 - var26, var33 + var24, (var30 + var24) * var41 + var37, (var31 + var24) * var41 + var39);
-                        var3.vertex(var32 + var24, var12 + var5 - var26, var33 + 0.0F, (var30 + var24) * var41 + var37, (var31 + 0.0F) * var41 + var39);
-                        var3.vertex(var32 + 0.0F, var12 + var5 - var26, var33 + 0.0F, (var30 + 0.0F) * var41 + var37, (var31 + 0.0F) * var41 + var39);
+                        var3.vertex(var32 + 0.0F, var12 + var5 - var26, var33 + var24, (var30 + 0.0F) * var37 + var38, (var31 + var24) * var37 + var39);
+                        var3.vertex(var32 + var24, var12 + var5 - var26, var33 + var24, (var30 + var24) * var37 + var38, (var31 + var24) * var37 + var39);
+                        var3.vertex(var32 + var24, var12 + var5 - var26, var33 + 0.0F, (var30 + var24) * var37 + var38, (var31 + 0.0F) * var37 + var39);
+                        var3.vertex(var32 + 0.0F, var12 + var5 - var26, var33 + 0.0F, (var30 + 0.0F) * var37 + var38, (var31 + 0.0F) * var37 + var39);
                     }
 
                     var3.color(var16 * 0.9F, var17 * 0.9F, var18 * 0.9F, 0.8F);
@@ -1286,16 +1284,16 @@ public class WorldRenderer implements WorldEventListener {
 
                         for (int var34 = 0; var34 < var24; var34++) {
                             var3.vertex(
-                                var32 + var34 + 0.0F, var12 + 0.0F, var33 + var24, (var30 + var34 + 0.5F) * var41 + var37, (var31 + var24) * var41 + var39
+                                var32 + var34 + 0.0F, var12 + 0.0F, var33 + var24, (var30 + var34 + 0.5F) * var37 + var38, (var31 + var24) * var37 + var39
                             );
                             var3.vertex(
-                                var32 + var34 + 0.0F, var12 + var5, var33 + var24, (var30 + var34 + 0.5F) * var41 + var37, (var31 + var24) * var41 + var39
+                                var32 + var34 + 0.0F, var12 + var5, var33 + var24, (var30 + var34 + 0.5F) * var37 + var38, (var31 + var24) * var37 + var39
                             );
                             var3.vertex(
-                                var32 + var34 + 0.0F, var12 + var5, var33 + 0.0F, (var30 + var34 + 0.5F) * var41 + var37, (var31 + 0.0F) * var41 + var39
+                                var32 + var34 + 0.0F, var12 + var5, var33 + 0.0F, (var30 + var34 + 0.5F) * var37 + var38, (var31 + 0.0F) * var37 + var39
                             );
                             var3.vertex(
-                                var32 + var34 + 0.0F, var12 + 0.0F, var33 + 0.0F, (var30 + var34 + 0.5F) * var41 + var37, (var31 + 0.0F) * var41 + var39
+                                var32 + var34 + 0.0F, var12 + 0.0F, var33 + 0.0F, (var30 + var34 + 0.5F) * var37 + var38, (var31 + 0.0F) * var37 + var39
                             );
                         }
                     }
@@ -1303,34 +1301,34 @@ public class WorldRenderer implements WorldEventListener {
                     if (var28 <= 1) {
                         var3.normal(1.0F, 0.0F, 0.0F);
 
-                        for (int var42 = 0; var42 < var24; var42++) {
+                        for (int var40 = 0; var40 < var24; var40++) {
                             var3.vertex(
-                                var32 + var42 + 1.0F - var26,
+                                var32 + var40 + 1.0F - var26,
                                 var12 + 0.0F,
                                 var33 + var24,
-                                (var30 + var42 + 0.5F) * var41 + var37,
-                                (var31 + var24) * var41 + var39
+                                (var30 + var40 + 0.5F) * var37 + var38,
+                                (var31 + var24) * var37 + var39
                             );
                             var3.vertex(
-                                var32 + var42 + 1.0F - var26,
+                                var32 + var40 + 1.0F - var26,
                                 var12 + var5,
                                 var33 + var24,
-                                (var30 + var42 + 0.5F) * var41 + var37,
-                                (var31 + var24) * var41 + var39
+                                (var30 + var40 + 0.5F) * var37 + var38,
+                                (var31 + var24) * var37 + var39
                             );
                             var3.vertex(
-                                var32 + var42 + 1.0F - var26,
+                                var32 + var40 + 1.0F - var26,
                                 var12 + var5,
                                 var33 + 0.0F,
-                                (var30 + var42 + 0.5F) * var41 + var37,
-                                (var31 + 0.0F) * var41 + var39
+                                (var30 + var40 + 0.5F) * var37 + var38,
+                                (var31 + 0.0F) * var37 + var39
                             );
                             var3.vertex(
-                                var32 + var42 + 1.0F - var26,
+                                var32 + var40 + 1.0F - var26,
                                 var12 + 0.0F,
                                 var33 + 0.0F,
-                                (var30 + var42 + 0.5F) * var41 + var37,
-                                (var31 + 0.0F) * var41 + var39
+                                (var30 + var40 + 0.5F) * var37 + var38,
+                                (var31 + 0.0F) * var37 + var39
                             );
                         }
                     }
@@ -1339,18 +1337,18 @@ public class WorldRenderer implements WorldEventListener {
                     if (var29 > -1) {
                         var3.normal(0.0F, 0.0F, -1.0F);
 
-                        for (int var43 = 0; var43 < var24; var43++) {
+                        for (int var41 = 0; var41 < var24; var41++) {
                             var3.vertex(
-                                var32 + 0.0F, var12 + var5, var33 + var43 + 0.0F, (var30 + 0.0F) * var41 + var37, (var31 + var43 + 0.5F) * var41 + var39
+                                var32 + 0.0F, var12 + var5, var33 + var41 + 0.0F, (var30 + 0.0F) * var37 + var38, (var31 + var41 + 0.5F) * var37 + var39
                             );
                             var3.vertex(
-                                var32 + var24, var12 + var5, var33 + var43 + 0.0F, (var30 + var24) * var41 + var37, (var31 + var43 + 0.5F) * var41 + var39
+                                var32 + var24, var12 + var5, var33 + var41 + 0.0F, (var30 + var24) * var37 + var38, (var31 + var41 + 0.5F) * var37 + var39
                             );
                             var3.vertex(
-                                var32 + var24, var12 + 0.0F, var33 + var43 + 0.0F, (var30 + var24) * var41 + var37, (var31 + var43 + 0.5F) * var41 + var39
+                                var32 + var24, var12 + 0.0F, var33 + var41 + 0.0F, (var30 + var24) * var37 + var38, (var31 + var41 + 0.5F) * var37 + var39
                             );
                             var3.vertex(
-                                var32 + 0.0F, var12 + 0.0F, var33 + var43 + 0.0F, (var30 + 0.0F) * var41 + var37, (var31 + var43 + 0.5F) * var41 + var39
+                                var32 + 0.0F, var12 + 0.0F, var33 + var41 + 0.0F, (var30 + 0.0F) * var37 + var38, (var31 + var41 + 0.5F) * var37 + var39
                             );
                         }
                     }
@@ -1358,34 +1356,34 @@ public class WorldRenderer implements WorldEventListener {
                     if (var29 <= 1) {
                         var3.normal(0.0F, 0.0F, 1.0F);
 
-                        for (int var44 = 0; var44 < var24; var44++) {
+                        for (int var42 = 0; var42 < var24; var42++) {
                             var3.vertex(
                                 var32 + 0.0F,
                                 var12 + var5,
-                                var33 + var44 + 1.0F - var26,
-                                (var30 + 0.0F) * var41 + var37,
-                                (var31 + var44 + 0.5F) * var41 + var39
+                                var33 + var42 + 1.0F - var26,
+                                (var30 + 0.0F) * var37 + var38,
+                                (var31 + var42 + 0.5F) * var37 + var39
                             );
                             var3.vertex(
                                 var32 + var24,
                                 var12 + var5,
-                                var33 + var44 + 1.0F - var26,
-                                (var30 + var24) * var41 + var37,
-                                (var31 + var44 + 0.5F) * var41 + var39
+                                var33 + var42 + 1.0F - var26,
+                                (var30 + var24) * var37 + var38,
+                                (var31 + var42 + 0.5F) * var37 + var39
                             );
                             var3.vertex(
                                 var32 + var24,
                                 var12 + 0.0F,
-                                var33 + var44 + 1.0F - var26,
-                                (var30 + var24) * var41 + var37,
-                                (var31 + var44 + 0.5F) * var41 + var39
+                                var33 + var42 + 1.0F - var26,
+                                (var30 + var24) * var37 + var38,
+                                (var31 + var42 + 0.5F) * var37 + var39
                             );
                             var3.vertex(
                                 var32 + 0.0F,
                                 var12 + 0.0F,
-                                var33 + var44 + 1.0F - var26,
-                                (var30 + 0.0F) * var41 + var37,
-                                (var31 + var44 + 0.5F) * var41 + var39
+                                var33 + var42 + 1.0F - var26,
+                                (var30 + 0.0F) * var37 + var38,
+                                (var31 + var42 + 0.5F) * var37 + var39
                             );
                         }
                     }
@@ -1705,7 +1703,7 @@ public class WorldRenderer implements WorldEventListener {
             float var5 = 0.002F;
             BlockPos var6 = var2.getPos();
             Block var7 = this.world.getBlock(var6);
-            if (var7.getMaterial() != Material.AIR) {
+            if (var7.getMaterial() != Material.AIR && this.world.getWorldBorder().contains(var6)) {
                 var7.updateShape(this.world, var6);
                 double var8 = var1.prevX + (var1.x - var1.prevX) * var4;
                 double var10 = var1.prevY + (var1.y - var1.prevY) * var4;

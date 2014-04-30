@@ -36,8 +36,8 @@ public class SignBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public int getRenderType() {
-        return -1;
+    public boolean isCube() {
+        return false;
     }
 
     @Environment(EnvType.CLIENT)
@@ -45,11 +45,6 @@ public class SignBlock extends BlockWithBlockEntity {
     public Box getOutlineShape(World var1, BlockPos var2) {
         this.updateShape(var1, var2);
         return super.getOutlineShape(var1, var2);
-    }
-
-    @Override
-    public boolean isCube() {
-        return false;
     }
 
     @Override

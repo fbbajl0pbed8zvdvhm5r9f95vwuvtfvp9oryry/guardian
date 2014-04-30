@@ -249,9 +249,9 @@ public class Block {
             new MineralBlock(MapColor.IRON).setStrength(5.0F).setBlastResistance(10.0F).setSounds(METAL_SOUNDS).setKey("blockIron").setSpriteName("iron_block")
         );
         REGISTRY.register(
-            43, "double_stone_slab", new StoneSlabBlock(true).setStrength(2.0F).setBlastResistance(10.0F).setSounds(STONE_SOUNDS).setKey("stoneSlab")
+            43, "double_stone_slab", new DoubleStoneSlabBlock().setStrength(2.0F).setBlastResistance(10.0F).setSounds(STONE_SOUNDS).setKey("stoneSlab")
         );
-        REGISTRY.register(44, "stone_slab", new StoneSlabBlock(false).setStrength(2.0F).setBlastResistance(10.0F).setSounds(STONE_SOUNDS).setKey("stoneSlab"));
+        REGISTRY.register(44, "stone_slab", new SingleStoneSlabBlock().setStrength(2.0F).setBlastResistance(10.0F).setSounds(STONE_SOUNDS).setKey("stoneSlab"));
         Block var3 = new Block(Material.STONE)
             .setStrength(2.0F)
             .setBlastResistance(10.0F)
@@ -547,9 +547,9 @@ public class Block {
             new RedstoneLampBlock(true).setStrength(0.3F).setSounds(GLASS_SOUNDS).setKey("redstoneLight").setSpriteName("redstone_lamp_on")
         );
         REGISTRY.register(
-            125, "double_wooden_slab", new WoodenSlabBlock(true).setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("woodSlab")
+            125, "double_wooden_slab", new DoubleWoodenSlabBlock().setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("woodSlab")
         );
-        REGISTRY.register(126, "wooden_slab", new WoodenSlabBlock(false).setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("woodSlab"));
+        REGISTRY.register(126, "wooden_slab", new SingleWoodenSlabBlock().setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("woodSlab"));
         REGISTRY.register(
             127, "cocoa", new CocoaBlock().setStrength(0.2F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("cocoa").setSpriteName("cocoa")
         );

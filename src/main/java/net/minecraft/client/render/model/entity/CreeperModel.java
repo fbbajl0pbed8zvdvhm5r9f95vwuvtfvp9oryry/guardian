@@ -22,7 +22,7 @@ public class CreeperModel extends Model {
     }
 
     public CreeperModel(float var1) {
-        byte var2 = 4;
+        byte var2 = 6;
         this.head = new ModelPart(this, 0, 0);
         this.head.addBox(-4.0F, -8.0F, -4.0F, 8, 8, 8, var1);
         this.head.setPos(0.0F, var2, 0.0F);

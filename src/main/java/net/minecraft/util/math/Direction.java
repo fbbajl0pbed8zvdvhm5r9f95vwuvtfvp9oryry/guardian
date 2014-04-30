@@ -7,12 +7,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 public enum Direction {
-    DOWN(0, 1, -1, "Down", Direction__AxisDirection.NEGATIVE, Direction__Axis.Y, new Vec3i(0, -1, 0)),
-    UP(1, 0, -1, "Up", Direction__AxisDirection.POSITIVE, Direction__Axis.Y, new Vec3i(0, 1, 0)),
-    NORTH(2, 3, 2, "North", Direction__AxisDirection.NEGATIVE, Direction__Axis.Z, new Vec3i(0, 0, -1)),
-    SOUTH(3, 2, 0, "South", Direction__AxisDirection.POSITIVE, Direction__Axis.Z, new Vec3i(0, 0, 1)),
-    WEST(4, 5, 1, "West", Direction__AxisDirection.NEGATIVE, Direction__Axis.X, new Vec3i(-1, 0, 0)),
-    EAST(5, 4, 3, "East", Direction__AxisDirection.POSITIVE, Direction__Axis.X, new Vec3i(1, 0, 0));
+    DOWN(0, 1, -1, "down", Direction__AxisDirection.NEGATIVE, Direction__Axis.Y, new Vec3i(0, -1, 0)),
+    UP(1, 0, -1, "up", Direction__AxisDirection.POSITIVE, Direction__Axis.Y, new Vec3i(0, 1, 0)),
+    NORTH(2, 3, 2, "north", Direction__AxisDirection.NEGATIVE, Direction__Axis.Z, new Vec3i(0, 0, -1)),
+    SOUTH(3, 2, 0, "south", Direction__AxisDirection.POSITIVE, Direction__Axis.Z, new Vec3i(0, 0, 1)),
+    WEST(4, 5, 1, "west", Direction__AxisDirection.NEGATIVE, Direction__Axis.X, new Vec3i(-1, 0, 0)),
+    EAST(5, 4, 3, "east", Direction__AxisDirection.POSITIVE, Direction__Axis.X, new Vec3i(1, 0, 0));
 
     private final int id;
     private final int opposite;

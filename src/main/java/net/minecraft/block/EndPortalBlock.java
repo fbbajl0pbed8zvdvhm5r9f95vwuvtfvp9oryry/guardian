@@ -69,8 +69,12 @@ public class EndPortalBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public int getRenderType() {
-        return -1;
+    public void onAdded(World var1, BlockPos var2) {
+        if (!forcePlace) {
+            if (var1.dimension.getId() != 0) {
+                var1.removeBlock(var2);
+            }
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -85,20 +89,6 @@ public class EndPortalBlock extends BlockWithBlockEntity {
         var1.addParticle("smoke", var4, var6, var8, var10, var12, var14);
     }
 
-    @Override
-    public void onAdded(World var1, BlockPos var2) {
-        if (!forcePlace) {
-            if (var1.dimension.getId() != 0) {
-                var1.removeBlock(var2);
-            }
-        }
-    }
-
-    @Override
-    public MapColor getMapColor(int var1) {
-        return MapColor.SPRUCE;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public Item getPickItem(World var1, BlockPos var2) {
@@ -109,6 +99,11 @@ public class EndPortalBlock extends BlockWithBlockEntity {
     @Override
     public void registerSprites(SpriteRegistry var1) {
         this.sprite = var1.registerSprite("portal");
+    }
+
+    @Override
+    public MapColor getMapColor(int var1) {
+        return MapColor.SPRUCE;
     }
 }
 

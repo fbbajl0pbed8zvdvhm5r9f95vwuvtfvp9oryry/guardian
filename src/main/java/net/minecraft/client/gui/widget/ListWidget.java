@@ -157,80 +157,31 @@ public abstract class ListWidget {
             this.mouseX = var1;
             this.mouseY = var2;
             this.renderBackground();
-            int var4 = this.size();
-            int var5 = this.getScrollbarPosition();
-            int var6 = var5 + 6;
-            if (var1 > this.minX && var1 < this.maxX && var2 > this.minY && var2 < this.maxY) {
-                if (!Mouse.isButtonDown(0) || !this.isScrolling()) {
-                    this.mouseYStart = -1.0F;
-                } else if (this.mouseYStart == -1.0F) {
-                    boolean var7 = true;
-                    if (var2 >= this.minY && var2 <= this.maxY) {
-                        int var8 = this.width / 2 - this.getRowWidth() / 2;
-                        int var9 = this.width / 2 + this.getRowWidth() / 2;
-                        int var10 = var2 - this.minY - this.headerHeight + (int)this.scrollAmount - 4;
-                        int var11 = var10 / this.entryHeight;
-                        if (var1 >= var8 && var1 <= var9 && var11 >= 0 && var10 >= 0 && var11 < var4) {
-                            boolean var12 = var11 == this.pos && Minecraft.getTime() - this.time < 250L;
-                            this.entryClicked(var11, var12, var1, var2);
-                            this.pos = var11;
-                            this.time = Minecraft.getTime();
-                        } else if (var1 >= var8 && var1 <= var9 && var10 < 0) {
-                            this.headerClicked(var1 - var8, var2 - this.minY + (int)this.scrollAmount - 4);
-                            var7 = false;
-                        }
-
-                        if (var1 >= var5 && var1 <= var6) {
-                            this.scrollSpeedMultiplier = -1.0F;
-                            int var20 = this.getMaxScroll();
-                            if (var20 < 1) {
-                                var20 = 1;
-                            }
-
-                            int var13 = (int)((float)((this.maxY - this.minY) * (this.maxY - this.minY)) / this.getHeight());
-                            var13 = MathHelper.clamp(var13, 32, this.maxY - this.minY - 8);
-                            this.scrollSpeedMultiplier = this.scrollSpeedMultiplier / ((float)(this.maxY - this.minY - var13) / var20);
-                        } else {
-                            this.scrollSpeedMultiplier = 1.0F;
-                        }
-
-                        if (var7) {
-                            this.mouseYStart = var2;
-                        } else {
-                            this.mouseYStart = -2.0F;
-                        }
-                    } else {
-                        this.mouseYStart = -2.0F;
-                    }
-                } else if (this.mouseYStart >= 0.0F) {
-                    this.scrollAmount = this.scrollAmount - (var2 - this.mouseYStart) * this.scrollSpeedMultiplier;
-                    this.mouseYStart = var2;
-                }
-            }
-
+            int var4 = this.getScrollbarPosition();
+            int var5 = var4 + 6;
             this.capScrolling();
             GL11.glDisable(2896);
             GL11.glDisable(2912);
-            Tesselator var15 = Tesselator.INSTANCE;
+            Tesselator var6 = Tesselator.INSTANCE;
             this.minecraft.getTextureManager().bind(GuiElement.BACKGROUND_LOCATION);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            float var16 = 32.0F;
-            var15.begin();
-            var15.color(2105376);
-            var15.vertex(this.minX, this.maxY, 0.0, this.minX / var16, (this.maxY + (int)this.scrollAmount) / var16);
-            var15.vertex(this.maxX, this.maxY, 0.0, this.maxX / var16, (this.maxY + (int)this.scrollAmount) / var16);
-            var15.vertex(this.maxX, this.minY, 0.0, this.maxX / var16, (this.minY + (int)this.scrollAmount) / var16);
-            var15.vertex(this.minX, this.minY, 0.0, this.minX / var16, (this.minY + (int)this.scrollAmount) / var16);
-            var15.end();
-            int var17 = this.minX + this.width / 2 - this.getRowWidth() / 2 + 2;
-            int var18 = this.minY + 4 - (int)this.scrollAmount;
+            float var7 = 32.0F;
+            var6.begin();
+            var6.color(2105376);
+            var6.vertex(this.minX, this.maxY, 0.0, this.minX / var7, (this.maxY + (int)this.scrollAmount) / var7);
+            var6.vertex(this.maxX, this.maxY, 0.0, this.maxX / var7, (this.maxY + (int)this.scrollAmount) / var7);
+            var6.vertex(this.maxX, this.minY, 0.0, this.maxX / var7, (this.minY + (int)this.scrollAmount) / var7);
+            var6.vertex(this.minX, this.minY, 0.0, this.minX / var7, (this.minY + (int)this.scrollAmount) / var7);
+            var6.end();
+            int var8 = this.minX + this.width / 2 - this.getRowWidth() / 2 + 2;
+            int var9 = this.minY + 4 - (int)this.scrollAmount;
             if (this.renderHeader) {
-                this.renderHeader(var17, var18, var15);
+                this.renderHeader(var8, var9, var6);
             }
 
-            this.renderList(var17, var18, var1, var2);
+            this.renderList(var8, var9, var1, var2);
             GL11.glDisable(2929);
-            byte var19 = 4;
+            byte var10 = 4;
             this.renderHoleBackground(0, this.minY, 255, 255);
             this.renderHoleBackground(this.maxY, this.height, 255, 255);
             GL11.glEnable(3042);
@@ -238,52 +189,52 @@ public abstract class ListWidget {
             GL11.glDisable(3008);
             GL11.glShadeModel(7425);
             GL11.glDisable(3553);
-            var15.begin();
-            var15.color(0, 0);
-            var15.vertex(this.minX, this.minY + var19, 0.0, 0.0, 1.0);
-            var15.vertex(this.maxX, this.minY + var19, 0.0, 1.0, 1.0);
-            var15.color(0, 255);
-            var15.vertex(this.maxX, this.minY, 0.0, 1.0, 0.0);
-            var15.vertex(this.minX, this.minY, 0.0, 0.0, 0.0);
-            var15.end();
-            var15.begin();
-            var15.color(0, 255);
-            var15.vertex(this.minX, this.maxY, 0.0, 0.0, 1.0);
-            var15.vertex(this.maxX, this.maxY, 0.0, 1.0, 1.0);
-            var15.color(0, 0);
-            var15.vertex(this.maxX, this.maxY - var19, 0.0, 1.0, 0.0);
-            var15.vertex(this.minX, this.maxY - var19, 0.0, 0.0, 0.0);
-            var15.end();
-            int var21 = this.getMaxScroll();
-            if (var21 > 0) {
-                int var23 = (this.maxY - this.minY) * (this.maxY - this.minY) / this.getHeight();
-                var23 = MathHelper.clamp(var23, 32, this.maxY - this.minY - 8);
-                int var14 = (int)this.scrollAmount * (this.maxY - this.minY - var23) / var21 + this.minY;
-                if (var14 < this.minY) {
-                    var14 = this.minY;
+            var6.begin();
+            var6.color(0, 0);
+            var6.vertex(this.minX, this.minY + var10, 0.0, 0.0, 1.0);
+            var6.vertex(this.maxX, this.minY + var10, 0.0, 1.0, 1.0);
+            var6.color(0, 255);
+            var6.vertex(this.maxX, this.minY, 0.0, 1.0, 0.0);
+            var6.vertex(this.minX, this.minY, 0.0, 0.0, 0.0);
+            var6.end();
+            var6.begin();
+            var6.color(0, 255);
+            var6.vertex(this.minX, this.maxY, 0.0, 0.0, 1.0);
+            var6.vertex(this.maxX, this.maxY, 0.0, 1.0, 1.0);
+            var6.color(0, 0);
+            var6.vertex(this.maxX, this.maxY - var10, 0.0, 1.0, 0.0);
+            var6.vertex(this.minX, this.maxY - var10, 0.0, 0.0, 0.0);
+            var6.end();
+            int var11 = this.getMaxScroll();
+            if (var11 > 0) {
+                int var12 = (this.maxY - this.minY) * (this.maxY - this.minY) / this.getHeight();
+                var12 = MathHelper.clamp(var12, 32, this.maxY - this.minY - 8);
+                int var13 = (int)this.scrollAmount * (this.maxY - this.minY - var12) / var11 + this.minY;
+                if (var13 < this.minY) {
+                    var13 = this.minY;
                 }
 
-                var15.begin();
-                var15.color(0, 255);
-                var15.vertex(var5, this.maxY, 0.0, 0.0, 1.0);
-                var15.vertex(var6, this.maxY, 0.0, 1.0, 1.0);
-                var15.vertex(var6, this.minY, 0.0, 1.0, 0.0);
-                var15.vertex(var5, this.minY, 0.0, 0.0, 0.0);
-                var15.end();
-                var15.begin();
-                var15.color(8421504, 255);
-                var15.vertex(var5, var14 + var23, 0.0, 0.0, 1.0);
-                var15.vertex(var6, var14 + var23, 0.0, 1.0, 1.0);
-                var15.vertex(var6, var14, 0.0, 1.0, 0.0);
-                var15.vertex(var5, var14, 0.0, 0.0, 0.0);
-                var15.end();
-                var15.begin();
-                var15.color(12632256, 255);
-                var15.vertex(var5, var14 + var23 - 1, 0.0, 0.0, 1.0);
-                var15.vertex(var6 - 1, var14 + var23 - 1, 0.0, 1.0, 1.0);
-                var15.vertex(var6 - 1, var14, 0.0, 1.0, 0.0);
-                var15.vertex(var5, var14, 0.0, 0.0, 0.0);
-                var15.end();
+                var6.begin();
+                var6.color(0, 255);
+                var6.vertex(var4, this.maxY, 0.0, 0.0, 1.0);
+                var6.vertex(var5, this.maxY, 0.0, 1.0, 1.0);
+                var6.vertex(var5, this.minY, 0.0, 1.0, 0.0);
+                var6.vertex(var4, this.minY, 0.0, 0.0, 0.0);
+                var6.end();
+                var6.begin();
+                var6.color(8421504, 255);
+                var6.vertex(var4, var13 + var12, 0.0, 0.0, 1.0);
+                var6.vertex(var5, var13 + var12, 0.0, 1.0, 1.0);
+                var6.vertex(var5, var13, 0.0, 1.0, 0.0);
+                var6.vertex(var4, var13, 0.0, 0.0, 0.0);
+                var6.end();
+                var6.begin();
+                var6.color(12632256, 255);
+                var6.vertex(var4, var13 + var12 - 1, 0.0, 0.0, 1.0);
+                var6.vertex(var5 - 1, var13 + var12 - 1, 0.0, 1.0, 1.0);
+                var6.vertex(var5 - 1, var13, 0.0, 1.0, 0.0);
+                var6.vertex(var4, var13, 0.0, 0.0, 0.0);
+                var6.end();
             }
 
             this.renderDecorations(var1, var2);
@@ -296,18 +247,64 @@ public abstract class ListWidget {
 
     public void handleMouse() {
         if (this.isMouseInList(this.mouseY)) {
-            int var1 = Mouse.getEventDWheel();
-            if (var1 != 0) {
-                if (var1 > 0) {
-                    var1 = -1;
-                } else if (var1 < 0) {
-                    var1 = 1;
-                }
+            if (!Mouse.isButtonDown(0) || !this.isScrolling()) {
+                this.mouseYStart = -1.0F;
+            } else if (this.mouseYStart == -1.0F) {
+                boolean var1 = true;
+                if (this.mouseY >= this.minY && this.mouseY <= this.maxY) {
+                    int var2 = this.width / 2 - this.getRowWidth() / 2;
+                    int var3 = this.width / 2 + this.getRowWidth() / 2;
+                    int var4 = this.mouseY - this.minY - this.headerHeight + (int)this.scrollAmount - 4;
+                    int var5 = var4 / this.entryHeight;
+                    if (this.mouseX >= var2 && this.mouseX <= var3 && var5 >= 0 && var4 >= 0 && var5 < this.size()) {
+                        boolean var6 = var5 == this.pos && Minecraft.getTime() - this.time < 250L;
+                        this.entryClicked(var5, var6, this.mouseX, this.mouseY);
+                        this.pos = var5;
+                        this.time = Minecraft.getTime();
+                    } else if (this.mouseX >= var2 && this.mouseX <= var3 && var4 < 0) {
+                        this.headerClicked(this.mouseX - var2, this.mouseY - this.minY + (int)this.scrollAmount - 4);
+                        var1 = false;
+                    }
 
-                this.scrollAmount = this.scrollAmount + var1 * this.entryHeight / 2;
+                    int var11 = this.getScrollbarPosition();
+                    int var7 = var11 + 6;
+                    if (this.mouseX >= var11 && this.mouseX <= var7) {
+                        this.scrollSpeedMultiplier = -1.0F;
+                        int var8 = this.getMaxScroll();
+                        if (var8 < 1) {
+                            var8 = 1;
+                        }
+
+                        int var9 = (int)((float)((this.maxY - this.minY) * (this.maxY - this.minY)) / this.getHeight());
+                        var9 = MathHelper.clamp(var9, 32, this.maxY - this.minY - 8);
+                        this.scrollSpeedMultiplier = this.scrollSpeedMultiplier / ((float)(this.maxY - this.minY - var9) / var8);
+                    } else {
+                        this.scrollSpeedMultiplier = 1.0F;
+                    }
+
+                    if (var1) {
+                        this.mouseYStart = this.mouseY;
+                    } else {
+                        this.mouseYStart = -2.0F;
+                    }
+                } else {
+                    this.mouseYStart = -2.0F;
+                }
+            } else if (this.mouseYStart >= 0.0F) {
+                this.scrollAmount = this.scrollAmount - (this.mouseY - this.mouseYStart) * this.scrollSpeedMultiplier;
+                this.mouseYStart = this.mouseY;
             }
 
-            this.mouseYStart = -1.0F;
+            int var10 = Mouse.getEventDWheel();
+            if (var10 != 0) {
+                if (var10 > 0) {
+                    var10 = -1;
+                } else if (var10 < 0) {
+                    var10 = 1;
+                }
+
+                this.scrollAmount = this.scrollAmount + var10 * this.entryHeight / 2;
+            }
         }
     }
 

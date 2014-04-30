@@ -14,7 +14,7 @@ public abstract class BlockWithBlockEntity extends Block implements BlockEntityP
 
     @Override
     public int getRenderType() {
-        return 0;
+        return -1;
     }
 
     @Override

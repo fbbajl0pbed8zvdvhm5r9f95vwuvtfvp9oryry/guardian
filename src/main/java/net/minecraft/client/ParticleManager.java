@@ -28,7 +28,7 @@ import org.lwjgl.opengl.GL11;
 public class ParticleManager {
     private static final Identifier PARTICLES_LOCATION = new Identifier("textures/particle/particles.png");
     protected World world;
-    private List[] particles = new List[4];
+    private List[][] particles = new List[4][];
     private TextureManager textureManager;
     private Random random = new Random();
 
@@ -40,37 +40,44 @@ public class ParticleManager {
         this.textureManager = var2;
 
         for (int var3 = 0; var3 < 4; var3++) {
-            this.particles[var3] = Lists.newArrayList();
+            this.particles[var3] = new List[2];
+
+            for (int var4 = 0; var4 < 2; var4++) {
+                this.particles[var3][var4] = Lists.newArrayList();
+            }
         }
     }
 
     public void add(Particle var1) {
         int var2 = var1.getAtlasType();
-        if (this.particles[var2].size() >= 4000) {
-            this.particles[var2].remove(0);
+        int var3 = var1.getAlpha() != 1.0F ? 0 : 1;
+        if (this.particles[var2][var3].size() >= 4000) {
+            this.particles[var2][var3].remove(0);
         }
 
-        this.particles[var2].add(var1);
+        this.particles[var2][var3].add(var1);
     }
 
     public void tick() {
         for (int var1 = 0; var1 < 4; var1++) {
-            for (int var2 = 0; var2 < this.particles[var1].size(); var2++) {
-                Particle var3 = (Particle)this.particles[var1].get(var2);
+            for (int var2 = 0; var2 < 2; var2++) {
+                for (int var3 = 0; var3 < this.particles[var1][var2].size(); var3++) {
+                    Particle var4 = (Particle)this.particles[var1][var2].get(var3);
 
-                try {
-                    var3.tick();
-                } catch (Throwable var8) {
-                    CrashReport var5 = CrashReport.of(var8, "Ticking Particle");
-                    CrashReportCategory var6 = var5.addCategory("Particle being ticked");
-                    int var7 = var1;
-                    var6.add("Particle", new ParticleManager__1668053(this, var3));
-                    var6.add("Particle Type", new ParticleManager__5297362(this, var7));
-                    throw new CrashException(var5);
-                }
+                    try {
+                        var4.tick();
+                    } catch (Throwable var9) {
+                        CrashReport var6 = CrashReport.of(var9, "Ticking Particle");
+                        CrashReportCategory var7 = var6.addCategory("Particle being ticked");
+                        int var8 = var1;
+                        var7.add("Particle", new ParticleManager__1668053(this, var4));
+                        var7.add("Particle Type", new ParticleManager__5297362(this, var8));
+                        throw new CrashException(var6);
+                    }
 
-                if (var3.removed) {
-                    this.particles[var1].remove(var2--);
+                    if (var4.removed) {
+                        this.particles[var1][var2].remove(var3--);
+                    }
                 }
             }
         }
@@ -85,51 +92,61 @@ public class ParticleManager {
         Particle.lerpCameraX = var1.prevX + (var1.x - var1.prevX) * var2;
         Particle.lerpCameraY = var1.prevY + (var1.y - var1.prevY) * var2;
         Particle.lerpCameraZ = var1.prevZ + (var1.z - var1.prevZ) * var2;
+        GL11.glEnable(3042);
+        GL11.glBlendFunc(770, 771);
+        GL11.glAlphaFunc(516, 0.003921569F);
 
         for (int var8 = 0; var8 < 3; var8++) {
-            if (!this.particles[var8].isEmpty()) {
-                switch (var8) {
-                    case 0:
-                    default:
-                        this.textureManager.bind(PARTICLES_LOCATION);
-                        break;
-                    case 1:
-                        this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
-                        break;
-                    case 2:
-                        this.textureManager.bind(TextureAtlas.ITEMS_LOCATION);
-                }
-
-                GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-                GL11.glDepthMask(false);
-                GL11.glEnable(3042);
-                GL11.glBlendFunc(770, 771);
-                GL11.glAlphaFunc(516, 0.003921569F);
-                Tesselator var9 = Tesselator.INSTANCE;
-                var9.begin();
-
-                for (int var10 = 0; var10 < this.particles[var8].size(); var10++) {
-                    Particle var11 = (Particle)this.particles[var8].get(var10);
-                    var9.brightness(var11.getLightLevel(var2));
-
-                    try {
-                        var11.render(var9, var2, var3, var7, var4, var5, var6);
-                    } catch (Throwable var16) {
-                        CrashReport var13 = CrashReport.of(var16, "Rendering Particle");
-                        CrashReportCategory var14 = var13.addCategory("Particle being rendered");
-                        int var15 = var8;
-                        var14.add("Particle", new ParticleManager__6897118(this, var11));
-                        var14.add("Particle Type", new ParticleManager__6340567(this, var15));
-                        throw new CrashException(var13);
+            for (int var9 = 0; var9 < 2; var9++) {
+                if (!this.particles[var8][var9].isEmpty()) {
+                    switch (var9) {
+                        case 0:
+                            GL11.glDepthMask(false);
+                            break;
+                        case 1:
+                            GL11.glDepthMask(true);
                     }
-                }
 
-                var9.end();
-                GL11.glDisable(3042);
-                GL11.glDepthMask(true);
-                GL11.glAlphaFunc(516, 0.1F);
+                    switch (var8) {
+                        case 0:
+                        default:
+                            this.textureManager.bind(PARTICLES_LOCATION);
+                            break;
+                        case 1:
+                            this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
+                            break;
+                        case 2:
+                            this.textureManager.bind(TextureAtlas.ITEMS_LOCATION);
+                    }
+
+                    GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+                    Tesselator var10 = Tesselator.INSTANCE;
+                    var10.begin();
+
+                    for (int var11 = 0; var11 < this.particles[var8][var9].size(); var11++) {
+                        Particle var12 = (Particle)this.particles[var8][var9].get(var11);
+                        var10.brightness(var12.getLightLevel(var2));
+
+                        try {
+                            var12.render(var10, var2, var3, var7, var4, var5, var6);
+                        } catch (Throwable var17) {
+                            CrashReport var14 = CrashReport.of(var17, "Rendering Particle");
+                            CrashReportCategory var15 = var14.addCategory("Particle being rendered");
+                            int var16 = var8;
+                            var15.add("Particle", new ParticleManager__6897118(this, var12));
+                            var15.add("Particle Type", new ParticleManager__6340567(this, var16));
+                            throw new CrashException(var14);
+                        }
+                    }
+
+                    var10.end();
+                }
             }
         }
+
+        GL11.glDepthMask(true);
+        GL11.glDisable(3042);
+        GL11.glAlphaFunc(516, 0.1F);
     }
 
     public void renderLit(Entity var1, float var2) {
@@ -139,9 +156,13 @@ public class ParticleManager {
         float var6 = -var5 * MathHelper.sin(var1.pitch * (float) (Math.PI / 180.0));
         float var7 = var4 * MathHelper.sin(var1.pitch * (float) (Math.PI / 180.0));
         float var8 = MathHelper.cos(var1.pitch * (float) (Math.PI / 180.0));
-        byte var9 = 3;
-        List var10 = this.particles[var9];
-        if (!var10.isEmpty()) {
+
+        for (int var9 = 0; var9 < 2; var9++) {
+            List var10 = this.particles[3][var9];
+            if (var10.isEmpty()) {
+                return;
+            }
+
             Tesselator var11 = Tesselator.INSTANCE;
 
             for (int var12 = 0; var12 < var10.size(); var12++) {
@@ -156,7 +177,9 @@ public class ParticleManager {
         this.world = var1;
 
         for (int var2 = 0; var2 < 4; var2++) {
-            this.particles[var2].clear();
+            for (int var3 = 0; var3 < 2; var3++) {
+                this.particles[var2][var3].clear();
+            }
         }
     }
 
@@ -225,8 +248,33 @@ public class ParticleManager {
         }
     }
 
+    public void setTranslucent(Particle var1) {
+        this.changeLayer(var1, 1, 0);
+    }
+
+    public void setOpaque(Particle var1) {
+        this.changeLayer(var1, 0, 1);
+    }
+
+    private void changeLayer(Particle var1, int var2, int var3) {
+        for (int var4 = 0; var4 < 4; var4++) {
+            if (this.particles[var4][var2].contains(var1)) {
+                this.particles[var4][var2].remove(var1);
+                this.particles[var4][var3].add(var1);
+            }
+        }
+    }
+
     public String getDebugInfo() {
-        return "" + (this.particles[0].size() + this.particles[1].size() + this.particles[2].size());
+        int var1 = 0;
+
+        for (int var2 = 0; var2 < 4; var2++) {
+            for (int var3 = 0; var3 < 2; var3++) {
+                var1 += this.particles[var2][var3].size();
+            }
+        }
+
+        return "" + var1;
     }
 }
 

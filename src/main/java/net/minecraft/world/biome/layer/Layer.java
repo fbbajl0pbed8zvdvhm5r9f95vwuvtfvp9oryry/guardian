@@ -57,7 +57,7 @@ public abstract class Layer {
         Layer var10 = var8;
         var10 = NormalZoomLayer.zoom(1000L, var10, 2);
         var9 = new RegionHillsLayer(1000L, var9, var10);
-        var8 = NormalZoomLayer.zoom(1000L, var8, 1);
+        var8 = NormalZoomLayer.zoom(1000L, var8, 2);
         var8 = NormalZoomLayer.zoom(1000L, var8, var7);
         var8 = new RiverLayer(1L, var8);
         var8 = new SmoothLayer(1000L, var8);

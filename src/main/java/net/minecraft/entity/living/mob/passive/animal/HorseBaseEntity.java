@@ -92,6 +92,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     private int soundTicks;
     private String baseTexturePath;
     private String[] armoredTexturePaths = new String[3];
+    private boolean hasArmoredTexture = false;
 
     public HorseBaseEntity(World var1) {
         super(var1);
@@ -584,6 +585,11 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     }
 
     @Environment(EnvType.CLIENT)
+    public boolean hasArmoredTexture() {
+        return this.hasArmoredTexture;
+    }
+
+    @Environment(EnvType.CLIENT)
     private void updateTexturePaths() {
         this.baseTexturePath = "horse/";
         this.armoredTexturePaths[0] = null;
@@ -594,8 +600,18 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
         if (var1 == 0) {
             int var3 = var2 & 0xFF;
             int var4 = (var2 & 0xFF00) >> 8;
+            if (var3 >= HORSE_VARIANT_TEXTURE_PATHS.length) {
+                this.hasArmoredTexture = false;
+                return;
+            }
+
             this.armoredTexturePaths[0] = HORSE_VARIANT_TEXTURE_PATHS[var3];
             this.baseTexturePath = this.baseTexturePath + HORSE_VARIANT_HASHES[var3];
+            if (var4 >= HORSE_MARKINGS_TEXTURE_PATHS.length) {
+                this.hasArmoredTexture = false;
+                return;
+            }
+
             this.armoredTexturePaths[1] = HORSE_MARKINGS_TEXTURE_PATHS[var4];
             this.baseTexturePath = this.baseTexturePath + HORSE_MARKINGS_HASHES[var4];
         } else {
@@ -604,8 +620,13 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
         }
 
         int var5 = this.getArmorTier();
-        this.armoredTexturePaths[2] = HORSE_ARMOR_TEXTURE_PATHS[var5];
-        this.baseTexturePath = this.baseTexturePath + HORSE_ARMOR_HASHES[var5];
+        if (var5 >= HORSE_ARMOR_TEXTURE_PATHS.length) {
+            this.hasArmoredTexture = false;
+        } else {
+            this.armoredTexturePaths[2] = HORSE_ARMOR_TEXTURE_PATHS[var5];
+            this.baseTexturePath = this.baseTexturePath + HORSE_ARMOR_HASHES[var5];
+            this.hasArmoredTexture = true;
+        }
     }
 
     @Environment(EnvType.CLIENT)

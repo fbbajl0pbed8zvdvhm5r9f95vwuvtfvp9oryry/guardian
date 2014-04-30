@@ -72,6 +72,20 @@ public class ModelBakery {
         return new BlockModelDefinition(var4);
     }
 
+    public BlockModelDefinition parseDefinition(String var1, String var2) {
+        ArrayList var3 = Lists.newArrayList();
+        JsonObject var4 = new JsonParser().parse(var2).getAsJsonObject();
+        var3.add(this.gson.create().fromJson(var4, BlockModelDefinition.class));
+        return new BlockModelDefinition(var3);
+    }
+
+    public BlockModel loadBlockModel(String var1, String var2) {
+        JsonObject var3 = new JsonParser().parse(var2).getAsJsonObject();
+        BlockModel var4 = this.gson.create().fromJson(var3, BlockModel.class);
+        this.blockModels.put(var1, var4);
+        return var4;
+    }
+
     public BlockModel getBlockModel(String var1) {
         BlockModel var2 = (BlockModel)this.blockModels.get(var1);
         if (var2 == null) {
@@ -93,6 +107,10 @@ public class ModelBakery {
         }
 
         return var2;
+    }
+
+    public BakedModel bakeModel(BlockModelDefinition__Variant var1, String var2) {
+        return var1 == null ? null : this.loadBlockModel(var1.getParent(), var2).bake(var1);
     }
 
     public BakedModel bakeModel(BlockModelDefinition__Variant var1) {

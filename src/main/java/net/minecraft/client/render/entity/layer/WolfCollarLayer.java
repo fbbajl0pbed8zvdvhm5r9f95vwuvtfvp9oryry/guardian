@@ -21,7 +21,7 @@ public class WolfCollarLayer implements EntityRenderLayer {
     public void render(WolfEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
         if (var1.isTamed() && !var1.isInvisible()) {
             this.parent.bindTexture(WOLF_COLLAR_LOCATION);
-            DyeColor var9 = DyeColor.byId(var1.getCollarColor().getMetadata());
+            DyeColor var9 = DyeColor.byId(var1.getCollarColor().getId());
             float[] var10 = SheepEntity.getColorRgb(var9);
             GL11.glColor3f(var10[0], var10[1], var10[2]);
             this.parent.getModel().render(var1, var2, var3, var5, var6, var7, var8);

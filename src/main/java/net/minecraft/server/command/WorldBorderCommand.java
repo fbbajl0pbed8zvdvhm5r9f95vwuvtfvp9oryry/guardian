@@ -33,11 +33,15 @@ public class WorldBorderCommand extends AbstractCommand {
                 }
 
                 double var9 = var3.getLerpSize();
-                double var6 = parseDouble(var2[1], 1.0, 3.0E7);
+                double var6 = parseDouble(var2[1], 1.0, 6.0E7);
                 int var8 = var2.length > 2 ? parseInt(var2[2], 0) * 1000 : 0;
                 if (var8 > 0) {
                     var3.setSize(var9, var6, var8);
-                    sendSuccess(var1, this, "commands.worldborder.setSlowly.success", String.format("%.1f", var6), String.format("%.1f", var9), var8);
+                    if (var9 > var6) {
+                        sendSuccess(var1, this, "commands.worldborder.setSlowly.shrink.success", String.format("%.1f", var6), String.format("%.1f", var9), var8);
+                    } else {
+                        sendSuccess(var1, this, "commands.worldborder.setSlowly.grow.success", String.format("%.1f", var6), String.format("%.1f", var9), var8);
+                    }
                 } else {
                     var3.setSize(var6);
                     sendSuccess(var1, this, "commands.worldborder.set.success", String.format("%.1f", var6), String.format("%.1f", var9));
