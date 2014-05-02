@@ -29,19 +29,27 @@ public class SlimeBlock extends TransparentBlock {
 
     @Override
     public void onFallenOn(World var1, BlockPos var2, Entity var3, float var4) {
-        var3.takeFallDamage(var4, 0.0F);
+        if (!var3.isSneaking()) {
+            var3.takeFallDamage(var4, 0.0F);
+        } else {
+            super.onFallenOn(var1, var2, var3, var4);
+        }
     }
 
     @Override
     public void beforeCollision(World var1, Entity var2) {
-        if (var2.velocityY < 0.0) {
-            var2.velocityY = -var2.velocityY;
+        if (!var2.isSneaking()) {
+            if (var2.velocityY < 0.0) {
+                var2.velocityY = -var2.velocityY;
+            }
+        } else {
+            super.beforeCollision(var1, var2);
         }
     }
 
     @Override
     public void onSteppedOn(World var1, BlockPos var2, Entity var3) {
-        if (Math.abs(var3.velocityY) < 0.1) {
+        if (Math.abs(var3.velocityY) < 0.1 && !var3.isSneaking()) {
             double var4 = 0.4 + Math.abs(var3.velocityY) * 0.2;
             var3.velocityX *= var4;
             var3.velocityZ *= var4;

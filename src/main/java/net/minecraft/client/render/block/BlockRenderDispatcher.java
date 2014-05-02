@@ -36,6 +36,7 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
 
     public BlockRenderDispatcher(ModelManager var1) {
         this.modelManager = var1;
+        this.register(0, new BlockRenderer());
         this.register(2, new AnimatedBlockEntityRenderer());
         this.register(1, new LiquidRenderer());
         this.registerModels();

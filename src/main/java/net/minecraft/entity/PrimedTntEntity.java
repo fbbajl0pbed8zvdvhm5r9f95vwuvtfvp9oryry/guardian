@@ -86,5 +86,10 @@ public class PrimedTntEntity extends Entity {
     public LivingEntity getIgniter() {
         return this.igniter;
     }
+
+    @Override
+    public float getEyeHeight() {
+        return 0.0F;
+    }
 }
 
