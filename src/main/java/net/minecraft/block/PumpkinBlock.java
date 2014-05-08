@@ -14,6 +14,7 @@ import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.SnowGolemEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
@@ -105,7 +106,7 @@ public class PumpkinBlock extends HorizontalFacingBlock {
 
             for (int var16 = 0; var16 < 120; var16++) {
                 var1.addParticle(
-                    "snowshovel",
+                    ParticleType.SNOW_SHOVEL,
                     var2.getX() + var1.random.nextDouble(),
                     var2.getY() - 2 + var1.random.nextDouble() * 2.5,
                     var2.getZ() + var1.random.nextDouble(),
@@ -135,7 +136,7 @@ public class PumpkinBlock extends HorizontalFacingBlock {
 
                     for (int var14 = 0; var14 < 120; var14++) {
                         var1.addParticle(
-                            "snowballpoof",
+                            ParticleType.SNOWBALL,
                             var2.getX() + var1.random.nextDouble(),
                             var2.getY() - 2 + var1.random.nextDouble() * 3.9,
                             var2.getZ() + var1.random.nextDouble(),

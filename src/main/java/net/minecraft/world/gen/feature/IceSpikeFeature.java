@@ -62,7 +62,7 @@ public class IceSpikeFeature extends Feature {
 
         for (int var16 = -var15; var16 <= var15; var16++) {
             for (int var17 = -var15; var17 <= var15; var17++) {
-                BlockPos var18 = new BlockPos(var3.getX() + var16, -1, var3.getZ() + var17);
+                BlockPos var18 = var3.add(var16, -1, var17);
                 int var19 = 50;
                 if (Math.abs(var16) == 1 && Math.abs(var17) == 1) {
                     var19 = var2.nextInt(5);

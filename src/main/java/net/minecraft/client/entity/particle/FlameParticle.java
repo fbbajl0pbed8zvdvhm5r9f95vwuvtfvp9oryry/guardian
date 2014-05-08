@@ -10,7 +10,7 @@ import net.minecraft.world.World;
 public class FlameParticle extends Particle {
     private float initialSize;
 
-    public FlameParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
+    protected FlameParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
         super(var1, var2, var4, var6, var8, var10, var12);
         this.velocityX = this.velocityX * 0.01F + var8;
         this.velocityY = this.velocityY * 0.01F + var10;

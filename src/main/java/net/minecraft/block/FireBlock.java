@@ -15,6 +15,7 @@ import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -480,7 +481,7 @@ public class FireBlock extends Block {
                     float var13 = var2.getX() + var3.nextFloat() * 0.1F;
                     float var18 = var2.getY() + var3.nextFloat();
                     float var23 = var2.getZ() + var3.nextFloat();
-                    var1.addParticle("largesmoke", var13, var18, var23, 0.0, 0.0, 0.0);
+                    var1.addParticle(ParticleType.SMOKE_LARGE, var13, var18, var23, 0.0, 0.0, 0.0);
                 }
             }
 
@@ -489,7 +490,7 @@ public class FireBlock extends Block {
                     float var14 = var2.getX() + 1 - var3.nextFloat() * 0.1F;
                     float var19 = var2.getY() + var3.nextFloat();
                     float var24 = var2.getZ() + var3.nextFloat();
-                    var1.addParticle("largesmoke", var14, var19, var24, 0.0, 0.0, 0.0);
+                    var1.addParticle(ParticleType.SMOKE_LARGE, var14, var19, var24, 0.0, 0.0, 0.0);
                 }
             }
 
@@ -498,7 +499,7 @@ public class FireBlock extends Block {
                     float var15 = var2.getX() + var3.nextFloat();
                     float var20 = var2.getY() + var3.nextFloat();
                     float var25 = var2.getZ() + var3.nextFloat() * 0.1F;
-                    var1.addParticle("largesmoke", var15, var20, var25, 0.0, 0.0, 0.0);
+                    var1.addParticle(ParticleType.SMOKE_LARGE, var15, var20, var25, 0.0, 0.0, 0.0);
                 }
             }
 
@@ -507,7 +508,7 @@ public class FireBlock extends Block {
                     float var16 = var2.getX() + var3.nextFloat();
                     float var21 = var2.getY() + var3.nextFloat();
                     float var26 = var2.getZ() + 1 - var3.nextFloat() * 0.1F;
-                    var1.addParticle("largesmoke", var16, var21, var26, 0.0, 0.0, 0.0);
+                    var1.addParticle(ParticleType.SMOKE_LARGE, var16, var21, var26, 0.0, 0.0, 0.0);
                 }
             }
 
@@ -516,7 +517,7 @@ public class FireBlock extends Block {
                     float var17 = var2.getX() + var3.nextFloat();
                     float var22 = var2.getY() + 1 - var3.nextFloat() * 0.1F;
                     float var27 = var2.getZ() + var3.nextFloat();
-                    var1.addParticle("largesmoke", var17, var22, var27, 0.0, 0.0, 0.0);
+                    var1.addParticle(ParticleType.SMOKE_LARGE, var17, var22, var27, 0.0, 0.0, 0.0);
                 }
             }
         } else {
@@ -524,7 +525,7 @@ public class FireBlock extends Block {
                 float var5 = var2.getX() + var3.nextFloat();
                 float var6 = var2.getY() + var3.nextFloat() * 0.5F + 0.5F;
                 float var7 = var2.getZ() + var3.nextFloat();
-                var1.addParticle("largesmoke", var5, var6, var7, 0.0, 0.0, 0.0);
+                var1.addParticle(ParticleType.SMOKE_LARGE, var5, var6, var7, 0.0, 0.0, 0.0);
             }
         }
     }

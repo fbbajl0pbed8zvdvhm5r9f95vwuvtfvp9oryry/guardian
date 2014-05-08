@@ -3,6 +3,7 @@ package net.minecraft.entity.living.mob.monster;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.attribute.EntityAttributes;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.world.Difficulty;
@@ -45,8 +46,8 @@ public class MagmaCubeEntity extends SlimeEntity {
     }
 
     @Override
-    protected String getParticleType() {
-        return "flame";
+    protected ParticleType getParticleType() {
+        return ParticleType.FLAME;
     }
 
     @Override

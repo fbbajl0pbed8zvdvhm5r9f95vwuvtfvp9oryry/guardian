@@ -21,6 +21,7 @@ import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket__Angles;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket__Position;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket__PositionAndAngles;
 import net.minecraft.network.packet.c2s.play.PlayerMovementActionC2SPacket;
+import net.minecraft.network.packet.c2s.play.PlayerSpectateC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerUseC2SPacket;
 import net.minecraft.network.packet.c2s.play.SelectSlotC2SPacket;
 import net.minecraft.network.packet.c2s.play.SignUpdateC2SPacket;
@@ -189,6 +190,7 @@ enum NetworkProtocol__81116966 {
         this.registerC2S(21, ClientSettingsC2SPacket.class);
         this.registerC2S(22, ClientStatusC2SPacket.class);
         this.registerC2S(23, CustomPayloadC2SPacket.class);
+        this.registerC2S(24, PlayerSpectateC2SPacket.class);
     }
 }
 

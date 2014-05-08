@@ -6,6 +6,7 @@ import net.minecraft.block.EndPortalFrameBlock;
 import net.minecraft.entity.EnderEyeEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -41,7 +42,7 @@ public class EnderEyeItem extends Item {
             double var18 = 0.0;
             double var20 = 0.0;
             double var22 = 0.0;
-            var3.addParticle("smoke", var12, var14, var16, var18, var20, var22);
+            var3.addParticle(ParticleType.SMOKE_NORMAL, var12, var14, var16, var18, var20, var22);
         }
 
         Direction var24 = Direction.byIdHorizontal(var10 & 3);

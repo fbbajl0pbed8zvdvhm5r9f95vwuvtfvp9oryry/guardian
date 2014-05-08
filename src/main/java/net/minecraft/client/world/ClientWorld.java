@@ -17,6 +17,7 @@ import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.client.world.chunk.ClientChunkCache;
 import net.minecraft.client.world.storage.ClientSavedDataStorage;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -248,7 +249,7 @@ public class ClientWorld extends World {
             Block var13 = this.getBlock(var12);
             var13.randomDisplayTick(this, var12, var5);
             if (var7 && var13 == Blocks.BARRIER) {
-                this.addParticle("barrier", var9 + 0.5F, var10 + 0.5F, var11 + 0.5F, 0.0, 0.0, 0.0);
+                this.addParticle(ParticleType.BARRIER, var9 + 0.5F, var10 + 0.5F, var11 + 0.5F, 0.0, 0.0, 0.0);
             }
         }
     }

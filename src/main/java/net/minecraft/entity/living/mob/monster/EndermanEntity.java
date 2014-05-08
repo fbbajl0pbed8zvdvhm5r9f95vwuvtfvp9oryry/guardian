@@ -17,6 +17,7 @@ import net.minecraft.entity.damage.ProjectileDamageSource;
 import net.minecraft.entity.living.attribute.AttributeModifier;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -114,7 +115,7 @@ public class EndermanEntity extends MonsterEntity {
             for (int var1 = 0; var1 < 2; var1++) {
                 this.world
                     .addParticle(
-                        "portal",
+                        ParticleType.PORTAL,
                         this.x + (this.random.nextDouble() - 0.5) * this.width,
                         this.y + this.random.nextDouble() * this.height - 0.25,
                         this.z + (this.random.nextDouble() - 0.5) * this.width,
@@ -215,7 +216,7 @@ public class EndermanEntity extends MonsterEntity {
             double var22 = var7 + (this.x - var7) * var31 + (this.random.nextDouble() - 0.5) * this.width * 2.0;
             double var24 = var9 + (this.y - var9) * var31 + this.random.nextDouble() * this.height;
             double var26 = var11 + (this.z - var11) * var31 + (this.random.nextDouble() - 0.5) * this.width * 2.0;
-            this.world.addParticle("portal", var22, var24, var26, var19, var20, var21);
+            this.world.addParticle(ParticleType.PORTAL, var22, var24, var26, var19, var20, var21);
         }
 
         this.world.playSound(var7, var9, var11, "mob.endermen.portal", 1.0F, 1.0F);

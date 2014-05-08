@@ -10,11 +10,11 @@ import net.minecraft.world.World;
 public class EmotionParticle extends Particle {
     float baseScale;
 
-    public EmotionParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
+    protected EmotionParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
         this(var1, var2, var4, var6, var8, var10, var12, 2.0F);
     }
 
-    public EmotionParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12, float var14) {
+    protected EmotionParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12, float var14) {
         super(var1, var2, var4, var6, 0.0, 0.0, 0.0);
         this.velocityX *= 0.01F;
         this.velocityY *= 0.01F;

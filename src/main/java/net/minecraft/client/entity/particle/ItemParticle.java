@@ -9,11 +9,11 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class ItemParticle extends Particle {
-    public ItemParticle(World var1, double var2, double var4, double var6, Item var8) {
+    protected ItemParticle(World var1, double var2, double var4, double var6, Item var8) {
         this(var1, var2, var4, var6, var8, 0);
     }
 
-    public ItemParticle(World var1, double var2, double var4, double var6, Item var8, int var9) {
+    protected ItemParticle(World var1, double var2, double var4, double var6, Item var8, int var9) {
         super(var1, var2, var4, var6, 0.0, 0.0, 0.0);
         this.setTexture(var8.getSprite(var9));
         this.red = this.green = this.blue = 1.0F;
@@ -21,7 +21,7 @@ public class ItemParticle extends Particle {
         this.size /= 2.0F;
     }
 
-    public ItemParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12, Item var14, int var15) {
+    protected ItemParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12, Item var14, int var15) {
         this(var1, var2, var4, var6, var14, var15);
         this.velocityX *= 0.1F;
         this.velocityY *= 0.1F;

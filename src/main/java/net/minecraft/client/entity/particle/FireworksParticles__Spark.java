@@ -100,6 +100,7 @@ public class FireworksParticles__Spark extends Particle {
 
         if (this.trail && this.age < this.lifetime / 2 && (this.age + this.lifetime) % 2 == 0) {
             FireworksParticles__Spark var1 = new FireworksParticles__Spark(this.world, this.x, this.y, this.z, 0.0, 0.0, 0.0, this.manager);
+            var1.setAlpha(0.99F);
             var1.setColor(this.red, this.green, this.blue);
             var1.age = var1.lifetime / 2;
             if (this.fade) {

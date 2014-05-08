@@ -33,6 +33,7 @@ import net.minecraft.entity.living.mob.monster.boss.EnderDragon;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonPart;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.mob.passive.animal.PigEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
@@ -323,12 +324,14 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
                 var7 = var7.rotateX(-this.pitch * (float) Math.PI / 180.0F);
                 var7 = var7.rotateY(-this.yaw * (float) Math.PI / 180.0F);
                 var7 = var7.add(this.x, this.y + this.getEyeHeight(), this.z);
-                String var8 = "iconcrack_" + Item.getId(var1.getItem());
                 if (var1.hasCustomData()) {
-                    var8 = var8 + "_" + var1.getMetadata();
+                    this.world
+                        .addParticle(
+                            ParticleType.ITEM_CRACK, var7.x, var7.y, var7.z, var4.x, var4.y + 0.05, var4.z, Item.getId(var1.getItem()), var1.getMetadata()
+                        );
+                } else {
+                    this.world.addParticle(ParticleType.ITEM_CRACK, var7.x, var7.y, var7.z, var4.x, var4.y + 0.05, var4.z, Item.getId(var1.getItem()));
                 }
-
-                this.world.addParticle(var8, var7.x, var7.y, var7.z, var4.x, var4.y + 0.05, var4.z);
             }
 
             this.playSound("random.eat", 0.5F + 0.5F * this.random.nextInt(2), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
@@ -1198,19 +1201,6 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         return this.sleepingTime;
     }
 
-    protected boolean getDataFlag(int var1) {
-        return (this.syncedData.getByte(16) & 1 << var1) != 0;
-    }
-
-    protected void setDataFlag(int var1, boolean var2) {
-        byte var3 = this.syncedData.getByte(16);
-        if (var2) {
-            this.syncedData.update(16, (byte)(var3 | 1 << var1));
-        } else {
-            this.syncedData.update(16, (byte)(var3 & ~(1 << var1)));
-        }
-    }
-
     public void addMessage(Text var1) {
     }
 
@@ -1618,13 +1608,7 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         return var2 == null || var1 == null || var1.getScoreboardTeam() != var2 || !var2.showFriendlyInvisibles();
     }
 
-    public boolean isSpectator() {
-        return this.getDataFlag(1);
-    }
-
-    public void setSpectator(boolean var1) {
-        this.setDataFlag(1, var1);
-    }
+    public abstract boolean isSpectator();
 
     @Override
     public ItemStack[] getEquipment() {
@@ -1700,14 +1684,14 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         return var2 != null && var2.hasCustomHoverName() ? var2.getHoverName().equals(var1.getKey()) : false;
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean isModelPartVisible(PlayerModelPart var1) {
-        return (this.getSyncedData().getByte(10) & var1.getFlag()) == var1.getFlag();
-    }
-
     @Override
     public boolean sendCommandSuccessToOps() {
         return true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isModelPartVisible(PlayerModelPart var1) {
+        return (this.getSyncedData().getByte(10) & var1.getFlag()) == var1.getFlag();
     }
 }
 

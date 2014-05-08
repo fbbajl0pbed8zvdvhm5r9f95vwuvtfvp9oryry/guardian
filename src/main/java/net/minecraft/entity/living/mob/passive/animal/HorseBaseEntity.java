@@ -27,6 +27,7 @@ import net.minecraft.entity.living.attribute.RangedEntityAttribute;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.inventory.AnimalInventory;
 import net.minecraft.inventory.InventoryListener;
 import net.minecraft.inventory.SimpleInventory;
@@ -1346,7 +1347,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
 
     @Environment(EnvType.CLIENT)
     protected void addTamingParticles(boolean var1) {
-        String var2 = var1 ? "heart" : "smoke";
+        ParticleType var2 = var1 ? ParticleType.HEART : ParticleType.SMOKE_NORMAL;
 
         for (int var3 = 0; var3 < 7; var3++) {
             double var4 = this.random.nextGaussian() * 0.02;

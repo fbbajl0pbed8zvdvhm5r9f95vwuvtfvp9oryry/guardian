@@ -159,6 +159,7 @@ public class FireworksParticles__Starter extends Particle {
 
     private void create(double var1, double var3, double var5, double var7, double var9, double var11, int[] var13, int[] var14, boolean var15, boolean var16) {
         FireworksParticles__Spark var17 = new FireworksParticles__Spark(this.world, var1, var3, var5, var7, var9, var11, this.manager);
+        var17.setAlpha(0.99F);
         var17.setTrail(var15);
         var17.setFlicker(var16);
         int var18 = this.random.nextInt(var13.length);

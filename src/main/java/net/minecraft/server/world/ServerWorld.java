@@ -24,6 +24,7 @@ import net.minecraft.entity.living.mob.passive.Npc;
 import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
 import net.minecraft.entity.living.mob.water.WaterMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.network.packet.s2c.play.AddGlobalEntityS2CPacket;
@@ -140,7 +141,16 @@ public class ServerWorld extends World {
         var3.setScoreboard(this.scoreboard);
         ((ServerScoreboard)this.scoreboard).setSavedData(var3);
         this.getWorldBorder().setCenter(this.data.getBorderCenterX(), this.data.getBorderCenterZ());
-        this.getWorldBorder().setSize(this.data.getBorderDamagePerBlock());
+        this.getWorldBorder().setDamagePerBlock(this.data.getBorderDamagePerBlock());
+        this.getWorldBorder().setSafeZone(this.data.getBorderSafeZone());
+        this.getWorldBorder().setWarningDistance(this.data.getBorderWarningBlocks());
+        this.getWorldBorder().setWarningTime(this.data.getBorderWarningTime());
+        if (this.data.getBorderSizeLerpTime() > 0) {
+            this.getWorldBorder().setSize(this.data.getBorderSize(), this.data.getBorderSizeLerpTarget(), this.data.getBorderSizeLerpTime());
+        } else {
+            this.getWorldBorder().setSize(this.data.getBorderSize());
+        }
+
         return this;
     }
 
@@ -671,6 +681,12 @@ public class ServerWorld extends World {
         this.data.setBorderSize(this.getWorldBorder().getLerpSize());
         this.data.setBorderCenterX(this.getWorldBorder().getCenterX());
         this.data.setBorderCenterZ(this.getWorldBorder().getCenterZ());
+        this.data.setBorderSafeZone(this.getWorldBorder().getSafeZone());
+        this.data.setBorderDamagePerBlock(this.getWorldBorder().getDamagePerBlock());
+        this.data.setBorderWarningBlocks(this.getWorldBorder().getWarningDistance());
+        this.data.setBorderWarningTime(this.getWorldBorder().getWarningTime());
+        this.data.setBorderSizeLerpTarget(this.getWorldBorder().getSizeLerpTarget());
+        this.data.setBorderSizeLerpTime(this.getWorldBorder().getLerpTime());
         this.storage.saveData(this.data, this.server.getPlayerManager().getSingleplayerData());
         this.savedDataStorage.save();
     }
@@ -827,17 +843,19 @@ public class ServerWorld extends World {
         return this.portalForcer;
     }
 
-    public void addParticle(String var1, double var2, double var4, double var6, int var8, double var9, double var11, double var13, double var15) {
-        ParticleS2CPacket var17 = new ParticleS2CPacket(
-            var1, (float)var2, (float)var4, (float)var6, (float)var9, (float)var11, (float)var13, (float)var15, var8
+    public void addParticle(
+        ParticleType var1, double var2, double var4, double var6, int var8, double var9, double var11, double var13, double var15, int... var17
+    ) {
+        ParticleS2CPacket var18 = new ParticleS2CPacket(
+            var1, (float)var2, (float)var4, (float)var6, (float)var9, (float)var11, (float)var13, (float)var15, var8, var17
         );
 
-        for (int var18 = 0; var18 < this.players.size(); var18++) {
-            ServerPlayerEntity var19 = (ServerPlayerEntity)this.players.get(var18);
-            BlockPos var20 = var19.getCommandSourceBlockPos();
-            double var21 = var20.squaredDistanceTo(var2, var4, var6);
-            if (var21 <= 256.0) {
-                var19.networkHandler.sendPacket(var17);
+        for (int var19 = 0; var19 < this.players.size(); var19++) {
+            ServerPlayerEntity var20 = (ServerPlayerEntity)this.players.get(var19);
+            BlockPos var21 = var20.getCommandSourceBlockPos();
+            double var22 = var21.squaredDistanceTo(var2, var4, var6);
+            if (var22 <= 256.0) {
+                var20.networkHandler.sendPacket(var18);
             }
         }
     }

@@ -12,6 +12,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.EndermanEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -313,7 +314,7 @@ public class ArrowEntity extends Entity implements Dispensable {
                 for (int var25 = 0; var25 < 4; var25++) {
                     this.world
                         .addParticle(
-                            "crit",
+                            ParticleType.CRIT,
                             this.x + this.velocityX * var25 / 4.0,
                             this.y + this.velocityY * var25 / 4.0,
                             this.z + this.velocityZ * var25 / 4.0,
@@ -356,7 +357,7 @@ public class ArrowEntity extends Entity implements Dispensable {
                     float var35 = 0.25F;
                     this.world
                         .addParticle(
-                            "bubble",
+                            ParticleType.WATER_BUBBLE,
                             this.x - this.velocityX * var35,
                             this.y - this.velocityY * var35,
                             this.z - this.velocityZ * var35,

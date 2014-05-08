@@ -6,6 +6,7 @@ import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
@@ -38,7 +39,7 @@ public class TntMinecartEntity extends MinecartEntity {
         super.tick();
         if (this.fuseTicks > 0) {
             this.fuseTicks--;
-            this.world.addParticle("smoke", this.x, this.y + 0.5, this.z, 0.0, 0.0, 0.0);
+            this.world.addParticle(ParticleType.SMOKE_NORMAL, this.x, this.y + 0.5, this.z, 0.0, 0.0, 0.0);
         } else if (this.fuseTicks == 0) {
             this.explode(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
         }

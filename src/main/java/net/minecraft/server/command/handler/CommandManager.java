@@ -1,5 +1,6 @@
 package net.minecraft.server.command.handler;
 
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.AbstractCommand;
 import net.minecraft.server.command.AchievementCommand;
@@ -58,7 +59,6 @@ import net.minecraft.server.dedicated.command.SaveOnCommand;
 import net.minecraft.server.dedicated.command.SetIdleTimeoutCommand;
 import net.minecraft.server.dedicated.command.StopCommand;
 import net.minecraft.server.dedicated.command.WhitelistCommand;
-import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.integrated.command.PublishCommand;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.TranslatableText;
@@ -139,7 +139,7 @@ public class CommandManager extends CommandRegistry implements CommandListener {
         var8.getStyle().setColor(Formatting.GRAY);
         var8.getStyle().setItalic(true);
         if (var6) {
-            for (ServerPlayerEntity var10 : var7.getPlayerManager().players) {
+            for (PlayerEntity var10 : var7.getPlayerManager().players) {
                 if (var10 != var1 && var7.getPlayerManager().isOp(var10.getGameProfile()) && var2.canUse(var1)) {
                     var10.sendMessage(var8);
                 }

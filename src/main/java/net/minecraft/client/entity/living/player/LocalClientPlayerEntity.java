@@ -7,7 +7,6 @@ import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Session;
-import net.minecraft.client.entity.particle.EmitterParticle;
 import net.minecraft.client.entity.particle.EntityPickupParticle;
 import net.minecraft.client.gui.screen.CommandBlockScreen;
 import net.minecraft.client.gui.screen.inventory.BookEditScreen;
@@ -32,6 +31,7 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.MenuProvider;
@@ -90,7 +90,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     public float lastPortalTime;
 
     public LocalClientPlayerEntity(Minecraft var1, World var2, Session var3, ClientPlayNetworkHandler var4, PlayerStats var5) {
-        super(var2, var3.getProfile());
+        super(var2, var4.getProfile());
         this.networkHandler = var4;
         this.stats = var5;
         this.minecraft = var1;
@@ -473,13 +473,12 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
 
     @Override
     public void addCritParticles(Entity var1) {
-        this.minecraft.particleManager.add(new EmitterParticle(this.minecraft.world, var1));
+        this.minecraft.particleManager.addEmitter(var1, ParticleType.CRIT.getId());
     }
 
     @Override
     public void addEnchantedCritParticles(Entity var1) {
-        EmitterParticle var2 = new EmitterParticle(this.minecraft.world, var1, "magicCrit");
-        this.minecraft.particleManager.add(var2);
+        this.minecraft.particleManager.addEmitter(var1, ParticleType.CRIT_MAGIC.getId());
     }
 
     @Override

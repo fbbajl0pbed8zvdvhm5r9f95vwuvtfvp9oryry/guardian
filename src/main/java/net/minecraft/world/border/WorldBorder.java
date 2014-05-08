@@ -2,6 +2,8 @@ package net.minecraft.world.border;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -16,6 +18,10 @@ public class WorldBorder {
     private long sizeChangeEnd;
     private long sizeChangeStart;
     private int maxSize = 29999984;
+    private double damagePerBlock = 0.2;
+    private double safeZone = 5.0;
+    private int warningTime = 15;
+    private int warningDistance = 5;
 
     public boolean contains(BlockPos var1) {
         return var1.getX() + 1 > this.getMinX() && var1.getX() < this.getMaxX() && var1.getZ() + 1 > this.getMinZ() && var1.getZ() < this.getMaxZ();
@@ -131,6 +137,8 @@ public class WorldBorder {
     public void setSize(double var1) {
         this.size = var1;
         this.sizeLerpTarget = var1;
+        this.sizeChangeEnd = System.currentTimeMillis();
+        this.sizeChangeStart = this.sizeChangeEnd;
 
         for (WorldBorderListener var4 : this.getListeners()) {
             var4.onSizeChanged(this, var1);
@@ -162,6 +170,59 @@ public class WorldBorder {
 
     public int getMaxSize() {
         return this.maxSize;
+    }
+
+    public double getSafeZone() {
+        return this.safeZone;
+    }
+
+    public void setSafeZone(double var1) {
+        this.safeZone = var1;
+
+        for (WorldBorderListener var4 : this.getListeners()) {
+            var4.onSafeZoneChanged(this, var1);
+        }
+    }
+
+    public double getDamagePerBlock() {
+        return this.damagePerBlock;
+    }
+
+    public void setDamagePerBlock(double var1) {
+        this.damagePerBlock = var1;
+
+        for (WorldBorderListener var4 : this.getListeners()) {
+            var4.onDamagePerBlockChanged(this, var1);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public double getSizeChangeSpeed() {
+        return this.sizeChangeEnd == this.sizeChangeStart ? 0.0 : Math.abs(this.size - this.sizeLerpTarget) / (this.sizeChangeEnd - this.sizeChangeStart);
+    }
+
+    public int getWarningTime() {
+        return this.warningTime;
+    }
+
+    public void setWarningTime(int var1) {
+        this.warningTime = var1;
+
+        for (WorldBorderListener var3 : this.getListeners()) {
+            var3.onWarningTimeChanged(this, var1);
+        }
+    }
+
+    public int getWarningDistance() {
+        return this.warningDistance;
+    }
+
+    public void setWarningDistance(int var1) {
+        this.warningDistance = var1;
+
+        for (WorldBorderListener var3 : this.getListeners()) {
+            var3.onWarningBlocksChanged(this, var1);
+        }
     }
 }
 

@@ -374,7 +374,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 14w18b");
+        Display.setTitle("Minecraft 14w19a");
         LOGGER.info("LWJGL Version: " + Sys.getVersion());
         Utils__OS var1 = Utils.getOS();
         if (var1 != Utils__OS.MACOS) {
@@ -1248,9 +1248,9 @@ public class Minecraft implements SnooperPopulator {
             this.gui.tick();
         }
 
-        this.profiler.swap("pick");
+        this.profiler.pop();
         this.gameRenderer.pick(1.0F);
-        this.profiler.swap("gameMode");
+        this.profiler.push("gameMode");
         if (!this.paused && this.world != null) {
             this.interactionManager.tick();
         }
@@ -1303,7 +1303,11 @@ public class Minecraft implements SnooperPopulator {
                 int var10 = org.lwjgl.input.Mouse.getEventButton();
                 KeyBinding.set(var10 - 100, org.lwjgl.input.Mouse.getEventButtonState());
                 if (org.lwjgl.input.Mouse.getEventButtonState()) {
-                    KeyBinding.click(var10 - 100);
+                    if (this.player.isSpectator() && var10 == 2) {
+                        this.gui.getSpectatorGui().mouseMiddleClicked();
+                    } else {
+                        KeyBinding.click(var10 - 100);
+                    }
                 }
 
                 long var16 = getTime() - this.lastTickTime;
@@ -1312,8 +1316,12 @@ public class Minecraft implements SnooperPopulator {
                     if (var4 != 0) {
                         if (this.player.isSpectator()) {
                             var4 = var4 < 0 ? -1 : 1;
-                            float var5 = MathHelper.clamp(this.player.abilities.getFlySpeed() + var4 * 0.005F, 0.0F, 0.2F);
-                            this.player.abilities.setFlySpeed(var5);
+                            if (this.gui.getSpectatorGui().isMenuActive()) {
+                                this.gui.getSpectatorGui().mouseScrolled(-var4);
+                            } else {
+                                float var5 = MathHelper.clamp(this.player.abilities.getFlySpeed() + var4 * 0.005F, 0.0F, 0.2F);
+                                this.player.abilities.setFlySpeed(var5);
+                            }
                         } else {
                             this.player.inventory.scrollInHotbar(var4);
                         }
@@ -1444,7 +1452,11 @@ public class Minecraft implements SnooperPopulator {
 
             for (int var13 = 0; var13 < 9; var13++) {
                 if (this.options.hotbarKeyBindings[var13].consumeClick()) {
-                    this.player.inventory.selectedSlot = var13;
+                    if (this.player.isSpectator()) {
+                        this.gui.getSpectatorGui().selectSlot(var13);
+                    } else {
+                        this.player.inventory.selectedSlot = var13;
+                    }
                 }
             }
 
@@ -1624,7 +1636,7 @@ public class Minecraft implements SnooperPopulator {
         SocketAddress var11 = this.server.getConnection().bindLocal();
         Connection var12 = Connection.connectLocal(var11);
         var12.setListener(new ClientLoginNetworkHandler(var12, this, null));
-        var12.send(new HandshakeC2SPacket(16, var11.toString(), 0, NetworkProtocol.LOGIN));
+        var12.send(new HandshakeC2SPacket(17, var11.toString(), 0, NetworkProtocol.LOGIN));
         var12.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = var12;
     }

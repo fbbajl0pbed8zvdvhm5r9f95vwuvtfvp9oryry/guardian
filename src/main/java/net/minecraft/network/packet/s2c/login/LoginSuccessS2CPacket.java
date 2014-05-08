@@ -2,6 +2,8 @@ package net.minecraft.network.packet.s2c.login;
 
 import com.mojang.authlib.GameProfile;
 import java.util.UUID;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientLoginPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
@@ -38,6 +40,11 @@ public class LoginSuccessS2CPacket extends Packet {
     @Override
     public boolean canBeHandledOffMainThread() {
         return true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public GameProfile getProfile() {
+        return this.profile;
     }
 }
 

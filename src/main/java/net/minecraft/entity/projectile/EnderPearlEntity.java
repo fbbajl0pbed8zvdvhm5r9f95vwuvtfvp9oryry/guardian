@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.EndermiteEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
@@ -32,7 +33,9 @@ public class EnderPearlEntity extends ThrownEntity {
 
         for (int var3 = 0; var3 < 32; var3++) {
             this.world
-                .addParticle("portal", this.x, this.y + this.random.nextDouble() * 2.0, this.z, this.random.nextGaussian(), 0.0, this.random.nextGaussian());
+                .addParticle(
+                    ParticleType.PORTAL, this.x, this.y + this.random.nextDouble() * 2.0, this.z, this.random.nextGaussian(), 0.0, this.random.nextGaussian()
+                );
         }
 
         if (!this.world.isClient) {

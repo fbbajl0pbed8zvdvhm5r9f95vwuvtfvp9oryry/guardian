@@ -6,7 +6,7 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class ExplosionParticle extends Particle {
-    public ExplosionParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
+    protected ExplosionParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
         super(var1, var2, var4, var6, var8, var10, var12);
         this.velocityX = var8 + (Math.random() * 2.0 - 1.0) * 0.05F;
         this.velocityY = var10 + (Math.random() * 2.0 - 1.0) * 0.05F;

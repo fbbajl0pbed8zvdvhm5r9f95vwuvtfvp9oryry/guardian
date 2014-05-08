@@ -24,6 +24,7 @@ import net.minecraft.entity.living.mob.monster.GhastEntity;
 import net.minecraft.entity.living.mob.monster.Monster;
 import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.BowItem;
 import net.minecraft.item.Item;
@@ -176,7 +177,7 @@ public abstract class MobEntity extends LivingEntity {
                 double var8 = 10.0;
                 this.world
                     .addParticle(
-                        "explode",
+                        ParticleType.EXPLOSION_NORMAL,
                         this.x + this.random.nextFloat() * this.width * 2.0F - this.width - var2 * var8,
                         this.y + this.random.nextFloat() * this.height - var4 * var8,
                         this.z + this.random.nextFloat() * this.width * 2.0F - this.width - var6 * var8,

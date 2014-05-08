@@ -16,7 +16,7 @@ public class FootstepParticle extends Particle {
     private int maxAge;
     private TextureManager textureManager;
 
-    public FootstepParticle(TextureManager var1, World var2, double var3, double var5, double var7) {
+    protected FootstepParticle(TextureManager var1, World var2, double var3, double var5, double var7) {
         super(var2, var3, var5, var7, 0.0, 0.0, 0.0);
         this.textureManager = var1;
         this.velocityX = this.velocityY = this.velocityZ = 0.0;

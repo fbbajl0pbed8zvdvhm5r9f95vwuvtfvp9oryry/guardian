@@ -1,6 +1,7 @@
 package net.minecraft.entity;
 
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
@@ -64,7 +65,7 @@ public class PrimedTntEntity extends Entity {
                 this.explode();
             }
         } else {
-            this.world.addParticle("smoke", this.x, this.y + 0.5, this.z, 0.0, 0.0, 0.0);
+            this.world.addParticle(ParticleType.SMOKE_NORMAL, this.x, this.y + 0.5, this.z, 0.0, 0.0, 0.0);
         }
     }
 

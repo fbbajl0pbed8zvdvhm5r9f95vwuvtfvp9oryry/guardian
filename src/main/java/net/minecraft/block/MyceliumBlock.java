@@ -11,6 +11,7 @@ import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.util.math.BlockPos;
@@ -94,7 +95,7 @@ public class MyceliumBlock extends Block {
     public void randomDisplayTick(World var1, BlockPos var2, Random var3) {
         super.randomDisplayTick(var1, var2, var3);
         if (var3.nextInt(10) == 0) {
-            var1.addParticle("townaura", var2.getX() + var3.nextFloat(), var2.getY() + 1.1F, var2.getZ() + var3.nextFloat(), 0.0, 0.0, 0.0);
+            var1.addParticle(ParticleType.TOWN_AURA, var2.getX() + var3.nextFloat(), var2.getY() + 1.1F, var2.getZ() + var3.nextFloat(), 0.0, 0.0, 0.0);
         }
     }
 

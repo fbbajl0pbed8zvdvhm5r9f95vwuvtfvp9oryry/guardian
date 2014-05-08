@@ -4,6 +4,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.NoteBlockBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -79,7 +80,7 @@ public class NoteBlock extends BlockWithBlockEntity {
         }
 
         var1.playSound(var2.getX() + 0.5, var2.getY() + 0.5, var2.getZ() + 0.5, "note." + var6, 3.0F, var5);
-        var1.addParticle("note", var2.getX() + 0.5, var2.getY() + 1.2, var2.getZ() + 0.5, var4 / 24.0, 0.0, 0.0);
+        var1.addParticle(ParticleType.NOTE, var2.getX() + 0.5, var2.getY() + 1.2, var2.getZ() + 0.5, var4 / 24.0, 0.0, 0.0);
         return true;
     }
 

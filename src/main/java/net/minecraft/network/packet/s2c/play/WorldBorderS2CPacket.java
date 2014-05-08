@@ -15,36 +15,22 @@ public class WorldBorderS2CPacket extends Packet {
     private double sizeLerpTarget;
     private double lerpSize;
     private int lerpTime;
+    private int warningTime;
+    private int warningBlocks;
 
     public WorldBorderS2CPacket() {
     }
 
-    public WorldBorderS2CPacket(WorldBorder var1) {
-        this.type = WorldBorderS2CPacket__Type.INITIALIZE;
+    public WorldBorderS2CPacket(WorldBorder var1, WorldBorderS2CPacket__Type var2) {
+        this.type = var2;
         this.centerX = var1.getCenterX();
         this.centerZ = var1.getCenterZ();
         this.lerpSize = var1.getLerpSize();
         this.sizeLerpTarget = var1.getSizeLerpTarget();
         this.lerpTime = var1.getLerpTime();
         this.maxSize = var1.getMaxSize();
-    }
-
-    public WorldBorderS2CPacket(double var1) {
-        this.type = WorldBorderS2CPacket__Type.SET_SIZE;
-        this.sizeLerpTarget = var1;
-    }
-
-    public WorldBorderS2CPacket(double var1, double var3, int var5) {
-        this.type = WorldBorderS2CPacket__Type.LERP_SIZE;
-        this.lerpSize = var1;
-        this.sizeLerpTarget = var3;
-        this.lerpTime = var5;
-    }
-
-    public WorldBorderS2CPacket(double var1, double var3) {
-        this.type = WorldBorderS2CPacket__Type.SET_CENTER;
-        this.centerX = var1;
-        this.centerZ = var3;
+        this.warningBlocks = var1.getWarningDistance();
+        this.warningTime = var1.getWarningTime();
     }
 
     @Override
@@ -63,6 +49,12 @@ public class WorldBorderS2CPacket extends Packet {
                 this.centerX = var1.readDouble();
                 this.centerZ = var1.readDouble();
                 break;
+            case SET_WARNING_BLOCKS:
+                this.warningBlocks = var1.readVarInt();
+                break;
+            case SET_WARNING_TIME:
+                this.warningTime = var1.readVarInt();
+                break;
             case INITIALIZE:
                 this.centerX = var1.readDouble();
                 this.centerZ = var1.readDouble();
@@ -70,6 +62,8 @@ public class WorldBorderS2CPacket extends Packet {
                 this.sizeLerpTarget = var1.readDouble();
                 this.lerpTime = var1.readVarInt();
                 this.maxSize = var1.readVarInt();
+                this.warningBlocks = var1.readVarInt();
+                this.warningTime = var1.readVarInt();
         }
     }
 
@@ -89,6 +83,12 @@ public class WorldBorderS2CPacket extends Packet {
                 var1.writeDouble(this.centerX);
                 var1.writeDouble(this.centerZ);
                 break;
+            case SET_WARNING_BLOCKS:
+                var1.writeVarInt(this.warningBlocks);
+                break;
+            case SET_WARNING_TIME:
+                var1.writeVarInt(this.warningTime);
+                break;
             case INITIALIZE:
                 var1.writeDouble(this.centerX);
                 var1.writeDouble(this.centerZ);
@@ -96,6 +96,8 @@ public class WorldBorderS2CPacket extends Packet {
                 var1.writeDouble(this.sizeLerpTarget);
                 var1.writeVarInt(this.lerpTime);
                 var1.writeVarInt(this.maxSize);
+                var1.writeVarInt(this.warningBlocks);
+                var1.writeVarInt(this.warningTime);
         }
     }
 
@@ -115,6 +117,12 @@ public class WorldBorderS2CPacket extends Packet {
             case SET_CENTER:
                 var1.setCenter(this.centerX, this.centerZ);
                 break;
+            case SET_WARNING_BLOCKS:
+                var1.setWarningDistance(this.warningBlocks);
+                break;
+            case SET_WARNING_TIME:
+                var1.setWarningTime(this.warningTime);
+                break;
             case INITIALIZE:
                 var1.setCenter(this.centerX, this.centerZ);
                 if (this.lerpTime > 0) {
@@ -123,8 +131,9 @@ public class WorldBorderS2CPacket extends Packet {
                     var1.setSize(this.sizeLerpTarget);
                 }
 
-                var1.setSize(this.sizeLerpTarget);
                 var1.setMaxSize(this.maxSize);
+                var1.setWarningDistance(this.warningBlocks);
+                var1.setWarningTime(this.warningTime);
         }
     }
 }

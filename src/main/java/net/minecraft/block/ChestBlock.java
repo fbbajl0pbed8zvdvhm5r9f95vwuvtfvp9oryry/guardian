@@ -12,6 +12,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.client.render.texture.SpriteRegistry;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
@@ -413,10 +414,10 @@ public class ChestBlock extends BlockWithBlockEntity {
     }
 
     private static boolean isLockedByOcelot(World var0, BlockPos var1) {
-        for (OcelotEntity var3 : var0.getEntitiesOfType(
+        for (Entity var3 : var0.getEntitiesOfType(
             OcelotEntity.class, new Box(var1.getX(), var1.getY() + 1, var1.getZ(), var1.getX() + 1, var1.getY() + 2, var1.getZ() + 1)
         )) {
-            OcelotEntity var4 = var3;
+            OcelotEntity var4 = (OcelotEntity)var3;
             if (var4.isSitting()) {
                 return true;
             }

@@ -2,6 +2,7 @@ package net.minecraft.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.MathHelper;
@@ -88,7 +89,13 @@ public class FireworksEntity extends Entity {
         if (this.world.isClient && this.age % 2 < 2) {
             this.world
                 .addParticle(
-                    "fireworksSpark", this.x, this.y - 0.3, this.z, this.random.nextGaussian() * 0.05, -this.velocityY * 0.5, this.random.nextGaussian() * 0.05
+                    ParticleType.FIREWORKS_SPARK,
+                    this.x,
+                    this.y - 0.3,
+                    this.z,
+                    this.random.nextGaussian() * 0.05,
+                    -this.velocityY * 0.5,
+                    this.random.nextGaussian() * 0.05
                 );
         }
 

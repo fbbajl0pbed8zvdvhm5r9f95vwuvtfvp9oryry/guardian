@@ -1,0 +1,43 @@
+package net.minecraft.client.gui.spectator;
+
+import com.mojang.authlib.GameProfile;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.living.player.ClientPlayerEntity;
+import net.minecraft.client.gui.GuiElement;
+import net.minecraft.client.resource.Identifier;
+import net.minecraft.network.packet.c2s.play.PlayerSpectateC2SPacket;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
+import org.lwjgl.opengl.GL11;
+
+@Environment(EnvType.CLIENT)
+public class PlayerMenuItem implements SpectatorMenuItem {
+    private final GameProfile profile;
+    private final Identifier texture;
+
+    public PlayerMenuItem(GameProfile var1) {
+        this.profile = var1;
+        this.texture = ClientPlayerEntity.getSkinTextureLocation(var1.getName());
+        ClientPlayerEntity.loadSkinTexture(this.texture, var1.getName());
+    }
+
+    @Override
+    public void select(SpectatorMenu var1) {
+        Minecraft.getInstance().getNetworkHandler().sendPacket(new PlayerSpectateC2SPacket(this.profile.getId()));
+    }
+
+    @Override
+    public Text getDisplayName() {
+        return new LiteralText(this.profile.getName());
+    }
+
+    @Override
+    public void render(int var1) {
+        Minecraft.getInstance().getTextureManager().bind(this.texture);
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, var1 / 255.0F);
+        GuiElement.drawTexture(2, 2, 8.0F, 8.0F, 8, 8, 12, 12, 64.0F, 64.0F);
+    }
+}
+

@@ -10,6 +10,7 @@ import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
@@ -54,7 +55,7 @@ public class EnchantingTableBlock extends BlockWithBlockEntity {
                             }
 
                             var1.addParticle(
-                                "enchantmenttable",
+                                ParticleType.ENCHANTMENT_TABLE,
                                 var2.getX() + 0.5,
                                 var2.getY() + 2.0,
                                 var2.getZ() + 0.5,

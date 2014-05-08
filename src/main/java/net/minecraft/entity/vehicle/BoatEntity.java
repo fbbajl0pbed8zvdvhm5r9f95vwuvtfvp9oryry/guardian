@@ -11,6 +11,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.ProjectileDamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -168,11 +169,11 @@ public class BoatEntity extends Entity {
                 if (this.random.nextBoolean()) {
                     double var15 = this.x - var6 * var11 * 0.8 + var8 * var13;
                     double var17 = this.z - var8 * var11 * 0.8 - var6 * var13;
-                    this.world.addParticle("splash", var15, this.y - 0.125, var17, this.velocityX, this.velocityY, this.velocityZ);
+                    this.world.addParticle(ParticleType.WATER_SPLASH, var15, this.y - 0.125, var17, this.velocityX, this.velocityY, this.velocityZ);
                 } else {
                     double var43 = this.x + var6 + var8 * var11 * 0.7;
                     double var44 = this.z + var8 - var6 * var11 * 0.7;
-                    this.world.addParticle("splash", var43, this.y - 0.125, var44, this.velocityX, this.velocityY, this.velocityZ);
+                    this.world.addParticle(ParticleType.WATER_SPLASH, var43, this.y - 0.125, var44, this.velocityX, this.velocityY, this.velocityZ);
                 }
             }
         }

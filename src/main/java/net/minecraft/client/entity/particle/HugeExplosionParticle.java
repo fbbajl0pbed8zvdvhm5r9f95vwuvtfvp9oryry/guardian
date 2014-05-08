@@ -3,6 +3,7 @@ package net.minecraft.client.entity.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -10,7 +11,7 @@ public class HugeExplosionParticle extends Particle {
     private int age;
     private int maxAge = 8;
 
-    public HugeExplosionParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
+    protected HugeExplosionParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
         super(var1, var2, var4, var6, 0.0, 0.0, 0.0);
     }
 
@@ -24,7 +25,7 @@ public class HugeExplosionParticle extends Particle {
             double var2 = this.x + (this.random.nextDouble() - this.random.nextDouble()) * 4.0;
             double var4 = this.y + (this.random.nextDouble() - this.random.nextDouble()) * 4.0;
             double var6 = this.z + (this.random.nextDouble() - this.random.nextDouble()) * 4.0;
-            this.world.addParticle("largeexplode", var2, var4, var6, (float)this.age / this.maxAge, 0.0, 0.0);
+            this.world.addParticle(ParticleType.EXPLOSION_LARGE, var2, var4, var6, (float)this.age / this.maxAge, 0.0, 0.0);
         }
 
         this.age++;

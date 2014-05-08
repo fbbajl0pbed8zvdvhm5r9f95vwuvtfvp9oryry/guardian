@@ -18,6 +18,7 @@ import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.Item;
@@ -127,20 +128,20 @@ public class FurnaceBlock extends BlockWithBlockEntity {
             float var9 = var3.nextFloat() * 0.6F - 0.3F;
             switch (var4) {
                 case WEST:
-                    var1.addParticle("smoke", var5 - var8, var6, var7 + var9, 0.0, 0.0, 0.0);
-                    var1.addParticle("flame", var5 - var8, var6, var7 + var9, 0.0, 0.0, 0.0);
+                    var1.addParticle(ParticleType.SMOKE_NORMAL, var5 - var8, var6, var7 + var9, 0.0, 0.0, 0.0);
+                    var1.addParticle(ParticleType.FLAME, var5 - var8, var6, var7 + var9, 0.0, 0.0, 0.0);
                     break;
                 case EAST:
-                    var1.addParticle("smoke", var5 + var8, var6, var7 + var9, 0.0, 0.0, 0.0);
-                    var1.addParticle("flame", var5 + var8, var6, var7 + var9, 0.0, 0.0, 0.0);
+                    var1.addParticle(ParticleType.SMOKE_NORMAL, var5 + var8, var6, var7 + var9, 0.0, 0.0, 0.0);
+                    var1.addParticle(ParticleType.FLAME, var5 + var8, var6, var7 + var9, 0.0, 0.0, 0.0);
                     break;
                 case NORTH:
-                    var1.addParticle("smoke", var5 + var9, var6, var7 - var8, 0.0, 0.0, 0.0);
-                    var1.addParticle("flame", var5 + var9, var6, var7 - var8, 0.0, 0.0, 0.0);
+                    var1.addParticle(ParticleType.SMOKE_NORMAL, var5 + var9, var6, var7 - var8, 0.0, 0.0, 0.0);
+                    var1.addParticle(ParticleType.FLAME, var5 + var9, var6, var7 - var8, 0.0, 0.0, 0.0);
                     break;
                 case SOUTH:
-                    var1.addParticle("smoke", var5 + var9, var6, var7 + var8, 0.0, 0.0, 0.0);
-                    var1.addParticle("flame", var5 + var9, var6, var7 + var8, 0.0, 0.0, 0.0);
+                    var1.addParticle(ParticleType.SMOKE_NORMAL, var5 + var9, var6, var7 + var8, 0.0, 0.0, 0.0);
+                    var1.addParticle(ParticleType.FLAME, var5 + var9, var6, var7 + var8, 0.0, 0.0, 0.0);
             }
         }
     }

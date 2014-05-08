@@ -10,11 +10,11 @@ import net.minecraft.world.World;
 public class SnowShovelParticle extends Particle {
     float initialSize;
 
-    public SnowShovelParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
+    protected SnowShovelParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
         this(var1, var2, var4, var6, var8, var10, var12, 1.0F);
     }
 
-    public SnowShovelParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12, float var14) {
+    protected SnowShovelParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12, float var14) {
         super(var1, var2, var4, var6, var8, var10, var12);
         this.velocityX *= 0.1F;
         this.velocityY *= 0.1F;

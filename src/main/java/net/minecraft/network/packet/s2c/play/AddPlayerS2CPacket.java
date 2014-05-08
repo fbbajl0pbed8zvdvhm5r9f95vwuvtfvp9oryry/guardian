@@ -77,7 +77,7 @@ public class AddPlayerS2CPacket extends Packet {
         for (Property var4 : this.profile.getProperties().values()) {
             var1.writeString(var4.getName());
             var1.writeString(var4.getValue());
-            var1.writeString(var4.getSignature());
+            var1.writeString(var4.getSignature() == null ? "" : var4.getSignature());
         }
 
         var1.writeInt(this.x);

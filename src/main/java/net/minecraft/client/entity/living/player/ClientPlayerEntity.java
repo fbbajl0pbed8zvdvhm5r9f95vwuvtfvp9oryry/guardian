@@ -5,6 +5,7 @@ import com.mojang.authlib.minecraft.MinecraftProfileTexture.Type;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.network.PlayerInfo;
 import net.minecraft.client.render.texture.HttpTexture;
 import net.minecraft.client.render.texture.SkinImageProcessor;
 import net.minecraft.client.render.texture.Texture;
@@ -18,6 +19,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Items;
 import net.minecraft.text.StringUtils;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldSettings__GameMode;
 
 @Environment(EnvType.CLIENT)
 public abstract class ClientPlayerEntity extends PlayerEntity implements SkinManager__SkinTextureCallback {
@@ -32,6 +34,12 @@ public abstract class ClientPlayerEntity extends PlayerEntity implements SkinMan
             SkinManager var4 = Minecraft.getInstance().getSkinManager();
             var4.register(var2, this, true);
         }
+    }
+
+    @Override
+    public boolean isSpectator() {
+        PlayerInfo var1 = Minecraft.getInstance().getNetworkHandler().getOnlinePlayer(this.getGameProfile().getId());
+        return var1 != null && var1.getGameMode() == WorldSettings__GameMode.SPECTATOR;
     }
 
     public boolean hasCapeTexture() {

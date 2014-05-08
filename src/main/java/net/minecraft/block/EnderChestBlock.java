@@ -9,6 +9,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.inventory.EnderChestInventory;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
@@ -123,7 +124,7 @@ public class EnderChestBlock extends BlockWithBlockEntity {
             var15 = var3.nextFloat() * 1.0F * var18;
             var5 = var2.getX() + 0.5 + 0.25 * var17;
             var11 = var3.nextFloat() * 1.0F * var17;
-            var1.addParticle("portal", var5, var7, var9, var11, var13, var15);
+            var1.addParticle(ParticleType.PORTAL, var5, var7, var9, var11, var13, var15);
         }
     }
 

@@ -20,7 +20,7 @@ public class ServerWorldEventListener implements WorldEventListener {
     }
 
     @Override
-    public void addParticle(String var1, double var2, double var4, double var6, double var8, double var10, double var12) {
+    public void addParticle(int var1, boolean var2, double var3, double var5, double var7, double var9, double var11, double var13, int... var15) {
     }
 
     @Override

@@ -1,20 +1,64 @@
 package net.minecraft.client;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.entity.particle.BarrierParticle__Factory;
+import net.minecraft.client.entity.particle.BlockDustParticle__Factory;
 import net.minecraft.client.entity.particle.BlockParticle;
+import net.minecraft.client.entity.particle.BlockParticle__Factory;
+import net.minecraft.client.entity.particle.CloudParticle__Factory;
+import net.minecraft.client.entity.particle.CriticalHitParticle__Factory;
+import net.minecraft.client.entity.particle.CriticalHitParticle__MagicFactory;
+import net.minecraft.client.entity.particle.DepthSuspendParticle__Factory;
+import net.minecraft.client.entity.particle.DepthSuspendParticle__HappyFactory;
+import net.minecraft.client.entity.particle.EmitterParticle;
+import net.minecraft.client.entity.particle.EmotionParticle__AngryFactory;
+import net.minecraft.client.entity.particle.EmotionParticle__Factory;
+import net.minecraft.client.entity.particle.EnchantingParticle__Factory;
+import net.minecraft.client.entity.particle.ExplosionParticle__Factory;
+import net.minecraft.client.entity.particle.FireworksParticles__Factory;
+import net.minecraft.client.entity.particle.FlameParticle__Factory;
+import net.minecraft.client.entity.particle.FootstepParticle__Factory;
+import net.minecraft.client.entity.particle.HugeExplosionParticle__Factory;
+import net.minecraft.client.entity.particle.ItemParticle__Factory;
+import net.minecraft.client.entity.particle.ItemParticle__SlimeBallFactory;
+import net.minecraft.client.entity.particle.ItemParticle__SnowballFactory;
+import net.minecraft.client.entity.particle.LargeExplosionParticle__Factory;
+import net.minecraft.client.entity.particle.LargeSmokeParticle__Factory;
+import net.minecraft.client.entity.particle.LavaParticle__Factory;
+import net.minecraft.client.entity.particle.LiquidDripParticle__LavaFactory;
+import net.minecraft.client.entity.particle.LiquidDripParticle__WaterFactory;
+import net.minecraft.client.entity.particle.NoteParticle__Factory;
 import net.minecraft.client.entity.particle.Particle;
+import net.minecraft.client.entity.particle.ParticleFactory;
+import net.minecraft.client.entity.particle.PortalParticle__Factory;
+import net.minecraft.client.entity.particle.RedstoneParticle__Factory;
+import net.minecraft.client.entity.particle.SmokeParticle__Factory;
+import net.minecraft.client.entity.particle.SnowShovelParticle__Factory;
+import net.minecraft.client.entity.particle.SpellParticle__Factory;
+import net.minecraft.client.entity.particle.SpellParticle__InstantFactory;
+import net.minecraft.client.entity.particle.SpellParticle__MobAmbientFactory;
+import net.minecraft.client.entity.particle.SpellParticle__MobFactory;
+import net.minecraft.client.entity.particle.SpellParticle__WitchFactory;
+import net.minecraft.client.entity.particle.SuspendedParticle__Factory;
+import net.minecraft.client.entity.particle.WakeParticle__Factory;
+import net.minecraft.client.entity.particle.WaterBubbleParticle__Factory;
+import net.minecraft.client.entity.particle.WaterSplashParticle__Factory;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -29,14 +73,13 @@ public class ParticleManager {
     private static final Identifier PARTICLES_LOCATION = new Identifier("textures/particle/particles.png");
     protected World world;
     private List[][] particles = new List[4][];
+    private List emitters = Lists.newArrayList();
     private TextureManager textureManager;
     private Random random = new Random();
+    private Map factories = Maps.newHashMap();
 
     public ParticleManager(World var1, TextureManager var2) {
-        if (var1 != null) {
-            this.world = var1;
-        }
-
+        this.world = var1;
         this.textureManager = var2;
 
         for (int var3 = 0; var3 < 4; var3++) {
@@ -46,6 +89,71 @@ public class ParticleManager {
                 this.particles[var3][var4] = Lists.newArrayList();
             }
         }
+
+        this.registerFactories();
+    }
+
+    private void registerFactories() {
+        this.register(ParticleType.EXPLOSION_NORMAL.getId(), new ExplosionParticle__Factory());
+        this.register(ParticleType.WATER_BUBBLE.getId(), new WaterBubbleParticle__Factory());
+        this.register(ParticleType.WATER_SPLASH.getId(), new WaterSplashParticle__Factory());
+        this.register(ParticleType.WATER_WAKE.getId(), new WakeParticle__Factory());
+        this.register(ParticleType.SUSPENDED.getId(), new SuspendedParticle__Factory());
+        this.register(ParticleType.SUSPENDED_DEPTH.getId(), new DepthSuspendParticle__Factory());
+        this.register(ParticleType.CRIT.getId(), new CriticalHitParticle__Factory());
+        this.register(ParticleType.CRIT_MAGIC.getId(), new CriticalHitParticle__MagicFactory());
+        this.register(ParticleType.SMOKE_NORMAL.getId(), new SmokeParticle__Factory());
+        this.register(ParticleType.SMOKE_LARGE.getId(), new LargeSmokeParticle__Factory());
+        this.register(ParticleType.SPELL.getId(), new SpellParticle__Factory());
+        this.register(ParticleType.SPELL_INSTANT.getId(), new SpellParticle__InstantFactory());
+        this.register(ParticleType.SPELL_MOB.getId(), new SpellParticle__MobFactory());
+        this.register(ParticleType.SPELL_MOB_AMBIENT.getId(), new SpellParticle__MobAmbientFactory());
+        this.register(ParticleType.SPELL_WITCH.getId(), new SpellParticle__WitchFactory());
+        this.register(ParticleType.DRIP_WATER.getId(), new LiquidDripParticle__WaterFactory());
+        this.register(ParticleType.DRIP_LAVA.getId(), new LiquidDripParticle__LavaFactory());
+        this.register(ParticleType.VILLAGER_ANGRY.getId(), new EmotionParticle__AngryFactory());
+        this.register(ParticleType.VILLAGER_HAPPY.getId(), new DepthSuspendParticle__HappyFactory());
+        this.register(ParticleType.TOWN_AURA.getId(), new DepthSuspendParticle__Factory());
+        this.register(ParticleType.NOTE.getId(), new NoteParticle__Factory());
+        this.register(ParticleType.PORTAL.getId(), new PortalParticle__Factory());
+        this.register(ParticleType.ENCHANTMENT_TABLE.getId(), new EnchantingParticle__Factory());
+        this.register(ParticleType.FLAME.getId(), new FlameParticle__Factory());
+        this.register(ParticleType.LAVA.getId(), new LavaParticle__Factory());
+        this.register(ParticleType.FOOTSTEP.getId(), new FootstepParticle__Factory());
+        this.register(ParticleType.CLOUD.getId(), new CloudParticle__Factory());
+        this.register(ParticleType.REDSTONE.getId(), new RedstoneParticle__Factory());
+        this.register(ParticleType.SNOWBALL.getId(), new ItemParticle__SnowballFactory());
+        this.register(ParticleType.SNOW_SHOVEL.getId(), new SnowShovelParticle__Factory());
+        this.register(ParticleType.SLIME.getId(), new ItemParticle__SlimeBallFactory());
+        this.register(ParticleType.HEART.getId(), new EmotionParticle__Factory());
+        this.register(ParticleType.BARRIER.getId(), new BarrierParticle__Factory());
+        this.register(ParticleType.ITEM_CRACK.getId(), new ItemParticle__Factory());
+        this.register(ParticleType.BLOCK_CRACK.getId(), new BlockParticle__Factory());
+        this.register(ParticleType.BLOCK_DUST.getId(), new BlockDustParticle__Factory());
+        this.register(ParticleType.EXPLOSION_HUGE.getId(), new HugeExplosionParticle__Factory());
+        this.register(ParticleType.EXPLOSION_LARGE.getId(), new LargeExplosionParticle__Factory());
+        this.register(ParticleType.FIREWORKS_SPARK.getId(), new FireworksParticles__Factory());
+    }
+
+    public void register(int var1, ParticleFactory var2) {
+        this.factories.put(var1, var2);
+    }
+
+    public void addEmitter(Entity var1, int var2) {
+        this.emitters.add(new EmitterParticle(this.world, var1, var2));
+    }
+
+    public Particle addParticle(int var1, double var2, double var4, double var6, double var8, double var10, double var12, int... var14) {
+        ParticleFactory var15 = (ParticleFactory)this.factories.get(var1);
+        if (var15 != null) {
+            Particle var16 = var15.create(var1, this.world, var2, var4, var6, var8, var10, var12, var14);
+            if (var16 != null) {
+                this.add(var16);
+                return var16;
+            }
+        }
+
+        return null;
     }
 
     public void add(Particle var1) {
@@ -60,26 +168,51 @@ public class ParticleManager {
 
     public void tick() {
         for (int var1 = 0; var1 < 4; var1++) {
-            for (int var2 = 0; var2 < 2; var2++) {
-                for (int var3 = 0; var3 < this.particles[var1][var2].size(); var3++) {
-                    Particle var4 = (Particle)this.particles[var1][var2].get(var3);
+            this.tickParticles(var1);
+        }
 
-                    try {
-                        var4.tick();
-                    } catch (Throwable var9) {
-                        CrashReport var6 = CrashReport.of(var9, "Ticking Particle");
-                        CrashReportCategory var7 = var6.addCategory("Particle being ticked");
-                        int var8 = var1;
-                        var7.add("Particle", new ParticleManager__65390994(this, var4));
-                        var7.add("Particle Type", new ParticleManager__36396360(this, var8));
-                        throw new CrashException(var6);
-                    }
+        ArrayList var4 = Lists.newArrayList();
 
-                    if (var4.removed) {
-                        this.particles[var1][var2].remove(var3--);
-                    }
-                }
+        for (EmitterParticle var3 : this.emitters) {
+            var3.tick();
+            if (var3.removed) {
+                var4.add(var3);
             }
+        }
+
+        this.emitters.removeAll(var4);
+    }
+
+    private void tickParticles(int var1) {
+        for (int var2 = 0; var2 < 2; var2++) {
+            this.tickParticles(this.particles[var1][var2]);
+        }
+    }
+
+    private void tickParticles(List var1) {
+        ArrayList var2 = Lists.newArrayList();
+
+        for (int var3 = 0; var3 < var1.size(); var3++) {
+            Particle var4 = (Particle)var1.get(var3);
+            this.tickParticle(var4);
+            if (var4.removed) {
+                var2.add(var4);
+            }
+        }
+
+        var1.removeAll(var2);
+    }
+
+    private void tickParticle(Particle var1) {
+        try {
+            var1.tick();
+        } catch (Throwable var6) {
+            CrashReport var3 = CrashReport.of(var6, "Ticking Particle");
+            CrashReportCategory var4 = var3.addCategory("Particle being ticked");
+            int var5 = var1.getAtlasType();
+            var4.add("Particle", new ParticleManager__65390994(this, var1));
+            var4.add("Particle Type", new ParticleManager__36396360(this, var5));
+            throw new CrashException(var3);
         }
     }
 
@@ -181,6 +314,8 @@ public class ParticleManager {
                 this.particles[var2][var3].clear();
             }
         }
+
+        this.emitters.clear();
     }
 
     public void addBlockMiningParticles(BlockPos var1, Block var2, int var3) {

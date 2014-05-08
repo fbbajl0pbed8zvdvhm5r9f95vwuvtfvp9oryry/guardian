@@ -12,6 +12,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.client.render.block.BlockLayer;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -186,11 +187,11 @@ public class TorchBlock extends Block {
         double var13 = 0.27F;
         if (var4.getAxis().isHorizontal()) {
             Direction var15 = var4.getOpposite();
-            var1.addParticle("smoke", var5 + var13 * var15.getOffsetX(), var7 + var11, var9 + var13 * var15.getOffsetZ(), 0.0, 0.0, 0.0);
-            var1.addParticle("flame", var5 + var13 * var15.getOffsetX(), var7 + var11, var9 + var13 * var15.getOffsetZ(), 0.0, 0.0, 0.0);
+            var1.addParticle(ParticleType.SMOKE_NORMAL, var5 + var13 * var15.getOffsetX(), var7 + var11, var9 + var13 * var15.getOffsetZ(), 0.0, 0.0, 0.0);
+            var1.addParticle(ParticleType.FLAME, var5 + var13 * var15.getOffsetX(), var7 + var11, var9 + var13 * var15.getOffsetZ(), 0.0, 0.0, 0.0);
         } else {
-            var1.addParticle("smoke", var5, var7, var9, 0.0, 0.0, 0.0);
-            var1.addParticle("flame", var5, var7, var9, 0.0, 0.0, 0.0);
+            var1.addParticle(ParticleType.SMOKE_NORMAL, var5, var7, var9, 0.0, 0.0, 0.0);
+            var1.addParticle(ParticleType.FLAME, var5, var7, var9, 0.0, 0.0, 0.0);
         }
     }
 
