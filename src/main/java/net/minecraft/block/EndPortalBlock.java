@@ -10,6 +10,7 @@ import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.Item;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -86,7 +87,7 @@ public class EndPortalBlock extends BlockWithBlockEntity {
         double var10 = 0.0;
         double var12 = 0.0;
         double var14 = 0.0;
-        var1.addParticle("smoke", var4, var6, var8, var10, var12, var14);
+        var1.addParticle(ParticleType.SMOKE_NORMAL, var4, var6, var8, var10, var12, var14);
     }
 
     @Environment(EnvType.CLIENT)

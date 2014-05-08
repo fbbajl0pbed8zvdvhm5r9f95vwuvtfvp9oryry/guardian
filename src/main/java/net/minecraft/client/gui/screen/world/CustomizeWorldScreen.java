@@ -577,11 +577,12 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
                 147, String.format("%2.3f", this.selectedOverworldGeneratorOptions.biomeScaleOffset), false, this.floatValidator
             )
         };
-        OverworldGeneratorOptionsWidget__GeneratorOption[][] var5 = new OverworldGeneratorOptionsWidget__GeneratorOption[][]{var1, var2, var3, var4};
-        this.overworldGeneratorOptions = new OverworldGeneratorOptionsWidget(this.minecraft, this.width, this.height, 32, this.height - 32, 25, this, var5);
+        this.overworldGeneratorOptions = new OverworldGeneratorOptionsWidget(
+            this.minecraft, this.width, this.height, 32, this.height - 32, 25, this, var1, var2, var3, var4
+        );
 
-        for (int var6 = 0; var6 < 4; var6++) {
-            this.pageDescriptions[var6] = I18n.translate("createWorld.customize.custom.page" + var6);
+        for (int var5 = 0; var5 < 4; var5++) {
+            this.pageDescriptions[var5] = I18n.translate("createWorld.customize.custom.page" + var5);
         }
 
         this.updatePageIndicators();

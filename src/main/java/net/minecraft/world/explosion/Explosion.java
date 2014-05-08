@@ -18,6 +18,7 @@ import net.minecraft.entity.PrimedTntEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -146,9 +147,9 @@ public class Explosion {
         this.world
             .playSound(this.x, this.y, this.z, "random.explode", 4.0F, (1.0F + (this.world.random.nextFloat() - this.world.random.nextFloat()) * 0.2F) * 0.7F);
         if (!(this.power < 2.0F) && this.destructive) {
-            this.world.addParticle("hugeexplosion", this.x, this.y, this.z, 1.0, 0.0, 0.0);
+            this.world.addParticle(ParticleType.EXPLOSION_HUGE, this.x, this.y, this.z, 1.0, 0.0, 0.0);
         } else {
-            this.world.addParticle("largeexplode", this.x, this.y, this.z, 1.0, 0.0, 0.0);
+            this.world.addParticle(ParticleType.EXPLOSION_LARGE, this.x, this.y, this.z, 1.0, 0.0, 0.0);
         }
 
         if (this.destructive) {
@@ -171,8 +172,16 @@ public class Explosion {
                     var13 *= var19;
                     var15 *= var19;
                     this.world
-                        .addParticle("explode", (var5 + this.x * 1.0) / 2.0, (var7 + this.y * 1.0) / 2.0, (var9 + this.z * 1.0) / 2.0, var11, var13, var15);
-                    this.world.addParticle("smoke", var5, var7, var9, var11, var13, var15);
+                        .addParticle(
+                            ParticleType.EXPLOSION_NORMAL,
+                            (var5 + this.x * 1.0) / 2.0,
+                            (var7 + this.y * 1.0) / 2.0,
+                            (var9 + this.z * 1.0) / 2.0,
+                            var11,
+                            var13,
+                            var15
+                        );
+                    this.world.addParticle(ParticleType.SMOKE_NORMAL, var5, var7, var9, var11, var13, var15);
                 }
 
                 if (var4.getMaterial() != Material.AIR) {

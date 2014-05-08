@@ -3,6 +3,7 @@ package net.minecraft.client.entity.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -10,7 +11,7 @@ import net.minecraft.world.World;
 public class LavaParticle extends Particle {
     private float initialSize;
 
-    public LavaParticle(World var1, double var2, double var4, double var6) {
+    protected LavaParticle(World var1, double var2, double var4, double var6) {
         super(var1, var2, var4, var6, 0.0, 0.0, 0.0);
         this.velocityX *= 0.8F;
         this.velocityY *= 0.8F;
@@ -57,7 +58,7 @@ public class LavaParticle extends Particle {
 
         float var1 = (float)this.age / this.lifetime;
         if (this.random.nextFloat() > var1) {
-            this.world.addParticle("smoke", this.x, this.y, this.z, this.velocityX, this.velocityY, this.velocityZ);
+            this.world.addParticle(ParticleType.SMOKE_NORMAL, this.x, this.y, this.z, this.velocityX, this.velocityY, this.velocityZ);
         }
 
         this.velocityY -= 0.03;

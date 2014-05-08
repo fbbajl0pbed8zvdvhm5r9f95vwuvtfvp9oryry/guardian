@@ -33,6 +33,7 @@ import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.monster.Monster;
 import net.minecraft.entity.living.mob.monster.WitchEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.Item;
@@ -731,18 +732,18 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
     @Override
     public void doEvent(byte var1) {
         if (var1 == 12) {
-            this.addParticles("heart");
+            this.addParticles(ParticleType.HEART);
         } else if (var1 == 13) {
-            this.addParticles("angryVillager");
+            this.addParticles(ParticleType.VILLAGER_ANGRY);
         } else if (var1 == 14) {
-            this.addParticles("happyVillager");
+            this.addParticles(ParticleType.VILLAGER_HAPPY);
         } else {
             super.doEvent(var1);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    private void addParticles(String var1) {
+    private void addParticles(ParticleType var1) {
         for (int var2 = 0; var2 < 5; var2++) {
             double var3 = this.random.nextGaussian() * 0.02;
             double var5 = this.random.nextGaussian() * 0.02;

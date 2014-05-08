@@ -166,8 +166,6 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             } else {
                 this.interactionManager.setGameMode(WorldSettings__GameMode.byId(var1.getInt("playerGameType")));
             }
-
-            this.setSpectator(this.interactionManager.getGameMode() == WorldSettings__GameMode.SPECTATOR);
         }
     }
 
@@ -801,7 +799,6 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public void syncAbilities() {
         if (this.networkHandler != null) {
             this.networkHandler.sendPacket(new PlayerAbilitiesS2CPacket(this.abilities));
-            this.setSpectator(this.interactionManager.getGameMode() == WorldSettings__GameMode.SPECTATOR);
             this.updateVisibility();
         }
     }
@@ -821,6 +818,11 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         }
 
         this.syncAbilities();
+    }
+
+    @Override
+    public boolean isSpectator() {
+        return this.interactionManager.getGameMode() == WorldSettings__GameMode.SPECTATOR;
     }
 
     @Override

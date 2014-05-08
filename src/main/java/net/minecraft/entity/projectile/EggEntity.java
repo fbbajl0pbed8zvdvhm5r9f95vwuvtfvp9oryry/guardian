@@ -3,6 +3,7 @@ package net.minecraft.entity.projectile;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
@@ -40,7 +41,7 @@ public class EggEntity extends ThrownEntity {
         }
 
         for (int var5 = 0; var5 < 8; var5++) {
-            this.world.addParticle("snowballpoof", this.x, this.y, this.z, 0.0, 0.0, 0.0);
+            this.world.addParticle(ParticleType.SNOWBALL, this.x, this.y, this.z, 0.0, 0.0, 0.0);
         }
 
         if (!this.world.isClient) {

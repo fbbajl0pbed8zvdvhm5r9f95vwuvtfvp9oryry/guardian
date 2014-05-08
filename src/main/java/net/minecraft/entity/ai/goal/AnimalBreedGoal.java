@@ -7,6 +7,7 @@ import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
 import net.minecraft.entity.living.mob.passive.animal.CowEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.stat.Stats;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.world.World;
@@ -102,7 +103,7 @@ public class AnimalBreedGoal extends Goal {
                 double var9 = var3.nextGaussian() * 0.02;
                 this.world
                     .addParticle(
-                        "heart",
+                        ParticleType.HEART,
                         this.animal.x + var3.nextFloat() * this.animal.width * 2.0F - this.animal.width,
                         this.animal.y + 0.5 + var3.nextFloat() * this.animal.height,
                         this.animal.z + var3.nextFloat() * this.animal.width * 2.0F - this.animal.width,

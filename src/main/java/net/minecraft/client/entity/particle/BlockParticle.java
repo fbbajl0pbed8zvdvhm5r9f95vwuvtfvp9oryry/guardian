@@ -13,7 +13,7 @@ import net.minecraft.world.World;
 public class BlockParticle extends Particle {
     private Block block;
 
-    public BlockParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12, Block var14, int var15) {
+    protected BlockParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12, Block var14, int var15) {
         super(var1, var2, var4, var6, var8, var10, var12);
         this.block = var14;
         this.setTexture(var14.getSprite(Direction.DOWN, var15));

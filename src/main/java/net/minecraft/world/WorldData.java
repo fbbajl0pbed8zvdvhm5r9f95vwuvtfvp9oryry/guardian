@@ -36,9 +36,15 @@ public class WorldData {
     private boolean initialized;
     private Difficulty difficulty;
     private boolean difficultyLocked;
-    private double borderCenterX;
-    private double borderCenterZ;
+    private double borderCenterX = 0.0;
+    private double borderCenterZ = 0.0;
     private double borderSize = 6.0E7;
+    private int borderSizeLerpTime = 0;
+    private double borderSizeLerpTarget = 0.0;
+    private double borderSafeZone = 5.0;
+    private double borderDamagePerBlock = 0.2;
+    private int borderWarningBlocks = 5;
+    private int borderWarningTime = 15;
     private GameRules gameRules = new GameRules();
 
     protected WorldData() {
@@ -132,6 +138,30 @@ public class WorldData {
         if (var1.contains("BorderSize", 99)) {
             this.borderSize = var1.getDouble("BorderSize");
         }
+
+        if (var1.contains("BorderSizeLerpTime", 99)) {
+            this.borderSizeLerpTime = var1.getInt("BorderSizeLerpTime");
+        }
+
+        if (var1.contains("BorderSizeLerpTarget", 99)) {
+            this.borderSizeLerpTarget = var1.getDouble("BorderSizeLerpTarget");
+        }
+
+        if (var1.contains("BorderSafeZone", 99)) {
+            this.borderSafeZone = var1.getDouble("BorderSafeZone");
+        }
+
+        if (var1.contains("BorderDamagePerBlock", 99)) {
+            this.borderDamagePerBlock = var1.getDouble("BorderDamagePerBlock");
+        }
+
+        if (var1.contains("BorderWarningBlocks", 99)) {
+            this.borderWarningBlocks = var1.getInt("BorderWarningBlocks");
+        }
+
+        if (var1.contains("BorderWarningTime", 99)) {
+            this.borderWarningTime = var1.getInt("BorderWarningTime");
+        }
     }
 
     public WorldData(WorldSettings var1, String var2) {
@@ -181,6 +211,12 @@ public class WorldData {
         this.borderCenterX = var1.borderCenterX;
         this.borderCenterZ = var1.borderCenterZ;
         this.borderSize = var1.borderSize;
+        this.borderSizeLerpTime = var1.borderSizeLerpTime;
+        this.borderSizeLerpTarget = var1.borderSizeLerpTarget;
+        this.borderSafeZone = var1.borderSafeZone;
+        this.borderDamagePerBlock = var1.borderDamagePerBlock;
+        this.borderWarningTime = var1.borderWarningTime;
+        this.borderWarningBlocks = var1.borderWarningBlocks;
     }
 
     public NbtCompound toNbt() {
@@ -222,6 +258,12 @@ public class WorldData {
         var1.putDouble("BorderCenterX", this.borderCenterX);
         var1.putDouble("BorderCenterZ", this.borderCenterZ);
         var1.putDouble("BorderSize", this.borderSize);
+        var1.putInt("BorderSizeLerpTime", this.borderSizeLerpTime);
+        var1.putDouble("BorderSafeZone", this.borderSafeZone);
+        var1.putDouble("BorderDamagePerBlock", this.borderDamagePerBlock);
+        var1.putDouble("BorderSizeLerpTarget", this.borderSizeLerpTarget);
+        var1.putDouble("BorderWarningBlocks", this.borderWarningBlocks);
+        var1.putDouble("BorderWarningTime", this.borderWarningTime);
         if (this.difficulty != null) {
             var1.putByte("Difficulty", (byte)this.difficulty.getId());
         }
@@ -408,12 +450,28 @@ public class WorldData {
         return this.borderCenterZ;
     }
 
-    public double getBorderDamagePerBlock() {
+    public double getBorderSize() {
         return this.borderSize;
     }
 
     public void setBorderSize(double var1) {
         this.borderSize = var1;
+    }
+
+    public int getBorderSizeLerpTime() {
+        return this.borderSizeLerpTime;
+    }
+
+    public void setBorderSizeLerpTime(int var1) {
+        this.borderSizeLerpTime = var1;
+    }
+
+    public double getBorderSizeLerpTarget() {
+        return this.borderSizeLerpTarget;
+    }
+
+    public void setBorderSizeLerpTarget(double var1) {
+        this.borderSizeLerpTarget = var1;
     }
 
     public void setBorderCenterZ(double var1) {
@@ -422,6 +480,38 @@ public class WorldData {
 
     public void setBorderCenterX(double var1) {
         this.borderCenterX = var1;
+    }
+
+    public double getBorderSafeZone() {
+        return this.borderSafeZone;
+    }
+
+    public void setBorderSafeZone(double var1) {
+        this.borderSafeZone = var1;
+    }
+
+    public double getBorderDamagePerBlock() {
+        return this.borderDamagePerBlock;
+    }
+
+    public void setBorderDamagePerBlock(double var1) {
+        this.borderDamagePerBlock = var1;
+    }
+
+    public int getBorderWarningBlocks() {
+        return this.borderWarningBlocks;
+    }
+
+    public int getBorderWarningTime() {
+        return this.borderWarningTime;
+    }
+
+    public void setBorderWarningBlocks(int var1) {
+        this.borderWarningBlocks = var1;
+    }
+
+    public void setBorderWarningTime(int var1) {
+        this.borderWarningTime = var1;
     }
 
     public Difficulty getDifficulty() {

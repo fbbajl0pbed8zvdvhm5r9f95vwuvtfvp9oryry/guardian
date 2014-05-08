@@ -12,6 +12,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.world.World;
@@ -90,7 +91,7 @@ public class BlazeEntity extends MonsterEntity {
             for (int var1 = 0; var1 < 2; var1++) {
                 this.world
                     .addParticle(
-                        "largesmoke",
+                        ParticleType.SMOKE_LARGE,
                         this.x + (this.random.nextDouble() - 0.5) * this.width,
                         this.y + this.random.nextDouble() * this.height,
                         this.z + (this.random.nextDouble() - 0.5) * this.width,

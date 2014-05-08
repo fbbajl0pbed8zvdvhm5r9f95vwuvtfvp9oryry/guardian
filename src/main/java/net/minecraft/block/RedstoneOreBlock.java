@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -127,7 +128,7 @@ public class RedstoneOreBlock extends Block {
             }
 
             if (var7 < var2.getX() || var7 > var2.getX() + 1 || var9 < 0.0 || var9 > var2.getY() + 1 || var11 < var2.getZ() || var11 > var2.getZ() + 1) {
-                var1.addParticle("reddust", var7, var9, var11, 0.0, 0.0, 0.0);
+                var1.addParticle(ParticleType.REDSTONE, var7, var9, var11, 0.0, 0.0, 0.0);
             }
         }
     }

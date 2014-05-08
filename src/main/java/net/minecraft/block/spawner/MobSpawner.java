@@ -8,6 +8,7 @@ import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
@@ -59,8 +60,8 @@ public abstract class MobSpawner {
                 double var2 = var1.getX() + this.getWorld().random.nextFloat();
                 double var4 = var1.getY() + this.getWorld().random.nextFloat();
                 double var6 = var1.getZ() + this.getWorld().random.nextFloat();
-                this.getWorld().addParticle("smoke", var2, var4, var6, 0.0, 0.0, 0.0);
-                this.getWorld().addParticle("flame", var2, var4, var6, 0.0, 0.0, 0.0);
+                this.getWorld().addParticle(ParticleType.SMOKE_NORMAL, var2, var4, var6, 0.0, 0.0, 0.0);
+                this.getWorld().addParticle(ParticleType.FLAME, var2, var4, var6, 0.0, 0.0, 0.0);
                 if (this.delay > 0) {
                     this.delay--;
                 }

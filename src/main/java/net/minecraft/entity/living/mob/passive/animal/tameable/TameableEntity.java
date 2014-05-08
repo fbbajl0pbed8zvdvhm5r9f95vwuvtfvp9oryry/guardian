@@ -7,6 +7,7 @@ import net.minecraft.entity.ai.goal.SitGoal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.server.UserConverter;
@@ -61,9 +62,9 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
     }
 
     protected void addTamingParticles(boolean var1) {
-        String var2 = "heart";
+        ParticleType var2 = ParticleType.HEART;
         if (!var1) {
-            var2 = "smoke";
+            var2 = ParticleType.SMOKE_NORMAL;
         }
 
         for (int var3 = 0; var3 < 7; var3++) {

@@ -1,17 +1,19 @@
 package net.minecraft.client.network.handler;
 
 import com.google.common.base.Charsets;
-import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.mojang.authlib.GameProfile;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import java.io.ByteArrayInputStream;
 import java.io.DataInputStream;
 import java.io.File;
 import java.io.IOException;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.UUID;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -28,8 +30,6 @@ import net.minecraft.client.ClientPlayerInteractionManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.entity.living.player.RemoteClientPlayerEntity;
-import net.minecraft.client.entity.particle.EmitterParticle;
-import net.minecraft.client.entity.particle.EntityPickupParticle;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.CreditsScreen;
@@ -76,6 +76,7 @@ import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.projectile.EggEntity;
 import net.minecraft.entity.projectile.EnderPearlEntity;
@@ -154,6 +155,8 @@ import net.minecraft.network.packet.s2c.play.PlayerCombatS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerCombatS2CPacket__Event;
 import net.minecraft.network.packet.s2c.play.PlayerHealthS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerInfoS2CPacket;
+import net.minecraft.network.packet.s2c.play.PlayerInfoS2CPacket__Action;
+import net.minecraft.network.packet.s2c.play.PlayerInfoS2CPacket__Entry;
 import net.minecraft.network.packet.s2c.play.PlayerMoveS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerMoveS2CPacket__Argument;
 import net.minecraft.network.packet.s2c.play.PlayerRespawnS2CPacket;
@@ -206,20 +209,21 @@ import org.apache.logging.log4j.Logger;
 public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     private static final Logger LOGGER = LogManager.getLogger();
     private final Connection connection;
+    private final GameProfile profile;
+    private final Screen callbackScreen;
     private Minecraft minecraft;
     private ClientWorld world;
     private boolean started;
-    private Map onlinePlayersByName = Maps.newHashMap();
-    public List onlinePlayers = Lists.newArrayList();
+    private final Map onlinePlayers = Maps.newHashMap();
     public int maxPlayerCount = 20;
-    private Screen callbackScreen;
     private boolean hasAchievements = false;
     private Random random = new Random();
 
-    public ClientPlayNetworkHandler(Minecraft var1, Screen var2, Connection var3) {
+    public ClientPlayNetworkHandler(Minecraft var1, Screen var2, Connection var3, GameProfile var4) {
         this.minecraft = var1;
         this.callbackScreen = var2;
         this.connection = var3;
+        this.profile = var4;
     }
 
     public void closeWorld() {
@@ -609,7 +613,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 this.world.playSound((Entity)var2, "random.pop", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
             }
 
-            this.minecraft.particleManager.add(new EntityPickupParticle(this.minecraft.world, var2, var3, -0.5F));
+            this.world.addParticle(ParticleType.ITEM_TAKE, var2.x, var2.y, var2.z, var2.velocityX, var2.velocityY, var2.velocityZ);
             this.world.removeEntity(var1.getId());
         }
     }
@@ -636,10 +640,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 PlayerEntity var4 = (PlayerEntity)var2;
                 var4.wakeUp(false, false, false);
             } else if (var1.getAction() == 4) {
-                this.minecraft.particleManager.add(new EmitterParticle(this.minecraft.world, var2));
+                this.minecraft.particleManager.addEmitter(var2, ParticleType.CRIT.getId());
             } else if (var1.getAction() == 5) {
-                EmitterParticle var5 = new EmitterParticle(this.minecraft.world, var2, "magicCrit");
-                this.minecraft.particleManager.add(var5);
+                this.minecraft.particleManager.addEmitter(var2, ParticleType.CRIT_MAGIC.getId());
             }
         }
     }
@@ -1118,20 +1121,30 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handlePlayerInfo(PlayerInfoS2CPacket var1) {
-        PlayerInfo var2 = (PlayerInfo)this.onlinePlayersByName.get(var1.getPlayerName());
-        if (var2 == null && var1.getOnline()) {
-            var2 = new PlayerInfo(var1.getPlayerName());
-            this.onlinePlayersByName.put(var1.getPlayerName(), var2);
-            this.onlinePlayers.add(var2);
-        }
+        for (PlayerInfoS2CPacket__Entry var3 : var1.getEntries()) {
+            if (var1.getAction() == PlayerInfoS2CPacket__Action.REMOVE_PLAYER) {
+                this.onlinePlayers.remove(var3.getUuid());
+            } else {
+                PlayerInfo var4 = (PlayerInfo)this.onlinePlayers.get(var3.getUuid());
+                if (var1.getAction() == PlayerInfoS2CPacket__Action.ADD_PLAYER) {
+                    var4 = new PlayerInfo(new GameProfile(var3.getUuid(), var3.getName()));
+                    this.onlinePlayers.put(var3.getUuid(), var4);
+                }
 
-        if (var2 != null && !var1.getOnline()) {
-            this.onlinePlayersByName.remove(var1.getPlayerName());
-            this.onlinePlayers.remove(var2);
-        }
-
-        if (var2 != null && var1.getOnline()) {
-            var2.ping = var1.getPing();
+                if (var4 != null) {
+                    switch (var1.getAction()) {
+                        case ADD_PLAYER:
+                            var4.setGameMode(var3.getGameMode());
+                            var4.setPing(var3.getPing());
+                            break;
+                        case UPDATE_GAME_MODE:
+                            var4.setGameMode(var3.getGameMode());
+                            break;
+                        case UPDATE_PING:
+                            var4.setPing(var3.getPing());
+                    }
+                }
+            }
         }
     }
 
@@ -1313,7 +1326,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             double var6 = var1.getVelocityScale() * var1.getVelocityZ();
 
             try {
-                this.world.addParticle(var1.getType(), var1.getX(), var1.getY(), var1.getZ(), var2, var4, var6);
+                this.world.addParticle(var1.getType(), var1.getX(), var1.getY(), var1.getZ(), var2, var4, var6, var1.getParameters());
             } catch (Throwable var17) {
                 LOGGER.warn("Could not spawn particle effect " + var1.getType());
             }
@@ -1327,7 +1340,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 double var13 = this.random.nextGaussian() * var1.getVelocityScale();
 
                 try {
-                    this.world.addParticle(var1.getType(), var1.getX() + var3, var1.getY() + var5, var1.getZ() + var7, var9, var11, var13);
+                    this.world
+                        .addParticle(var1.getType(), var1.getX() + var3, var1.getY() + var5, var1.getZ() + var7, var9, var11, var13, var1.getParameters());
                 } catch (Throwable var16) {
                     LOGGER.warn("Could not spawn particle effect " + var1.getType());
                     return;
@@ -1364,6 +1378,28 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     public Connection getConnection() {
         return this.connection;
+    }
+
+    public Collection getOnlinePlayers() {
+        return this.onlinePlayers.values();
+    }
+
+    public PlayerInfo getOnlinePlayer(UUID var1) {
+        return (PlayerInfo)this.onlinePlayers.get(var1);
+    }
+
+    public PlayerInfo getOnlinePlayer(String var1) {
+        for (PlayerInfo var3 : this.onlinePlayers.values()) {
+            if (var3.getProfile().getName().equals(var1)) {
+                return var3;
+            }
+        }
+
+        return null;
+    }
+
+    public GameProfile getProfile() {
+        return this.profile;
     }
 }
 

@@ -10,6 +10,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.FishItem__Type;
 import net.minecraft.item.ItemStack;
@@ -316,8 +317,12 @@ public class FishingBobberEntity extends Entity {
                             this.velocityY -= 0.2F;
                             this.playSound("random.splash", 0.25F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
                             float var41 = MathHelper.floor(this.getShape().minY);
-                            var38.addParticle("bubble", this.x, var41 + 1.0F, this.z, (int)(1.0F + this.width * 20.0F), this.width, 0.0, this.width, 0.2F);
-                            var38.addParticle("wake", this.x, var41 + 1.0F, this.z, (int)(1.0F + this.width * 20.0F), this.width, 0.0, this.width, 0.2F);
+                            var38.addParticle(
+                                ParticleType.WATER_BUBBLE, this.x, var41 + 1.0F, this.z, (int)(1.0F + this.width * 20.0F), this.width, 0.0, this.width, 0.2F
+                            );
+                            var38.addParticle(
+                                ParticleType.WATER_WAKE, this.x, var41 + 1.0F, this.z, (int)(1.0F + this.width * 20.0F), this.width, 0.0, this.width, 0.2F
+                            );
                             this.selfHitTimer = MathHelper.nextInt(this.random, 10, 30);
                         } else {
                             this.fishAngle = (float)(this.fishAngle + this.random.nextGaussian() * 4.0);
@@ -328,13 +333,13 @@ public class FishingBobberEntity extends Entity {
                             double var21 = MathHelper.floor(this.getShape().minY) + 1.0F;
                             double var23 = this.z + var45 * this.fishTravelTimer * 0.1F;
                             if (this.random.nextFloat() < 0.15F) {
-                                var38.addParticle("bubble", var19, var21 - 0.1F, var23, 1, var17, 0.1, var45, 0.0);
+                                var38.addParticle(ParticleType.WATER_BUBBLE, var19, var21 - 0.1F, var23, 1, var17, 0.1, var45, 0.0);
                             }
 
                             float var25 = var17 * 0.04F;
                             float var26 = var45 * 0.04F;
-                            var38.addParticle("wake", var19, var21, var23, 0, var26, 0.01, -var25, 1.0);
-                            var38.addParticle("wake", var19, var21, var23, 0, -var26, 0.01, var25, 1.0);
+                            var38.addParticle(ParticleType.WATER_WAKE, var19, var21, var23, 0, var26, 0.01, -var25, 1.0);
+                            var38.addParticle(ParticleType.WATER_WAKE, var19, var21, var23, 0, -var26, 0.01, var25, 1.0);
                         }
                     } else if (this.catchTimer > 0) {
                         this.catchTimer -= var40;
@@ -353,7 +358,7 @@ public class FishingBobberEntity extends Entity {
                             double var47 = this.x + MathHelper.sin(var44) * var46 * 0.1F;
                             double var48 = MathHelper.floor(this.getShape().minY) + 1.0F;
                             double var49 = this.z + MathHelper.cos(var44) * var46 * 0.1F;
-                            var38.addParticle("splash", var47, var48, var49, 2 + this.random.nextInt(2), 0.1F, 0.0, 0.1F, 0.0);
+                            var38.addParticle(ParticleType.WATER_SPLASH, var47, var48, var49, 2 + this.random.nextInt(2), 0.1F, 0.0, 0.1F, 0.0);
                         }
 
                         if (this.catchTimer <= 0) {

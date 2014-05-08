@@ -32,6 +32,7 @@ import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.Item;
@@ -173,8 +174,10 @@ public abstract class LivingEntity extends Entity {
             if (this.isInWall()) {
                 this.takeDamage(DamageSource.IN_WALL, 1.0F);
             } else if (!this.world.getWorldBorder().contains(this.getShape())) {
-                double var1 = this.world.getWorldBorder().getDistanceFrom(this);
-                this.takeDamage(DamageSource.IN_WALL, Math.max(1, MathHelper.floor(-var1 / 5.0)));
+                double var1 = this.world.getWorldBorder().getDistanceFrom(this) + this.world.getWorldBorder().getSafeZone();
+                if (var1 < 0.0) {
+                    this.takeDamage(DamageSource.IN_WALL, Math.max(1, MathHelper.floor(-var1 * this.world.getWorldBorder().getDamagePerBlock())));
+                }
             }
         }
 
@@ -193,7 +196,8 @@ public abstract class LivingEntity extends Entity {
                         float var3 = this.random.nextFloat() - this.random.nextFloat();
                         float var4 = this.random.nextFloat() - this.random.nextFloat();
                         float var5 = this.random.nextFloat() - this.random.nextFloat();
-                        this.world.addParticle("bubble", this.x + var3, this.y + var4, this.z + var5, this.velocityX, this.velocityY, this.velocityZ);
+                        this.world
+                            .addParticle(ParticleType.WATER_BUBBLE, this.x + var3, this.y + var4, this.z + var5, this.velocityX, this.velocityY, this.velocityZ);
                     }
 
                     this.takeDamage(DamageSource.DROWN, 2.0F);
@@ -279,7 +283,7 @@ public abstract class LivingEntity extends Entity {
                 double var6 = this.random.nextGaussian() * 0.02;
                 this.world
                     .addParticle(
-                        "explode",
+                        ParticleType.EXPLOSION_NORMAL,
                         this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
                         this.y + this.random.nextFloat() * this.height,
                         this.z + this.random.nextFloat() * this.width * 2.0F - this.width,
@@ -460,7 +464,7 @@ public abstract class LivingEntity extends Entity {
                 double var9 = (var11 >> 0 & 0xFF) / 255.0;
                 this.world
                     .addParticle(
-                        var12 ? "mobSpellAmbient" : "mobSpell",
+                        var12 ? ParticleType.SPELL_MOB_AMBIENT : ParticleType.SPELL_MOB,
                         this.x + (this.random.nextDouble() - 0.5) * this.width,
                         this.y + this.random.nextDouble() * this.height,
                         this.z + (this.random.nextDouble() - 0.5) * this.width,
@@ -701,7 +705,7 @@ public abstract class LivingEntity extends Entity {
             var6 = var6.rotateX(-this.pitch * (float) Math.PI / 180.0F);
             var6 = var6.rotateY(-this.yaw * (float) Math.PI / 180.0F);
             var6 = var6.add(this.x, this.y + this.getEyeHeight(), this.z);
-            this.world.addParticle("iconcrack_" + Item.getId(var1.getItem()), var6.x, var6.y, var6.z, var3.x, var3.y + 0.05, var3.z);
+            this.world.addParticle(ParticleType.ITEM_CRACK, var6.x, var6.y, var6.z, var3.x, var3.y + 0.05, var3.z, Item.getId(var1.getItem()));
         }
     }
 

@@ -13,6 +13,7 @@ import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.Item;
 import net.minecraft.item.SpawnEggItem;
 import net.minecraft.util.math.BlockPos;
@@ -210,7 +211,7 @@ public class PortalBlock extends TransparentBlock {
                 var16 = var3.nextFloat() * 2.0F * var11;
             }
 
-            var1.addParticle("portal", var5, var7, var9, var12, var14, var16);
+            var1.addParticle(ParticleType.PORTAL, var5, var7, var9, var12, var14, var16);
         }
     }
 

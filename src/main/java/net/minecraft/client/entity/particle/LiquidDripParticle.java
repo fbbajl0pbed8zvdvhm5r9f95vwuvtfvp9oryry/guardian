@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.material.Material;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -13,7 +14,7 @@ public class LiquidDripParticle extends Particle {
     private Material material;
     private int leakTime;
 
-    public LiquidDripParticle(World var1, double var2, double var4, double var6, Material var8) {
+    protected LiquidDripParticle(World var1, double var2, double var4, double var6, Material var8) {
         super(var1, var2, var4, var6, 0.0, 0.0, 0.0);
         this.velocityX = this.velocityY = this.velocityZ = 0.0;
         if (var8 == Material.WATER) {
@@ -81,7 +82,7 @@ public class LiquidDripParticle extends Particle {
         if (this.onGround) {
             if (this.material == Material.WATER) {
                 this.remove();
-                this.world.addParticle("splash", this.x, this.y, this.z, 0.0, 0.0, 0.0);
+                this.world.addParticle(ParticleType.WATER_SPLASH, this.x, this.y, this.z, 0.0, 0.0, 0.0);
             } else {
                 this.setTextureCoordinates(114);
             }

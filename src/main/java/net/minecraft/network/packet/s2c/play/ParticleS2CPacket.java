@@ -3,11 +3,12 @@ package net.minecraft.network.packet.s2c.play;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
 public class ParticleS2CPacket extends Packet {
-    private String type;
+    private ParticleType type;
     private float x;
     private float y;
     private float z;
@@ -16,11 +17,12 @@ public class ParticleS2CPacket extends Packet {
     private float velocityZ;
     private float velocityScale;
     private int count;
+    private int[] parameters;
 
     public ParticleS2CPacket() {
     }
 
-    public ParticleS2CPacket(String var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8, int var9) {
+    public ParticleS2CPacket(ParticleType var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8, int var9, int... var10) {
         this.type = var1;
         this.x = var2;
         this.y = var3;
@@ -30,11 +32,16 @@ public class ParticleS2CPacket extends Packet {
         this.velocityZ = var7;
         this.velocityScale = var8;
         this.count = var9;
+        this.parameters = var10;
     }
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.type = var1.readString(64);
+        this.type = ParticleType.byId(var1.readInt());
+        if (this.type == null) {
+            this.type = ParticleType.BARRIER;
+        }
+
         this.x = var1.readFloat();
         this.y = var1.readFloat();
         this.z = var1.readFloat();
@@ -43,11 +50,17 @@ public class ParticleS2CPacket extends Packet {
         this.velocityZ = var1.readFloat();
         this.velocityScale = var1.readFloat();
         this.count = var1.readInt();
+        int var2 = this.type.getParameterCount();
+        this.parameters = new int[var2];
+
+        for (int var3 = 0; var3 < var2; var3++) {
+            this.parameters[var3] = var1.readVarInt();
+        }
     }
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeString(this.type);
+        var1.writeInt(this.type.getId());
         var1.writeFloat(this.x);
         var1.writeFloat(this.y);
         var1.writeFloat(this.z);
@@ -56,10 +69,14 @@ public class ParticleS2CPacket extends Packet {
         var1.writeFloat(this.velocityZ);
         var1.writeFloat(this.velocityScale);
         var1.writeInt(this.count);
+
+        for (int var5 : this.parameters) {
+            var1.writeVarInt(var5);
+        }
     }
 
     @Environment(EnvType.CLIENT)
-    public String getType() {
+    public ParticleType getType() {
         return this.type;
     }
 
@@ -101,6 +118,11 @@ public class ParticleS2CPacket extends Packet {
     @Environment(EnvType.CLIENT)
     public int getCount() {
         return this.count;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int[] getParameters() {
+        return this.parameters;
     }
 
     public void handle(ClientPlayPacketHandler var1) {

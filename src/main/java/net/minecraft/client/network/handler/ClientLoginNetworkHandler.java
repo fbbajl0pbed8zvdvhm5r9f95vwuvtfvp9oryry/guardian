@@ -1,5 +1,6 @@
 package net.minecraft.client.network.handler;
 
+import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.exceptions.AuthenticationException;
 import com.mojang.authlib.exceptions.AuthenticationUnavailableException;
 import com.mojang.authlib.exceptions.InvalidCredentialsException;
@@ -30,6 +31,7 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketHandler {
     private final Minecraft minecraft;
     private final Screen screen;
     private final Connection connection;
+    private GameProfile profile;
 
     public ClientLoginNetworkHandler(Connection var1, Minecraft var2, Screen var3) {
         this.connection = var1;
@@ -67,6 +69,7 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketHandler {
 
     @Override
     public void handleLoginSuccess(LoginSuccessS2CPacket var1) {
+        this.profile = var1.getProfile();
         this.connection.setProtocol(NetworkProtocol.PLAY);
     }
 
@@ -79,7 +82,7 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketHandler {
     public void changeProtocol(NetworkProtocol var1, NetworkProtocol var2) {
         LOGGER.debug("Switching protocol from " + var1 + " to " + var2);
         if (var2 == NetworkProtocol.PLAY) {
-            this.connection.setListener(new ClientPlayNetworkHandler(this.minecraft, this.screen, this.connection));
+            this.connection.setListener(new ClientPlayNetworkHandler(this.minecraft, this.screen, this.connection, this.profile));
         }
     }
 

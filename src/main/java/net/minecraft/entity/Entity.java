@@ -19,6 +19,7 @@ import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
@@ -300,13 +301,15 @@ public abstract class Entity {
             if (var5.getRenderType() != -1) {
                 this.world
                     .addParticle(
-                        "blockcrack_" + Block.getId(var5) + "_" + this.world.getBlockMetadata(var4),
+                        ParticleType.BLOCK_CRACK,
                         this.x + (this.random.nextFloat() - 0.5) * this.width,
                         this.getShape().minY + 0.1,
                         this.z + (this.random.nextFloat() - 0.5) * this.width,
                         -this.velocityX * 4.0,
                         1.5,
-                        -this.velocityZ * 4.0
+                        -this.velocityZ * 4.0,
+                        Block.getId(var5),
+                        this.world.getBlockMetadata(var4)
                     );
             }
         }
@@ -738,14 +741,20 @@ public abstract class Entity {
             float var5 = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
             this.world
                 .addParticle(
-                    "bubble", this.x + var4, var2 + 1.0F, this.z + var5, this.velocityX, this.velocityY - this.random.nextFloat() * 0.2F, this.velocityZ
+                    ParticleType.WATER_BUBBLE,
+                    this.x + var4,
+                    var2 + 1.0F,
+                    this.z + var5,
+                    this.velocityX,
+                    this.velocityY - this.random.nextFloat() * 0.2F,
+                    this.velocityZ
                 );
         }
 
         for (int var6 = 0; var6 < 1.0F + this.width * 20.0F; var6++) {
             float var7 = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
             float var8 = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
-            this.world.addParticle("splash", this.x + var7, var2 + 1.0F, this.z + var8, this.velocityX, this.velocityY, this.velocityZ);
+            this.world.addParticle(ParticleType.WATER_SPLASH, this.x + var7, var2 + 1.0F, this.z + var8, this.velocityX, this.velocityY, this.velocityZ);
         }
     }
 

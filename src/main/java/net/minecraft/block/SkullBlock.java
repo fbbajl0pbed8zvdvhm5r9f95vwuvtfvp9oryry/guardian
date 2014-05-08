@@ -17,6 +17,7 @@ import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.boss.WitherEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -215,7 +216,7 @@ public class SkullBlock extends BlockWithBlockEntity {
 
                         for (int var19 = 0; var19 < 120; var19++) {
                             var1.addParticle(
-                                "snowballpoof",
+                                ParticleType.SNOWBALL,
                                 var9.getX() + var1.random.nextDouble(),
                                 var9.getY() - 2 + var1.random.nextDouble() * 3.9,
                                 var9.getZ() + var1.random.nextDouble(),

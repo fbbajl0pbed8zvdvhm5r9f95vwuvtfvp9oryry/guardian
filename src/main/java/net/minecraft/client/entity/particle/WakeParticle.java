@@ -6,7 +6,7 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class WakeParticle extends Particle {
-    public WakeParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
+    protected WakeParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
         super(var1, var2, var4, var6, 0.0, 0.0, 0.0);
         this.velocityX *= 0.3F;
         this.velocityY = Math.random() * 0.2F + 0.1F;

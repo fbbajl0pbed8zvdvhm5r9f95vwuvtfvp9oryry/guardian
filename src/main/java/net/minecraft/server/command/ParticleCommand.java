@@ -3,6 +3,7 @@ package net.minecraft.server.command;
 import java.util.List;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
@@ -72,20 +73,19 @@ public class ParticleCommand extends AbstractCommand {
         }
 
         boolean var3 = false;
+        ParticleType var4 = null;
 
-        for (String var7 : BASIC_TYPES) {
-            if (var2[0].equals(var7)) {
-                var3 = true;
-                break;
-            }
-        }
-
-        if (!var3) {
-            for (String var34 : COMPLEX_TYPES) {
-                if (var2[0].startsWith(var34)) {
+        for (ParticleType var8 : ParticleType.values()) {
+            if (var8.hasParameters()) {
+                if (var2[0].startsWith(var8.getKey())) {
                     var3 = true;
+                    var4 = var8;
                     break;
                 }
+            } else if (var2[0].equals(var8.getKey())) {
+                var3 = true;
+                var4 = var8;
+                break;
             }
         }
 
@@ -93,41 +93,54 @@ public class ParticleCommand extends AbstractCommand {
             throw new IncorrectUsageException("commands.particle.notFound", var2[0]);
         }
 
-        double var30 = var1.getCommandSourceBlockPos().getX() + 0.5;
-        double var33 = var1.getCommandSourceBlockPos().getY() + 0.5;
-        double var8 = var1.getCommandSourceBlockPos().getZ() + 0.5;
-        Entity var10 = var1.asEntity();
-        if (var10 != null) {
-            var30 = var10.x;
-            var33 = var10.y;
-            var8 = var10.z;
+        double var35 = var1.getCommandSourceBlockPos().getX() + 0.5;
+        double var36 = var1.getCommandSourceBlockPos().getY() + 0.5;
+        double var9 = var1.getCommandSourceBlockPos().getZ() + 0.5;
+        Entity var11 = var1.asEntity();
+        if (var11 != null) {
+            var35 = var11.x;
+            var36 = var11.y;
+            var9 = var11.z;
         }
 
         if (var2.length > 9) {
-            LivingEntity var11 = (LivingEntity)parseEntity(var1, var2[9], LivingEntity.class);
-            var30 = var11.x;
-            var33 = var11.y;
-            var8 = var11.z;
+            LivingEntity var12 = (LivingEntity)parseEntity(var1, var2[9], LivingEntity.class);
+            var35 = var12.x;
+            var36 = var12.y;
+            var9 = var12.z;
         }
 
-        String var35 = var2[0];
-        double var12 = (float)parseCoordinate(var30, var2[1], true);
-        double var14 = (float)parseCoordinate(var33, var2[2], true);
-        double var16 = (float)parseCoordinate(var8, var2[3], true);
-        double var18 = (float)parseDouble(var2[4]);
-        double var20 = (float)parseDouble(var2[5]);
-        double var22 = (float)parseDouble(var2[6]);
-        double var24 = (float)parseDouble(var2[7]);
-        int var26 = 0;
+        String var37 = var2[0];
+        double var13 = (float)parseCoordinate(var35, var2[1], true);
+        double var15 = (float)parseCoordinate(var36, var2[2], true);
+        double var17 = (float)parseCoordinate(var9, var2[3], true);
+        double var19 = (float)parseDouble(var2[4]);
+        double var21 = (float)parseDouble(var2[5]);
+        double var23 = (float)parseDouble(var2[6]);
+        double var25 = (float)parseDouble(var2[7]);
+        int var27 = 0;
         if (var2.length > 8) {
-            var26 = parseInt(var2[8], 0);
+            var27 = parseInt(var2[8], 0);
         }
 
-        World var27 = var1.getCommandSourceWorld();
-        if (var27 instanceof ServerWorld) {
-            ServerWorld var28 = (ServerWorld)var27;
-            var28.addParticle(var35, var12, var14, var16, var26, var18, var20, var22, var24);
-            sendSuccess(var1, this, "commands.particle.success", var35, Math.max(var26, 1));
+        World var28 = var1.getCommandSourceWorld();
+        if (var28 instanceof ServerWorld) {
+            ServerWorld var29 = (ServerWorld)var28;
+            int[] var30 = new int[var4.getParameterCount()];
+            if (var4.hasParameters()) {
+                String[] var31 = var2[0].split("_", 3);
+
+                for (int var32 = 1; var32 < var31.length; var32++) {
+                    try {
+                        var30[var32 - 1] = Integer.parseInt(var31[var32]);
+                    } catch (NumberFormatException var34) {
+                        throw new IncorrectUsageException("commands.particle.notFound", var2[0]);
+                    }
+                }
+            }
+
+            var29.addParticle(var4, var13, var15, var17, var27, var19, var21, var23, var25, var30);
+            sendSuccess(var1, this, "commands.particle.success", var37, Math.max(var27, 1));
         }
     }
 

@@ -20,6 +20,7 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.entity.projectile.PotionEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -149,7 +150,7 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
             for (int var2 = 0; var2 < this.random.nextInt(35) + 10; var2++) {
                 this.world
                     .addParticle(
-                        "witchMagic",
+                        ParticleType.SPELL_WITCH,
                         this.x + this.random.nextGaussian() * 0.13F,
                         this.getShape().maxY + 0.5 + this.random.nextGaussian() * 0.13F,
                         this.z + this.random.nextGaussian() * 0.13F,

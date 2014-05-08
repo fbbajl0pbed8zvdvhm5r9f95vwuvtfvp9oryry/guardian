@@ -15,7 +15,7 @@ public interface WorldEventListener {
 
     void playSound(PlayerEntity playerEntity, String string, double d, double e, double f, float g, float h);
 
-    void addParticle(String string, double d, double e, double f, double g, double h, double i);
+    void addParticle(int i, boolean bl, double d, double e, double f, double g, double h, double j, int... is);
 
     void notifyEntityAdded(Entity entity);
 

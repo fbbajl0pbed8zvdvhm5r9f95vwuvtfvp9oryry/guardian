@@ -7,6 +7,7 @@ import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.math.BlockPos;
@@ -166,7 +167,7 @@ public abstract class ProjectileEntity extends Entity {
                     float var20 = 0.25F;
                     this.world
                         .addParticle(
-                            "bubble",
+                            ParticleType.WATER_BUBBLE,
                             this.x - this.velocityX * var20,
                             this.y - this.velocityY * var20,
                             this.z - this.velocityZ * var20,
@@ -185,7 +186,7 @@ public abstract class ProjectileEntity extends Entity {
             this.velocityX *= var18;
             this.velocityY *= var18;
             this.velocityZ *= var18;
-            this.world.addParticle("smoke", this.x, this.y + 0.5, this.z, 0.0, 0.0, 0.0);
+            this.world.addParticle(ParticleType.SMOKE_NORMAL, this.x, this.y + 0.5, this.z, 0.0, 0.0, 0.0);
             this.setPosition(this.x, this.y, this.z);
         } else {
             this.remove();

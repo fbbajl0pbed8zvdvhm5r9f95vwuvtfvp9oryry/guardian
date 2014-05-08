@@ -60,6 +60,7 @@ import net.minecraft.network.packet.c2s.play.PlayerInteractEntityC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInteractEntityC2SPacket__Action;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerMovementActionC2SPacket;
+import net.minecraft.network.packet.c2s.play.PlayerSpectateC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerUseC2SPacket;
 import net.minecraft.network.packet.c2s.play.SelectSlotC2SPacket;
 import net.minecraft.network.packet.c2s.play.SignUpdateC2SPacket;
@@ -72,6 +73,7 @@ import net.minecraft.network.packet.s2c.play.InventoryMenuSlotContentS2CPacket;
 import net.minecraft.network.packet.s2c.play.KeepAliveS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerMoveS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerMoveS2CPacket__Argument;
+import net.minecraft.network.packet.s2c.play.PlayerRespawnS2CPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.PlayerBanEntry;
 import net.minecraft.server.command.source.CommandExecutor;
@@ -465,6 +467,54 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
             this.player.useItemCooldown = false;
             if (!ItemStack.matches(this.player.inventory.getSelectedItem(), var1.getItemInHand())) {
                 this.sendPacket(new InventoryMenuSlotContentS2CPacket(this.player.menu.networkId, var9.index, this.player.inventory.getSelectedItem()));
+            }
+        }
+    }
+
+    @Override
+    public void handlePlayerSpectate(PlayerSpectateC2SPacket var1) {
+        if (this.player.isSpectator()) {
+            Entity var2 = null;
+
+            for (ServerWorld var6 : this.server.worlds) {
+                if (var6 != null) {
+                    var2 = var1.getSpectateTarget(var6);
+                    if (var2 != null) {
+                        break;
+                    }
+                }
+            }
+
+            if (var2 != null) {
+                this.player.setCamera(this.player);
+                this.player.startRiding(null);
+                if (var2.world != this.player.world) {
+                    ServerWorld var7 = this.player.getServerWorld();
+                    ServerWorld var8 = (ServerWorld)var2.world;
+                    this.player.dimension = var2.dimension;
+                    this.sendPacket(
+                        new PlayerRespawnS2CPacket(
+                            this.player.dimension, var7.getDifficulty(), var7.getData().getGeneratorType(), this.player.interactionManager.getGameMode()
+                        )
+                    );
+                    var7.removeEntityNow(this.player);
+                    this.player.removed = false;
+                    this.player.setPositionAndAngles(var2.x, var2.y, var2.z, var2.yaw, var2.pitch);
+                    if (this.player.isAlive()) {
+                        var7.tickEntity(this.player, false);
+                        var8.addEntity(this.player);
+                        var8.tickEntity(this.player, false);
+                    }
+
+                    this.player.setWorld(var8);
+                    this.server.getPlayerManager().onChangedDimension(this.player, var7);
+                    this.player.teleport(var2.x, var2.y, var2.z);
+                    this.player.interactionManager.setWorld(var8);
+                    this.server.getPlayerManager().sendWorldInfo(this.player, var8);
+                    this.server.getPlayerManager().sendPlayerInfo(this.player);
+                } else {
+                    this.player.teleport(var2.x, var2.y, var2.z);
+                }
             }
         }
     }

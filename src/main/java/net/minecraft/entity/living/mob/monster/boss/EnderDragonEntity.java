@@ -20,6 +20,7 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.monster.Monster;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -113,7 +114,7 @@ public class EnderDragonEntity extends MobEntity implements Monster, Boss, Ender
             float var29 = (this.random.nextFloat() - 0.5F) * 8.0F;
             float var34 = (this.random.nextFloat() - 0.5F) * 4.0F;
             float var35 = (this.random.nextFloat() - 0.5F) * 8.0F;
-            this.world.addParticle("largeexplode", this.x + var29, this.y + 2.0 + var34, this.z + var35, 0.0, 0.0, 0.0);
+            this.world.addParticle(ParticleType.EXPLOSION_LARGE, this.x + var29, this.y + 2.0 + var34, this.z + var35, 0.0, 0.0, 0.0);
         } else {
             this.tickEndCrystalInteraction();
             float var27 = 0.2F / (MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ) * 10.0F + 1.0F);
@@ -421,7 +422,7 @@ public class EnderDragonEntity extends MobEntity implements Monster, Boss, Ender
             double var16 = var1.minX + (var1.maxX - var1.minX) * this.random.nextFloat();
             double var17 = var1.minY + (var1.maxY - var1.minY) * this.random.nextFloat();
             double var14 = var1.minZ + (var1.maxZ - var1.minZ) * this.random.nextFloat();
-            this.world.addParticle("largeexplode", var16, var17, var14, 0.0, 0.0, 0.0);
+            this.world.addParticle(ParticleType.EXPLOSION_LARGE, var16, var17, var14, 0.0, 0.0, 0.0);
         }
 
         return var8;
@@ -468,7 +469,7 @@ public class EnderDragonEntity extends MobEntity implements Monster, Boss, Ender
             float var1 = (this.random.nextFloat() - 0.5F) * 8.0F;
             float var2 = (this.random.nextFloat() - 0.5F) * 4.0F;
             float var3 = (this.random.nextFloat() - 0.5F) * 8.0F;
-            this.world.addParticle("hugeexplosion", this.x + var1, this.y + 2.0 + var2, this.z + var3, 0.0, 0.0, 0.0);
+            this.world.addParticle(ParticleType.EXPLOSION_HUGE, this.x + var1, this.y + 2.0 + var2, this.z + var3, 0.0, 0.0, 0.0);
         }
 
         if (!this.world.isClient) {

@@ -30,12 +30,14 @@ import net.minecraft.network.packet.s2c.play.GameEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.LoginS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerAbilitiesS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerInfoS2CPacket;
+import net.minecraft.network.packet.s2c.play.PlayerInfoS2CPacket__Action;
 import net.minecraft.network.packet.s2c.play.PlayerRespawnS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerXpS2CPacket;
 import net.minecraft.network.packet.s2c.play.SelectSlotS2CPacket;
 import net.minecraft.network.packet.s2c.play.SpawnPointS2CPacket;
 import net.minecraft.network.packet.s2c.play.TeamS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldBorderS2CPacket;
+import net.minecraft.network.packet.s2c.play.WorldBorderS2CPacket__Type;
 import net.minecraft.network.packet.s2c.play.WorldTimeS2CPacket;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.team.AbstractTeam;
@@ -222,16 +224,16 @@ public abstract class PlayerManager {
     }
 
     public void add(ServerPlayerEntity var1) {
-        this.sendPacket(new PlayerInfoS2CPacket(var1.getName(), true, 1000));
         this.players.add(var1);
         this.playersByUuid.put(var1.getUuid(), var1);
+        this.sendPacket(new PlayerInfoS2CPacket(PlayerInfoS2CPacket__Action.ADD_PLAYER, var1));
         ServerWorld var2 = this.server.getWorld(var1.dimension);
         var2.addEntity(var1);
         this.onChangedDimension(var1, null);
 
         for (int var3 = 0; var3 < this.players.size(); var3++) {
             ServerPlayerEntity var4 = (ServerPlayerEntity)this.players.get(var3);
-            var1.networkHandler.sendPacket(new PlayerInfoS2CPacket(var4.getName(), true, var4.ping));
+            var1.networkHandler.sendPacket(new PlayerInfoS2CPacket(PlayerInfoS2CPacket__Action.ADD_PLAYER, var4));
         }
     }
 
@@ -253,7 +255,7 @@ public abstract class PlayerManager {
         this.players.remove(var1);
         this.playersByUuid.remove(var1.getUuid());
         this.stats.remove(var1.getUuid());
-        this.sendPacket(new PlayerInfoS2CPacket(var1.getName(), false, 9999));
+        this.sendPacket(new PlayerInfoS2CPacket(PlayerInfoS2CPacket__Action.REMOVE_PLAYER, var1));
     }
 
     public String canLogin(SocketAddress var1, GameProfile var2) {
@@ -399,15 +401,15 @@ public abstract class PlayerManager {
         float var11 = var1.yaw;
         var3.profiler.push("moving");
         if (var1.dimension == -1) {
-            var5 /= var9;
-            var7 /= var9;
+            var5 = MathHelper.clamp(var5 / var9, var4.getWorldBorder().getMinX() + 16.0, var4.getWorldBorder().getMaxX() - 16.0);
+            var7 = MathHelper.clamp(var7 / var9, var4.getWorldBorder().getMinZ() + 16.0, var4.getWorldBorder().getMaxZ() - 16.0);
             var1.setPositionAndAngles(var5, var1.y, var7, var1.yaw, var1.pitch);
             if (var1.isAlive()) {
                 var3.tickEntity(var1, false);
             }
         } else if (var1.dimension == 0) {
-            var5 *= var9;
-            var7 *= var9;
+            var5 = MathHelper.clamp(var5 * var9, var4.getWorldBorder().getMinX() + 16.0, var4.getWorldBorder().getMaxX() - 16.0);
+            var7 = MathHelper.clamp(var7 * var9, var4.getWorldBorder().getMinZ() + 16.0, var4.getWorldBorder().getMaxZ() - 16.0);
             var1.setPositionAndAngles(var5, var1.y, var7, var1.yaw, var1.pitch);
             if (var1.isAlive()) {
                 var3.tickEntity(var1, false);
@@ -454,7 +456,7 @@ public abstract class PlayerManager {
 
         if (this.pingUpdateTime < this.players.size()) {
             ServerPlayerEntity var1 = (ServerPlayerEntity)this.players.get(this.pingUpdateTime);
-            this.sendPacket(new PlayerInfoS2CPacket(var1.getName(), true, var1.ping));
+            this.sendPacket(new PlayerInfoS2CPacket(PlayerInfoS2CPacket__Action.UPDATE_PING, var1));
         }
     }
 
@@ -622,7 +624,7 @@ public abstract class PlayerManager {
 
     public void sendWorldInfo(ServerPlayerEntity var1, ServerWorld var2) {
         WorldBorder var3 = this.server.worlds[0].getWorldBorder();
-        var1.networkHandler.sendPacket(new WorldBorderS2CPacket(var3));
+        var1.networkHandler.sendPacket(new WorldBorderS2CPacket(var3, WorldBorderS2CPacket__Type.INITIALIZE));
         var1.networkHandler.sendPacket(new WorldTimeS2CPacket(var2.getTime(), var2.getTimeOfDay(), var2.getGameRules().getBoolean("doDaylightCycle")));
         if (var2.isRaining()) {
             var1.networkHandler.sendPacket(new GameEventS2CPacket(1, 0.0F));

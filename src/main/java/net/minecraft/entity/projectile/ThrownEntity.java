@@ -9,6 +9,7 @@ import net.minecraft.entity.Dispensable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -205,7 +206,7 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
                 float var21 = 0.25F;
                 this.world
                     .addParticle(
-                        "bubble",
+                        ParticleType.WATER_BUBBLE,
                         this.x - this.velocityX * var21,
                         this.y - this.velocityY * var21,
                         this.z - this.velocityZ * var21,

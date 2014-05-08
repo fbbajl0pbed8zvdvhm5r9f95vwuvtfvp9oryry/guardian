@@ -29,6 +29,7 @@ import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.monster.MonsterEntity;
 import net.minecraft.entity.living.mob.monster.RangedAttackMob;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.item.Items;
@@ -170,7 +171,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob, Boss
             double var7 = this.getHeadZ(var24);
             this.world
                 .addParticle(
-                    "smoke",
+                    ParticleType.SMOKE_NORMAL,
                     var26 + this.random.nextGaussian() * 0.3F,
                     var5 + this.random.nextGaussian() * 0.3F,
                     var7 + this.random.nextGaussian() * 0.3F,
@@ -181,7 +182,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob, Boss
             if (var22 && this.world.random.nextInt(4) == 0) {
                 this.world
                     .addParticle(
-                        "mobSpell",
+                        ParticleType.SPELL_MOB,
                         var26 + this.random.nextGaussian() * 0.3F,
                         var5 + this.random.nextGaussian() * 0.3F,
                         var7 + this.random.nextGaussian() * 0.3F,
@@ -196,7 +197,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob, Boss
             for (int var25 = 0; var25 < 3; var25++) {
                 this.world
                     .addParticle(
-                        "mobSpell",
+                        ParticleType.SPELL_MOB,
                         this.x + this.random.nextGaussian() * 1.0,
                         this.y + this.random.nextFloat() * 3.3F,
                         this.z + this.random.nextGaussian() * 1.0,

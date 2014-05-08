@@ -11,13 +11,9 @@ public class EmitterParticle extends Particle {
     private Entity target;
     private int age;
     private int lifetime;
-    private String type;
+    private int type;
 
-    public EmitterParticle(World var1, Entity var2) {
-        this(var1, var2, "crit");
-    }
-
-    public EmitterParticle(World var1, Entity var2, String var3) {
+    public EmitterParticle(World var1, Entity var2, int var3) {
         super(var1, var2.x, var2.getShape().minY + var2.height / 2.0F, var2.z, var2.velocityX, var2.velocityY, var2.velocityZ);
         this.target = var2;
         this.lifetime = 3;
@@ -39,7 +35,7 @@ public class EmitterParticle extends Particle {
                 double var8 = this.target.x + var2 * this.target.width / 4.0;
                 double var10 = this.target.getShape().minY + this.target.height / 2.0F + var4 * this.target.height / 4.0;
                 double var12 = this.target.z + var6 * this.target.width / 4.0;
-                this.world.addParticle(this.type, var8, var10, var12, var2, var4 + 0.2, var6);
+                this.world.addParticle(this.type, false, var8, var10, var12, var2, var4 + 0.2, var6);
             }
         }
 

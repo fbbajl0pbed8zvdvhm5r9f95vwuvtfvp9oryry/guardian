@@ -17,7 +17,7 @@ public class LargeExplosionParticle extends Particle {
     private TextureManager textureManager;
     private float scaleFactor;
 
-    public LargeExplosionParticle(TextureManager var1, World var2, double var3, double var5, double var7, double var9, double var11, double var13) {
+    protected LargeExplosionParticle(TextureManager var1, World var2, double var3, double var5, double var7, double var9, double var11, double var13) {
         super(var2, var3, var5, var7, 0.0, 0.0, 0.0);
         this.textureManager = var1;
         this.maxAge = 6 + this.random.nextInt(4);

@@ -14,6 +14,7 @@ import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -139,7 +140,7 @@ public class DyeItem extends Item {
                 double var7 = random.nextGaussian() * 0.02;
                 double var9 = random.nextGaussian() * 0.02;
                 var0.addParticle(
-                    "happyVillager",
+                    ParticleType.VILLAGER_HAPPY,
                     var1.getX() + random.nextFloat(),
                     var1.getY() + random.nextFloat() * var3.getMaxY(),
                     var1.getZ() + random.nextFloat(),

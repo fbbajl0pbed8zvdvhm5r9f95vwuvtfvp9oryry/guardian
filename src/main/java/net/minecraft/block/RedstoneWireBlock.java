@@ -18,6 +18,7 @@ import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
@@ -433,7 +434,7 @@ public class RedstoneWireBlock extends Block {
                 var14 = 0.0F;
             }
 
-            var1.addParticle("reddust", var5, var7, var9, var12, var13, var14);
+            var1.addParticle(ParticleType.REDSTONE, var5, var7, var9, var12, var13, var14);
         }
     }
 

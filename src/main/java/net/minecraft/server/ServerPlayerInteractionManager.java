@@ -11,6 +11,8 @@ import net.minecraft.inventory.menu.LockableMenuProvider;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.SwordItem;
 import net.minecraft.network.packet.s2c.play.BlockUpdateS2CPacket;
+import net.minecraft.network.packet.s2c.play.PlayerInfoS2CPacket;
+import net.minecraft.network.packet.s2c.play.PlayerInfoS2CPacket__Action;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -39,6 +41,7 @@ public class ServerPlayerInteractionManager {
         this.gameMode = var1;
         var1.apply(this.player.abilities);
         this.player.syncAbilities();
+        this.player.server.getPlayerManager().sendPacket(new PlayerInfoS2CPacket(PlayerInfoS2CPacket__Action.UPDATE_GAME_MODE, this.player));
     }
 
     public WorldSettings__GameMode getGameMode() {

@@ -8,7 +8,7 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class SuspendedParticle extends Particle {
-    public SuspendedParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
+    protected SuspendedParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
         super(var1, var2, var4 - 0.125, var6, var8, var10, var12);
         this.red = 0.4F;
         this.green = 0.4F;

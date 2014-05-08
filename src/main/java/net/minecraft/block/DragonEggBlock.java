@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.FallingBlockEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.Item;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -88,7 +89,7 @@ public class DragonEggBlock extends Block {
                             double var12 = var4.getX() + (var2.getX() - var4.getX()) * var7 + (var1.random.nextDouble() - 0.5) * 1.0 + 0.5;
                             double var14 = var4.getY() + (var2.getY() - var4.getY()) * var7 + var1.random.nextDouble() * 1.0 - 0.5;
                             double var16 = var4.getZ() + (var2.getZ() - var4.getZ()) * var7 + (var1.random.nextDouble() - 0.5) * 1.0 + 0.5;
-                            var1.addParticle("portal", var12, var14, var16, var9, var10, var11);
+                            var1.addParticle(ParticleType.PORTAL, var12, var14, var16, var9, var10, var11);
                         }
                     }
 

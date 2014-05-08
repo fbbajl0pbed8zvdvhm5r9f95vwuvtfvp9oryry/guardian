@@ -20,6 +20,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.Item;
@@ -114,7 +115,7 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
         double var4 = var2.getX() + 0.4F + var3.nextFloat() * 0.2F;
         double var6 = var2.getY() + 0.7F + var3.nextFloat() * 0.3F;
         double var8 = var2.getZ() + 0.4F + var3.nextFloat() * 0.2F;
-        var1.addParticle("smoke", var4, var6, var8, 0.0, 0.0, 0.0);
+        var1.addParticle(ParticleType.SMOKE_NORMAL, var4, var6, var8, 0.0, 0.0, 0.0);
     }
 
     @Override

@@ -8,7 +8,7 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class BarrierParticle extends Particle {
-    public BarrierParticle(World var1, double var2, double var4, double var6, Item var8) {
+    protected BarrierParticle(World var1, double var2, double var4, double var6, Item var8) {
         super(var1, var2, var4, var6, 0.0, 0.0, 0.0);
         this.setTexture(var8.getSprite(0));
         this.red = this.green = this.blue = 1.0F;

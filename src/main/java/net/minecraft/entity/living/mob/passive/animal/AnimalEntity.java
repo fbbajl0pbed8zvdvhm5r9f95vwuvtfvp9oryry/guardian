@@ -7,6 +7,7 @@ import net.minecraft.entity.SpawnableEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -40,20 +41,19 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
 
         if (this.inLoveTimer > 0) {
             this.inLoveTimer--;
-            String var1 = "heart";
             if (this.inLoveTimer % 10 == 0) {
-                double var2 = this.random.nextGaussian() * 0.02;
-                double var4 = this.random.nextGaussian() * 0.02;
-                double var6 = this.random.nextGaussian() * 0.02;
+                double var1 = this.random.nextGaussian() * 0.02;
+                double var3 = this.random.nextGaussian() * 0.02;
+                double var5 = this.random.nextGaussian() * 0.02;
                 this.world
                     .addParticle(
-                        var1,
+                        ParticleType.HEART,
                         this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
                         this.y + 0.5 + this.random.nextFloat() * this.height,
                         this.z + this.random.nextFloat() * this.width * 2.0F - this.width,
-                        var2,
-                        var4,
-                        var6
+                        var1,
+                        var3,
+                        var5
                     );
             }
         }
@@ -175,7 +175,7 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
                 double var7 = this.random.nextGaussian() * 0.02;
                 this.world
                     .addParticle(
-                        "heart",
+                        ParticleType.HEART,
                         this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
                         this.y + 0.5 + this.random.nextFloat() * this.height,
                         this.z + this.random.nextFloat() * this.width * 2.0F - this.width,

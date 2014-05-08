@@ -23,6 +23,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.monster.Monster;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -116,13 +117,15 @@ public class IronGolemEntity extends GolemEntity {
             if (var4.getMaterial() != Material.AIR) {
                 this.world
                     .addParticle(
-                        "blockcrack_" + Block.getId(var4) + "_" + this.world.getBlockMetadata(new BlockPos(var1, var2, var3)),
+                        ParticleType.BLOCK_CRACK,
                         this.x + (this.random.nextFloat() - 0.5) * this.width,
                         this.getShape().minY + 0.1,
                         this.z + (this.random.nextFloat() - 0.5) * this.width,
                         4.0 * (this.random.nextFloat() - 0.5),
                         0.5,
-                        (this.random.nextFloat() - 0.5) * 4.0
+                        (this.random.nextFloat() - 0.5) * 4.0,
+                        Block.getId(var4),
+                        this.world.getBlockMetadata(new BlockPos(var1, var2, var3))
                     );
             }
         }

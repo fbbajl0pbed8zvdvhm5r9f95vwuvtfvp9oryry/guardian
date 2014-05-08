@@ -228,7 +228,10 @@ public class PistonBaseBlock extends Block {
                     }
                 }
 
-                if (!var9) {
+                if (!var9
+                    && var8.getMaterial() != Material.AIR
+                    && canMoveBlock(var8, var1, var7, false)
+                    && (var8.getPistonMoveBehavior() == 0 || var8 == Blocks.PISTON || var8 == Blocks.STICKY_PISTON)) {
                     this.move(var1, var2, var5, false);
                 }
             } else {

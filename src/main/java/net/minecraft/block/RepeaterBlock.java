@@ -12,6 +12,7 @@ import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
@@ -170,7 +171,7 @@ public class RepeaterBlock extends DiodeBlock {
                 }
             }
 
-            var1.addParticle("reddust", var6 + var12, var8, var10 + var14, 0.0, 0.0, 0.0);
+            var1.addParticle(ParticleType.REDSTONE, var6 + var12, var8, var10 + var14, 0.0, 0.0, 0.0);
         }
     }
 

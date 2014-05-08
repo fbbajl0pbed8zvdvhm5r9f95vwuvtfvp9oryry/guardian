@@ -9,6 +9,7 @@ import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.world.color.FoliageColors;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -179,7 +180,7 @@ public abstract class AbstractLeavesBlock extends TranslucentBlock {
             double var4 = var2.getX() + var3.nextFloat();
             double var6 = var2.getY() - 0.05;
             double var8 = var2.getZ() + var3.nextFloat();
-            var1.addParticle("dripWater", var4, var6, var8, 0.0, 0.0, 0.0);
+            var1.addParticle(ParticleType.DRIP_WATER, var4, var6, var8, 0.0, 0.0, 0.0);
         }
     }
 

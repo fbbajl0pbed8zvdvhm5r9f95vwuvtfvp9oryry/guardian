@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.Item;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -109,7 +110,7 @@ public class RedstoneTorchBlock extends TorchBlock {
                         double var7 = var2.getX() + var3.nextDouble() * 0.6 + 0.2;
                         double var9 = var2.getY() + var3.nextDouble() * 0.6 + 0.2;
                         double var11 = var2.getZ() + var3.nextDouble() * 0.6 + 0.2;
-                        var1.addParticle("smoke", var7, var9, var11, 0.0, 0.0, 0.0);
+                        var1.addParticle(ParticleType.SMOKE_NORMAL, var7, var9, var11, 0.0, 0.0, 0.0);
                     }
                 }
             }
@@ -155,9 +156,9 @@ public class RedstoneTorchBlock extends TorchBlock {
             double var13 = 0.27F;
             if (var4.getAxis().isHorizontal()) {
                 Direction var15 = var4.getOpposite();
-                var1.addParticle("reddust", var5 + var13 * var15.getOffsetX(), var7 + var11, var9 + var13 * var15.getOffsetZ(), 0.0, 0.0, 0.0);
+                var1.addParticle(ParticleType.REDSTONE, var5 + var13 * var15.getOffsetX(), var7 + var11, var9 + var13 * var15.getOffsetZ(), 0.0, 0.0, 0.0);
             } else {
-                var1.addParticle("reddust", var5, var7, var9, 0.0, 0.0, 0.0);
+                var1.addParticle(ParticleType.REDSTONE, var5, var7, var9, 0.0, 0.0, 0.0);
             }
         }
     }

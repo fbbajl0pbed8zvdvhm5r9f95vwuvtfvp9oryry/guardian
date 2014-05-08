@@ -6,6 +6,7 @@ import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.MessageToByteEncoder;
 import java.io.IOException;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.AddPlayerS2CPacket;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.Marker;
@@ -27,7 +28,16 @@ public class PacketEncoder extends MessageToByteEncoder {
 
         PacketByteBuf var5 = new PacketByteBuf(var3);
         var5.writeVarInt(var4);
-        var2.write(var5);
+
+        try {
+            if (var2 instanceof AddPlayerS2CPacket) {
+                var2 = var2;
+            }
+
+            var2.write(var5);
+        } catch (Throwable var7) {
+            LOGGER.error(var7);
+        }
     }
 }
 

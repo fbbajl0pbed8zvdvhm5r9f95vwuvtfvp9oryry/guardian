@@ -6,6 +6,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -70,8 +71,8 @@ public class SlimeEntity extends MobEntity implements Monster {
         this.setSize(var2 + 1);
     }
 
-    protected String getParticleType() {
-        return "slime";
+    protected ParticleType getParticleType() {
+        return ParticleType.SLIME;
     }
 
     protected String getSoundName() {
@@ -97,7 +98,7 @@ public class SlimeEntity extends MobEntity implements Monster {
                 float var6 = MathHelper.sin(var4) * var2 * 0.5F * var5;
                 float var7 = MathHelper.cos(var4) * var2 * 0.5F * var5;
                 World var10000 = this.world;
-                String var10001 = this.getParticleType();
+                ParticleType var10001 = this.getParticleType();
                 double var10002 = this.x + var6;
                 double var10004 = this.z + var7;
                 var10000.addParticle(var10001, var10002, this.getShape().minY, var10004, 0.0, 0.0, 0.0);
