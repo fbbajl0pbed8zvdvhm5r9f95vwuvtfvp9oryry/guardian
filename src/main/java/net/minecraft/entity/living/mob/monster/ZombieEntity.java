@@ -207,7 +207,7 @@ public class ZombieEntity extends MonsterEntity {
                     if (World.hasSolidTop(this.world, new BlockPos(var9, var10 - 1, var11))
                         && this.world.getRawBrightness(new BlockPos(var9, var10, var11)) < 10) {
                         var7.setPosition(var9, var10, var11);
-                        if (this.world.isUnobstructed(var7.getShape())
+                        if (this.world.isUnobstructed(var7.getShape(), var7)
                             && this.world.getCollisions(var7, var7.getShape()).isEmpty()
                             && !this.world.containsLiquid(var7.getShape())) {
                             this.world.addEntity(var7);
