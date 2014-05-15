@@ -501,7 +501,7 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     public boolean canSpawn() {
-        return this.world.isUnobstructed(this.getShape())
+        return this.world.isUnobstructed(this.getShape(), this)
             && this.world.getCollisions(this, this.getShape()).isEmpty()
             && !this.world.containsLiquid(this.getShape());
     }

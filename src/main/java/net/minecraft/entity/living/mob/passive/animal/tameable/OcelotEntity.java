@@ -242,7 +242,7 @@ public class OcelotEntity extends TameableEntity {
             return false;
         }
 
-        if (this.world.isUnobstructed(this.getShape())
+        if (this.world.isUnobstructed(this.getShape(), this)
             && this.world.getCollisions(this, this.getShape()).isEmpty()
             && !this.world.containsLiquid(this.getShape())) {
             BlockPos var1 = new BlockPos(this.x, this.getShape().minY, this.z);

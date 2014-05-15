@@ -24,7 +24,7 @@ public class MagmaCubeEntity extends SlimeEntity {
     @Override
     public boolean canSpawn() {
         return this.world.getDifficulty() != Difficulty.PEACEFUL
-            && this.world.isUnobstructed(this.getShape())
+            && this.world.isUnobstructed(this.getShape(), this)
             && this.world.getCollisions(this, this.getShape()).isEmpty()
             && !this.world.containsLiquid(this.getShape());
     }
