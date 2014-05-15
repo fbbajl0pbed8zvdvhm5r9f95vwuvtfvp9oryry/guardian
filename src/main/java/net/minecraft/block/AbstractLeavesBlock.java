@@ -276,6 +276,11 @@ public abstract class AbstractLeavesBlock extends TranslucentBlock {
     }
 
     @Override
+    public boolean isViewBlocking() {
+        return false;
+    }
+
+    @Override
     public int getRenderType() {
         return 3;
     }

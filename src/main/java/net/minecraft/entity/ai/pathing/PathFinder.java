@@ -224,7 +224,6 @@ public class PathFinder {
                             var8 = true;
                         }
 
-                        int var15 = var14.getRenderType();
                         if (var0.world.getBlock(var13) instanceof AbstractRailBlock) {
                             if (!(var0.world.getBlock(var9) instanceof AbstractRailBlock) && !(var0.world.getBlock(var9.down()) instanceof AbstractRailBlock)) {
                                 return -3;
@@ -238,8 +237,8 @@ public class PathFinder {
                                 return -4;
                             }
 
-                            Material var16 = var14.getMaterial();
-                            if (var16 != Material.LAVA) {
+                            Material var15 = var14.getMaterial();
+                            if (var15 != Material.LAVA) {
                                 return 0;
                             }
 

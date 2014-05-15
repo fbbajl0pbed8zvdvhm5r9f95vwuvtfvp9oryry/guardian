@@ -22,6 +22,10 @@ public class LeadKnotEntity extends DecorationEntity {
     public LeadKnotEntity(World var1, BlockPos var2) {
         super(var1, var2);
         this.setPosition(var2.getX() + 0.5, var2.getY() + 0.5, var2.getZ() + 0.5);
+        float var3 = 0.125F;
+        float var4 = 0.1875F;
+        float var5 = 0.25F;
+        this.setShape(new Box(this.x - 0.1875, this.y - 0.25 + 0.125, this.z - 0.1875, this.x + 0.1875, this.y + 0.25 + 0.125, this.z + 0.1875));
     }
 
     @Override
@@ -41,6 +45,11 @@ public class LeadKnotEntity extends DecorationEntity {
     @Override
     public int getHeight() {
         return 9;
+    }
+
+    @Override
+    public float getEyeHeight() {
+        return -0.0625F;
     }
 
     @Environment(EnvType.CLIENT)

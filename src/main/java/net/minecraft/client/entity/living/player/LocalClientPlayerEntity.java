@@ -620,11 +620,11 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
 
         if (this.abilities.flying && this.isCamera()) {
             if (this.input.sneaking) {
-                this.velocityY -= 0.15;
+                this.velocityY = this.velocityY - this.abilities.getFlySpeed() * 3.0F;
             }
 
             if (this.input.jumping) {
-                this.velocityY += 0.15;
+                this.velocityY = this.velocityY + this.abilities.getFlySpeed() * 3.0F;
             }
         }
 

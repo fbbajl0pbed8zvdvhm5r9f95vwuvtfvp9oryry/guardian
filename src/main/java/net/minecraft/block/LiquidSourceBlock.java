@@ -32,6 +32,10 @@ public class LiquidSourceBlock extends LiquidBlock {
     @Override
     public void tick(World var1, BlockPos var2, Random var3) {
         if (this.material == Material.LAVA) {
+            if (!var1.getGameRules().getBoolean("doFireTick")) {
+                return;
+            }
+
             int var4 = var3.nextInt(3);
             if (var4 > 0) {
                 BlockPos var5 = var2;

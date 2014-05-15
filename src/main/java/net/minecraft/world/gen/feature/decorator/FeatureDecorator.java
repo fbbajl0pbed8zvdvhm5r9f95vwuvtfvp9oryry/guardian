@@ -258,7 +258,19 @@ public class FeatureDecorator {
     }
 
     protected void placeVeinLinear(int var1, Feature var2, int var3, int var4) {
-        for (int var5 = 0; var5 < var1; var5++) {
+        if (var4 < var3) {
+            int var5 = var3;
+            var3 = var4;
+            var4 = var5;
+        } else if (var4 == var3) {
+            if (var3 < 255) {
+                var4++;
+            } else {
+                var3--;
+            }
+        }
+
+        for (int var7 = 0; var7 < var1; var7++) {
             BlockPos var6 = this.pos.add(this.random.nextInt(16), this.random.nextInt(var4 - var3) + var3, this.random.nextInt(16));
             var2.place(this.world, this.random, var6);
         }

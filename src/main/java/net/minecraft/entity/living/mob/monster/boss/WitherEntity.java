@@ -299,7 +299,8 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob, Boss
                                     && var11 != Blocks.BEDROCK
                                     && var11 != Blocks.END_PORTAL
                                     && var11 != Blocks.END_PORTAL_FRAME
-                                    && var11 != Blocks.COMMAND_BLOCK) {
+                                    && var11 != Blocks.COMMAND_BLOCK
+                                    && var11 != Blocks.BARRIER) {
                                     var20 = this.world.breakBlock(new BlockPos(var23, var9, var10), true) || var20;
                                 }
                             }

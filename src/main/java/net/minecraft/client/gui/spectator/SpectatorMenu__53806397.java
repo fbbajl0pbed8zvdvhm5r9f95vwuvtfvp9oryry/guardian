@@ -17,7 +17,12 @@ final class SpectatorMenu__53806397 implements SpectatorMenuItem {
     }
 
     @Override
-    public void render(int var1) {
+    public void render(float var1, int var2) {
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return false;
     }
 }
 

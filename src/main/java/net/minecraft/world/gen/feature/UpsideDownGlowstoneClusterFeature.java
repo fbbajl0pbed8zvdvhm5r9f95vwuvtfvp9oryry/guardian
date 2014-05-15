@@ -21,7 +21,7 @@ public class UpsideDownGlowstoneClusterFeature extends Feature {
         var1.setBlockWithMetadata(var3, Blocks.GLOWSTONE, 0, 2);
 
         for (int var4 = 0; var4 < 1500; var4++) {
-            BlockPos var5 = var3.add(var2.nextInt(8) - var2.nextInt(8), var2.nextInt(12), var2.nextInt(8) - var2.nextInt(8));
+            BlockPos var5 = var3.add(var2.nextInt(8) - var2.nextInt(8), -var2.nextInt(12), var2.nextInt(8) - var2.nextInt(8));
             if (var1.getBlock(var5).getMaterial() == Material.AIR) {
                 int var6 = 0;
 

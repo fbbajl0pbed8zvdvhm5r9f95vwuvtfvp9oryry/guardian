@@ -49,6 +49,7 @@ import net.minecraft.item.Items;
 import net.minecraft.item.UseAction;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.network.packet.s2c.play.EntityVelocityS2CPacket;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
@@ -57,6 +58,7 @@ import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
 import net.minecraft.stat.achievement.Achievements;
@@ -931,8 +933,11 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
                         var1.setOnFireFor(1);
                     }
 
-                    boolean var8 = var1.takeDamage(DamageSource.player(this), var2);
-                    if (var8) {
+                    double var8 = var1.velocityX;
+                    double var10 = var1.velocityY;
+                    double var12 = var1.velocityZ;
+                    boolean var14 = var1.takeDamage(DamageSource.player(this), var2);
+                    if (var14) {
                         if (var3 > 0) {
                             var1.addVelocity(
                                 -MathHelper.sin(this.yaw * (float) Math.PI / 180.0F) * var3 * 0.5F,
@@ -942,6 +947,14 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
                             this.velocityX *= 0.6;
                             this.velocityZ *= 0.6;
                             this.setSprinting(false);
+                        }
+
+                        if (var1 instanceof ServerPlayerEntity && var1.damaged) {
+                            ((ServerPlayerEntity)var1).networkHandler.sendPacket(new EntityVelocityS2CPacket(var1));
+                            var1.damaged = false;
+                            var1.velocityX = var8;
+                            var1.velocityY = var10;
+                            var1.velocityZ = var12;
                         }
 
                         if (var5) {
@@ -962,18 +975,18 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
                         }
 
                         EnchantmentHelper.applyDamageWildcard(this, var1);
-                        ItemStack var9 = this.getItemInHand();
-                        Entity var10 = var1;
+                        ItemStack var15 = this.getItemInHand();
+                        Entity var16 = var1;
                         if (var1 instanceof EnderDragonPart) {
-                            EnderDragon var11 = ((EnderDragonPart)var1).dragon;
-                            if (var11 != null && var11 instanceof LivingEntity) {
-                                var10 = (LivingEntity)var11;
+                            EnderDragon var17 = ((EnderDragonPart)var1).dragon;
+                            if (var17 != null && var17 instanceof LivingEntity) {
+                                var16 = (LivingEntity)var17;
                             }
                         }
 
-                        if (var9 != null && var10 instanceof LivingEntity) {
-                            var9.attack((LivingEntity)var10, this);
-                            if (var9.size <= 0) {
+                        if (var15 != null && var16 instanceof LivingEntity) {
+                            var15.attack((LivingEntity)var16, this);
+                            if (var15.size <= 0) {
                                 this.clearItemInHand();
                             }
                         }

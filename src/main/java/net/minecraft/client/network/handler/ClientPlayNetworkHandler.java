@@ -172,6 +172,8 @@ import net.minecraft.network.packet.s2c.play.SoundEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.SpawnPointS2CPacket;
 import net.minecraft.network.packet.s2c.play.StatsS2CPacket;
 import net.minecraft.network.packet.s2c.play.TeamS2CPacket;
+import net.minecraft.network.packet.s2c.play.TitlesS2CPacket;
+import net.minecraft.network.packet.s2c.play.TitlesS2CPacket__Type;
 import net.minecraft.network.packet.s2c.play.WorldBorderS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldChunkS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldChunksS2CPacket;
@@ -1112,6 +1114,28 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     }
 
     @Override
+    public void handleTitles(TitlesS2CPacket var1) {
+        TitlesS2CPacket__Type var2 = var1.getType();
+        String var3 = null;
+        String var4 = null;
+        String var5 = var1.getText() != null ? var1.getText().getFormattedString() : "";
+        switch (var2) {
+            case TITLE:
+                var3 = var5;
+                break;
+            case SUBTITLE:
+                var4 = var5;
+                break;
+            case RESET:
+                this.minecraft.gui.setTitles("", "", -1, -1, -1);
+                this.minecraft.gui.resetTitleTimes();
+                return;
+        }
+
+        this.minecraft.gui.setTitles(var3, var4, var1.getFadeIn(), var1.getDuration(), var1.getFadeOut());
+    }
+
+    @Override
     public void handleEntityRemoveStatusEffect(EntityRemoveStatusEffectS2CPacket var1) {
         Entity var2 = this.world.getEntity(var1.getId());
         if (var2 instanceof LivingEntity) {
@@ -1262,7 +1286,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         } else if (var1.getUpdateMode() == 1) {
             if (StringUtils.isStringEmpty(var1.getObjective())) {
                 var2.removeScore(var1.getOwner(), null);
-            } else {
+            } else if (var3 != null) {
                 var2.removeScore(var1.getOwner(), var3);
             }
         }

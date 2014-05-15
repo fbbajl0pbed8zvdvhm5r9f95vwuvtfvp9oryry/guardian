@@ -38,6 +38,7 @@ import net.minecraft.server.command.TestForBlockCommand;
 import net.minecraft.server.command.TestForBlocksCommand;
 import net.minecraft.server.command.TestForCommand;
 import net.minecraft.server.command.TimeCommand;
+import net.minecraft.server.command.TitleCommand;
 import net.minecraft.server.command.ToggleDownfallCommand;
 import net.minecraft.server.command.TpCommand;
 import net.minecraft.server.command.TriggerCommand;
@@ -104,6 +105,7 @@ public class CommandManager extends CommandRegistry implements CommandListener {
         this.register(new TestForBlockCommand());
         this.register(new TellRawCommand());
         this.register(new WorldBorderCommand());
+        this.register(new TitleCommand());
         if (MinecraftServer.getInstance().isDedicated()) {
             this.register(new OpCommand());
             this.register(new DeOpCommand());

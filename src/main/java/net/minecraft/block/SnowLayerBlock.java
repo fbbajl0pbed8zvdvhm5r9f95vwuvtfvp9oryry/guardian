@@ -37,6 +37,11 @@ public class SnowLayerBlock extends Block {
         this.updateShape(0);
     }
 
+    @Override
+    public boolean canWalkThrough(WorldView var1, BlockPos var2) {
+        return var1.getBlockMetadata(var2) >= 5;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {

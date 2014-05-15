@@ -23,9 +23,14 @@ class SpectatorMenu__CloseMenuItem implements SpectatorMenuItem {
     }
 
     @Override
-    public void render(int var1) {
+    public void render(float var1, int var2) {
         Minecraft.getInstance().getTextureManager().bind(SpectatorGui.SPECTATOR_WIDGETS_LOCATION);
         GuiElement.drawTexture(0, 0, 128.0F, 0.0F, 16, 16, 256.0F, 256.0F);
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return true;
     }
 }
 

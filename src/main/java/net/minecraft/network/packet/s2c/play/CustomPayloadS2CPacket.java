@@ -15,7 +15,7 @@ public class CustomPayloadS2CPacket extends Packet {
     }
 
     public CustomPayloadS2CPacket(String var1, ByteBuf var2) {
-        this(var1, var2.array());
+        this(var1, getBytes(var2));
     }
 
     public CustomPayloadS2CPacket(String var1, byte[] var2) {

@@ -17,7 +17,7 @@ public class CustomPayloadC2SPacket extends Packet {
 
     @Environment(EnvType.CLIENT)
     public CustomPayloadC2SPacket(String var1, ByteBuf var2) {
-        this(var1, var2.array());
+        this(var1, getBytes(var2));
     }
 
     @Environment(EnvType.CLIENT)

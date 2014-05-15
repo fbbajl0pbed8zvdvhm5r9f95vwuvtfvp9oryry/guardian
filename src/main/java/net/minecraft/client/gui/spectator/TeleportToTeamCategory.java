@@ -18,9 +18,7 @@ public class TeleportToTeamCategory implements SpectatorMenuCategory, SpectatorM
         Minecraft var1 = Minecraft.getInstance();
 
         for (Team var3 : var1.world.getScoreboard().getTeams()) {
-            if (!var3.getMembers().isEmpty()) {
-                this.items.add(new TeleportToTeamCategory__TeamMenuItem(this, var3));
-            }
+            this.items.add(new TeleportToTeamCategory__TeamMenuItem(this, var3));
         }
     }
 
@@ -45,9 +43,20 @@ public class TeleportToTeamCategory implements SpectatorMenuCategory, SpectatorM
     }
 
     @Override
-    public void render(int var1) {
+    public void render(float var1, int var2) {
         Minecraft.getInstance().getTextureManager().bind(SpectatorGui.SPECTATOR_WIDGETS_LOCATION);
         GuiElement.drawTexture(0, 0, 16.0F, 0.0F, 16, 16, 256.0F, 256.0F);
+    }
+
+    @Override
+    public boolean isEnabled() {
+        for (SpectatorMenuItem var2 : this.items) {
+            if (var2.isEnabled()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
 

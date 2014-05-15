@@ -75,6 +75,7 @@ public abstract class Entity {
     public boolean colliding;
     public boolean damaged;
     protected boolean inCobweb;
+    private boolean outsideWorldBorder;
     public boolean removed;
     public float width;
     public float height;
@@ -1694,6 +1695,14 @@ public abstract class Entity {
 
     public float getEyeHeight() {
         return this.height * 0.85F;
+    }
+
+    public boolean isOutsideWorldBorder() {
+        return this.outsideWorldBorder;
+    }
+
+    public void setOutsideWorldBorder(boolean var1) {
+        this.outsideWorldBorder = var1;
     }
 }
 

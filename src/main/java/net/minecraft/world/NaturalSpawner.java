@@ -61,7 +61,7 @@ public final class NaturalSpawner {
                 int var42 = var1.getEntityCount(var41.getType());
                 int var43 = var41.getCap() * var5 / MOB_CAPACITY_CHUNK_AREA;
                 if (var42 <= var43) {
-                    label125:
+                    label131:
                     for (ChunkPos var15 : this.mobSpawningChunks) {
                         BlockPos var16 = getRandomPosInChunk(var1, var15.x, var15.z);
                         int var17 = var16.getX();
@@ -110,8 +110,13 @@ public final class NaturalSpawner {
                                                 var21++;
                                                 var1.addEntity(var33);
                                                 var28 = var33.initialize(var1.getLocalDifficulty(new BlockPos(var33)), var28);
+                                                if (!var33.canSpawn()) {
+                                                    var1.removeEntity(var33);
+                                                    continue label131;
+                                                }
+
                                                 if (var21 >= var33.getLimitPerChunk()) {
-                                                    continue label125;
+                                                    continue label131;
                                                 }
                                             }
 

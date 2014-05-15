@@ -1,8 +1,10 @@
 package net.minecraft.world.gen.carver;
 
+import com.google.common.base.Objects;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -38,10 +40,10 @@ public class CaveWorldCarver extends Generator {
             var16 = var26 - var25.nextInt(var26 / 4);
         }
 
-        boolean var57 = false;
+        boolean var58 = false;
         if (var15 == -1) {
             var15 = var16 / 2;
-            var57 = true;
+            var58 = true;
         }
 
         int var27 = var25.nextInt(var16 / 2) + var16 / 4;
@@ -67,7 +69,7 @@ public class CaveWorldCarver extends Generator {
             var23 *= 0.75F;
             var24 += (var25.nextFloat() - var25.nextFloat()) * var25.nextFloat() * 2.0F;
             var23 += (var25.nextFloat() - var25.nextFloat()) * var25.nextFloat() * 4.0F;
-            if (!var57 && var15 == var27 && var12 > 1.0F && var16 > 0) {
+            if (!var58 && var15 == var27 && var12 > 1.0F && var16 > 0) {
                 this.carveTunnel(
                     var25.nextLong(),
                     var3,
@@ -101,7 +103,7 @@ public class CaveWorldCarver extends Generator {
                 return;
             }
 
-            if (var57 || var25.nextInt(4) != 0) {
+            if (var58 || var25.nextInt(4) != 0) {
                 double var35 = var6 - var19;
                 double var37 = var10 - var21;
                 double var39 = var16 - var15;
@@ -114,80 +116,85 @@ public class CaveWorldCarver extends Generator {
                     && !(var10 < var21 - 16.0 - var29 * 2.0)
                     && !(var6 > var19 + 16.0 + var29 * 2.0)
                     && !(var10 > var21 + 16.0 + var29 * 2.0)) {
-                    int var58 = MathHelper.floor(var6 - var29) - var3 * 16 - 1;
+                    int var59 = MathHelper.floor(var6 - var29) - var3 * 16 - 1;
                     int var36 = MathHelper.floor(var6 + var29) - var3 * 16 + 1;
-                    int var59 = MathHelper.floor(var8 - var31) - 1;
+                    int var60 = MathHelper.floor(var8 - var31) - 1;
                     int var38 = MathHelper.floor(var8 + var31) + 1;
-                    int var60 = MathHelper.floor(var10 - var29) - var4 * 16 - 1;
+                    int var61 = MathHelper.floor(var10 - var29) - var4 * 16 - 1;
                     int var40 = MathHelper.floor(var10 + var29) - var4 * 16 + 1;
-                    if (var58 < 0) {
-                        var58 = 0;
+                    if (var59 < 0) {
+                        var59 = 0;
                     }
 
                     if (var36 > 16) {
                         var36 = 16;
                     }
 
-                    if (var59 < 1) {
-                        var59 = 1;
+                    if (var60 < 1) {
+                        var60 = 1;
                     }
 
                     if (var38 > 248) {
                         var38 = 248;
                     }
 
-                    if (var60 < 0) {
-                        var60 = 0;
+                    if (var61 < 0) {
+                        var61 = 0;
                     }
 
                     if (var40 > 16) {
                         var40 = 16;
                     }
 
-                    boolean var61 = false;
+                    boolean var62 = false;
 
-                    for (int var42 = var58; !var61 && var42 < var36; var42++) {
-                        for (int var43 = var60; !var61 && var43 < var40; var43++) {
-                            for (int var44 = var38 + 1; !var61 && var44 >= var59 - 1; var44--) {
+                    for (int var42 = var59; !var62 && var42 < var36; var42++) {
+                        for (int var43 = var61; !var62 && var43 < var40; var43++) {
+                            for (int var44 = var38 + 1; !var62 && var44 >= var60 - 1; var44--) {
                                 int var45 = (var42 * 16 + var43) * 256 + var44;
                                 if (var44 >= 0 && var44 < 256) {
                                     Block var46 = var5[var45];
                                     if (var46 == Blocks.FLOWING_WATER || var46 == Blocks.WATER) {
-                                        var61 = true;
+                                        var62 = true;
                                     }
 
-                                    if (var44 != var59 - 1 && var42 != var58 && var42 != var36 - 1 && var43 != var60 && var43 != var40 - 1) {
-                                        var44 = var59;
+                                    if (var44 != var60 - 1 && var42 != var59 && var42 != var36 - 1 && var43 != var61 && var43 != var40 - 1) {
+                                        var44 = var60;
                                     }
                                 }
                             }
                         }
                     }
 
-                    if (!var61) {
-                        for (int var62 = var58; var62 < var36; var62++) {
-                            double var63 = (var62 + var3 * 16 + 0.5 - var6) / var29;
+                    if (!var62) {
+                        for (int var63 = var59; var63 < var36; var63++) {
+                            double var64 = (var63 + var3 * 16 + 0.5 - var6) / var29;
 
-                            for (int var64 = var60; var64 < var40; var64++) {
-                                double var65 = (var64 + var4 * 16 + 0.5 - var10) / var29;
-                                int var48 = (var62 * 16 + var64) * 256 + var38;
+                            for (int var65 = var61; var65 < var40; var65++) {
+                                double var66 = (var65 + var4 * 16 + 0.5 - var10) / var29;
+                                int var48 = (var63 * 16 + var65) * 256 + var38;
                                 boolean var49 = false;
-                                if (var63 * var63 + var65 * var65 < 1.0) {
-                                    for (int var50 = var38 - 1; var50 >= var59; var50--) {
+                                if (var64 * var64 + var66 * var66 < 1.0) {
+                                    for (int var50 = var38 - 1; var50 >= var60; var50--) {
                                         double var51 = (var50 + 0.5 - var8) / var31;
-                                        if (var51 > -0.7 && var63 * var63 + var51 * var51 + var65 * var65 < 1.0) {
+                                        if (var51 > -0.7 && var64 * var64 + var51 * var51 + var66 * var66 < 1.0) {
                                             Block var53 = var5[var48];
-                                            if (var53 == Blocks.GRASS) {
+                                            Block var54 = (Block)Objects.firstNonNull(var5[var48 + 1], Blocks.AIR);
+                                            if (var53 == Blocks.GRASS || var53 == Blocks.MYCELIUM) {
                                                 var49 = true;
                                             }
 
-                                            if (var53 == Blocks.STONE || var53 == Blocks.DIRT || var53 == Blocks.GRASS) {
+                                            if (this.canReplace(var53, var54)) {
                                                 if (var50 < 10) {
                                                     var5[var48] = Blocks.LAVA;
                                                 } else {
-                                                    var5[var48] = null;
+                                                    var5[var48] = Blocks.AIR;
+                                                    if (var54 == Blocks.SAND) {
+                                                        var5[var48 + 1] = Blocks.SANDSTONE;
+                                                    }
+
                                                     if (var49 && var5[var48 - 1] == Blocks.DIRT) {
-                                                        var5[var48 - 1] = this.world.getBiome(new BlockPos(var62 + var3 * 16, 0, var64 + var4 * 16)).surfaceBlock;
+                                                        var5[var48 - 1] = this.world.getBiome(new BlockPos(var63 + var3 * 16, 0, var65 + var4 * 16)).surfaceBlock;
                                                     }
                                                 }
                                             }
@@ -199,7 +206,7 @@ public class CaveWorldCarver extends Generator {
                             }
                         }
 
-                        if (var57) {
+                        if (var58) {
                             break;
                         }
                     }
@@ -207,6 +214,26 @@ public class CaveWorldCarver extends Generator {
             }
 
             var15++;
+        }
+    }
+
+    protected boolean canReplace(Block var1, Block var2) {
+        if (var1 == Blocks.STONE) {
+            return true;
+        } else if (var1 == Blocks.DIRT) {
+            return true;
+        } else if (var1 == Blocks.GRASS) {
+            return true;
+        } else if (var1 == Blocks.HARDENED_CLAY) {
+            return true;
+        } else if (var1 == Blocks.STAINED_HARDENED_CLAY) {
+            return true;
+        } else if (var1 == Blocks.SANDSTONE) {
+            return true;
+        } else if (var1 == Blocks.MYCELIUM) {
+            return true;
+        } else {
+            return var1 == Blocks.SNOW_LAYER ? true : (var1 == Blocks.SAND || var1 == Blocks.GRAVEL) && var2.getMaterial() != Material.WATER;
         }
     }
 

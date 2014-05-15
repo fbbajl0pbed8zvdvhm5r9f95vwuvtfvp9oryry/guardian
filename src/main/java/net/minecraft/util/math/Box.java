@@ -10,6 +10,15 @@ public class Box {
     public final double maxY;
     public final double maxZ;
 
+    public Box(Box var1) {
+        this.minX = var1.minX;
+        this.minY = var1.minY;
+        this.minZ = var1.minZ;
+        this.maxX = var1.maxX;
+        this.maxY = var1.maxY;
+        this.maxZ = var1.maxZ;
+    }
+
     public Box(double var1, double var3, double var5, double var7, double var9, double var11) {
         this.minX = var1;
         this.minY = var3;

@@ -62,6 +62,7 @@ import net.minecraft.network.packet.s2c.play.SoundEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.SpawnPointS2CPacket;
 import net.minecraft.network.packet.s2c.play.StatsS2CPacket;
 import net.minecraft.network.packet.s2c.play.TeamS2CPacket;
+import net.minecraft.network.packet.s2c.play.TitlesS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldBorderS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldChunkS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldChunksS2CPacket;
@@ -200,5 +201,7 @@ public interface ClientPlayPacketHandler extends PacketHandler {
     void handleCamera(CameraS2CPacket cameraS2CPacket);
 
     void handleWorldBorder(WorldBorderS2CPacket worldBorderS2CPacket);
+
+    void handleTitles(TitlesS2CPacket titlesS2CPacket);
 }
 
