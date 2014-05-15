@@ -81,8 +81,23 @@ public class DebugOverlay extends GuiElement {
         BlockPos var1 = new BlockPos(this.minecraft.getCamera().x, this.minecraft.getCamera().getShape().minY, this.minecraft.getCamera().z);
         Entity var2 = this.minecraft.getCamera();
         Direction var3 = var2.getHorizontalFacing();
-        ArrayList var4 = Lists.newArrayList(
-            "Minecraft 14w19a (" + this.minecraft.fpsDebugInfo + ")",
+        String var4 = "Invalid";
+        switch (var3) {
+            case NORTH:
+                var4 = "Towards negative Z";
+                break;
+            case SOUTH:
+                var4 = "Towards positive Z";
+                break;
+            case WEST:
+                var4 = "Towards negative X";
+                break;
+            case EAST:
+                var4 = "Towards positive X";
+        }
+
+        ArrayList var5 = Lists.newArrayList(
+            "Minecraft 14w20a (" + this.minecraft.fpsDebugInfo + ")",
             this.minecraft.worldRenderer.getChunkDebugInfo(),
             this.minecraft.worldRenderer.getEntityDebugInfo(),
             "P: " + this.minecraft.particleManager.getDebugInfo() + ". T: " + this.minecraft.world.getDebugInfo(),
@@ -93,15 +108,15 @@ public class DebugOverlay extends GuiElement {
             String.format(
                 "Chunk: %d %d %d in %d %d %d", var1.getX() & 15, var1.getY() & 15, var1.getZ() & 15, var1.getX() >> 4, var1.getY() >> 4, var1.getZ() >> 4
             ),
-            String.format("Facing: %s (%.1f / %.1f)", var3, MathHelper.wrapDegrees(var2.yaw), MathHelper.wrapDegrees(var2.pitch))
+            String.format("Facing: %s (%s) (%.1f / %.1f)", var3, var4, MathHelper.wrapDegrees(var2.yaw), MathHelper.wrapDegrees(var2.pitch))
         );
         if (this.minecraft.world != null && this.minecraft.world.isChunkLoaded(var1)) {
-            WorldChunk var5 = this.minecraft.world.getChunk(var1);
-            var4.add("Biome: " + var5.getBiome(var1, this.minecraft.world.getBiomeSource()).name);
-            var4.add(
-                "Light: " + var5.getLight(var1, 0) + " (" + var5.getLight(LightType.SKY, var1) + " sky, " + var5.getLight(LightType.BLOCK, var1) + " block)"
+            WorldChunk var6 = this.minecraft.world.getChunk(var1);
+            var5.add("Biome: " + var6.getBiome(var1, this.minecraft.world.getBiomeSource()).name);
+            var5.add(
+                "Light: " + var6.getLight(var1, 0) + " (" + var6.getLight(LightType.SKY, var1) + " sky, " + var6.getLight(LightType.BLOCK, var1) + " block)"
             );
-            var4.add(
+            var5.add(
                 String.format(
                     "Local Difficulty: %.2f (Day %d)", this.minecraft.world.getLocalDifficulty(var1).get(), this.minecraft.world.getTimeOfDay() / 24000L
                 )
@@ -109,17 +124,17 @@ public class DebugOverlay extends GuiElement {
         }
 
         if (this.minecraft.gameRenderer != null && this.minecraft.gameRenderer.hasShader()) {
-            var4.add("Shader: " + this.minecraft.gameRenderer.getShader().getName());
+            var5.add("Shader: " + this.minecraft.gameRenderer.getShader().getName());
         }
 
         if (this.minecraft.crosshairTarget != null
             && this.minecraft.crosshairTarget.type == HitResult__Type.BLOCK
             && this.minecraft.crosshairTarget.getPos() != null) {
-            BlockPos var6 = this.minecraft.crosshairTarget.getPos();
-            var4.add(String.format("Looking at: %d %d %d", var6.getX(), var6.getY(), var6.getZ()));
+            BlockPos var7 = this.minecraft.crosshairTarget.getPos();
+            var5.add(String.format("Looking at: %d %d %d", var7.getX(), var7.getY(), var7.getZ()));
         }
 
-        return var4;
+        return var5;
     }
 
     protected List getSystemInfo() {

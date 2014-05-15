@@ -1,17 +1,17 @@
 package net.minecraft.client.gui.spectator;
 
-import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Ordering;
-import com.mojang.authlib.GameProfile;
 import java.util.Collection;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
+import net.minecraft.client.network.PlayerInfo;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import net.minecraft.world.WorldSettings__GameMode;
 
 @Environment(EnvType.CLIENT)
 public class TeleportToPlayerCategory implements SpectatorMenuCategory, SpectatorMenuItem {
@@ -19,18 +19,14 @@ public class TeleportToPlayerCategory implements SpectatorMenuCategory, Spectato
     private final List items = Lists.newArrayList();
 
     public TeleportToPlayerCategory() {
-        Minecraft var1 = Minecraft.getInstance();
-
-        for (GameProfile var4 : PLAYER_ORDERING.sortedCopy(
-            Iterables.transform(var1.getNetworkHandler().getOnlinePlayers(), new TeleportToPlayerCategory__2497132(this))
-        )) {
-            this.items.add(new PlayerMenuItem(var4));
-        }
+        this(PLAYER_ORDERING.sortedCopy(Minecraft.getInstance().getNetworkHandler().getOnlinePlayers()));
     }
 
     public TeleportToPlayerCategory(Collection var1) {
-        for (GameProfile var3 : PLAYER_ORDERING.sortedCopy(var1)) {
-            this.items.add(new PlayerMenuItem(var3));
+        for (PlayerInfo var3 : PLAYER_ORDERING.sortedCopy(var1)) {
+            if (var3.getGameMode() != WorldSettings__GameMode.SPECTATOR) {
+                this.items.add(new PlayerMenuItem(var3.getProfile()));
+            }
         }
     }
 
@@ -55,9 +51,14 @@ public class TeleportToPlayerCategory implements SpectatorMenuCategory, Spectato
     }
 
     @Override
-    public void render(int var1) {
+    public void render(float var1, int var2) {
         Minecraft.getInstance().getTextureManager().bind(SpectatorGui.SPECTATOR_WIDGETS_LOCATION);
         GuiElement.drawTexture(0, 0, 0.0F, 0.0F, 16, 16, 256.0F, 256.0F);
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return !this.items.isEmpty();
     }
 }
 

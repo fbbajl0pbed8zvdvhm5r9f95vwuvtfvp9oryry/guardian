@@ -261,6 +261,18 @@ public class MathHelper {
         return var2 == 0 ? var0 : var0 + var1 - var2;
     }
 
+    @Environment(EnvType.CLIENT)
+    public static int packRGB(float var0, float var1, float var2) {
+        return packRGB(floor(var0 * 255.0F), floor(var1 * 255.0F), floor(var2 * 255.0F));
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static int packRGB(int var0, int var1, int var2) {
+        int var3 = var0;
+        var3 = (var3 << 8) + var1;
+        return (var3 << 8) + var2;
+    }
+
     static {
         for (int var0 = 0; var0 < 65536; var0++) {
             SINE_TABLE[var0] = (float)Math.sin(var0 * Math.PI * 2.0 / 65536.0);

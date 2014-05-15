@@ -44,50 +44,54 @@ public class SpectatorGui extends GuiElement implements SpectatorMenuListener {
             if (var3 <= 0.0F) {
                 this.menu.close();
             } else {
-                GL11.glColor4f(1.0F, 1.0F, 1.0F, var3);
-                this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
                 int var4 = var1.getWidth() / 2;
                 float var5 = this.drawOffset;
                 this.drawOffset = -90.0F;
-                this.drawTexture(var4 - 91, var1.getHeight() - 22, 0, 0, 182, 22);
-                if (this.menu.getSelectedSlot() >= 0) {
-                    this.drawTexture(var4 - 91 - 1 + this.menu.getSelectedSlot() * 20, var1.getHeight() - 22 - 1, 0, 22, 24, 22);
-                }
-
+                int var6 = var1.getHeight() - 22;
+                SpectatorMenuPage var7 = this.menu.getSelectedPage();
+                this.renderMenu(var1, var3, var4, var6, var7);
                 this.drawOffset = var5;
-                GL11.glEnable(32826);
-                GL11.glEnable(3042);
-                GLX.blendFuncSeparate(770, 771, 1, 0);
-                Lighting.turnOnGui();
-
-                for (int var6 = 0; var6 < 9; var6++) {
-                    int var7 = var1.getWidth() / 2 - 90 + var6 * 20 + 2;
-                    int var8 = var1.getHeight() - 16 - 3;
-                    GL11.glColor4f(1.0F, 1.0F, 1.0F, var3);
-                    this.renderSlot(var6, var7, var8, var3);
-                }
-
-                Lighting.turnOff();
-                GL11.glDisable(32826);
-                GL11.glDisable(3042);
             }
         }
     }
 
-    private void renderSlot(int var1, int var2, int var3, float var4) {
+    protected void renderMenu(Window var1, float var2, int var3, int var4, SpectatorMenuPage var5) {
+        GL11.glEnable(32826);
+        GL11.glEnable(3042);
+        GLX.blendFuncSeparate(770, 771, 1, 0);
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, var2);
+        this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
+        this.drawTexture(var3 - 91, var4, 0, 0, 182, 22);
+        if (var5.getSelectedSlot() >= 0) {
+            this.drawTexture(var3 - 91 - 1 + var5.getSelectedSlot() * 20, var4 - 1, 0, 22, 24, 22);
+        }
+
+        Lighting.turnOnGui();
+
+        for (int var6 = 0; var6 < 9; var6++) {
+            this.renderSlot(var6, var1.getWidth() / 2 - 90 + var6 * 20 + 2, var4 + 3, var2, var5.getItem(var6));
+        }
+
+        Lighting.turnOff();
+        GL11.glDisable(32826);
+        GL11.glDisable(3042);
+    }
+
+    private void renderSlot(int var1, int var2, int var3, float var4, SpectatorMenuItem var5) {
         this.minecraft.getTextureManager().bind(SPECTATOR_WIDGETS_LOCATION);
-        SpectatorMenuItem var5 = this.menu.getItem(var1);
         if (var5 != SpectatorMenu.EMPTY_SLOT) {
             int var6 = (int)(var4 * 255.0F);
             GL11.glPushMatrix();
             GL11.glTranslatef(var2, var3, 0.0F);
-            var5.render(var6);
+            float var7 = var5.isEnabled() ? 1.0F : 0.25F;
+            GL11.glColor4f(var7, var7, var7, var4);
+            var5.render(var7, var6);
             GL11.glPopMatrix();
-            String var7 = String.valueOf(GameOptions.getKeyName(this.minecraft.options.hotbarKeyBindings[var1].getKeyCode()));
-            if (var6 > 3) {
+            String var8 = String.valueOf(GameOptions.getKeyName(this.minecraft.options.hotbarKeyBindings[var1].getKeyCode()));
+            if (var6 > 3 && var5.isEnabled()) {
                 this.minecraft
                     .textRenderer
-                    .drawWithShadow(var7, var2 + 19 - 2 - this.minecraft.textRenderer.getWidth(var7), var3 + 6 + 3, 16777215 + (var6 << 24));
+                    .drawWithShadow(var8, var2 + 19 - 2 - this.minecraft.textRenderer.getWidth(var8), var3 + 6 + 3, 16777215 + (var6 << 24));
             }
         }
     }
@@ -125,7 +129,7 @@ public class SpectatorGui extends GuiElement implements SpectatorMenuListener {
     public void mouseScrolled(int var1) {
         int var2 = this.menu.getSelectedSlot() + var1;
 
-        while (var2 >= 0 && var2 <= 8 && this.menu.getItem(var2) == SpectatorMenu.EMPTY_SLOT) {
+        while (var2 >= 0 && var2 <= 8 && (this.menu.getItem(var2) == SpectatorMenu.EMPTY_SLOT || !this.menu.getItem(var2).isEnabled())) {
             var2 += var1;
         }
 

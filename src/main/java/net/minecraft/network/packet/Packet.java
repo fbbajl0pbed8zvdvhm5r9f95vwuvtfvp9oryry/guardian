@@ -55,5 +55,12 @@ public abstract class Packet {
     public String asString() {
         return "";
     }
+
+    protected static byte[] getBytes(ByteBuf var0) {
+        int var1 = var0.writerIndex();
+        byte[] var2 = new byte[var1];
+        var0.getBytes(0, var2);
+        return var2;
+    }
 }
 

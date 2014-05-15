@@ -34,6 +34,11 @@ public class ItemFrameEntity extends DecorationEntity {
     }
 
     @Override
+    public float getPickRadius() {
+        return 0.0F;
+    }
+
+    @Override
     public boolean takeDamage(DamageSource var1, float var2) {
         if (this.isInvulnerable(var1)) {
             return false;

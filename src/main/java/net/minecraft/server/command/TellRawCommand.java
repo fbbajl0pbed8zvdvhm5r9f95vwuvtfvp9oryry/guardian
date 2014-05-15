@@ -10,6 +10,7 @@ import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.ScoreText;
+import net.minecraft.text.SelectorText;
 import net.minecraft.text.Text;
 import net.minecraft.text.Text__Serializer;
 import net.minecraft.text.TranslatableText;
@@ -42,35 +43,38 @@ public class TellRawCommand extends AbstractCommand {
 
         try {
             Text var5 = Text__Serializer.fromJson(var4);
-            var3.sendMessage(updateForEntity(var5, var3));
+            var3.sendMessage(updateForEntity(var1, var5, var3));
         } catch (JsonParseException var7) {
             Throwable var6 = ExceptionUtils.getRootCause(var7);
             throw new CommandSyntaxException("commands.tellraw.jsonException", var6 == null ? "" : var6.getMessage());
         }
     }
 
-    private static Text updateForEntity(Text var0, Entity var1) {
-        ScoreText var2 = null;
-        if (var0 instanceof ScoreText) {
-            ScoreText var3 = (ScoreText)var0;
-            var2 = var3.getOwner().equals("*") ? new ScoreText(var1.getName(), var3.getObjective()) : new ScoreText(var3.getOwner(), var3.getObjective());
-        } else if (var0 instanceof LiteralText) {
-            var2 = new LiteralText(((LiteralText)var0).getRawString());
+    public static Text updateForEntity(CommandSource var0, Text var1, Entity var2) {
+        ScoreText var3 = null;
+        if (var1 instanceof ScoreText) {
+            ScoreText var4 = (ScoreText)var1;
+            var3 = var4.getOwner().equals("*") ? new ScoreText(var2.getName(), var4.getObjective()) : new ScoreText(var4.getOwner(), var4.getObjective());
+        } else if (var1 instanceof SelectorText) {
+            String var7 = ((SelectorText)var1).getPattern();
+            var3 = TargetSelector.getSelectionAsText(var0, var7);
+        } else if (var1 instanceof LiteralText) {
+            var3 = new LiteralText(((LiteralText)var1).getRawString());
         } else {
-            if (!(var0 instanceof TranslatableText)) {
-                return var0;
+            if (!(var1 instanceof TranslatableText)) {
+                return var1;
             }
 
-            var2 = new TranslatableText(((TranslatableText)var0).getKey(), ((TranslatableText)var0).getArgs());
+            var3 = new TranslatableText(((TranslatableText)var1).getKey(), ((TranslatableText)var1).getArgs());
         }
 
-        var2.setStyle(var0.getStyle().deepCopy());
+        var3.setStyle(var1.getStyle().deepCopy());
 
-        for (Text var4 : var0.getSiblings()) {
-            var2.append(updateForEntity(var4, var1));
+        for (Text var5 : var1.getSiblings()) {
+            var3.append(updateForEntity(var0, var5, var2));
         }
 
-        return var2;
+        return var3;
     }
 
     @Override

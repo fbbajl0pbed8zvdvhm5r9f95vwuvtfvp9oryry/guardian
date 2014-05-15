@@ -10,6 +10,8 @@ public interface SpectatorMenuItem {
 
     Text getDisplayName();
 
-    void render(int i);
+    void render(float f, int i);
+
+    boolean isEnabled();
 }
 

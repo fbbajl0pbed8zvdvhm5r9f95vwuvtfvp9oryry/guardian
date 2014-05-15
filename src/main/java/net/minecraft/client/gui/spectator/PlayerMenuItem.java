@@ -34,10 +34,15 @@ public class PlayerMenuItem implements SpectatorMenuItem {
     }
 
     @Override
-    public void render(int var1) {
+    public void render(float var1, int var2) {
         Minecraft.getInstance().getTextureManager().bind(this.texture);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, var1 / 255.0F);
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, var2 / 255.0F);
         GuiElement.drawTexture(2, 2, 8.0F, 8.0F, 8, 8, 12, 12, 64.0F, 64.0F);
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return true;
     }
 }
 

@@ -72,7 +72,7 @@ public class ScoreText extends BaseText {
 
     @Override
     public String toString() {
-        return "TextComponent{name='"
+        return "ScoreComponent{name='"
             + this.owner
             + '\''
             + "objective='"

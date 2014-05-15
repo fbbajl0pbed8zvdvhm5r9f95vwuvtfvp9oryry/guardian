@@ -10,11 +10,13 @@ public class ScoreboardScore {
     private final String owner;
     private int score;
     private boolean locked;
+    private boolean forceUpdate;
 
     public ScoreboardScore(Scoreboard var1, ScoreboardObjective var2, String var3) {
         this.scoreboard = var1;
         this.objective = var2;
         this.owner = var3;
+        this.forceUpdate = true;
     }
 
     public void increase(int var1) {
@@ -48,7 +50,8 @@ public class ScoreboardScore {
     public void set(int var1) {
         int var2 = this.score;
         this.score = var1;
-        if (var2 != var1) {
+        if (var2 != var1 || this.forceUpdate) {
+            this.forceUpdate = false;
             this.getScoreboard().onScoreUpdated(this);
         }
     }

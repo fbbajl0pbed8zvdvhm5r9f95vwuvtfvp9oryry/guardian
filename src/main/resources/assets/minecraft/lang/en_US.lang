@@ -1798,6 +1798,8 @@ commands.worldborder.warning.time.usage=/worldborder warning time <seconds>
 commands.worldborder.warning.time.success=Set world border warning to %s seconds away (from %s seconds)
 commands.worldborder.warning.distance.usage=/worldborder warning distance <blocks>
 commands.worldborder.warning.distance.success=Set world border warning to %s blocks away (from %s blocks)
+commands.title.usage=/title <player> title|subtitle <raw json title> OR /title <player> clear|reset OR /title <player> times <fadeIn> <stay> <fadeOut>
+commands.title.success=Title command successfully executed
 
 itemGroup.buildingBlocks=Building Blocks
 itemGroup.decorations=Decoration Blocks

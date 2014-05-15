@@ -13,6 +13,7 @@ import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 import java.lang.reflect.Type;
 import java.util.Map.Entry;
+import net.minecraft.util.JsonUtils;
 import net.minecraft.util.LowercaseEnumTypeAdapterFactory;
 
 public class Text__Serializer implements JsonDeserializer, JsonSerializer {
@@ -66,20 +67,22 @@ public class Text__Serializer implements JsonDeserializer, JsonSerializer {
                 } else {
                     var5 = new TranslatableText(var6);
                 }
-            } else {
-                if (!var4.has("score")) {
-                    throw new JsonParseException("Don't know how to turn " + var1.toString() + " into a Component");
-                }
-
+            } else if (var4.has("score")) {
                 JsonObject var13 = var4.getAsJsonObject("score");
                 if (!var13.has("name") || !var13.has("objective")) {
                     throw new JsonParseException("A score component needs a least a name and an objective");
                 }
 
-                var5 = new ScoreText(var13.get("name").getAsString(), var13.get("objective").getAsString());
+                var5 = new ScoreText(JsonUtils.getString(var13, "name"), JsonUtils.getString(var13, "objective"));
                 if (var13.has("value")) {
-                    ((ScoreText)var5).setValue(var13.get("value").getAsString());
+                    ((ScoreText)var5).setValue(JsonUtils.getString(var13, "value"));
                 }
+            } else {
+                if (!var4.has("selector")) {
+                    throw new JsonParseException("Don't know how to turn " + var1.toString() + " into a Component");
+                }
+
+                var5 = new SelectorText(JsonUtils.getString(var4, "selector"));
             }
 
             if (var4.has("extra")) {
@@ -135,29 +138,32 @@ public class Text__Serializer implements JsonDeserializer, JsonSerializer {
             TranslatableText var11 = (TranslatableText)var1;
             var4.addProperty("translate", var11.getKey());
             if (var11.getArgs() != null && var11.getArgs().length > 0) {
-                JsonArray var13 = new JsonArray();
+                JsonArray var14 = new JsonArray();
 
                 for (Object var10 : var11.getArgs()) {
                     if (var10 instanceof Text) {
-                        var13.add(this.serialize((Text)var10, var10.getClass(), var3));
+                        var14.add(this.serialize((Text)var10, var10.getClass(), var3));
                     } else {
-                        var13.add(new JsonPrimitive(String.valueOf(var10)));
+                        var14.add(new JsonPrimitive(String.valueOf(var10)));
                     }
                 }
 
-                var4.add("with", var13);
+                var4.add("with", var14);
             }
+        } else if (var1 instanceof ScoreText) {
+            ScoreText var12 = (ScoreText)var1;
+            JsonObject var15 = new JsonObject();
+            var15.addProperty("name", var12.getOwner());
+            var15.addProperty("objective", var12.getObjective());
+            var15.addProperty("value", var12.getContent());
+            var4.add("score", var15);
         } else {
-            if (!(var1 instanceof ScoreText)) {
+            if (!(var1 instanceof SelectorText)) {
                 throw new IllegalArgumentException("Don't know how to serialize " + var1 + " as a Component");
             }
 
-            ScoreText var12 = (ScoreText)var1;
-            JsonObject var14 = new JsonObject();
-            var14.addProperty("name", var12.getOwner());
-            var14.addProperty("objective", var12.getObjective());
-            var14.addProperty("value", var12.getContent());
-            var4.add("score", var14);
+            SelectorText var13 = (SelectorText)var1;
+            var4.addProperty("selector", var13.getPattern());
         }
 
         return var4;

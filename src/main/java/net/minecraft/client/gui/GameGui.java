@@ -73,6 +73,12 @@ public class GameGui extends GuiElement {
     private ItemStack itemInMainHand;
     private final DebugOverlay debugOverlay;
     private final SpectatorGui spectatorGui;
+    private int titleTime;
+    private String title = "";
+    private String subtitle = "";
+    private int titleFadeInTime;
+    private int titleDuration;
+    private int titleFadeOutTime;
 
     public GameGui(Minecraft var1) {
         this.minecraft = var1;
@@ -80,6 +86,13 @@ public class GameGui extends GuiElement {
         this.spectatorGui = new SpectatorGui(var1);
         this.chat = new ChatGui(var1);
         this.streamOverlay = new StreamOverlay(var1);
+        this.resetTitleTimes();
+    }
+
+    public void resetTitleTimes() {
+        this.titleFadeInTime = 10;
+        this.titleDuration = 70;
+        this.titleFadeOutTime = 20;
     }
 
     public void render(float var1) {
@@ -171,12 +184,12 @@ public class GameGui extends GuiElement {
         if (this.overlayMessageCooldown > 0) {
             this.minecraft.profiler.push("overlayMessage");
             float var13 = this.overlayMessageCooldown - var1;
-            int var15 = (int)(var13 * 255.0F / 20.0F);
-            if (var15 > 255) {
-                var15 = 255;
+            int var16 = (int)(var13 * 255.0F / 20.0F);
+            if (var16 > 255) {
+                var16 = 255;
             }
 
-            if (var15 > 8) {
+            if (var16 > 8) {
                 GL11.glPushMatrix();
                 GL11.glTranslatef(var3 / 2, var4 - 68, 0.0F);
                 GL11.glEnable(3042);
@@ -187,7 +200,7 @@ public class GameGui extends GuiElement {
                 }
 
                 this.getTextRenderer()
-                    .draw(this.overlayMessage, -this.getTextRenderer().getWidth(this.overlayMessage) / 2, -4, var9 + (var15 << 24 & 0xFF000000));
+                    .draw(this.overlayMessage, -this.getTextRenderer().getWidth(this.overlayMessage) / 2, -4, var9 + (var16 << 24 & 0xFF000000));
                 GL11.glDisable(3042);
                 GL11.glPopMatrix();
             }
@@ -195,19 +208,55 @@ public class GameGui extends GuiElement {
             this.minecraft.profiler.pop();
         }
 
-        Scoreboard var14 = this.minecraft.world.getScoreboard();
-        ScoreboardObjective var16 = null;
-        Team var17 = var14.getTeamOfMember(this.minecraft.player.getName());
-        if (var17 != null) {
-            int var10 = var17.getColor().getId();
+        if (this.titleTime > 0) {
+            this.minecraft.profiler.push("titleAndSubtitle");
+            float var14 = this.titleTime - var1;
+            int var17 = 255;
+            if (this.titleTime > this.titleFadeOutTime + this.titleDuration) {
+                float var20 = this.titleFadeInTime + this.titleDuration + this.titleFadeOutTime - var14;
+                var17 = (int)(var20 * 255.0F / this.titleFadeInTime);
+            }
+
+            if (this.titleTime <= this.titleFadeOutTime) {
+                float var21 = var14;
+                var17 = (int)(var21 * 255.0F / this.titleFadeOutTime);
+            }
+
+            var17 = MathHelper.clamp(var17, 0, 255);
+            if (var17 > 8) {
+                GL11.glPushMatrix();
+                GL11.glTranslatef(var3 / 2, var4 / 2, 0.0F);
+                GL11.glEnable(3042);
+                GLX.blendFuncSeparate(770, 771, 1, 0);
+                GL11.glPushMatrix();
+                GL11.glScalef(4.0F, 4.0F, 4.0F);
+                int var22 = var17 << 24 & 0xFF000000;
+                this.getTextRenderer().draw(this.title, -this.getTextRenderer().getWidth(this.title) / 2, -10, 16777215 | var22, true);
+                GL11.glPopMatrix();
+                GL11.glPushMatrix();
+                GL11.glScalef(2.0F, 2.0F, 2.0F);
+                this.getTextRenderer().draw(this.subtitle, -this.getTextRenderer().getWidth(this.subtitle) / 2, 5, 16777215 | var22, true);
+                GL11.glPopMatrix();
+                GL11.glDisable(3042);
+                GL11.glPopMatrix();
+            }
+
+            this.minecraft.profiler.pop();
+        }
+
+        Scoreboard var15 = this.minecraft.world.getScoreboard();
+        ScoreboardObjective var19 = null;
+        Team var23 = var15.getTeamOfMember(this.minecraft.player.getName());
+        if (var23 != null) {
+            int var10 = var23.getColor().getId();
             if (var10 >= 0) {
-                var16 = var14.getDisplayObjective(3 + var10);
+                var19 = var15.getDisplayObjective(3 + var10);
             }
         }
 
-        ScoreboardObjective var18 = var16 != null ? var16 : var14.getDisplayObjective(1);
-        if (var18 != null) {
-            this.renderScoreboardObjective(var18, var2);
+        ScoreboardObjective var24 = var19 != null ? var19 : var15.getDisplayObjective(1);
+        if (var24 != null) {
+            this.renderScoreboardObjective(var24, var2);
         }
 
         GL11.glEnable(3042);
@@ -219,10 +268,10 @@ public class GameGui extends GuiElement {
         this.chat.render(this.ticks);
         this.minecraft.profiler.pop();
         GL11.glPopMatrix();
-        var18 = var14.getDisplayObjective(0);
+        var24 = var15.getDisplayObjective(0);
         if (this.minecraft.options.playerListKey.isPressed()
-            && (!this.minecraft.isIntegratedServerRunning() || this.minecraft.player.networkHandler.getOnlinePlayers().size() > 1 || var18 != null)) {
-            this.renderPlayerList(var3, var14, var18);
+            && (!this.minecraft.isIntegratedServerRunning() || this.minecraft.player.networkHandler.getOnlinePlayers().size() > 1 || var24 != null)) {
+            this.renderPlayerList(var3, var15, var24);
         }
 
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
@@ -233,12 +282,12 @@ public class GameGui extends GuiElement {
     protected void renderPlayerList(int var1, Scoreboard var2, ScoreboardObjective var3) {
         this.minecraft.profiler.push("playerList");
         ClientPlayNetworkHandler var4 = this.minecraft.player.networkHandler;
-        int var5 = var4.maxPlayerCount;
-        List var6 = Ordering.from(new GameGui__5956330(this)).sortedCopy(var4.getOnlinePlayers());
-        int var7 = var5;
+        List var5 = Ordering.from(new GameGui__5956330(this, var2)).sortedCopy(var4.getOnlinePlayers());
+        int var6 = var5.size();
+        int var7 = var6;
 
         int var8;
-        for (var8 = 1; var7 > 20; var7 = (var5 + var8 - 1) / var8) {
+        for (var8 = 1; var7 > 20; var7 = (var6 + var8 - 1) / var8) {
             var8++;
         }
 
@@ -250,63 +299,71 @@ public class GameGui extends GuiElement {
         int var10 = (var1 - var8 * var9) / 2;
         byte var11 = 10;
         fill(var10 - 1, var11 - 1, var10 + var9 * var8, var11 + 9 * var7, Integer.MIN_VALUE);
+        int var12 = 0;
 
-        for (int var12 = 0; var12 < var5; var12++) {
-            int var13 = var10 + var12 % var8 * var9;
-            int var14 = var11 + var12 / var8 * 9;
-            fill(var13, var14, var13 + var9 - 1, var14 + 8, 553648127);
+        for (PlayerInfo var14 : var5) {
+            String var15 = var14.getProfile().getName();
+            Team var16 = var2.getTeamOfMember(var15);
+            int var17 = this.getTextRenderer().getWidth(Team.getMemberDisplayName(var16, var15));
+            var12 = Math.max(var12, var17);
+        }
+
+        for (int var22 = 0; var22 < var6; var22++) {
+            int var23 = var10 + var22 % var8 * var9;
+            int var24 = var11 + var22 / var8 * 9;
+            fill(var23, var24, var23 + var9 - 1, var24 + 8, 553648127);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             GL11.glEnable(3008);
             GL11.glEnable(3042);
             GLX.blendFuncSeparate(770, 771, 1, 0);
-            if (var12 < var6.size()) {
-                PlayerInfo var15 = (PlayerInfo)var6.get(var12);
-                Team var16 = var2.getTeamOfMember(var15.getProfile().getName());
-                String var17 = var15.getProfile().getName();
-                boolean var18 = true;
-                if (var15.getGameMode() == WorldSettings__GameMode.SPECTATOR) {
-                    var17 = Formatting.ITALIC + var17;
-                    this.getTextRenderer().drawWithShadow(var17, var13, var14, -1862270977);
+            if (var22 < var5.size()) {
+                PlayerInfo var25 = (PlayerInfo)var5.get(var22);
+                Team var26 = var2.getTeamOfMember(var25.getProfile().getName());
+                String var18 = var25.getProfile().getName();
+                boolean var19 = true;
+                if (var25.getGameMode() == WorldSettings__GameMode.SPECTATOR) {
+                    var18 = Formatting.ITALIC + var18;
+                    this.getTextRenderer().drawWithShadow(var18, var23, var24, -1862270977);
                 } else {
-                    var17 = Team.getMemberDisplayName(var16, var17);
-                    this.getTextRenderer().drawWithShadow(var17, var13, var14, 16777215);
+                    var18 = Team.getMemberDisplayName(var26, var18);
+                    this.getTextRenderer().drawWithShadow(var18, var23, var24, 16777215);
                 }
 
-                if (var3 != null && var15.getGameMode() != WorldSettings__GameMode.SPECTATOR) {
-                    int var19 = var13 + this.getTextRenderer().getWidth(var17) + 5;
-                    int var20 = var13 + var9 - 2;
+                if (var3 != null && var25.getGameMode() != WorldSettings__GameMode.SPECTATOR) {
+                    int var20 = var23 + var12 + 5;
+                    int var21 = var23 + var9 - 6;
                     if (var3.getRenderType() == ScoreboardCriterion__RenderType.HEARTS) {
-                        var18 = false;
+                        var19 = false;
                     } else {
-                        var20 -= 13;
+                        var21 -= 13;
                     }
 
-                    if (var20 - var19 > 5) {
-                        this.renderPlayerListEntry(var3, var14, var15.getProfile().getName(), var19, var20);
+                    if (var21 - var20 > 5) {
+                        this.renderPlayerListEntry(var3, var24, var25.getProfile().getName(), var20, var21);
                     }
                 }
 
-                if (var18) {
+                if (var19) {
                     GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
                     this.minecraft.getTextureManager().bind(ICONS_LOCATION);
-                    byte var22 = 0;
-                    byte var23 = 0;
-                    if (var15.getPing() < 0) {
-                        var23 = 5;
-                    } else if (var15.getPing() < 150) {
-                        var23 = 0;
-                    } else if (var15.getPing() < 300) {
-                        var23 = 1;
-                    } else if (var15.getPing() < 600) {
-                        var23 = 2;
-                    } else if (var15.getPing() < 1000) {
-                        var23 = 3;
+                    byte var29 = 0;
+                    byte var30 = 0;
+                    if (var25.getPing() < 0) {
+                        var30 = 5;
+                    } else if (var25.getPing() < 150) {
+                        var30 = 0;
+                    } else if (var25.getPing() < 300) {
+                        var30 = 1;
+                    } else if (var25.getPing() < 600) {
+                        var30 = 2;
+                    } else if (var25.getPing() < 1000) {
+                        var30 = 3;
                     } else {
-                        var23 = 4;
+                        var30 = 4;
                     }
 
                     this.drawOffset += 100.0F;
-                    this.drawTexture(var13 + var9 - 11, var14, 0 + var22 * 10, 176 + var23 * 8, 10, 8);
+                    this.drawTexture(var23 + var9 - 11, var24, 0 + var29 * 10, 176 + var30 * 8, 10, 8);
                     this.drawOffset -= 100.0F;
                 }
             }
@@ -323,14 +380,14 @@ public class GameGui extends GuiElement {
             if (var7 > 0 || var9) {
                 var4 -= 5;
                 float var10 = Math.min((float)(var5 - var4) / var8, 9.0F);
-                if (var10 > 2.0F) {
+                if (var10 > 3.0F) {
                     for (int var11 = var7; var11 < var8; var11++) {
                         this.drawTexture(var4 + var11 * var10, var2, 16, 0, 9, 9);
                     }
 
-                    for (int var15 = 0; var15 < var7; var15++) {
-                        this.drawTexture(var4 + var15 * var10, var2, 16, 0, 9, 9);
-                        this.drawTexture(var4 + var15 * var10, var2, 52, 0, 9, 9);
+                    for (int var17 = 0; var17 < var7; var17++) {
+                        this.drawTexture(var4 + var17 * var10, var2, 16, 0, 9, 9);
+                        this.drawTexture(var4 + var17 * var10, var2, 52, 0, 9, 9);
                     }
 
                     if (var9) {
@@ -338,22 +395,20 @@ public class GameGui extends GuiElement {
                         this.drawTexture(var4 + var7 * var10, var2, 61, 0, 9, 9);
                     }
                 } else {
-                    Formatting var16;
-                    if (var7 >= 8) {
-                        var16 = Formatting.GREEN;
-                    } else if (var7 <= 2) {
-                        var16 = Formatting.RED;
-                    } else {
-                        var16 = Formatting.YELLOW;
+                    var5 += 5;
+                    float var18 = MathHelper.clamp(var6.get() / 20.0F, 0.0F, 1.0F);
+                    int var12 = (int)((1.0F - var18) * 255.0F) << 16 | (int)(var18 * 255.0F) << 8;
+                    String var13 = "" + var6.get() / 2.0F;
+                    if (var5 - this.getTextRenderer().getWidth(var13 + "hp") >= var4) {
+                        var13 = var13 + "hp";
                     }
 
-                    String var12 = var16 + "" + var6.get() / 2.0F + "hp";
-                    this.getTextRenderer().drawWithShadow(var12, var5 - this.getTextRenderer().getWidth(var12), var2, 16777215);
+                    this.getTextRenderer().drawWithShadow(var13, var5 - this.getTextRenderer().getWidth(var13), var2, var12);
                 }
             }
         } else {
-            String var14 = Formatting.YELLOW + "" + var6.get();
-            this.getTextRenderer().drawWithShadow(var14, var5 - this.getTextRenderer().getWidth(var14), var2, 16777215);
+            String var16 = Formatting.YELLOW + "" + var6.get();
+            this.getTextRenderer().drawWithShadow(var16, var5 - this.getTextRenderer().getWidth(var16), var2, 16777215);
         }
     }
 
@@ -886,6 +941,14 @@ public class GameGui extends GuiElement {
             this.overlayMessageCooldown--;
         }
 
+        if (this.titleTime > 0) {
+            this.titleTime--;
+            if (this.titleTime <= 0) {
+                this.title = "";
+                this.subtitle = "";
+            }
+        }
+
         this.ticks++;
         this.streamOverlay.m_6080915();
         if (this.minecraft.player != null) {
@@ -915,6 +978,35 @@ public class GameGui extends GuiElement {
         this.overlayMessage = var1;
         this.overlayMessageCooldown = 60;
         this.overlayMessageTinted = var2;
+    }
+
+    public void setTitles(String var1, String var2, int var3, int var4, int var5) {
+        if (var1 == null && var2 == null && var3 < 0 && var4 < 0 && var5 < 0) {
+            this.title = "";
+            this.subtitle = "";
+            this.titleTime = 0;
+        } else if (var1 != null) {
+            this.title = var1;
+            this.titleTime = this.titleFadeInTime + this.titleDuration + this.titleFadeOutTime;
+        } else if (var2 != null) {
+            this.subtitle = var2;
+        } else {
+            if (var3 >= 0) {
+                this.titleFadeInTime = var3;
+            }
+
+            if (var4 >= 0) {
+                this.titleDuration = var4;
+            }
+
+            if (var5 >= 0) {
+                this.titleFadeOutTime = var5;
+            }
+
+            if (this.titleTime > 0) {
+                this.titleTime = this.titleFadeInTime + this.titleDuration + this.titleFadeOutTime;
+            }
+        }
     }
 
     public void setOverlayMessage(Text var1, boolean var2) {

@@ -292,16 +292,14 @@ public class ParticleManager {
 
         for (int var9 = 0; var9 < 2; var9++) {
             List var10 = this.particles[3][var9];
-            if (var10.isEmpty()) {
-                return;
-            }
+            if (!var10.isEmpty()) {
+                Tesselator var11 = Tesselator.INSTANCE;
 
-            Tesselator var11 = Tesselator.INSTANCE;
-
-            for (int var12 = 0; var12 < var10.size(); var12++) {
-                Particle var13 = (Particle)var10.get(var12);
-                var11.brightness(var13.getLightLevel(var2));
-                var13.render(var11, var2, var4, var8, var5, var6, var7);
+                for (int var12 = 0; var12 < var10.size(); var12++) {
+                    Particle var13 = (Particle)var10.get(var12);
+                    var11.brightness(var13.getLightLevel(var2));
+                    var13.render(var11, var2, var4, var8, var5, var6, var7);
+                }
             }
         }
     }

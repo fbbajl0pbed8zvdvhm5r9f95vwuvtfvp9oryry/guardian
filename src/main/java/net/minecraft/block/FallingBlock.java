@@ -48,7 +48,7 @@ public class FallingBlock extends Block {
                 }
 
                 if (var5.getY() > 0) {
-                    var1.setBlock(var5, this);
+                    var1.setBlock(var5.up(), this);
                 }
             } else if (!var1.isClient) {
                 FallingBlockEntity var4 = new FallingBlockEntity(var1, var2.getX() + 0.5F, var2.getY(), var2.getZ() + 0.5F, this, var1.getBlockMetadata(var2));
