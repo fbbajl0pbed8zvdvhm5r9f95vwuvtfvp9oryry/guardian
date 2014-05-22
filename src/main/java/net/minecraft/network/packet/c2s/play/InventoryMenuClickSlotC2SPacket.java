@@ -2,13 +2,12 @@ package net.minecraft.network.packet.c2s.play;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 
-public class InventoryMenuClickSlotC2SPacket extends Packet {
+public class InventoryMenuClickSlotC2SPacket implements Packet {
     private int menuId;
     private int slot;
     private int clickData;
@@ -51,22 +50,6 @@ public class InventoryMenuClickSlotC2SPacket extends Packet {
         var1.writeShort(this.interactionId);
         var1.writeByte(this.action);
         var1.writeItem(this.item);
-    }
-
-    @Override
-    public String asString() {
-        return this.item != null
-            ? String.format(
-                "id=%d, slot=%d, button=%d, type=%d, itemid=%d, itemcount=%d, itemaux=%d",
-                this.menuId,
-                this.slot,
-                this.clickData,
-                this.action,
-                Item.getId(this.item.getItem()),
-                this.item.size,
-                this.item.getMetadata()
-            )
-            : String.format("id=%d, slot=%d, button=%d, type=%d, itemid=-1", this.menuId, this.slot, this.clickData, this.action);
     }
 
     public int getMenuId() {

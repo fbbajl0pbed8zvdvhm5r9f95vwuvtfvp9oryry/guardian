@@ -53,6 +53,7 @@ public class ItemSpriteRenderer extends EntityRenderer {
             this.renderSprite(var11, var10);
             GL11.glDisable(32826);
             GL11.glPopMatrix();
+            super.render(var1, var2, var4, var6, var8, var9);
         }
     }
 

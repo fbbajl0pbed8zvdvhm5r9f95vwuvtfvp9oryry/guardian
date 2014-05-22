@@ -8,7 +8,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.MathHelper;
 
-public class AddEntityS2CPacket extends Packet {
+public class AddEntityS2CPacket implements Packet {
     private int id;
     private int x;
     private int y;
@@ -108,11 +108,6 @@ public class AddEntityS2CPacket extends Packet {
 
     public void handle(ClientPlayPacketHandler var1) {
         var1.handleAddEntity(this);
-    }
-
-    @Override
-    public String asString() {
-        return String.format("id=%d, type=%d, x=%.2f, y=%.2f, z=%.2f", this.id, this.type, this.x / 32.0F, this.y / 32.0F, this.z / 32.0F);
     }
 
     @Environment(EnvType.CLIENT)

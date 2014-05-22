@@ -27,10 +27,5 @@ public class EntityMoveS2CPacket__Angles extends EntityMoveS2CPacket {
         var1.writeByte(this.yaw);
         var1.writeByte(this.pitch);
     }
-
-    @Override
-    public String asString() {
-        return super.asString() + String.format(", yRot=%d, xRot=%d", this.yaw, this.pitch);
-    }
 }
 

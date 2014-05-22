@@ -11,7 +11,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
 
-public class StatsS2CPacket extends Packet {
+public class StatsS2CPacket implements Packet {
     private Map stats;
 
     public StatsS2CPacket() {
@@ -47,11 +47,6 @@ public class StatsS2CPacket extends Packet {
             var1.writeString(((Stat)var3.getKey()).key);
             var1.writeVarInt((Integer)var3.getValue());
         }
-    }
-
-    @Override
-    public String asString() {
-        return String.format("count=%d", this.stats.size());
     }
 
     @Environment(EnvType.CLIENT)

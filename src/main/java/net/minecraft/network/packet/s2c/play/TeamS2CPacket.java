@@ -10,7 +10,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.scoreboard.team.AbstractTeam__Visibility;
 import net.minecraft.scoreboard.team.Team;
 
-public class TeamS2CPacket extends Packet {
+public class TeamS2CPacket implements Packet {
     private String name = "";
     private String displayName = "";
     private String prefix = "";

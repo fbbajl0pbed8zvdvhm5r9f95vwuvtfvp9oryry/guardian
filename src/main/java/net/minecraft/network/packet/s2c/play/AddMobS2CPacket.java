@@ -11,7 +11,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.MathHelper;
 
-public class AddMobS2CPacket extends Packet {
+public class AddMobS2CPacket implements Packet {
     private int id;
     private int type;
     private int x;
@@ -115,21 +115,6 @@ public class AddMobS2CPacket extends Packet {
         }
 
         return this.dataEntries;
-    }
-
-    @Override
-    public String asString() {
-        return String.format(
-            "id=%d, type=%d, x=%.2f, y=%.2f, z=%.2f, xd=%.2f, yd=%.2f, zd=%.2f",
-            this.id,
-            this.type,
-            this.x / 32.0F,
-            this.y / 32.0F,
-            this.z / 32.0F,
-            this.velocityX / 8000.0F,
-            this.velocityY / 8000.0F,
-            this.velocityZ / 8000.0F
-        );
     }
 
     @Environment(EnvType.CLIENT)

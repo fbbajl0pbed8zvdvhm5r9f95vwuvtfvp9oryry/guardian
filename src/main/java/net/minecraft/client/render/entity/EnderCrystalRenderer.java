@@ -28,6 +28,7 @@ public class EnderCrystalRenderer extends EntityRenderer {
         var11 = var11 * var11 + var11;
         this.model.render(var1, 0.0F, var10 * 3.0F, var11 * 0.2F, 0.0F, 0.0F, 0.0625F);
         GL11.glPopMatrix();
+        super.render(var1, var2, var4, var6, var8, var9);
     }
 
     protected Identifier getTextureLocation(EnderCrystalEntity var1) {

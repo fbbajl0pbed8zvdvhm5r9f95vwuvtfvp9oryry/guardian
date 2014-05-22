@@ -46,6 +46,7 @@ public class ProjectileRenderer extends EntityRenderer {
         var12.end();
         GL11.glDisable(32826);
         GL11.glPopMatrix();
+        super.render(var1, var2, var4, var6, var8, var9);
     }
 
     protected Identifier getTextureLocation(ProjectileEntity var1) {

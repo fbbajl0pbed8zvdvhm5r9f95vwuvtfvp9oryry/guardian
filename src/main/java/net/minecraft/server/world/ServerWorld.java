@@ -3,6 +3,7 @@ package net.minecraft.server.world;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
+import com.google.common.util.concurrent.ListenableFuture;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -40,6 +41,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.scoreboard.ServerScoreboard;
 import net.minecraft.server.world.chunk.ServerChunkCache;
+import net.minecraft.util.BlockableEventLoop;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.crash.CrashException;
@@ -72,7 +74,7 @@ import net.minecraft.world.village.VillageSiege;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class ServerWorld extends World {
+public class ServerWorld extends World implements BlockableEventLoop {
     private static final Logger LOGGER = LogManager.getLogger();
     private final MinecraftServer server;
     private final EntityMap entityMap;
@@ -862,6 +864,16 @@ public class ServerWorld extends World {
 
     public Entity getEntity(UUID var1) {
         return (Entity)this.entitiesByUuid.get(var1);
+    }
+
+    @Override
+    public ListenableFuture execute(Runnable var1) {
+        return this.server.execute(var1);
+    }
+
+    @Override
+    public boolean isOnSameThread() {
+        return this.server.isOnSameThread();
     }
 }
 

@@ -7,7 +7,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.text.Text;
 
-public class DisconnectS2CPacket extends Packet {
+public class DisconnectS2CPacket implements Packet {
     private Text reason;
 
     public DisconnectS2CPacket() {
@@ -29,11 +29,6 @@ public class DisconnectS2CPacket extends Packet {
 
     public void handle(ClientPlayPacketHandler var1) {
         var1.handleDisconnect(this);
-    }
-
-    @Override
-    public boolean canBeHandledOffMainThread() {
-        return true;
     }
 
     @Environment(EnvType.CLIENT)

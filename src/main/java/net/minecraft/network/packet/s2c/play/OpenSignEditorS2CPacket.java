@@ -7,7 +7,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.BlockPos;
 
-public class OpenSignEditorS2CPacket extends Packet {
+public class OpenSignEditorS2CPacket implements Packet {
     private BlockPos pos;
 
     public OpenSignEditorS2CPacket() {

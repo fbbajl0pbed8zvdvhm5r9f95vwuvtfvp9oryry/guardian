@@ -9,7 +9,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.WorldSettings__GameMode;
 import net.minecraft.world.gen.WorldGeneratorType;
 
-public class LoginS2CPacket extends Packet {
+public class LoginS2CPacket implements Packet {
     private int gameVersion;
     private boolean hardcore;
     private WorldSettings__GameMode gameMode;
@@ -64,19 +64,6 @@ public class LoginS2CPacket extends Packet {
 
     public void handle(ClientPlayPacketHandler var1) {
         var1.handleLogin(this);
-    }
-
-    @Override
-    public String asString() {
-        return String.format(
-            "eid=%d, gameType=%d, hardcore=%b, dimension=%d, difficulty=%s, maxplayers=%d",
-            this.gameVersion,
-            this.gameMode.getId(),
-            this.hardcore,
-            this.dimension,
-            this.difficulty,
-            this.maxPlayerCount
-        );
     }
 
     @Environment(EnvType.CLIENT)

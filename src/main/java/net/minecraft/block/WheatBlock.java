@@ -108,6 +108,11 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
         return var3;
     }
 
+    @Override
+    public boolean canSurvive(World var1, BlockPos var2) {
+        return (var1.getActualLight(var2) >= 8 || var1.hasSkyAccess(var2)) && this.canBePlacedOn(var1.getBlock(var2.down()));
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(Direction var1, int var2) {

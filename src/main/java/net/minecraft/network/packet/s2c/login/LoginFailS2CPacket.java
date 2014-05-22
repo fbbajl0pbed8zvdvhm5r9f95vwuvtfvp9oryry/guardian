@@ -7,7 +7,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.text.Text;
 
-public class LoginFailS2CPacket extends Packet {
+public class LoginFailS2CPacket implements Packet {
     private Text reason;
 
     public LoginFailS2CPacket() {
@@ -29,11 +29,6 @@ public class LoginFailS2CPacket extends Packet {
 
     public void handle(ClientLoginPacketHandler var1) {
         var1.handleLoginFail(this);
-    }
-
-    @Override
-    public boolean canBeHandledOffMainThread() {
-        return true;
     }
 
     @Environment(EnvType.CLIENT)

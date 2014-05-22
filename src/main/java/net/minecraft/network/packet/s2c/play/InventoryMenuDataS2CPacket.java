@@ -6,7 +6,7 @@ import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
-public class InventoryMenuDataS2CPacket extends Packet {
+public class InventoryMenuDataS2CPacket implements Packet {
     private int menuId;
     private int dataId;
     private int value;

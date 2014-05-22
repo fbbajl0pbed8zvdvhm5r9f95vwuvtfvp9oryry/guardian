@@ -8,7 +8,6 @@ import java.io.DataInputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Random;
 import java.util.Set;
 import net.minecraft.SharedConstants;
 import net.minecraft.block.entity.BlockEntity;
@@ -36,8 +35,8 @@ import net.minecraft.item.WrittenBookItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtString;
 import net.minecraft.network.Connection;
-import net.minecraft.network.NetworkProtocol;
 import net.minecraft.network.PacketByteBuf;
+import net.minecraft.network.PacketUtils;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.c2s.play.ArmSwingC2SPacket;
 import net.minecraft.network.packet.c2s.play.ChatMessageC2SPacket;
@@ -85,6 +84,7 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Int2ObjectHashMap;
+import net.minecraft.util.Tickable;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -95,7 +95,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
+public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickable {
     private static final Logger LOGGER = LogManager.getLogger();
     public final Connection connection;
     private final MinecraftServer server;
@@ -106,7 +106,6 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
     private boolean moved;
     private int savedKeepAliveTime;
     private long keepAliveTime;
-    private static Random random = new Random();
     private long lastKeepAliveUpdateTime;
     private int messageCooldown;
     private int dropItemCooldown;
@@ -136,6 +135,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
             this.sendPacket(new KeepAliveS2CPacket(this.savedKeepAliveTime));
         }
 
+        this.server.profiler.pop();
         if (this.messageCooldown > 0) {
             this.messageCooldown--;
         }
@@ -163,11 +163,13 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
 
     @Override
     public void handlePlayerInput(PlayerInputC2SPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.player.getServerWorld());
         this.player.setPlayerInput(var1.getSidewaysSpeed(), var1.getForwardSpeed(), var1.getJumping(), var1.getSneaking());
     }
 
     @Override
     public void handlePlayerMove(PlayerMoveC2SPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.player.getServerWorld());
         ServerWorld var2 = this.server.getWorld(this.player.dimension);
         this.moved = true;
         if (!this.player.leavingTheEnd) {
@@ -362,6 +364,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
 
     @Override
     public void handlePlayerHandAction(PlayerHandActionC2SPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.player.getServerWorld());
         ServerWorld var2 = this.server.getWorld(this.player.dimension);
         BlockPos var3 = var1.getPos();
         this.player.updateLastActionTime();
@@ -420,6 +423,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
 
     @Override
     public void handlePlayerUse(PlayerUseC2SPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.player.getServerWorld());
         ServerWorld var2 = this.server.getWorld(this.player.dimension);
         ItemStack var3 = this.player.inventory.getSelectedItem();
         boolean var4 = false;
@@ -473,6 +477,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
 
     @Override
     public void handlePlayerSpectate(PlayerSpectateC2SPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.player.getServerWorld());
         if (this.player.isSpectator()) {
             Entity var2 = null;
 
@@ -559,6 +564,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
 
     @Override
     public void handleSelectSlot(SelectSlotC2SPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.player.getServerWorld());
         if (var1.getSlot() >= 0 && var1.getSlot() < PlayerInventory.getHotbarSize()) {
             this.player.inventory.selectedSlot = var1.getSlot();
             this.player.updateLastActionTime();
@@ -569,6 +575,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
 
     @Override
     public void handleChatMessage(ChatMessageC2SPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.player.getServerWorld());
         if (this.player.getChatVisibility() == PlayerEntity__ChatVisibility.HIDDEN) {
             TranslatableText var5 = new TranslatableText("chat.cannotSend");
             var5.getStyle().setColor(Formatting.RED);
@@ -605,12 +612,14 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
 
     @Override
     public void handleArmSwing(ArmSwingC2SPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.player.getServerWorld());
         this.player.updateLastActionTime();
         this.player.swingArm();
     }
 
     @Override
     public void handlePlayerMovementAction(PlayerMovementActionC2SPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.player.getServerWorld());
         this.player.updateLastActionTime();
         switch (var1.getAction()) {
             case START_SNEAKING:
@@ -646,6 +655,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
 
     @Override
     public void handleInteractEntity(PlayerInteractEntityC2SPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.player.getServerWorld());
         ServerWorld var2 = this.server.getWorld(this.player.dimension);
         Entity var3 = var1.getInteractTarget(var2);
         this.player.updateLastActionTime();
@@ -674,6 +684,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
 
     @Override
     public void handleClientStatus(ClientStatusC2SPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.player.getServerWorld());
         this.player.updateLastActionTime();
         ClientStatusC2SPacket__Status var2 = var1.getStatus();
         switch (var2) {
@@ -707,11 +718,13 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
 
     @Override
     public void handleCloseInventoryMenu(CloseInventoryMenuC2SPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.player.getServerWorld());
         this.player.doCloseMenu();
     }
 
     @Override
     public void handleInventoryMenuClickSlot(InventoryMenuClickSlotC2SPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.player.getServerWorld());
         this.player.updateLastActionTime();
         if (this.player.menu.networkId == var1.getMenuId() && this.player.menu.isSynced(this.player)) {
             if (this.player.isSpectator()) {
@@ -748,6 +761,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
 
     @Override
     public void handleMenuClickButton(MenuClickButtonC2SPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.player.getServerWorld());
         this.player.updateLastActionTime();
         if (this.player.menu.networkId == var1.getMenuId() && this.player.menu.isSynced(this.player) && !this.player.isSpectator()) {
             this.player.menu.onButtonClick(this.player, var1.getButtonId());
@@ -757,6 +771,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
 
     @Override
     public void handleCreativeMenuSlot(CreativeMenuSlotC2SPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.player.getServerWorld());
         if (this.player.interactionManager.isCreative()) {
             boolean var2 = var1.getSlotId() < 0;
             ItemStack var3 = var1.getItem();
@@ -799,6 +814,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
 
     @Override
     public void handleInventoryMenuConfirm(InventoryMenuConfirmC2SPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.player.getServerWorld());
         Short var2 = (Short)this.transactions.get(this.player.menu.networkId);
         if (var2 != null
             && var1.getActionId() == var2
@@ -811,6 +827,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
 
     @Override
     public void handleSignUpdate(SignUpdateC2SPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.player.getServerWorld());
         this.player.updateLastActionTime();
         ServerWorld var2 = this.server.getWorld(this.player.dimension);
         BlockPos var3 = var1.getPos();
@@ -864,11 +881,13 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
 
     @Override
     public void handlePlayerAbilities(PlayerAbilitiesC2SPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.player.getServerWorld());
         this.player.abilities.flying = var1.isFlying() && this.player.abilities.canFly;
     }
 
     @Override
     public void handleCommandSuggestions(CommandSuggestionsC2SPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.player.getServerWorld());
         ArrayList var2 = Lists.newArrayList();
 
         for (String var4 : this.server.getCommandSuggestions(this.player, var1.getCommand())) {
@@ -880,11 +899,13 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
 
     @Override
     public void handleClientSettings(ClientSettingsC2SPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.player.getServerWorld());
         this.player.updateSettings(var1);
     }
 
     @Override
     public void handleCustomPayload(CustomPayloadC2SPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.player.getServerWorld());
         if ("MC|BEdit".equals(var1.getChannel())) {
             PacketByteBuf var44 = new PacketByteBuf(Unpooled.wrappedBuffer(var1.getData()));
 
@@ -1021,13 +1042,6 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
             } else {
                 var42.setItemName("");
             }
-        }
-    }
-
-    @Override
-    public void changeProtocol(NetworkProtocol var1, NetworkProtocol var2) {
-        if (var2 != NetworkProtocol.PLAY) {
-            throw new IllegalStateException("Unexpected change in protocol!");
         }
     }
 }

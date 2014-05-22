@@ -58,6 +58,7 @@ public class FallingBlockRenderer extends EntityRenderer {
 
             GL11.glEnable(2896);
             GL11.glPopMatrix();
+            super.render(var1, var2, var4, var6, var8, var9);
         }
     }
 

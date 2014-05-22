@@ -6,7 +6,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
-public class PlayerCombatS2CPacket extends Packet {
+public class PlayerCombatS2CPacket implements Packet {
     public PlayerCombatS2CPacket__Event event;
     public int playerId;
     public int killerId;
@@ -33,7 +33,7 @@ public class PlayerCombatS2CPacket extends Packet {
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.event = (PlayerCombatS2CPacket__Event)PlayerCombatS2CPacket__Event.BY_ID.get(Integer.valueOf(var1.readUnsignedByte()));
+        this.event = (PlayerCombatS2CPacket__Event)var1.readEnum(PlayerCombatS2CPacket__Event.class);
         if (this.event == PlayerCombatS2CPacket__Event.END_COMBAT) {
             this.duration = var1.readVarInt();
             this.killerId = var1.readInt();
@@ -46,7 +46,7 @@ public class PlayerCombatS2CPacket extends Packet {
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeByte(this.event.id);
+        var1.writeEnum(this.event);
         if (this.event == PlayerCombatS2CPacket__Event.END_COMBAT) {
             var1.writeVarInt(this.duration);
             var1.writeInt(this.killerId);
@@ -59,21 +59,6 @@ public class PlayerCombatS2CPacket extends Packet {
 
     public void handle(ClientPlayPacketHandler var1) {
         var1.handlePlayerCombat(this);
-    }
-
-    @Override
-    public String asString() {
-        return "event="
-            + this.event
-            + ", playerId="
-            + this.playerId
-            + ", entityId="
-            + this.killerId
-            + ", duration="
-            + this.duration
-            + ", message='"
-            + this.message
-            + '\'';
     }
 }
 

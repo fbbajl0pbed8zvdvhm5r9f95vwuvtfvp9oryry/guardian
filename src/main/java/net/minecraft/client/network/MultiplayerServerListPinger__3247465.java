@@ -7,7 +7,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.network.handler.ClientQueryPacketHandler;
 import net.minecraft.client.options.ServerListEntry;
 import net.minecraft.network.Connection;
-import net.minecraft.network.NetworkProtocol;
 import net.minecraft.network.packet.c2s.query.PingC2SPacket;
 import net.minecraft.network.packet.s2c.query.PingS2CPacket;
 import net.minecraft.network.packet.s2c.query.ServerStatusS2CPacket;
@@ -110,17 +109,6 @@ class MultiplayerServerListPinger__3247465 implements ClientQueryPacketHandler {
             this.server.status = "";
             MultiplayerServerListPinger.m_9495624(this.pinger, this.server);
         }
-    }
-
-    @Override
-    public void changeProtocol(NetworkProtocol var1, NetworkProtocol var2) {
-        if (var2 != NetworkProtocol.STATUS) {
-            throw new UnsupportedOperationException("Unexpected change in protocol to " + var2);
-        }
-    }
-
-    @Override
-    public void tick() {
     }
 }
 

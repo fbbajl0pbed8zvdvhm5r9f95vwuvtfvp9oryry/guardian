@@ -6,7 +6,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.network.handler.ClientQueryPacketHandler;
 import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.network.Connection;
-import net.minecraft.network.NetworkProtocol;
 import net.minecraft.network.packet.c2s.query.PingC2SPacket;
 import net.minecraft.network.packet.s2c.query.PingS2CPacket;
 import net.minecraft.network.packet.s2c.query.ServerStatusS2CPacket;
@@ -47,17 +46,6 @@ class RealmsServerPinger__3352951 implements ClientQueryPacketHandler {
         if (!this.hasResponded) {
             RealmsServerPinger.m_3419568().error("Can't ping " + this.server.ip + ": " + var1.getString());
         }
-    }
-
-    @Override
-    public void changeProtocol(NetworkProtocol var1, NetworkProtocol var2) {
-        if (var2 != NetworkProtocol.STATUS) {
-            throw new UnsupportedOperationException("Unexpected change in protocol to " + var2);
-        }
-    }
-
-    @Override
-    public void tick() {
     }
 }
 

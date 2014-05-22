@@ -1,8 +1,9 @@
 package net.minecraft.client.resource.skin;
 
+import com.google.common.collect.Maps;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.minecraft.InsecureTextureException;
-import java.util.Map;
+import java.util.HashMap;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -18,7 +19,7 @@ class SkinManager__8974155 implements Runnable {
 
     @Override
     public void run() {
-        Map var1 = SkinManager.m_5208288(this.f_3144091).getTextures(this.f_1936746, this.f_6632001);
+        HashMap var1 = Maps.newHashMap();
 
         try {
             var1.putAll(SkinManager.m_5208288(this.f_3144091).getTextures(this.f_1936746, this.f_6632001));

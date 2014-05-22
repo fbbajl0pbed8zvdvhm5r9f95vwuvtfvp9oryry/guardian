@@ -1,13 +1,12 @@
 package net.minecraft.network.packet.c2s.play;
 
-import io.netty.buffer.ByteBuf;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 
-public class CustomPayloadC2SPacket extends Packet {
+public class CustomPayloadC2SPacket implements Packet {
     private String channel;
     private int length;
     private byte[] data;
@@ -16,8 +15,8 @@ public class CustomPayloadC2SPacket extends Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public CustomPayloadC2SPacket(String var1, ByteBuf var2) {
-        this(var1, getBytes(var2));
+    public CustomPayloadC2SPacket(String var1, PacketByteBuf var2) {
+        this(var1, var2.getBytes());
     }
 
     @Environment(EnvType.CLIENT)

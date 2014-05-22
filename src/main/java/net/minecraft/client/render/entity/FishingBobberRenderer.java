@@ -87,6 +87,7 @@ public class FishingBobberRenderer extends EntityRenderer {
             var10.end();
             GL11.glEnable(2896);
             GL11.glEnable(3553);
+            super.render(var1, var2, var4, var6, var8, var9);
         }
     }
 

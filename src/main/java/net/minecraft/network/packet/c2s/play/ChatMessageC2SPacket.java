@@ -4,7 +4,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 
-public class ChatMessageC2SPacket extends Packet {
+public class ChatMessageC2SPacket implements Packet {
     private String message;
 
     public ChatMessageC2SPacket() {
@@ -30,11 +30,6 @@ public class ChatMessageC2SPacket extends Packet {
 
     public void handle(ServerPlayPacketHandler var1) {
         var1.handleChatMessage(this);
-    }
-
-    @Override
-    public String asString() {
-        return String.format("message='%s'", this.message);
     }
 
     public String getMessage() {

@@ -8,7 +8,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.MathHelper;
 
-public class AddExperienceOrbS2CPacket extends Packet {
+public class AddExperienceOrbS2CPacket implements Packet {
     private int id;
     private int x;
     private int y;
@@ -46,11 +46,6 @@ public class AddExperienceOrbS2CPacket extends Packet {
 
     public void handle(ClientPlayPacketHandler var1) {
         var1.handleAddExperienceOrb(this);
-    }
-
-    @Override
-    public String asString() {
-        return String.format("id=%d, value=%d, x=%.2f, y=%.2f, z=%.2f", this.id, this.xp, this.x / 32.0F, this.y / 32.0F, this.z / 32.0F);
     }
 
     @Environment(EnvType.CLIENT)

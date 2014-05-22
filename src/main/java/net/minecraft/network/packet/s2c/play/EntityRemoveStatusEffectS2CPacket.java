@@ -7,7 +7,7 @@ import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
-public class EntityRemoveStatusEffectS2CPacket extends Packet {
+public class EntityRemoveStatusEffectS2CPacket implements Packet {
     private int id;
     private int effect;
 

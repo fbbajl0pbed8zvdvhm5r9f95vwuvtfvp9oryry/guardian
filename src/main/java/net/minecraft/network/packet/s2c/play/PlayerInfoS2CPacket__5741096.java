@@ -5,16 +5,21 @@ class PlayerInfoS2CPacket__5741096 {
     static {
         try {
             f_5846748[PlayerInfoS2CPacket__Action.ADD_PLAYER.ordinal()] = 1;
-        } catch (NoSuchFieldError var3) {
+        } catch (NoSuchFieldError var4) {
         }
 
         try {
             f_5846748[PlayerInfoS2CPacket__Action.UPDATE_GAME_MODE.ordinal()] = 2;
-        } catch (NoSuchFieldError var2) {
+        } catch (NoSuchFieldError var3) {
         }
 
         try {
             f_5846748[PlayerInfoS2CPacket__Action.UPDATE_PING.ordinal()] = 3;
+        } catch (NoSuchFieldError var2) {
+        }
+
+        try {
+            f_5846748[PlayerInfoS2CPacket__Action.REMOVE_PLAYER.ordinal()] = 4;
         } catch (NoSuchFieldError var1) {
         }
     }

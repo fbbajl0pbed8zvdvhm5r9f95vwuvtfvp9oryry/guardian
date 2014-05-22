@@ -8,7 +8,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.world.World;
 
-public class CameraS2CPacket extends Packet {
+public class CameraS2CPacket implements Packet {
     public int id;
 
     public CameraS2CPacket() {
@@ -35,11 +35,6 @@ public class CameraS2CPacket extends Packet {
     @Environment(EnvType.CLIENT)
     public Entity getCamera(World var1) {
         return var1.getEntity(this.id);
-    }
-
-    @Override
-    public String asString() {
-        return "cameraId=" + this.id;
     }
 }
 

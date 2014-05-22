@@ -7,7 +7,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.BlockPos;
 
-public class BlockMiningProgressS2CPacket extends Packet {
+public class BlockMiningProgressS2CPacket implements Packet {
     private int id;
     private BlockPos pos;
     private int progress;

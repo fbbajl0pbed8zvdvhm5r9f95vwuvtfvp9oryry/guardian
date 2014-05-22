@@ -7,7 +7,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.text.Text;
 
-public class OpenInventoryMenuS2CPacket extends Packet {
+public class OpenInventoryMenuS2CPacket implements Packet {
     private int menuId;
     private String type;
     private Text displayName;

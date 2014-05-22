@@ -9,7 +9,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.WorldSettings__GameMode;
 import net.minecraft.world.gen.WorldGeneratorType;
 
-public class PlayerRespawnS2CPacket extends Packet {
+public class PlayerRespawnS2CPacket implements Packet {
     private int dimension;
     private Difficulty difficulty;
     private WorldSettings__GameMode gameMode;

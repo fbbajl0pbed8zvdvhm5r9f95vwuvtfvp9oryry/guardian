@@ -5,6 +5,7 @@ import java.util.List;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandSyntaxException;
+import net.minecraft.server.command.exception.EntityNotFoundException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
@@ -51,13 +52,23 @@ public class TellRawCommand extends AbstractCommand {
     }
 
     public static Text updateForEntity(CommandSource var0, Text var1, Entity var2) {
-        ScoreText var3 = null;
+        Text var3 = null;
         if (var1 instanceof ScoreText) {
             ScoreText var4 = (ScoreText)var1;
-            var3 = var4.getOwner().equals("*") ? new ScoreText(var2.getName(), var4.getObjective()) : new ScoreText(var4.getOwner(), var4.getObjective());
+            String var5 = var4.getOwner();
+            if (TargetSelector.isValid(var5)) {
+                List var6 = TargetSelector.select(var0, var5, Entity.class);
+                if (var6.size() != 1) {
+                    throw new EntityNotFoundException();
+                }
+
+                var5 = ((Entity)var6.get(0)).getName();
+            }
+
+            var3 = var5.equals("*") ? new ScoreText(var2.getName(), var4.getObjective()) : new ScoreText(var5, var4.getObjective());
         } else if (var1 instanceof SelectorText) {
-            String var7 = ((SelectorText)var1).getPattern();
-            var3 = TargetSelector.getSelectionAsText(var0, var7);
+            String var8 = ((SelectorText)var1).getPattern();
+            var3 = TargetSelector.getSelectionAsText(var0, var8);
         } else if (var1 instanceof LiteralText) {
             var3 = new LiteralText(((LiteralText)var1).getRawString());
         } else {
@@ -65,13 +76,22 @@ public class TellRawCommand extends AbstractCommand {
                 return var1;
             }
 
-            var3 = new TranslatableText(((TranslatableText)var1).getKey(), ((TranslatableText)var1).getArgs());
+            Object[] var9 = ((TranslatableText)var1).getArgs();
+
+            for (int var11 = 0; var11 < var9.length; var11++) {
+                Object var13 = var9[var11];
+                if (var13 instanceof Text) {
+                    var9[var11] = updateForEntity(var0, (Text)var13, var2);
+                }
+            }
+
+            var3 = new TranslatableText(((TranslatableText)var1).getKey(), var9);
         }
 
         var3.setStyle(var1.getStyle().deepCopy());
 
-        for (Text var5 : var1.getSiblings()) {
-            var3.append(updateForEntity(var0, var5, var2));
+        for (Text var12 : var1.getSiblings()) {
+            var3.append(updateForEntity(var0, var12, var2));
         }
 
         return var3;

@@ -250,9 +250,12 @@ public abstract class World implements WorldView {
         }
 
         boolean var7 = var5.setBlockWithMetadata(var1, var2, var3);
-        this.profiler.push("checkLight");
-        this.checkLight(var1);
-        this.profiler.pop();
+        if (var2.getOpacity() != var6.getOpacity() || var2.getLight() != var6.getLight()) {
+            this.profiler.push("checkLight");
+            this.checkLight(var1);
+            this.profiler.pop();
+        }
+
         if (var7) {
             if ((var4 & 2) != 0 && (!this.isClient || (var4 & 4) == 0) && var5.isPopulated()) {
                 this.notifyBlockChanged(var1);

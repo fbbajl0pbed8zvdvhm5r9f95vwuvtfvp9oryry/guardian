@@ -14,7 +14,7 @@ import net.minecraft.world.chunk.WorldChunk;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class BlocksUpdateS2CPacket extends Packet {
+public class BlocksUpdateS2CPacket implements Packet {
     private static final Logger LOGGER = LogManager.getLogger();
     private ChunkPos chunkPos;
     private byte[] updates;
@@ -76,11 +76,6 @@ public class BlocksUpdateS2CPacket extends Packet {
 
     public void handle(ClientPlayPacketHandler var1) {
         var1.handleBlocksUpdate(this);
-    }
-
-    @Override
-    public String asString() {
-        return String.format("xc=%d, zc=%d, count=%d", this.chunkPos.x, this.chunkPos.z, this.blockChangeCount);
     }
 
     @Environment(EnvType.CLIENT)

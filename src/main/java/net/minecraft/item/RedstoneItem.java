@@ -22,14 +22,13 @@ public class RedstoneItem extends Item {
 
         if (!var2.canUseItemOn(var4, var5, var1)) {
             return false;
-        }
-
-        if (Blocks.REDSTONE_WIRE.canBePlaced(var3, var4)) {
+        } else if (Blocks.REDSTONE_WIRE.canBePlaced(var3, var4)) {
             var1.size--;
             var3.setBlock(var4, Blocks.REDSTONE_WIRE);
+            return true;
+        } else {
+            return false;
         }
-
-        return true;
     }
 }
 

@@ -7,7 +7,7 @@ import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
-public class ParticleS2CPacket extends Packet {
+public class ParticleS2CPacket implements Packet {
     private ParticleType type;
     private float x;
     private float y;

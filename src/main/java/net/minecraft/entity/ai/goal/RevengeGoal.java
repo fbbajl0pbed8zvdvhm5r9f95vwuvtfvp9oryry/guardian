@@ -5,12 +5,14 @@ import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.util.math.Box;
 
 public class RevengeGoal extends TrackTargetGoal {
-    boolean callOthersForRevenge;
+    private boolean callOthersForRevenge;
     private int lastAttackedTime;
+    private final Class[] ignoredTypes;
 
-    public RevengeGoal(PathFinderMobEntity var1, boolean var2) {
+    public RevengeGoal(PathFinderMobEntity var1, boolean var2, Class... var3) {
         super(var1, false);
         this.callOthersForRevenge = var2;
+        this.ignoredTypes = var3;
         this.setControls(1);
     }
 
@@ -34,7 +36,18 @@ public class RevengeGoal extends TrackTargetGoal {
                     new Box(this.mob.x, this.mob.y, this.mob.z, this.mob.x + 1.0, this.mob.y + 1.0, this.mob.z + 1.0).grown(var1, 10.0, var1)
                 )) {
                 if (this.mob != var5 && var5.getAttackTarget() == null && !var5.isInSameTeam(this.mob.getAttacker())) {
-                    this.setMobEntityTarget(var5, this.mob.getAttacker());
+                    boolean var6 = false;
+
+                    for (Class var10 : this.ignoredTypes) {
+                        if (var5.getClass() == var10) {
+                            var6 = true;
+                            break;
+                        }
+                    }
+
+                    if (!var6) {
+                        this.setMobEntityTarget(var5, this.mob.getAttacker());
+                    }
                 }
             }
         }

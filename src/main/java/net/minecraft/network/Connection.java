@@ -5,6 +5,7 @@ import com.google.common.collect.Queues;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.channel.Channel;
+import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.SimpleChannelInboundHandler;
@@ -27,9 +28,8 @@ import net.minecraft.network.handler.PacketHandler;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.util.crash.CrashException;
-import net.minecraft.util.crash.CrashReport;
-import net.minecraft.util.crash.CrashReportCategory;
+import net.minecraft.util.Tickable;
+import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -47,12 +47,10 @@ public class Connection extends SimpleChannelInboundHandler {
         0, new ThreadFactoryBuilder().setNameFormat("Netty Client IO #%d").setDaemon(true).build()
     );
     private final boolean isClient;
-    private final Queue readQueue = Queues.newConcurrentLinkedQueue();
     private final Queue sendQueue = Queues.newConcurrentLinkedQueue();
     private Channel channel;
     private SocketAddress address;
     private PacketHandler listener;
-    private NetworkProtocol protocol;
     private Text disconnectReason;
 
     public Connection(boolean var1) {
@@ -68,7 +66,7 @@ public class Connection extends SimpleChannelInboundHandler {
     }
 
     public void setProtocol(NetworkProtocol var1) {
-        this.protocol = this.channel.<NetworkProtocol>attr(PROTOCOL).getAndSet(var1);
+        this.channel.<NetworkProtocol>attr(PROTOCOL).set(var1);
         this.channel.<BiMap>attr(RECEIVABLE_PACKETS).set(var1.getIncomingPackets(this.isClient));
         this.channel.<BiMap>attr(SENDABLE_PACKETS).set(var1.getOutgoingPackets(this.isClient));
         this.channel.config().setAutoRead(true);
@@ -82,15 +80,15 @@ public class Connection extends SimpleChannelInboundHandler {
 
     @Override
     public void exceptionCaught(ChannelHandlerContext var1, Throwable var2) {
+        LOGGER.debug("Disconnecting " + this.getAddress(), var2);
         this.disconnect(new TranslatableText("disconnect.genericReason", "Internal Exception: " + var2));
     }
 
     protected void channelRead0(ChannelHandlerContext var1, Packet var2) {
         if (this.channel.isOpen()) {
-            if (var2.canBeHandledOffMainThread()) {
+            try {
                 var2.handle(this.listener);
-            } else {
-                this.readQueue.add(var2);
+            } catch (DifferentThreadException var4) {
             }
         }
     }
@@ -101,12 +99,21 @@ public class Connection extends SimpleChannelInboundHandler {
         this.listener = var1;
     }
 
-    public void send(Packet var1, GenericFutureListener... var2) {
+    public void send(Packet var1) {
         if (this.channel != null && this.channel.isOpen()) {
             this.flushQueue();
-            this.doSend(var1, var2);
+            this.doSend(var1, null);
         } else {
-            this.sendQueue.add(new Connection__QueuedPacket(var1, var2));
+            this.sendQueue.add(new Connection__QueuedPacket(var1, null));
+        }
+    }
+
+    public void send(Packet var1, GenericFutureListener var2, GenericFutureListener... var3) {
+        if (this.channel != null && this.channel.isOpen()) {
+            this.flushQueue();
+            this.doSend(var1, ArrayUtils.add(var3, 0, var2));
+        } else {
+            this.sendQueue.add(new Connection__QueuedPacket(var1, ArrayUtils.add(var3, 0, var2)));
         }
     }
 
@@ -123,7 +130,12 @@ public class Connection extends SimpleChannelInboundHandler {
                 this.setProtocol(var3);
             }
 
-            this.channel.writeAndFlush(var1).addListeners(var2).addListener(ChannelFutureListener.FIRE_EXCEPTION_ON_FAILURE);
+            ChannelFuture var5 = this.channel.writeAndFlush(var1);
+            if (var2 != null) {
+                var5.addListeners(var2);
+            }
+
+            var5.addListener(ChannelFutureListener.FIRE_EXCEPTION_ON_FAILURE);
         } else {
             this.channel.eventLoop().execute(new Connection__9608139(this, var3, var4, var1, var2));
         }
@@ -140,31 +152,8 @@ public class Connection extends SimpleChannelInboundHandler {
 
     public void tick() {
         this.flushQueue();
-        NetworkProtocol var1 = this.channel.<NetworkProtocol>attr(PROTOCOL).get();
-        if (this.protocol != var1) {
-            if (this.protocol != null) {
-                this.listener.changeProtocol(this.protocol, var1);
-            }
-
-            this.protocol = var1;
-        }
-
-        if (this.listener != null) {
-            for (int var2 = 1000; !this.readQueue.isEmpty() && var2 >= 0; var2--) {
-                Packet var3 = (Packet)this.readQueue.poll();
-
-                try {
-                    var3.handle(this.listener);
-                } catch (Throwable var7) {
-                    CrashReport var5 = CrashReport.of(var7, "Handling packet");
-                    CrashReportCategory var6 = var5.addCategory("Packet information");
-                    var6.add("Packet name", var3.toString());
-                    var6.add("Packet debug", var3.asString());
-                    throw new CrashException(var5);
-                }
-            }
-
-            this.listener.tick();
+        if (this.listener instanceof Tickable) {
+            ((Tickable)this.listener).tick();
         }
 
         this.channel.flush();

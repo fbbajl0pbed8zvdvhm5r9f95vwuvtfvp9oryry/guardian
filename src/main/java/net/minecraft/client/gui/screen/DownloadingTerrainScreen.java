@@ -30,10 +30,6 @@ public class DownloadingTerrainScreen extends Screen {
         if (this.ticks % 20 == 0) {
             this.networkHandler.sendPacket(new KeepAliveC2SPacket());
         }
-
-        if (this.networkHandler != null) {
-            this.networkHandler.tick();
-        }
     }
 
     @Override

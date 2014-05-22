@@ -5,7 +5,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 import org.apache.commons.lang3.StringUtils;
 
-public class CommandSuggestionsC2SPacket extends Packet {
+public class CommandSuggestionsC2SPacket implements Packet {
     private String command;
 
     public CommandSuggestionsC2SPacket() {
@@ -31,11 +31,6 @@ public class CommandSuggestionsC2SPacket extends Packet {
 
     public String getCommand() {
         return this.command;
-    }
-
-    @Override
-    public String asString() {
-        return String.format("message='%s'", this.command);
     }
 }
 

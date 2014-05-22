@@ -6,7 +6,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 
-public class SelectSlotC2SPacket extends Packet {
+public class SelectSlotC2SPacket implements Packet {
     private int slot;
 
     public SelectSlotC2SPacket() {

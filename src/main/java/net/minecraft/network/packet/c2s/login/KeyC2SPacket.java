@@ -10,7 +10,7 @@ import net.minecraft.network.encryption.EncryptionUtils;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerLoginPacketHandler;
 
-public class KeyC2SPacket extends Packet {
+public class KeyC2SPacket implements Packet {
     private byte[] reply = new byte[0];
     private byte[] nonce = new byte[0];
 
@@ -25,14 +25,14 @@ public class KeyC2SPacket extends Packet {
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.reply = readByteArray(var1);
-        this.nonce = readByteArray(var1);
+        this.reply = var1.readByteArray();
+        this.nonce = var1.readByteArray();
     }
 
     @Override
     public void write(PacketByteBuf var1) {
-        writeByteArray(var1, this.reply);
-        writeByteArray(var1, this.nonce);
+        var1.writeByteArray(this.reply);
+        var1.writeByteArray(this.nonce);
     }
 
     public void handle(ServerLoginPacketHandler var1) {

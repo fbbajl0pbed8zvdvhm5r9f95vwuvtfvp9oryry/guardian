@@ -7,7 +7,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerHandshakePacketHandler;
 
-public class HandshakeC2SPacket extends Packet {
+public class HandshakeC2SPacket implements Packet {
     private int version;
     private String address;
     private int port;
@@ -42,11 +42,6 @@ public class HandshakeC2SPacket extends Packet {
 
     public void handle(ServerHandshakePacketHandler var1) {
         var1.handleHandshake(this);
-    }
-
-    @Override
-    public boolean canBeHandledOffMainThread() {
-        return true;
     }
 
     public NetworkProtocol getUsername() {

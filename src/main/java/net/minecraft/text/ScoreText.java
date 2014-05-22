@@ -8,7 +8,7 @@ import net.minecraft.server.MinecraftServer;
 public class ScoreText extends BaseText {
     private final String owner;
     private final String objective;
-    private String value = "?";
+    private String value = "";
 
     public ScoreText(String var1, String var2) {
         this.owner = var1;
@@ -38,7 +38,7 @@ public class ScoreText extends BaseText {
                 return String.format("%d", var4.get());
             }
 
-            this.value = "?";
+            this.value = "";
         }
 
         return this.value;

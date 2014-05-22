@@ -7,7 +7,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.world.Difficulty;
 
-public class DifficultyS2CPacket extends Packet {
+public class DifficultyS2CPacket implements Packet {
     private Difficulty difficulty;
     private boolean locked;
 

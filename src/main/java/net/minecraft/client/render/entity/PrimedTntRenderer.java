@@ -48,6 +48,7 @@ public class PrimedTntRenderer extends EntityRenderer {
         }
 
         GL11.glPopMatrix();
+        super.render(var1, var2, var4, var6, var8, var9);
     }
 
     protected Identifier getTextureLocation(PrimedTntEntity var1) {

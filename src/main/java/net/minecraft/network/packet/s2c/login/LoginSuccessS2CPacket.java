@@ -8,7 +8,7 @@ import net.minecraft.client.network.handler.ClientLoginPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
-public class LoginSuccessS2CPacket extends Packet {
+public class LoginSuccessS2CPacket implements Packet {
     private GameProfile profile;
 
     public LoginSuccessS2CPacket() {
@@ -35,11 +35,6 @@ public class LoginSuccessS2CPacket extends Packet {
 
     public void handle(ClientLoginPacketHandler var1) {
         var1.handleLoginSuccess(this);
-    }
-
-    @Override
-    public boolean canBeHandledOffMainThread() {
-        return true;
     }
 
     @Environment(EnvType.CLIENT)

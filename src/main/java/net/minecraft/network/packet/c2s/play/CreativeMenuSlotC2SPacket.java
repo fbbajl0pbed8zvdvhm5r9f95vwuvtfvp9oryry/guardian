@@ -7,7 +7,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 
-public class CreativeMenuSlotC2SPacket extends Packet {
+public class CreativeMenuSlotC2SPacket implements Packet {
     private int slot;
     private ItemStack item;
 

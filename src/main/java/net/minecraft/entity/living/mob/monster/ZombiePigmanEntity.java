@@ -4,6 +4,7 @@ import java.util.UUID;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AttributeModifier;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
@@ -21,10 +22,19 @@ public class ZombiePigmanEntity extends ZombieEntity {
         .setSerialized(false);
     private int angerValue;
     private int angerSoundDelay;
+    private UUID attackerUuid;
 
     public ZombiePigmanEntity(World var1) {
         super(var1);
         this.immuneToFire = true;
+    }
+
+    @Override
+    public void setAttacker(LivingEntity var1) {
+        super.setAttacker(var1);
+        if (var1 != null) {
+            this.attackerUuid = var1.getUuid();
+        }
     }
 
     @Override
@@ -62,6 +72,13 @@ public class ZombiePigmanEntity extends ZombieEntity {
             this.playSound("mob.zombiepig.zpigangry", this.getSoundVolume() * 2.0F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) * 1.8F);
         }
 
+        if (this.angerValue > 0 && this.attackerUuid != null && this.getAttacker() == null) {
+            PlayerEntity var2 = this.world.getPlayer(this.attackerUuid);
+            this.setAttacker(var2);
+            this.attackingPlayer = var2;
+            this.playerHitTimer = this.getLastAttackedTime();
+        }
+
         super.serverTickAi();
     }
 
@@ -77,12 +94,27 @@ public class ZombiePigmanEntity extends ZombieEntity {
     public void writeCustomNbt(NbtCompound var1) {
         super.writeCustomNbt(var1);
         var1.putShort("Anger", (short)this.angerValue);
+        if (this.attackerUuid != null) {
+            var1.putString("HurtBy", this.attackerUuid.toString());
+        } else {
+            var1.putString("HurtBy", "");
+        }
     }
 
     @Override
     public void readCustomNbt(NbtCompound var1) {
         super.readCustomNbt(var1);
         this.angerValue = var1.getShort("Anger");
+        String var2 = var1.getString("HurtBy");
+        if (var2.length() > 0) {
+            this.attackerUuid = UUID.fromString(var2);
+            PlayerEntity var3 = this.world.getPlayer(this.attackerUuid);
+            this.setAttacker(var3);
+            if (var3 != null) {
+                this.attackingPlayer = var3;
+                this.playerHitTimer = this.getLastAttackedTime();
+            }
+        }
     }
 
     @Override
@@ -102,6 +134,9 @@ public class ZombiePigmanEntity extends ZombieEntity {
     private void getAngryTo(Entity var1) {
         this.angerValue = 400 + this.random.nextInt(400);
         this.angerSoundDelay = this.random.nextInt(40);
+        if (var1 instanceof LivingEntity) {
+            this.setAttacker((LivingEntity)var1);
+        }
     }
 
     public boolean isAngry() {

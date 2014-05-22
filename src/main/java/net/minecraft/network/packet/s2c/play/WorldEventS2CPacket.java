@@ -7,7 +7,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.BlockPos;
 
-public class WorldEventS2CPacket extends Packet {
+public class WorldEventS2CPacket implements Packet {
     private int event;
     private BlockPos pos;
     private int data;

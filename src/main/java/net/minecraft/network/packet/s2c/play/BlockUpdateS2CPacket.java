@@ -9,7 +9,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-public class BlockUpdateS2CPacket extends Packet {
+public class BlockUpdateS2CPacket implements Packet {
     private BlockPos pos;
     private Block block;
     private int metadata;
@@ -39,11 +39,6 @@ public class BlockUpdateS2CPacket extends Packet {
 
     public void handle(ClientPlayPacketHandler var1) {
         var1.handleBlockUpdate(this);
-    }
-
-    @Override
-    public String asString() {
-        return String.format("type=%d, data=%d, pos=%s", Block.getId(this.block), this.metadata, this.pos);
     }
 
     @Environment(EnvType.CLIENT)

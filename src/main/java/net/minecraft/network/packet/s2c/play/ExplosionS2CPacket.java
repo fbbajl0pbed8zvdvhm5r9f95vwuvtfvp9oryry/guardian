@@ -10,7 +10,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
-public class ExplosionS2CPacket extends Packet {
+public class ExplosionS2CPacket implements Packet {
     private double x;
     private double y;
     private double z;

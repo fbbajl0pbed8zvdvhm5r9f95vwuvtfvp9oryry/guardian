@@ -6,7 +6,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 
-public class PlayerMoveC2SPacket extends Packet {
+public class PlayerMoveC2SPacket implements Packet {
     protected double x;
     protected double minY;
     protected double z;

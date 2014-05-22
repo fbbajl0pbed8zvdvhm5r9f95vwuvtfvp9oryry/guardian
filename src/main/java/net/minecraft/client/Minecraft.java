@@ -142,6 +142,7 @@ import net.minecraft.snooper.SnooperPopulator;
 import net.minecraft.stat.PlayerStats;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.text.LiteralText;
+import net.minecraft.util.BlockableEventLoop;
 import net.minecraft.util.Utils;
 import net.minecraft.util.Utils__OS;
 import net.minecraft.util.crash.CrashException;
@@ -177,7 +178,7 @@ import org.lwjgl.opengl.PixelFormat;
 import org.lwjgl.util.glu.GLU;
 
 @Environment(EnvType.CLIENT)
-public class Minecraft implements SnooperPopulator {
+public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Identifier MOJANG_LOGO_LOCATION = new Identifier("textures/gui/title/mojang.png");
     public static final boolean IS_MAC = Utils.getOS() == Utils__OS.MACOS;
@@ -374,7 +375,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 14w20b");
+        Display.setTitle("Minecraft 14w21a");
         LOGGER.info("LWJGL Version: " + Sys.getVersion());
         Utils__OS var1 = Utils.getOS();
         if (var1 != Utils__OS.MACOS) {
@@ -1636,7 +1637,7 @@ public class Minecraft implements SnooperPopulator {
         SocketAddress var11 = this.server.getConnection().bindLocal();
         Connection var12 = Connection.connectLocal(var11);
         var12.setListener(new ClientLoginNetworkHandler(var12, this, null));
-        var12.send(new HandshakeC2SPacket(18, var11.toString(), 0, NetworkProtocol.LOGIN));
+        var12.send(new HandshakeC2SPacket(19, var11.toString(), 0, NetworkProtocol.LOGIN));
         var12.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = var12;
     }
@@ -2218,11 +2219,13 @@ public class Minecraft implements SnooperPopulator {
         }
     }
 
+    @Override
     public ListenableFuture execute(Runnable var1) {
         Validate.notNull(var1);
         return this.execute(Executors.callable(var1));
     }
 
+    @Override
     public boolean isOnSameThread() {
         return Thread.currentThread() == this.thread;
     }

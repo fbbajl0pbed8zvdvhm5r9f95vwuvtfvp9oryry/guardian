@@ -8,7 +8,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion__RenderType;
 
-public class ScoreboardObjectiveS2CPacket extends Packet {
+public class ScoreboardObjectiveS2CPacket implements Packet {
     private String name;
     private String displayName;
     private ScoreboardCriterion__RenderType renderType;

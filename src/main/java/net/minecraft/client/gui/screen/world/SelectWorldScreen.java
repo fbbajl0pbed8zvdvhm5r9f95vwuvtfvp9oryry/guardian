@@ -34,7 +34,7 @@ public class SelectWorldScreen extends Screen implements ConfirmationListener {
     private SelectWorldScreen__WorldListWidget worldList;
     private String worldText;
     private String conversionText;
-    private String[] gameModeTexts = new String[3];
+    private String[] gameModeTexts = new String[4];
     private boolean isInChildScreen;
     private ButtonWidget deleteWorldButton;
     private ButtonWidget playSelectedWorldButton;
@@ -62,6 +62,7 @@ public class SelectWorldScreen extends Screen implements ConfirmationListener {
         this.gameModeTexts[WorldSettings__GameMode.SURVIVAL.getId()] = I18n.translate("gameMode.survival");
         this.gameModeTexts[WorldSettings__GameMode.CREATIVE.getId()] = I18n.translate("gameMode.creative");
         this.gameModeTexts[WorldSettings__GameMode.ADVENTURE.getId()] = I18n.translate("gameMode.adventure");
+        this.gameModeTexts[WorldSettings__GameMode.SPECTATOR.getId()] = I18n.translate("gameMode.spectator");
         this.worldList = new SelectWorldScreen__WorldListWidget(this, this.minecraft);
         this.worldList.setScrollButtonIds(4, 5);
         this.addButtons();

@@ -6,7 +6,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 
-public class PlayerInputC2SPacket extends Packet {
+public class PlayerInputC2SPacket implements Packet {
     private float sidewaysSpeed;
     private float forwardSpeed;
     private boolean jumping;

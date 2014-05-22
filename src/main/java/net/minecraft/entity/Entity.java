@@ -153,6 +153,8 @@ public abstract class Entity {
         this.syncedData = new SyncedData(this);
         this.syncedData.register(0, (byte)0);
         this.syncedData.register(1, (short)300);
+        this.syncedData.register(3, (byte)0);
+        this.syncedData.register(2, "");
         this.registerSyncedData();
     }
 
@@ -1046,6 +1048,11 @@ public abstract class Entity {
             var1.putInt("PortalCooldown", this.portalCooldown);
             var1.putLong("UUIDMost", this.getUuid().getMostSignificantBits());
             var1.putLong("UUIDLeast", this.getUuid().getLeastSignificantBits());
+            if (this.getCustomName() != null && this.getCustomName().length() > 0) {
+                var1.putString("CustomName", this.getCustomName());
+                var1.putBoolean("CustomNameVisible", this.isCustomNameVisible());
+            }
+
             this.writeCustomNbt(var1);
             if (this.vehicle != null) {
                 NbtCompound var2 = new NbtCompound();
@@ -1101,6 +1108,11 @@ public abstract class Entity {
 
             this.setPosition(this.x, this.y, this.z);
             this.setRotation(this.yaw, this.pitch);
+            if (var1.contains("CustomName", 8) && var1.getString("CustomName").length() > 0) {
+                this.setCustomName(var1.getString("CustomName"));
+            }
+
+            this.setCustomNameVisible(var1.getBoolean("CustomNameVisible"));
             this.readCustomNbt(var1);
             if (this.shouldSetPositionOnLoad()) {
                 this.setPosition(this.x, this.y, this.z);
@@ -1512,6 +1524,10 @@ public abstract class Entity {
     }
 
     public String getName() {
+        if (this.hasCustomName()) {
+            return this.getCustomName();
+        }
+
         String var1 = Entities.getKey(this);
         if (var1 == null) {
             var1 = "generic";
@@ -1660,6 +1676,31 @@ public abstract class Entity {
         var1.getStyle().setHoverEvent(this.getHoverEvent());
         var1.getStyle().setInsertion(this.getUuid().toString());
         return var1;
+    }
+
+    public void setCustomName(String var1) {
+        this.syncedData.update(2, var1);
+    }
+
+    public String getCustomName() {
+        return this.syncedData.getString(2);
+    }
+
+    public boolean hasCustomName() {
+        return this.syncedData.getString(2).length() > 0;
+    }
+
+    public void setCustomNameVisible(boolean var1) {
+        this.syncedData.update(3, Byte.valueOf((byte)(var1 ? 1 : 0)));
+    }
+
+    public boolean isCustomNameVisible() {
+        return this.syncedData.getByte(3) == 1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean shouldShowNameTag() {
+        return this.isCustomNameVisible();
     }
 
     public void onDataValueChanged(int var1) {

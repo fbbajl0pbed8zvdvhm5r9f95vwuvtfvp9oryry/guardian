@@ -49,10 +49,11 @@ public class PlaceableItem extends Item {
                     this.block.sounds.getPitch() * 0.8F
                 );
                 var1.size--;
+                return true;
             }
         }
 
-        return true;
+        return false;
     }
 }
 

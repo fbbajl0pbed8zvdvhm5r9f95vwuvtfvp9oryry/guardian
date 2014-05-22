@@ -6,7 +6,7 @@ import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
-public class PlayerHealthS2CPacket extends Packet {
+public class PlayerHealthS2CPacket implements Packet {
     private float health;
     private int hunger;
     private float saturation;

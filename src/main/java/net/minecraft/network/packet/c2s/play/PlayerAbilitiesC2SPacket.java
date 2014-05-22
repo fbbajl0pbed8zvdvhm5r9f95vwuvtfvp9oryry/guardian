@@ -5,7 +5,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 
-public class PlayerAbilitiesC2SPacket extends Packet {
+public class PlayerAbilitiesC2SPacket implements Packet {
     private boolean invulnerable;
     private boolean flying;
     private boolean allowFlying;
@@ -64,19 +64,6 @@ public class PlayerAbilitiesC2SPacket extends Packet {
         var1.handlePlayerAbilities(this);
     }
 
-    @Override
-    public String asString() {
-        return String.format(
-            "invuln=%b, flying=%b, canfly=%b, instabuild=%b, flyspeed=%.4f, walkspped=%.4f",
-            this.isInvulnerable(),
-            this.isFlying(),
-            this.allowsFlying(),
-            this.isCreativeMode(),
-            this.getFlySpeed(),
-            this.getWalkSpeed()
-        );
-    }
-
     public boolean isInvulnerable() {
         return this.invulnerable;
     }
@@ -109,16 +96,8 @@ public class PlayerAbilitiesC2SPacket extends Packet {
         this.creativeMode = var1;
     }
 
-    public float getFlySpeed() {
-        return this.flySpeed;
-    }
-
     public void setFlySpeed(float var1) {
         this.flySpeed = var1;
-    }
-
-    public float getWalkSpeed() {
-        return this.walkSpeed;
     }
 
     public void setWalkSpeed(float var1) {

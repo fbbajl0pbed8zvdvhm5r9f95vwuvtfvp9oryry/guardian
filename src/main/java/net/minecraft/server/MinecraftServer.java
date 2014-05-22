@@ -2,6 +2,10 @@ package net.minecraft.server;
 
 import com.google.common.base.Charsets;
 import com.google.common.collect.Lists;
+import com.google.common.collect.Queues;
+import com.google.common.util.concurrent.Futures;
+import com.google.common.util.concurrent.ListenableFuture;
+import com.google.common.util.concurrent.ListenableFutureTask;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
@@ -21,8 +25,12 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Queue;
 import java.util.Random;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.Executors;
+import java.util.concurrent.FutureTask;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -45,6 +53,7 @@ import net.minecraft.snooper.Snooper;
 import net.minecraft.snooper.SnooperPopulator;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import net.minecraft.util.BlockableEventLoop;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -65,7 +74,7 @@ import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public abstract class MinecraftServer implements CommandSource, Runnable, SnooperPopulator {
+public abstract class MinecraftServer implements CommandSource, Runnable, BlockableEventLoop, SnooperPopulator {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final File USER_CACHE_FILE = new File("usercache.json");
     private static MinecraftServer instance;
@@ -118,12 +127,15 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     private long lastPlayerSampleUpdate;
     private final GameProfileRepository gameProfileRepository;
     private final GameProfileCache gameProfileCache;
+    private final Queue pendingEvents;
+    private Thread thread;
 
     public MinecraftServer(File var1, Proxy var2) {
         this.averageTickTimes = new long[100];
         this.resourcePackUrl = "";
         this.lastPlayerSampleUpdate = 0L;
         this.gameProfileCache = new GameProfileCache(this, USER_CACHE_FILE);
+        this.pendingEvents = Queues.newArrayDeque();
         instance = this;
         this.proxy = var2;
         this.gameDirectory = var1;
@@ -342,7 +354,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
                 long var1 = getTimeMillis();
                 long var51 = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus__Version("14w20b", 18));
+                this.status.setVersion(new ServerStatus__Version("14w21a", 19));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -491,12 +503,19 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     public void tickWorlds() {
-        this.profiler.push("levels");
+        this.profiler.push("jobs");
+        synchronized (this.pendingEvents) {
+            while (!this.pendingEvents.isEmpty()) {
+                ((FutureTask)this.pendingEvents.poll()).run();
+            }
+        }
 
-        for (int var1 = 0; var1 < this.worlds.length; var1++) {
+        this.profiler.swap("levels");
+
+        for (int var10 = 0; var10 < this.worlds.length; var10++) {
             long var2 = System.nanoTime();
-            if (var1 == 0 || this.isNetherAllowed()) {
-                ServerWorld var4 = this.worlds[var1];
+            if (var10 == 0 || this.isNetherAllowed()) {
+                ServerWorld var4 = this.worlds[var10];
                 this.profiler.push(var4.getData().getName());
                 if (this.ticks % 20 == 0) {
                     this.profiler.push("timeSync");
@@ -521,9 +540,9 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
                 try {
                     var4.tickEntities();
                 } catch (Throwable var7) {
-                    CrashReport var10 = CrashReport.of(var7, "Exception ticking world entities");
-                    var4.populateCrashReport(var10);
-                    throw new CrashException(var10);
+                    CrashReport var12 = CrashReport.of(var7, "Exception ticking world entities");
+                    var4.populateCrashReport(var12);
+                    throw new CrashException(var12);
                 }
 
                 this.profiler.pop();
@@ -533,7 +552,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
                 this.profiler.pop();
             }
 
-            this.worldTickTimes[var1][this.ticks % 100] = System.nanoTime() - var2;
+            this.worldTickTimes[var10][this.ticks % 100] = System.nanoTime() - var2;
         }
 
         this.profiler.swap("connection");
@@ -542,8 +561,8 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         this.playerManager.tick();
         this.profiler.swap("tickables");
 
-        for (int var9 = 0; var9 < this.tickables.size(); var9++) {
-            ((Tickable)this.tickables.get(var9)).tick();
+        for (int var11 = 0; var11 < this.tickables.size(); var11++) {
+            ((Tickable)this.tickables.get(var11)).tick();
         }
 
         this.profiler.pop();
@@ -559,7 +578,8 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     public void start() {
-        new MinecraftServer__1323041(this, "Server thread").start();
+        this.thread = new Thread(this, "Server thread");
+        this.thread.start();
     }
 
     @Environment(EnvType.SERVER)
@@ -667,7 +687,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     public String getGameVersion() {
-        return "14w20b";
+        return "14w21a";
     }
 
     @Environment(EnvType.SERVER)
@@ -1150,6 +1170,34 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
 
     public int getMaxWorldSize() {
         return 29999984;
+    }
+
+    public ListenableFuture execute(Callable var1) {
+        Validate.notNull(var1);
+        if (!this.isOnSameThread()) {
+            ListenableFutureTask var2 = ListenableFutureTask.create(var1);
+            synchronized (this.pendingEvents) {
+                this.pendingEvents.add(var2);
+                return var2;
+            }
+        } else {
+            try {
+                return Futures.immediateFuture(var1.call());
+            } catch (Exception var6) {
+                return Futures.immediateFailedCheckedFuture(var6);
+            }
+        }
+    }
+
+    @Override
+    public ListenableFuture execute(Runnable var1) {
+        Validate.notNull(var1);
+        return this.execute(Executors.callable(var1));
+    }
+
+    @Override
+    public boolean isOnSameThread() {
+        return Thread.currentThread() == this.thread;
     }
 }
 

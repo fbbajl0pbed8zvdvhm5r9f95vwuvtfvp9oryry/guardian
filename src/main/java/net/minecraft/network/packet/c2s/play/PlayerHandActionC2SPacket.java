@@ -8,7 +8,7 @@ import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
-public class PlayerHandActionC2SPacket extends Packet {
+public class PlayerHandActionC2SPacket implements Packet {
     private BlockPos pos;
     private Direction face;
     private PlayerHandActionC2SPacket__Action action;
@@ -25,14 +25,14 @@ public class PlayerHandActionC2SPacket extends Packet {
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.action = PlayerHandActionC2SPacket__Action.byId(var1.readUnsignedByte());
+        this.action = (PlayerHandActionC2SPacket__Action)var1.readEnum(PlayerHandActionC2SPacket__Action.class);
         this.pos = var1.readBlockPos();
         this.face = Direction.byId(var1.readUnsignedByte());
     }
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeByte(PlayerHandActionC2SPacket__Action.m_4568632(this.action));
+        var1.writeEnum(this.action);
         var1.writeBlockPos(this.pos);
         var1.writeByte(this.face.getId());
     }

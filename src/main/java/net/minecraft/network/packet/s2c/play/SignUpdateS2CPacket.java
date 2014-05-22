@@ -7,7 +7,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.BlockPos;
 
-public class SignUpdateS2CPacket extends Packet {
+public class SignUpdateS2CPacket implements Packet {
     private BlockPos pos;
     private String[] lines;
 

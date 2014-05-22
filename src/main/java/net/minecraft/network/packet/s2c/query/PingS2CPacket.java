@@ -6,7 +6,7 @@ import net.minecraft.client.network.handler.ClientQueryPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
-public class PingS2CPacket extends Packet {
+public class PingS2CPacket implements Packet {
     private long time;
 
     public PingS2CPacket() {
@@ -28,11 +28,6 @@ public class PingS2CPacket extends Packet {
 
     public void handle(ClientQueryPacketHandler var1) {
         var1.handlePing(this);
-    }
-
-    @Override
-    public boolean canBeHandledOffMainThread() {
-        return true;
     }
 
     @Environment(EnvType.CLIENT)

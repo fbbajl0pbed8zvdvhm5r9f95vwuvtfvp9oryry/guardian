@@ -7,7 +7,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 import net.minecraft.server.world.ServerWorld;
 
-public class PlayerSpectateC2SPacket extends Packet {
+public class PlayerSpectateC2SPacket implements Packet {
     private UUID targetUuid;
 
     public PlayerSpectateC2SPacket() {

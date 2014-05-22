@@ -5,7 +5,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerLoginPacketHandler;
 
-public class HelloC2SPacket extends Packet {
+public class HelloC2SPacket implements Packet {
     private GameProfile profile;
 
     public HelloC2SPacket() {

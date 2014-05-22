@@ -4,7 +4,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 
-public class ClientStatusC2SPacket extends Packet {
+public class ClientStatusC2SPacket implements Packet {
     private ClientStatusC2SPacket__Status status;
 
     public ClientStatusC2SPacket() {
@@ -16,12 +16,12 @@ public class ClientStatusC2SPacket extends Packet {
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.status = ClientStatusC2SPacket__Status.m_3496254()[var1.readUnsignedByte() % ClientStatusC2SPacket__Status.m_3496254().length];
+        this.status = (ClientStatusC2SPacket__Status)var1.readEnum(ClientStatusC2SPacket__Status.class);
     }
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeByte(ClientStatusC2SPacket__Status.m_3224445(this.status));
+        var1.writeEnum(this.status);
     }
 
     public void handle(ServerPlayPacketHandler var1) {

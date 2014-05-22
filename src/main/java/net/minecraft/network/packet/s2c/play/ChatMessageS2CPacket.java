@@ -7,7 +7,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.text.Text;
 
-public class ChatMessageS2CPacket extends Packet {
+public class ChatMessageS2CPacket implements Packet {
     private Text message;
     private byte type;
 
@@ -37,11 +37,6 @@ public class ChatMessageS2CPacket extends Packet {
 
     public void handle(ClientPlayPacketHandler var1) {
         var1.handleChatMessage(this);
-    }
-
-    @Override
-    public String asString() {
-        return String.format("message='%s'", this.message);
     }
 
     @Environment(EnvType.CLIENT)
