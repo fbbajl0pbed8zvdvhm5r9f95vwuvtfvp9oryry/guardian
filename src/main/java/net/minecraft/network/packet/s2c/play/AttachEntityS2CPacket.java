@@ -7,7 +7,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
-public class AttachEntityS2CPacket extends Packet {
+public class AttachEntityS2CPacket implements Packet {
     private int type;
     private int id;
     private int attachedId;

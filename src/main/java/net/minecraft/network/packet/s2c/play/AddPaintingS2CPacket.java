@@ -10,7 +10,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
-public class AddPaintingS2CPacket extends Packet {
+public class AddPaintingS2CPacket implements Packet {
     private int id;
     private BlockPos pos;
     private Direction facing;
@@ -44,13 +44,6 @@ public class AddPaintingS2CPacket extends Packet {
 
     public void handle(ClientPlayPacketHandler var1) {
         var1.handleAddPainting(this);
-    }
-
-    @Override
-    public String asString() {
-        return String.format(
-            "id=%d, type=%s, x=%d, y=%d, z=%d, facing=%s", this.id, this.motive, this.pos.getX(), this.pos.getY(), this.pos.getZ(), this.facing
-        );
     }
 
     @Environment(EnvType.CLIENT)

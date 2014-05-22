@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screen.inventory;
 
-import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import java.io.Serializable;
 import net.fabricmc.api.EnvType;
@@ -141,7 +140,7 @@ public class BookEditScreen extends Screen {
                     this.book.setItem(Items.WRITTEN_BOOK);
                 }
 
-                ByteBuf var3 = Unpooled.buffer();
+                PacketByteBuf var3 = new PacketByteBuf(Unpooled.buffer());
 
                 try {
                     new PacketByteBuf(var3).writeItem(this.book);

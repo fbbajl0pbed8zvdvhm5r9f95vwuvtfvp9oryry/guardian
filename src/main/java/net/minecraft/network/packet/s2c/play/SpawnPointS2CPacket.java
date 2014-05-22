@@ -7,7 +7,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.BlockPos;
 
-public class SpawnPointS2CPacket extends Packet {
+public class SpawnPointS2CPacket implements Packet {
     private BlockPos pos;
 
     public SpawnPointS2CPacket() {
@@ -29,16 +29,6 @@ public class SpawnPointS2CPacket extends Packet {
 
     public void handle(ClientPlayPacketHandler var1) {
         var1.handleSpawnPoint(this);
-    }
-
-    @Override
-    public boolean canBeHandledOffMainThread() {
-        return false;
-    }
-
-    @Override
-    public String asString() {
-        return String.format("pos=" + this.pos);
     }
 
     @Environment(EnvType.CLIENT)

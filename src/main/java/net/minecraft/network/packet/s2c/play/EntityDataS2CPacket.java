@@ -8,7 +8,7 @@ import net.minecraft.entity.data.SyncedData;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
-public class EntityDataS2CPacket extends Packet {
+public class EntityDataS2CPacket implements Packet {
     private int id;
     private List dataEntries;
 

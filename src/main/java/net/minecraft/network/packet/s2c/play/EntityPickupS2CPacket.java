@@ -6,7 +6,7 @@ import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
-public class EntityPickupS2CPacket extends Packet {
+public class EntityPickupS2CPacket implements Packet {
     private int id;
     private int collectorId;
 

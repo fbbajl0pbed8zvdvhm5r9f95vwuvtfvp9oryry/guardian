@@ -838,6 +838,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         this.getSyncedData().update(22, (byte)(var1 ? 1 : 0));
     }
 
+    @Override
     public void setCustomName(String var1) {
         this.customName = var1;
     }
@@ -852,6 +853,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         return this.customName != null;
     }
 
+    @Override
     public String getCustomName() {
         return this.customName;
     }

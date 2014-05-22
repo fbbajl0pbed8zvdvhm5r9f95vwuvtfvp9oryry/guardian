@@ -61,8 +61,8 @@ public class ServerListEntryWidget implements EntryListWidget__Entry {
             EXECUTOR.submit(new ServerListEntryWidget__23781818(this));
         }
 
-        boolean var10 = this.entry.protocol > 18;
-        boolean var11 = this.entry.protocol < 18;
+        boolean var10 = this.entry.protocol > 19;
+        boolean var11 = this.entry.protocol < 19;
         boolean var12 = var10 || var11;
         this.minecraft.textRenderer.draw(this.entry.name, var2 + 32 + 3, var3 + 1, 16777215);
         List var13 = this.minecraft.textRenderer.split(this.entry.motd, var4 - 32 - 2);

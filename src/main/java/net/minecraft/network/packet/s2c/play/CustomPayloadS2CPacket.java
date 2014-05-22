@@ -1,21 +1,20 @@
 package net.minecraft.network.packet.s2c.play;
 
-import io.netty.buffer.ByteBuf;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
-public class CustomPayloadS2CPacket extends Packet {
+public class CustomPayloadS2CPacket implements Packet {
     private String channel;
     private byte[] data;
 
     public CustomPayloadS2CPacket() {
     }
 
-    public CustomPayloadS2CPacket(String var1, ByteBuf var2) {
-        this(var1, getBytes(var2));
+    public CustomPayloadS2CPacket(String var1, PacketByteBuf var2) {
+        this(var1, var2.getBytes());
     }
 
     public CustomPayloadS2CPacket(String var1, byte[] var2) {

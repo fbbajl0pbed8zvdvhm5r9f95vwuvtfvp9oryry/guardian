@@ -7,7 +7,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 import net.minecraft.util.math.BlockPos;
 
-public class SignUpdateC2SPacket extends Packet {
+public class SignUpdateC2SPacket implements Packet {
     private BlockPos pos;
     private String[] lines;
 

@@ -77,8 +77,6 @@ public class ClientWorld extends World {
             }
         }
 
-        this.profiler.swap("connection");
-        this.networkHandler.tick();
         this.profiler.swap("chunkCache");
         this.chunkCache.tick();
         this.profiler.swap("blocks");

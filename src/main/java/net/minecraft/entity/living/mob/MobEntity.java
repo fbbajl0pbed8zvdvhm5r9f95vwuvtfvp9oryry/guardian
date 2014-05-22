@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob;
 
+import com.google.common.base.Predicates;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -123,8 +124,6 @@ public abstract class MobEntity extends LivingEntity {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(11, (byte)0);
-        this.syncedData.register(10, "");
     }
 
     public int getAmbientSoundInterval() {
@@ -262,8 +261,6 @@ public abstract class MobEntity extends LivingEntity {
         }
 
         var1.put("DropChances", var6);
-        var1.putString("CustomName", this.getCustomName());
-        var1.putBoolean("CustomNameVisible", this.getCustomNameVisibility());
         var1.putBoolean("Leashed", this.leashed);
         if (this.leashHolder != null) {
             NbtCompound var8 = new NbtCompound();
@@ -289,11 +286,6 @@ public abstract class MobEntity extends LivingEntity {
         }
 
         this.persistent = var1.getBoolean("PersistenceRequired");
-        if (var1.contains("CustomName", 8) && var1.getString("CustomName").length() > 0) {
-            this.setCustomName(var1.getString("CustomName"));
-        }
-
-        this.setCustomNameVisibility(var1.getBoolean("CustomNameVisible"));
         if (var1.contains("Equipment", 9)) {
             NbtList var2 = var1.getList("Equipment", 10);
 
@@ -427,7 +419,7 @@ public abstract class MobEntity extends LivingEntity {
                 } else if (var8 < 1024.0) {
                     this.farFromPlayerTicks = 0;
                 }
-            } else if (this.canDespawn()) {
+            } else if (this.canDespawn() && this.world.getPlayers(LivingEntity.class, Predicates.alwaysTrue()).size() > 0) {
                 this.remove();
             }
         }
@@ -711,39 +703,8 @@ public abstract class MobEntity extends LivingEntity {
         return false;
     }
 
-    @Override
-    public String getName() {
-        return this.hasCustomName() ? this.getCustomName() : super.getName();
-    }
-
     public void setPersistent() {
         this.persistent = true;
-    }
-
-    public void setCustomName(String var1) {
-        this.syncedData.update(10, var1);
-    }
-
-    public String getCustomName() {
-        return this.syncedData.getString(10);
-    }
-
-    public boolean hasCustomName() {
-        return this.syncedData.getString(10).length() > 0;
-    }
-
-    public void setCustomNameVisibility(boolean var1) {
-        this.syncedData.update(11, Byte.valueOf((byte)(var1 ? 1 : 0)));
-    }
-
-    public boolean getCustomNameVisibility() {
-        return this.syncedData.getByte(11) == 1;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean shouldShowNameTag() {
-        return this.getCustomNameVisibility();
     }
 
     public void setInventoryDropChances(int var1, float var2) {

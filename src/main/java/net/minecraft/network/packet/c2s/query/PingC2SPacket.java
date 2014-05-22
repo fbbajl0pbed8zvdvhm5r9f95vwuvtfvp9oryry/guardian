@@ -6,7 +6,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerQueryPacketHandler;
 
-public class PingC2SPacket extends Packet {
+public class PingC2SPacket implements Packet {
     private long time;
 
     public PingC2SPacket() {
@@ -29,11 +29,6 @@ public class PingC2SPacket extends Packet {
 
     public void handle(ServerQueryPacketHandler var1) {
         var1.handlePing(this);
-    }
-
-    @Override
-    public boolean canBeHandledOffMainThread() {
-        return true;
     }
 
     public long getTime() {

@@ -28,10 +28,5 @@ public class EntityMoveS2CPacket__Position extends EntityMoveS2CPacket {
         var1.writeByte(this.dy);
         var1.writeByte(this.dz);
     }
-
-    @Override
-    public String asString() {
-        return super.asString() + String.format(", xa=%d, ya=%d, za=%d", this.dx, this.dy, this.dz);
-    }
 }
 

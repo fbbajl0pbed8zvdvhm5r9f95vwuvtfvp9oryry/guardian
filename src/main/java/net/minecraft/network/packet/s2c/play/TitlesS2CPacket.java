@@ -7,7 +7,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.text.Text;
 
-public class TitlesS2CPacket extends Packet {
+public class TitlesS2CPacket implements Packet {
     private TitlesS2CPacket__Type type;
     private Text text;
     private int fadeIn;
@@ -35,7 +35,7 @@ public class TitlesS2CPacket extends Packet {
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.type = TitlesS2CPacket__Type.byId(var1.readByte());
+        this.type = (TitlesS2CPacket__Type)var1.readEnum(TitlesS2CPacket__Type.class);
         if (this.type == TitlesS2CPacket__Type.TITLE || this.type == TitlesS2CPacket__Type.SUBTITLE) {
             this.text = var1.readText();
         }
@@ -49,7 +49,7 @@ public class TitlesS2CPacket extends Packet {
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeByte(this.type.getId());
+        var1.writeEnum(this.type);
         if (this.type == TitlesS2CPacket__Type.TITLE || this.type == TitlesS2CPacket__Type.SUBTITLE) {
             var1.writeText(this.text);
         }

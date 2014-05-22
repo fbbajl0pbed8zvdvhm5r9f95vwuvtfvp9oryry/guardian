@@ -31,7 +31,23 @@ public abstract class EntityRenderer {
         this.dispatcher = var1;
     }
 
-    public abstract void render(Entity entity, double d, double e, double f, float g, float h);
+    public void render(Entity var1, double var2, double var4, double var6, float var8, float var9) {
+        this.renderNameTag(var1, var2, var4, var6);
+    }
+
+    protected void renderNameTag(Entity var1, double var2, double var4, double var6) {
+        if (this.shouldRenderNameTag(var1)) {
+            this.renderNameTag(var1, var1.getDisplayName().getFormattedString(), var2, var4, var6, 64);
+        }
+    }
+
+    protected boolean shouldRenderNameTag(Entity var1) {
+        return var1.hasCustomName();
+    }
+
+    protected void renderNameTag(Entity var1, double var2, double var4, double var6, String var8, float var9, double var10) {
+        this.renderNameTag(var1, var8, var2, var4, var6, 64);
+    }
 
     protected abstract Identifier getTextureLocation(Entity entity);
 

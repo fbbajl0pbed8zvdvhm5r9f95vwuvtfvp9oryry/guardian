@@ -451,12 +451,8 @@ public abstract class PlayerManager {
 
     public void tick() {
         if (++this.pingUpdateTime > 600) {
+            this.sendPacket(new PlayerInfoS2CPacket(PlayerInfoS2CPacket__Action.UPDATE_PING, this.players));
             this.pingUpdateTime = 0;
-        }
-
-        if (this.pingUpdateTime < this.players.size()) {
-            ServerPlayerEntity var1 = (ServerPlayerEntity)this.players.get(this.pingUpdateTime);
-            this.sendPacket(new PlayerInfoS2CPacket(PlayerInfoS2CPacket__Action.UPDATE_PING, var1));
         }
     }
 

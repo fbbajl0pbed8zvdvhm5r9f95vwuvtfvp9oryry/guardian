@@ -47,6 +47,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
@@ -498,11 +499,17 @@ public class WorldRenderer implements WorldEventListener {
 
                 if (var28) {
                     boolean var30 = this.minecraft.getCamera() instanceof LivingEntity ? ((LivingEntity)this.minecraft.getCamera()).isSleeping() : false;
-                    if ((var27 != this.minecraft.getCamera() || this.minecraft.options.perspective != 0 || var30)
-                        && this.world.isChunkLoaded(new BlockPos(var27))) {
-                        this.renderedEntityCount++;
-                        EntityRenderDispatcher.INSTANCE.render(var27, var3);
+                    if (var27 == this.minecraft.getCamera() && this.minecraft.options.perspective == 0 && !var30
+                        || !this.world.isChunkLoaded(new BlockPos(var27))) {
+                        continue;
                     }
+
+                    this.renderedEntityCount++;
+                    EntityRenderDispatcher.INSTANCE.render(var27, var3);
+                }
+
+                if (!var28 && var27 instanceof WitherSkullEntity) {
+                    EntityRenderDispatcher.INSTANCE.renderNameTag(var27, var3);
                 }
             }
 

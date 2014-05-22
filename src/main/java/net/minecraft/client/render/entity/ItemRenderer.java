@@ -146,6 +146,7 @@ public class ItemRenderer extends EntityRenderer {
             GL11.glPopMatrix();
             this.bindTexture(var1);
             TextureUtil.resetTextureFilter();
+            super.render(var1, var2, var4, var6, var8, var9);
         }
     }
 

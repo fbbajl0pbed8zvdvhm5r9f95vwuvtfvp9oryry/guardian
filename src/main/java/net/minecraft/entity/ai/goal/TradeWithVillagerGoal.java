@@ -52,6 +52,10 @@ public class TradeWithVillagerGoal extends GoToEntityGoal {
                             var3.size -= var6;
                             var4 = new ItemStack(var5, var6, var3.getMetadata());
                         }
+
+                        if (var3.size <= 0) {
+                            var1.setItem(var2, null);
+                        }
                     }
 
                     if (var4 != null) {

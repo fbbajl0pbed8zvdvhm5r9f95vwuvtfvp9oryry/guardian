@@ -8,41 +8,41 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
 
-public class ScoreboardScoreS2CPacket extends Packet {
+public class ScoreboardScoreS2CPacket implements Packet {
     private String owner = "";
     private String objective = "";
     private int score;
-    private int updateMode;
+    private ScoreboardScoreS2CPacket__UpdateMode updateMode;
 
     public ScoreboardScoreS2CPacket() {
     }
 
-    public ScoreboardScoreS2CPacket(ScoreboardScore var1, int var2) {
+    public ScoreboardScoreS2CPacket(ScoreboardScore var1) {
         this.owner = var1.getOwner();
         this.objective = var1.getObjective().getName();
         this.score = var1.get();
-        this.updateMode = var2;
+        this.updateMode = ScoreboardScoreS2CPacket__UpdateMode.CHANGE;
     }
 
     public ScoreboardScoreS2CPacket(String var1) {
         this.owner = var1;
         this.objective = "";
         this.score = 0;
-        this.updateMode = 1;
+        this.updateMode = ScoreboardScoreS2CPacket__UpdateMode.REMOVE;
     }
 
     public ScoreboardScoreS2CPacket(String var1, ScoreboardObjective var2) {
         this.owner = var1;
         this.objective = var2.getName();
         this.score = 0;
-        this.updateMode = 1;
+        this.updateMode = ScoreboardScoreS2CPacket__UpdateMode.REMOVE;
     }
 
     @Override
     public void read(PacketByteBuf var1) {
         this.owner = var1.readString(40);
-        this.updateMode = var1.readByte();
-        if (this.updateMode != 1) {
+        this.updateMode = (ScoreboardScoreS2CPacket__UpdateMode)var1.readEnum(ScoreboardScoreS2CPacket__UpdateMode.class);
+        if (this.updateMode != ScoreboardScoreS2CPacket__UpdateMode.REMOVE) {
             this.objective = var1.readString(16);
             this.score = var1.readVarInt();
         }
@@ -51,8 +51,8 @@ public class ScoreboardScoreS2CPacket extends Packet {
     @Override
     public void write(PacketByteBuf var1) {
         var1.writeString(this.owner);
-        var1.writeByte(this.updateMode);
-        if (this.updateMode != 1) {
+        var1.writeEnum(this.updateMode);
+        if (this.updateMode != ScoreboardScoreS2CPacket__UpdateMode.REMOVE) {
             var1.writeString(this.objective);
             var1.writeVarInt(this.score);
         }
@@ -78,7 +78,7 @@ public class ScoreboardScoreS2CPacket extends Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public int getUpdateMode() {
+    public ScoreboardScoreS2CPacket__UpdateMode getUpdateMode() {
         return this.updateMode;
     }
 }

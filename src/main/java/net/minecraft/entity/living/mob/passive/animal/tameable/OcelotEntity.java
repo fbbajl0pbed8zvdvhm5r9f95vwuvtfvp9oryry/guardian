@@ -32,7 +32,7 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 
 public class OcelotEntity extends TameableEntity {
-    private FleeEntityGoal fleeGoal = null;
+    private FleeEntityGoal fleeGoal;
     private TemptGoal temptGoal;
 
     public OcelotEntity(World var1) {

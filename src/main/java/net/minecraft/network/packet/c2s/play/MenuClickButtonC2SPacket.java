@@ -6,7 +6,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 
-public class MenuClickButtonC2SPacket extends Packet {
+public class MenuClickButtonC2SPacket implements Packet {
     private int menuId;
     private int buttonId;
 
@@ -33,11 +33,6 @@ public class MenuClickButtonC2SPacket extends Packet {
     public void write(PacketByteBuf var1) {
         var1.writeByte(this.menuId);
         var1.writeByte(this.buttonId);
-    }
-
-    @Override
-    public String asString() {
-        return String.format("id=%d, button=%d", this.menuId, this.buttonId);
     }
 
     public int getMenuId() {

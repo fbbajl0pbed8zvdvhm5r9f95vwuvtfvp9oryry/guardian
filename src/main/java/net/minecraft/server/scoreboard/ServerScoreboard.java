@@ -32,7 +32,7 @@ public class ServerScoreboard extends Scoreboard {
     public void onScoreUpdated(ScoreboardScore var1) {
         super.onScoreUpdated(var1);
         if (this.displayedObjectives.contains(var1.getObjective())) {
-            this.server.getPlayerManager().sendPacket(new ScoreboardScoreS2CPacket(var1, 0));
+            this.server.getPlayerManager().sendPacket(new ScoreboardScoreS2CPacket(var1));
         }
 
         this.markDirty();
@@ -162,7 +162,7 @@ public class ServerScoreboard extends Scoreboard {
         }
 
         for (ScoreboardScore var4 : this.getScores(var1)) {
-            var2.add(new ScoreboardScoreS2CPacket(var4, 0));
+            var2.add(new ScoreboardScoreS2CPacket(var4));
         }
 
         return var2;

@@ -7,7 +7,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
-public class InventoryMenuSlotContentS2CPacket extends Packet {
+public class InventoryMenuSlotContentS2CPacket implements Packet {
     private int menuId;
     private int slot;
     private ItemStack item;

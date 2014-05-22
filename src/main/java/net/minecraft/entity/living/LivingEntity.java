@@ -356,6 +356,7 @@ public abstract class LivingEntity extends Entity {
         var1.putFloat("HealF", this.getHealth());
         var1.putShort("Health", (short)Math.ceil(this.getHealth()));
         var1.putShort("HurtTime", (short)this.damagedTimer);
+        var1.putInt("HurtByTimestamp", this.lastAttackedTime);
         var1.putShort("DeathTime", (short)this.deathTicks);
         var1.putFloat("AbsorptionAmount", this.getAbsorption());
 
@@ -418,6 +419,7 @@ public abstract class LivingEntity extends Entity {
 
         this.damagedTimer = var1.getShort("HurtTime");
         this.deathTicks = var1.getShort("DeathTime");
+        this.lastAttackedTime = var1.getInt("HurtByTimestamp");
     }
 
     protected void tickStatusEffects() {
@@ -1079,11 +1081,6 @@ public abstract class LivingEntity extends Entity {
         }
 
         this.velocityDirty = true;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean shouldShowNameTag() {
-        return false;
     }
 
     @Environment(EnvType.CLIENT)

@@ -7,7 +7,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.world.border.WorldBorder;
 
-public class WorldBorderS2CPacket extends Packet {
+public class WorldBorderS2CPacket implements Packet {
     private WorldBorderS2CPacket__Type type;
     private int maxSize;
     private double centerX;
@@ -35,7 +35,7 @@ public class WorldBorderS2CPacket extends Packet {
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.type = WorldBorderS2CPacket__Type.m_09875656()[var1.readVarInt()];
+        this.type = (WorldBorderS2CPacket__Type)var1.readEnum(WorldBorderS2CPacket__Type.class);
         switch (this.type) {
             case SET_SIZE:
                 this.sizeLerpTarget = var1.readDouble();
@@ -69,7 +69,7 @@ public class WorldBorderS2CPacket extends Packet {
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeVarInt(WorldBorderS2CPacket__Type.m_86708534(this.type));
+        var1.writeEnum(this.type);
         switch (this.type) {
             case SET_SIZE:
                 var1.writeDouble(this.sizeLerpTarget);

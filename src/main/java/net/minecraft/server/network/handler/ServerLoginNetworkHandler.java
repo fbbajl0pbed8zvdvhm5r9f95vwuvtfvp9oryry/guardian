@@ -9,7 +9,6 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.crypto.SecretKey;
 import net.minecraft.network.Connection;
-import net.minecraft.network.NetworkProtocol;
 import net.minecraft.network.packet.c2s.login.HelloC2SPacket;
 import net.minecraft.network.packet.c2s.login.KeyC2SPacket;
 import net.minecraft.network.packet.s2c.login.HelloS2CPacket;
@@ -18,11 +17,12 @@ import net.minecraft.network.packet.s2c.login.LoginSuccessS2CPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import net.minecraft.util.Tickable;
 import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class ServerLoginNetworkHandler implements ServerLoginPacketHandler {
+public class ServerLoginNetworkHandler implements ServerLoginPacketHandler, Tickable {
     private static final AtomicInteger authenticatorThreadId = new AtomicInteger(0);
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Random RANDOM = new Random();
@@ -88,14 +88,6 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler {
         return this.profile != null
             ? this.profile.toString() + " (" + this.connection.getAddress().toString() + ")"
             : String.valueOf(this.connection.getAddress());
-    }
-
-    @Override
-    public void changeProtocol(NetworkProtocol var1, NetworkProtocol var2) {
-        Validate.validState(
-            this.stage == ServerLoginNetworkHandler__Stage.ACCEPTED || this.stage == ServerLoginNetworkHandler__Stage.HELLO, "Unexpected change in protocol"
-        );
-        Validate.validState(var2 == NetworkProtocol.PLAY || var2 == NetworkProtocol.LOGIN, "Unexpected protocol " + var2);
     }
 
     @Override

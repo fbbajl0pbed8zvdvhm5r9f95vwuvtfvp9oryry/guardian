@@ -8,7 +8,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.MathHelper;
 import org.apache.commons.lang3.Validate;
 
-public class SoundEventS2CPacket extends Packet {
+public class SoundEventS2CPacket implements Packet {
     private String name;
     private int x;
     private int y = Integer.MAX_VALUE;

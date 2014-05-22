@@ -6,7 +6,7 @@ import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
-public class MapDataS2CPacket extends Packet {
+public class MapDataS2CPacket implements Packet {
     private int id;
     private byte[] data;
 
@@ -34,11 +34,6 @@ public class MapDataS2CPacket extends Packet {
 
     public void handle(ClientPlayPacketHandler var1) {
         var1.handleMapData(this);
-    }
-
-    @Override
-    public String asString() {
-        return String.format("id=%d, length=%d", this.id, this.data.length);
     }
 
     @Environment(EnvType.CLIENT)

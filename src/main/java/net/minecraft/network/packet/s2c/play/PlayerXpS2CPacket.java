@@ -6,7 +6,7 @@ import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
-public class PlayerXpS2CPacket extends Packet {
+public class PlayerXpS2CPacket implements Packet {
     private float levelProgress;
     private int xp;
     private int level;

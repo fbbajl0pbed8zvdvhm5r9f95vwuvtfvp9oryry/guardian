@@ -8,7 +8,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.world.World;
 
-public class EntityHeadAnglesS2CPacket extends Packet {
+public class EntityHeadAnglesS2CPacket implements Packet {
     private int id;
     private byte headYaw;
 
@@ -34,11 +34,6 @@ public class EntityHeadAnglesS2CPacket extends Packet {
 
     public void handle(ClientPlayPacketHandler var1) {
         var1.handleEntityHeadAngles(this);
-    }
-
-    @Override
-    public String asString() {
-        return String.format("id=%d, rot=%d", this.id, this.headYaw);
     }
 
     @Environment(EnvType.CLIENT)

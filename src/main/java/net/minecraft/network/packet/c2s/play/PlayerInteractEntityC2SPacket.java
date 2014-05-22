@@ -8,7 +8,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 import net.minecraft.world.World;
 
-public class PlayerInteractEntityC2SPacket extends Packet {
+public class PlayerInteractEntityC2SPacket implements Packet {
     private int targetId;
     private PlayerInteractEntityC2SPacket__Action action;
 
@@ -24,13 +24,13 @@ public class PlayerInteractEntityC2SPacket extends Packet {
     @Override
     public void read(PacketByteBuf var1) {
         this.targetId = var1.readVarInt();
-        this.action = PlayerInteractEntityC2SPacket__Action.m_78668713()[var1.readUnsignedByte() % PlayerInteractEntityC2SPacket__Action.m_78668713().length];
+        this.action = (PlayerInteractEntityC2SPacket__Action)var1.readEnum(PlayerInteractEntityC2SPacket__Action.class);
     }
 
     @Override
     public void write(PacketByteBuf var1) {
         var1.writeVarInt(this.targetId);
-        var1.writeByte(PlayerInteractEntityC2SPacket__Action.m_56232023(this.action));
+        var1.writeEnum(this.action);
     }
 
     public void handle(ServerPlayPacketHandler var1) {

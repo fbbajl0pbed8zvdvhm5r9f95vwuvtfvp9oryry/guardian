@@ -19,7 +19,7 @@ import net.minecraft.text.Text;
 import net.minecraft.text.Text__Serializer;
 import net.minecraft.util.LowercaseEnumTypeAdapterFactory;
 
-public class ServerStatusS2CPacket extends Packet {
+public class ServerStatusS2CPacket implements Packet {
     private static final Gson GSON = new GsonBuilder()
         .registerTypeAdapter(ServerStatus__Version.class, new ServerStatus__Version__Serializer())
         .registerTypeAdapter(ServerStatus__Players.class, new ServerStatus__Players__Serializer())
@@ -54,11 +54,6 @@ public class ServerStatusS2CPacket extends Packet {
     @Environment(EnvType.CLIENT)
     public ServerStatus getServerStatus() {
         return this.status;
-    }
-
-    @Override
-    public boolean canBeHandledOffMainThread() {
-        return true;
     }
 }
 

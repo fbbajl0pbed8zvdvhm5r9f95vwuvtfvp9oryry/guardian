@@ -290,7 +290,7 @@ public class ItemEntity extends Entity {
 
     @Override
     public String getName() {
-        return I18n.translate("item." + this.getItem().getTranslationKey());
+        return this.hasCustomName() ? this.getCustomName() : I18n.translate("item." + this.getItem().getTranslationKey());
     }
 
     @Override

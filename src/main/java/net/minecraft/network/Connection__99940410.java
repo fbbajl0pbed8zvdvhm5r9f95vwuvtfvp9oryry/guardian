@@ -1,5 +1,6 @@
 package net.minecraft.network;
 
+import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelFutureListener;
 import io.netty.util.concurrent.GenericFutureListener;
 import net.minecraft.network.packet.Packet;
@@ -19,10 +20,12 @@ class Connection__99940410 implements Runnable {
             this.f_83824960.setProtocol(this.f_99671936);
         }
 
-        Connection.getChannel(this.f_83824960)
-            .writeAndFlush(this.f_81336731)
-            .addListeners(this.f_71198002)
-            .addListener(ChannelFutureListener.FIRE_EXCEPTION_ON_FAILURE);
+        ChannelFuture var1 = Connection.getChannel(this.f_83824960).writeAndFlush(this.f_81336731);
+        if (this.f_71198002 != null) {
+            var1.addListeners(this.f_71198002);
+        }
+
+        var1.addListener(ChannelFutureListener.FIRE_EXCEPTION_ON_FAILURE);
     }
 }
 

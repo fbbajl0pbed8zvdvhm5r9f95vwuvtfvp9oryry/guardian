@@ -32,6 +32,7 @@ public class PaintingRenderer extends EntityRenderer {
         this.renderPainting(var1, var10.width, var10.height, var10.u, var10.v);
         GL11.glDisable(32826);
         GL11.glPopMatrix();
+        super.render(var1, var2, var4, var6, var8, var9);
     }
 
     protected Identifier getTextureLocation(PaintingEntity var1) {

@@ -9,7 +9,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-public class PlayerSleepS2CPacket extends Packet {
+public class PlayerSleepS2CPacket implements Packet {
     private int id;
     private BlockPos pos;
 

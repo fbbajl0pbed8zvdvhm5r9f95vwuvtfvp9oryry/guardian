@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screen.inventory.menu;
 
-import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -14,6 +13,7 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.BeaconMenu;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -109,7 +109,7 @@ public class BeaconScreen extends InventoryMenuScreen {
             this.minecraft.openScreen(null);
         } else if (var1.id == -1) {
             String var2 = "MC|Beacon";
-            ByteBuf var3 = Unpooled.buffer();
+            PacketByteBuf var3 = new PacketByteBuf(Unpooled.buffer());
 
             try {
                 var3.writeInt(this.inventory.getData(1));

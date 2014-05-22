@@ -4,7 +4,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 
-public class ArmSwingC2SPacket extends Packet {
+public class ArmSwingC2SPacket implements Packet {
     @Override
     public void read(PacketByteBuf var1) {
     }

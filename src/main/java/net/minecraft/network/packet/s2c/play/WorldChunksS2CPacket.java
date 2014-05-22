@@ -12,7 +12,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.world.chunk.WorldChunk;
 
-public class WorldChunksS2CPacket extends Packet {
+public class WorldChunksS2CPacket implements Packet {
     private int[] chunkX;
     private int[] chunkZ;
     private int[] sections;
@@ -161,30 +161,6 @@ public class WorldChunksS2CPacket extends Packet {
     @Environment(EnvType.CLIENT)
     public byte[] getData(int var1) {
         return this.data[var1];
-    }
-
-    @Override
-    public String asString() {
-        StringBuilder var1 = new StringBuilder();
-
-        for (int var2 = 0; var2 < this.chunkX.length; var2++) {
-            if (var2 > 0) {
-                var1.append(", ");
-            }
-
-            var1.append(
-                String.format(
-                    "{x=%d, z=%d, sections=%d, adds=%d, data=%d}",
-                    this.chunkX[var2],
-                    this.chunkZ[var2],
-                    this.sections[var2],
-                    this.sectionsWithBlockIdsUpper[var2],
-                    this.data[var2].length
-                )
-            );
-        }
-
-        return String.format("size=%d, chunks=%d[%s]", this.size, this.chunkX.length, var1);
     }
 
     @Environment(EnvType.CLIENT)

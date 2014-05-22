@@ -99,8 +99,8 @@ import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.Connection;
-import net.minecraft.network.NetworkProtocol;
 import net.minecraft.network.PacketByteBuf;
+import net.minecraft.network.PacketUtils;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
 import net.minecraft.network.packet.c2s.play.InventoryMenuConfirmC2SPacket;
@@ -166,6 +166,7 @@ import net.minecraft.network.packet.s2c.play.RemoveEntitiesS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardDisplayS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardObjectiveS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardScoreS2CPacket;
+import net.minecraft.network.packet.s2c.play.ScoreboardScoreS2CPacket__UpdateMode;
 import net.minecraft.network.packet.s2c.play.SelectSlotS2CPacket;
 import net.minecraft.network.packet.s2c.play.SignUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.SoundEventS2CPacket;
@@ -219,7 +220,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     private final Map onlinePlayers = Maps.newHashMap();
     public int maxPlayerCount = 20;
     private boolean hasAchievements = false;
-    private Random random = new Random();
+    private final Random random = new Random();
 
     public ClientPlayNetworkHandler(Minecraft var1, Screen var2, Connection var3, GameProfile var4) {
         this.minecraft = var1;
@@ -233,11 +234,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     }
 
     @Override
-    public void tick() {
-    }
-
-    @Override
     public void handleLogin(LoginS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         this.minecraft.interactionManager = new ClientPlayerInteractionManager(this.minecraft, this);
         this.world = new ClientWorld(
             this,
@@ -259,6 +257,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleAddEntity(AddEntityS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         double var2 = var1.getX() / 32.0;
         double var4 = var1.getY() / 32.0;
         double var6 = var1.getZ() / 32.0;
@@ -354,6 +353,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleAddExperienceOrb(AddExperienceOrbS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         ExperienceOrbEntity var2 = new ExperienceOrbEntity(this.world, var1.getX(), var1.getY(), var1.getZ(), var1.getXp());
         var2.lastKnownX = var1.getX();
         var2.lastKnownY = var1.getY();
@@ -366,6 +366,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleAddGlobalEntity(AddGlobalEntityS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         double var2 = var1.getX() / 32.0;
         double var4 = var1.getY() / 32.0;
         double var6 = var1.getZ() / 32.0;
@@ -387,12 +388,14 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleAddPainting(AddPaintingS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         PaintingEntity var2 = new PaintingEntity(this.world, var1.getPos(), var1.getFacing(), var1.getMotive());
         this.world.forceEntity(var1.getId(), var2);
     }
 
     @Override
     public void handleEntityVelocity(EntityVelocityS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         Entity var2 = this.world.getEntity(var1.getId());
         if (var2 != null) {
             var2.lerpVelocity(var1.getVelocityX() / 8000.0, var1.getVelocityY() / 8000.0, var1.getVelocityZ() / 8000.0);
@@ -401,6 +404,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleEntityData(EntityDataS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         Entity var2 = this.world.getEntity(var1.getId());
         if (var2 != null && var1.getDataEntries() != null) {
             var2.getSyncedData().update(var1.getDataEntries());
@@ -409,12 +413,13 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleAddPlayer(AddPlayerS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         double var2 = var1.getX() / 32.0;
         double var4 = var1.getY() / 32.0;
         double var6 = var1.getZ() / 32.0;
         float var8 = var1.getYaw() * 360 / 256.0F;
         float var9 = var1.getPitch() * 360 / 256.0F;
-        RemoteClientPlayerEntity var10 = new RemoteClientPlayerEntity(this.minecraft.world, var1.getProfile());
+        RemoteClientPlayerEntity var10 = new RemoteClientPlayerEntity(this.minecraft.world, this.getOnlinePlayer(var1.getUuid()).getProfile());
         var10.lastX = var10.prevX = var10.lastKnownX = var1.getX();
         var10.lastY = var10.prevY = var10.lastKnownY = var1.getY();
         var10.lastZ = var10.prevZ = var10.lastKnownZ = var1.getZ();
@@ -435,6 +440,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleEntityTeleport(EntityTeleportS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         Entity var2 = this.world.getEntity(var1.getId());
         if (var2 != null) {
             var2.lastKnownX = var1.getX();
@@ -451,6 +457,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleSelectSlot(SelectSlotS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         if (var1.getSlot() >= 0 && var1.getSlot() < PlayerInventory.getHotbarSize()) {
             this.minecraft.player.inventory.selectedSlot = var1.getSlot();
         }
@@ -458,6 +465,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleEntityMove(EntityMoveS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         Entity var2 = var1.getEntity(this.world);
         if (var2 != null) {
             var2.lastKnownX = var2.lastKnownX + var1.getDx();
@@ -474,6 +482,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleEntityHeadAngles(EntityHeadAnglesS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         Entity var2 = var1.getEntity(this.world);
         if (var2 != null) {
             float var3 = var1.getHeadYaw() * 360 / 256.0F;
@@ -483,6 +492,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleRemoveEntities(RemoveEntitiesS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
+
         for (int var2 = 0; var2 < var1.getIds().length; var2++) {
             this.world.removeEntity(var1.getIds()[var2]);
         }
@@ -490,6 +501,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handlePlayerMove(PlayerMoveS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         LocalClientPlayerEntity var2 = this.minecraft.player;
         double var3 = var1.getX();
         double var5 = var1.getY();
@@ -535,6 +547,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleBlocksUpdate(BlocksUpdateS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         int var2 = var1.getChunkPos().x * 16;
         int var3 = var1.getChunkPos().z * 16;
         if (var1.getUpdates() != null) {
@@ -558,6 +571,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleWorldChunk(WorldChunkS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         if (var1.isFull()) {
             if (var1.getSections() == 0) {
                 this.world.updateChunk(var1.getChunkX(), var1.getChunkZ(), false);
@@ -578,6 +592,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleBlockUpdate(BlockUpdateS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         this.world.setBlockWithMetadataFromPacket(var1.getPos(), var1.getBlock(), var1.getBlockMetadata());
     }
 
@@ -602,6 +617,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleEntityPickup(EntityPickupS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         Entity var2 = this.world.getEntity(var1.getId());
         LivingEntity var3 = (LivingEntity)this.world.getEntity(var1.getCollectorId());
         if (var3 == null) {
@@ -622,6 +638,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleChatMessage(ChatMessageS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         if (var1.getType() == 2) {
             this.minecraft.gui.setOverlayMessage(var1.getMessage(), false);
         } else {
@@ -631,6 +648,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleEntityAnimation(EntityAnimationS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         Entity var2 = this.world.getEntity(var1.getId());
         if (var2 != null) {
             if (var1.getAction() == 0) {
@@ -651,11 +669,13 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handlePlayerSleep(PlayerSleepS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         var1.getPlayer(this.world).trySleep(var1.getPos());
     }
 
     @Override
     public void handleAddMob(AddMobS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         double var2 = var1.getX() / 32.0;
         double var4 = var1.getY() / 32.0;
         double var6 = var1.getZ() / 32.0;
@@ -689,18 +709,21 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleWorldTime(WorldTimeS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         this.minecraft.world.setTime(var1.getTime());
         this.minecraft.world.setTimeOfDay(var1.getTimeOfDay());
     }
 
     @Override
     public void handleSpawnPoint(SpawnPointS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         this.minecraft.player.setSpawnPoint(var1.getPos(), true);
         this.minecraft.world.getData().setSpawnPoint(var1.getPos());
     }
 
     @Override
     public void handleAttachEntity(AttachEntityS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         Entity var2 = this.world.getEntity(var1.getId());
         Entity var3 = this.world.getEntity(var1.getAttachedId());
         if (var1.getType() == 0) {
@@ -736,6 +759,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleEntityEvent(EntityEventS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         Entity var2 = var1.getEntity(this.world);
         if (var2 != null) {
             var2.doEvent(var1.getEvent());
@@ -744,6 +768,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handlePlayerHealth(PlayerHealthS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         this.minecraft.player.damageTo(var1.getHealth());
         this.minecraft.player.getHungerManager().setFoodLevel(var1.getHunger());
         this.minecraft.player.getHungerManager().setSaturationLevel(var1.getSaturation());
@@ -751,11 +776,13 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handlePlayerXp(PlayerXpS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         this.minecraft.player.setXp(var1.getLevelProgress(), var1.getXp(), var1.getLevel());
     }
 
     @Override
     public void handlePlayerRespawn(PlayerRespawnS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         if (var1.getDimension() != this.minecraft.player.dimension) {
             this.started = false;
             Scoreboard var2 = this.world.getScoreboard();
@@ -778,6 +805,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleExplosion(ExplosionS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         Explosion var2 = new Explosion(this.minecraft.world, null, var1.getX(), var1.getY(), var1.getZ(), var1.getPower(), var1.getDamagedBlocks());
         var2.damageBlocks(true);
         this.minecraft.player.velocityX = this.minecraft.player.velocityX + var1.getPlayerVelocityX();
@@ -787,6 +815,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleOpenInventoryMenu(OpenInventoryMenuS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         LocalClientPlayerEntity var2 = this.minecraft.player;
         if ("minecraft:container".equals(var1.getMenuType())) {
             var2.openChestMenu(new SimpleInventory(var1.getDisplayName(), var1.getSize()));
@@ -812,6 +841,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleInventoryMenuSlotContent(InventoryMenuSlotContentS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         LocalClientPlayerEntity var2 = this.minecraft.player;
         if (var1.getMenuId() == -1) {
             var2.inventory.setCursorItem(var1.getItem());
@@ -837,6 +867,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleInventoryMenuConfirm(InventoryMenuConfirmS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         InventoryMenu var2 = null;
         LocalClientPlayerEntity var3 = this.minecraft.player;
         if (var1.getMenuId() == 0) {
@@ -852,6 +883,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleInventoryMenuContent(InventoryMenuContentS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         LocalClientPlayerEntity var2 = this.minecraft.player;
         if (var1.getMenuId() == 0) {
             var2.playerMenu.setItems(var1.getItems());
@@ -862,6 +894,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleOpenSignEditor(OpenSignEditorS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         BlockEntity var2 = this.world.getBlockEntity(var1.getPos());
         if (var2 == null) {
             var2 = new SignBlockEntity();
@@ -874,6 +907,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleSignBlockEntityUpdate(SignUpdateS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         boolean var2 = false;
         if (this.minecraft.world.isChunkLoaded(var1.getPos())) {
             BlockEntity var3 = this.minecraft.world.getBlockEntity(var1.getPos());
@@ -900,6 +934,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleBlockEntityUpdate(BlockEntityUpdateS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         if (this.minecraft.world.isChunkLoaded(var1.getPos())) {
             BlockEntity var2 = this.minecraft.world.getBlockEntity(var1.getPos());
             if (var2 != null) {
@@ -920,6 +955,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleInventoryMenuData(InventoryMenuDataS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         LocalClientPlayerEntity var2 = this.minecraft.player;
         if (var2.menu != null && var2.menu.networkId == var1.getMenuId()) {
             var2.menu.setData(var1.getDataId(), var1.getValue());
@@ -928,6 +964,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleEntityEquipment(EntityEquipmentS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         Entity var2 = this.world.getEntity(var1.getId());
         if (var2 != null) {
             var2.setEquipment(var1.getEquipmentSlot(), var1.getItem());
@@ -936,21 +973,26 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleCloseInventoryMenu(CloseInventoryMenuS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         this.minecraft.player.doCloseMenu();
     }
 
     @Override
     public void handleBlockEvent(BlockEventS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         this.minecraft.world.addBlockEvent(var1.getPos(), var1.getBlock(), var1.getType(), var1.getData());
     }
 
     @Override
     public void handleBlockMiningProgress(BlockMiningProgressS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         this.minecraft.world.updateBlockMiningProgress(var1.getPlayerId(), var1.getPos(), var1.getProgress());
     }
 
     @Override
     public void handleWorldChunks(WorldChunksS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
+
         for (int var2 = 0; var2 < var1.getChunkCount(); var2++) {
             int var3 = var1.getChunkX(var2);
             int var4 = var1.getChunkZ(var2);
@@ -967,6 +1009,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleGameEvent(GameEventS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         LocalClientPlayerEntity var2 = this.minecraft.player;
         int var3 = var1.getEvent();
         float var4 = var1.getData();
@@ -1018,6 +1061,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleMapData(MapDataS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         SavedMapData var2 = FilledMapItem.getMapData(var1.getId(), this.minecraft.world);
         var2.update(var1.getData());
         this.minecraft.gameRenderer.getMapRenderer().updateTexture(var2);
@@ -1025,6 +1069,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleWorldEvent(WorldEventS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         if (var1.isGlobal()) {
             this.minecraft.world.doGlobalEvent(var1.getEvent(), var1.getPos(), var1.getData());
         } else {
@@ -1034,6 +1079,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleStats(StatsS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         boolean var2 = false;
 
         for (Entry var4 : var1.getStats().entrySet()) {
@@ -1068,6 +1114,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleEntityStatusEffect(EntityStatusEffectS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         Entity var2 = this.world.getEntity(var1.getId());
         if (var2 instanceof LivingEntity) {
             StatusEffectInstance var3 = new StatusEffectInstance(var1.getEffect(), var1.getDuration(), var1.getAmplifier(), false, var1.getParticles());
@@ -1078,6 +1125,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handlePlayerCombat(PlayerCombatS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         Entity var2 = this.world.getEntity(var1.killerId);
         LivingEntity var3 = var2 instanceof LivingEntity ? (LivingEntity)var2 : null;
         if (var1.event == PlayerCombatS2CPacket__Event.END_COMBAT) {
@@ -1096,12 +1144,14 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleDifficulty(DifficultyS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         this.minecraft.world.getData().setDifficulty(var1.getDifficulty());
         this.minecraft.world.getData().setDifficultyLocked(var1.getLocked());
     }
 
     @Override
     public void handleCamera(CameraS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         Entity var2 = var1.getCamera(this.world);
         if (var2 != null) {
             this.minecraft.setCamera(var2);
@@ -1110,11 +1160,13 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleWorldBorder(WorldBorderS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         var1.apply(this.world.getWorldBorder());
     }
 
     @Override
     public void handleTitles(TitlesS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         TitlesS2CPacket__Type var2 = var1.getType();
         String var3 = null;
         String var4 = null;
@@ -1137,6 +1189,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleEntityRemoveStatusEffect(EntityRemoveStatusEffectS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         Entity var2 = this.world.getEntity(var1.getId());
         if (var2 instanceof LivingEntity) {
             ((LivingEntity)var2).removeEffect(var1.getEffect());
@@ -1145,14 +1198,16 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handlePlayerInfo(PlayerInfoS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
+
         for (PlayerInfoS2CPacket__Entry var3 : var1.getEntries()) {
             if (var1.getAction() == PlayerInfoS2CPacket__Action.REMOVE_PLAYER) {
-                this.onlinePlayers.remove(var3.getUuid());
+                this.onlinePlayers.remove(var3.getProfile().getId());
             } else {
-                PlayerInfo var4 = (PlayerInfo)this.onlinePlayers.get(var3.getUuid());
+                PlayerInfo var4 = (PlayerInfo)this.onlinePlayers.get(var3.getProfile().getId());
                 if (var1.getAction() == PlayerInfoS2CPacket__Action.ADD_PLAYER) {
-                    var4 = new PlayerInfo(new GameProfile(var3.getUuid(), var3.getName()));
-                    this.onlinePlayers.put(var3.getUuid(), var4);
+                    var4 = new PlayerInfo(var3);
+                    this.onlinePlayers.put(var4.getProfile().getId(), var4);
                 }
 
                 if (var4 != null) {
@@ -1178,12 +1233,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     }
 
     @Override
-    public void changeProtocol(NetworkProtocol var1, NetworkProtocol var2) {
-        throw new IllegalStateException("Unexpected protocol change!");
-    }
-
-    @Override
     public void handlePlayerAbilities(PlayerAbilitiesS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         LocalClientPlayerEntity var2 = this.minecraft.player;
         var2.abilities.flying = var1.isFlying();
         var2.abilities.creativeMode = var1.isCreativeMode();
@@ -1195,6 +1246,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleCommandSuggestions(CommandSuggestionsS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         String[] var2 = var1.getSuggestions();
         if (this.minecraft.screen instanceof ChatScreen) {
             ChatScreen var3 = (ChatScreen)this.minecraft.screen;
@@ -1204,11 +1256,13 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleSoundEvent(SoundEventS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         this.minecraft.world.playSound(var1.getX(), var1.getY(), var1.getZ(), var1.getSound(), var1.getVolume(), var1.getPitch(), false);
     }
 
     @Override
     public void handleCustomPayload(CustomPayloadS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         if ("MC|TrList".equals(var1.getChannel())) {
             ByteBuf var2 = Unpooled.wrappedBuffer(var1.getData());
 
@@ -1260,6 +1314,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleScoreboardObjective(ScoreboardObjectiveS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         Scoreboard var2 = this.world.getScoreboard();
         if (var1.getAction() == 0) {
             ScoreboardObjective var3 = var2.createObjective(var1.getName(), ScoreboardCriterion.DUMMY);
@@ -1278,12 +1333,13 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleScoreboardScore(ScoreboardScoreS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         Scoreboard var2 = this.world.getScoreboard();
         ScoreboardObjective var3 = var2.getObjective(var1.getObjective());
-        if (var1.getUpdateMode() == 0) {
+        if (var1.getUpdateMode() == ScoreboardScoreS2CPacket__UpdateMode.CHANGE) {
             ScoreboardScore var4 = var2.getScore(var1.getOwner(), var3);
             var4.set(var1.getScore());
-        } else if (var1.getUpdateMode() == 1) {
+        } else if (var1.getUpdateMode() == ScoreboardScoreS2CPacket__UpdateMode.REMOVE) {
             if (StringUtils.isStringEmpty(var1.getObjective())) {
                 var2.removeScore(var1.getOwner(), null);
             } else if (var3 != null) {
@@ -1294,6 +1350,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleScoreboardDisplay(ScoreboardDisplayS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         Scoreboard var2 = this.world.getScoreboard();
         if (var1.getObjective().length() == 0) {
             var2.setDisplayObjective(var1.getSlot(), null);
@@ -1305,6 +1362,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleTeam(TeamS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         Scoreboard var2 = this.world.getScoreboard();
         Team var3;
         if (var1.getAction() == 0) {
@@ -1344,6 +1402,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleParticle(ParticleS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         if (var1.getCount() == 0) {
             double var2 = var1.getVelocityScale() * var1.getVelocityX();
             double var4 = var1.getVelocityScale() * var1.getVelocityY();
@@ -1376,6 +1435,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleEntityAttributes(EntityAttributesS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         Entity var2 = this.world.getEntity(var1.getEntityId());
         if (var2 != null) {
             if (!(var2 instanceof LivingEntity)) {

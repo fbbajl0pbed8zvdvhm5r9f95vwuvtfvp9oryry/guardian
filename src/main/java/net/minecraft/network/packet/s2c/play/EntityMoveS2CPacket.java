@@ -8,7 +8,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.world.World;
 
-public class EntityMoveS2CPacket extends Packet {
+public class EntityMoveS2CPacket implements Packet {
     protected int id;
     protected byte dx;
     protected byte dy;
@@ -36,11 +36,6 @@ public class EntityMoveS2CPacket extends Packet {
 
     public void handle(ClientPlayPacketHandler var1) {
         var1.handleEntityMove(this);
-    }
-
-    @Override
-    public String asString() {
-        return String.format("id=%d", this.id);
     }
 
     @Override

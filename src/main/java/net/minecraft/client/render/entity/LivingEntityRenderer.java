@@ -153,7 +153,7 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
         GL11.glEnable(2884);
         GL11.glPopMatrix();
         if (!this.solidRender) {
-            this.renderNameTag(var1, var2, var4, var6);
+            super.render(var1, var2, var4, var6, var8, var9);
         }
     }
 
@@ -388,7 +388,7 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
     protected void applyScale(LivingEntity var1, float var2) {
     }
 
-    protected void renderNameTag(LivingEntity var1, double var2, double var4, double var6) {
+    public void renderNameTag(LivingEntity var1, double var2, double var4, double var6) {
         if (this.shouldRenderNameTag(var1)) {
             double var8 = var1.squaredDistanceTo(this.dispatcher.camera);
             float var10 = var1.isSneaking() ? 32.0F : 64.0F;
@@ -456,10 +456,6 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
         }
 
         return Minecraft.isDisplayGui() && var1 != this.dispatcher.camera && !var1.isInvisibleTo(var2) && var1.rider == null;
-    }
-
-    protected void renderNameTag(LivingEntity var1, double var2, double var4, double var6, String var8, float var9, double var10) {
-        this.renderNameTag(var1, var8, var2, var4, var6, 64);
     }
 
     public void setSolidRender(boolean var1) {

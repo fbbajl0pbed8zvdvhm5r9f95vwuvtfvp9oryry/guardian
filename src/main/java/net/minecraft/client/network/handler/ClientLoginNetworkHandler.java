@@ -71,23 +71,12 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketHandler {
     public void handleLoginSuccess(LoginSuccessS2CPacket var1) {
         this.profile = var1.getProfile();
         this.connection.setProtocol(NetworkProtocol.PLAY);
+        this.connection.setListener(new ClientPlayNetworkHandler(this.minecraft, this.screen, this.connection, this.profile));
     }
 
     @Override
     public void onDisconnect(Text var1) {
         this.minecraft.openScreen(new DisconnectedScreen(this.screen, "connect.failed", var1));
-    }
-
-    @Override
-    public void changeProtocol(NetworkProtocol var1, NetworkProtocol var2) {
-        LOGGER.debug("Switching protocol from " + var1 + " to " + var2);
-        if (var2 == NetworkProtocol.PLAY) {
-            this.connection.setListener(new ClientPlayNetworkHandler(this.minecraft, this.screen, this.connection, this.profile));
-        }
-    }
-
-    @Override
-    public void tick() {
     }
 
     @Override

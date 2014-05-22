@@ -7,7 +7,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.scoreboard.ScoreboardObjective;
 
-public class ScoreboardDisplayS2CPacket extends Packet {
+public class ScoreboardDisplayS2CPacket implements Packet {
     private int slot;
     private String objective;
 

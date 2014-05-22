@@ -6,7 +6,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 import net.minecraft.util.math.BlockPos;
 
-public class PlayerUseC2SPacket extends Packet {
+public class PlayerUseC2SPacket implements Packet {
     private static final BlockPos INVALID_POS = new BlockPos(-1, -1, -1);
     private BlockPos pos;
     private int face;

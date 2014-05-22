@@ -309,8 +309,8 @@ public class GameGui extends GuiElement {
         }
 
         for (int var22 = 0; var22 < var6; var22++) {
-            int var23 = var10 + var22 % var8 * var9;
-            int var24 = var11 + var22 / var8 * 9;
+            int var23 = var10 + var22 / var8 * var9;
+            int var24 = var11 + var22 % var8 * 9;
             fill(var23, var24, var23 + var9 - 1, var24 + 8, 553648127);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             GL11.glEnable(3008);

@@ -27,6 +27,7 @@ public class LeadKnotRenderer extends EntityRenderer {
         this.bindTexture(var1);
         this.model.render(var1, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, var10);
         GL11.glPopMatrix();
+        super.render(var1, var2, var4, var6, var8, var9);
     }
 
     protected Identifier getTextureLocation(LeadKnotEntity var1) {

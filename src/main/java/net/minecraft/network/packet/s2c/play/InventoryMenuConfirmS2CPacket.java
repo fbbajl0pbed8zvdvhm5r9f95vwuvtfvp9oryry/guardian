@@ -6,7 +6,7 @@ import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
-public class InventoryMenuConfirmS2CPacket extends Packet {
+public class InventoryMenuConfirmS2CPacket implements Packet {
     private int menuId;
     private short interactionId;
     private boolean accepted;
@@ -36,11 +36,6 @@ public class InventoryMenuConfirmS2CPacket extends Packet {
         var1.writeByte(this.menuId);
         var1.writeShort(this.interactionId);
         var1.writeBoolean(this.accepted);
-    }
-
-    @Override
-    public String asString() {
-        return String.format("id=%d, uid=%d, accepted=%b", this.menuId, this.interactionId, this.accepted);
     }
 
     @Environment(EnvType.CLIENT)

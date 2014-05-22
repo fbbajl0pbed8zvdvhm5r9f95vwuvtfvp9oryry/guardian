@@ -13,7 +13,7 @@ import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
-public class EntityAttributesS2CPacket extends Packet {
+public class EntityAttributesS2CPacket implements Packet {
     private int id;
     private final List entries = Lists.newArrayList();
 

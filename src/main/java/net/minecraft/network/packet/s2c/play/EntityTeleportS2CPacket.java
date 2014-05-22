@@ -8,7 +8,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.MathHelper;
 
-public class EntityTeleportS2CPacket extends Packet {
+public class EntityTeleportS2CPacket implements Packet {
     private int id;
     private int x;
     private int y;

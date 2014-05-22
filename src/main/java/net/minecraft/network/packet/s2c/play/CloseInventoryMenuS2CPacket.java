@@ -4,7 +4,7 @@ import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
-public class CloseInventoryMenuS2CPacket extends Packet {
+public class CloseInventoryMenuS2CPacket implements Packet {
     private int id;
 
     public CloseInventoryMenuS2CPacket() {

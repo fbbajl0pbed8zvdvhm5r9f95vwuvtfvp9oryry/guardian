@@ -8,7 +8,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.world.World;
 
-public class EntityEventS2CPacket extends Packet {
+public class EntityEventS2CPacket implements Packet {
     private int id;
     private byte event;
 

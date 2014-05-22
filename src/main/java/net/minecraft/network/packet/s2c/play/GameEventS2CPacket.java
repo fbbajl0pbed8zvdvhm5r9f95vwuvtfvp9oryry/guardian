@@ -6,7 +6,7 @@ import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
-public class GameEventS2CPacket extends Packet {
+public class GameEventS2CPacket implements Packet {
     public static final String[] EVENT_MESSAGES = new String[]{"tile.bed.notValid", null, null, "gameMode.changed"};
     private int event;
     private float data;

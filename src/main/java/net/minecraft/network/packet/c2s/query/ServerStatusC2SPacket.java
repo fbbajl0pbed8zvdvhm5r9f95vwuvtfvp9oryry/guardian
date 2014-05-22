@@ -4,7 +4,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerQueryPacketHandler;
 
-public class ServerStatusC2SPacket extends Packet {
+public class ServerStatusC2SPacket implements Packet {
     @Override
     public void read(PacketByteBuf var1) {
     }
@@ -15,11 +15,6 @@ public class ServerStatusC2SPacket extends Packet {
 
     public void handle(ServerQueryPacketHandler var1) {
         var1.handleServerStatus(this);
-    }
-
-    @Override
-    public boolean canBeHandledOffMainThread() {
-        return true;
     }
 }
 

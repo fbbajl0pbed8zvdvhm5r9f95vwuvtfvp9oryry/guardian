@@ -6,7 +6,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 
-public class KeepAliveC2SPacket extends Packet {
+public class KeepAliveC2SPacket implements Packet {
     private int timeMillis;
 
     public KeepAliveC2SPacket() {
@@ -29,11 +29,6 @@ public class KeepAliveC2SPacket extends Packet {
     @Override
     public void write(PacketByteBuf var1) {
         var1.writeVarInt(this.timeMillis);
-    }
-
-    @Override
-    public boolean canBeHandledOffMainThread() {
-        return true;
     }
 
     public int getTimeMillis() {

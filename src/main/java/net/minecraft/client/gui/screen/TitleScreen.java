@@ -250,7 +250,7 @@ public class TitleScreen extends Screen implements ConfirmationListener {
 
     private void openRealmsScreen() {
         Session var1 = this.minecraft.getSession();
-        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "14w20b", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "14w21a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             if (var2.clientOutdated()) {
@@ -454,7 +454,7 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         GL11.glScalef(var8, var8, var8);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GL11.glPopMatrix();
-        String var9 = "Minecraft 14w20b";
+        String var9 = "Minecraft 14w21a";
         if (this.minecraft.isDemo()) {
             var9 = var9 + " Demo";
         }

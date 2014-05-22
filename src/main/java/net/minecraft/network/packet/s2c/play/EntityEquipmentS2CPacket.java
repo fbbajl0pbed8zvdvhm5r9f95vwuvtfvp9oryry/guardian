@@ -7,7 +7,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
-public class EntityEquipmentS2CPacket extends Packet {
+public class EntityEquipmentS2CPacket implements Packet {
     private int id;
     private int slot;
     private ItemStack item;
@@ -42,11 +42,6 @@ public class EntityEquipmentS2CPacket extends Packet {
     @Environment(EnvType.CLIENT)
     public ItemStack getItem() {
         return this.item;
-    }
-
-    @Override
-    public String asString() {
-        return String.format("entity=%d, slot=%d, item=%s", this.id, this.slot, this.item);
     }
 
     @Environment(EnvType.CLIENT)

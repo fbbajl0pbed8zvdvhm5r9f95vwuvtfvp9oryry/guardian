@@ -7,7 +7,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 
-public class PlayerMovementActionC2SPacket extends Packet {
+public class PlayerMovementActionC2SPacket implements Packet {
     private int id;
     private PlayerMovementActionC2SPacket__Action action;
     private int data;
@@ -30,14 +30,14 @@ public class PlayerMovementActionC2SPacket extends Packet {
     @Override
     public void read(PacketByteBuf var1) {
         this.id = var1.readVarInt();
-        this.action = PlayerMovementActionC2SPacket__Action.byId(var1.readUnsignedByte());
+        this.action = (PlayerMovementActionC2SPacket__Action)var1.readEnum(PlayerMovementActionC2SPacket__Action.class);
         this.data = var1.readVarInt();
     }
 
     @Override
     public void write(PacketByteBuf var1) {
         var1.writeVarInt(this.id);
-        var1.writeByte(PlayerMovementActionC2SPacket__Action.m_14341613(this.action));
+        var1.writeEnum(this.action);
         var1.writeVarInt(this.data);
     }
 

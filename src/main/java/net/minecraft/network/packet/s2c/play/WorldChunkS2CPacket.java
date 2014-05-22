@@ -13,7 +13,7 @@ import net.minecraft.world.chunk.ChunkNibbleStorage;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.chunk.WorldChunkSection;
 
-public class WorldChunkS2CPacket extends Packet {
+public class WorldChunkS2CPacket implements Packet {
     private int chunkX;
     private int chunkZ;
     private int sectionsWithData;
@@ -101,19 +101,6 @@ public class WorldChunkS2CPacket extends Packet {
 
     public void handle(ClientPlayPacketHandler var1) {
         var1.handleWorldChunk(this);
-    }
-
-    @Override
-    public String asString() {
-        return String.format(
-            "x=%d, z=%d, full=%b, sects=%d, add=%d, size=%d",
-            this.chunkX,
-            this.chunkZ,
-            this.full,
-            this.sectionsWithData,
-            this.sectionsWithBlockIdsUpper,
-            this.compressedSize
-        );
     }
 
     @Environment(EnvType.CLIENT)

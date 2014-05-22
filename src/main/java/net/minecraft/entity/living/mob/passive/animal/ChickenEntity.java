@@ -47,7 +47,7 @@ public class ChickenEntity extends AnimalEntity {
 
     @Override
     public float getEyeHeight() {
-        return this.isBaby() ? 0.5F : 0.85F;
+        return this.height;
     }
 
     @Override

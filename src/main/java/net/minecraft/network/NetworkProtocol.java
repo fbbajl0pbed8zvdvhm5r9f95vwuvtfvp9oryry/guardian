@@ -93,6 +93,12 @@ public enum NetworkProtocol {
                     throw new Error("Packet " + var5 + " is already assigned to protocol " + BY_PACKET.get(var5) + " - can't reassign to " + var3);
                 }
 
+                try {
+                    Packet var6 = (Packet)var5.newInstance();
+                } catch (Throwable var8) {
+                    throw new Error("Packet " + var5 + " fails instantiation checks! " + var5);
+                }
+
                 BY_PACKET.put(var5, var3);
             }
         }

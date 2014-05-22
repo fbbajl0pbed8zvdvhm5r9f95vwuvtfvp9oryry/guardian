@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screen.inventory.menu;
 
-import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -11,6 +10,7 @@ import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.TraderMenu;
 import net.minecraft.item.ItemStack;
+import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
 import net.minecraft.text.Text;
 import net.minecraft.world.World;
@@ -87,7 +87,7 @@ public class VillagerScreen extends InventoryMenuScreen {
 
         if (var2) {
             ((TraderMenu)this.menu).setRecipeIndex(this.currentPage);
-            ByteBuf var10 = Unpooled.buffer();
+            PacketByteBuf var10 = new PacketByteBuf(Unpooled.buffer());
 
             try {
                 var10.writeInt(this.currentPage);

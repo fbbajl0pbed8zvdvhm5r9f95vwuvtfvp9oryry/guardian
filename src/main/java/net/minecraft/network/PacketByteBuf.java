@@ -41,6 +41,29 @@ public class PacketByteBuf extends ByteBuf {
         }
     }
 
+    public void writeByteArray(byte[] var1) {
+        this.writeVarInt(var1.length);
+        this.writeBytes(var1);
+    }
+
+    public byte[] readByteArray() {
+        int var1 = this.readVarInt();
+        if (var1 < 0) {
+            throw new IOException("Key was smaller than nothing!  Weird key!");
+        }
+
+        byte[] var2 = new byte[var1];
+        this.readBytes(var2);
+        return var2;
+    }
+
+    public byte[] getBytes() {
+        int var1 = this.writerIndex();
+        byte[] var2 = new byte[var1];
+        this.getBytes(0, var2);
+        return var2;
+    }
+
     public BlockPos readBlockPos() {
         return BlockPos.fromLong(this.readLong());
     }
@@ -55,6 +78,14 @@ public class PacketByteBuf extends ByteBuf {
 
     public void writeText(Text var1) {
         this.writeString(Text__Serializer.toJson(var1));
+    }
+
+    public Enum readEnum(Class var1) {
+        return ((Enum[])var1.getEnumConstants())[this.readVarInt()];
+    }
+
+    public void writeEnum(Enum var1) {
+        this.writeVarInt(var1.ordinal());
     }
 
     public int readVarInt() {

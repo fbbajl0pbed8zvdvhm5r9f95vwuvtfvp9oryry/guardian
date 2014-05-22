@@ -1,7 +1,5 @@
 package net.minecraft.network.packet.s2c.play;
 
-import com.mojang.authlib.GameProfile;
-import com.mojang.authlib.properties.Property;
 import java.util.List;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
@@ -15,9 +13,9 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.MathHelper;
 
-public class AddPlayerS2CPacket extends Packet {
+public class AddPlayerS2CPacket implements Packet {
     private int id;
-    private GameProfile profile;
+    private UUID uuid;
     private int x;
     private int y;
     private int z;
@@ -32,7 +30,7 @@ public class AddPlayerS2CPacket extends Packet {
 
     public AddPlayerS2CPacket(PlayerEntity var1) {
         this.id = var1.getNetworkId();
-        this.profile = var1.getGameProfile();
+        this.uuid = var1.getGameProfile().getId();
         this.x = MathHelper.floor(var1.x * 32.0);
         this.y = MathHelper.floor(var1.y * 32.0);
         this.z = MathHelper.floor(var1.z * 32.0);
@@ -46,17 +44,7 @@ public class AddPlayerS2CPacket extends Packet {
     @Override
     public void read(PacketByteBuf var1) {
         this.id = var1.readVarInt();
-        UUID var2 = UUID.fromString(var1.readString(36));
-        this.profile = new GameProfile(var2, var1.readString(16));
-        int var3 = var1.readVarInt();
-
-        for (int var4 = 0; var4 < var3; var4++) {
-            String var5 = var1.readString(32767);
-            String var6 = var1.readString(32767);
-            String var7 = var1.readString(32767);
-            this.profile.getProperties().put(var5, new Property(var5, var6, var7));
-        }
-
+        this.uuid = var1.readUuid();
         this.x = var1.readInt();
         this.y = var1.readInt();
         this.z = var1.readInt();
@@ -69,17 +57,7 @@ public class AddPlayerS2CPacket extends Packet {
     @Override
     public void write(PacketByteBuf var1) {
         var1.writeVarInt(this.id);
-        UUID var2 = this.profile.getId();
-        var1.writeString(var2 == null ? "" : var2.toString());
-        var1.writeString(this.profile.getName());
-        var1.writeVarInt(this.profile.getProperties().size());
-
-        for (Property var4 : this.profile.getProperties().values()) {
-            var1.writeString(var4.getName());
-            var1.writeString(var4.getValue());
-            var1.writeString(var4.getSignature() == null ? "" : var4.getSignature());
-        }
-
+        var1.writeUuid(this.uuid);
         var1.writeInt(this.x);
         var1.writeInt(this.y);
         var1.writeInt(this.z);
@@ -102,27 +80,14 @@ public class AddPlayerS2CPacket extends Packet {
         return this.dataEntries;
     }
 
-    @Override
-    public String asString() {
-        return String.format(
-            "id=%d, gameProfile='%s', x=%.2f, y=%.2f, z=%.2f, carried=%d",
-            this.id,
-            this.profile,
-            this.x / 32.0F,
-            this.y / 32.0F,
-            this.z / 32.0F,
-            this.itemInHand
-        );
-    }
-
     @Environment(EnvType.CLIENT)
     public int getId() {
         return this.id;
     }
 
     @Environment(EnvType.CLIENT)
-    public GameProfile getProfile() {
-        return this.profile;
+    public UUID getUuid() {
+        return this.uuid;
     }
 
     @Environment(EnvType.CLIENT)

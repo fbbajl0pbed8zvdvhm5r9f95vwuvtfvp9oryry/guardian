@@ -19,7 +19,7 @@ public class PacketEncoder extends MessageToByteEncoder {
     protected void encode(ChannelHandlerContext var1, Packet var2, ByteBuf var3) {
         Integer var4 = (Integer)var1.channel().<BiMap>attr(Connection.SENDABLE_PACKETS).get().inverse().get(var2.getClass());
         if (LOGGER.isDebugEnabled()) {
-            LOGGER.debug(MARKER, "OUT: [{}:{}] {}[{}]", var1.channel().attr(Connection.PROTOCOL).get(), var4, var2.getClass().getName(), var2.asString());
+            LOGGER.debug(MARKER, "OUT: [{}:{}] {}", var1.channel().attr(Connection.PROTOCOL).get(), var4, var2.getClass().getName());
         }
 
         if (var4 == null) {

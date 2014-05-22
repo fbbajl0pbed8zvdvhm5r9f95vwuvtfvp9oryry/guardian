@@ -8,7 +8,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
-public class InventoryMenuContentS2CPacket extends Packet {
+public class InventoryMenuContentS2CPacket implements Packet {
     private int menuId;
     private ItemStack[] items;
 

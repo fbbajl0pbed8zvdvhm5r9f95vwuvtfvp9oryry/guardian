@@ -7,7 +7,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 
-public class ClientSettingsC2SPacket extends Packet {
+public class ClientSettingsC2SPacket implements Packet {
     private String language;
     private int viewDistance;
     private PlayerEntity__ChatVisibility chatVisibility;
@@ -62,18 +62,6 @@ public class ClientSettingsC2SPacket extends Packet {
 
     public int getModelParts() {
         return this.modelParts;
-    }
-
-    @Override
-    public String asString() {
-        return String.format(
-            "lang='%s', view=%d, chat=%s, col=%b, modelCustomisation=%b",
-            this.language,
-            this.viewDistance,
-            this.chatVisibility,
-            this.chatColors,
-            this.modelParts
-        );
     }
 }
 
