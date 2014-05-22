@@ -29,8 +29,8 @@ public class ItemFrameEntity extends DecorationEntity {
 
     @Override
     protected void registerSyncedData() {
-        this.getSyncedData().add(2, 5);
-        this.getSyncedData().register(3, (byte)0);
+        this.getSyncedData().add(8, 5);
+        this.getSyncedData().register(9, (byte)0);
     }
 
     @Override
@@ -112,7 +112,7 @@ public class ItemFrameEntity extends DecorationEntity {
     }
 
     public ItemStack getDisplayItem() {
-        return this.getSyncedData().getItem(2);
+        return this.getSyncedData().getItem(8);
     }
 
     public void setDisplayItem(ItemStack var1) {
@@ -122,19 +122,19 @@ public class ItemFrameEntity extends DecorationEntity {
             var1.setItemFrame(this);
         }
 
-        this.getSyncedData().update(2, var1);
-        this.getSyncedData().markDirty(2);
+        this.getSyncedData().update(8, var1);
+        this.getSyncedData().markDirty(8);
         if (this.pos != null) {
             this.world.updateNeighborComparators(this.pos, Blocks.AIR);
         }
     }
 
     public int rotation() {
-        return this.getSyncedData().getByte(3);
+        return this.getSyncedData().getByte(9);
     }
 
     public void setItemRotation(int var1) {
-        this.getSyncedData().update(3, (byte)(var1 % 8));
+        this.getSyncedData().update(9, (byte)(var1 % 8));
         if (this.pos != null) {
             this.world.updateNeighborComparators(this.pos, Blocks.AIR);
         }
