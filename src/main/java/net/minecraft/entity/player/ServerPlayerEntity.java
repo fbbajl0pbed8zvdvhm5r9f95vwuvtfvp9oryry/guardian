@@ -121,7 +121,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
     private int spawnProtectionTicks = 60;
     private ChatVisibility field_8895;
     private boolean chatColors = true;
-    private long lastActionTime = 0L;
+    private long lastActionTime = System.currentTimeMillis();
     private int screenHandlerSyncId;
     public boolean skipPacketSlotUpdates;
     public int ping;
@@ -251,12 +251,6 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
                     this.getServerWorld().getEntityTracker().method_4410(this, var13);
                 }
             }
-        }
-
-        if (this.lastActionTime > 0L
-            && this.server.getPlayerIdleTimeout() > 0
-            && MinecraftServer.getTimeMillis() - this.lastActionTime > this.server.getPlayerIdleTimeout() * 1000 * 60) {
-            this.networkHandler.disconnect("You have been idle for too long!");
         }
     }
 
@@ -868,6 +862,10 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
         } else {
             this.removedEntities.add(var1.getEntityId());
         }
+    }
+
+    public long getLastActionTime() {
+        return this.lastActionTime;
     }
 }
 

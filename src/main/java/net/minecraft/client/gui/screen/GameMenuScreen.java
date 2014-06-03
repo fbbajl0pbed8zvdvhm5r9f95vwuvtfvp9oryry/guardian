@@ -11,66 +11,66 @@ public class GameMenuScreen extends Screen {
     private int ticks;
 
     @Override
-    public void method_21947() {
+    public void init() {
         this.saveStep = 0;
-        this.field_22537.clear();
+        this.buttons.clear();
         byte var1 = -16;
         byte var2 = 98;
-        this.field_22537.add(new ButtonWidget(1, this.field_22535 / 2 - 100, this.field_22536 / 4 + 120 + var1, I18n.translate("menu.returnToMenu")));
-        if (!this.field_22534.isIntegratedServerRunning()) {
-            ((ButtonWidget)this.field_22537.get(0)).field_22510 = I18n.translate("menu.disconnect");
+        this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 120 + var1, I18n.translate("menu.returnToMenu")));
+        if (!this.minecraft.isIntegratedServerRunning()) {
+            ((ButtonWidget)this.buttons.get(0)).msg = I18n.translate("menu.disconnect");
         }
 
-        this.field_22537.add(new ButtonWidget(4, this.field_22535 / 2 - 100, this.field_22536 / 4 + 24 + var1, I18n.translate("menu.returnToGame")));
-        this.field_22537.add(new ButtonWidget(0, this.field_22535 / 2 - 100, this.field_22536 / 4 + 96 + var1, 98, 20, I18n.translate("menu.options")));
+        this.buttons.add(new ButtonWidget(4, this.width / 2 - 100, this.height / 4 + 24 + var1, I18n.translate("menu.returnToGame")));
+        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 96 + var1, 98, 20, I18n.translate("menu.options")));
         ButtonWidget var3;
-        this.field_22537.add(var3 = new ButtonWidget(7, this.field_22535 / 2 + 2, this.field_22536 / 4 + 96 + var1, 98, 20, I18n.translate("menu.shareToLan")));
-        this.field_22537.add(new ButtonWidget(5, this.field_22535 / 2 - 100, this.field_22536 / 4 + 48 + var1, 98, 20, I18n.translate("gui.achievements")));
-        this.field_22537.add(new ButtonWidget(6, this.field_22535 / 2 + 2, this.field_22536 / 4 + 48 + var1, 98, 20, I18n.translate("gui.stats")));
-        var3.field_22511 = this.field_22534.isInSingleplayer() && !this.field_22534.getServer().isPublished();
+        this.buttons.add(var3 = new ButtonWidget(7, this.width / 2 + 2, this.height / 4 + 96 + var1, 98, 20, I18n.translate("menu.shareToLan")));
+        this.buttons.add(new ButtonWidget(5, this.width / 2 - 100, this.height / 4 + 48 + var1, 98, 20, I18n.translate("gui.achievements")));
+        this.buttons.add(new ButtonWidget(6, this.width / 2 + 2, this.height / 4 + 48 + var1, 98, 20, I18n.translate("gui.stats")));
+        var3.active = this.minecraft.isInSingleplayer() && !this.minecraft.getServer().isPublished();
     }
 
     @Override
-    protected void method_21930(ButtonWidget var1) {
+    protected void buttonClicked(ButtonWidget var1) {
         switch (var1.id) {
             case 0:
-                this.field_22534.setScreen(new SettingsScreen(this, this.field_22534.options));
+                this.minecraft.setScreen(new SettingsScreen(this, this.minecraft.options));
                 break;
             case 1:
-                var1.field_22511 = false;
-                this.field_22534.world.disconnect();
-                this.field_22534.connect(null);
-                this.field_22534.setScreen(new TitleScreen());
+                var1.active = false;
+                this.minecraft.world.disconnect();
+                this.minecraft.connect(null);
+                this.minecraft.setScreen(new TitleScreen());
             case 2:
             case 3:
             default:
                 break;
             case 4:
-                this.field_22534.setScreen(null);
-                this.field_22534.closeScreen();
+                this.minecraft.setScreen(null);
+                this.minecraft.closeScreen();
                 break;
             case 5:
-                this.field_22534.setScreen(new AchievementsScreen(this, this.field_22534.field_3805.method_6844()));
+                this.minecraft.setScreen(new AchievementsScreen(this, this.minecraft.field_3805.method_6844()));
                 break;
             case 6:
-                this.field_22534.setScreen(new StatsScreen(this, this.field_22534.field_3805.method_6844()));
+                this.minecraft.setScreen(new StatsScreen(this, this.minecraft.field_3805.method_6844()));
                 break;
             case 7:
-                this.field_22534.setScreen(new OpenToLanScreen(this));
+                this.minecraft.setScreen(new OpenToLanScreen(this));
         }
     }
 
     @Override
-    public void method_21936() {
-        super.method_21936();
+    public void tick() {
+        super.tick();
         this.ticks++;
     }
 
     @Override
-    public void method_21925(int var1, int var2, float var3) {
-        this.method_21946();
-        this.method_21881(this.field_22540, I18n.translate("menu.game"), this.field_22535 / 2, 40, 16777215);
-        super.method_21925(var1, var2, var3);
+    public void render(int var1, int var2, float var3) {
+        this.renderBackground();
+        this.drawCenteredString(this.font, I18n.translate("menu.game"), this.width / 2, 40, 16777215);
+        super.render(var1, var2, var3);
     }
 }
 

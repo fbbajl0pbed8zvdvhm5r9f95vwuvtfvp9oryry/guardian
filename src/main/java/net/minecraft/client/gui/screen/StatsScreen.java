@@ -40,38 +40,38 @@ public class StatsScreen extends Screen implements StatsListener {
     }
 
     @Override
-    public void method_21947() {
+    public void init() {
         this.title = I18n.translate("gui.stats");
-        this.field_22534.getNetworkHandler().sendPacket(new ClientStatusC2SPacket(class_2055.REQUEST_STATS));
+        this.minecraft.getNetworkHandler().sendPacket(new ClientStatusC2SPacket(class_2055.REQUEST_STATS));
     }
 
     public void initButtons() {
-        this.field_22537.add(new ButtonWidget(0, this.field_22535 / 2 + 4, this.field_22536 - 28, 150, 20, I18n.translate("gui.done")));
-        this.field_22537.add(new ButtonWidget(1, this.field_22535 / 2 - 160, this.field_22536 - 52, 80, 20, I18n.translate("stat.generalButton")));
+        this.buttons.add(new ButtonWidget(0, this.width / 2 + 4, this.height - 28, 150, 20, I18n.translate("gui.done")));
+        this.buttons.add(new ButtonWidget(1, this.width / 2 - 160, this.height - 52, 80, 20, I18n.translate("stat.generalButton")));
         ButtonWidget var1;
-        this.field_22537.add(var1 = new ButtonWidget(2, this.field_22535 / 2 - 80, this.field_22536 - 52, 80, 20, I18n.translate("stat.blocksButton")));
+        this.buttons.add(var1 = new ButtonWidget(2, this.width / 2 - 80, this.height - 52, 80, 20, I18n.translate("stat.blocksButton")));
         ButtonWidget var2;
-        this.field_22537.add(var2 = new ButtonWidget(3, this.field_22535 / 2, this.field_22536 - 52, 80, 20, I18n.translate("stat.itemsButton")));
+        this.buttons.add(var2 = new ButtonWidget(3, this.width / 2, this.height - 52, 80, 20, I18n.translate("stat.itemsButton")));
         ButtonWidget var3;
-        this.field_22537.add(var3 = new ButtonWidget(4, this.field_22535 / 2 + 80, this.field_22536 - 52, 80, 20, I18n.translate("stat.mobsButton")));
-        if (this.field_7792.method_21905() == 0) {
-            var1.field_22511 = false;
+        this.buttons.add(var3 = new ButtonWidget(4, this.width / 2 + 80, this.height - 52, 80, 20, I18n.translate("stat.mobsButton")));
+        if (this.field_7792.getItemCount() == 0) {
+            var1.active = false;
         }
 
-        if (this.field_7791.method_21905() == 0) {
-            var2.field_22511 = false;
+        if (this.field_7791.getItemCount() == 0) {
+            var2.active = false;
         }
 
-        if (this.field_7793.method_21905() == 0) {
-            var3.field_22511 = false;
+        if (this.field_7793.getItemCount() == 0) {
+            var3.active = false;
         }
     }
 
     @Override
-    protected void method_21930(ButtonWidget var1) {
-        if (var1.field_22511) {
+    protected void buttonClicked(ButtonWidget var1) {
+        if (var1.active) {
             if (var1.id == 0) {
-                this.field_22534.setScreen(this.parent);
+                this.minecraft.setScreen(this.parent);
             } else if (var1.id == 1) {
                 this.activeList = this.field_7790;
             } else if (var1.id == 3) {
@@ -81,27 +81,27 @@ public class StatsScreen extends Screen implements StatsListener {
             } else if (var1.id == 4) {
                 this.activeList = this.field_7793;
             } else {
-                this.activeList.method_21902(var1);
+                this.activeList.buttonClicked(var1);
             }
         }
     }
 
     @Override
-    public void method_21925(int var1, int var2, float var3) {
+    public void render(int var1, int var2, float var3) {
         if (this.downloadingStats) {
-            this.method_21946();
-            this.method_21881(this.field_22540, I18n.translate("multiplayer.downloadingStats"), this.field_22535 / 2, this.field_22536 / 2, 16777215);
-            this.method_21881(
-                this.field_22540,
+            this.renderBackground();
+            this.drawCenteredString(this.font, I18n.translate("multiplayer.downloadingStats"), this.width / 2, this.height / 2, 16777215);
+            this.drawCenteredString(
+                this.font,
                 PROGRESS_BAR_STAGES[(int)(MinecraftClient.getTime() / 150L % PROGRESS_BAR_STAGES.length)],
-                this.field_22535 / 2,
-                this.field_22536 / 2 + this.field_22540.fontHeight * 2,
+                this.width / 2,
+                this.height / 2 + this.font.fontHeight * 2,
                 16777215
             );
         } else {
-            this.activeList.method_21897(var1, var2, var3);
-            this.method_21881(this.field_22540, this.title, this.field_22535 / 2, 20, 16777215);
-            super.method_21925(var1, var2, var3);
+            this.activeList.render(var1, var2, var3);
+            this.drawCenteredString(this.font, this.title, this.width / 2, 20, 16777215);
+            super.render(var1, var2, var3);
         }
     }
 
@@ -109,13 +109,13 @@ public class StatsScreen extends Screen implements StatsListener {
     public void onStatsReady() {
         if (this.downloadingStats) {
             this.field_7790 = new class_405(this);
-            this.field_7790.method_21913(1, 1);
+            this.field_7790.init(1, 1);
             this.field_7791 = new class_406(this);
-            this.field_7791.method_21913(1, 1);
+            this.field_7791.init(1, 1);
             this.field_7792 = new class_403(this);
-            this.field_7792.method_21913(1, 1);
+            this.field_7792.init(1, 1);
             this.field_7793 = new class_1817(this);
-            this.field_7793.method_21913(1, 1);
+            this.field_7793.init(1, 1);
             this.activeList = this.field_7790;
             this.initButtons();
             this.downloadingStats = false;
@@ -123,7 +123,7 @@ public class StatsScreen extends Screen implements StatsListener {
     }
 
     @Override
-    public boolean method_21940() {
+    public boolean isPauseScreen() {
         return !this.downloadingStats;
     }
 
@@ -131,7 +131,7 @@ public class StatsScreen extends Screen implements StatsListener {
         this.renderIcon(var1 + 1, var2 + 1);
         GL11.glEnable(32826);
         DiffuseLighting.enable();
-        field_1327.method_5762(this.field_22540, this.field_22534.getTextureManager(), new ItemStack(var3, 1, 0), var1 + 2, var2 + 2);
+        field_1327.method_5762(this.font, this.minecraft.getTextureManager(), new ItemStack(var3, 1, 0), var1 + 2, var2 + 2);
         DiffuseLighting.disable();
         GL11.glDisable(32826);
     }
@@ -142,17 +142,17 @@ public class StatsScreen extends Screen implements StatsListener {
 
     private void renderIcon(int var1, int var2, int var3, int var4) {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.field_22534.getTextureManager().bindTexture(field_22504);
+        this.minecraft.getTextureManager().bindTexture(STATS_ICON_LOCATION);
         float var5 = 0.0078125F;
         float var6 = 0.0078125F;
         byte var7 = 18;
         byte var8 = 18;
         Tessellator var9 = Tessellator.INSTANCE;
         var9.begin();
-        var9.vertex(var1 + 0, var2 + 18, this.field_22506, (var3 + 0) * 0.0078125F, (var4 + 18) * 0.0078125F);
-        var9.vertex(var1 + 18, var2 + 18, this.field_22506, (var3 + 18) * 0.0078125F, (var4 + 18) * 0.0078125F);
-        var9.vertex(var1 + 18, var2 + 0, this.field_22506, (var3 + 18) * 0.0078125F, (var4 + 0) * 0.0078125F);
-        var9.vertex(var1 + 0, var2 + 0, this.field_22506, (var3 + 0) * 0.0078125F, (var4 + 0) * 0.0078125F);
+        var9.vertex(var1 + 0, var2 + 18, this.blitOffset, (var3 + 0) * 0.0078125F, (var4 + 18) * 0.0078125F);
+        var9.vertex(var1 + 18, var2 + 18, this.blitOffset, (var3 + 18) * 0.0078125F, (var4 + 18) * 0.0078125F);
+        var9.vertex(var1 + 18, var2 + 0, this.blitOffset, (var3 + 18) * 0.0078125F, (var4 + 0) * 0.0078125F);
+        var9.vertex(var1 + 0, var2 + 0, this.blitOffset, (var3 + 0) * 0.0078125F, (var4 + 0) * 0.0078125F);
         var9.end();
     }
 }

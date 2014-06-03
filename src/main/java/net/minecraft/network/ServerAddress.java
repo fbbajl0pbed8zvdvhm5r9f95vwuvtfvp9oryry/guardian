@@ -11,7 +11,7 @@ public class ServerAddress {
     private final String address;
     private final int port;
 
-    private ServerAddress(String var1, int var2) {
+    protected ServerAddress(String var1, int var2) {
         this.address = var1;
         this.port = var2;
     }

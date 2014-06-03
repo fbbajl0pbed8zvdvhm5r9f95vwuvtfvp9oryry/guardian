@@ -38,6 +38,12 @@ public class AnvilLevelStorage extends LevelStorage {
 
     @Environment(EnvType.CLIENT)
     @Override
+    public String getFormat() {
+        return "Anvil";
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
     public List getLevelList() {
         if (this.file != null && this.file.exists() && this.file.isDirectory()) {
             ArrayList var1 = new ArrayList();
@@ -86,6 +92,13 @@ public class AnvilLevelStorage extends LevelStorage {
     public boolean needsConversion(String var1) {
         LevelProperties var2 = this.getLevelProperties(var1);
         return var2 != null && var2.getVersion() != this.getCurrentVersion();
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean isConvertible(String var1) {
+        LevelProperties var2 = this.getLevelProperties(var1);
+        return var2 != null && var2.getVersion() == 19132;
     }
 
     @Override

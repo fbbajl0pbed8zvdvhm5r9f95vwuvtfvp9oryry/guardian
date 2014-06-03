@@ -23,14 +23,14 @@ public class ConfirmChatLinkScreen extends ConfirmScreen {
     }
 
     @Override
-    public void method_21947() {
-        this.field_22537.add(new ButtonWidget(0, this.field_22535 / 3 - 83 + 0, this.field_22536 / 6 + 96, 100, 20, this.yesText));
-        this.field_22537.add(new ButtonWidget(2, this.field_22535 / 3 - 83 + 105, this.field_22536 / 6 + 96, 100, 20, this.copy));
-        this.field_22537.add(new ButtonWidget(1, this.field_22535 / 3 - 83 + 210, this.field_22536 / 6 + 96, 100, 20, this.noText));
+    public void init() {
+        this.buttons.add(new ButtonWidget(0, this.width / 3 - 83 + 0, this.height / 6 + 96, 100, 20, this.yesText));
+        this.buttons.add(new ButtonWidget(2, this.width / 3 - 83 + 105, this.height / 6 + 96, 100, 20, this.copy));
+        this.buttons.add(new ButtonWidget(1, this.width / 3 - 83 + 210, this.height / 6 + 96, 100, 20, this.noText));
     }
 
     @Override
-    protected void method_21930(ButtonWidget var1) {
+    protected void buttonClicked(ButtonWidget var1) {
         if (var1.id == 2) {
             this.copyToClipboard();
         }
@@ -39,14 +39,14 @@ public class ConfirmChatLinkScreen extends ConfirmScreen {
     }
 
     public void copyToClipboard() {
-        method_21939(this.link);
+        setClipboard(this.link);
     }
 
     @Override
-    public void method_21925(int var1, int var2, float var3) {
-        super.method_21925(var1, var2, var3);
+    public void render(int var1, int var2, float var3) {
+        super.render(var1, var2, var3);
         if (this.drawWarning) {
-            this.method_21881(this.field_22540, this.warning, this.field_22535 / 2, 110, 16764108);
+            this.drawCenteredString(this.font, this.warning, this.width / 2, 110, 16764108);
         }
     }
 

@@ -12,6 +12,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.util.class_830;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
@@ -201,7 +202,7 @@ public class PistonHeadBlock extends Block {
     }
 
     public static int method_6530(int var0) {
-        return var0 & 7;
+        return MathHelper.clamp(var0 & 7, 0, class_830.field_3062.length - 1);
     }
 
     @Environment(EnvType.CLIENT)

@@ -12,6 +12,7 @@ import io.netty.channel.local.LocalChannel;
 import io.netty.channel.local.LocalServerChannel;
 import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.channel.socket.nio.NioSocketChannel;
+import io.netty.handler.timeout.TimeoutException;
 import io.netty.util.AttributeKey;
 import io.netty.util.concurrent.GenericFutureListener;
 import java.net.InetAddress;
@@ -83,7 +84,14 @@ public class ClientConnection extends SimpleChannelInboundHandler {
 
     @Override
     public void exceptionCaught(ChannelHandlerContext var1, Throwable var2) {
-        this.disconnect(new TranslatableText("disconnect.genericReason", "Internal Exception: " + var2));
+        TranslatableText var3;
+        if (var2 instanceof TimeoutException) {
+            var3 = new TranslatableText("disconnect.timeout");
+        } else {
+            var3 = new TranslatableText("disconnect.genericReason", "Internal Exception: " + var2);
+        }
+
+        this.disconnect(var3);
     }
 
     protected void channelRead0(ChannelHandlerContext var1, Packet var2) {
@@ -211,11 +219,6 @@ public class ClientConnection extends SimpleChannelInboundHandler {
 
     public void disableAutoRead() {
         this.channel.config().setAutoRead(false);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean method_22353() {
-        return this.encrypted;
     }
 }
 

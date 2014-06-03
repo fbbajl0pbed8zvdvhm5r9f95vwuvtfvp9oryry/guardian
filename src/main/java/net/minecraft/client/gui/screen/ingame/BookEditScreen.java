@@ -72,47 +72,46 @@ public class BookEditScreen extends Screen {
     }
 
     @Override
-    public void method_21936() {
-        super.method_21936();
+    public void tick() {
+        super.tick();
         this.tickCounter++;
     }
 
     @Override
-    public void method_21947() {
-        this.field_22537.clear();
+    public void init() {
+        this.buttons.clear();
         Keyboard.enableRepeatEvents(true);
         if (this.writeable) {
-            this.field_22537
-                .add(this.signButton = new ButtonWidget(3, this.field_22535 / 2 - 100, 4 + this.pageHeight, 98, 20, I18n.translate("book.signButton")));
-            this.field_22537.add(this.doneButton = new ButtonWidget(0, this.field_22535 / 2 + 2, 4 + this.pageHeight, 98, 20, I18n.translate("gui.done")));
-            this.field_22537
-                .add(this.finalizeButton = new ButtonWidget(5, this.field_22535 / 2 - 100, 4 + this.pageHeight, 98, 20, I18n.translate("book.finalizeButton")));
-            this.field_22537.add(this.cancelButton = new ButtonWidget(4, this.field_22535 / 2 + 2, 4 + this.pageHeight, 98, 20, I18n.translate("gui.cancel")));
+            this.buttons.add(this.signButton = new ButtonWidget(3, this.width / 2 - 100, 4 + this.pageHeight, 98, 20, I18n.translate("book.signButton")));
+            this.buttons.add(this.doneButton = new ButtonWidget(0, this.width / 2 + 2, 4 + this.pageHeight, 98, 20, I18n.translate("gui.done")));
+            this.buttons
+                .add(this.finalizeButton = new ButtonWidget(5, this.width / 2 - 100, 4 + this.pageHeight, 98, 20, I18n.translate("book.finalizeButton")));
+            this.buttons.add(this.cancelButton = new ButtonWidget(4, this.width / 2 + 2, 4 + this.pageHeight, 98, 20, I18n.translate("gui.cancel")));
         } else {
-            this.field_22537.add(this.doneButton = new ButtonWidget(0, this.field_22535 / 2 - 100, 4 + this.pageHeight, 200, 20, I18n.translate("gui.done")));
+            this.buttons.add(this.doneButton = new ButtonWidget(0, this.width / 2 - 100, 4 + this.pageHeight, 200, 20, I18n.translate("gui.done")));
         }
 
-        int var1 = (this.field_22535 - this.pageWidth) / 2;
+        int var1 = (this.width - this.pageWidth) / 2;
         byte var2 = 2;
-        this.field_22537.add(this.field_1364 = new class_411(1, var1 + 120, var2 + 154, true));
-        this.field_22537.add(this.field_1365 = new class_411(2, var1 + 38, var2 + 154, false));
+        this.buttons.add(this.field_1364 = new class_411(1, var1 + 120, var2 + 154, true));
+        this.buttons.add(this.field_1365 = new class_411(2, var1 + 38, var2 + 154, false));
         this.updateButtons();
     }
 
     @Override
-    public void method_21933() {
+    public void removed() {
         Keyboard.enableRepeatEvents(false);
     }
 
     private void updateButtons() {
-        this.field_1364.field_22512 = !this.signing && (this.currentPage < this.totalPages - 1 || this.writeable);
-        this.field_1365.field_22512 = !this.signing && this.currentPage > 0;
-        this.doneButton.field_22512 = !this.writeable || !this.signing;
+        this.field_1364.visible = !this.signing && (this.currentPage < this.totalPages - 1 || this.writeable);
+        this.field_1365.visible = !this.signing && this.currentPage > 0;
+        this.doneButton.visible = !this.writeable || !this.signing;
         if (this.writeable) {
-            this.signButton.field_22512 = !this.signing;
-            this.cancelButton.field_22512 = this.signing;
-            this.finalizeButton.field_22512 = this.signing;
-            this.finalizeButton.field_22511 = this.title.trim().length() > 0;
+            this.signButton.visible = !this.signing;
+            this.cancelButton.visible = this.signing;
+            this.finalizeButton.visible = this.signing;
+            this.finalizeButton.active = this.title.trim().length() > 0;
         }
     }
 
@@ -147,7 +146,7 @@ public class BookEditScreen extends Screen {
 
                 try {
                     new PacketByteBuf(var3).writeItemStack(this.item);
-                    this.field_22534.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket(var11, var3));
+                    this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket(var11, var3));
                 } catch (Exception var8) {
                     LOGGER.error("Couldn't send book info", var8);
                 } finally {
@@ -158,10 +157,10 @@ public class BookEditScreen extends Screen {
     }
 
     @Override
-    protected void method_21930(ButtonWidget var1) {
-        if (var1.field_22511) {
+    protected void buttonClicked(ButtonWidget var1) {
+        if (var1.active) {
             if (var1.id == 0) {
-                this.field_22534.setScreen(null);
+                this.minecraft.setScreen(null);
                 this.finalizeBook(false);
             } else if (var1.id == 3 && this.writeable) {
                 this.signing = true;
@@ -180,7 +179,7 @@ public class BookEditScreen extends Screen {
                 }
             } else if (var1.id == 5 && this.signing) {
                 this.finalizeBook(true);
-                this.field_22534.setScreen(null);
+                this.minecraft.setScreen(null);
             } else if (var1.id == 4 && this.signing) {
                 this.signing = false;
             }
@@ -198,8 +197,8 @@ public class BookEditScreen extends Screen {
     }
 
     @Override
-    protected void method_21924(char var1, int var2) {
-        super.method_21924(var1, var2);
+    protected void keyPressed(char var1, int var2) {
+        super.keyPressed(var1, var2);
         if (this.writeable) {
             if (this.signing) {
                 this.keyPressedSignMode(var1, var2);
@@ -212,7 +211,7 @@ public class BookEditScreen extends Screen {
     private void keyPressedEditMode(char var1, int var2) {
         switch (var1) {
             case '\u0016':
-                this.writeText(Screen.method_21941());
+                this.writeText(Screen.getClipboard());
                 return;
             default:
                 switch (var2) {
@@ -248,7 +247,7 @@ public class BookEditScreen extends Screen {
             case 156:
                 if (!this.title.isEmpty()) {
                     this.finalizeBook(true);
-                    this.field_22534.setScreen(null);
+                    this.minecraft.setScreen(null);
                 }
 
                 return;
@@ -275,19 +274,19 @@ public class BookEditScreen extends Screen {
     private void writeText(String var1) {
         String var2 = this.getCurrentPageContent();
         String var3 = var2 + var1;
-        int var4 = this.field_22540.getHeightSplit(var3 + "" + Formatting.BLACK + "_", 118);
+        int var4 = this.font.getHeightSplit(var3 + "" + Formatting.BLACK + "_", 118);
         if (var4 <= 118 && var3.length() < 256) {
             this.setPageContent(var3);
         }
     }
 
     @Override
-    public void method_21925(int var1, int var2, float var3) {
+    public void render(int var1, int var2, float var3) {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.field_22534.getTextureManager().bindTexture(TEXTURE);
-        int var4 = (this.field_22535 - this.pageWidth) / 2;
+        this.minecraft.getTextureManager().bindTexture(TEXTURE);
+        int var4 = (this.width - this.pageWidth) / 2;
         byte var5 = 2;
-        this.method_21883(var4, var5, 0, 0, this.pageWidth, this.pageHeight);
+        this.blit(var4, var5, 0, 0, this.pageWidth, this.pageHeight);
         if (this.signing) {
             String var6 = this.title;
             if (this.writeable) {
@@ -299,15 +298,15 @@ public class BookEditScreen extends Screen {
             }
 
             String var7 = I18n.translate("book.editTitle");
-            int var8 = this.field_22540.getStringWidth(var7);
-            this.field_22540.draw(var7, var4 + 36 + (116 - var8) / 2, var5 + 16 + 16, 0);
-            int var9 = this.field_22540.getStringWidth(var6);
-            this.field_22540.draw(var6, var4 + 36 + (116 - var9) / 2, var5 + 48, 0);
+            int var8 = this.font.getStringWidth(var7);
+            this.font.draw(var7, var4 + 36 + (116 - var8) / 2, var5 + 16 + 16, 0);
+            int var9 = this.font.getStringWidth(var6);
+            this.font.draw(var6, var4 + 36 + (116 - var9) / 2, var5 + 48, 0);
             Serializable var10 = I18n.translate("book.byAuthor", this.reader.getTranslationKey());
-            int var11 = this.field_22540.getStringWidth(var10);
-            this.field_22540.draw(Formatting.DARK_GRAY + var10, var4 + 36 + (116 - var11) / 2, var5 + 48 + 10, 0);
+            int var11 = this.font.getStringWidth(var10);
+            this.font.draw(Formatting.DARK_GRAY + var10, var4 + 36 + (116 - var11) / 2, var5 + 48 + 10, 0);
             String var12 = I18n.translate("book.finalizeWarning");
-            this.field_22540.drawTrimmed(var12, var4 + 36, var5 + 80, 116, 0);
+            this.font.drawTrimmed(var12, var4 + 36, var5 + 80, 116, 0);
         } else {
             String var13 = I18n.translate("book.pageIndicator", this.currentPage + 1, this.totalPages);
             String var14 = "";
@@ -316,7 +315,7 @@ public class BookEditScreen extends Screen {
             }
 
             if (this.writeable) {
-                if (this.field_22540.isRightToLeft()) {
+                if (this.font.isRightToLeft()) {
                     var14 = var14 + "_";
                 } else if (this.tickCounter / 6 % 2 == 0) {
                     var14 = var14 + "" + Formatting.BLACK + "_";
@@ -325,12 +324,12 @@ public class BookEditScreen extends Screen {
                 }
             }
 
-            int var15 = this.field_22540.getStringWidth(var13);
-            this.field_22540.draw(var13, var4 - var15 + this.pageWidth - 44, var5 + 16, 0);
-            this.field_22540.drawTrimmed(var14, var4 + 36, var5 + 16 + 16, 116, 0);
+            int var15 = this.font.getStringWidth(var13);
+            this.font.draw(var13, var4 - var15 + this.pageWidth - 44, var5 + 16, 0);
+            this.font.drawTrimmed(var14, var4 + 36, var5 + 16 + 16, 116, 0);
         }
 
-        super.method_21925(var1, var2, var3);
+        super.render(var1, var2, var3);
     }
 }
 

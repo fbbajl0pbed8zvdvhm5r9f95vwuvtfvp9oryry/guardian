@@ -20,34 +20,34 @@ public class SurvivalInventoryScreen extends InventoryScreen {
 
     public SurvivalInventoryScreen(PlayerEntity var1) {
         super(var1.playerScreenHandler);
-        this.field_22539 = true;
+        this.passEvents = true;
     }
 
     @Override
-    public void method_21936() {
-        if (this.field_22534.interactionManager.hasCreativeInventory()) {
-            this.field_22534.setScreen(new CreativeInventoryScreen(this.field_22534.field_3805));
+    public void tick() {
+        if (this.minecraft.interactionManager.hasCreativeInventory()) {
+            this.minecraft.setScreen(new CreativeInventoryScreen(this.minecraft.field_3805));
         }
     }
 
     @Override
-    public void method_21947() {
-        this.field_22537.clear();
-        if (this.field_22534.interactionManager.hasCreativeInventory()) {
-            this.field_22534.setScreen(new CreativeInventoryScreen(this.field_22534.field_3805));
+    public void init() {
+        this.buttons.clear();
+        if (this.minecraft.interactionManager.hasCreativeInventory()) {
+            this.minecraft.setScreen(new CreativeInventoryScreen(this.minecraft.field_3805));
         } else {
-            super.method_21947();
+            super.init();
         }
     }
 
     @Override
     protected void drawForeground(int var1, int var2) {
-        this.field_22540.draw(I18n.translate("container.crafting"), 86, 16, 4210752);
+        this.font.draw(I18n.translate("container.crafting"), 86, 16, 4210752);
     }
 
     @Override
-    public void method_21925(int var1, int var2, float var3) {
-        super.method_21925(var1, var2, var3);
+    public void render(int var1, int var2, float var3) {
+        super.render(var1, var2, var3);
         this.mouseX = var1;
         this.mouseY = var2;
     }
@@ -55,11 +55,11 @@ public class SurvivalInventoryScreen extends InventoryScreen {
     @Override
     protected void drawBackground(float var1, int var2, int var3) {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.field_22534.getTextureManager().bindTexture(INVENTORY_TEXTURE);
+        this.minecraft.getTextureManager().bindTexture(INVENTORY_TEXTURE);
         int var4 = this.x;
         int var5 = this.y;
-        this.method_21883(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
-        renderEntity(var4 + 51, var5 + 75, 30, var4 + 51 - this.mouseX, var5 + 75 - 50 - this.mouseY, this.field_22534.field_3805);
+        this.blit(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        renderEntity(var4 + 51, var5 + 75, 30, var4 + 51 - this.mouseX, var5 + 75 - 50 - this.mouseY, this.minecraft.field_3805);
     }
 
     public static void renderEntity(int var0, int var1, int var2, float var3, float var4, LivingEntity var5) {
@@ -99,13 +99,13 @@ public class SurvivalInventoryScreen extends InventoryScreen {
     }
 
     @Override
-    protected void method_21930(ButtonWidget var1) {
+    protected void buttonClicked(ButtonWidget var1) {
         if (var1.id == 0) {
-            this.field_22534.setScreen(new AchievementsScreen(this, this.field_22534.field_3805.method_6844()));
+            this.minecraft.setScreen(new AchievementsScreen(this, this.minecraft.field_3805.method_6844()));
         }
 
         if (var1.id == 1) {
-            this.field_22534.setScreen(new StatsScreen(this, this.field_22534.field_3805.method_6844()));
+            this.minecraft.setScreen(new StatsScreen(this, this.minecraft.field_3805.method_6844()));
         }
     }
 }

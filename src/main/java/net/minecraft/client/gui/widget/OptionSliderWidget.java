@@ -25,19 +25,19 @@ public class OptionSliderWidget extends ButtonWidget {
         this.max = var6;
         MinecraftClient var7 = MinecraftClient.getInstance();
         this.value = var4.method_6660(var7.options.getFLoatOption(var4));
-        this.field_22510 = var7.options.getStringOption(var4);
+        this.msg = var7.options.getStringOption(var4);
     }
 
     @Override
-    protected int method_21889(boolean var1) {
+    protected int getYImage(boolean var1) {
         return 0;
     }
 
     @Override
-    protected void method_21892(MinecraftClient var1, int var2, int var3) {
-        if (this.field_22512) {
+    protected void renderBg(MinecraftClient var1, int var2, int var3) {
+        if (this.visible) {
             if (this.dragging) {
-                this.value = (float)(var2 - (this.x + 4)) / (this.field_22508 - 8);
+                this.value = (float)(var2 - (this.x + 4)) / (this.width - 8);
                 if (this.value < 0.0F) {
                     this.value = 0.0F;
                 }
@@ -49,19 +49,19 @@ public class OptionSliderWidget extends ButtonWidget {
                 float var4 = this.field_7740.method_6661(this.value);
                 var1.options.setOption(this.field_7740, var4);
                 this.value = this.field_7740.method_6660(var4);
-                this.field_22510 = var1.options.getStringOption(this.field_7740);
+                this.msg = var1.options.getStringOption(this.field_7740);
             }
 
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            this.method_21883(this.x + (int)(this.value * (this.field_22508 - 8)), this.y, 0, 66, 4, 20);
-            this.method_21883(this.x + (int)(this.value * (this.field_22508 - 8)) + 4, this.y, 196, 66, 4, 20);
+            this.blit(this.x + (int)(this.value * (this.width - 8)), this.y, 0, 66, 4, 20);
+            this.blit(this.x + (int)(this.value * (this.width - 8)) + 4, this.y, 196, 66, 4, 20);
         }
     }
 
     @Override
-    public boolean method_21893(MinecraftClient var1, int var2, int var3) {
-        if (super.method_21893(var1, var2, var3)) {
-            this.value = (float)(var2 - (this.x + 4)) / (this.field_22508 - 8);
+    public boolean clicked(MinecraftClient var1, int var2, int var3) {
+        if (super.clicked(var1, var2, var3)) {
+            this.value = (float)(var2 - (this.x + 4)) / (this.width - 8);
             if (this.value < 0.0F) {
                 this.value = 0.0F;
             }
@@ -71,7 +71,7 @@ public class OptionSliderWidget extends ButtonWidget {
             }
 
             var1.options.setOption(this.field_7740, this.field_7740.method_6661(this.value));
-            this.field_22510 = var1.options.getStringOption(this.field_7740);
+            this.msg = var1.options.getStringOption(this.field_7740);
             this.dragging = true;
             return true;
         } else {
@@ -80,7 +80,7 @@ public class OptionSliderWidget extends ButtonWidget {
     }
 
     @Override
-    public void method_21886(int var1, int var2) {
+    public void released(int var1, int var2) {
         this.dragging = false;
     }
 }

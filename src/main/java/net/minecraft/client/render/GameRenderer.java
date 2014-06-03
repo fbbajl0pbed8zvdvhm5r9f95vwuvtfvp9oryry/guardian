@@ -895,7 +895,7 @@ public class GameRenderer implements ResourceReloadListener {
                 GL11.glClear(256);
 
                 try {
-                    this.client.currentScreen.method_21925(var18, var19, var1);
+                    this.client.currentScreen.render(var18, var19, var1);
                 } catch (Throwable var12) {
                     CrashReport var10 = CrashReport.create(var12, "Rendering screen");
                     CrashReportSection var11 = var10.addElement("Screen render details");

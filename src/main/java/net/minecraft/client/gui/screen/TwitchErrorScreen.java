@@ -44,9 +44,9 @@ public class TwitchErrorScreen extends Screen {
     }
 
     @Override
-    public void method_21947() {
+    public void init() {
         if (this.errorMessages.isEmpty()) {
-            this.errorMessages.addAll(this.field_22540.wrapLines(this.field_7874.method_6831().asFormattedString(), (int)(this.field_22535 * 0.75F)));
+            this.errorMessages.addAll(this.font.wrapLines(this.field_7874.method_6831().asFormattedString(), (int)(this.width * 0.75F)));
             if (this.errorDetails != null) {
                 this.errorMessages.add("");
 
@@ -57,39 +57,39 @@ public class TwitchErrorScreen extends Screen {
         }
 
         if (this.field_7874.method_6832() != null) {
-            this.field_22537.add(new ButtonWidget(0, this.field_22535 / 2 - 155, this.field_22536 - 50, 150, 20, I18n.translate("gui.cancel")));
-            this.field_22537
+            this.buttons.add(new ButtonWidget(0, this.width / 2 - 155, this.height - 50, 150, 20, I18n.translate("gui.cancel")));
+            this.buttons
                 .add(
                     new ButtonWidget(
-                        1, this.field_22535 / 2 - 155 + 160, this.field_22536 - 50, 150, 20, I18n.translate(this.field_7874.method_6832().asFormattedString())
+                        1, this.width / 2 - 155 + 160, this.height - 50, 150, 20, I18n.translate(this.field_7874.method_6832().asFormattedString())
                     )
                 );
         } else {
-            this.field_22537.add(new ButtonWidget(0, this.field_22535 / 2 - 75, this.field_22536 - 50, 150, 20, I18n.translate("gui.cancel")));
+            this.buttons.add(new ButtonWidget(0, this.width / 2 - 75, this.height - 50, 150, 20, I18n.translate("gui.cancel")));
         }
     }
 
     @Override
-    public void method_21933() {
+    public void removed() {
     }
 
     @Override
-    public void method_21925(int var1, int var2, float var3) {
-        this.method_21946();
-        int var4 = Math.max((int)(this.field_22536 * 0.85 / 2.0 - this.errorMessages.size() * this.field_22540.fontHeight / 2.0F), 50);
-        this.method_21881(this.field_22540, this.unavailableText.asFormattedString(), this.field_22535 / 2, var4 - this.field_22540.fontHeight * 2, 16777215);
+    public void render(int var1, int var2, float var3) {
+        this.renderBackground();
+        int var4 = Math.max((int)(this.height * 0.85 / 2.0 - this.errorMessages.size() * this.font.fontHeight / 2.0F), 50);
+        this.drawCenteredString(this.font, this.unavailableText.asFormattedString(), this.width / 2, var4 - this.font.fontHeight * 2, 16777215);
 
         for (String var6 : this.errorMessages) {
-            this.method_21881(this.field_22540, var6, this.field_22535 / 2, var4, 10526880);
-            var4 += this.field_22540.fontHeight;
+            this.drawCenteredString(this.font, var6, this.width / 2, var4, 10526880);
+            var4 += this.font.fontHeight;
         }
 
-        super.method_21925(var1, var2, var3);
+        super.render(var1, var2, var3);
     }
 
     @Override
-    protected void method_21930(ButtonWidget var1) {
-        if (var1.field_22511) {
+    protected void buttonClicked(ButtonWidget var1) {
+        if (var1.active) {
             if (var1.id == 1) {
                 switch (this.field_7874) {
                     case ACCOUNT_NOT_BOUND:
@@ -109,7 +109,7 @@ public class TwitchErrorScreen extends Screen {
                 }
             }
 
-            this.field_22534.setScreen(this.parent);
+            this.minecraft.setScreen(this.parent);
         }
     }
 

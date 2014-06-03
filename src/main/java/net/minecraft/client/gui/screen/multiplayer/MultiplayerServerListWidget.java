@@ -35,7 +35,7 @@ public class MultiplayerServerListWidget extends EntryListWidget {
     }
 
     @Override
-    protected int method_21905() {
+    protected int getItemCount() {
         return this.servers.size() + 1 + this.lanServers.size();
     }
 
@@ -44,7 +44,7 @@ public class MultiplayerServerListWidget extends EntryListWidget {
     }
 
     @Override
-    protected boolean method_21895(int var1) {
+    protected boolean isSelectedItem(int var1) {
         return var1 == this.selectedEntry;
     }
 
@@ -69,13 +69,13 @@ public class MultiplayerServerListWidget extends EntryListWidget {
     }
 
     @Override
-    protected int method_21912() {
-        return super.method_21912() + 30;
+    protected int getScrollbarPosition() {
+        return super.getScrollbarPosition() + 30;
     }
 
     @Override
-    public int method_21909() {
-        return super.method_21909() + 85;
+    public int getRowWidth() {
+        return super.getRowWidth() + 85;
     }
 }
 

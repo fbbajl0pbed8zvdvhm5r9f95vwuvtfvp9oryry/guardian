@@ -28,23 +28,21 @@ public class CommandBlockScreen extends Screen {
     }
 
     @Override
-    public void method_21936() {
+    public void tick() {
         this.input.tick();
     }
 
     @Override
-    public void method_21947() {
+    public void init() {
         Keyboard.enableRepeatEvents(true);
-        this.field_22537.clear();
-        this.field_22537
-            .add(this.doneButton = new ButtonWidget(0, this.field_22535 / 2 - 4 - 150, this.field_22536 / 4 + 120 + 12, 150, 20, I18n.translate("gui.done")));
-        this.field_22537
-            .add(this.cancelButton = new ButtonWidget(1, this.field_22535 / 2 + 4, this.field_22536 / 4 + 120 + 12, 150, 20, I18n.translate("gui.cancel")));
-        this.input = new TextFieldWidget(this.field_22540, this.field_22535 / 2 - 150, 50, 300, 20);
+        this.buttons.clear();
+        this.buttons.add(this.doneButton = new ButtonWidget(0, this.width / 2 - 4 - 150, this.height / 4 + 120 + 12, 150, 20, I18n.translate("gui.done")));
+        this.buttons.add(this.cancelButton = new ButtonWidget(1, this.width / 2 + 4, this.height / 4 + 120 + 12, 150, 20, I18n.translate("gui.cancel")));
+        this.input = new TextFieldWidget(this.font, this.width / 2 - 150, 50, 300, 20);
         this.input.setMaxLength(32767);
         this.input.setFocused(true);
         this.input.setText(this.executor.getCommand());
-        this.output = new TextFieldWidget(this.field_22540, this.field_22535 / 2 - 150, 135, 300, 20);
+        this.output = new TextFieldWidget(this.font, this.width / 2 - 150, 135, 300, 20);
         this.output.setMaxLength(32767);
         this.output.setEditable(false);
         this.output.setText(this.executor.getCommand());
@@ -52,19 +50,19 @@ public class CommandBlockScreen extends Screen {
             this.output.setText(this.executor.getLastOutput().asUnformattedString());
         }
 
-        this.doneButton.field_22511 = this.input.getText().trim().length() > 0;
+        this.doneButton.active = this.input.getText().trim().length() > 0;
     }
 
     @Override
-    public void method_21933() {
+    public void removed() {
         Keyboard.enableRepeatEvents(false);
     }
 
     @Override
-    protected void method_21930(ButtonWidget var1) {
-        if (var1.field_22511) {
+    protected void buttonClicked(ButtonWidget var1) {
+        if (var1.active) {
             if (var1.id == 1) {
-                this.field_22534.setScreen(null);
+                this.minecraft.setScreen(null);
             } else if (var1.id == 0) {
                 PacketByteBuf var2 = new PacketByteBuf(Unpooled.buffer());
 
@@ -72,61 +70,55 @@ public class CommandBlockScreen extends Screen {
                     var2.writeByte(this.executor.getType());
                     this.executor.writeEntityId(var2);
                     var2.method_7423(this.input.getText());
-                    this.field_22534.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket("MC|AdvCdm", var2));
+                    this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket("MC|AdvCdm", var2));
                 } catch (Exception var7) {
                     LOGGER.error("Couldn't send command block info", var7);
                 } finally {
                     var2.release();
                 }
 
-                this.field_22534.setScreen(null);
+                this.minecraft.setScreen(null);
             }
         }
     }
 
     @Override
-    protected void method_21924(char var1, int var2) {
+    protected void keyPressed(char var1, int var2) {
         this.input.keyPressed(var1, var2);
         this.output.keyPressed(var1, var2);
-        this.doneButton.field_22511 = this.input.getText().trim().length() > 0;
+        this.doneButton.active = this.input.getText().trim().length() > 0;
         if (var2 == 28 || var2 == 156) {
-            this.method_21930(this.doneButton);
+            this.buttonClicked(this.doneButton);
         } else if (var2 == 1) {
-            this.method_21930(this.cancelButton);
+            this.buttonClicked(this.cancelButton);
         }
     }
 
     @Override
-    protected void method_21926(int var1, int var2, int var3) {
-        super.method_21926(var1, var2, var3);
+    protected void mouseClicked(int var1, int var2, int var3) {
+        super.mouseClicked(var1, var2, var3);
         this.input.mouseClicked(var1, var2, var3);
         this.output.mouseClicked(var1, var2, var3);
     }
 
     @Override
-    public void method_21925(int var1, int var2, float var3) {
-        this.method_21946();
-        this.method_21881(this.field_22540, I18n.translate("advMode.setCommand"), this.field_22535 / 2, 20, 16777215);
-        this.method_21884(this.field_22540, I18n.translate("advMode.command"), this.field_22535 / 2 - 150, 37, 10526880);
+    public void render(int var1, int var2, float var3) {
+        this.renderBackground();
+        this.drawCenteredString(this.font, I18n.translate("advMode.setCommand"), this.width / 2, 20, 16777215);
+        this.drawString(this.font, I18n.translate("advMode.command"), this.width / 2 - 150, 37, 10526880);
         this.input.render();
         int var4 = 75;
         int var5 = 0;
-        this.method_21884(
-            this.field_22540, I18n.translate("advMode.nearestPlayer"), this.field_22535 / 2 - 150, var4 + var5++ * this.field_22540.fontHeight, 10526880
-        );
-        this.method_21884(
-            this.field_22540, I18n.translate("advMode.randomPlayer"), this.field_22535 / 2 - 150, var4 + var5++ * this.field_22540.fontHeight, 10526880
-        );
-        this.method_21884(
-            this.field_22540, I18n.translate("advMode.allPlayers"), this.field_22535 / 2 - 150, var4 + var5++ * this.field_22540.fontHeight, 10526880
-        );
+        this.drawString(this.font, I18n.translate("advMode.nearestPlayer"), this.width / 2 - 150, var4 + var5++ * this.font.fontHeight, 10526880);
+        this.drawString(this.font, I18n.translate("advMode.randomPlayer"), this.width / 2 - 150, var4 + var5++ * this.font.fontHeight, 10526880);
+        this.drawString(this.font, I18n.translate("advMode.allPlayers"), this.width / 2 - 150, var4 + var5++ * this.font.fontHeight, 10526880);
         if (this.output.getText().length() > 0) {
-            var4 += var5 * this.field_22540.fontHeight + 20;
-            this.method_21884(this.field_22540, I18n.translate("advMode.previousOutput"), this.field_22535 / 2 - 150, var4, 10526880);
+            var4 += var5 * this.font.fontHeight + 20;
+            this.drawString(this.font, I18n.translate("advMode.previousOutput"), this.width / 2 - 150, var4, 10526880);
             this.output.render();
         }
 
-        super.method_21925(var1, var2, var3);
+        super.render(var1, var2, var3);
     }
 }
 

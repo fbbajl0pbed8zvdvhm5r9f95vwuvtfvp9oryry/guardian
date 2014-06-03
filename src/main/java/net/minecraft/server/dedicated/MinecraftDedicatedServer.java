@@ -40,6 +40,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     private QueryResponseHandler queryResponseHandler;
     private RconServer rconServer;
     private AbstractPropertiesHandler abstractPropertiesHandler;
+    private EulaReader eulaReader;
     private boolean shouldGenerateStructures;
     private GameMode field_2736;
     private boolean hasGui;
@@ -54,13 +55,20 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         class_2096 var1 = new class_2096(this, "Server console handler");
         var1.setDaemon(true);
         var1.start();
-        LOGGER.info("Starting minecraft server version 1.7.8");
+        LOGGER.info("Starting minecraft server version 1.7.10-pre1");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
 
         LOGGER.info("Loading properties");
         this.abstractPropertiesHandler = new AbstractPropertiesHandler(new File("server.properties"));
+        this.eulaReader = new EulaReader(new File("eula.txt"));
+        if (!this.eulaReader.isEulaAgreedTo()) {
+            LOGGER.info("You need to agree to the EULA in order to run the server. Go to eula.txt for more info.");
+            this.eulaReader.createEulaFile();
+            return false;
+        }
+
         if (this.isSinglePlayer()) {
             this.setServerIp("127.0.0.1");
         } else {
@@ -201,14 +209,6 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
 
     @Override
     protected void setCrashReport(CrashReport var1) {
-        while (this.isRunning()) {
-            this.executeQueuedCommands();
-
-            try {
-                Thread.sleep(10L);
-            } catch (InterruptedException var3) {
-            }
-        }
     }
 
     @Override

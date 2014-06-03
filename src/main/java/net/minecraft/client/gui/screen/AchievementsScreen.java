@@ -57,47 +57,47 @@ public class AchievementsScreen extends Screen implements StatsListener {
     }
 
     @Override
-    public void method_21947() {
-        this.field_22534.getNetworkHandler().sendPacket(new ClientStatusC2SPacket(class_2055.REQUEST_STATS));
-        this.field_22537.clear();
-        this.field_22537.add(new OptionButtonWidget(1, this.field_22535 / 2 + 24, this.field_22536 / 2 + 74, 80, 20, I18n.translate("gui.done")));
+    public void init() {
+        this.minecraft.getNetworkHandler().sendPacket(new ClientStatusC2SPacket(class_2055.REQUEST_STATS));
+        this.buttons.clear();
+        this.buttons.add(new OptionButtonWidget(1, this.width / 2 + 24, this.height / 2 + 74, 80, 20, I18n.translate("gui.done")));
     }
 
     @Override
-    protected void method_21930(ButtonWidget var1) {
+    protected void buttonClicked(ButtonWidget var1) {
         if (!this.downloadingStats) {
             if (var1.id == 1) {
-                this.field_22534.setScreen(this.parent);
+                this.minecraft.setScreen(this.parent);
             }
         }
     }
 
     @Override
-    protected void method_21924(char var1, int var2) {
-        if (var2 == this.field_22534.options.inventoryKey.getCode()) {
-            this.field_22534.setScreen(null);
-            this.field_22534.closeScreen();
+    protected void keyPressed(char var1, int var2) {
+        if (var2 == this.minecraft.options.inventoryKey.getCode()) {
+            this.minecraft.setScreen(null);
+            this.minecraft.closeScreen();
         } else {
-            super.method_21924(var1, var2);
+            super.keyPressed(var1, var2);
         }
     }
 
     @Override
-    public void method_21925(int var1, int var2, float var3) {
+    public void render(int var1, int var2, float var3) {
         if (this.downloadingStats) {
-            this.method_21946();
-            this.method_21881(this.field_22540, I18n.translate("multiplayer.downloadingStats"), this.field_22535 / 2, this.field_22536 / 2, 16777215);
-            this.method_21881(
-                this.field_22540,
+            this.renderBackground();
+            this.drawCenteredString(this.font, I18n.translate("multiplayer.downloadingStats"), this.width / 2, this.height / 2, 16777215);
+            this.drawCenteredString(
+                this.font,
                 PROGRESS_BAR_STAGES[(int)(MinecraftClient.getTime() / 150L % PROGRESS_BAR_STAGES.length)],
-                this.field_22535 / 2,
-                this.field_22536 / 2 + this.field_22540.fontHeight * 2,
+                this.width / 2,
+                this.height / 2 + this.font.fontHeight * 2,
                 16777215
             );
         } else {
             if (Mouse.isButtonDown(0)) {
-                int var4 = (this.field_22535 - this.originX) / 2;
-                int var5 = (this.field_22536 - this.originY) / 2;
+                int var4 = (this.width - this.originX) / 2;
+                int var5 = (this.height - this.originY) / 2;
                 int var6 = var4 + 8;
                 int var7 = var5 + 17;
                 if ((this.isDragging == 0 || this.isDragging == 1) && var1 >= var6 && var1 < var6 + 224 && var2 >= var7 && var2 < var7 + 155) {
@@ -154,7 +154,7 @@ public class AchievementsScreen extends Screen implements StatsListener {
                 this.centeredY = MAX_PAN_Y - 1;
             }
 
-            this.method_21946();
+            this.renderBackground();
             this.renderIcons(var1, var2, var3);
             GL11.glDisable(2896);
             GL11.glDisable(2929);
@@ -172,7 +172,7 @@ public class AchievementsScreen extends Screen implements StatsListener {
     }
 
     @Override
-    public void method_21936() {
+    public void tick() {
         if (!this.downloadingStats) {
             this.attemptedCenterX = this.targetCenterX;
             this.attemptedCenterY = this.targetCenterY;
@@ -189,9 +189,9 @@ public class AchievementsScreen extends Screen implements StatsListener {
     }
 
     protected void renderTitle() {
-        int var1 = (this.field_22535 - this.originX) / 2;
-        int var2 = (this.field_22536 - this.originY) / 2;
-        this.field_22540.draw(I18n.translate("gui.achievements"), var1 + 15, var2 + 5, 4210752);
+        int var1 = (this.width - this.originX) / 2;
+        int var2 = (this.height - this.originY) / 2;
+        this.font.draw(I18n.translate("gui.achievements"), var1 + 15, var2 + 5, 4210752);
     }
 
     protected void renderIcons(int var1, int var2, float var3) {
@@ -213,11 +213,11 @@ public class AchievementsScreen extends Screen implements StatsListener {
             var5 = MAX_PAN_Y - 1;
         }
 
-        int var6 = (this.field_22535 - this.originX) / 2;
-        int var7 = (this.field_22536 - this.originY) / 2;
+        int var6 = (this.width - this.originX) / 2;
+        int var7 = (this.height - this.originY) / 2;
         int var8 = var6 + 16;
         int var9 = var7 + 17;
-        this.field_22506 = 0.0F;
+        this.blitOffset = 0.0F;
         GL11.glDepthFunc(518);
         GL11.glPushMatrix();
         GL11.glTranslatef(var8, var9, -200.0F);
@@ -244,7 +244,7 @@ public class AchievementsScreen extends Screen implements StatsListener {
             GL11.glColor4f(var23, var23, var23, 1.0F);
 
             for (int var24 = 0; var24 * var21 - var12 < 224.0F; var24++) {
-                var19.setSeed(this.field_22534.getSession().getUuid().hashCode() + var10 + var24 + (var11 + var22) * 16);
+                var19.setSeed(this.minecraft.getSession().getUuid().hashCode() + var10 + var24 + (var11 + var22) * 16);
                 int var25 = var19.nextInt(1 + var11 + var22) + (var11 + var22) / 2;
                 Texture var26 = Blocks.SAND.getTexture(0, 0);
                 if (var25 > 37 || var11 + var22 == 35) {
@@ -265,14 +265,14 @@ public class AchievementsScreen extends Screen implements StatsListener {
                     var26 = Blocks.DIRT.getTexture(0, 0);
                 }
 
-                this.field_22534.getTextureManager().bindTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEX);
-                this.method_21880(var24 * 16 - var12, var22 * 16 - var13, var26, 16, 16);
+                this.minecraft.getTextureManager().bindTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEX);
+                this.blit(var24 * 16 - var12, var22 * 16 - var13, var26, 16, 16);
             }
         }
 
         GL11.glEnable(2929);
         GL11.glDepthFunc(515);
-        this.field_22534.getTextureManager().bindTexture(ACHIEVEMENT_BACKGROUND);
+        this.minecraft.getTextureManager().bindTexture(ACHIEVEMENT_BACKGROUND);
 
         for (int var34 = 0; var34 < AchievementsAndCriterions.ACHIEVEMENTS.size(); var34++) {
             Achievement var36 = (Achievement)AchievementsAndCriterions.ACHIEVEMENTS.get(var34);
@@ -292,16 +292,16 @@ public class AchievementsScreen extends Screen implements StatsListener {
                         var31 = -16711936;
                     }
 
-                    this.method_21877(var38, var42, var40, var31);
-                    this.method_21882(var42, var40, var27, var31);
+                    this.hLine(var38, var42, var40, var31);
+                    this.vLine(var42, var40, var27, var31);
                     if (var38 > var42) {
-                        this.method_21883(var38 - 11 - 7, var40 - 5, 114, 234, 7, 11);
+                        this.blit(var38 - 11 - 7, var40 - 5, 114, 234, 7, 11);
                     } else if (var38 < var42) {
-                        this.method_21883(var38 + 11, var40 - 5, 107, 234, 7, 11);
+                        this.blit(var38 + 11, var40 - 5, 107, 234, 7, 11);
                     } else if (var40 > var27) {
-                        this.method_21883(var38 - 5, var40 - 11 - 7, 96, 234, 11, 7);
+                        this.blit(var38 - 5, var40 - 11 - 7, 96, 234, 11, 7);
                     } else if (var40 < var27) {
-                        this.method_21883(var38 - 5, var40 + 11, 96, 241, 11, 7);
+                        this.blit(var38 - 5, var40 + 11, 96, 241, 11, 7);
                     }
                 }
             }
@@ -343,11 +343,11 @@ public class AchievementsScreen extends Screen implements StatsListener {
                     GL11.glColor4f(var57, var57, var57, 1.0F);
                 }
 
-                this.field_22534.getTextureManager().bindTexture(ACHIEVEMENT_BACKGROUND);
+                this.minecraft.getTextureManager().bindTexture(ACHIEVEMENT_BACKGROUND);
                 if (var45.isChallenge()) {
-                    this.method_21883(var47 - 2, var49 - 2, 26, 202, 26, 26);
+                    this.blit(var47 - 2, var49 - 2, 26, 202, 26, 26);
                 } else {
-                    this.method_21883(var47 - 2, var49 - 2, 0, 202, 26, 26);
+                    this.blit(var47 - 2, var49 - 2, 0, 202, 26, 26);
                 }
 
                 if (!this.handler.hasParentAchievement(var45)) {
@@ -358,7 +358,7 @@ public class AchievementsScreen extends Screen implements StatsListener {
 
                 GL11.glEnable(2896);
                 GL11.glEnable(2884);
-                var37.method_6920(this.field_22534.textRenderer, this.field_22534.getTextureManager(), var45.logo, var47 + 3, var49 + 3);
+                var37.method_6920(this.minecraft.textRenderer, this.minecraft.getTextureManager(), var45.logo, var47 + 3, var49 + 3);
                 GL11.glBlendFunc(770, 771);
                 GL11.glDisable(2896);
                 if (!this.handler.hasParentAchievement(var45)) {
@@ -376,13 +376,13 @@ public class AchievementsScreen extends Screen implements StatsListener {
         GL11.glEnable(3042);
         GL11.glPopMatrix();
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.field_22534.getTextureManager().bindTexture(ACHIEVEMENT_BACKGROUND);
-        this.method_21883(var6, var7, 0, 0, this.originX, this.originY);
-        this.field_22506 = 0.0F;
+        this.minecraft.getTextureManager().bindTexture(ACHIEVEMENT_BACKGROUND);
+        this.blit(var6, var7, 0, 0, this.originX, this.originY);
+        this.blitOffset = 0.0F;
         GL11.glDepthFunc(515);
         GL11.glDisable(2929);
         GL11.glEnable(3553);
-        super.method_21925(var1, var2, var3);
+        super.render(var1, var2, var3);
         if (var35 != null) {
             String var44 = var35.getText().asUnformattedString();
             String var46 = var35.getDescription();
@@ -392,36 +392,36 @@ public class AchievementsScreen extends Screen implements StatsListener {
             if (!this.handler.hasParentAchievement(var35)) {
                 if (var52 == 3) {
                     var44 = I18n.translate("achievement.unknown");
-                    int var59 = Math.max(this.field_22540.getStringWidth(var44), 120);
+                    int var59 = Math.max(this.font.getStringWidth(var44), 120);
                     String var32 = new TranslatableText("achievement.requires", var35.parent.getText()).asUnformattedString();
-                    int var33 = this.field_22540.getHeightSplit(var32, var59);
-                    this.method_21879(var48 - 3, var50 - 3, var48 + var59 + 3, var50 + var33 + 12 + 3, -1073741824, -1073741824);
-                    this.field_22540.drawTrimmed(var32, var48, var50 + 12, var59, -9416624);
+                    int var33 = this.font.getHeightSplit(var32, var59);
+                    this.fillGradient(var48 - 3, var50 - 3, var48 + var59 + 3, var50 + var33 + 12 + 3, -1073741824, -1073741824);
+                    this.font.drawTrimmed(var32, var48, var50 + 12, var59, -9416624);
                 } else if (var52 < 3) {
-                    int var60 = Math.max(this.field_22540.getStringWidth(var44), 120);
+                    int var60 = Math.max(this.font.getStringWidth(var44), 120);
                     String var62 = new TranslatableText("achievement.requires", var35.parent.getText()).asUnformattedString();
-                    int var64 = this.field_22540.getHeightSplit(var62, var60);
-                    this.method_21879(var48 - 3, var50 - 3, var48 + var60 + 3, var50 + var64 + 12 + 3, -1073741824, -1073741824);
-                    this.field_22540.drawTrimmed(var62, var48, var50 + 12, var60, -9416624);
+                    int var64 = this.font.getHeightSplit(var62, var60);
+                    this.fillGradient(var48 - 3, var50 - 3, var48 + var60 + 3, var50 + var64 + 12 + 3, -1073741824, -1073741824);
+                    this.font.drawTrimmed(var62, var48, var50 + 12, var60, -9416624);
                 } else {
                     var44 = null;
                 }
             } else {
-                int var61 = Math.max(this.field_22540.getStringWidth(var44), 120);
-                int var63 = this.field_22540.getHeightSplit(var46, var61);
+                int var61 = Math.max(this.font.getStringWidth(var44), 120);
+                int var63 = this.font.getHeightSplit(var46, var61);
                 if (this.handler.hasAchievement(var35)) {
                     var63 += 12;
                 }
 
-                this.method_21879(var48 - 3, var50 - 3, var48 + var61 + 3, var50 + var63 + 3 + 12, -1073741824, -1073741824);
-                this.field_22540.drawTrimmed(var46, var48, var50 + 12, var61, -6250336);
+                this.fillGradient(var48 - 3, var50 - 3, var48 + var61 + 3, var50 + var63 + 3 + 12, -1073741824, -1073741824);
+                this.font.drawTrimmed(var46, var48, var50 + 12, var61, -6250336);
                 if (this.handler.hasAchievement(var35)) {
-                    this.field_22540.method_956(I18n.translate("achievement.taken"), var48, var50 + var63 + 4, -7302913);
+                    this.font.method_956(I18n.translate("achievement.taken"), var48, var50 + var63 + 4, -7302913);
                 }
             }
 
             if (var44 != null) {
-                this.field_22540
+                this.font
                     .method_956(
                         var44,
                         var48,
@@ -437,7 +437,7 @@ public class AchievementsScreen extends Screen implements StatsListener {
     }
 
     @Override
-    public boolean method_21940() {
+    public boolean isPauseScreen() {
         return !this.downloadingStats;
     }
 }

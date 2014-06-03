@@ -77,7 +77,7 @@ public class ChatHud extends DrawableHelper {
                             if (var14 > 3) {
                                 byte var15 = 0;
                                 int var16 = -var9 * 9;
-                                method_21878(var15, var16 - 9, var15 + var8 + 4, var16, var14 / 2 << 24);
+                                fill(var15, var16 - 9, var15 + var8 + 4, var16, var14 / 2 << 24);
                                 String var17 = var10.getText().asFormattedString();
                                 this.client.textRenderer.method_956(var17, var15, var16 - 8, 16777215 + (var14 << 24));
                                 GL11.glDisable(3008);
@@ -96,8 +96,8 @@ public class ChatHud extends DrawableHelper {
                     if (var19 != var20) {
                         int var26 = var24 > 0 ? 170 : 96;
                         int var27 = this.hasUnreadNewMessages ? 13382451 : 3355562;
-                        method_21878(0, -var24, 2, -var24 - var13, var27 + (var26 << 24));
-                        method_21878(2, -var24, 1, -var24 - var13, 13421772 + (var26 << 24));
+                        fill(0, -var24, 2, -var24 - var13, var27 + (var26 << 24));
+                        fill(2, -var24, 1, -var24 - var13, 13421772 + (var26 << 24));
                     }
                 }
 

@@ -23,7 +23,7 @@ public class class_1821 implements class_1803 {
             .textRenderer
             .draw(
                 this.field_7803,
-                ControlsListWidget.method_6773(this.field_7802).currentScreen.field_22535 / 2 - this.field_7804 / 2,
+                ControlsListWidget.method_6773(this.field_7802).currentScreen.width / 2 - this.field_7804 / 2,
                 var3 + var5 - ControlsListWidget.method_6773(this.field_7802).textRenderer.fontHeight - 1,
                 16777215
             );

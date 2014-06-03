@@ -65,7 +65,7 @@ public class TeamS2CPacket extends Packet {
             short var2 = var1.readShort();
 
             for (int var3 = 0; var3 < var2; var3++) {
-                this.playerList.add(var1.readString(16));
+                this.playerList.add(var1.readString(40));
             }
         }
     }

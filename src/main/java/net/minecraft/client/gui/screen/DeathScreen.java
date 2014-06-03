@@ -14,43 +14,43 @@ public class DeathScreen extends Screen implements IdentifiableBooleanConsumer {
     private boolean isHardcore = false;
 
     @Override
-    public void method_21947() {
-        this.field_22537.clear();
-        if (this.field_22534.world.getLevelProperties().isHardcore()) {
-            if (this.field_22534.isIntegratedServerRunning()) {
-                this.field_22537.add(new ButtonWidget(1, this.field_22535 / 2 - 100, this.field_22536 / 4 + 96, I18n.translate("deathScreen.deleteWorld")));
+    public void init() {
+        this.buttons.clear();
+        if (this.minecraft.world.getLevelProperties().isHardcore()) {
+            if (this.minecraft.isIntegratedServerRunning()) {
+                this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 96, I18n.translate("deathScreen.deleteWorld")));
             } else {
-                this.field_22537.add(new ButtonWidget(1, this.field_22535 / 2 - 100, this.field_22536 / 4 + 96, I18n.translate("deathScreen.leaveServer")));
+                this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 96, I18n.translate("deathScreen.leaveServer")));
             }
         } else {
-            this.field_22537.add(new ButtonWidget(0, this.field_22535 / 2 - 100, this.field_22536 / 4 + 72, I18n.translate("deathScreen.respawn")));
-            this.field_22537.add(new ButtonWidget(1, this.field_22535 / 2 - 100, this.field_22536 / 4 + 96, I18n.translate("deathScreen.titleScreen")));
-            if (this.field_22534.getSession() == null) {
-                ((ButtonWidget)this.field_22537.get(1)).field_22511 = false;
+            this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 72, I18n.translate("deathScreen.respawn")));
+            this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 96, I18n.translate("deathScreen.titleScreen")));
+            if (this.minecraft.getSession() == null) {
+                ((ButtonWidget)this.buttons.get(1)).active = false;
             }
         }
 
-        for (ButtonWidget var2 : this.field_22537) {
-            var2.field_22511 = false;
+        for (ButtonWidget var2 : this.buttons) {
+            var2.active = false;
         }
     }
 
     @Override
-    protected void method_21924(char var1, int var2) {
+    protected void keyPressed(char var1, int var2) {
     }
 
     @Override
-    protected void method_21930(ButtonWidget var1) {
+    protected void buttonClicked(ButtonWidget var1) {
         switch (var1.id) {
             case 0:
-                this.field_22534.field_3805.requestRespawn();
-                this.field_22534.setScreen(null);
+                this.minecraft.field_3805.requestRespawn();
+                this.minecraft.setScreen(null);
                 break;
             case 1:
                 ConfirmScreen var2 = new ConfirmScreen(
                     this, I18n.translate("deathScreen.quit.confirm"), "", I18n.translate("deathScreen.titleScreen"), I18n.translate("deathScreen.respawn"), 0
                 );
-                this.field_22534.setScreen(var2);
+                this.minecraft.setScreen(var2);
                 var2.disableButtons(20);
         }
     }
@@ -58,50 +58,46 @@ public class DeathScreen extends Screen implements IdentifiableBooleanConsumer {
     @Override
     public void confirmResult(boolean var1, int var2) {
         if (var1) {
-            this.field_22534.world.disconnect();
-            this.field_22534.connect(null);
-            this.field_22534.setScreen(new TitleScreen());
+            this.minecraft.world.disconnect();
+            this.minecraft.connect(null);
+            this.minecraft.setScreen(new TitleScreen());
         } else {
-            this.field_22534.field_3805.requestRespawn();
-            this.field_22534.setScreen(null);
+            this.minecraft.field_3805.requestRespawn();
+            this.minecraft.setScreen(null);
         }
     }
 
     @Override
-    public void method_21925(int var1, int var2, float var3) {
-        this.method_21879(0, 0, this.field_22535, this.field_22536, 1615855616, -1602211792);
+    public void render(int var1, int var2, float var3) {
+        this.fillGradient(0, 0, this.width, this.height, 1615855616, -1602211792);
         GL11.glPushMatrix();
         GL11.glScalef(2.0F, 2.0F, 2.0F);
-        boolean var4 = this.field_22534.world.getLevelProperties().isHardcore();
+        boolean var4 = this.minecraft.world.getLevelProperties().isHardcore();
         String var5 = var4 ? I18n.translate("deathScreen.title.hardcore") : I18n.translate("deathScreen.title");
-        this.method_21881(this.field_22540, var5, this.field_22535 / 2 / 2, 30, 16777215);
+        this.drawCenteredString(this.font, var5, this.width / 2 / 2, 30, 16777215);
         GL11.glPopMatrix();
         if (var4) {
-            this.method_21881(this.field_22540, I18n.translate("deathScreen.hardcoreInfo"), this.field_22535 / 2, 144, 16777215);
+            this.drawCenteredString(this.font, I18n.translate("deathScreen.hardcoreInfo"), this.width / 2, 144, 16777215);
         }
 
-        this.method_21881(
-            this.field_22540,
-            I18n.translate("deathScreen.score") + ": " + Formatting.YELLOW + this.field_22534.field_3805.getScore(),
-            this.field_22535 / 2,
-            100,
-            16777215
+        this.drawCenteredString(
+            this.font, I18n.translate("deathScreen.score") + ": " + Formatting.YELLOW + this.minecraft.field_3805.getScore(), this.width / 2, 100, 16777215
         );
-        super.method_21925(var1, var2, var3);
+        super.render(var1, var2, var3);
     }
 
     @Override
-    public boolean method_21940() {
+    public boolean isPauseScreen() {
         return false;
     }
 
     @Override
-    public void method_21936() {
-        super.method_21936();
+    public void tick() {
+        super.tick();
         this.ticksSinceDeath++;
         if (this.ticksSinceDeath == 20) {
-            for (ButtonWidget var2 : this.field_22537) {
-                var2.field_22511 = true;
+            for (ButtonWidget var2 : this.buttons) {
+                var2.active = true;
             }
         }
     }

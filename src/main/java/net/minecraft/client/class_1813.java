@@ -17,7 +17,7 @@ class class_1813 extends ButtonWidget {
     }
 
     @Override
-    public void method_21888(SoundManager var1) {
+    public void playDownSound(SoundManager var1) {
         WeightedSoundSet var2 = var1.getSoundSet(SoundCategory.ANIMALS, SoundCategory.BLOCKS, SoundCategory.MOBS, SoundCategory.PLAYERS, SoundCategory.WEATHER);
         if (var2 != null) {
             var1.play(PositionedSoundInstance.master(var2.getIdentifier(), 0.5F));

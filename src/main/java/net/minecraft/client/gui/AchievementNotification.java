@@ -99,7 +99,7 @@ public class AchievementNotification extends DrawableHelper {
             GL11.glEnable(3553);
             this.client.getTextureManager().bindTexture(ACHIEVEMENT_BACKGROUND);
             GL11.glDisable(2896);
-            this.method_21883(var5, var6, 96, 202, 160, 32);
+            this.blit(var5, var6, 96, 202, 160, 32);
             if (this.permanent) {
                 this.client.textRenderer.drawTrimmed(this.name, var5 + 30, var6 + 7, 120, -1);
             } else {

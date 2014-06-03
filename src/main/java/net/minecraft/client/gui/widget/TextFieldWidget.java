@@ -199,16 +199,16 @@ public class TextFieldWidget extends DrawableHelper {
                 this.setSelectionEnd(0);
                 return true;
             case '\u0003':
-                Screen.method_21939(this.getSelectedText());
+                Screen.setClipboard(this.getSelectedText());
                 return true;
             case '\u0016':
                 if (this.editable) {
-                    this.write(Screen.method_21941());
+                    this.write(Screen.getClipboard());
                 }
 
                 return true;
             case '\u0018':
-                Screen.method_21939(this.getSelectedText());
+                Screen.setClipboard(this.getSelectedText());
                 if (this.editable) {
                     this.write("");
                 }
@@ -217,7 +217,7 @@ public class TextFieldWidget extends DrawableHelper {
             default:
                 switch (var2) {
                     case 14:
-                        if (Screen.method_21944()) {
+                        if (Screen.hasControlDown()) {
                             if (this.editable) {
                                 this.eraseWords(-1);
                             }
@@ -227,7 +227,7 @@ public class TextFieldWidget extends DrawableHelper {
 
                         return true;
                     case 199:
-                        if (Screen.method_21945()) {
+                        if (Screen.hasShiftDown()) {
                             this.setSelectionEnd(0);
                         } else {
                             this.setCursorToStart();
@@ -235,13 +235,13 @@ public class TextFieldWidget extends DrawableHelper {
 
                         return true;
                     case 203:
-                        if (Screen.method_21945()) {
-                            if (Screen.method_21944()) {
+                        if (Screen.hasShiftDown()) {
+                            if (Screen.hasControlDown()) {
                                 this.setSelectionEnd(this.getWordSkipPosition(-1, this.getSelectionEnd()));
                             } else {
                                 this.setSelectionEnd(this.getSelectionEnd() - 1);
                             }
-                        } else if (Screen.method_21944()) {
+                        } else if (Screen.hasControlDown()) {
                             this.setCursor(this.getWordSkipPosition(-1));
                         } else {
                             this.moveCursor(-1);
@@ -249,13 +249,13 @@ public class TextFieldWidget extends DrawableHelper {
 
                         return true;
                     case 205:
-                        if (Screen.method_21945()) {
-                            if (Screen.method_21944()) {
+                        if (Screen.hasShiftDown()) {
+                            if (Screen.hasControlDown()) {
                                 this.setSelectionEnd(this.getWordSkipPosition(1, this.getSelectionEnd()));
                             } else {
                                 this.setSelectionEnd(this.getSelectionEnd() + 1);
                             }
-                        } else if (Screen.method_21944()) {
+                        } else if (Screen.hasControlDown()) {
                             this.setCursor(this.getWordSkipPosition(1));
                         } else {
                             this.moveCursor(1);
@@ -263,7 +263,7 @@ public class TextFieldWidget extends DrawableHelper {
 
                         return true;
                     case 207:
-                        if (Screen.method_21945()) {
+                        if (Screen.hasShiftDown()) {
                             this.setSelectionEnd(this.text.length());
                         } else {
                             this.setCursorToEnd();
@@ -271,7 +271,7 @@ public class TextFieldWidget extends DrawableHelper {
 
                         return true;
                     case 211:
-                        if (Screen.method_21944()) {
+                        if (Screen.hasControlDown()) {
                             if (this.editable) {
                                 this.eraseWords(1);
                             }
@@ -314,8 +314,8 @@ public class TextFieldWidget extends DrawableHelper {
     public void render() {
         if (this.isVisible()) {
             if (this.hasBorder()) {
-                method_21878(this.x - 1, this.y - 1, this.x + this.width + 1, this.y + this.height + 1, -6250336);
-                method_21878(this.x, this.y, this.x + this.width, this.y + this.height, -16777216);
+                fill(this.x - 1, this.y - 1, this.x + this.width + 1, this.y + this.height + 1, -6250336);
+                fill(this.x, this.y, this.x + this.width, this.y + this.height, -16777216);
             }
 
             int var1 = this.editable ? this.editableColor : this.uneditableColor;
@@ -351,7 +351,7 @@ public class TextFieldWidget extends DrawableHelper {
 
             if (var6) {
                 if (var14) {
-                    DrawableHelper.method_21878(var11, var8 - 1, var11 + 1, var8 + 1 + this.textRenderer.fontHeight, -3092272);
+                    DrawableHelper.fill(var11, var8 - 1, var11 + 1, var8 + 1 + this.textRenderer.fontHeight, -3092272);
                 } else {
                     this.textRenderer.method_956("_", var11, var8, var1);
                 }

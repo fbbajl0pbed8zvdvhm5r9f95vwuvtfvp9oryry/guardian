@@ -44,6 +44,11 @@ public class MathHelper {
         return var0 < var2 ? var2 - 1L : var2;
     }
 
+    @Environment(EnvType.CLIENT)
+    public static int absFloor(double var0) {
+        return (int)(var0 >= 0.0 ? var0 : -var0 + 1.0);
+    }
+
     public static float abs(float var0) {
         return var0 >= 0.0F ? var0 : -var0;
     }
@@ -251,6 +256,20 @@ public class MathHelper {
     @Environment(EnvType.CLIENT)
     public static int log2(int var0) {
         return log2DeBruijn(var0) - (isPowerOfTwo(var0) ? 0 : 1);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static int roundUp(int var0, int var1) {
+        if (var1 == 0) {
+            return 0;
+        }
+
+        if (var0 < 0) {
+            var1 *= -1;
+        }
+
+        int var2 = var0 % var1;
+        return var2 == 0 ? var0 : var0 + var1 - var2;
     }
 }
 

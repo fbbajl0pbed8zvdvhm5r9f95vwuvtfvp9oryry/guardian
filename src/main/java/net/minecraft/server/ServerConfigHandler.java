@@ -22,11 +22,11 @@ import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_5087;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.dedicated.AbstractPropertiesHandler;
 import net.minecraft.server.dedicated.MinecraftDedicatedServer;
 import net.minecraft.util.ChatUtil;
+import net.minecraft.util.class_2123;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -72,7 +72,7 @@ public class ServerConfigHandler {
     }
 
     private static void lookupProfile(MinecraftServer var0, Collection var1, ProfileLookupCallback var2) {
-        String[] var3 = Iterators.toArray(Iterators.filter(var1.iterator(), new class_5087()), String.class);
+        String[] var3 = Iterators.toArray(Iterators.filter(var1.iterator(), new class_2123()), String.class);
         if (var0.isOnlineMode()) {
             var0.getGameProfileRepo().findProfilesByNames(var3, Agent.MINECRAFT, var2);
         } else {

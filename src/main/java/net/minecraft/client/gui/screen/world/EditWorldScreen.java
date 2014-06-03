@@ -22,64 +22,64 @@ public class EditWorldScreen extends Screen {
     }
 
     @Override
-    public void method_21936() {
+    public void tick() {
         this.searchField.tick();
     }
 
     @Override
-    public void method_21947() {
+    public void init() {
         Keyboard.enableRepeatEvents(true);
-        this.field_22537.clear();
-        this.field_22537.add(new ButtonWidget(0, this.field_22535 / 2 - 100, this.field_22536 / 4 + 96 + 12, I18n.translate("selectWorld.renameButton")));
-        this.field_22537.add(new ButtonWidget(1, this.field_22535 / 2 - 100, this.field_22536 / 4 + 120 + 12, I18n.translate("gui.cancel")));
-        LevelStorageAccess var1 = this.field_22534.getCurrentSave();
+        this.buttons.clear();
+        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 96 + 12, I18n.translate("selectWorld.renameButton")));
+        this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 120 + 12, I18n.translate("gui.cancel")));
+        LevelStorageAccess var1 = this.minecraft.getCurrentSave();
         LevelProperties var2 = var1.getLevelProperties(this.levelName);
         String var3 = var2.getLevelName();
-        this.searchField = new TextFieldWidget(this.field_22540, this.field_22535 / 2 - 100, 60, 200, 20);
+        this.searchField = new TextFieldWidget(this.font, this.width / 2 - 100, 60, 200, 20);
         this.searchField.setFocused(true);
         this.searchField.setText(var3);
     }
 
     @Override
-    public void method_21933() {
+    public void removed() {
         Keyboard.enableRepeatEvents(false);
     }
 
     @Override
-    protected void method_21930(ButtonWidget var1) {
-        if (var1.field_22511) {
+    protected void buttonClicked(ButtonWidget var1) {
+        if (var1.active) {
             if (var1.id == 1) {
-                this.field_22534.setScreen(this.parent);
+                this.minecraft.setScreen(this.parent);
             } else if (var1.id == 0) {
-                LevelStorageAccess var2 = this.field_22534.getCurrentSave();
+                LevelStorageAccess var2 = this.minecraft.getCurrentSave();
                 var2.renameLevel(this.levelName, this.searchField.getText().trim());
-                this.field_22534.setScreen(this.parent);
+                this.minecraft.setScreen(this.parent);
             }
         }
     }
 
     @Override
-    protected void method_21924(char var1, int var2) {
+    protected void keyPressed(char var1, int var2) {
         this.searchField.keyPressed(var1, var2);
-        ((ButtonWidget)this.field_22537.get(0)).field_22511 = this.searchField.getText().trim().length() > 0;
+        ((ButtonWidget)this.buttons.get(0)).active = this.searchField.getText().trim().length() > 0;
         if (var2 == 28 || var2 == 156) {
-            this.method_21930((ButtonWidget)this.field_22537.get(0));
+            this.buttonClicked((ButtonWidget)this.buttons.get(0));
         }
     }
 
     @Override
-    protected void method_21926(int var1, int var2, int var3) {
-        super.method_21926(var1, var2, var3);
+    protected void mouseClicked(int var1, int var2, int var3) {
+        super.mouseClicked(var1, var2, var3);
         this.searchField.mouseClicked(var1, var2, var3);
     }
 
     @Override
-    public void method_21925(int var1, int var2, float var3) {
-        this.method_21946();
-        this.method_21881(this.field_22540, I18n.translate("selectWorld.renameTitle"), this.field_22535 / 2, 20, 16777215);
-        this.method_21884(this.field_22540, I18n.translate("selectWorld.enterName"), this.field_22535 / 2 - 100, 47, 10526880);
+    public void render(int var1, int var2, float var3) {
+        this.renderBackground();
+        this.drawCenteredString(this.font, I18n.translate("selectWorld.renameTitle"), this.width / 2, 20, 16777215);
+        this.drawString(this.font, I18n.translate("selectWorld.enterName"), this.width / 2 - 100, 47, 10526880);
         this.searchField.render();
-        super.method_21925(var1, var2, var3);
+        super.render(var1, var2, var3);
     }
 }
 

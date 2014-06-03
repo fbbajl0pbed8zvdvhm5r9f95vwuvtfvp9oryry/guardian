@@ -13,16 +13,16 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class ButtonWidget extends DrawableHelper {
-    protected static final Identifier field_22507 = new Identifier("textures/gui/widgets.png");
-    protected int field_22508 = 200;
-    protected int field_22509 = 20;
+    protected static final Identifier WIDGETS_LOCATION = new Identifier("textures/gui/widgets.png");
+    protected int width = 200;
+    protected int height = 20;
     public int x;
     public int y;
-    public String field_22510;
+    public String msg;
     public int id;
-    public boolean field_22511 = true;
-    public boolean field_22512 = true;
-    protected boolean field_22513;
+    public boolean active = true;
+    public boolean visible = true;
+    protected boolean isHovered;
 
     public ButtonWidget(int var1, int var2, int var3, String var4) {
         this(var1, var2, var3, 200, 20, var4);
@@ -32,14 +32,14 @@ public class ButtonWidget extends DrawableHelper {
         this.id = var1;
         this.x = var2;
         this.y = var3;
-        this.field_22508 = var4;
-        this.field_22509 = var5;
-        this.field_22510 = var6;
+        this.width = var4;
+        this.height = var5;
+        this.msg = var6;
     }
 
-    protected int method_21889(boolean var1) {
+    protected int getYImage(boolean var1) {
         byte var2 = 1;
-        if (!this.field_22511) {
+        if (!this.active) {
             var2 = 0;
         } else if (var1) {
             var2 = 2;
@@ -48,53 +48,57 @@ public class ButtonWidget extends DrawableHelper {
         return var2;
     }
 
-    public void method_21887(MinecraftClient var1, int var2, int var3) {
-        if (this.field_22512) {
+    public void render(MinecraftClient var1, int var2, int var3) {
+        if (this.visible) {
             TextRenderer var4 = var1.textRenderer;
-            var1.getTextureManager().bindTexture(field_22507);
+            var1.getTextureManager().bindTexture(WIDGETS_LOCATION);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            this.field_22513 = var2 >= this.x && var3 >= this.y && var2 < this.x + this.field_22508 && var3 < this.y + this.field_22509;
-            int var5 = this.method_21889(this.field_22513);
+            this.isHovered = var2 >= this.x && var3 >= this.y && var2 < this.x + this.width && var3 < this.y + this.height;
+            int var5 = this.getYImage(this.isHovered);
             GL11.glEnable(3042);
             GLX.glBlendFuncSeparate(770, 771, 1, 0);
             GL11.glBlendFunc(770, 771);
-            this.method_21883(this.x, this.y, 0, 46 + var5 * 20, this.field_22508 / 2, this.field_22509);
-            this.method_21883(this.x + this.field_22508 / 2, this.y, 200 - this.field_22508 / 2, 46 + var5 * 20, this.field_22508 / 2, this.field_22509);
-            this.method_21892(var1, var2, var3);
+            this.blit(this.x, this.y, 0, 46 + var5 * 20, this.width / 2, this.height);
+            this.blit(this.x + this.width / 2, this.y, 200 - this.width / 2, 46 + var5 * 20, this.width / 2, this.height);
+            this.renderBg(var1, var2, var3);
             int var6 = 14737632;
-            if (!this.field_22511) {
+            if (!this.active) {
                 var6 = 10526880;
-            } else if (this.field_22513) {
+            } else if (this.isHovered) {
                 var6 = 16777120;
             }
 
-            this.method_21881(var4, this.field_22510, this.x + this.field_22508 / 2, this.y + (this.field_22509 - 8) / 2, var6);
+            this.drawCenteredString(var4, this.msg, this.x + this.width / 2, this.y + (this.height - 8) / 2, var6);
         }
     }
 
-    protected void method_21892(MinecraftClient var1, int var2, int var3) {
+    protected void renderBg(MinecraftClient var1, int var2, int var3) {
     }
 
-    public void method_21886(int var1, int var2) {
+    public void released(int var1, int var2) {
     }
 
-    public boolean method_21893(MinecraftClient var1, int var2, int var3) {
-        return this.field_22511 && this.field_22512 && var2 >= this.x && var3 >= this.y && var2 < this.x + this.field_22508 && var3 < this.y + this.field_22509;
+    public boolean clicked(MinecraftClient var1, int var2, int var3) {
+        return this.active && this.visible && var2 >= this.x && var3 >= this.y && var2 < this.x + this.width && var3 < this.y + this.height;
     }
 
-    public boolean method_21885() {
-        return this.field_22513;
+    public boolean isHovered() {
+        return this.isHovered;
     }
 
-    public void method_21891(int var1, int var2) {
+    public void renderToolTip(int var1, int var2) {
     }
 
-    public void method_21888(SoundManager var1) {
+    public void playDownSound(SoundManager var1) {
         var1.play(PositionedSoundInstance.master(new Identifier("gui.button.press"), 1.0F));
     }
 
-    public int method_21890() {
-        return this.field_22508;
+    public int getWidth() {
+        return this.width;
+    }
+
+    public int getHeight() {
+        return this.height;
     }
 }
 

@@ -27,17 +27,17 @@ public class SignEditScreen extends Screen {
     }
 
     @Override
-    public void method_21947() {
-        this.field_22537.clear();
+    public void init() {
+        this.buttons.clear();
         Keyboard.enableRepeatEvents(true);
-        this.field_22537.add(this.doneButton = new ButtonWidget(0, this.field_22535 / 2 - 100, this.field_22536 / 4 + 120, I18n.translate("gui.done")));
+        this.buttons.add(this.doneButton = new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 120, I18n.translate("gui.done")));
         this.sign.setEditable(false);
     }
 
     @Override
-    public void method_21933() {
+    public void removed() {
         Keyboard.enableRepeatEvents(false);
-        ClientPlayNetworkHandler var1 = this.field_22534.getNetworkHandler();
+        ClientPlayNetworkHandler var1 = this.minecraft.getNetworkHandler();
         if (var1 != null) {
             var1.sendPacket(new UpdateSignC2SPacket(this.sign.x, this.sign.y, this.sign.z, this.sign.field_560));
         }
@@ -46,22 +46,22 @@ public class SignEditScreen extends Screen {
     }
 
     @Override
-    public void method_21936() {
+    public void tick() {
         this.ticksSinceOpened++;
     }
 
     @Override
-    protected void method_21930(ButtonWidget var1) {
-        if (var1.field_22511) {
+    protected void buttonClicked(ButtonWidget var1) {
+        if (var1.active) {
             if (var1.id == 0) {
                 this.sign.markDirty();
-                this.field_22534.setScreen(null);
+                this.minecraft.setScreen(null);
             }
         }
     }
 
     @Override
-    protected void method_21924(char var1, int var2) {
+    protected void keyPressed(char var1, int var2) {
         if (var2 == 200) {
             this.currentRow = this.currentRow - 1 & 3;
         }
@@ -79,16 +79,16 @@ public class SignEditScreen extends Screen {
         }
 
         if (var2 == 1) {
-            this.method_21930(this.doneButton);
+            this.buttonClicked(this.doneButton);
         }
     }
 
     @Override
-    public void method_21925(int var1, int var2, float var3) {
-        this.method_21946();
-        this.method_21881(this.field_22540, I18n.translate("sign.edit"), this.field_22535 / 2, 40, 16777215);
+    public void render(int var1, int var2, float var3) {
+        this.renderBackground();
+        this.drawCenteredString(this.font, I18n.translate("sign.edit"), this.width / 2, 40, 16777215);
         GL11.glPushMatrix();
-        GL11.glTranslatef(this.field_22535 / 2, 0.0F, 50.0F);
+        GL11.glTranslatef(this.width / 2, 0.0F, 50.0F);
         float var4 = 93.75F;
         GL11.glScalef(-var4, -var4, -var4);
         GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
@@ -123,7 +123,7 @@ public class SignEditScreen extends Screen {
         BlockEntityRenderDispatcher.INSTANCE.renderBlockEntity(this.sign, -0.5, -0.75, -0.5, 0.0F);
         this.sign.lineBeingEdited = -1;
         GL11.glPopMatrix();
-        super.method_21925(var1, var2, var3);
+        super.render(var1, var2, var3);
     }
 }
 

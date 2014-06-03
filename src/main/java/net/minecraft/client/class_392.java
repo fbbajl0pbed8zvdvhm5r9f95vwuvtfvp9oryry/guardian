@@ -14,45 +14,45 @@ import net.minecraft.world.level.storage.LevelSummary;
 @Environment(EnvType.CLIENT)
 class class_392 extends ListWidget {
     public class_392(SelectWorldScreen var1) {
-        super(var1.field_22534, var1.field_22535, var1.field_22536, 32, var1.field_22536 - 64, 36);
+        super(var1.minecraft, var1.width, var1.height, 32, var1.height - 64, 36);
         this.field_1275 = var1;
     }
 
     @Override
-    protected int method_21905() {
+    protected int getItemCount() {
         return SelectWorldScreen.method_1073(this.field_1275).size();
     }
 
     @Override
-    protected void method_21901(int var1, boolean var2, int var3, int var4) {
+    protected void selectItem(int var1, boolean var2, int var3, int var4) {
         SelectWorldScreen.method_1074(this.field_1275, var1);
-        boolean var5 = SelectWorldScreen.method_1075(this.field_1275) >= 0 && SelectWorldScreen.method_1075(this.field_1275) < this.method_21905();
-        SelectWorldScreen.method_1076(this.field_1275).field_22511 = var5;
-        SelectWorldScreen.method_1078(this.field_1275).field_22511 = var5;
-        SelectWorldScreen.method_1080(this.field_1275).field_22511 = var5;
-        SelectWorldScreen.method_4260(this.field_1275).field_22511 = var5;
+        boolean var5 = SelectWorldScreen.method_1075(this.field_1275) >= 0 && SelectWorldScreen.method_1075(this.field_1275) < this.getItemCount();
+        SelectWorldScreen.method_1076(this.field_1275).active = var5;
+        SelectWorldScreen.method_1078(this.field_1275).active = var5;
+        SelectWorldScreen.method_1080(this.field_1275).active = var5;
+        SelectWorldScreen.method_4260(this.field_1275).active = var5;
         if (var2 && var5) {
             this.field_1275.joinWorld(var1);
         }
     }
 
     @Override
-    protected boolean method_21895(int var1) {
+    protected boolean isSelectedItem(int var1) {
         return var1 == SelectWorldScreen.method_1075(this.field_1275);
     }
 
     @Override
-    protected int method_21914() {
+    protected int getMaxPosition() {
         return SelectWorldScreen.method_1073(this.field_1275).size() * 36;
     }
 
     @Override
-    protected void method_21894() {
-        this.field_1275.method_21946();
+    protected void renderBackground() {
+        this.field_1275.renderBackground();
     }
 
     @Override
-    protected void method_21899(int var1, int var2, int var3, int var4, Tessellator var5, int var6, int var7) {
+    protected void renderItem(int var1, int var2, int var3, int var4, Tessellator var5, int var6, int var7) {
         LevelSummary var8 = (LevelSummary)SelectWorldScreen.method_1073(this.field_1275).get(var1);
         String var9 = var8.getDisplayName();
         if (var9 == null || MathHelper.isEmpty(var9)) {
@@ -76,9 +76,9 @@ class class_392 extends ListWidget {
             }
         }
 
-        this.field_1275.method_21884(this.field_1275.field_22540, var9, var2 + 2, var3 + 1, 16777215);
-        this.field_1275.method_21884(this.field_1275.field_22540, var10, var2 + 2, var3 + 12, 8421504);
-        this.field_1275.method_21884(this.field_1275.field_22540, var11, var2 + 2, var3 + 12 + 10, 8421504);
+        this.field_1275.drawString(this.field_1275.font, var9, var2 + 2, var3 + 1, 16777215);
+        this.field_1275.drawString(this.field_1275.font, var10, var2 + 2, var3 + 12, 8421504);
+        this.field_1275.drawString(this.field_1275.font, var11, var2 + 2, var3 + 12 + 10, 8421504);
     }
 }
 

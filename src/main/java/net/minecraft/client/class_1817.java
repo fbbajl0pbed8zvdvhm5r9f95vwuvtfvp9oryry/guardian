@@ -16,10 +16,10 @@ class class_1817 extends ListWidget {
     private final List field_7796;
 
     public class_1817(StatsScreen var1) {
-        super(StatsScreen.method_6764(var1), var1.field_22535, var1.field_22536, 32, var1.field_22536 - 64, StatsScreen.method_6765(var1).fontHeight * 4);
+        super(StatsScreen.method_6764(var1), var1.width, var1.height, 32, var1.height - 64, StatsScreen.method_6765(var1).fontHeight * 4);
         this.field_7795 = var1;
         this.field_7796 = new ArrayList();
-        this.method_21903(false);
+        this.setRenderSelection(false);
 
         for (class_868 var3 : EntityType.field_3267.values()) {
             if (StatsScreen.method_1106(var1).getStatLevel(var3.field_9082) > 0 || StatsScreen.method_1106(var1).getStatLevel(var3.field_9083) > 0) {
@@ -29,31 +29,31 @@ class class_1817 extends ListWidget {
     }
 
     @Override
-    protected int method_21905() {
+    protected int getItemCount() {
         return this.field_7796.size();
     }
 
     @Override
-    protected void method_21901(int var1, boolean var2, int var3, int var4) {
+    protected void selectItem(int var1, boolean var2, int var3, int var4) {
     }
 
     @Override
-    protected boolean method_21895(int var1) {
+    protected boolean isSelectedItem(int var1) {
         return false;
     }
 
     @Override
-    protected int method_21914() {
-        return this.method_21905() * StatsScreen.method_6766(this.field_7795).fontHeight * 4;
+    protected int getMaxPosition() {
+        return this.getItemCount() * StatsScreen.method_6766(this.field_7795).fontHeight * 4;
     }
 
     @Override
-    protected void method_21894() {
-        this.field_7795.method_21946();
+    protected void renderBackground() {
+        this.field_7795.renderBackground();
     }
 
     @Override
-    protected void method_21899(int var1, int var2, int var3, int var4, Tessellator var5, int var6, int var7) {
+    protected void renderItem(int var1, int var2, int var3, int var4, Tessellator var5, int var6, int var7) {
         class_868 var8 = (class_868)this.field_7796.get(var1);
         String var9 = I18n.translate("entity." + EntityType.getEntityName(var8.field_3273) + ".name");
         int var10 = StatsScreen.method_1106(this.field_7795).getStatLevel(var8.field_9082);
@@ -68,9 +68,9 @@ class class_1817 extends ListWidget {
             var13 = I18n.translate("stat.entityKilledBy.none", var9);
         }
 
-        this.field_7795.method_21884(StatsScreen.method_6767(this.field_7795), var9, var2 + 2 - 10, var3 + 1, 16777215);
+        this.field_7795.drawString(StatsScreen.method_6767(this.field_7795), var9, var2 + 2 - 10, var3 + 1, 16777215);
         this.field_7795
-            .method_21884(
+            .drawString(
                 StatsScreen.method_6768(this.field_7795),
                 var12,
                 var2 + 2,
@@ -78,7 +78,7 @@ class class_1817 extends ListWidget {
                 var10 == 0 ? 6316128 : 9474192
             );
         this.field_7795
-            .method_21884(
+            .drawString(
                 StatsScreen.method_6770(this.field_7795),
                 var13,
                 var2 + 2,

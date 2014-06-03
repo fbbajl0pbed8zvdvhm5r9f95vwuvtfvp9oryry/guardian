@@ -2,6 +2,7 @@ package net.minecraft;
 
 import com.google.common.collect.Maps;
 import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.minecraft.InsecureTextureException;
 import java.util.HashMap;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -23,11 +24,14 @@ class class_1888 implements Runnable {
 
         try {
             var1.putAll(PlayerSkinProvider.method_7041(this.field_8129).getTextures(this.field_8126, this.field_8127));
-        } catch (Throwable var4) {
-            GameProfile var3 = PlayerSkinProvider.method_7041(this.field_8129).fillProfileProperties(this.field_8126, false);
-            if (var3.getName().equals(this.field_8126.getName()) && this.field_8126.getId().equals(var3.getId())) {
-                var1.putAll(PlayerSkinProvider.method_7041(this.field_8129).getTextures(var3, false));
-            }
+        } catch (InsecureTextureException var3) {
+        }
+
+        if (var1.isEmpty() && this.field_8126.getId().equals(MinecraftClient.getInstance().getSession().getProfile().getId())) {
+            var1.putAll(
+                PlayerSkinProvider.method_7041(this.field_8129)
+                    .getTextures(PlayerSkinProvider.method_7041(this.field_8129).fillProfileProperties(this.field_8126, false), false)
+            );
         }
 
         MinecraftClient.getInstance().method_6635(new class_1889(this, var1));

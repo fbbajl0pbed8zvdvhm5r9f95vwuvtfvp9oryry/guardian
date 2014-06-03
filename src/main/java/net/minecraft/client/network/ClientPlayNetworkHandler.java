@@ -2,8 +2,6 @@ package net.minecraft.client.network;
 
 import com.google.common.base.Charsets;
 import com.mojang.authlib.GameProfile;
-import com.mojang.authlib.minecraft.InsecureTextureException;
-import com.mojang.authlib.minecraft.InsecureTextureException.OutdatedTextureException;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import java.io.ByteArrayInputStream;
@@ -36,7 +34,6 @@ import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.class_1846;
 import net.minecraft.client.class_482;
-import net.minecraft.client.class_5014;
 import net.minecraft.client.gui.StatsListener;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.gui.screen.ConfirmScreen;
@@ -173,6 +170,8 @@ import net.minecraft.network.packet.s2c.play.TeamS2CPacket;
 import net.minecraft.network.packet.s2c.play.UpdateSignS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldTimeUpdateS2CPacket;
+import net.minecraft.realms.DisconnectedOnlineScreen;
+import net.minecraft.realms.RealmsScreen;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardCriterion;
 import net.minecraft.scoreboard.ScoreboardObjective;
@@ -403,20 +402,6 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
         float var8 = var1.getYaw() * 360 / 256.0F;
         float var9 = var1.getPitch() * 360 / 256.0F;
         GameProfile var10 = var1.method_7663();
-        if (this.world.getPlayerByUuid(var10.getId()) != null) {
-            this.connection.disconnect(new TranslatableText("disconnect.genericReason", "Server sent invalid player data."));
-        }
-
-        if (this.connection.method_22353() && this.client.getCurrentServerEntry() != null && !this.client.getCurrentServerEntry().isLocal()) {
-            try {
-                this.client.getSessionService().getTextures(var10, true);
-            } catch (InsecureTextureException var14) {
-                if (!(var14 instanceof OutdatedTextureException)) {
-                    this.connection.disconnect(new TranslatableText("disconnect.genericReason", "Outdated server! Pretending to be 1.7.8"));
-                }
-            }
-        }
-
         OtherClientPlayerEntity var11 = new OtherClientPlayerEntity(this.client.world, var1.method_7663());
         var11.prevX = var11.prevTickX = var11.trackedX = var1.getX();
         var11.prevY = var11.prevTickY = var11.trackedY = var1.getY();
@@ -570,7 +555,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
     public void onDisconnected(Text var1) {
         this.client.connect(null);
         if (this.loginScreen != null) {
-            this.client.setScreen(new class_5014(this.loginScreen, "disconnect.lost", var1));
+            this.client.setScreen(new DisconnectedOnlineScreen((RealmsScreen)this.loginScreen, "disconnect.lost", var1));
         } else {
             this.client.setScreen(new DisconnectedScreen(new MultiplayerScreen(new TitleScreen()), "disconnect.lost", var1));
         }

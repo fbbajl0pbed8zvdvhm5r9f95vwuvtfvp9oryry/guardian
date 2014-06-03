@@ -39,12 +39,12 @@ public class ResourcePackScreen extends Screen {
     }
 
     @Override
-    public void method_21947() {
-        this.field_22537.add(new OptionButtonWidget(2, this.field_22535 / 2 - 154, this.field_22536 - 48, I18n.translate("resourcePack.openFolder")));
-        this.field_22537.add(new OptionButtonWidget(1, this.field_22535 / 2 + 4, this.field_22536 - 48, I18n.translate("gui.done")));
+    public void init() {
+        this.buttons.add(new OptionButtonWidget(2, this.width / 2 - 154, this.height - 48, I18n.translate("resourcePack.openFolder")));
+        this.buttons.add(new OptionButtonWidget(1, this.width / 2 + 4, this.height - 48, I18n.translate("gui.done")));
         this.availablePackList = new ArrayList();
         this.selectedPackList = new ArrayList();
-        ResourcePackLoader var1 = this.field_22534.getResourcePackLoader();
+        ResourcePackLoader var1 = this.minecraft.getResourcePackLoader();
         var1.initResourcePacks();
         ArrayList var2 = Lists.newArrayList(var1.getAvailableResourcePacks());
         var2.removeAll(var1.getSelectedResourcePacks());
@@ -58,12 +58,12 @@ public class ResourcePackScreen extends Screen {
         }
 
         this.selectedPackList.add(new DefaultResourcePackEntryWidget(this));
-        this.availablePacks = new AvailableResourcePackListWidget(this.field_22534, 200, this.field_22536, this.availablePackList);
-        this.availablePacks.method_21919(this.field_22535 / 2 - 4 - 200);
-        this.availablePacks.method_21913(7, 8);
-        this.selectedPacks = new SelectedResourcePackListWidget(this.field_22534, 200, this.field_22536, this.selectedPackList);
-        this.selectedPacks.method_21919(this.field_22535 / 2 + 4);
-        this.selectedPacks.method_21913(7, 8);
+        this.availablePacks = new AvailableResourcePackListWidget(this.minecraft, 200, this.height, this.availablePackList);
+        this.availablePacks.setLeftPos(this.width / 2 - 4 - 200);
+        this.availablePacks.init(7, 8);
+        this.selectedPacks = new SelectedResourcePackListWidget(this.minecraft, 200, this.height, this.selectedPackList);
+        this.selectedPacks.setLeftPos(this.width / 2 + 4);
+        this.selectedPacks.init(7, 8);
     }
 
     public boolean isPackSelected(ResourcePackWidget var1) {
@@ -83,10 +83,10 @@ public class ResourcePackScreen extends Screen {
     }
 
     @Override
-    protected void method_21930(ButtonWidget var1) {
-        if (var1.field_22511) {
+    protected void buttonClicked(ButtonWidget var1) {
+        if (var1.active) {
             if (var1.id == 2) {
-                File var2 = this.field_22534.getResourcePackLoader().getResourcePackDir();
+                File var2 = this.minecraft.getResourcePackLoader().getResourcePackDir();
                 String var3 = var2.getAbsolutePath();
                 if (Util.method_6318() == OperatingSystem.OSX) {
                     try {
@@ -132,40 +132,40 @@ public class ResourcePackScreen extends Screen {
                 }
 
                 Collections.reverse(var10);
-                this.field_22534.getResourcePackLoader().setSelectedResourcePacks(var10);
-                this.field_22534.options.resourcePacks.clear();
+                this.minecraft.getResourcePackLoader().setSelectedResourcePacks(var10);
+                this.minecraft.options.resourcePacks.clear();
 
                 for (class_1659 var15 : var10) {
-                    this.field_22534.options.resourcePacks.add(var15.method_5914());
+                    this.minecraft.options.resourcePacks.add(var15.method_5914());
                 }
 
-                this.field_22534.options.save();
-                this.field_22534.reloadResources();
-                this.field_22534.setScreen(this.parent);
+                this.minecraft.options.save();
+                this.minecraft.reloadResources();
+                this.minecraft.setScreen(this.parent);
             }
         }
     }
 
     @Override
-    protected void method_21926(int var1, int var2, int var3) {
-        super.method_21926(var1, var2, var3);
+    protected void mouseClicked(int var1, int var2, int var3) {
+        super.mouseClicked(var1, var2, var3);
         this.availablePacks.mouseClicked(var1, var2, var3);
         this.selectedPacks.mouseClicked(var1, var2, var3);
     }
 
     @Override
-    protected void method_21935(int var1, int var2, int var3) {
-        super.method_21935(var1, var2, var3);
+    protected void mouseReleased(int var1, int var2, int var3) {
+        super.mouseReleased(var1, var2, var3);
     }
 
     @Override
-    public void method_21925(int var1, int var2, float var3) {
-        this.method_21937(0);
-        this.availablePacks.method_21897(var1, var2, var3);
-        this.selectedPacks.method_21897(var1, var2, var3);
-        this.method_21881(this.field_22540, I18n.translate("resourcePack.title"), this.field_22535 / 2, 16, 16777215);
-        this.method_21881(this.field_22540, I18n.translate("resourcePack.folderInfo"), this.field_22535 / 2 - 77, this.field_22536 - 26, 8421504);
-        super.method_21925(var1, var2, var3);
+    public void render(int var1, int var2, float var3) {
+        this.renderDirtBackground(0);
+        this.availablePacks.render(var1, var2, var3);
+        this.selectedPacks.render(var1, var2, var3);
+        this.drawCenteredString(this.font, I18n.translate("resourcePack.title"), this.width / 2, 16, 16777215);
+        this.drawCenteredString(this.font, I18n.translate("resourcePack.folderInfo"), this.width / 2 - 77, this.height - 26, 8421504);
+        super.render(var1, var2, var3);
     }
 }
 

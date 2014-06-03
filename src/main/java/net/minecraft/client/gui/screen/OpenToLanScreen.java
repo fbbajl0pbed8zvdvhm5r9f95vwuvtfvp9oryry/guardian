@@ -22,30 +22,29 @@ public class OpenToLanScreen extends Screen {
     }
 
     @Override
-    public void method_21947() {
-        this.field_22537.clear();
-        this.field_22537.add(new ButtonWidget(101, this.field_22535 / 2 - 155, this.field_22536 - 28, 150, 20, I18n.translate("lanServer.start")));
-        this.field_22537.add(new ButtonWidget(102, this.field_22535 / 2 + 5, this.field_22536 - 28, 150, 20, I18n.translate("gui.cancel")));
-        this.field_22537.add(this.gameModeButton = new ButtonWidget(104, this.field_22535 / 2 - 155, 100, 150, 20, I18n.translate("selectWorld.gameMode")));
-        this.field_22537
-            .add(this.allowCommandsButton = new ButtonWidget(103, this.field_22535 / 2 + 5, 100, 150, 20, I18n.translate("selectWorld.allowCommands")));
+    public void init() {
+        this.buttons.clear();
+        this.buttons.add(new ButtonWidget(101, this.width / 2 - 155, this.height - 28, 150, 20, I18n.translate("lanServer.start")));
+        this.buttons.add(new ButtonWidget(102, this.width / 2 + 5, this.height - 28, 150, 20, I18n.translate("gui.cancel")));
+        this.buttons.add(this.gameModeButton = new ButtonWidget(104, this.width / 2 - 155, 100, 150, 20, I18n.translate("selectWorld.gameMode")));
+        this.buttons.add(this.allowCommandsButton = new ButtonWidget(103, this.width / 2 + 5, 100, 150, 20, I18n.translate("selectWorld.allowCommands")));
         this.updateButtonTexts();
     }
 
     private void updateButtonTexts() {
-        this.gameModeButton.field_22510 = I18n.translate("selectWorld.gameMode") + " " + I18n.translate("selectWorld.gameMode." + this.gameMode);
-        this.allowCommandsButton.field_22510 = I18n.translate("selectWorld.allowCommands") + " ";
+        this.gameModeButton.msg = I18n.translate("selectWorld.gameMode") + " " + I18n.translate("selectWorld.gameMode." + this.gameMode);
+        this.allowCommandsButton.msg = I18n.translate("selectWorld.allowCommands") + " ";
         if (this.allowCommands) {
-            this.allowCommandsButton.field_22510 = this.allowCommandsButton.field_22510 + I18n.translate("options.on");
+            this.allowCommandsButton.msg = this.allowCommandsButton.msg + I18n.translate("options.on");
         } else {
-            this.allowCommandsButton.field_22510 = this.allowCommandsButton.field_22510 + I18n.translate("options.off");
+            this.allowCommandsButton.msg = this.allowCommandsButton.msg + I18n.translate("options.off");
         }
     }
 
     @Override
-    protected void method_21930(ButtonWidget var1) {
+    protected void buttonClicked(ButtonWidget var1) {
         if (var1.id == 102) {
-            this.field_22534.setScreen(this.parent);
+            this.minecraft.setScreen(this.parent);
         } else if (var1.id == 104) {
             if (this.gameMode.equals("survival")) {
                 this.gameMode = "creative";
@@ -60,8 +59,8 @@ public class OpenToLanScreen extends Screen {
             this.allowCommands = !this.allowCommands;
             this.updateButtonTexts();
         } else if (var1.id == 101) {
-            this.field_22534.setScreen(null);
-            String var2 = this.field_22534.getServer().openToLAN(GameMode.setGameModeWithString(this.gameMode), this.allowCommands);
+            this.minecraft.setScreen(null);
+            String var2 = this.minecraft.getServer().openToLAN(GameMode.setGameModeWithString(this.gameMode), this.allowCommands);
             BaseText var3;
             if (var2 != null) {
                 var3 = new TranslatableText("commands.publish.started", var2);
@@ -69,16 +68,16 @@ public class OpenToLanScreen extends Screen {
                 var3 = new LiteralText("commands.publish.failed");
             }
 
-            this.field_22534.inGameHud.getChatHud().addMessage(var3);
+            this.minecraft.inGameHud.getChatHud().addMessage(var3);
         }
     }
 
     @Override
-    public void method_21925(int var1, int var2, float var3) {
-        this.method_21946();
-        this.method_21881(this.field_22540, I18n.translate("lanServer.title"), this.field_22535 / 2, 50, 16777215);
-        this.method_21881(this.field_22540, I18n.translate("lanServer.otherPlayers"), this.field_22535 / 2, 82, 16777215);
-        super.method_21925(var1, var2, var3);
+    public void render(int var1, int var2, float var3) {
+        this.renderBackground();
+        this.drawCenteredString(this.font, I18n.translate("lanServer.title"), this.width / 2, 50, 16777215);
+        this.drawCenteredString(this.font, I18n.translate("lanServer.otherPlayers"), this.width / 2, 82, 16777215);
+        super.render(var1, var2, var3);
     }
 }
 

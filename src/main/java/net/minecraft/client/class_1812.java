@@ -36,11 +36,11 @@ class class_1812 extends Thread {
             ConnectScreen.method_1212(this.field_7758)
                 .setPacketListener(
                     new ClientLoginNetworkHandler(
-                        ConnectScreen.method_1212(this.field_7758), this.field_7758.field_22534, ConnectScreen.method_5130(this.field_7758)
+                        ConnectScreen.method_1212(this.field_7758), this.field_7758.minecraft, ConnectScreen.method_5130(this.field_7758)
                     )
                 );
             ConnectScreen.method_1212(this.field_7758).send(new HandshakeC2SPacket(5, this.field_7756, this.field_7757, NetworkState.LOGIN));
-            ConnectScreen.method_1212(this.field_7758).send(new LoginHelloC2SPacket(this.field_7758.field_22534.getSession().getProfile()));
+            ConnectScreen.method_1212(this.field_7758).send(new LoginHelloC2SPacket(this.field_7758.minecraft.getSession().getProfile()));
         } catch (UnknownHostException var5) {
             if (ConnectScreen.method_1210(this.field_7758)) {
                 return;
@@ -48,7 +48,7 @@ class class_1812 extends Thread {
 
             ConnectScreen.method_6741().error("Couldn't connect to server", var5);
             this.field_7758
-                .field_22534
+                .minecraft
                 .setScreen(
                     new DisconnectedScreen(
                         ConnectScreen.method_5130(this.field_7758), "connect.failed", new TranslatableText("disconnect.genericReason", "Unknown host")
@@ -67,7 +67,7 @@ class class_1812 extends Thread {
             }
 
             this.field_7758
-                .field_22534
+                .minecraft
                 .setScreen(
                     new DisconnectedScreen(ConnectScreen.method_5130(this.field_7758), "connect.failed", new TranslatableText("disconnect.genericReason", var3))
                 );

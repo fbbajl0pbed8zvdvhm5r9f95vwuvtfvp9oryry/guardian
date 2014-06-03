@@ -36,22 +36,21 @@ public class ChatOptionsScreen extends Screen {
     }
 
     @Override
-    public void method_21947() {
+    public void init() {
         int var1 = 0;
         this.title = I18n.translate("options.chat.title");
         this.field_5058 = I18n.translate("options.multiplayer.title");
 
         for (GameOption var5 : field_1062) {
             if (var5.method_879()) {
-                this.field_22537
-                    .add(new OptionSliderWidget(var5.method_882(), this.field_22535 / 2 - 155 + var1 % 2 * 160, this.field_22536 / 6 + 24 * (var1 >> 1), var5));
+                this.buttons.add(new OptionSliderWidget(var5.method_882(), this.width / 2 - 155 + var1 % 2 * 160, this.height / 6 + 24 * (var1 >> 1), var5));
             } else {
-                this.field_22537
+                this.buttons
                     .add(
                         new OptionButtonWidget(
                             var5.method_882(),
-                            this.field_22535 / 2 - 155 + var1 % 2 * 160,
-                            this.field_22536 / 6 + 24 * (var1 >> 1),
+                            this.width / 2 - 155 + var1 % 2 * 160,
+                            this.height / 6 + 24 * (var1 >> 1),
                             var5,
                             this.options.getStringOption(var5)
                         )
@@ -65,22 +64,19 @@ public class ChatOptionsScreen extends Screen {
             var1++;
         }
 
-        this.field_5059 = this.field_22536 / 6 + 24 * (var1 >> 1);
+        this.field_5059 = this.height / 6 + 24 * (var1 >> 1);
         var1 += 2;
 
         for (GameOption var10 : field_5057) {
             if (var10.method_879()) {
-                this.field_22537
-                    .add(
-                        new OptionSliderWidget(var10.method_882(), this.field_22535 / 2 - 155 + var1 % 2 * 160, this.field_22536 / 6 + 24 * (var1 >> 1), var10)
-                    );
+                this.buttons.add(new OptionSliderWidget(var10.method_882(), this.width / 2 - 155 + var1 % 2 * 160, this.height / 6 + 24 * (var1 >> 1), var10));
             } else {
-                this.field_22537
+                this.buttons
                     .add(
                         new OptionButtonWidget(
                             var10.method_882(),
-                            this.field_22535 / 2 - 155 + var1 % 2 * 160,
-                            this.field_22536 / 6 + 24 * (var1 >> 1),
+                            this.width / 2 - 155 + var1 % 2 * 160,
+                            this.height / 6 + 24 * (var1 >> 1),
                             var10,
                             this.options.getStringOption(var10)
                         )
@@ -90,30 +86,30 @@ public class ChatOptionsScreen extends Screen {
             var1++;
         }
 
-        this.field_22537.add(new ButtonWidget(200, this.field_22535 / 2 - 100, this.field_22536 / 6 + 168, I18n.translate("gui.done")));
+        this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 168, I18n.translate("gui.done")));
     }
 
     @Override
-    protected void method_21930(ButtonWidget var1) {
-        if (var1.field_22511) {
+    protected void buttonClicked(ButtonWidget var1) {
+        if (var1.active) {
             if (var1.id < 100 && var1 instanceof OptionButtonWidget) {
                 this.options.setOption(((OptionButtonWidget)var1).method_1088(), 1);
-                var1.field_22510 = this.options.getStringOption(GameOption.method_880(var1.id));
+                var1.msg = this.options.getStringOption(GameOption.method_880(var1.id));
             }
 
             if (var1.id == 200) {
-                this.field_22534.options.save();
-                this.field_22534.setScreen(this.parent);
+                this.minecraft.options.save();
+                this.minecraft.setScreen(this.parent);
             }
         }
     }
 
     @Override
-    public void method_21925(int var1, int var2, float var3) {
-        this.method_21946();
-        this.method_21881(this.field_22540, this.title, this.field_22535 / 2, 20, 16777215);
-        this.method_21881(this.field_22540, this.field_5058, this.field_22535 / 2, this.field_5059 + 7, 16777215);
-        super.method_21925(var1, var2, var3);
+    public void render(int var1, int var2, float var3) {
+        this.renderBackground();
+        this.drawCenteredString(this.font, this.title, this.width / 2, 20, 16777215);
+        this.drawCenteredString(this.font, this.field_5058, this.width / 2, this.field_5059 + 7, 16777215);
+        super.render(var1, var2, var3);
     }
 }
 

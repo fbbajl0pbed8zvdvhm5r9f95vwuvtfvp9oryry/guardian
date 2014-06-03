@@ -14,7 +14,7 @@ public class OptionPairWidget extends EntryListWidget {
 
     public OptionPairWidget(MinecraftClient var1, int var2, int var3, int var4, int var5, int var6, GameOption... var7) {
         super(var1, var2, var3, var4, var5, var6);
-        this.field_22516 = false;
+        this.centerListVertically = false;
 
         for (byte var8 = 0; var8 < var7.length; var8 += 2) {
             GameOption var9 = var7[var8];
@@ -41,18 +41,18 @@ public class OptionPairWidget extends EntryListWidget {
     }
 
     @Override
-    protected int method_21905() {
+    protected int getItemCount() {
         return this.entries.size();
     }
 
     @Override
-    public int method_21909() {
+    public int getRowWidth() {
         return 400;
     }
 
     @Override
-    protected int method_21912() {
-        return super.method_21912() + 32;
+    protected int getScrollbarPosition() {
+        return super.getScrollbarPosition() + 32;
     }
 }
 

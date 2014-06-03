@@ -36,38 +36,38 @@ public class ConfirmScreen extends Screen {
     }
 
     @Override
-    public void method_21947() {
-        this.field_22537.add(new OptionButtonWidget(0, this.field_22535 / 2 - 155, this.field_22536 / 6 + 96, this.yesText));
-        this.field_22537.add(new OptionButtonWidget(1, this.field_22535 / 2 - 155 + 160, this.field_22536 / 6 + 96, this.noText));
+    public void init() {
+        this.buttons.add(new OptionButtonWidget(0, this.width / 2 - 155, this.height / 6 + 96, this.yesText));
+        this.buttons.add(new OptionButtonWidget(1, this.width / 2 - 155 + 160, this.height / 6 + 96, this.noText));
     }
 
     @Override
-    protected void method_21930(ButtonWidget var1) {
+    protected void buttonClicked(ButtonWidget var1) {
         this.consumer.confirmResult(var1.id == 0, this.identifier);
     }
 
     @Override
-    public void method_21925(int var1, int var2, float var3) {
-        this.method_21946();
-        this.method_21881(this.field_22540, this.title, this.field_22535 / 2, 70, 16777215);
-        this.method_21881(this.field_22540, this.subtitle, this.field_22535 / 2, 90, 16777215);
-        super.method_21925(var1, var2, var3);
+    public void render(int var1, int var2, float var3) {
+        this.renderBackground();
+        this.drawCenteredString(this.font, this.title, this.width / 2, 70, 16777215);
+        this.drawCenteredString(this.font, this.subtitle, this.width / 2, 90, 16777215);
+        super.render(var1, var2, var3);
     }
 
     public void disableButtons(int var1) {
         this.buttonEnableTimer = var1;
 
-        for (ButtonWidget var3 : this.field_22537) {
-            var3.field_22511 = false;
+        for (ButtonWidget var3 : this.buttons) {
+            var3.active = false;
         }
     }
 
     @Override
-    public void method_21936() {
-        super.method_21936();
+    public void tick() {
+        super.tick();
         if (--this.buttonEnableTimer == 0) {
-            for (ButtonWidget var2 : this.field_22537) {
-                var2.field_22511 = true;
+            for (ButtonWidget var2 : this.buttons) {
+                var2.active = true;
             }
         }
     }

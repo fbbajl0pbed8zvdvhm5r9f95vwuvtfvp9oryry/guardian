@@ -366,7 +366,7 @@ public class MinecraftClient implements Snoopable {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.7.8");
+        Display.setTitle("Minecraft 1.7.10-pre1");
         LOGGER.info("LWJGL Version: " + Sys.getVersion());
         OperatingSystem var1 = Util.method_6318();
         if (var1 != OperatingSystem.OSX) {
@@ -636,7 +636,7 @@ public class MinecraftClient implements Snoopable {
 
     public void setScreen(Screen var1) {
         if (this.currentScreen != null) {
-            this.currentScreen.method_21933();
+            this.currentScreen.removed();
         }
 
         if (var1 == null && this.world == null) {
@@ -656,7 +656,7 @@ public class MinecraftClient implements Snoopable {
             Window var2 = new Window(this, this.width, this.height);
             int var3 = var2.getWidth();
             int var4 = var2.getHeight();
-            var1.method_21929(this, var3, var4);
+            var1.init(this, var3, var4);
             this.skipGameRender = false;
         } else {
             this.soundManager.resumeAll();
@@ -836,7 +836,7 @@ public class MinecraftClient implements Snoopable {
         this.profiler.pop();
         this.setGlErrorMessage("Post render");
         this.fpsCounter++;
-        this.paused = this.isInSingleplayer() && this.currentScreen != null && this.currentScreen.method_21940() && !this.server.isPublished();
+        this.paused = this.isInSingleplayer() && this.currentScreen != null && this.currentScreen.isPauseScreen() && !this.server.isPublished();
 
         while (getTime() >= this.time + 1000L) {
             currentFps = this.fpsCounter;
@@ -1210,7 +1210,7 @@ public class MinecraftClient implements Snoopable {
             Window var3 = new Window(this, var1, var2);
             int var4 = var3.getWidth();
             int var5 = var3.getHeight();
-            this.currentScreen.method_21929(this, var4, var5);
+            this.currentScreen.init(this, var4, var5);
         }
 
         this.loadingScreenRenderer = new LoadingScreenRenderer(this);
@@ -1270,7 +1270,7 @@ public class MinecraftClient implements Snoopable {
 
         if (this.currentScreen != null) {
             try {
-                this.currentScreen.method_21942();
+                this.currentScreen.updateEvents();
             } catch (Throwable var6) {
                 CrashReport var2 = CrashReport.create(var6, "Updating screen events");
                 CrashReportSection var3 = var2.addElement("Affected screen");
@@ -1280,7 +1280,7 @@ public class MinecraftClient implements Snoopable {
 
             if (this.currentScreen != null) {
                 try {
-                    this.currentScreen.method_21936();
+                    this.currentScreen.tick();
                 } catch (Throwable var5) {
                     CrashReport var14 = CrashReport.create(var5, "Ticking screen");
                     CrashReportSection var17 = var14.addElement("Affected screen");
@@ -1290,7 +1290,7 @@ public class MinecraftClient implements Snoopable {
             }
         }
 
-        if (this.currentScreen == null || this.currentScreen.field_22539) {
+        if (this.currentScreen == null || this.currentScreen.passEvents) {
             this.profiler.swap("mouse");
 
             while (Mouse.next()) {
@@ -1323,7 +1323,7 @@ public class MinecraftClient implements Snoopable {
                             this.closeScreen();
                         }
                     } else if (this.currentScreen != null) {
-                        this.currentScreen.method_21938();
+                        this.currentScreen.mouseEvent();
                     }
                 }
             }
@@ -1359,7 +1359,7 @@ public class MinecraftClient implements Snoopable {
                     }
 
                     if (this.currentScreen != null) {
-                        this.currentScreen.method_21943();
+                        this.currentScreen.keyboardEvent();
                     } else {
                         if (Keyboard.getEventKey() == 1) {
                             this.openGameMenuScreen();
@@ -1402,7 +1402,7 @@ public class MinecraftClient implements Snoopable {
 
                         if (Keyboard.getEventKey() == 61) {
                             this.options.debugEnabled = !this.options.debugEnabled;
-                            this.options.debugProfilerEnabled = Screen.method_21945();
+                            this.options.debugProfilerEnabled = Screen.hasShiftDown();
                         }
 
                         if (this.options.togglePerspectiveKey.wasPressed()) {
@@ -1449,7 +1449,7 @@ public class MinecraftClient implements Snoopable {
             }
 
             while (this.options.dropKey.wasPressed()) {
-                this.field_3805.dropSelectedItem(Screen.method_21944());
+                this.field_3805.dropSelectedItem(Screen.hasControlDown());
             }
 
             while (this.options.chatKey.wasPressed() && var13) {

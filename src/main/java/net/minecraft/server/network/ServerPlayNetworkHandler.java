@@ -137,8 +137,11 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketListener {
             this.creativeItemDropThreshold--;
         }
 
-        this.server.profiler.swap("playerTick");
-        this.server.profiler.pop();
+        if (this.player.getLastActionTime() > 0L
+            && this.server.getPlayerIdleTimeout() > 0
+            && MinecraftServer.getTimeMillis() - this.player.getLastActionTime() > this.server.getPlayerIdleTimeout() * 1000 * 60) {
+            this.disconnect("You have been idle for too long!");
+        }
     }
 
     public ClientConnection getConnection() {

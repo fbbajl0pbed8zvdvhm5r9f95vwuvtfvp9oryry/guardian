@@ -18,7 +18,7 @@ public class LanScanWidget implements class_1803 {
             .textRenderer
             .draw(
                 I18n.translate("lanServer.scanning"),
-                this.client.currentScreen.field_22535 / 2 - this.client.textRenderer.getStringWidth(I18n.translate("lanServer.scanning")) / 2,
+                this.client.currentScreen.width / 2 - this.client.textRenderer.getStringWidth(I18n.translate("lanServer.scanning")) / 2,
                 var10,
                 16777215
             );
@@ -40,7 +40,7 @@ public class LanScanWidget implements class_1803 {
             .textRenderer
             .draw(
                 var11,
-                this.client.currentScreen.field_22535 / 2 - this.client.textRenderer.getStringWidth(var11) / 2,
+                this.client.currentScreen.width / 2 - this.client.textRenderer.getStringWidth(var11) / 2,
                 var10 + this.client.textRenderer.fontHeight,
                 8421504
             );

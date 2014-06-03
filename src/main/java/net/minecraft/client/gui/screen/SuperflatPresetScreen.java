@@ -37,74 +37,72 @@ public class SuperflatPresetScreen extends Screen {
     }
 
     @Override
-    public void method_21947() {
-        this.field_22537.clear();
+    public void init() {
+        this.buttons.clear();
         Keyboard.enableRepeatEvents(true);
         this.title = I18n.translate("createWorld.customize.presets.title");
         this.shareText = I18n.translate("createWorld.customize.presets.share");
         this.listText = I18n.translate("createWorld.customize.presets.list");
-        this.customPresetField = new TextFieldWidget(this.field_22540, 50, 40, this.field_22535 - 100, 20);
+        this.customPresetField = new TextFieldWidget(this.font, 50, 40, this.width - 100, 20);
         this.field_5082 = new class_1322(this);
         this.customPresetField.setMaxLength(1230);
         this.customPresetField.setText(this.parent.getConfigString());
-        this.field_22537
+        this.buttons
             .add(
-                this.selectButton = new ButtonWidget(
-                    0, this.field_22535 / 2 - 155, this.field_22536 - 28, 150, 20, I18n.translate("createWorld.customize.presets.select")
-                )
+                this.selectButton = new ButtonWidget(0, this.width / 2 - 155, this.height - 28, 150, 20, I18n.translate("createWorld.customize.presets.select"))
             );
-        this.field_22537.add(new ButtonWidget(1, this.field_22535 / 2 + 5, this.field_22536 - 28, 150, 20, I18n.translate("gui.cancel")));
+        this.buttons.add(new ButtonWidget(1, this.width / 2 + 5, this.height - 28, 150, 20, I18n.translate("gui.cancel")));
         this.updateSelectButton();
     }
 
     @Override
-    public void method_21933() {
+    public void removed() {
         Keyboard.enableRepeatEvents(false);
     }
 
     @Override
-    protected void method_21926(int var1, int var2, int var3) {
+    protected void mouseClicked(int var1, int var2, int var3) {
         this.customPresetField.mouseClicked(var1, var2, var3);
-        super.method_21926(var1, var2, var3);
+        super.mouseClicked(var1, var2, var3);
     }
 
     @Override
-    protected void method_21924(char var1, int var2) {
+    protected void keyPressed(char var1, int var2) {
         if (!this.customPresetField.keyPressed(var1, var2)) {
-            super.method_21924(var1, var2);
+            super.keyPressed(var1, var2);
         }
     }
 
     @Override
-    protected void method_21930(ButtonWidget var1) {
+    protected void buttonClicked(ButtonWidget var1) {
         if (var1.id == 0 && this.isEntrySelected()) {
             this.parent.setConfigHelper(this.customPresetField.getText());
-            this.field_22534.setScreen(this.parent);
+            this.minecraft.setScreen(this.parent);
         } else if (var1.id == 1) {
-            this.field_22534.setScreen(this.parent);
+            this.minecraft.setScreen(this.parent);
         }
     }
 
     @Override
-    public void method_21925(int var1, int var2, float var3) {
-        this.method_21946();
-        this.field_5082.method_21897(var1, var2, var3);
-        this.method_21881(this.field_22540, this.title, this.field_22535 / 2, 8, 16777215);
-        this.method_21884(this.field_22540, this.shareText, 50, 30, 10526880);
-        this.method_21884(this.field_22540, this.listText, 50, 70, 10526880);
+    public void render(int var1, int var2, float var3) {
+        this.renderBackground();
+        this.field_5082.render(var1, var2, var3);
+        this.drawCenteredString(this.font, this.title, this.width / 2, 8, 16777215);
+        this.drawString(this.font, this.shareText, 50, 30, 10526880);
+        this.drawString(this.font, this.listText, 50, 70, 10526880);
         this.customPresetField.render();
-        super.method_21925(var1, var2, var3);
+        super.render(var1, var2, var3);
     }
 
     @Override
-    public void method_21936() {
+    public void tick() {
         this.customPresetField.tick();
-        super.method_21936();
+        super.tick();
     }
 
     public void updateSelectButton() {
         boolean var1 = this.isEntrySelected();
-        this.selectButton.field_22511 = var1;
+        this.selectButton.active = var1;
     }
 
     private boolean isEntrySelected() {

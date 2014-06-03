@@ -16,7 +16,7 @@ class class_1322 extends ListWidget {
     public int field_5088;
 
     public class_1322(SuperflatPresetScreen var1) {
-        super(var1.field_22534, var1.field_22535, var1.field_22536, 80, var1.field_22536 - 37, 24);
+        super(var1.minecraft, var1.width, var1.height, 80, var1.height - 37, 24);
         this.field_5089 = var1;
         this.field_5088 = -1;
     }
@@ -26,7 +26,7 @@ class class_1322 extends ListWidget {
         GL11.glEnable(32826);
         DiffuseLighting.enable();
         SuperflatPresetScreen.method_4253()
-            .method_5762(this.field_5089.field_22540, this.field_5089.field_22534.getTextureManager(), new ItemStack(var3, 1, 0), var1 + 2, var2 + 2);
+            .method_5762(this.field_5089.font, this.field_5089.minecraft.getTextureManager(), new ItemStack(var3, 1, 0), var1 + 2, var2 + 2);
         DiffuseLighting.disable();
         GL11.glDisable(32826);
     }
@@ -37,7 +37,7 @@ class class_1322 extends ListWidget {
 
     private void method_4257(int var1, int var2, int var3, int var4) {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.field_5089.field_22534.getTextureManager().bindTexture(DrawableHelper.field_22504);
+        this.field_5089.minecraft.getTextureManager().bindTexture(DrawableHelper.STATS_ICON_LOCATION);
         float var5 = 0.0078125F;
         float var6 = 0.0078125F;
         byte var7 = 18;
@@ -52,12 +52,12 @@ class class_1322 extends ListWidget {
     }
 
     @Override
-    protected int method_21905() {
+    protected int getItemCount() {
         return SuperflatPresetScreen.method_4254().size();
     }
 
     @Override
-    protected void method_21901(int var1, boolean var2, int var3, int var4) {
+    protected void selectItem(int var1, boolean var2, int var3, int var4) {
         this.field_5088 = var1;
         this.field_5089.updateSelectButton();
         SuperflatPresetScreen.method_4251(this.field_5089)
@@ -65,19 +65,19 @@ class class_1322 extends ListWidget {
     }
 
     @Override
-    protected boolean method_21895(int var1) {
+    protected boolean isSelectedItem(int var1) {
         return var1 == this.field_5088;
     }
 
     @Override
-    protected void method_21894() {
+    protected void renderBackground() {
     }
 
     @Override
-    protected void method_21899(int var1, int var2, int var3, int var4, Tessellator var5, int var6, int var7) {
+    protected void renderItem(int var1, int var2, int var3, int var4, Tessellator var5, int var6, int var7) {
         class_1321 var8 = (class_1321)SuperflatPresetScreen.method_4254().get(var1);
         this.method_4256(var2, var3, var8.field_7765);
-        this.field_5089.field_22540.draw(var8.field_5086, var2 + 18 + 5, var3 + 6, 16777215);
+        this.field_5089.font.draw(var8.field_5086, var2 + 18 + 5, var3 + 6, 16777215);
     }
 }
 

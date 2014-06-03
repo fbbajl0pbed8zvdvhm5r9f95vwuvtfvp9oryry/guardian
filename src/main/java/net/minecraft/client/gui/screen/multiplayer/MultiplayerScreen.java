@@ -50,12 +50,12 @@ public class MultiplayerScreen extends Screen implements IdentifiableBooleanCons
     }
 
     @Override
-    public void method_21947() {
+    public void init() {
         Keyboard.enableRepeatEvents(true);
-        this.field_22537.clear();
+        this.buttons.clear();
         if (!this.initialized) {
             this.initialized = true;
-            this.serverList = new ServerList(this.field_22534);
+            this.serverList = new ServerList(this.minecraft);
             this.serverList.loadFile();
             this.field_1197 = new class_608();
 
@@ -66,32 +66,29 @@ public class MultiplayerScreen extends Screen implements IdentifiableBooleanCons
                 LOGGER.warn("Unable to start LAN server detection: " + var2.getMessage());
             }
 
-            this.serverListWidget = new MultiplayerServerListWidget(this, this.field_22534, this.field_22535, this.field_22536, 32, this.field_22536 - 64, 36);
+            this.serverListWidget = new MultiplayerServerListWidget(this, this.minecraft, this.width, this.height, 32, this.height - 64, 36);
             this.serverListWidget.setServers(this.serverList);
         } else {
-            this.serverListWidget.method_21898(this.field_22535, this.field_22536, 32, this.field_22536 - 64);
+            this.serverListWidget.updateSize(this.width, this.height, 32, this.height - 64);
         }
 
         this.initButtons();
     }
 
     public void initButtons() {
-        this.field_22537
-            .add(this.editButton = new ButtonWidget(7, this.field_22535 / 2 - 154, this.field_22536 - 28, 70, 20, I18n.translate("selectServer.edit")));
-        this.field_22537
-            .add(this.deleteButton = new ButtonWidget(2, this.field_22535 / 2 - 74, this.field_22536 - 28, 70, 20, I18n.translate("selectServer.delete")));
-        this.field_22537
-            .add(this.joinButton = new ButtonWidget(1, this.field_22535 / 2 - 154, this.field_22536 - 52, 100, 20, I18n.translate("selectServer.select")));
-        this.field_22537.add(new ButtonWidget(4, this.field_22535 / 2 - 50, this.field_22536 - 52, 100, 20, I18n.translate("selectServer.direct")));
-        this.field_22537.add(new ButtonWidget(3, this.field_22535 / 2 + 4 + 50, this.field_22536 - 52, 100, 20, I18n.translate("selectServer.add")));
-        this.field_22537.add(new ButtonWidget(8, this.field_22535 / 2 + 4, this.field_22536 - 28, 70, 20, I18n.translate("selectServer.refresh")));
-        this.field_22537.add(new ButtonWidget(0, this.field_22535 / 2 + 4 + 76, this.field_22536 - 28, 75, 20, I18n.translate("gui.cancel")));
+        this.buttons.add(this.editButton = new ButtonWidget(7, this.width / 2 - 154, this.height - 28, 70, 20, I18n.translate("selectServer.edit")));
+        this.buttons.add(this.deleteButton = new ButtonWidget(2, this.width / 2 - 74, this.height - 28, 70, 20, I18n.translate("selectServer.delete")));
+        this.buttons.add(this.joinButton = new ButtonWidget(1, this.width / 2 - 154, this.height - 52, 100, 20, I18n.translate("selectServer.select")));
+        this.buttons.add(new ButtonWidget(4, this.width / 2 - 50, this.height - 52, 100, 20, I18n.translate("selectServer.direct")));
+        this.buttons.add(new ButtonWidget(3, this.width / 2 + 4 + 50, this.height - 52, 100, 20, I18n.translate("selectServer.add")));
+        this.buttons.add(new ButtonWidget(8, this.width / 2 + 4, this.height - 28, 70, 20, I18n.translate("selectServer.refresh")));
+        this.buttons.add(new ButtonWidget(0, this.width / 2 + 4 + 76, this.height - 28, 75, 20, I18n.translate("gui.cancel")));
         this.selectEntry(this.serverListWidget.getSelected());
     }
 
     @Override
-    public void method_21936() {
-        super.method_21936();
+    public void tick() {
+        super.tick();
         if (this.field_1197.method_1658()) {
             List var1 = this.field_1197.method_1661();
             this.field_1197.method_1660();
@@ -102,7 +99,7 @@ public class MultiplayerScreen extends Screen implements IdentifiableBooleanCons
     }
 
     @Override
-    public void method_21933() {
+    public void removed() {
         Keyboard.enableRepeatEvents(false);
         if (this.field_1198 != null) {
             this.field_1198.interrupt();
@@ -113,8 +110,8 @@ public class MultiplayerScreen extends Screen implements IdentifiableBooleanCons
     }
 
     @Override
-    protected void method_21930(ButtonWidget var1) {
-        if (var1.field_22511) {
+    protected void buttonClicked(ButtonWidget var1) {
+        if (var1.active) {
             class_1803 var2 = this.serverListWidget.getSelected() < 0 ? null : this.serverListWidget.method_6697(this.serverListWidget.getSelected());
             if (var1.id == 2 && var2 instanceof ServerEntry) {
                 String var9 = ((ServerEntry)var2).getServer().name;
@@ -125,24 +122,24 @@ public class MultiplayerScreen extends Screen implements IdentifiableBooleanCons
                     String var6 = I18n.translate("selectServer.deleteButton");
                     String var7 = I18n.translate("gui.cancel");
                     ConfirmScreen var8 = new ConfirmScreen(this, var4, var5, var6, var7, this.serverListWidget.getSelected());
-                    this.field_22534.setScreen(var8);
+                    this.minecraft.setScreen(var8);
                 }
             } else if (var1.id == 1) {
                 this.connect();
             } else if (var1.id == 4) {
                 this.directSelected = true;
-                this.field_22534.setScreen(new DirectConnectScreen(this, this.selectedEntry = new ServerInfo(I18n.translate("selectServer.defaultName"), "")));
+                this.minecraft.setScreen(new DirectConnectScreen(this, this.selectedEntry = new ServerInfo(I18n.translate("selectServer.defaultName"), "")));
             } else if (var1.id == 3) {
                 this.addSelected = true;
-                this.field_22534.setScreen(new AddServerScreen(this, this.selectedEntry = new ServerInfo(I18n.translate("selectServer.defaultName"), "")));
+                this.minecraft.setScreen(new AddServerScreen(this, this.selectedEntry = new ServerInfo(I18n.translate("selectServer.defaultName"), "")));
             } else if (var1.id == 7 && var2 instanceof ServerEntry) {
                 this.editSelected = true;
                 ServerInfo var3 = ((ServerEntry)var2).getServer();
                 this.selectedEntry = new ServerInfo(var3.name, var3.address);
                 this.selectedEntry.copyFrom(var3);
-                this.field_22534.setScreen(new AddServerScreen(this, this.selectedEntry));
+                this.minecraft.setScreen(new AddServerScreen(this, this.selectedEntry));
             } else if (var1.id == 0) {
-                this.field_22534.setScreen(this.parent);
+                this.minecraft.setScreen(this.parent);
             } else if (var1.id == 8) {
                 this.refresh();
             }
@@ -150,7 +147,7 @@ public class MultiplayerScreen extends Screen implements IdentifiableBooleanCons
     }
 
     private void refresh() {
-        this.field_22534.setScreen(new MultiplayerScreen(this.parent));
+        this.minecraft.setScreen(new MultiplayerScreen(this.parent));
     }
 
     @Override
@@ -165,13 +162,13 @@ public class MultiplayerScreen extends Screen implements IdentifiableBooleanCons
                 this.serverListWidget.setServers(this.serverList);
             }
 
-            this.field_22534.setScreen(this);
+            this.minecraft.setScreen(this);
         } else if (this.directSelected) {
             this.directSelected = false;
             if (var1) {
                 this.connect(this.selectedEntry);
             } else {
-                this.field_22534.setScreen(this);
+                this.minecraft.setScreen(this);
             }
         } else if (this.addSelected) {
             this.addSelected = false;
@@ -182,7 +179,7 @@ public class MultiplayerScreen extends Screen implements IdentifiableBooleanCons
                 this.serverListWidget.setServers(this.serverList);
             }
 
-            this.field_22534.setScreen(this);
+            this.minecraft.setScreen(this);
         } else if (this.editSelected) {
             this.editSelected = false;
             if (var1 && var3 instanceof ServerEntry) {
@@ -194,12 +191,12 @@ public class MultiplayerScreen extends Screen implements IdentifiableBooleanCons
                 this.serverListWidget.setServers(this.serverList);
             }
 
-            this.field_22534.setScreen(this);
+            this.minecraft.setScreen(this);
         }
     }
 
     @Override
-    protected void method_21924(char var1, int var2) {
+    protected void keyPressed(char var1, int var2) {
         int var3 = this.serverListWidget.getSelected();
         class_1803 var4 = var3 < 0 ? null : this.serverListWidget.method_6697(var3);
         if (var2 == 63) {
@@ -207,20 +204,20 @@ public class MultiplayerScreen extends Screen implements IdentifiableBooleanCons
         } else {
             if (var3 >= 0) {
                 if (var2 == 200) {
-                    if (method_21945()) {
+                    if (hasShiftDown()) {
                         if (var3 > 0 && var4 instanceof ServerEntry) {
                             this.serverList.swapEntries(var3, var3 - 1);
                             this.selectEntry(this.serverListWidget.getSelected() - 1);
-                            this.serverListWidget.method_21917(-this.serverListWidget.method_21921());
+                            this.serverListWidget.scroll(-this.serverListWidget.getItemHeight());
                             this.serverListWidget.setServers(this.serverList);
                         }
                     } else if (var3 > 0) {
                         this.selectEntry(this.serverListWidget.getSelected() - 1);
-                        this.serverListWidget.method_21917(-this.serverListWidget.method_21921());
+                        this.serverListWidget.scroll(-this.serverListWidget.getItemHeight());
                         if (this.serverListWidget.method_6697(this.serverListWidget.getSelected()) instanceof LanScanWidget) {
                             if (this.serverListWidget.getSelected() > 0) {
-                                this.selectEntry(this.serverListWidget.method_21905() - 1);
-                                this.serverListWidget.method_21917(-this.serverListWidget.method_21921());
+                                this.selectEntry(this.serverListWidget.getItemCount() - 1);
+                                this.serverListWidget.scroll(-this.serverListWidget.getItemHeight());
                             } else {
                                 this.selectEntry(-1);
                             }
@@ -229,20 +226,20 @@ public class MultiplayerScreen extends Screen implements IdentifiableBooleanCons
                         this.selectEntry(-1);
                     }
                 } else if (var2 == 208) {
-                    if (method_21945()) {
+                    if (hasShiftDown()) {
                         if (var3 < this.serverList.size() - 1) {
                             this.serverList.swapEntries(var3, var3 + 1);
                             this.selectEntry(var3 + 1);
-                            this.serverListWidget.method_21917(this.serverListWidget.method_21921());
+                            this.serverListWidget.scroll(this.serverListWidget.getItemHeight());
                             this.serverListWidget.setServers(this.serverList);
                         }
-                    } else if (var3 < this.serverListWidget.method_21905()) {
+                    } else if (var3 < this.serverListWidget.getItemCount()) {
                         this.selectEntry(this.serverListWidget.getSelected() + 1);
-                        this.serverListWidget.method_21917(this.serverListWidget.method_21921());
+                        this.serverListWidget.scroll(this.serverListWidget.getItemHeight());
                         if (this.serverListWidget.method_6697(this.serverListWidget.getSelected()) instanceof LanScanWidget) {
-                            if (this.serverListWidget.getSelected() < this.serverListWidget.method_21905() - 1) {
-                                this.selectEntry(this.serverListWidget.method_21905() + 1);
-                                this.serverListWidget.method_21917(this.serverListWidget.method_21921());
+                            if (this.serverListWidget.getSelected() < this.serverListWidget.getItemCount() - 1) {
+                                this.selectEntry(this.serverListWidget.getItemCount() + 1);
+                                this.serverListWidget.scroll(this.serverListWidget.getItemHeight());
                             } else {
                                 this.selectEntry(-1);
                             }
@@ -251,25 +248,25 @@ public class MultiplayerScreen extends Screen implements IdentifiableBooleanCons
                         this.selectEntry(-1);
                     }
                 } else if (var2 != 28 && var2 != 156) {
-                    super.method_21924(var1, var2);
+                    super.keyPressed(var1, var2);
                 } else {
-                    this.method_21930((ButtonWidget)this.field_22537.get(2));
+                    this.buttonClicked((ButtonWidget)this.buttons.get(2));
                 }
             } else {
-                super.method_21924(var1, var2);
+                super.keyPressed(var1, var2);
             }
         }
     }
 
     @Override
-    public void method_21925(int var1, int var2, float var3) {
+    public void render(int var1, int var2, float var3) {
         this.tooltipText = null;
-        this.method_21946();
-        this.serverListWidget.method_21897(var1, var2, var3);
-        this.method_21881(this.field_22540, I18n.translate("multiplayer.title"), this.field_22535 / 2, 20, 16777215);
-        super.method_21925(var1, var2, var3);
+        this.renderBackground();
+        this.serverListWidget.render(var1, var2, var3);
+        this.drawCenteredString(this.font, I18n.translate("multiplayer.title"), this.width / 2, 20, 16777215);
+        super.render(var1, var2, var3);
         if (this.tooltipText != null) {
-            this.method_21932(Lists.newArrayList(Splitter.on("\n").split(this.tooltipText)), var1, var2);
+            this.renderTooltip(Lists.newArrayList(Splitter.on("\n").split(this.tooltipText)), var1, var2);
         }
     }
 
@@ -284,20 +281,20 @@ public class MultiplayerScreen extends Screen implements IdentifiableBooleanCons
     }
 
     private void connect(ServerInfo var1) {
-        this.field_22534.setScreen(new ConnectScreen(this, this.field_22534, var1));
+        this.minecraft.setScreen(new ConnectScreen(this, this.minecraft, var1));
     }
 
     public void selectEntry(int var1) {
         this.serverListWidget.setSelected(var1);
         class_1803 var2 = var1 < 0 ? null : this.serverListWidget.method_6697(var1);
-        this.joinButton.field_22511 = false;
-        this.editButton.field_22511 = false;
-        this.deleteButton.field_22511 = false;
+        this.joinButton.active = false;
+        this.editButton.active = false;
+        this.deleteButton.active = false;
         if (var2 != null && !(var2 instanceof LanScanWidget)) {
-            this.joinButton.field_22511 = true;
+            this.joinButton.active = true;
             if (var2 instanceof ServerEntry) {
-                this.editButton.field_22511 = true;
-                this.deleteButton.field_22511 = true;
+                this.editButton.active = true;
+                this.deleteButton.active = true;
             }
         }
     }
@@ -311,14 +308,14 @@ public class MultiplayerScreen extends Screen implements IdentifiableBooleanCons
     }
 
     @Override
-    protected void method_21926(int var1, int var2, int var3) {
-        super.method_21926(var1, var2, var3);
+    protected void mouseClicked(int var1, int var2, int var3) {
+        super.mouseClicked(var1, var2, var3);
         this.serverListWidget.mouseClicked(var1, var2, var3);
     }
 
     @Override
-    protected void method_21935(int var1, int var2, int var3) {
-        super.method_21935(var1, var2, var3);
+    protected void mouseReleased(int var1, int var2, int var3) {
+        super.mouseReleased(var1, var2, var3);
         this.serverListWidget.mouseReleased(var1, var2, var3);
     }
 

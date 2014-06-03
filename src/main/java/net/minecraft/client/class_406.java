@@ -36,8 +36,8 @@ class class_406 extends class_408 {
     }
 
     @Override
-    protected void method_21900(int var1, int var2, Tessellator var3) {
-        super.method_21900(var1, var2, var3);
+    protected void renderHeader(int var1, int var2, Tessellator var3) {
+        super.renderHeader(var1, var2, var3);
         if (this.field_1340 == 0) {
             StatsScreen.method_1099(this.field_1337, var1 + 115 - 18 + 1, var2 + 1 + 1, 72, 18);
         } else {
@@ -58,7 +58,7 @@ class class_406 extends class_408 {
     }
 
     @Override
-    protected void method_21899(int var1, int var2, int var3, int var4, Tessellator var5, int var6, int var7) {
+    protected void renderItem(int var1, int var2, int var3, int var4, Tessellator var5, int var6, int var7) {
         CraftingStat var8 = this.method_1125(var1);
         Item var9 = var8.getItem();
         StatsScreen.method_1098(this.field_1337, var2 + 40, var3, var9);

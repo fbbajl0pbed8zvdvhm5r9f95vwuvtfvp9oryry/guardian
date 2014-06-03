@@ -23,7 +23,7 @@ public class ConnectScreen extends Screen {
     private final Screen parent;
 
     public ConnectScreen(Screen var1, MinecraftClient var2, ServerInfo var3) {
-        this.field_22534 = var2;
+        this.minecraft = var2;
         this.parent = var1;
         ServerAddress var4 = ServerAddress.parse(var3.address);
         var2.connect(null);
@@ -32,7 +32,7 @@ public class ConnectScreen extends Screen {
     }
 
     public ConnectScreen(Screen var1, MinecraftClient var2, String var3, int var4) {
-        this.field_22534 = var2;
+        this.minecraft = var2;
         this.parent = var1;
         var2.connect(null);
         this.connect(var3, var4);
@@ -44,7 +44,7 @@ public class ConnectScreen extends Screen {
     }
 
     @Override
-    public void method_21936() {
+    public void tick() {
         if (this.connection != null) {
             if (this.connection.isOpen()) {
                 this.connection.tick();
@@ -55,37 +55,37 @@ public class ConnectScreen extends Screen {
     }
 
     @Override
-    protected void method_21924(char var1, int var2) {
+    protected void keyPressed(char var1, int var2) {
     }
 
     @Override
-    public void method_21947() {
-        this.field_22537.clear();
-        this.field_22537.add(new ButtonWidget(0, this.field_22535 / 2 - 100, this.field_22536 / 2 + 50, I18n.translate("gui.cancel")));
+    public void init() {
+        this.buttons.clear();
+        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 2 + 50, I18n.translate("gui.cancel")));
     }
 
     @Override
-    protected void method_21930(ButtonWidget var1) {
+    protected void buttonClicked(ButtonWidget var1) {
         if (var1.id == 0) {
             this.connectingCancelled = true;
             if (this.connection != null) {
                 this.connection.disconnect(new LiteralText("Aborted"));
             }
 
-            this.field_22534.setScreen(this.parent);
+            this.minecraft.setScreen(this.parent);
         }
     }
 
     @Override
-    public void method_21925(int var1, int var2, float var3) {
-        this.method_21946();
+    public void render(int var1, int var2, float var3) {
+        this.renderBackground();
         if (this.connection == null) {
-            this.method_21881(this.field_22540, I18n.translate("connect.connecting"), this.field_22535 / 2, this.field_22536 / 2 - 50, 16777215);
+            this.drawCenteredString(this.font, I18n.translate("connect.connecting"), this.width / 2, this.height / 2 - 50, 16777215);
         } else {
-            this.method_21881(this.field_22540, I18n.translate("connect.authorizing"), this.field_22535 / 2, this.field_22536 / 2 - 50, 16777215);
+            this.drawCenteredString(this.font, I18n.translate("connect.authorizing"), this.width / 2, this.height / 2 - 50, 16777215);
         }
 
-        super.method_21925(var1, var2, var3);
+        super.render(var1, var2, var3);
     }
 }
 

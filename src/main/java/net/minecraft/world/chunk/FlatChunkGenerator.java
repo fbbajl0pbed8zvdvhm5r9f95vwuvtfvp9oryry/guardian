@@ -17,6 +17,7 @@ import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.FlatWorldHelper;
+import net.minecraft.world.gen.carver.Carver;
 import net.minecraft.world.gen.feature.DungeonFeature;
 import net.minecraft.world.gen.feature.LakesFeature;
 import net.minecraft.world.gen.layer.FlatWorldLayer;
@@ -116,7 +117,7 @@ public class FlatChunkGenerator implements ChunkProvider {
             var11[var12] = (byte)var10[var12].id;
         }
 
-        for (StructureFeature var14 : this.field_4941) {
+        for (Carver var14 : this.field_4941) {
             var14.method_4004(this, this.world, var1, var2, null);
         }
 

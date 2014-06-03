@@ -17,16 +17,16 @@ public abstract class ResourcePackListWidget extends EntryListWidget {
         super(var1, var2, var3, 32, var3 - 55 + 4, 36);
         this.clientInstance = var1;
         this.widgets = var4;
-        this.field_22516 = false;
-        this.method_21904(true, (int)(var1.textRenderer.fontHeight * 1.5F));
+        this.centerListVertically = false;
+        this.setRenderHeader(true, (int)(var1.textRenderer.fontHeight * 1.5F));
     }
 
     @Override
-    protected void method_21900(int var1, int var2, Tessellator var3) {
+    protected void renderHeader(int var1, int var2, Tessellator var3) {
         String var4 = Formatting.UNDERLINE + "" + Formatting.BOLD + this.getTitle();
         this.clientInstance
             .textRenderer
-            .draw(var4, var1 + this.field_22514 / 2 - this.clientInstance.textRenderer.getStringWidth(var4) / 2, Math.min(this.yStart + 3, var2), 16777215);
+            .draw(var4, var1 + this.width / 2 - this.clientInstance.textRenderer.getStringWidth(var4) / 2, Math.min(this.yStart + 3, var2), 16777215);
     }
 
     protected abstract String getTitle();
@@ -36,7 +36,7 @@ public abstract class ResourcePackListWidget extends EntryListWidget {
     }
 
     @Override
-    protected int method_21905() {
+    protected int getItemCount() {
         return this.getWidgets().size();
     }
 
@@ -45,12 +45,12 @@ public abstract class ResourcePackListWidget extends EntryListWidget {
     }
 
     @Override
-    public int method_21909() {
-        return this.field_22514;
+    public int getRowWidth() {
+        return this.width;
     }
 
     @Override
-    protected int method_21912() {
+    protected int getScrollbarPosition() {
         return this.xEnd - 6;
     }
 }

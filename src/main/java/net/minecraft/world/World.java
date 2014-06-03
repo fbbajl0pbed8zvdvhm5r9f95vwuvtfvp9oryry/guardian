@@ -950,6 +950,7 @@ public abstract class World implements BlockView {
         if (var1 instanceof PlayerEntity) {
             this.playerEntities.remove(var1);
             this.updateSleepingStatus();
+            this.onEntityRemoved(var1);
         }
     }
 

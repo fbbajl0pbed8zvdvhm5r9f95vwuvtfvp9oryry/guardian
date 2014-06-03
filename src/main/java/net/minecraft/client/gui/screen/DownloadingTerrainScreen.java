@@ -16,16 +16,16 @@ public class DownloadingTerrainScreen extends Screen {
     }
 
     @Override
-    protected void method_21924(char var1, int var2) {
+    protected void keyPressed(char var1, int var2) {
     }
 
     @Override
-    public void method_21947() {
-        this.field_22537.clear();
+    public void init() {
+        this.buttons.clear();
     }
 
     @Override
-    public void method_21936() {
+    public void tick() {
         this.ticks++;
         if (this.ticks % 20 == 0) {
             this.networkHandler.sendPacket(new KeepAliveC2SPacket());
@@ -37,14 +37,14 @@ public class DownloadingTerrainScreen extends Screen {
     }
 
     @Override
-    public void method_21925(int var1, int var2, float var3) {
-        this.method_21937(0);
-        this.method_21881(this.field_22540, I18n.translate("multiplayer.downloadingTerrain"), this.field_22535 / 2, this.field_22536 / 2 - 50, 16777215);
-        super.method_21925(var1, var2, var3);
+    public void render(int var1, int var2, float var3) {
+        this.renderDirtBackground(0);
+        this.drawCenteredString(this.font, I18n.translate("multiplayer.downloadingTerrain"), this.width / 2, this.height / 2 - 50, 16777215);
+        super.render(var1, var2, var3);
     }
 
     @Override
-    public boolean method_21940() {
+    public boolean isPauseScreen() {
         return false;
     }
 }

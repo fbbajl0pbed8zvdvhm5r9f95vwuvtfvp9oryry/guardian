@@ -334,7 +334,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
                 long var1 = getTimeMillis();
                 long var51 = 0L;
                 this.serverMetadata.setDescription(new LiteralText(this.motd));
-                this.serverMetadata.method_8073(new class_2085("1.7.8", 5));
+                this.serverMetadata.method_8073(new class_2085("1.7.10-pre1", 5));
                 this.setServerMeta(this.serverMetadata);
 
                 while (this.running) {
@@ -561,7 +561,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
         Bootstrap.initialize();
 
         try {
-            boolean var1 = !GraphicsEnvironment.isHeadless();
+            boolean var1 = true;
             String var2 = null;
             String var3 = ".";
             String var4 = null;
@@ -623,7 +623,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
                 var15.setForceWorldUpgrade(true);
             }
 
-            if (var1) {
+            if (var1 && !GraphicsEnvironment.isHeadless()) {
                 var15.createGui();
             }
 
@@ -661,7 +661,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
     }
 
     public String getVersion() {
-        return "1.7.8";
+        return "1.7.10-pre1";
     }
 
     @Environment(EnvType.SERVER)

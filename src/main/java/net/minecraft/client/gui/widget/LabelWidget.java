@@ -37,9 +37,9 @@ public class LabelWidget extends DrawableHelper {
 
             for (int var6 = 0; var6 < this.field_7720.size(); var6++) {
                 if (this.centered) {
-                    this.method_21881(this.textRenderer, (String)this.field_7720.get(var6), this.x + this.width / 2, var5 + var6 * 10, this.color);
+                    this.drawCenteredString(this.textRenderer, (String)this.field_7720.get(var6), this.x + this.width / 2, var5 + var6 * 10, this.color);
                 } else {
-                    this.method_21884(this.textRenderer, (String)this.field_7720.get(var6), this.x, var5 + var6 * 10, this.color);
+                    this.drawString(this.textRenderer, (String)this.field_7720.get(var6), this.x, var5 + var6 * 10, this.color);
                 }
             }
         }
@@ -51,11 +51,11 @@ public class LabelWidget extends DrawableHelper {
             int var5 = this.height + this.borderThickness * 2;
             int var6 = this.x - this.borderThickness;
             int var7 = this.y - this.borderThickness;
-            method_21878(var6, var7, var6 + var4, var7 + var5, this.backgroundColor);
-            this.method_21877(var6, var6 + var4, var7, this.upperRightColor);
-            this.method_21877(var6, var6 + var4, var7 + var5, this.lowerLeftColor);
-            this.method_21882(var6, var7, var7 + var5, this.upperRightColor);
-            this.method_21882(var6 + var4, var7, var7 + var5, this.lowerLeftColor);
+            fill(var6, var7, var6 + var4, var7 + var5, this.backgroundColor);
+            this.hLine(var6, var6 + var4, var7, this.upperRightColor);
+            this.hLine(var6, var6 + var4, var7 + var5, this.lowerLeftColor);
+            this.vLine(var6, var7, var7 + var5, this.upperRightColor);
+            this.vLine(var6 + var4, var7, var7 + var5, this.lowerLeftColor);
         }
     }
 }

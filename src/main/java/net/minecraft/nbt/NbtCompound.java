@@ -115,16 +115,8 @@ public class NbtCompound extends NbtElement {
         byte var3 = this.getType(var1);
         if (var3 == var2) {
             return true;
-        }
-
-        if (var2 != 99) {
-            if (var3 > 0) {
-                LOGGER.warn("NBT tag {} was of wrong type; expected {}, found {}", var1, method_22352(var2), method_22352(var3));
-            }
-
-            return false;
         } else {
-            return var3 == 1 || var3 == 2 || var3 == 3 || var3 == 4 || var3 == 5 || var3 == 6;
+            return var2 != 99 ? false : var3 == 1 || var3 == 2 || var3 == 3 || var3 == 4 || var3 == 5 || var3 == 6;
         }
     }
 

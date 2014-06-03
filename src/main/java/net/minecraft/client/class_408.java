@@ -25,30 +25,30 @@ abstract class class_408 extends ListWidget {
     protected int field_1344;
 
     protected class_408(StatsScreen var1) {
-        super(StatsScreen.method_1109(var1), var1.field_22535, var1.field_22536, 32, var1.field_22536 - 64, 20);
+        super(StatsScreen.method_1109(var1), var1.width, var1.height, 32, var1.height - 64, 20);
         this.field_1345 = var1;
         this.field_1340 = -1;
         this.field_1343 = -1;
-        this.method_21903(false);
-        this.method_21904(true, 20);
+        this.setRenderSelection(false);
+        this.setRenderHeader(true, 20);
     }
 
     @Override
-    protected void method_21901(int var1, boolean var2, int var3, int var4) {
+    protected void selectItem(int var1, boolean var2, int var3, int var4) {
     }
 
     @Override
-    protected boolean method_21895(int var1) {
+    protected boolean isSelectedItem(int var1) {
         return false;
     }
 
     @Override
-    protected void method_21894() {
-        this.field_1345.method_21946();
+    protected void renderBackground() {
+        this.field_1345.renderBackground();
     }
 
     @Override
-    protected void method_21900(int var1, int var2, Tessellator var3) {
+    protected void renderHeader(int var1, int var2, Tessellator var3) {
         if (!Mouse.isButtonDown(0)) {
             this.field_1340 = -1;
         }
@@ -89,7 +89,7 @@ abstract class class_408 extends ListWidget {
     }
 
     @Override
-    protected void method_21896(int var1, int var2) {
+    protected void clickedHeader(int var1, int var2) {
         this.field_1340 = -1;
         if (var1 >= 79 && var1 < 115) {
             this.field_1340 = 0;
@@ -106,7 +106,7 @@ abstract class class_408 extends ListWidget {
     }
 
     @Override
-    protected final int method_21905() {
+    protected final int getItemCount() {
         return this.field_1341.size();
     }
 
@@ -120,7 +120,7 @@ abstract class class_408 extends ListWidget {
         if (var1 != null) {
             String var5 = var1.formatValue(StatsScreen.method_1106(this.field_1345).getStatLevel(var1));
             this.field_1345
-                .method_21884(
+                .drawString(
                     StatsScreen.method_1112(this.field_1345),
                     var5,
                     var2 - StatsScreen.method_1113(this.field_1345).getStringWidth(var5),
@@ -130,7 +130,7 @@ abstract class class_408 extends ListWidget {
         } else {
             String var6 = "-";
             this.field_1345
-                .method_21884(
+                .drawString(
                     StatsScreen.method_1114(this.field_1345),
                     var6,
                     var2 - StatsScreen.method_1115(this.field_1345).getStringWidth(var6),
@@ -141,10 +141,10 @@ abstract class class_408 extends ListWidget {
     }
 
     @Override
-    protected void method_21906(int var1, int var2) {
+    protected void renderDecorations(int var1, int var2) {
         if (var2 >= this.yStart && var2 <= this.yEnd) {
-            int var3 = this.method_21910(var1, var2);
-            int var4 = this.field_22514 / 2 - 92 - 16;
+            int var3 = this.getItemAtPosition(var1, var2);
+            int var4 = this.width / 2 - 92 - 16;
             if (var3 >= 0) {
                 if (var1 < var4 + 40 || var1 > var4 + 40 + 20) {
                     return;
