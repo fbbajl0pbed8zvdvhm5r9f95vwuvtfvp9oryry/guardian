@@ -555,7 +555,11 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
     public void onDisconnected(Text var1) {
         this.client.connect(null);
         if (this.loginScreen != null) {
-            this.client.setScreen(new DisconnectedOnlineScreen((RealmsScreen)this.loginScreen, "disconnect.lost", var1));
+            if (this.loginScreen instanceof RealmsScreen) {
+                this.client.setScreen(new DisconnectedOnlineScreen((RealmsScreen)this.loginScreen, "disconnect.lost", var1));
+            } else {
+                this.client.setScreen(new DisconnectedScreen(this.loginScreen, "disconnect.lost", var1));
+            }
         } else {
             this.client.setScreen(new DisconnectedScreen(new MultiplayerScreen(new TitleScreen()), "disconnect.lost", var1));
         }
