@@ -17,8 +17,8 @@ public class GameMenuScreen extends Screen {
         byte var1 = -16;
         byte var2 = 98;
         this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 120 + var1, I18n.translate("menu.returnToMenu")));
-        if (!this.minecraft.isIntegratedServerRunning()) {
-            ((ButtonWidget)this.buttons.get(0)).msg = I18n.translate("menu.disconnect");
+        if (!this.client.isIntegratedServerRunning()) {
+            ((ButtonWidget)this.buttons.get(0)).message = I18n.translate("menu.disconnect");
         }
 
         this.buttons.add(new ButtonWidget(4, this.width / 2 - 100, this.height / 4 + 24 + var1, I18n.translate("menu.returnToGame")));
@@ -27,36 +27,36 @@ public class GameMenuScreen extends Screen {
         this.buttons.add(var3 = new ButtonWidget(7, this.width / 2 + 2, this.height / 4 + 96 + var1, 98, 20, I18n.translate("menu.shareToLan")));
         this.buttons.add(new ButtonWidget(5, this.width / 2 - 100, this.height / 4 + 48 + var1, 98, 20, I18n.translate("gui.achievements")));
         this.buttons.add(new ButtonWidget(6, this.width / 2 + 2, this.height / 4 + 48 + var1, 98, 20, I18n.translate("gui.stats")));
-        var3.active = this.minecraft.isInSingleplayer() && !this.minecraft.getServer().isPublished();
+        var3.active = this.client.isInSingleplayer() && !this.client.getServer().isPublished();
     }
 
     @Override
     protected void buttonClicked(ButtonWidget var1) {
         switch (var1.id) {
             case 0:
-                this.minecraft.setScreen(new SettingsScreen(this, this.minecraft.options));
+                this.client.setScreen(new SettingsScreen(this, this.client.options));
                 break;
             case 1:
                 var1.active = false;
-                this.minecraft.world.disconnect();
-                this.minecraft.connect(null);
-                this.minecraft.setScreen(new TitleScreen());
+                this.client.world.disconnect();
+                this.client.connect(null);
+                this.client.setScreen(new TitleScreen());
             case 2:
             case 3:
             default:
                 break;
             case 4:
-                this.minecraft.setScreen(null);
-                this.minecraft.closeScreen();
+                this.client.setScreen(null);
+                this.client.closeScreen();
                 break;
             case 5:
-                this.minecraft.setScreen(new AchievementsScreen(this, this.minecraft.field_3805.method_6844()));
+                this.client.setScreen(new AchievementsScreen(this, this.client.field_3805.method_6844()));
                 break;
             case 6:
-                this.minecraft.setScreen(new StatsScreen(this, this.minecraft.field_3805.method_6844()));
+                this.client.setScreen(new StatsScreen(this, this.client.field_3805.method_6844()));
                 break;
             case 7:
-                this.minecraft.setScreen(new OpenToLanScreen(this));
+                this.client.setScreen(new OpenToLanScreen(this));
         }
     }
 
@@ -69,7 +69,7 @@ public class GameMenuScreen extends Screen {
     @Override
     public void render(int var1, int var2, float var3) {
         this.renderBackground();
-        this.drawCenteredString(this.font, I18n.translate("menu.game"), this.width / 2, 40, 16777215);
+        this.drawCenteredString(this.textRenderer, I18n.translate("menu.game"), this.width / 2, 40, 16777215);
         super.render(var1, var2, var3);
     }
 }

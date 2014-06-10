@@ -30,7 +30,7 @@ public class ControlsOptionsScreen extends Screen {
 
     @Override
     public void init() {
-        this.keyBindingListWidget = new ControlsListWidget(this, this.minecraft);
+        this.keyBindingListWidget = new ControlsListWidget(this, this.client);
         this.buttons.add(new ButtonWidget(200, this.width / 2 - 155, this.height - 29, 150, 20, I18n.translate("gui.done")));
         this.buttons.add(this.resetButton = new ButtonWidget(201, this.width / 2 - 155 + 160, this.height - 29, 150, 20, I18n.translate("controls.resetAll")));
         this.title = I18n.translate("controls.title");
@@ -55,16 +55,16 @@ public class ControlsOptionsScreen extends Screen {
     @Override
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.id == 200) {
-            this.minecraft.setScreen(this.parent);
+            this.client.setScreen(this.parent);
         } else if (var1.id == 201) {
-            for (KeyBinding var5 : this.minecraft.options.allKeys) {
+            for (KeyBinding var5 : this.client.options.allKeys) {
                 var5.setCode(var5.getDefaultCode());
             }
 
             KeyBinding.updateKeysByCode();
         } else if (var1.id < 100 && var1 instanceof OptionButtonWidget) {
             this.options.setOption(((OptionButtonWidget)var1).method_1088(), 1);
-            var1.msg = this.options.getStringOption(GameOption.method_880(var1.id));
+            var1.message = this.options.getStringOption(GameOption.method_880(var1.id));
         }
     }
 
@@ -107,7 +107,7 @@ public class ControlsOptionsScreen extends Screen {
     public void render(int var1, int var2, float var3) {
         this.renderBackground();
         this.keyBindingListWidget.render(var1, var2, var3);
-        this.drawCenteredString(this.font, this.title, this.width / 2, 8, 16777215);
+        this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 8, 16777215);
         boolean var4 = true;
 
         for (KeyBinding var8 : this.options.allKeys) {

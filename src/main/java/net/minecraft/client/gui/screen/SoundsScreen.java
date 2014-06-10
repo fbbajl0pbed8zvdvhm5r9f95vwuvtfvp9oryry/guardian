@@ -53,8 +53,8 @@ public class SoundsScreen extends Screen {
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.active) {
             if (var1.id == 200) {
-                this.minecraft.options.save();
-                this.minecraft.setScreen(this.parent);
+                this.client.options.save();
+                this.client.setScreen(this.parent);
             }
         }
     }
@@ -62,7 +62,7 @@ public class SoundsScreen extends Screen {
     @Override
     public void render(int var1, int var2, float var3) {
         this.renderBackground();
-        this.drawCenteredString(this.font, this.name, this.width / 2, 15, 16777215);
+        this.drawCenteredString(this.textRenderer, this.name, this.width / 2, 15, 16777215);
         super.render(var1, var2, var3);
     }
 

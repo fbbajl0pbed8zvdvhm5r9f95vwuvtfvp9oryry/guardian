@@ -26,23 +26,23 @@ class class_1327 extends ButtonWidget {
         if (this.visible) {
             var1.getTextureManager().bindTexture(BeaconScreen.method_5593());
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            this.isHovered = var2 >= this.x && var3 >= this.y && var2 < this.x + this.width && var3 < this.y + this.height;
+            this.hovered = var2 >= this.x && var3 >= this.y && var2 < this.x + this.width && var3 < this.y + this.height;
             short var4 = 219;
             int var5 = 0;
             if (!this.active) {
                 var5 += this.width * 2;
             } else if (this.field_5117) {
                 var5 += this.width * 1;
-            } else if (this.isHovered) {
+            } else if (this.hovered) {
                 var5 += this.width * 3;
             }
 
-            this.blit(this.x, this.y, var5, var4, this.width, this.height);
+            this.drawTexture(this.x, this.y, var5, var4, this.width, this.height);
             if (!BeaconScreen.method_5593().equals(this.field_6304)) {
                 var1.getTextureManager().bindTexture(this.field_6304);
             }
 
-            this.blit(this.x + 2, this.y + 2, this.field_5115, this.field_5116, 18, 18);
+            this.drawTexture(this.x + 2, this.y + 2, this.field_5115, this.field_5116, 18, 18);
         }
     }
 

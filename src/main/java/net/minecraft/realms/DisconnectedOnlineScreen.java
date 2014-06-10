@@ -26,15 +26,15 @@ public class DisconnectedOnlineScreen extends RealmsScreen {
     }
 
     @Override
-    protected void keyPressed(char var1, int var2) {
+    public void keyPressed(char var1, int var2) {
         if (var2 == 1) {
             Realms.setScreen(this.parent);
         }
     }
 
     @Override
-    protected void buttonClicked(RealmsButton var1) {
-        if (var1.method_6720() == 0) {
+    public void buttonClicked(RealmsButton var1) {
+        if (var1.getId() == 0) {
             Realms.setScreen(this.parent);
         }
     }

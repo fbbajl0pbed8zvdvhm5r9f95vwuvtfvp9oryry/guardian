@@ -46,7 +46,7 @@ public class TwitchErrorScreen extends Screen {
     @Override
     public void init() {
         if (this.errorMessages.isEmpty()) {
-            this.errorMessages.addAll(this.font.wrapLines(this.field_7874.method_6831().asFormattedString(), (int)(this.width * 0.75F)));
+            this.errorMessages.addAll(this.textRenderer.wrapLines(this.field_7874.method_6831().asFormattedString(), (int)(this.width * 0.75F)));
             if (this.errorDetails != null) {
                 this.errorMessages.add("");
 
@@ -76,12 +76,12 @@ public class TwitchErrorScreen extends Screen {
     @Override
     public void render(int var1, int var2, float var3) {
         this.renderBackground();
-        int var4 = Math.max((int)(this.height * 0.85 / 2.0 - this.errorMessages.size() * this.font.fontHeight / 2.0F), 50);
-        this.drawCenteredString(this.font, this.unavailableText.asFormattedString(), this.width / 2, var4 - this.font.fontHeight * 2, 16777215);
+        int var4 = Math.max((int)(this.height * 0.85 / 2.0 - this.errorMessages.size() * this.textRenderer.fontHeight / 2.0F), 50);
+        this.drawCenteredString(this.textRenderer, this.unavailableText.asFormattedString(), this.width / 2, var4 - this.textRenderer.fontHeight * 2, 16777215);
 
         for (String var6 : this.errorMessages) {
-            this.drawCenteredString(this.font, var6, this.width / 2, var4, 10526880);
-            var4 += this.font.fontHeight;
+            this.drawCenteredString(this.textRenderer, var6, this.width / 2, var4, 10526880);
+            var4 += this.textRenderer.fontHeight;
         }
 
         super.render(var1, var2, var3);
@@ -109,7 +109,7 @@ public class TwitchErrorScreen extends Screen {
                 }
             }
 
-            this.minecraft.setScreen(this.parent);
+            this.client.setScreen(this.parent);
         }
     }
 

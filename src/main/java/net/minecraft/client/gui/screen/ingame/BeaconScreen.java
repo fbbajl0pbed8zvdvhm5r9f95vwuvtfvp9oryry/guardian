@@ -101,7 +101,7 @@ public class BeaconScreen extends HandledScreen {
     @Override
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.id == -2) {
-            this.minecraft.setScreen(null);
+            this.client.setScreen(null);
         } else if (var1.id == -1) {
             String var2 = "MC|Beacon";
             ByteBuf var3 = Unpooled.buffer();
@@ -109,14 +109,14 @@ public class BeaconScreen extends HandledScreen {
             try {
                 var3.writeInt(this.field_5106.getPrimary());
                 var3.writeInt(this.field_5106.getSecondary());
-                this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket(var2, var3));
+                this.client.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket(var2, var3));
             } catch (Exception var8) {
                 LOGGER.error("Couldn't send beacon info", var8);
             } finally {
                 var3.release();
             }
 
-            this.minecraft.setScreen(null);
+            this.client.setScreen(null);
         } else if (var1 instanceof class_1326) {
             if (((class_1326)var1).method_4265()) {
                 return;
@@ -140,8 +140,8 @@ public class BeaconScreen extends HandledScreen {
     @Override
     protected void drawForeground(int var1, int var2) {
         DiffuseLighting.disable();
-        this.drawCenteredString(this.font, I18n.translate("tile.beacon.primary"), 62, 10, 14737632);
-        this.drawCenteredString(this.font, I18n.translate("tile.beacon.secondary"), 169, 10, 14737632);
+        this.drawCenteredString(this.textRenderer, I18n.translate("tile.beacon.primary"), 62, 10, 14737632);
+        this.drawCenteredString(this.textRenderer, I18n.translate("tile.beacon.secondary"), 169, 10, 14737632);
 
         for (ButtonWidget var4 : this.buttons) {
             if (var4.isHovered()) {
@@ -156,15 +156,15 @@ public class BeaconScreen extends HandledScreen {
     @Override
     protected void drawBackground(float var1, int var2, int var3) {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.getTextureManager().bindTexture(TEXTURE);
+        this.client.getTextureManager().bindTexture(TEXTURE);
         int var4 = (this.width - this.backgroundWidth) / 2;
         int var5 = (this.height - this.backgroundHeight) / 2;
-        this.blit(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
         itemRenderer.zOffset = 100.0F;
-        itemRenderer.method_6920(this.font, this.minecraft.getTextureManager(), new ItemStack(Items.EMERALD), var4 + 42, var5 + 109);
-        itemRenderer.method_6920(this.font, this.minecraft.getTextureManager(), new ItemStack(Items.DIAMOND), var4 + 42 + 22, var5 + 109);
-        itemRenderer.method_6920(this.font, this.minecraft.getTextureManager(), new ItemStack(Items.GOLD_INGOT), var4 + 42 + 44, var5 + 109);
-        itemRenderer.method_6920(this.font, this.minecraft.getTextureManager(), new ItemStack(Items.IRON_INGOT), var4 + 42 + 66, var5 + 109);
+        itemRenderer.method_6920(this.textRenderer, this.client.getTextureManager(), new ItemStack(Items.EMERALD), var4 + 42, var5 + 109);
+        itemRenderer.method_6920(this.textRenderer, this.client.getTextureManager(), new ItemStack(Items.DIAMOND), var4 + 42 + 22, var5 + 109);
+        itemRenderer.method_6920(this.textRenderer, this.client.getTextureManager(), new ItemStack(Items.GOLD_INGOT), var4 + 42 + 44, var5 + 109);
+        itemRenderer.method_6920(this.textRenderer, this.client.getTextureManager(), new ItemStack(Items.IRON_INGOT), var4 + 42 + 66, var5 + 109);
         itemRenderer.zOffset = 0.0F;
     }
 }

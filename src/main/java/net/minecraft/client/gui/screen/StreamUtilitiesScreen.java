@@ -137,7 +137,7 @@ public class StreamUtilitiesScreen extends Screen {
         int var3 = 0;
 
         for (Text var5 : this.displayTexts) {
-            var3 = Math.max(var3, this.font.getStringWidth(var5.asFormattedString()));
+            var3 = Math.max(var3, this.textRenderer.getStringWidth(var5.asFormattedString()));
         }
 
         this.textX = this.width / 2 - var3 / 2;
@@ -158,19 +158,19 @@ public class StreamUtilitiesScreen extends Screen {
                 this.twitchStreamProvider.sendChatMessage("/timeout " + this.chatUserInfo.displayName);
             }
 
-            this.minecraft.setScreen(null);
+            this.client.setScreen(null);
         }
     }
 
     @Override
     public void render(int var1, int var2, float var3) {
         this.renderBackground();
-        this.drawCenteredString(this.font, this.chatUserName.asUnformattedString(), this.width / 2, 70, 16777215);
+        this.drawCenteredString(this.textRenderer, this.chatUserName.asUnformattedString(), this.width / 2, 70, 16777215);
         int var4 = 80;
 
         for (Text var6 : this.displayTexts) {
-            this.drawString(this.font, var6.asFormattedString(), this.textX, var4, 16777215);
-            var4 += this.font.fontHeight;
+            this.drawWithShadow(this.textRenderer, var6.asFormattedString(), this.textX, var4, 16777215);
+            var4 += this.textRenderer.fontHeight;
         }
 
         super.render(var1, var2, var3);

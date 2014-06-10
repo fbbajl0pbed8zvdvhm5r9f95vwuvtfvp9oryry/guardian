@@ -44,7 +44,7 @@ public class ResourcePackScreen extends Screen {
         this.buttons.add(new OptionButtonWidget(1, this.width / 2 + 4, this.height - 48, I18n.translate("gui.done")));
         this.availablePackList = new ArrayList();
         this.selectedPackList = new ArrayList();
-        ResourcePackLoader var1 = this.minecraft.getResourcePackLoader();
+        ResourcePackLoader var1 = this.client.getResourcePackLoader();
         var1.initResourcePacks();
         ArrayList var2 = Lists.newArrayList(var1.getAvailableResourcePacks());
         var2.removeAll(var1.getSelectedResourcePacks());
@@ -58,12 +58,12 @@ public class ResourcePackScreen extends Screen {
         }
 
         this.selectedPackList.add(new DefaultResourcePackEntryWidget(this));
-        this.availablePacks = new AvailableResourcePackListWidget(this.minecraft, 200, this.height, this.availablePackList);
-        this.availablePacks.setLeftPos(this.width / 2 - 4 - 200);
-        this.availablePacks.init(7, 8);
-        this.selectedPacks = new SelectedResourcePackListWidget(this.minecraft, 200, this.height, this.selectedPackList);
-        this.selectedPacks.setLeftPos(this.width / 2 + 4);
-        this.selectedPacks.init(7, 8);
+        this.availablePacks = new AvailableResourcePackListWidget(this.client, 200, this.height, this.availablePackList);
+        this.availablePacks.setXPos(this.width / 2 - 4 - 200);
+        this.availablePacks.setButtonIds(7, 8);
+        this.selectedPacks = new SelectedResourcePackListWidget(this.client, 200, this.height, this.selectedPackList);
+        this.selectedPacks.setXPos(this.width / 2 + 4);
+        this.selectedPacks.setButtonIds(7, 8);
     }
 
     public boolean isPackSelected(ResourcePackWidget var1) {
@@ -86,7 +86,7 @@ public class ResourcePackScreen extends Screen {
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.active) {
             if (var1.id == 2) {
-                File var2 = this.minecraft.getResourcePackLoader().getResourcePackDir();
+                File var2 = this.client.getResourcePackLoader().getResourcePackDir();
                 String var3 = var2.getAbsolutePath();
                 if (Util.method_6318() == OperatingSystem.OSX) {
                     try {
@@ -132,16 +132,16 @@ public class ResourcePackScreen extends Screen {
                 }
 
                 Collections.reverse(var10);
-                this.minecraft.getResourcePackLoader().setSelectedResourcePacks(var10);
-                this.minecraft.options.resourcePacks.clear();
+                this.client.getResourcePackLoader().setSelectedResourcePacks(var10);
+                this.client.options.resourcePacks.clear();
 
                 for (class_1659 var15 : var10) {
-                    this.minecraft.options.resourcePacks.add(var15.method_5914());
+                    this.client.options.resourcePacks.add(var15.method_5914());
                 }
 
-                this.minecraft.options.save();
-                this.minecraft.reloadResources();
-                this.minecraft.setScreen(this.parent);
+                this.client.options.save();
+                this.client.reloadResources();
+                this.client.setScreen(this.parent);
             }
         }
     }
@@ -163,8 +163,8 @@ public class ResourcePackScreen extends Screen {
         this.renderDirtBackground(0);
         this.availablePacks.render(var1, var2, var3);
         this.selectedPacks.render(var1, var2, var3);
-        this.drawCenteredString(this.font, I18n.translate("resourcePack.title"), this.width / 2, 16, 16777215);
-        this.drawCenteredString(this.font, I18n.translate("resourcePack.folderInfo"), this.width / 2 - 77, this.height - 26, 8421504);
+        this.drawCenteredString(this.textRenderer, I18n.translate("resourcePack.title"), this.width / 2, 16, 16777215);
+        this.drawCenteredString(this.textRenderer, I18n.translate("resourcePack.folderInfo"), this.width / 2 - 77, this.height - 26, 8421504);
         super.render(var1, var2, var3);
     }
 }

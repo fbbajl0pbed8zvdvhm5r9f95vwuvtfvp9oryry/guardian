@@ -43,7 +43,7 @@ public class SuperflatPresetScreen extends Screen {
         this.title = I18n.translate("createWorld.customize.presets.title");
         this.shareText = I18n.translate("createWorld.customize.presets.share");
         this.listText = I18n.translate("createWorld.customize.presets.list");
-        this.customPresetField = new TextFieldWidget(this.font, 50, 40, this.width - 100, 20);
+        this.customPresetField = new TextFieldWidget(this.textRenderer, 50, 40, this.width - 100, 20);
         this.field_5082 = new class_1322(this);
         this.customPresetField.setMaxLength(1230);
         this.customPresetField.setText(this.parent.getConfigString());
@@ -77,9 +77,9 @@ public class SuperflatPresetScreen extends Screen {
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.id == 0 && this.isEntrySelected()) {
             this.parent.setConfigHelper(this.customPresetField.getText());
-            this.minecraft.setScreen(this.parent);
+            this.client.setScreen(this.parent);
         } else if (var1.id == 1) {
-            this.minecraft.setScreen(this.parent);
+            this.client.setScreen(this.parent);
         }
     }
 
@@ -87,9 +87,9 @@ public class SuperflatPresetScreen extends Screen {
     public void render(int var1, int var2, float var3) {
         this.renderBackground();
         this.field_5082.render(var1, var2, var3);
-        this.drawCenteredString(this.font, this.title, this.width / 2, 8, 16777215);
-        this.drawString(this.font, this.shareText, 50, 30, 10526880);
-        this.drawString(this.font, this.listText, 50, 70, 10526880);
+        this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 8, 16777215);
+        this.drawWithShadow(this.textRenderer, this.shareText, 50, 30, 10526880);
+        this.drawWithShadow(this.textRenderer, this.listText, 50, 70, 10526880);
         this.customPresetField.render();
         super.render(var1, var2, var3);
     }

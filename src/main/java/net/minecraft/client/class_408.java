@@ -30,15 +30,15 @@ abstract class class_408 extends ListWidget {
         this.field_1340 = -1;
         this.field_1343 = -1;
         this.setRenderSelection(false);
-        this.setRenderHeader(true, 20);
+        this.setHeader(true, 20);
     }
 
     @Override
-    protected void selectItem(int var1, boolean var2, int var3, int var4) {
+    protected void selectEntry(int var1, boolean var2, int var3, int var4) {
     }
 
     @Override
-    protected boolean isSelectedItem(int var1) {
+    protected boolean isEntrySelected(int var1) {
         return false;
     }
 
@@ -106,7 +106,7 @@ abstract class class_408 extends ListWidget {
     }
 
     @Override
-    protected final int getItemCount() {
+    protected final int getEntryCount() {
         return this.field_1341.size();
     }
 
@@ -120,7 +120,7 @@ abstract class class_408 extends ListWidget {
         if (var1 != null) {
             String var5 = var1.formatValue(StatsScreen.method_1106(this.field_1345).getStatLevel(var1));
             this.field_1345
-                .drawString(
+                .drawWithShadow(
                     StatsScreen.method_1112(this.field_1345),
                     var5,
                     var2 - StatsScreen.method_1113(this.field_1345).getStringWidth(var5),
@@ -130,7 +130,7 @@ abstract class class_408 extends ListWidget {
         } else {
             String var6 = "-";
             this.field_1345
-                .drawString(
+                .drawWithShadow(
                     StatsScreen.method_1114(this.field_1345),
                     var6,
                     var2 - StatsScreen.method_1115(this.field_1345).getStringWidth(var6),
@@ -143,7 +143,7 @@ abstract class class_408 extends ListWidget {
     @Override
     protected void renderDecorations(int var1, int var2) {
         if (var2 >= this.yStart && var2 <= this.yEnd) {
-            int var3 = this.getItemAtPosition(var1, var2);
+            int var3 = this.getEntryAt(var1, var2);
             int var4 = this.width / 2 - 92 - 16;
             if (var3 >= 0) {
                 if (var1 < var4 + 40 || var1 > var4 + 40 + 20) {

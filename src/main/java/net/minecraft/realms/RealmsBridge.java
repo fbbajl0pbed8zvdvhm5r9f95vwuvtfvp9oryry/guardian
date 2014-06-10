@@ -21,19 +21,15 @@ public class RealmsBridge extends RealmsScreen {
             Constructor var3 = var2.getDeclaredConstructor(RealmsScreen.class);
             var3.setAccessible(true);
             Object var4 = var3.newInstance(this);
-            MinecraftClient.getInstance().setScreen((RealmsScreen)var4);
+            MinecraftClient.getInstance().setScreen(((RealmsScreen)var4).getProxy());
         } catch (Exception var5) {
             LOGGER.error("Realms module missing", var5);
         }
     }
 
     @Override
-    public void init(MinecraftClient var1, int var2, int var3) {
+    public void init() {
         MinecraftClient.getInstance().setScreen(this.previousScreen);
-    }
-
-    @Override
-    protected void buttonClicked(RealmsButton var1) {
     }
 }
 

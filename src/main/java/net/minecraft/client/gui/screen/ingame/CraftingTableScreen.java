@@ -19,17 +19,17 @@ public class CraftingTableScreen extends HandledScreen {
 
     @Override
     protected void drawForeground(int var1, int var2) {
-        this.font.draw(I18n.translate("container.crafting"), 28, 6, 4210752);
-        this.font.draw(I18n.translate("container.inventory"), 8, this.backgroundHeight - 96 + 2, 4210752);
+        this.textRenderer.draw(I18n.translate("container.crafting"), 28, 6, 4210752);
+        this.textRenderer.draw(I18n.translate("container.inventory"), 8, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override
     protected void drawBackground(float var1, int var2, int var3) {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.getTextureManager().bindTexture(TEXTURE);
+        this.client.getTextureManager().bindTexture(TEXTURE);
         int var4 = (this.width - this.backgroundWidth) / 2;
         int var5 = (this.height - this.backgroundHeight) / 2;
-        this.blit(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
     }
 }
 

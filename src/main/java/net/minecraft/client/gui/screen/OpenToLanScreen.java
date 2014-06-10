@@ -32,19 +32,19 @@ public class OpenToLanScreen extends Screen {
     }
 
     private void updateButtonTexts() {
-        this.gameModeButton.msg = I18n.translate("selectWorld.gameMode") + " " + I18n.translate("selectWorld.gameMode." + this.gameMode);
-        this.allowCommandsButton.msg = I18n.translate("selectWorld.allowCommands") + " ";
+        this.gameModeButton.message = I18n.translate("selectWorld.gameMode") + " " + I18n.translate("selectWorld.gameMode." + this.gameMode);
+        this.allowCommandsButton.message = I18n.translate("selectWorld.allowCommands") + " ";
         if (this.allowCommands) {
-            this.allowCommandsButton.msg = this.allowCommandsButton.msg + I18n.translate("options.on");
+            this.allowCommandsButton.message = this.allowCommandsButton.message + I18n.translate("options.on");
         } else {
-            this.allowCommandsButton.msg = this.allowCommandsButton.msg + I18n.translate("options.off");
+            this.allowCommandsButton.message = this.allowCommandsButton.message + I18n.translate("options.off");
         }
     }
 
     @Override
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.id == 102) {
-            this.minecraft.setScreen(this.parent);
+            this.client.setScreen(this.parent);
         } else if (var1.id == 104) {
             if (this.gameMode.equals("survival")) {
                 this.gameMode = "creative";
@@ -59,8 +59,8 @@ public class OpenToLanScreen extends Screen {
             this.allowCommands = !this.allowCommands;
             this.updateButtonTexts();
         } else if (var1.id == 101) {
-            this.minecraft.setScreen(null);
-            String var2 = this.minecraft.getServer().openToLAN(GameMode.setGameModeWithString(this.gameMode), this.allowCommands);
+            this.client.setScreen(null);
+            String var2 = this.client.getServer().openToLAN(GameMode.setGameModeWithString(this.gameMode), this.allowCommands);
             BaseText var3;
             if (var2 != null) {
                 var3 = new TranslatableText("commands.publish.started", var2);
@@ -68,15 +68,15 @@ public class OpenToLanScreen extends Screen {
                 var3 = new LiteralText("commands.publish.failed");
             }
 
-            this.minecraft.inGameHud.getChatHud().addMessage(var3);
+            this.client.inGameHud.getChatHud().addMessage(var3);
         }
     }
 
     @Override
     public void render(int var1, int var2, float var3) {
         this.renderBackground();
-        this.drawCenteredString(this.font, I18n.translate("lanServer.title"), this.width / 2, 50, 16777215);
-        this.drawCenteredString(this.font, I18n.translate("lanServer.otherPlayers"), this.width / 2, 82, 16777215);
+        this.drawCenteredString(this.textRenderer, I18n.translate("lanServer.title"), this.width / 2, 50, 16777215);
+        this.drawCenteredString(this.textRenderer, I18n.translate("lanServer.otherPlayers"), this.width / 2, 82, 16777215);
         super.render(var1, var2, var3);
     }
 }

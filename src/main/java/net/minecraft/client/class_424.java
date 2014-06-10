@@ -33,7 +33,7 @@ class class_424 extends ButtonWidget {
                 var5 += this.height;
             }
 
-            this.blit(this.x, this.y, var6, var5, this.width, this.height);
+            this.drawTexture(this.x, this.y, var6, var5, this.width, this.height);
         }
     }
 }

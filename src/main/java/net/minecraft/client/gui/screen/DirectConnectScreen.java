@@ -30,18 +30,18 @@ public class DirectConnectScreen extends Screen {
         this.buttons.clear();
         this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 96 + 12, I18n.translate("selectServer.select")));
         this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 120 + 12, I18n.translate("gui.cancel")));
-        this.serverField = new TextFieldWidget(this.font, this.width / 2 - 100, 116, 200, 20);
+        this.serverField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 116, 200, 20);
         this.serverField.setMaxLength(128);
         this.serverField.setFocused(true);
-        this.serverField.setText(this.minecraft.options.lastServer);
+        this.serverField.setText(this.client.options.lastServer);
         ((ButtonWidget)this.buttons.get(0)).active = this.serverField.getText().length() > 0 && this.serverField.getText().split(":").length > 0;
     }
 
     @Override
     public void removed() {
         Keyboard.enableRepeatEvents(false);
-        this.minecraft.options.lastServer = this.serverField.getText();
-        this.minecraft.options.save();
+        this.client.options.lastServer = this.serverField.getText();
+        this.client.options.save();
     }
 
     @Override
@@ -74,8 +74,8 @@ public class DirectConnectScreen extends Screen {
     @Override
     public void render(int var1, int var2, float var3) {
         this.renderBackground();
-        this.drawCenteredString(this.font, I18n.translate("selectServer.direct"), this.width / 2, 20, 16777215);
-        this.drawString(this.font, I18n.translate("addServer.enterIp"), this.width / 2 - 100, 100, 10526880);
+        this.drawCenteredString(this.textRenderer, I18n.translate("selectServer.direct"), this.width / 2, 20, 16777215);
+        this.drawWithShadow(this.textRenderer, I18n.translate("addServer.enterIp"), this.width / 2 - 100, 100, 10526880);
         this.serverField.render();
         super.render(var1, var2, var3);
     }

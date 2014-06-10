@@ -22,7 +22,7 @@ public class LanguageButton extends ButtonWidget {
                 var5 += this.height;
             }
 
-            this.blit(this.x, this.y, 0, var5, this.width, this.height);
+            this.drawTexture(this.x, this.y, 0, var5, this.width, this.height);
         }
     }
 }

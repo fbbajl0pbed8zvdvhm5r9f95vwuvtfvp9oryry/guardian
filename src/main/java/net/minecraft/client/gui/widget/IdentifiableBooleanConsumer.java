@@ -5,6 +5,6 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public interface IdentifiableBooleanConsumer {
-    void confirmResult(boolean bl, int i);
+    void confirmResult(boolean confirmed, int id);
 }
 

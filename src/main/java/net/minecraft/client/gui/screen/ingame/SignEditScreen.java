@@ -37,7 +37,7 @@ public class SignEditScreen extends Screen {
     @Override
     public void removed() {
         Keyboard.enableRepeatEvents(false);
-        ClientPlayNetworkHandler var1 = this.minecraft.getNetworkHandler();
+        ClientPlayNetworkHandler var1 = this.client.getNetworkHandler();
         if (var1 != null) {
             var1.sendPacket(new UpdateSignC2SPacket(this.sign.x, this.sign.y, this.sign.z, this.sign.field_560));
         }
@@ -55,7 +55,7 @@ public class SignEditScreen extends Screen {
         if (var1.active) {
             if (var1.id == 0) {
                 this.sign.markDirty();
-                this.minecraft.setScreen(null);
+                this.client.setScreen(null);
             }
         }
     }
@@ -86,7 +86,7 @@ public class SignEditScreen extends Screen {
     @Override
     public void render(int var1, int var2, float var3) {
         this.renderBackground();
-        this.drawCenteredString(this.font, I18n.translate("sign.edit"), this.width / 2, 40, 16777215);
+        this.drawCenteredString(this.textRenderer, I18n.translate("sign.edit"), this.width / 2, 40, 16777215);
         GL11.glPushMatrix();
         GL11.glTranslatef(this.width / 2, 0.0F, 50.0F);
         float var4 = 93.75F;

@@ -20,8 +20,8 @@ public class StreamIngestScreen extends Screen {
     public void init() {
         this.title = I18n.translate("options.stream.ingest.title");
         this.field_7861 = new class_1835(this);
-        if (!this.minecraft.getTwitchStreamProvider().isTesting()) {
-            this.minecraft.getTwitchStreamProvider().setStreamListener();
+        if (!this.client.getTwitchStreamProvider().isTesting()) {
+            this.client.getTwitchStreamProvider().setStreamListener();
         }
 
         this.buttons.add(new ButtonWidget(1, this.width / 2 - 155, this.height - 24 - 6, 150, 20, I18n.translate("gui.done")));
@@ -30,8 +30,8 @@ public class StreamIngestScreen extends Screen {
 
     @Override
     public void removed() {
-        if (this.minecraft.getTwitchStreamProvider().isTesting()) {
-            this.minecraft.getTwitchStreamProvider().getTwitchStream().shutdown();
+        if (this.client.getTwitchStreamProvider().isTesting()) {
+            this.client.getTwitchStreamProvider().getTwitchStream().shutdown();
         }
     }
 
@@ -39,10 +39,10 @@ public class StreamIngestScreen extends Screen {
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.active) {
             if (var1.id == 1) {
-                this.minecraft.setScreen(this.parent);
+                this.client.setScreen(this.parent);
             } else {
-                this.minecraft.options.currentTexturePackName = "";
-                this.minecraft.options.save();
+                this.client.options.currentTexturePackName = "";
+                this.client.options.save();
             }
         }
     }
@@ -51,7 +51,7 @@ public class StreamIngestScreen extends Screen {
     public void render(int var1, int var2, float var3) {
         this.renderBackground();
         this.field_7861.render(var1, var2, var3);
-        this.drawCenteredString(this.font, this.title, this.width / 2, 20, 16777215);
+        this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 20, 16777215);
         super.render(var1, var2, var3);
     }
 }

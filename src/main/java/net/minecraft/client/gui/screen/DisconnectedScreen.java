@@ -28,25 +28,25 @@ public class DisconnectedScreen extends Screen {
     public void init() {
         this.buttons.clear();
         this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 120 + 12, I18n.translate("gui.toMenu")));
-        this.reasonFormatted = this.font.wrapLines(this.reason.asFormattedString(), this.width - 50);
+        this.reasonFormatted = this.textRenderer.wrapLines(this.reason.asFormattedString(), this.width - 50);
     }
 
     @Override
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.id == 0) {
-            this.minecraft.setScreen(this.parent);
+            this.client.setScreen(this.parent);
         }
     }
 
     @Override
     public void render(int var1, int var2, float var3) {
         this.renderBackground();
-        this.drawCenteredString(this.font, this.name, this.width / 2, this.height / 2 - 50, 11184810);
+        this.drawCenteredString(this.textRenderer, this.name, this.width / 2, this.height / 2 - 50, 11184810);
         int var4 = this.height / 2 - 30;
         if (this.reasonFormatted != null) {
             for (String var6 : this.reasonFormatted) {
-                this.drawCenteredString(this.font, var6, this.width / 2, var4, 16777215);
-                var4 += this.font.fontHeight;
+                this.drawCenteredString(this.textRenderer, var6, this.width / 2, var4, 16777215);
+                var4 += this.textRenderer.fontHeight;
             }
         }
 

@@ -55,7 +55,7 @@ public class MultiplayerScreen extends Screen implements IdentifiableBooleanCons
         this.buttons.clear();
         if (!this.initialized) {
             this.initialized = true;
-            this.serverList = new ServerList(this.minecraft);
+            this.serverList = new ServerList(this.client);
             this.serverList.loadFile();
             this.field_1197 = new class_608();
 
@@ -66,10 +66,10 @@ public class MultiplayerScreen extends Screen implements IdentifiableBooleanCons
                 LOGGER.warn("Unable to start LAN server detection: " + var2.getMessage());
             }
 
-            this.serverListWidget = new MultiplayerServerListWidget(this, this.minecraft, this.width, this.height, 32, this.height - 64, 36);
+            this.serverListWidget = new MultiplayerServerListWidget(this, this.client, this.width, this.height, 32, this.height - 64, 36);
             this.serverListWidget.setServers(this.serverList);
         } else {
-            this.serverListWidget.updateSize(this.width, this.height, 32, this.height - 64);
+            this.serverListWidget.updateBounds(this.width, this.height, 32, this.height - 64);
         }
 
         this.initButtons();
@@ -122,24 +122,24 @@ public class MultiplayerScreen extends Screen implements IdentifiableBooleanCons
                     String var6 = I18n.translate("selectServer.deleteButton");
                     String var7 = I18n.translate("gui.cancel");
                     ConfirmScreen var8 = new ConfirmScreen(this, var4, var5, var6, var7, this.serverListWidget.getSelected());
-                    this.minecraft.setScreen(var8);
+                    this.client.setScreen(var8);
                 }
             } else if (var1.id == 1) {
                 this.connect();
             } else if (var1.id == 4) {
                 this.directSelected = true;
-                this.minecraft.setScreen(new DirectConnectScreen(this, this.selectedEntry = new ServerInfo(I18n.translate("selectServer.defaultName"), "")));
+                this.client.setScreen(new DirectConnectScreen(this, this.selectedEntry = new ServerInfo(I18n.translate("selectServer.defaultName"), "")));
             } else if (var1.id == 3) {
                 this.addSelected = true;
-                this.minecraft.setScreen(new AddServerScreen(this, this.selectedEntry = new ServerInfo(I18n.translate("selectServer.defaultName"), "")));
+                this.client.setScreen(new AddServerScreen(this, this.selectedEntry = new ServerInfo(I18n.translate("selectServer.defaultName"), "")));
             } else if (var1.id == 7 && var2 instanceof ServerEntry) {
                 this.editSelected = true;
                 ServerInfo var3 = ((ServerEntry)var2).getServer();
                 this.selectedEntry = new ServerInfo(var3.name, var3.address);
                 this.selectedEntry.copyFrom(var3);
-                this.minecraft.setScreen(new AddServerScreen(this, this.selectedEntry));
+                this.client.setScreen(new AddServerScreen(this, this.selectedEntry));
             } else if (var1.id == 0) {
-                this.minecraft.setScreen(this.parent);
+                this.client.setScreen(this.parent);
             } else if (var1.id == 8) {
                 this.refresh();
             }
@@ -147,7 +147,7 @@ public class MultiplayerScreen extends Screen implements IdentifiableBooleanCons
     }
 
     private void refresh() {
-        this.minecraft.setScreen(new MultiplayerScreen(this.parent));
+        this.client.setScreen(new MultiplayerScreen(this.parent));
     }
 
     @Override
@@ -162,13 +162,13 @@ public class MultiplayerScreen extends Screen implements IdentifiableBooleanCons
                 this.serverListWidget.setServers(this.serverList);
             }
 
-            this.minecraft.setScreen(this);
+            this.client.setScreen(this);
         } else if (this.directSelected) {
             this.directSelected = false;
             if (var1) {
                 this.connect(this.selectedEntry);
             } else {
-                this.minecraft.setScreen(this);
+                this.client.setScreen(this);
             }
         } else if (this.addSelected) {
             this.addSelected = false;
@@ -179,7 +179,7 @@ public class MultiplayerScreen extends Screen implements IdentifiableBooleanCons
                 this.serverListWidget.setServers(this.serverList);
             }
 
-            this.minecraft.setScreen(this);
+            this.client.setScreen(this);
         } else if (this.editSelected) {
             this.editSelected = false;
             if (var1 && var3 instanceof ServerEntry) {
@@ -191,7 +191,7 @@ public class MultiplayerScreen extends Screen implements IdentifiableBooleanCons
                 this.serverListWidget.setServers(this.serverList);
             }
 
-            this.minecraft.setScreen(this);
+            this.client.setScreen(this);
         }
     }
 
@@ -216,7 +216,7 @@ public class MultiplayerScreen extends Screen implements IdentifiableBooleanCons
                         this.serverListWidget.scroll(-this.serverListWidget.getItemHeight());
                         if (this.serverListWidget.method_6697(this.serverListWidget.getSelected()) instanceof LanScanWidget) {
                             if (this.serverListWidget.getSelected() > 0) {
-                                this.selectEntry(this.serverListWidget.getItemCount() - 1);
+                                this.selectEntry(this.serverListWidget.getEntryCount() - 1);
                                 this.serverListWidget.scroll(-this.serverListWidget.getItemHeight());
                             } else {
                                 this.selectEntry(-1);
@@ -233,12 +233,12 @@ public class MultiplayerScreen extends Screen implements IdentifiableBooleanCons
                             this.serverListWidget.scroll(this.serverListWidget.getItemHeight());
                             this.serverListWidget.setServers(this.serverList);
                         }
-                    } else if (var3 < this.serverListWidget.getItemCount()) {
+                    } else if (var3 < this.serverListWidget.getEntryCount()) {
                         this.selectEntry(this.serverListWidget.getSelected() + 1);
                         this.serverListWidget.scroll(this.serverListWidget.getItemHeight());
                         if (this.serverListWidget.method_6697(this.serverListWidget.getSelected()) instanceof LanScanWidget) {
-                            if (this.serverListWidget.getSelected() < this.serverListWidget.getItemCount() - 1) {
-                                this.selectEntry(this.serverListWidget.getItemCount() + 1);
+                            if (this.serverListWidget.getSelected() < this.serverListWidget.getEntryCount() - 1) {
+                                this.selectEntry(this.serverListWidget.getEntryCount() + 1);
                                 this.serverListWidget.scroll(this.serverListWidget.getItemHeight());
                             } else {
                                 this.selectEntry(-1);
@@ -263,7 +263,7 @@ public class MultiplayerScreen extends Screen implements IdentifiableBooleanCons
         this.tooltipText = null;
         this.renderBackground();
         this.serverListWidget.render(var1, var2, var3);
-        this.drawCenteredString(this.font, I18n.translate("multiplayer.title"), this.width / 2, 20, 16777215);
+        this.drawCenteredString(this.textRenderer, I18n.translate("multiplayer.title"), this.width / 2, 20, 16777215);
         super.render(var1, var2, var3);
         if (this.tooltipText != null) {
             this.renderTooltip(Lists.newArrayList(Splitter.on("\n").split(this.tooltipText)), var1, var2);
@@ -281,7 +281,7 @@ public class MultiplayerScreen extends Screen implements IdentifiableBooleanCons
     }
 
     private void connect(ServerInfo var1) {
-        this.minecraft.setScreen(new ConnectScreen(this, this.minecraft, var1));
+        this.client.setScreen(new ConnectScreen(this, this.client, var1));
     }
 
     public void selectEntry(int var1) {

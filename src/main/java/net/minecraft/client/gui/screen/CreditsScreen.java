@@ -46,12 +46,12 @@ public class CreditsScreen extends Screen {
     }
 
     private void close() {
-        this.minecraft.field_3805.field_1667.sendPacket(new ClientStatusC2SPacket(class_2055.PERFORM_RESPAWN));
-        this.minecraft.setScreen(null);
+        this.client.field_3805.field_1667.sendPacket(new ClientStatusC2SPacket(class_2055.PERFORM_RESPAWN));
+        this.client.setScreen(null);
     }
 
     @Override
-    public boolean isPauseScreen() {
+    public boolean shouldPauseGame() {
         return true;
     }
 
@@ -65,12 +65,12 @@ public class CreditsScreen extends Screen {
                 String var2 = "" + Formatting.WHITE + Formatting.OBFUSCATED + Formatting.GREEN + Formatting.AQUA;
                 short var3 = 274;
                 BufferedReader var4 = new BufferedReader(
-                    new InputStreamReader(this.minecraft.getResourceManager().getResource(new Identifier("texts/end.txt")).getInputStream(), Charsets.UTF_8)
+                    new InputStreamReader(this.client.getResourceManager().getResource(new Identifier("texts/end.txt")).getInputStream(), Charsets.UTF_8)
                 );
                 Random var5 = new Random(8124371L);
 
                 while ((var1 = var4.readLine()) != null) {
-                    var1 = var1.replaceAll("PLAYERNAME", this.minecraft.getSession().getUsername());
+                    var1 = var1.replaceAll("PLAYERNAME", this.client.getSession().getUsername());
 
                     while (var1.contains(var2)) {
                         int var6 = var1.indexOf(var2);
@@ -79,7 +79,7 @@ public class CreditsScreen extends Screen {
                         var1 = var7 + Formatting.WHITE + Formatting.OBFUSCATED + "XXXXXXXX".substring(0, var5.nextInt(4) + 3) + var8;
                     }
 
-                    this.credits.addAll(this.minecraft.textRenderer.wrapLines(var1, var3));
+                    this.credits.addAll(this.client.textRenderer.wrapLines(var1, var3));
                     this.credits.add("");
                 }
 
@@ -88,13 +88,13 @@ public class CreditsScreen extends Screen {
                 }
 
                 var4 = new BufferedReader(
-                    new InputStreamReader(this.minecraft.getResourceManager().getResource(new Identifier("texts/credits.txt")).getInputStream(), Charsets.UTF_8)
+                    new InputStreamReader(this.client.getResourceManager().getResource(new Identifier("texts/credits.txt")).getInputStream(), Charsets.UTF_8)
                 );
 
                 while ((var1 = var4.readLine()) != null) {
-                    var1 = var1.replaceAll("PLAYERNAME", this.minecraft.getSession().getUsername());
+                    var1 = var1.replaceAll("PLAYERNAME", this.client.getSession().getUsername());
                     var1 = var1.replaceAll("\t", "    ");
-                    this.credits.addAll(this.minecraft.textRenderer.wrapLines(var1, var3));
+                    this.credits.addAll(this.client.textRenderer.wrapLines(var1, var3));
                     this.credits.add("");
                 }
 
@@ -107,7 +107,7 @@ public class CreditsScreen extends Screen {
 
     private void renderBackground(int var1, int var2, float var3) {
         Tessellator var4 = Tessellator.INSTANCE;
-        this.minecraft.getTextureManager().bindTexture(DrawableHelper.BACKGROUND_LOCATION);
+        this.client.getTextureManager().bindTexture(DrawableHelper.OPTIONS_BACKGROUND_TEXTURE);
         var4.begin();
         var4.color(1.0F, 1.0F, 1.0F, 1.0F);
         int var5 = this.width;
@@ -128,10 +128,10 @@ public class CreditsScreen extends Screen {
         var9 *= var9;
         var9 = var9 * 96.0F / 255.0F;
         var4.color(var9, var9, var9);
-        var4.vertex(0.0, this.height, this.blitOffset, 0.0, var6 * var8);
-        var4.vertex(var5, this.height, this.blitOffset, var5 * var8, var6 * var8);
-        var4.vertex(var5, 0.0, this.blitOffset, var5 * var8, var7 * var8);
-        var4.vertex(0.0, 0.0, this.blitOffset, 0.0, var7 * var8);
+        var4.vertex(0.0, this.height, this.zOffset, 0.0, var6 * var8);
+        var4.vertex(var5, this.height, this.zOffset, var5 * var8, var6 * var8);
+        var4.vertex(var5, 0.0, this.zOffset, var5 * var8, var7 * var8);
+        var4.vertex(0.0, 0.0, this.zOffset, 0.0, var7 * var8);
         var4.end();
     }
 
@@ -145,10 +145,10 @@ public class CreditsScreen extends Screen {
         float var8 = -(this.totalTicks + var3) * this.speed;
         GL11.glPushMatrix();
         GL11.glTranslatef(0.0F, var8, 0.0F);
-        this.minecraft.getTextureManager().bindTexture(MINECRAFT_TEXTURE);
+        this.client.getTextureManager().bindTexture(MINECRAFT_TEXTURE);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.blit(var6, var7, 0, 0, 155, 44);
-        this.blit(var6 + 155, var7, 0, 45, 155, 44);
+        this.drawTexture(var6, var7, 0, 0, 155, 44);
+        this.drawTexture(var6 + 155, var7, 0, 45, 155, 44);
         var4.color(16777215);
         int var9 = var7 + 200;
 
@@ -163,10 +163,10 @@ public class CreditsScreen extends Screen {
             if (var9 + var8 + 12.0F + 8.0F > 0.0F && var9 + var8 < this.height) {
                 String var13 = (String)this.credits.get(var10);
                 if (var13.startsWith("[C]")) {
-                    this.font.method_956(var13.substring(3), var6 + (var5 - this.font.getStringWidth(var13.substring(3))) / 2, var9, 16777215);
+                    this.textRenderer.method_956(var13.substring(3), var6 + (var5 - this.textRenderer.getStringWidth(var13.substring(3))) / 2, var9, 16777215);
                 } else {
-                    this.font.random.setSeed(var10 * 4238972211L + this.totalTicks / 4);
-                    this.font.method_956(var13, var6, var9, 16777215);
+                    this.textRenderer.random.setSeed(var10 * 4238972211L + this.totalTicks / 4);
+                    this.textRenderer.method_956(var13, var6, var9, 16777215);
                 }
             }
 
@@ -174,17 +174,17 @@ public class CreditsScreen extends Screen {
         }
 
         GL11.glPopMatrix();
-        this.minecraft.getTextureManager().bindTexture(VIGNETTE_TEXTURE);
+        this.client.getTextureManager().bindTexture(VIGNETTE_TEXTURE);
         GL11.glEnable(3042);
         GL11.glBlendFunc(0, 769);
         var4.begin();
         var4.color(1.0F, 1.0F, 1.0F, 1.0F);
         int var12 = this.width;
         int var14 = this.height;
-        var4.vertex(0.0, var14, this.blitOffset, 0.0, 1.0);
-        var4.vertex(var12, var14, this.blitOffset, 1.0, 1.0);
-        var4.vertex(var12, 0.0, this.blitOffset, 1.0, 0.0);
-        var4.vertex(0.0, 0.0, this.blitOffset, 0.0, 0.0);
+        var4.vertex(0.0, var14, this.zOffset, 0.0, 1.0);
+        var4.vertex(var12, var14, this.zOffset, 1.0, 1.0);
+        var4.vertex(var12, 0.0, this.zOffset, 1.0, 0.0);
+        var4.vertex(0.0, 0.0, this.zOffset, 0.0, 0.0);
         var4.end();
         GL11.glDisable(3042);
         super.render(var1, var2, var3);

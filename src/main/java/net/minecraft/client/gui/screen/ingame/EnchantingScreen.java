@@ -42,8 +42,8 @@ public class EnchantingScreen extends HandledScreen {
 
     @Override
     protected void drawForeground(int var1, int var2) {
-        this.font.draw(this.field_5728 == null ? I18n.translate("container.enchant") : this.field_5728, 12, 5, 4210752);
-        this.font.draw(I18n.translate("container.inventory"), 8, this.backgroundHeight - 96 + 2, 4210752);
+        this.textRenderer.draw(this.field_5728 == null ? I18n.translate("container.enchant") : this.field_5728, 12, 5, 4210752);
+        this.textRenderer.draw(I18n.translate("container.inventory"), 8, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override
@@ -61,8 +61,8 @@ public class EnchantingScreen extends HandledScreen {
         for (int var6 = 0; var6 < 3; var6++) {
             int var7 = var1 - (var4 + 60);
             int var8 = var2 - (var5 + 14 + 19 * var6);
-            if (var7 >= 0 && var8 >= 0 && var7 < 108 && var8 < 19 && this.enchantingScreenHandler.onButtonClick(this.minecraft.field_3805, var6)) {
-                this.minecraft.interactionManager.clickButton(this.enchantingScreenHandler.syncId, var6);
+            if (var7 >= 0 && var8 >= 0 && var7 < 108 && var8 < 19 && this.enchantingScreenHandler.onButtonClick(this.client.field_3805, var6)) {
+                this.client.interactionManager.clickButton(this.enchantingScreenHandler.syncId, var6);
             }
         }
     }
@@ -70,15 +70,15 @@ public class EnchantingScreen extends HandledScreen {
     @Override
     protected void drawBackground(float var1, int var2, int var3) {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.getTextureManager().bindTexture(TEXTURE);
+        this.client.getTextureManager().bindTexture(TEXTURE);
         int var4 = (this.width - this.backgroundWidth) / 2;
         int var5 = (this.height - this.backgroundHeight) / 2;
-        this.blit(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
         GL11.glPushMatrix();
         GL11.glMatrixMode(5889);
         GL11.glPushMatrix();
         GL11.glLoadIdentity();
-        Window var6 = new Window(this.minecraft, this.minecraft.width, this.minecraft.height);
+        Window var6 = new Window(this.client, this.client.width, this.client.height);
         GL11.glViewport(
             (var6.getWidth() - 320) / 2 * var6.getScaleFactor(),
             (var6.getHeight() - 240) / 2 * var6.getScaleFactor(),
@@ -96,7 +96,7 @@ public class EnchantingScreen extends HandledScreen {
         float var8 = 5.0F;
         GL11.glScalef(var8, var8, var8);
         GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
-        this.minecraft.getTextureManager().bindTexture(BOOK_TEXTURE);
+        this.client.getTextureManager().bindTexture(BOOK_TEXTURE);
         GL11.glRotatef(20.0F, 1.0F, 0.0F, 0.0F);
         float var9 = this.pageTurningSpeed + (this.nextPageTurningSpeed - this.pageTurningSpeed) * var1;
         GL11.glTranslatef((1.0F - var9) * 0.2F, (1.0F - var9) * 0.1F, (1.0F - var9) * 0.25F);
@@ -127,7 +127,7 @@ public class EnchantingScreen extends HandledScreen {
         GL11.glDisable(32826);
         DiffuseLighting.disable();
         GL11.glMatrixMode(5889);
-        GL11.glViewport(0, 0, this.minecraft.width, this.minecraft.height);
+        GL11.glViewport(0, 0, this.client.width, this.client.height);
         GL11.glPopMatrix();
         GL11.glMatrixMode(5888);
         GL11.glPopMatrix();
@@ -137,34 +137,34 @@ public class EnchantingScreen extends HandledScreen {
 
         for (int var12 = 0; var12 < 3; var12++) {
             String var13 = EnchantingPhrases.INSTANCE.getRandomString();
-            this.blitOffset = 0.0F;
-            this.minecraft.getTextureManager().bindTexture(TEXTURE);
+            this.zOffset = 0.0F;
+            this.client.getTextureManager().bindTexture(TEXTURE);
             int var14 = this.enchantingScreenHandler.enchantmentId[var12];
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             if (var14 == 0) {
-                this.blit(var4 + 60, var5 + 14 + 19 * var12, 0, 185, 108, 19);
+                this.drawTexture(var4 + 60, var5 + 14 + 19 * var12, 0, 185, 108, 19);
             } else {
                 String var15 = "" + var14;
-                TextRenderer var16 = this.minecraft.shadowTextRenderer;
+                TextRenderer var16 = this.client.shadowTextRenderer;
                 int var17 = 6839882;
-                if (this.minecraft.field_3805.experienceLevel < var14 && !this.minecraft.field_3805.abilities.creativeMode) {
-                    this.blit(var4 + 60, var5 + 14 + 19 * var12, 0, 185, 108, 19);
+                if (this.client.field_3805.experienceLevel < var14 && !this.client.field_3805.abilities.creativeMode) {
+                    this.drawTexture(var4 + 60, var5 + 14 + 19 * var12, 0, 185, 108, 19);
                     var16.drawTrimmed(var13, var4 + 62, var5 + 16 + 19 * var12, 104, (var17 & 16711422) >> 1);
-                    var16 = this.minecraft.textRenderer;
+                    var16 = this.client.textRenderer;
                     var17 = 4226832;
                     var16.method_956(var15, var4 + 62 + 104 - var16.getStringWidth(var15), var5 + 16 + 19 * var12 + 7, var17);
                 } else {
                     int var18 = var2 - (var4 + 60);
                     int var19 = var3 - (var5 + 14 + 19 * var12);
                     if (var18 >= 0 && var19 >= 0 && var18 < 108 && var19 < 19) {
-                        this.blit(var4 + 60, var5 + 14 + 19 * var12, 0, 204, 108, 19);
+                        this.drawTexture(var4 + 60, var5 + 14 + 19 * var12, 0, 204, 108, 19);
                         var17 = 16777088;
                     } else {
-                        this.blit(var4 + 60, var5 + 14 + 19 * var12, 0, 166, 108, 19);
+                        this.drawTexture(var4 + 60, var5 + 14 + 19 * var12, 0, 166, 108, 19);
                     }
 
                     var16.drawTrimmed(var13, var4 + 62, var5 + 16 + 19 * var12, 104, var17);
-                    var16 = this.minecraft.textRenderer;
+                    var16 = this.client.textRenderer;
                     var17 = 8453920;
                     var16.method_956(var15, var4 + 62 + 104 - var16.getStringWidth(var15), var5 + 16 + 19 * var12 + 7, var17);
                 }

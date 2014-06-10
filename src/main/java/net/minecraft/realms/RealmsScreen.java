@@ -1,21 +1,18 @@
 package net.minecraft.realms;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawableHelper;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
+import net.minecraft.client.realms.RealmsScreenProxy;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
-public abstract class RealmsScreen extends Screen {
+public class RealmsScreen {
     public static final int SKIN_HEAD_U = 8;
     public static final int SKIN_HEAD_V = 8;
     public static final int SKIN_HEAD_WIDTH = 8;
@@ -26,75 +23,73 @@ public abstract class RealmsScreen extends Screen {
     public static final int SKIN_HAT_V = 8;
     public static final int SKIN_HAT_WIDTH = 8;
     public static final int SKIN_HAT_HEIGHT = 8;
+    protected MinecraftClient minecraft;
+    public int width;
+    public int height;
+    private RealmsScreenProxy proxy = new RealmsScreenProxy(this);
 
-    public RealmsScreen() {
-        super.buttons = Collections.synchronizedList(new ArrayList());
+    public RealmsScreenProxy getProxy() {
+        return this.proxy;
     }
 
-    @Override
     public void init() {
-        super.init();
+    }
+
+    public void init(MinecraftClient var1, int var2, int var3) {
     }
 
     public void drawCenteredString(String var1, int var2, int var3, int var4) {
-        super.drawCenteredString(this.font, var1, var2, var3, var4);
+        this.proxy.drawCenteredString(var1, var2, var3, var4);
     }
 
     public void drawString(String var1, int var2, int var3, int var4) {
-        super.drawString(this.font, var1, var2, var3, var4);
+        this.proxy.method_6728(var1, var2, var3, var4);
     }
 
-    @Override
     public void blit(int var1, int var2, int var3, int var4, int var5, int var6) {
-        super.blit(var1, var2, var3, var4, var5, var6);
+        this.proxy.drawTexture(var1, var2, var3, var4, var5, var6);
     }
 
     public static void blit(int var0, int var1, float var2, float var3, int var4, int var5, int var6, int var7, float var8, float var9) {
-        DrawableHelper.blit(var0, var1, var2, var3, var4, var5, var6, var7, var8, var9);
+        DrawableHelper.drawTexture(var0, var1, var2, var3, var4, var5, var6, var7, var8, var9);
     }
 
     public static void blit(int var0, int var1, float var2, float var3, int var4, int var5, float var6, float var7) {
-        DrawableHelper.blit(var0, var1, var2, var3, var4, var5, var6, var7);
+        DrawableHelper.drawTexture(var0, var1, var2, var3, var4, var5, var6, var7);
     }
 
-    @Override
-    protected void fillGradient(int var1, int var2, int var3, int var4, int var5, int var6) {
-        super.fillGradient(var1, var2, var3, var4, var5, var6);
+    public void fillGradient(int var1, int var2, int var3, int var4, int var5, int var6) {
+        this.proxy.fillGradient(var1, var2, var3, var4, var5, var6);
     }
 
-    @Override
     public void renderBackground() {
-        super.renderBackground();
+        this.proxy.renderBackground();
     }
 
-    @Override
     public boolean isPauseScreen() {
-        return super.isPauseScreen();
+        return this.proxy.shouldPauseGame();
     }
 
-    @Override
     public void renderBackground(int var1) {
-        super.renderBackground(var1);
+        this.proxy.renderBackground(var1);
     }
 
-    @Override
     public void render(int var1, int var2, float var3) {
-        super.render(var1, var2, var3);
+        for (int var4 = 0; var4 < this.proxy.getButtons().size(); var4++) {
+            ((RealmsButton)this.proxy.getButtons().get(var4)).render(var1, var2);
+        }
     }
 
-    @Override
-    protected void renderTooltip(ItemStack var1, int var2, int var3) {
-        super.renderTooltip(var1, var2, var3);
+    public void renderTooltip(ItemStack var1, int var2, int var3) {
+        this.proxy.renderTooltip(var1, var2, var3);
     }
 
-    @Override
-    protected void renderTooltip(String var1, int var2, int var3) {
-        super.renderTooltip(var1, var2, var3);
+    public void renderTooltip(String var1, int var2, int var3) {
+        this.proxy.renderTooltip(var1, var2, var3);
     }
 
-    @Override
-    protected void renderTooltip(List var1, int var2, int var3) {
-        super.renderTooltip(var1, var2, var3);
+    public void renderTooltip(List var1, int var2, int var3) {
+        this.proxy.renderTooltip(var1, var2, var3);
     }
 
     public static void bindFace(String var0) {
@@ -112,40 +107,34 @@ public abstract class RealmsScreen extends Screen {
         MinecraftClient.getInstance().getTextureManager().bindTexture(var1);
     }
 
-    @Override
     public void tick() {
-        super.tick();
     }
 
     public int width() {
-        return super.width;
+        return this.proxy.width;
     }
 
     public int height() {
-        return super.height;
+        return this.proxy.height;
     }
 
     public int fontLineHeight() {
-        return this.font.fontHeight;
+        return this.proxy.getFontHeight();
     }
 
     public int fontWidth(String var1) {
-        return this.font.getStringWidth(var1);
+        return this.proxy.getStringWidth(var1);
     }
 
     public void fontDrawShadow(String var1, int var2, int var3, int var4) {
-        this.font.method_956(var1, var2, var3, -1);
+        this.proxy.drawWithShadow(var1, var2, var3, var4);
     }
 
     public List fontSplit(String var1, int var2) {
-        return this.font.wrapLines(var1, var2);
+        return this.proxy.wrapLines(var1, var2);
     }
 
-    protected abstract void buttonClicked(RealmsButton realmsButton);
-
-    @Override
-    protected final void buttonClicked(ButtonWidget var1) {
-        this.buttonClicked((RealmsButton)var1);
+    public void buttonClicked(RealmsButton var1) {
     }
 
     public static RealmsButton newButton(int var0, int var1, int var2, String var3) {
@@ -157,64 +146,44 @@ public abstract class RealmsScreen extends Screen {
     }
 
     public void buttonsClear() {
-        super.buttons.clear();
+        this.proxy.clear();
     }
 
     public void buttonsAdd(RealmsButton var1) {
-        super.buttons.add(var1);
+        this.proxy.addButton(var1);
     }
 
     public List buttons() {
-        ArrayList var1 = new ArrayList(super.buttons.size());
-
-        for (ButtonWidget var3 : super.buttons) {
-            var1.add((RealmsButton)var3);
-        }
-
-        return var1;
+        return this.proxy.getButtons();
     }
 
     public void buttonsRemove(RealmsButton var1) {
-        super.buttons.remove(var1);
+        this.proxy.removeButton(var1);
     }
 
     public RealmsEditBox newEditBox(int var1, int var2, int var3, int var4) {
-        return new RealmsEditBox(this.font, var1, var2, var3, var4);
+        return new RealmsEditBox(var1, var2, var3, var4);
     }
 
-    @Override
-    protected void mouseClicked(int var1, int var2, int var3) {
-        super.mouseClicked(var1, var2, var3);
+    public void mouseClicked(int var1, int var2, int var3) {
     }
 
-    @Override
     public void mouseEvent() {
-        super.mouseEvent();
     }
 
-    @Override
     public void keyboardEvent() {
-        super.keyboardEvent();
     }
 
-    @Override
-    protected void mouseReleased(int var1, int var2, int var3) {
-        super.mouseReleased(var1, var2, var3);
+    public void mouseReleased(int var1, int var2, int var3) {
     }
 
-    @Override
-    protected void mouseDragged(int var1, int var2, int var3, long var4) {
-        super.mouseDragged(var1, var2, var3, var4);
+    public void mouseDragged(int var1, int var2, int var3, long var4) {
     }
 
-    @Override
-    protected void keyPressed(char var1, int var2) {
-        super.keyPressed(var1, var2);
+    public void keyPressed(char var1, int var2) {
     }
 
-    @Override
     public void confirmResult(boolean var1, int var2) {
-        super.confirmResult(var1, var2);
     }
 
     public static String getLocalizedString(String var0) {
@@ -227,6 +196,9 @@ public abstract class RealmsScreen extends Screen {
 
     public RealmsAnvilLevelStorageSource getLevelStorageSource() {
         return new RealmsAnvilLevelStorageSource(MinecraftClient.getInstance().getCurrentSave());
+    }
+
+    public void removed() {
     }
 }
 

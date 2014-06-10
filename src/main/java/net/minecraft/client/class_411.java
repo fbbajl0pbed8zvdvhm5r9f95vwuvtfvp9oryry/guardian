@@ -31,7 +31,7 @@ class class_411 extends ButtonWidget {
                 var6 += 13;
             }
 
-            this.blit(this.x, this.y, var5, var6, 23, 13);
+            this.drawTexture(this.x, this.y, var5, var6, 23, 13);
         }
     }
 }

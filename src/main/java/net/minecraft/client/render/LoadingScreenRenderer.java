@@ -110,7 +110,7 @@ public class LoadingScreenRenderer implements ProgressListener {
                 }
 
                 Tessellator var8 = Tessellator.INSTANCE;
-                this.client.getTextureManager().bindTexture(DrawableHelper.BACKGROUND_LOCATION);
+                this.client.getTextureManager().bindTexture(DrawableHelper.OPTIONS_BACKGROUND_TEXTURE);
                 float var9 = 32.0F;
                 var8.begin();
                 var8.color(4210752);

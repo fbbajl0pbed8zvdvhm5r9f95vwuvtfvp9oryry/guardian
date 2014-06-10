@@ -50,6 +50,7 @@ import net.minecraft.client.gui.screen.multiplayer.ServerResourcePackMode;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.particle.DamageParticle;
 import net.minecraft.client.particle.ItemPickupParticle;
+import net.minecraft.client.realms.RealmsScreenProxy;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.twitch.AchievementMetadata;
 import net.minecraft.client.world.ClientWorld;
@@ -171,7 +172,6 @@ import net.minecraft.network.packet.s2c.play.UpdateSignS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldTimeUpdateS2CPacket;
 import net.minecraft.realms.DisconnectedOnlineScreen;
-import net.minecraft.realms.RealmsScreen;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardCriterion;
 import net.minecraft.scoreboard.ScoreboardObjective;
@@ -555,8 +555,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
     public void onDisconnected(Text var1) {
         this.client.connect(null);
         if (this.loginScreen != null) {
-            if (this.loginScreen instanceof RealmsScreen) {
-                this.client.setScreen(new DisconnectedOnlineScreen((RealmsScreen)this.loginScreen, "disconnect.lost", var1));
+            if (this.loginScreen instanceof RealmsScreenProxy) {
+                this.client
+                    .setScreen(new DisconnectedOnlineScreen(((RealmsScreenProxy)this.loginScreen).getRealmsScreen(), "disconnect.lost", var1).getProxy());
             } else {
                 this.client.setScreen(new DisconnectedScreen(this.loginScreen, "disconnect.lost", var1));
             }

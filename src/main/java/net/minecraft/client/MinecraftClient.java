@@ -366,7 +366,7 @@ public class MinecraftClient implements Snoopable {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.7.10-pre2");
+        Display.setTitle("Minecraft 1.7.10-pre3");
         LOGGER.info("LWJGL Version: " + Sys.getVersion());
         OperatingSystem var1 = Util.method_6318();
         if (var1 != OperatingSystem.OSX) {
@@ -836,7 +836,7 @@ public class MinecraftClient implements Snoopable {
         this.profiler.pop();
         this.setGlErrorMessage("Post render");
         this.fpsCounter++;
-        this.paused = this.isInSingleplayer() && this.currentScreen != null && this.currentScreen.isPauseScreen() && !this.server.isPublished();
+        this.paused = this.isInSingleplayer() && this.currentScreen != null && this.currentScreen.shouldPauseGame() && !this.server.isPublished();
 
         while (getTime() >= this.time + 1000L) {
             currentFps = this.fpsCounter;
@@ -1270,7 +1270,7 @@ public class MinecraftClient implements Snoopable {
 
         if (this.currentScreen != null) {
             try {
-                this.currentScreen.updateEvents();
+                this.currentScreen.handleInput();
             } catch (Throwable var6) {
                 CrashReport var2 = CrashReport.create(var6, "Updating screen events");
                 CrashReportSection var3 = var2.addElement("Affected screen");
@@ -1323,7 +1323,7 @@ public class MinecraftClient implements Snoopable {
                             this.closeScreen();
                         }
                     } else if (this.currentScreen != null) {
-                        this.currentScreen.mouseEvent();
+                        this.currentScreen.handleMouse();
                     }
                 }
             }
@@ -1359,7 +1359,7 @@ public class MinecraftClient implements Snoopable {
                     }
 
                     if (this.currentScreen != null) {
-                        this.currentScreen.keyboardEvent();
+                        this.currentScreen.handleKeyboard();
                     } else {
                         if (Keyboard.getEventKey() == 1) {
                             this.openGameMenuScreen();

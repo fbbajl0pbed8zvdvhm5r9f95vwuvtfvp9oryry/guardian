@@ -146,7 +146,7 @@ public class BookEditScreen extends Screen {
 
                 try {
                     new PacketByteBuf(var3).writeItemStack(this.item);
-                    this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket(var11, var3));
+                    this.client.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket(var11, var3));
                 } catch (Exception var8) {
                     LOGGER.error("Couldn't send book info", var8);
                 } finally {
@@ -160,7 +160,7 @@ public class BookEditScreen extends Screen {
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.active) {
             if (var1.id == 0) {
-                this.minecraft.setScreen(null);
+                this.client.setScreen(null);
                 this.finalizeBook(false);
             } else if (var1.id == 3 && this.writeable) {
                 this.signing = true;
@@ -179,7 +179,7 @@ public class BookEditScreen extends Screen {
                 }
             } else if (var1.id == 5 && this.signing) {
                 this.finalizeBook(true);
-                this.minecraft.setScreen(null);
+                this.client.setScreen(null);
             } else if (var1.id == 4 && this.signing) {
                 this.signing = false;
             }
@@ -247,7 +247,7 @@ public class BookEditScreen extends Screen {
             case 156:
                 if (!this.title.isEmpty()) {
                     this.finalizeBook(true);
-                    this.minecraft.setScreen(null);
+                    this.client.setScreen(null);
                 }
 
                 return;
@@ -274,7 +274,7 @@ public class BookEditScreen extends Screen {
     private void writeText(String var1) {
         String var2 = this.getCurrentPageContent();
         String var3 = var2 + var1;
-        int var4 = this.font.getHeightSplit(var3 + "" + Formatting.BLACK + "_", 118);
+        int var4 = this.textRenderer.getHeightSplit(var3 + "" + Formatting.BLACK + "_", 118);
         if (var4 <= 118 && var3.length() < 256) {
             this.setPageContent(var3);
         }
@@ -283,10 +283,10 @@ public class BookEditScreen extends Screen {
     @Override
     public void render(int var1, int var2, float var3) {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.getTextureManager().bindTexture(TEXTURE);
+        this.client.getTextureManager().bindTexture(TEXTURE);
         int var4 = (this.width - this.pageWidth) / 2;
         byte var5 = 2;
-        this.blit(var4, var5, 0, 0, this.pageWidth, this.pageHeight);
+        this.drawTexture(var4, var5, 0, 0, this.pageWidth, this.pageHeight);
         if (this.signing) {
             String var6 = this.title;
             if (this.writeable) {
@@ -298,15 +298,15 @@ public class BookEditScreen extends Screen {
             }
 
             String var7 = I18n.translate("book.editTitle");
-            int var8 = this.font.getStringWidth(var7);
-            this.font.draw(var7, var4 + 36 + (116 - var8) / 2, var5 + 16 + 16, 0);
-            int var9 = this.font.getStringWidth(var6);
-            this.font.draw(var6, var4 + 36 + (116 - var9) / 2, var5 + 48, 0);
+            int var8 = this.textRenderer.getStringWidth(var7);
+            this.textRenderer.draw(var7, var4 + 36 + (116 - var8) / 2, var5 + 16 + 16, 0);
+            int var9 = this.textRenderer.getStringWidth(var6);
+            this.textRenderer.draw(var6, var4 + 36 + (116 - var9) / 2, var5 + 48, 0);
             Serializable var10 = I18n.translate("book.byAuthor", this.reader.getTranslationKey());
-            int var11 = this.font.getStringWidth(var10);
-            this.font.draw(Formatting.DARK_GRAY + var10, var4 + 36 + (116 - var11) / 2, var5 + 48 + 10, 0);
+            int var11 = this.textRenderer.getStringWidth(var10);
+            this.textRenderer.draw(Formatting.DARK_GRAY + var10, var4 + 36 + (116 - var11) / 2, var5 + 48 + 10, 0);
             String var12 = I18n.translate("book.finalizeWarning");
-            this.font.drawTrimmed(var12, var4 + 36, var5 + 80, 116, 0);
+            this.textRenderer.drawTrimmed(var12, var4 + 36, var5 + 80, 116, 0);
         } else {
             String var13 = I18n.translate("book.pageIndicator", this.currentPage + 1, this.totalPages);
             String var14 = "";
@@ -315,7 +315,7 @@ public class BookEditScreen extends Screen {
             }
 
             if (this.writeable) {
-                if (this.font.isRightToLeft()) {
+                if (this.textRenderer.isRightToLeft()) {
                     var14 = var14 + "_";
                 } else if (this.tickCounter / 6 % 2 == 0) {
                     var14 = var14 + "" + Formatting.BLACK + "_";
@@ -324,9 +324,9 @@ public class BookEditScreen extends Screen {
                 }
             }
 
-            int var15 = this.font.getStringWidth(var13);
-            this.font.draw(var13, var4 - var15 + this.pageWidth - 44, var5 + 16, 0);
-            this.font.drawTrimmed(var14, var4 + 36, var5 + 16 + 16, 116, 0);
+            int var15 = this.textRenderer.getStringWidth(var13);
+            this.textRenderer.draw(var13, var4 - var15 + this.pageWidth - 44, var5 + 16, 0);
+            this.textRenderer.drawTrimmed(var14, var4 + 36, var5 + 16 + 16, 116, 0);
         }
 
         super.render(var1, var2, var3);

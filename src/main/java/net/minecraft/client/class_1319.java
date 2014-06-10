@@ -19,7 +19,7 @@ class class_1319 extends ListWidget {
     public int field_5070;
 
     public class_1319(CustomizeFlatLevelScreen var1) {
-        super(var1.minecraft, var1.width, var1.height, 43, var1.height - 60, 24);
+        super(var1.client, var1.width, var1.height, 43, var1.height - 60, 24);
         this.field_5071 = var1;
         this.field_5070 = -1;
     }
@@ -29,7 +29,8 @@ class class_1319 extends ListWidget {
         GL11.glEnable(32826);
         if (var3 != null) {
             DiffuseLighting.enable();
-            CustomizeFlatLevelScreen.method_4234().method_5762(this.field_5071.font, this.field_5071.minecraft.getTextureManager(), var3, var1 + 2, var2 + 2);
+            CustomizeFlatLevelScreen.method_4234()
+                .method_5762(this.field_5071.textRenderer, this.field_5071.client.getTextureManager(), var3, var1 + 2, var2 + 2);
             DiffuseLighting.disable();
         }
 
@@ -42,7 +43,7 @@ class class_1319 extends ListWidget {
 
     private void method_4238(int var1, int var2, int var3, int var4) {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.field_5071.minecraft.getTextureManager().bindTexture(DrawableHelper.STATS_ICON_LOCATION);
+        this.field_5071.client.getTextureManager().bindTexture(DrawableHelper.STATS_ICON_TEXTURE);
         float var5 = 0.0078125F;
         float var6 = 0.0078125F;
         byte var7 = 18;
@@ -57,18 +58,18 @@ class class_1319 extends ListWidget {
     }
 
     @Override
-    protected int getItemCount() {
+    protected int getEntryCount() {
         return CustomizeFlatLevelScreen.method_4231(this.field_5071).getLayers().size();
     }
 
     @Override
-    protected void selectItem(int var1, boolean var2, int var3, int var4) {
+    protected void selectEntry(int var1, boolean var2, int var3, int var4) {
         this.field_5070 = var1;
         this.field_5071.updateButtons();
     }
 
     @Override
-    protected boolean isSelectedItem(int var1) {
+    protected boolean isEntrySelected(int var1) {
         return var1 == this.field_5070;
     }
 
@@ -77,7 +78,7 @@ class class_1319 extends ListWidget {
     }
 
     @Override
-    protected void renderItem(int var1, int var2, int var3, int var4, Tessellator var5, int var6, int var7) {
+    protected void method_1055(int var1, int var2, int var3, int var4, Tessellator var5, int var6, int var7) {
         FlatWorldLayer var8 = (FlatWorldLayer)CustomizeFlatLevelScreen.method_4231(this.field_5071)
             .getLayers()
             .get(CustomizeFlatLevelScreen.method_4231(this.field_5071).getLayers().size() - var1 - 1);
@@ -85,7 +86,7 @@ class class_1319 extends ListWidget {
         ItemStack var10 = var8.getBlock() == Blocks.AIR ? null : new ItemStack(var9, 1, var8.getBlockData());
         String var11 = var10 != null && var9 != null ? var9.getDisplayName(var10) : "Air";
         this.method_4237(var2, var3, var10);
-        this.field_5071.font.draw(var11, var2 + 18 + 5, var3 + 3, 16777215);
+        this.field_5071.textRenderer.draw(var11, var2 + 18 + 5, var3 + 3, 16777215);
         String var12;
         if (var1 == 0) {
             var12 = I18n.translate("createWorld.customize.flat.layer.top", var8.getThickness());
@@ -95,7 +96,7 @@ class class_1319 extends ListWidget {
             var12 = I18n.translate("createWorld.customize.flat.layer", var8.getThickness());
         }
 
-        this.field_5071.font.draw(var12, var2 + 2 + 213 - this.field_5071.font.getStringWidth(var12), var3 + 3, 16777215);
+        this.field_5071.textRenderer.draw(var12, var2 + 2 + 213 - this.field_5071.textRenderer.getStringWidth(var12), var3 + 3, 16777215);
     }
 
     @Override

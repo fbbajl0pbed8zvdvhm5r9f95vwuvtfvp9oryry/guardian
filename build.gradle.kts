@@ -33,7 +33,7 @@ dependencies {
     compileOnly("org.jetbrains:annotations:26.0.2")
     compileOnly("com.google.code.findbugs:jsr305:3.0.1")
     implementation("com.mojang:netty:1.8.8")
-    implementation("com.mojang:realms:1.0.1")
+    implementation("com.mojang:realms:1.2.1")
     implementation("org.apache.commons:commons-compress:1.8.1")
     implementation("org.apache.httpcomponents:httpclient:4.3.3")
     implementation("commons-logging:commons-logging:1.1.3")

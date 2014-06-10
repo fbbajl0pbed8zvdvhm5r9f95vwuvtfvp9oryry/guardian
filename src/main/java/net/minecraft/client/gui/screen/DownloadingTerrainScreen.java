@@ -39,12 +39,12 @@ public class DownloadingTerrainScreen extends Screen {
     @Override
     public void render(int var1, int var2, float var3) {
         this.renderDirtBackground(0);
-        this.drawCenteredString(this.font, I18n.translate("multiplayer.downloadingTerrain"), this.width / 2, this.height / 2 - 50, 16777215);
+        this.drawCenteredString(this.textRenderer, I18n.translate("multiplayer.downloadingTerrain"), this.width / 2, this.height / 2 - 50, 16777215);
         super.render(var1, var2, var3);
     }
 
     @Override
-    public boolean isPauseScreen() {
+    public boolean shouldPauseGame() {
         return false;
     }
 }

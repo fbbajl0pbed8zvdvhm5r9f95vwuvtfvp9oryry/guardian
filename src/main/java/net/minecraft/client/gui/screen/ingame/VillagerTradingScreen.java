@@ -50,14 +50,14 @@ public class VillagerTradingScreen extends HandledScreen {
 
     @Override
     protected void drawForeground(int var1, int var2) {
-        this.font.draw(this.field_5731, this.backgroundWidth / 2 - this.font.getStringWidth(this.field_5731) / 2, 6, 4210752);
-        this.font.draw(I18n.translate("container.inventory"), 8, this.backgroundHeight - 96 + 2, 4210752);
+        this.textRenderer.draw(this.field_5731, this.backgroundWidth / 2 - this.textRenderer.getStringWidth(this.field_5731) / 2, 6, 4210752);
+        this.textRenderer.draw(I18n.translate("container.inventory"), 8, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override
     public void tick() {
         super.tick();
-        TraderOfferList var1 = this.trader.getOffers(this.minecraft.field_3805);
+        TraderOfferList var1 = this.trader.getOffers(this.client.field_3805);
         if (var1 != null) {
             this.field_1406.active = this.page < var1.size() - 1;
             this.field_1407.active = this.page > 0;
@@ -81,7 +81,7 @@ public class VillagerTradingScreen extends HandledScreen {
 
             try {
                 var3.writeInt(this.page);
-                this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket("MC|TrSel", var3));
+                this.client.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket("MC|TrSel", var3));
             } catch (Exception var8) {
                 LOGGER.error("Couldn't send trade info", var8);
             } finally {
@@ -93,20 +93,20 @@ public class VillagerTradingScreen extends HandledScreen {
     @Override
     protected void drawBackground(float var1, int var2, int var3) {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.getTextureManager().bindTexture(TEXTURE);
+        this.client.getTextureManager().bindTexture(TEXTURE);
         int var4 = (this.width - this.backgroundWidth) / 2;
         int var5 = (this.height - this.backgroundHeight) / 2;
-        this.blit(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
-        TraderOfferList var6 = this.trader.getOffers(this.minecraft.field_3805);
+        this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        TraderOfferList var6 = this.trader.getOffers(this.client.field_3805);
         if (var6 != null && !var6.isEmpty()) {
             int var7 = this.page;
             TradeOffer var8 = (TradeOffer)var6.get(var7);
             if (var8.isDisabled()) {
-                this.minecraft.getTextureManager().bindTexture(TEXTURE);
+                this.client.getTextureManager().bindTexture(TEXTURE);
                 GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
                 GL11.glDisable(2896);
-                this.blit(this.x + 83, this.y + 21, 212, 0, 28, 21);
-                this.blit(this.x + 83, this.y + 51, 212, 0, 28, 21);
+                this.drawTexture(this.x + 83, this.y + 21, 212, 0, 28, 21);
+                this.drawTexture(this.x + 83, this.y + 51, 212, 0, 28, 21);
             }
         }
     }
@@ -114,7 +114,7 @@ public class VillagerTradingScreen extends HandledScreen {
     @Override
     public void render(int var1, int var2, float var3) {
         super.render(var1, var2, var3);
-        TraderOfferList var4 = this.trader.getOffers(this.minecraft.field_3805);
+        TraderOfferList var4 = this.trader.getOffers(this.client.field_3805);
         if (var4 != null && !var4.isEmpty()) {
             int var5 = (this.width - this.backgroundWidth) / 2;
             int var6 = (this.height - this.backgroundHeight) / 2;
@@ -130,15 +130,15 @@ public class VillagerTradingScreen extends HandledScreen {
             GL11.glEnable(2903);
             GL11.glEnable(2896);
             itemRenderer.zOffset = 100.0F;
-            itemRenderer.method_6920(this.font, this.minecraft.getTextureManager(), var9, var5 + 36, var6 + 24);
-            itemRenderer.method_1549(this.font, this.minecraft.getTextureManager(), var9, var5 + 36, var6 + 24);
+            itemRenderer.method_6920(this.textRenderer, this.client.getTextureManager(), var9, var5 + 36, var6 + 24);
+            itemRenderer.method_1549(this.textRenderer, this.client.getTextureManager(), var9, var5 + 36, var6 + 24);
             if (var10 != null) {
-                itemRenderer.method_6920(this.font, this.minecraft.getTextureManager(), var10, var5 + 62, var6 + 24);
-                itemRenderer.method_1549(this.font, this.minecraft.getTextureManager(), var10, var5 + 62, var6 + 24);
+                itemRenderer.method_6920(this.textRenderer, this.client.getTextureManager(), var10, var5 + 62, var6 + 24);
+                itemRenderer.method_1549(this.textRenderer, this.client.getTextureManager(), var10, var5 + 62, var6 + 24);
             }
 
-            itemRenderer.method_6920(this.font, this.minecraft.getTextureManager(), var11, var5 + 120, var6 + 24);
-            itemRenderer.method_1549(this.font, this.minecraft.getTextureManager(), var11, var5 + 120, var6 + 24);
+            itemRenderer.method_6920(this.textRenderer, this.client.getTextureManager(), var11, var5 + 120, var6 + 24);
+            itemRenderer.method_1549(this.textRenderer, this.client.getTextureManager(), var11, var5 + 120, var6 + 24);
             itemRenderer.zOffset = 0.0F;
             GL11.glDisable(2896);
             if (this.isPointWithinBounds(36, 24, 16, 16, var1, var2)) {

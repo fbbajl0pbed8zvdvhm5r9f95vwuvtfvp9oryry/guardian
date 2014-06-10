@@ -39,8 +39,8 @@ public class DemoScreen extends Screen {
                 }
                 break;
             case 2:
-                this.minecraft.setScreen(null);
-                this.minecraft.closeScreen();
+                this.client.setScreen(null);
+                this.client.closeScreen();
         }
     }
 
@@ -53,10 +53,10 @@ public class DemoScreen extends Screen {
     public void renderBackground() {
         super.renderBackground();
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.getTextureManager().bindTexture(BACKGROUND_TEXTURE);
+        this.client.getTextureManager().bindTexture(BACKGROUND_TEXTURE);
         int var1 = (this.width - 248) / 2;
         int var2 = (this.height - 166) / 2;
-        this.blit(var1, var2, 0, 0, 248, 166);
+        this.drawTexture(var1, var2, 0, 0, 248, 166);
     }
 
     @Override
@@ -64,10 +64,10 @@ public class DemoScreen extends Screen {
         this.renderBackground();
         int var4 = (this.width - 248) / 2 + 10;
         int var5 = (this.height - 166) / 2 + 8;
-        this.font.draw(I18n.translate("demo.help.title"), var4, var5, 2039583);
+        this.textRenderer.draw(I18n.translate("demo.help.title"), var4, var5, 2039583);
         var5 += 12;
-        GameOptions var6 = this.minecraft.options;
-        this.font
+        GameOptions var6 = this.client.options;
+        this.textRenderer
             .draw(
                 I18n.translate(
                     "demo.help.movementShort",
@@ -80,10 +80,11 @@ public class DemoScreen extends Screen {
                 var5,
                 5197647
             );
-        this.font.draw(I18n.translate("demo.help.movementMouse"), var4, var5 + 12, 5197647);
-        this.font.draw(I18n.translate("demo.help.jump", GameOptions.getFormattedNameForKeyCode(var6.jumpKey.getCode())), var4, var5 + 24, 5197647);
-        this.font.draw(I18n.translate("demo.help.inventory", GameOptions.getFormattedNameForKeyCode(var6.inventoryKey.getCode())), var4, var5 + 36, 5197647);
-        this.font.drawTrimmed(I18n.translate("demo.help.fullWrapped"), var4, var5 + 68, 218, 2039583);
+        this.textRenderer.draw(I18n.translate("demo.help.movementMouse"), var4, var5 + 12, 5197647);
+        this.textRenderer.draw(I18n.translate("demo.help.jump", GameOptions.getFormattedNameForKeyCode(var6.jumpKey.getCode())), var4, var5 + 24, 5197647);
+        this.textRenderer
+            .draw(I18n.translate("demo.help.inventory", GameOptions.getFormattedNameForKeyCode(var6.inventoryKey.getCode())), var4, var5 + 36, 5197647);
+        this.textRenderer.drawTrimmed(I18n.translate("demo.help.fullWrapped"), var4, var5 + 68, 218, 2039583);
         super.render(var1, var2, var3);
     }
 }

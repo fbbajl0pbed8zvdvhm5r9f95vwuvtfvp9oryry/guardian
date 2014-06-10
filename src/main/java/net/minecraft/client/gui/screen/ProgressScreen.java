@@ -41,11 +41,11 @@ public class ProgressScreen extends Screen implements ProgressListener {
     @Override
     public void render(int var1, int var2, float var3) {
         if (this.done) {
-            this.minecraft.setScreen(null);
+            this.client.setScreen(null);
         } else {
             this.renderBackground();
-            this.drawCenteredString(this.font, this.title, this.width / 2, 70, 16777215);
-            this.drawCenteredString(this.font, this.task + " " + this.progress + "%", this.width / 2, 90, 16777215);
+            this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 70, 16777215);
+            this.drawCenteredString(this.textRenderer, this.task + " " + this.progress + "%", this.width / 2, 90, 16777215);
             super.render(var1, var2, var3);
         }
     }

@@ -26,7 +26,7 @@ public abstract class ResourcePackWidget implements class_1803 {
     public void method_6700(int var1, int var2, int var3, int var4, int var5, Tessellator var6, int var7, int var8, boolean var9) {
         this.bindIcon();
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        DrawableHelper.blit(var2, var3, 0.0F, 0.0F, 32, 32, 32.0F, 32.0F);
+        DrawableHelper.drawTexture(var2, var3, 0.0F, 0.0F, 32, 32, 32.0F, 32.0F);
         if ((this.client.options.touchscreen || var9) && this.isVisible()) {
             this.client.getTextureManager().bindTexture(RESOURCE_PACKS_TEX);
             DrawableHelper.fill(var2, var3, var2 + 32, var3 + 32, -1601138544);
@@ -35,32 +35,32 @@ public abstract class ResourcePackWidget implements class_1803 {
             int var11 = var8 - var3;
             if (this.isNotSelected()) {
                 if (var10 < 32) {
-                    DrawableHelper.blit(var2, var3, 0.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+                    DrawableHelper.drawTexture(var2, var3, 0.0F, 32.0F, 32, 32, 256.0F, 256.0F);
                 } else {
-                    DrawableHelper.blit(var2, var3, 0.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                    DrawableHelper.drawTexture(var2, var3, 0.0F, 0.0F, 32, 32, 256.0F, 256.0F);
                 }
             } else {
                 if (this.isSelected()) {
                     if (var10 < 16) {
-                        DrawableHelper.blit(var2, var3, 32.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+                        DrawableHelper.drawTexture(var2, var3, 32.0F, 32.0F, 32, 32, 256.0F, 256.0F);
                     } else {
-                        DrawableHelper.blit(var2, var3, 32.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                        DrawableHelper.drawTexture(var2, var3, 32.0F, 0.0F, 32, 32, 256.0F, 256.0F);
                     }
                 }
 
                 if (this.canSortUp()) {
                     if (var10 < 32 && var10 > 16 && var11 < 16) {
-                        DrawableHelper.blit(var2, var3, 96.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+                        DrawableHelper.drawTexture(var2, var3, 96.0F, 32.0F, 32, 32, 256.0F, 256.0F);
                     } else {
-                        DrawableHelper.blit(var2, var3, 96.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                        DrawableHelper.drawTexture(var2, var3, 96.0F, 0.0F, 32, 32, 256.0F, 256.0F);
                     }
                 }
 
                 if (this.canSortDown()) {
                     if (var10 < 32 && var10 > 16 && var11 > 16) {
-                        DrawableHelper.blit(var2, var3, 64.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+                        DrawableHelper.drawTexture(var2, var3, 64.0F, 32.0F, 32, 32, 256.0F, 256.0F);
                     } else {
-                        DrawableHelper.blit(var2, var3, 64.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                        DrawableHelper.drawTexture(var2, var3, 64.0F, 0.0F, 32, 32, 256.0F, 256.0F);
                     }
                 }
             }

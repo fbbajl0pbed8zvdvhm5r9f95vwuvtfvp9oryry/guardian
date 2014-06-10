@@ -24,8 +24,8 @@ public class FatalErrorScreen extends Screen {
     @Override
     public void render(int var1, int var2, float var3) {
         this.fillGradient(0, 0, this.width, this.height, -12574688, -11530224);
-        this.drawCenteredString(this.font, this.title, this.width / 2, 90, 16777215);
-        this.drawCenteredString(this.font, this.message, this.width / 2, 110, 16777215);
+        this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 90, 16777215);
+        this.drawCenteredString(this.textRenderer, this.message, this.width / 2, 110, 16777215);
         super.render(var1, var2, var3);
     }
 
@@ -35,7 +35,7 @@ public class FatalErrorScreen extends Screen {
 
     @Override
     protected void buttonClicked(ButtonWidget var1) {
-        this.minecraft.setScreen(null);
+        this.client.setScreen(null);
     }
 }
 

@@ -19,7 +19,7 @@ class class_381 extends ListWidget {
     private final Map field_6295;
 
     public class_381(LanguageOptionsScreen var1) {
-        super(var1.minecraft, var1.width, var1.height, 32, var1.height - 65 + 4, 18);
+        super(var1.client, var1.width, var1.height, 32, var1.height - 65 + 4, 18);
         this.field_1208 = var1;
         this.field_6294 = Lists.newArrayList();
         this.field_6295 = Maps.newHashMap();
@@ -31,36 +31,36 @@ class class_381 extends ListWidget {
     }
 
     @Override
-    protected int getItemCount() {
+    protected int getEntryCount() {
         return this.field_6294.size();
     }
 
     @Override
-    protected void selectItem(int var1, boolean var2, int var3, int var4) {
+    protected void selectEntry(int var1, boolean var2, int var3, int var4) {
         LanguageDefinition var5 = (LanguageDefinition)this.field_6295.get(this.field_6294.get(var1));
         LanguageOptionsScreen.method_5590(this.field_1208).setLanguage(var5);
         LanguageOptionsScreen.method_1021(this.field_1208).language = var5.getCode();
-        this.field_1208.minecraft.reloadResources();
+        this.field_1208.client.reloadResources();
         this.field_1208
-            .font
+            .textRenderer
             .setUnicode(
                 LanguageOptionsScreen.method_5590(this.field_1208).forcesUnicodeFont() || LanguageOptionsScreen.method_1021(this.field_1208).forcesUnicodeFont
             );
-        this.field_1208.font.setRightToLeft(LanguageOptionsScreen.method_5590(this.field_1208).isRightToLeft());
-        LanguageOptionsScreen.method_1022(this.field_1208).msg = I18n.translate("gui.done");
-        LanguageOptionsScreen.method_6747(this.field_1208).msg = LanguageOptionsScreen.method_1021(this.field_1208)
+        this.field_1208.textRenderer.setRightToLeft(LanguageOptionsScreen.method_5590(this.field_1208).isRightToLeft());
+        LanguageOptionsScreen.method_1022(this.field_1208).message = I18n.translate("gui.done");
+        LanguageOptionsScreen.method_6747(this.field_1208).message = LanguageOptionsScreen.method_1021(this.field_1208)
             .getStringOption(GameOption.FORCE_UNICODE_FONT);
         LanguageOptionsScreen.method_1021(this.field_1208).save();
     }
 
     @Override
-    protected boolean isSelectedItem(int var1) {
+    protected boolean isEntrySelected(int var1) {
         return ((String)this.field_6294.get(var1)).equals(LanguageOptionsScreen.method_5590(this.field_1208).getLanguage().getCode());
     }
 
     @Override
     protected int getMaxPosition() {
-        return this.getItemCount() * 18;
+        return this.getEntryCount() * 18;
     }
 
     @Override
@@ -69,13 +69,17 @@ class class_381 extends ListWidget {
     }
 
     @Override
-    protected void renderItem(int var1, int var2, int var3, int var4, Tessellator var5, int var6, int var7) {
-        this.field_1208.font.setRightToLeft(true);
+    protected void method_1055(int var1, int var2, int var3, int var4, Tessellator var5, int var6, int var7) {
+        this.field_1208.textRenderer.setRightToLeft(true);
         this.field_1208
             .drawCenteredString(
-                this.field_1208.font, ((LanguageDefinition)this.field_6295.get(this.field_6294.get(var1))).toString(), this.width / 2, var3 + 1, 16777215
+                this.field_1208.textRenderer,
+                ((LanguageDefinition)this.field_6295.get(this.field_6294.get(var1))).toString(),
+                this.width / 2,
+                var3 + 1,
+                16777215
             );
-        this.field_1208.font.setRightToLeft(LanguageOptionsScreen.method_5590(this.field_1208).getLanguage().isRightToLeft());
+        this.field_1208.textRenderer.setRightToLeft(LanguageOptionsScreen.method_5590(this.field_1208).getLanguage().isRightToLeft());
     }
 }
 

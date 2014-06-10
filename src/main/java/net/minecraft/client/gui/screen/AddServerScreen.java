@@ -43,10 +43,10 @@ public class AddServerScreen extends Screen {
                     I18n.translate("addServer.resourcePack") + ": " + this.server.method_6849().getText().asFormattedString()
                 )
             );
-        this.serverNameField = new TextFieldWidget(this.font, this.width / 2 - 100, 66, 200, 20);
+        this.serverNameField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 66, 200, 20);
         this.serverNameField.setFocused(true);
         this.serverNameField.setText(this.server.name);
-        this.addressField = new TextFieldWidget(this.font, this.width / 2 - 100, 106, 200, 20);
+        this.addressField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 106, 200, 20);
         this.addressField.setMaxLength(128);
         this.addressField.setText(this.server.address);
         ((ButtonWidget)this.buttons.get(0)).active = this.addressField.getText().length() > 0
@@ -64,7 +64,9 @@ public class AddServerScreen extends Screen {
         if (var1.active) {
             if (var1.id == 2) {
                 this.server.method_6846(ServerResourcePackMode.values()[(this.server.method_6849().ordinal() + 1) % ServerResourcePackMode.values().length]);
-                this.resourcePackOptionButton.msg = I18n.translate("addServer.resourcePack") + ": " + this.server.method_6849().getText().asFormattedString();
+                this.resourcePackOptionButton.message = I18n.translate("addServer.resourcePack")
+                    + ": "
+                    + this.server.method_6849().getText().asFormattedString();
             } else if (var1.id == 1) {
                 this.parent.confirmResult(false, 0);
             } else if (var1.id == 0) {
@@ -103,9 +105,9 @@ public class AddServerScreen extends Screen {
     @Override
     public void render(int var1, int var2, float var3) {
         this.renderBackground();
-        this.drawCenteredString(this.font, I18n.translate("addServer.title"), this.width / 2, 17, 16777215);
-        this.drawString(this.font, I18n.translate("addServer.enterName"), this.width / 2 - 100, 53, 10526880);
-        this.drawString(this.font, I18n.translate("addServer.enterIp"), this.width / 2 - 100, 94, 10526880);
+        this.drawCenteredString(this.textRenderer, I18n.translate("addServer.title"), this.width / 2, 17, 16777215);
+        this.drawWithShadow(this.textRenderer, I18n.translate("addServer.enterName"), this.width / 2 - 100, 53, 10526880);
+        this.drawWithShadow(this.textRenderer, I18n.translate("addServer.enterIp"), this.width / 2 - 100, 94, 10526880);
         this.serverNameField.render();
         this.addressField.render();
         super.render(var1, var2, var3);

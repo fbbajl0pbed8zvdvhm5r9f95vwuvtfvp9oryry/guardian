@@ -18,7 +18,7 @@ public abstract class ResourcePackListWidget extends EntryListWidget {
         this.clientInstance = var1;
         this.widgets = var4;
         this.centerListVertically = false;
-        this.setRenderHeader(true, (int)(var1.textRenderer.fontHeight * 1.5F));
+        this.setHeader(true, (int)(var1.textRenderer.fontHeight * 1.5F));
     }
 
     @Override
@@ -36,7 +36,7 @@ public abstract class ResourcePackListWidget extends EntryListWidget {
     }
 
     @Override
-    protected int getItemCount() {
+    protected int getEntryCount() {
         return this.getWidgets().size();
     }
 

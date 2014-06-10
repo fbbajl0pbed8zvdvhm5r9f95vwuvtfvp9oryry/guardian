@@ -57,8 +57,8 @@ public class CreativeInventoryScreen extends InventoryScreen {
 
     @Override
     public void tick() {
-        if (!this.minecraft.interactionManager.hasCreativeInventory()) {
-            this.minecraft.setScreen(new SurvivalInventoryScreen(this.minecraft.field_3805));
+        if (!this.client.interactionManager.hasCreativeInventory()) {
+            this.client.setScreen(new SurvivalInventoryScreen(this.client.field_3805));
         }
     }
 
@@ -68,55 +68,55 @@ public class CreativeInventoryScreen extends InventoryScreen {
         boolean var5 = var4 == 1;
         var4 = var2 == -999 && var4 == 0 ? 4 : var4;
         if (var1 == null && selectedTab != ItemGroup.INVENTORY.getIndex() && var4 != 5) {
-            PlayerInventory var15 = this.minecraft.field_3805.inventory;
+            PlayerInventory var15 = this.client.field_3805.inventory;
             if (var15.getCursorStack() != null) {
                 if (var3 == 0) {
-                    this.minecraft.field_3805.dropItem(var15.getCursorStack(), true);
-                    this.minecraft.interactionManager.dropCreativeStack(var15.getCursorStack());
+                    this.client.field_3805.dropItem(var15.getCursorStack(), true);
+                    this.client.interactionManager.dropCreativeStack(var15.getCursorStack());
                     var15.setCursorStack(null);
                 }
 
                 if (var3 == 1) {
                     ItemStack var17 = var15.getCursorStack().split(1);
-                    this.minecraft.field_3805.dropItem(var17, true);
-                    this.minecraft.interactionManager.dropCreativeStack(var17);
+                    this.client.field_3805.dropItem(var17, true);
+                    this.client.interactionManager.dropCreativeStack(var17);
                     if (var15.getCursorStack().count == 0) {
                         var15.setCursorStack(null);
                     }
                 }
             }
         } else if (var1 == this.deleteItemSlot && var5) {
-            for (int var14 = 0; var14 < this.minecraft.field_3805.playerScreenHandler.getStacks().size(); var14++) {
-                this.minecraft.interactionManager.clickCreativeStack(null, var14);
+            for (int var14 = 0; var14 < this.client.field_3805.playerScreenHandler.getStacks().size(); var14++) {
+                this.client.interactionManager.clickCreativeStack(null, var14);
             }
         } else if (selectedTab == ItemGroup.INVENTORY.getIndex()) {
             if (var1 == this.deleteItemSlot) {
-                this.minecraft.field_3805.inventory.setCursorStack(null);
+                this.client.field_3805.inventory.setCursorStack(null);
             } else if (var4 == 4 && var1 != null && var1.hasStack()) {
                 ItemStack var6 = var1.takeStack(var3 == 0 ? 1 : var1.getStack().getMaxCount());
-                this.minecraft.field_3805.dropItem(var6, true);
-                this.minecraft.interactionManager.dropCreativeStack(var6);
-            } else if (var4 == 4 && this.minecraft.field_3805.inventory.getCursorStack() != null) {
-                this.minecraft.field_3805.dropItem(this.minecraft.field_3805.inventory.getCursorStack(), true);
-                this.minecraft.interactionManager.dropCreativeStack(this.minecraft.field_3805.inventory.getCursorStack());
-                this.minecraft.field_3805.inventory.setCursorStack(null);
+                this.client.field_3805.dropItem(var6, true);
+                this.client.interactionManager.dropCreativeStack(var6);
+            } else if (var4 == 4 && this.client.field_3805.inventory.getCursorStack() != null) {
+                this.client.field_3805.dropItem(this.client.field_3805.inventory.getCursorStack(), true);
+                this.client.interactionManager.dropCreativeStack(this.client.field_3805.inventory.getCursorStack());
+                this.client.field_3805.inventory.setCursorStack(null);
             } else {
-                this.minecraft
+                this.client
                     .field_3805
                     .playerScreenHandler
-                    .onSlotClick(var1 == null ? var2 : CreativeSlot.method_1154((CreativeSlot)var1).id, var3, var4, this.minecraft.field_3805);
-                this.minecraft.field_3805.playerScreenHandler.sendContentUpdates();
+                    .onSlotClick(var1 == null ? var2 : CreativeSlot.method_1154((CreativeSlot)var1).id, var3, var4, this.client.field_3805);
+                this.client.field_3805.playerScreenHandler.sendContentUpdates();
             }
         } else if (var4 != 5 && var1.inventory == inventory) {
-            PlayerInventory var13 = this.minecraft.field_3805.inventory;
+            PlayerInventory var13 = this.client.field_3805.inventory;
             ItemStack var7 = var13.getCursorStack();
             ItemStack var8 = var1.getStack();
             if (var4 == 2) {
                 if (var8 != null && var3 >= 0 && var3 < 9) {
                     ItemStack var19 = var8.copy();
                     var19.count = var19.getMaxCount();
-                    this.minecraft.field_3805.inventory.setInvStack(var3, var19);
-                    this.minecraft.field_3805.playerScreenHandler.sendContentUpdates();
+                    this.client.field_3805.inventory.setInvStack(var3, var19);
+                    this.client.field_3805.playerScreenHandler.sendContentUpdates();
                 }
 
                 return;
@@ -136,8 +136,8 @@ public class CreativeInventoryScreen extends InventoryScreen {
                 if (var8 != null) {
                     ItemStack var9 = var8.copy();
                     var9.count = var3 == 0 ? 1 : var9.getMaxCount();
-                    this.minecraft.field_3805.dropItem(var9, true);
-                    this.minecraft.interactionManager.dropCreativeStack(var9);
+                    this.client.field_3805.dropItem(var9, true);
+                    this.client.interactionManager.dropCreativeStack(var9);
                 }
 
                 return;
@@ -165,25 +165,25 @@ public class CreativeInventoryScreen extends InventoryScreen {
                 var13.setCursorStack(null);
             }
         } else {
-            this.screenHandler.onSlotClick(var1 == null ? var2 : var1.id, var3, var4, this.minecraft.field_3805);
+            this.screenHandler.onSlotClick(var1 == null ? var2 : var1.id, var3, var4, this.client.field_3805);
             if (ScreenHandler.unpackButtonId(var3) == 2) {
                 for (int var11 = 0; var11 < 9; var11++) {
-                    this.minecraft.interactionManager.clickCreativeStack(this.screenHandler.getSlot(45 + var11).getStack(), 36 + var11);
+                    this.client.interactionManager.clickCreativeStack(this.screenHandler.getSlot(45 + var11).getStack(), 36 + var11);
                 }
             } else if (var1 != null) {
                 ItemStack var12 = this.screenHandler.getSlot(var1.id).getStack();
-                this.minecraft.interactionManager.clickCreativeStack(var12, var1.id - this.screenHandler.slots.size() + 9 + 36);
+                this.client.interactionManager.clickCreativeStack(var12, var1.id - this.screenHandler.slots.size() + 9 + 36);
             }
         }
     }
 
     @Override
     public void init() {
-        if (this.minecraft.interactionManager.hasCreativeInventory()) {
+        if (this.client.interactionManager.hasCreativeInventory()) {
             super.init();
             this.buttons.clear();
             Keyboard.enableRepeatEvents(true);
-            this.searchField = new TextFieldWidget(this.font, this.x + 82, this.y + 6, 89, this.font.fontHeight);
+            this.searchField = new TextFieldWidget(this.textRenderer, this.x + 82, this.y + 6, 89, this.textRenderer.fontHeight);
             this.searchField.setMaxLength(15);
             this.searchField.setHasBorder(false);
             this.searchField.setVisible(false);
@@ -191,18 +191,18 @@ public class CreativeInventoryScreen extends InventoryScreen {
             int var1 = selectedTab;
             selectedTab = -1;
             this.setSelectedTab(ItemGroup.itemGroups[var1]);
-            this.listener = new CreativeInventoryListener(this.minecraft);
-            this.minecraft.field_3805.playerScreenHandler.addListener(this.listener);
+            this.listener = new CreativeInventoryListener(this.client);
+            this.client.field_3805.playerScreenHandler.addListener(this.listener);
         } else {
-            this.minecraft.setScreen(new SurvivalInventoryScreen(this.minecraft.field_3805));
+            this.client.setScreen(new SurvivalInventoryScreen(this.client.field_3805));
         }
     }
 
     @Override
     public void removed() {
         super.removed();
-        if (this.minecraft.field_3805 != null && this.minecraft.field_3805.inventory != null) {
-            this.minecraft.field_3805.playerScreenHandler.removeListener(this.listener);
+        if (this.client.field_3805 != null && this.client.field_3805.inventory != null) {
+            this.client.field_3805.playerScreenHandler.removeListener(this.listener);
         }
 
         Keyboard.enableRepeatEvents(false);
@@ -211,7 +211,7 @@ public class CreativeInventoryScreen extends InventoryScreen {
     @Override
     protected void keyPressed(char var1, int var2) {
         if (selectedTab != ItemGroup.SEARCH.getIndex()) {
-            if (GameOptions.isPressed(this.minecraft.options.chatKey)) {
+            if (GameOptions.isPressed(this.client.options.chatKey)) {
                 this.setSelectedTab(ItemGroup.SEARCH);
             } else {
                 super.keyPressed(var1, var2);
@@ -255,7 +255,7 @@ public class CreativeInventoryScreen extends InventoryScreen {
             ItemStack var12 = (ItemStack)var9.next();
             boolean var13 = false;
 
-            for (String var7 : var12.getTooltip(this.minecraft.field_3805, this.minecraft.options.advancedItemTooltips)) {
+            for (String var7 : var12.getTooltip(this.client.field_3805, this.client.options.advancedItemTooltips)) {
                 if (var7.toLowerCase().contains(var11)) {
                     var13 = true;
                     break;
@@ -276,7 +276,7 @@ public class CreativeInventoryScreen extends InventoryScreen {
         ItemGroup var3 = ItemGroup.itemGroups[selectedTab];
         if (var3.hasTooltip()) {
             GL11.glDisable(3042);
-            this.font.draw(I18n.translate(var3.getTranslationKey()), 8, 6, 4210752);
+            this.textRenderer.draw(I18n.translate(var3.getTranslationKey()), 8, 6, 4210752);
         }
     }
 
@@ -327,7 +327,7 @@ public class CreativeInventoryScreen extends InventoryScreen {
         var3.field_1384.clear();
         var1.showItems(var3.field_1384);
         if (var1 == ItemGroup.INVENTORY) {
-            ScreenHandler var4 = this.minecraft.field_3805.playerScreenHandler;
+            ScreenHandler var4 = this.client.field_3805.playerScreenHandler;
             if (this.slots == null) {
                 this.slots = var3.slots;
             }
@@ -385,8 +385,8 @@ public class CreativeInventoryScreen extends InventoryScreen {
     }
 
     @Override
-    public void mouseEvent() {
-        super.mouseEvent();
+    public void handleMouse() {
+        super.handleMouse();
         int var1 = Mouse.getEventDWheel();
         if (var1 != 0 && this.hasScrollbar()) {
             int var2 = ((class_416)this.screenHandler).field_1384.size() / 9 - 5 + 1;
@@ -463,7 +463,7 @@ public class CreativeInventoryScreen extends InventoryScreen {
     @Override
     protected void renderTooltip(ItemStack var1, int var2, int var3) {
         if (selectedTab == ItemGroup.SEARCH.getIndex()) {
-            List var4 = var1.getTooltip(this.minecraft.field_3805, this.minecraft.options.advancedItemTooltips);
+            List var4 = var1.getTooltip(this.client.field_3805, this.client.options.advancedItemTooltips);
             ItemGroup var5 = var1.getItem().getItemGroup();
             if (var5 == null && var1.getItem() == Items.ENCHANTED_BOOK) {
                 Map var6 = EnchantmentHelper.get(var1);
@@ -504,27 +504,27 @@ public class CreativeInventoryScreen extends InventoryScreen {
         ItemGroup var4 = ItemGroup.itemGroups[selectedTab];
 
         for (ItemGroup var8 : ItemGroup.itemGroups) {
-            this.minecraft.getTextureManager().bindTexture(ITEM_GROUPS);
+            this.client.getTextureManager().bindTexture(ITEM_GROUPS);
             if (var8.getIndex() != selectedTab) {
                 this.renderTabIcon(var8);
             }
         }
 
-        this.minecraft.getTextureManager().bindTexture(new Identifier("textures/gui/container/creative_inventory/tab_" + var4.getTexture()));
-        this.blit(this.x, this.y, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        this.client.getTextureManager().bindTexture(new Identifier("textures/gui/container/creative_inventory/tab_" + var4.getTexture()));
+        this.drawTexture(this.x, this.y, 0, 0, this.backgroundWidth, this.backgroundHeight);
         this.searchField.render();
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         int var9 = this.x + 175;
         int var10 = this.y + 18;
         int var11 = var10 + 112;
-        this.minecraft.getTextureManager().bindTexture(ITEM_GROUPS);
+        this.client.getTextureManager().bindTexture(ITEM_GROUPS);
         if (var4.hasScrollbar()) {
-            this.blit(var9, var10 + (int)((var11 - var10 - 17) * this.scrollPosition), 232 + (this.hasScrollbar() ? 0 : 12), 0, 12, 15);
+            this.drawTexture(var9, var10 + (int)((var11 - var10 - 17) * this.scrollPosition), 232 + (this.hasScrollbar() ? 0 : 12), 0, 12, 15);
         }
 
         this.renderTabIcon(var4);
         if (var4 == ItemGroup.INVENTORY) {
-            SurvivalInventoryScreen.renderEntity(this.x + 43, this.y + 45, 20, this.x + 43 - var2, this.y + 45 - 30 - var3, this.minecraft.field_3805);
+            SurvivalInventoryScreen.renderEntity(this.x + 43, this.y + 45, 20, this.x + 43 - var2, this.y + 45 - 30 - var3, this.client.field_3805);
         }
     }
 
@@ -598,29 +598,29 @@ public class CreativeInventoryScreen extends InventoryScreen {
         }
 
         GL11.glDisable(2896);
-        this.blit(var7, var8, var5, var6, 28, var9);
-        this.blitOffset = 100.0F;
+        this.drawTexture(var7, var8, var5, var6, 28, var9);
+        this.zOffset = 100.0F;
         itemRenderer.zOffset = 100.0F;
         var7 += 6;
         var8 += 8 + (var3 ? 1 : -1);
         GL11.glEnable(2896);
         GL11.glEnable(32826);
         ItemStack var10 = var1.getIcon();
-        itemRenderer.method_6920(this.font, this.minecraft.getTextureManager(), var10, var7, var8);
-        itemRenderer.method_1549(this.font, this.minecraft.getTextureManager(), var10, var7, var8);
+        itemRenderer.method_6920(this.textRenderer, this.client.getTextureManager(), var10, var7, var8);
+        itemRenderer.method_1549(this.textRenderer, this.client.getTextureManager(), var10, var7, var8);
         GL11.glDisable(2896);
         itemRenderer.zOffset = 0.0F;
-        this.blitOffset = 0.0F;
+        this.zOffset = 0.0F;
     }
 
     @Override
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.id == 0) {
-            this.minecraft.setScreen(new AchievementsScreen(this, this.minecraft.field_3805.method_6844()));
+            this.client.setScreen(new AchievementsScreen(this, this.client.field_3805.method_6844()));
         }
 
         if (var1.id == 1) {
-            this.minecraft.setScreen(new StatsScreen(this, this.minecraft.field_3805.method_6844()));
+            this.client.setScreen(new StatsScreen(this, this.client.field_3805.method_6844()));
         }
     }
 

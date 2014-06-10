@@ -58,7 +58,7 @@ class class_403 extends class_408 {
     }
 
     @Override
-    protected void renderItem(int var1, int var2, int var3, int var4, Tessellator var5, int var6, int var7) {
+    protected void method_1055(int var1, int var2, int var3, int var4, Tessellator var5, int var6, int var7) {
         CraftingStat var8 = this.method_1125(var1);
         Item var9 = var8.getItem();
         StatsScreen.method_1098(this.field_1333, var2 + 40, var3, var9);

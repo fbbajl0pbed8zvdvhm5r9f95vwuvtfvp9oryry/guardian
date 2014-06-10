@@ -113,8 +113,8 @@ public class ServerEntry implements class_1803 {
         }
 
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.client.getTextureManager().bindTexture(DrawableHelper.GUI_ICONS_LOCATION);
-        DrawableHelper.blit(var2 + var4 - 15, var3, var16 * 10, 176 + var17 * 8, 10, 8, 256.0F, 256.0F);
+        this.client.getTextureManager().bindTexture(DrawableHelper.GUI_ICONS_TEXTURE);
+        DrawableHelper.drawTexture(var2 + var4 - 15, var3, var16 * 10, 176 + var17 * 8, 10, 8, 256.0F, 256.0F);
         if (this.serverInfo.getIcon() != null && !this.serverInfo.getIcon().equals(this.iconUri)) {
             this.iconUri = this.serverInfo.getIcon();
             this.checkServerIcon();
@@ -123,7 +123,7 @@ public class ServerEntry implements class_1803 {
 
         if (this.icon != null) {
             this.client.getTextureManager().bindTexture(this.iconTextureId);
-            DrawableHelper.blit(var2, var3, 0.0F, 0.0F, 32, 32, 32.0F, 32.0F);
+            DrawableHelper.drawTexture(var2, var3, 0.0F, 0.0F, 32, 32, 32.0F, 32.0F);
         }
 
         int var20 = var7 - var2;

@@ -49,8 +49,8 @@ public class ConfirmScreen extends Screen {
     @Override
     public void render(int var1, int var2, float var3) {
         this.renderBackground();
-        this.drawCenteredString(this.font, this.title, this.width / 2, 70, 16777215);
-        this.drawCenteredString(this.font, this.subtitle, this.width / 2, 90, 16777215);
+        this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 70, 16777215);
+        this.drawCenteredString(this.textRenderer, this.subtitle, this.width / 2, 90, 16777215);
         super.render(var1, var2, var3);
     }
 

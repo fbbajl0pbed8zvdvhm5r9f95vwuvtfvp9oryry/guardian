@@ -38,11 +38,11 @@ public class CommandBlockScreen extends Screen {
         this.buttons.clear();
         this.buttons.add(this.doneButton = new ButtonWidget(0, this.width / 2 - 4 - 150, this.height / 4 + 120 + 12, 150, 20, I18n.translate("gui.done")));
         this.buttons.add(this.cancelButton = new ButtonWidget(1, this.width / 2 + 4, this.height / 4 + 120 + 12, 150, 20, I18n.translate("gui.cancel")));
-        this.input = new TextFieldWidget(this.font, this.width / 2 - 150, 50, 300, 20);
+        this.input = new TextFieldWidget(this.textRenderer, this.width / 2 - 150, 50, 300, 20);
         this.input.setMaxLength(32767);
         this.input.setFocused(true);
         this.input.setText(this.executor.getCommand());
-        this.output = new TextFieldWidget(this.font, this.width / 2 - 150, 135, 300, 20);
+        this.output = new TextFieldWidget(this.textRenderer, this.width / 2 - 150, 135, 300, 20);
         this.output.setMaxLength(32767);
         this.output.setEditable(false);
         this.output.setText(this.executor.getCommand());
@@ -62,7 +62,7 @@ public class CommandBlockScreen extends Screen {
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.active) {
             if (var1.id == 1) {
-                this.minecraft.setScreen(null);
+                this.client.setScreen(null);
             } else if (var1.id == 0) {
                 PacketByteBuf var2 = new PacketByteBuf(Unpooled.buffer());
 
@@ -70,14 +70,14 @@ public class CommandBlockScreen extends Screen {
                     var2.writeByte(this.executor.getType());
                     this.executor.writeEntityId(var2);
                     var2.method_7423(this.input.getText());
-                    this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket("MC|AdvCdm", var2));
+                    this.client.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket("MC|AdvCdm", var2));
                 } catch (Exception var7) {
                     LOGGER.error("Couldn't send command block info", var7);
                 } finally {
                     var2.release();
                 }
 
-                this.minecraft.setScreen(null);
+                this.client.setScreen(null);
             }
         }
     }
@@ -104,17 +104,23 @@ public class CommandBlockScreen extends Screen {
     @Override
     public void render(int var1, int var2, float var3) {
         this.renderBackground();
-        this.drawCenteredString(this.font, I18n.translate("advMode.setCommand"), this.width / 2, 20, 16777215);
-        this.drawString(this.font, I18n.translate("advMode.command"), this.width / 2 - 150, 37, 10526880);
+        this.drawCenteredString(this.textRenderer, I18n.translate("advMode.setCommand"), this.width / 2, 20, 16777215);
+        this.drawWithShadow(this.textRenderer, I18n.translate("advMode.command"), this.width / 2 - 150, 37, 10526880);
         this.input.render();
         int var4 = 75;
         int var5 = 0;
-        this.drawString(this.font, I18n.translate("advMode.nearestPlayer"), this.width / 2 - 150, var4 + var5++ * this.font.fontHeight, 10526880);
-        this.drawString(this.font, I18n.translate("advMode.randomPlayer"), this.width / 2 - 150, var4 + var5++ * this.font.fontHeight, 10526880);
-        this.drawString(this.font, I18n.translate("advMode.allPlayers"), this.width / 2 - 150, var4 + var5++ * this.font.fontHeight, 10526880);
+        this.drawWithShadow(
+            this.textRenderer, I18n.translate("advMode.nearestPlayer"), this.width / 2 - 150, var4 + var5++ * this.textRenderer.fontHeight, 10526880
+        );
+        this.drawWithShadow(
+            this.textRenderer, I18n.translate("advMode.randomPlayer"), this.width / 2 - 150, var4 + var5++ * this.textRenderer.fontHeight, 10526880
+        );
+        this.drawWithShadow(
+            this.textRenderer, I18n.translate("advMode.allPlayers"), this.width / 2 - 150, var4 + var5++ * this.textRenderer.fontHeight, 10526880
+        );
         if (this.output.getText().length() > 0) {
-            var4 += var5 * this.font.fontHeight + 20;
-            this.drawString(this.font, I18n.translate("advMode.previousOutput"), this.width / 2 - 150, var4, 10526880);
+            var4 += var5 * this.textRenderer.fontHeight + 20;
+            this.drawWithShadow(this.textRenderer, I18n.translate("advMode.previousOutput"), this.width / 2 - 150, var4, 10526880);
             this.output.render();
         }
 

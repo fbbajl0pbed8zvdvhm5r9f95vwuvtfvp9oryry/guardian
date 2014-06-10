@@ -88,8 +88,8 @@ public class StreamScreen extends Screen {
 
         this.buttons.add(new ButtonWidget(200, this.width / 2 - 155, this.height / 6 + 168, 150, 20, I18n.translate("gui.done")));
         ButtonWidget var8 = new ButtonWidget(201, this.width / 2 + 5, this.height / 6 + 168, 150, 20, I18n.translate("options.stream.ingestSelection"));
-        var8.active = this.minecraft.getTwitchStreamProvider().isReady() && this.minecraft.getTwitchStreamProvider().getIngestServers().length > 0
-            || this.minecraft.getTwitchStreamProvider().isTesting();
+        var8.active = this.client.getTwitchStreamProvider().isReady() && this.client.getTwitchStreamProvider().getIngestServers().length > 0
+            || this.client.getTwitchStreamProvider().isTesting();
         this.buttons.add(var8);
     }
 
@@ -99,26 +99,26 @@ public class StreamScreen extends Screen {
             if (var1.id < 100 && var1 instanceof OptionButtonWidget) {
                 GameOption var2 = ((OptionButtonWidget)var1).method_1088();
                 this.options.setOption(var2, 1);
-                var1.msg = this.options.getStringOption(GameOption.method_880(var1.id));
-                if (this.minecraft.getTwitchStreamProvider().isLive() && var2 != GameOption.STREAM_CHAT_ENABLED && var2 != GameOption.STREAM_CHAT_USER_FILTER) {
+                var1.message = this.options.getStringOption(GameOption.method_880(var1.id));
+                if (this.client.getTwitchStreamProvider().isLive() && var2 != GameOption.STREAM_CHAT_ENABLED && var2 != GameOption.STREAM_CHAT_USER_FILTER) {
                     this.modified = true;
                 }
             } else if (var1 instanceof OptionSliderWidget) {
                 if (var1.id == GameOption.STREAM_VOLUME_MIC.method_882()) {
-                    this.minecraft.getTwitchStreamProvider().setStreamVolume();
+                    this.client.getTwitchStreamProvider().setStreamVolume();
                 } else if (var1.id == GameOption.STREAM_VOLUME_SYSTEM.method_882()) {
-                    this.minecraft.getTwitchStreamProvider().setStreamVolume();
-                } else if (this.minecraft.getTwitchStreamProvider().isLive()) {
+                    this.client.getTwitchStreamProvider().setStreamVolume();
+                } else if (this.client.getTwitchStreamProvider().isLive()) {
                     this.modified = true;
                 }
             }
 
             if (var1.id == 200) {
-                this.minecraft.options.save();
-                this.minecraft.setScreen(this.parent);
+                this.client.options.save();
+                this.client.setScreen(this.parent);
             } else if (var1.id == 201) {
-                this.minecraft.options.save();
-                this.minecraft.setScreen(new StreamIngestScreen(this));
+                this.client.options.save();
+                this.client.setScreen(new StreamIngestScreen(this));
             }
         }
     }
@@ -126,10 +126,12 @@ public class StreamScreen extends Screen {
     @Override
     public void render(int var1, int var2, float var3) {
         this.renderBackground();
-        this.drawCenteredString(this.font, this.title, this.width / 2, 20, 16777215);
-        this.drawCenteredString(this.font, this.chatTitle, this.width / 2, this.chatTitleY, 16777215);
+        this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 20, 16777215);
+        this.drawCenteredString(this.textRenderer, this.chatTitle, this.width / 2, this.chatTitleY, 16777215);
         if (this.modified) {
-            this.drawCenteredString(this.font, Formatting.RED + I18n.translate("options.stream.changes"), this.width / 2, 20 + this.font.fontHeight, 16777215);
+            this.drawCenteredString(
+                this.textRenderer, Formatting.RED + I18n.translate("options.stream.changes"), this.width / 2, 20 + this.textRenderer.fontHeight, 16777215
+            );
         }
 
         super.render(var1, var2, var3);

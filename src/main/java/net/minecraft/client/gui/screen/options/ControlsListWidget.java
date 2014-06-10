@@ -46,7 +46,7 @@ public class ControlsListWidget extends EntryListWidget {
     }
 
     @Override
-    protected int getItemCount() {
+    protected int getEntryCount() {
         return this.field_7800.length;
     }
 

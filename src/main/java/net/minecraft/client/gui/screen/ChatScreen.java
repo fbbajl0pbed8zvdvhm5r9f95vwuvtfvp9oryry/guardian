@@ -62,8 +62,8 @@ public class ChatScreen extends Screen implements IdentifiableBooleanConsumer {
     @Override
     public void init() {
         Keyboard.enableRepeatEvents(true);
-        this.messageHistorySize = this.minecraft.inGameHud.getChatHud().getMessageHistory().size();
-        this.chatField = new TextFieldWidget(this.font, 4, this.height - 12, this.width - 4, 12);
+        this.messageHistorySize = this.client.inGameHud.getChatHud().getMessageHistory().size();
+        this.chatField = new TextFieldWidget(this.textRenderer, 4, this.height - 12, this.width - 4, 12);
         this.chatField.setMaxLength(100);
         this.chatField.setHasBorder(false);
         this.chatField.setFocused(true);
@@ -74,7 +74,7 @@ public class ChatScreen extends Screen implements IdentifiableBooleanConsumer {
     @Override
     public void removed() {
         Keyboard.enableRepeatEvents(false);
-        this.minecraft.inGameHud.getChatHud().resetScroll();
+        this.client.inGameHud.getChatHud().resetScroll();
     }
 
     @Override
@@ -92,35 +92,35 @@ public class ChatScreen extends Screen implements IdentifiableBooleanConsumer {
         }
 
         if (var2 == 1) {
-            this.minecraft.setScreen(null);
+            this.client.setScreen(null);
         } else if (var2 == 28 || var2 == 156) {
             String var3 = this.chatField.getText().trim();
             if (var3.length() > 0) {
                 this.method_6738(var3);
             }
 
-            this.minecraft.setScreen(null);
+            this.client.setScreen(null);
         } else if (var2 == 200) {
             this.setChatFromHistory(-1);
         } else if (var2 == 208) {
             this.setChatFromHistory(1);
         } else if (var2 == 201) {
-            this.minecraft.inGameHud.getChatHud().scroll(this.minecraft.inGameHud.getChatHud().getVisibleLineCount() - 1);
+            this.client.inGameHud.getChatHud().scroll(this.client.inGameHud.getChatHud().getVisibleLineCount() - 1);
         } else if (var2 == 209) {
-            this.minecraft.inGameHud.getChatHud().scroll(-this.minecraft.inGameHud.getChatHud().getVisibleLineCount() + 1);
+            this.client.inGameHud.getChatHud().scroll(-this.client.inGameHud.getChatHud().getVisibleLineCount() + 1);
         } else {
             this.chatField.keyPressed(var1, var2);
         }
     }
 
     public void method_6738(String var1) {
-        this.minecraft.inGameHud.getChatHud().addToMessageHistory(var1);
-        this.minecraft.field_3805.method_1262(var1);
+        this.client.inGameHud.getChatHud().addToMessageHistory(var1);
+        this.client.field_3805.method_1262(var1);
     }
 
     @Override
-    public void mouseEvent() {
-        super.mouseEvent();
+    public void handleMouse() {
+        super.handleMouse();
         int var1 = Mouse.getEventDWheel();
         if (var1 != 0) {
             if (var1 > 1) {
@@ -135,14 +135,14 @@ public class ChatScreen extends Screen implements IdentifiableBooleanConsumer {
                 var1 *= 7;
             }
 
-            this.minecraft.inGameHud.getChatHud().scroll(var1);
+            this.client.inGameHud.getChatHud().scroll(var1);
         }
     }
 
     @Override
     protected void mouseClicked(int var1, int var2, int var3) {
-        if (var3 == 0 && this.minecraft.options.chatLink) {
-            Text var4 = this.minecraft.inGameHud.getChatHud().getTextAt(Mouse.getX(), Mouse.getY());
+        if (var3 == 0 && this.client.options.chatLink) {
+            Text var4 = this.client.inGameHud.getChatHud().getTextAt(Mouse.getX(), Mouse.getY());
             if (var4 != null) {
                 ClickEvent var5 = var4.getStyle().getClickEvent();
                 if (var5 != null) {
@@ -155,9 +155,9 @@ public class ChatScreen extends Screen implements IdentifiableBooleanConsumer {
                                 throw new URISyntaxException(var5.getValue(), "Unsupported protocol: " + var6.getScheme().toLowerCase());
                             }
 
-                            if (this.minecraft.options.chatLinkPrompt) {
+                            if (this.client.options.chatLinkPrompt) {
                                 this.field_1073 = var6;
-                                this.minecraft.setScreen(new ConfirmChatLinkScreen(this, var5.getValue(), 0, false));
+                                this.client.setScreen(new ConfirmChatLinkScreen(this, var5.getValue(), 0, false));
                             } else {
                                 this.method_6739(var6);
                             }
@@ -172,9 +172,9 @@ public class ChatScreen extends Screen implements IdentifiableBooleanConsumer {
                     } else if (var5.getAction() == ClickEventAction.RUN_COMMAND) {
                         this.method_6738(var5.getValue());
                     } else if (var5.getAction() == ClickEventAction.TWITCH_USER_INFO) {
-                        ChatUserInfo var9 = this.minecraft.getTwitchStreamProvider().getUserInfo(var5.getValue());
+                        ChatUserInfo var9 = this.client.getTwitchStreamProvider().getUserInfo(var5.getValue());
                         if (var9 != null) {
-                            this.minecraft.setScreen(new StreamUtilitiesScreen(this.minecraft.getTwitchStreamProvider(), var9));
+                            this.client.setScreen(new StreamUtilitiesScreen(this.client.getTwitchStreamProvider(), var9));
                         } else {
                             LOGGER.error("Tried to handle twitch user but couldn't find them!");
                         }
@@ -199,7 +199,7 @@ public class ChatScreen extends Screen implements IdentifiableBooleanConsumer {
             }
 
             this.field_1073 = null;
-            this.minecraft.setScreen(this);
+            this.client.setScreen(this);
         }
     }
 
@@ -245,7 +245,7 @@ public class ChatScreen extends Screen implements IdentifiableBooleanConsumer {
                 var4.append(var6);
             }
 
-            this.minecraft.inGameHud.getChatHud().addMessage(new LiteralText(var4.toString()), 1);
+            this.client.inGameHud.getChatHud().addMessage(new LiteralText(var4.toString()), 1);
         }
 
         this.chatField.write((String)this.suggestions.get(this.currentSelection++));
@@ -253,14 +253,14 @@ public class ChatScreen extends Screen implements IdentifiableBooleanConsumer {
 
     private void requestAutocomplete(String var1, String var2) {
         if (var1.length() >= 1) {
-            this.minecraft.field_3805.field_1667.sendPacket(new RequestCommandCompletionsC2SPacket(var1));
+            this.client.field_3805.field_1667.sendPacket(new RequestCommandCompletionsC2SPacket(var1));
             this.waiting = true;
         }
     }
 
     public void setChatFromHistory(int var1) {
         int var2 = this.messageHistorySize + var1;
-        int var3 = this.minecraft.inGameHud.getChatHud().getMessageHistory().size();
+        int var3 = this.client.inGameHud.getChatHud().getMessageHistory().size();
         if (var2 < 0) {
             var2 = 0;
         }
@@ -278,7 +278,7 @@ public class ChatScreen extends Screen implements IdentifiableBooleanConsumer {
                     this.originalChatText = this.chatField.getText();
                 }
 
-                this.chatField.setText((String)this.minecraft.inGameHud.getChatHud().getMessageHistory().get(var2));
+                this.chatField.setText((String)this.client.inGameHud.getChatHud().getMessageHistory().get(var2));
                 this.messageHistorySize = var2;
             }
         }
@@ -288,7 +288,7 @@ public class ChatScreen extends Screen implements IdentifiableBooleanConsumer {
     public void render(int var1, int var2, float var3) {
         fill(2, this.height - 14, this.width - 2, this.height - 2, Integer.MIN_VALUE);
         this.chatField.render();
-        Text var4 = this.minecraft.inGameHud.getChatHud().getTextAt(Mouse.getX(), Mouse.getY());
+        Text var4 = this.client.inGameHud.getChatHud().getTextAt(Mouse.getX(), Mouse.getY());
         if (var4 != null && var4.getStyle().getHoverEvent() != null) {
             HoverEvent var5 = var4.getStyle().getHoverEvent();
             if (var5.getAction() == HoverEventAction.SHOW_ITEM) {
@@ -318,7 +318,7 @@ public class ChatScreen extends Screen implements IdentifiableBooleanConsumer {
                     String var9 = var12 instanceof Achievement ? ((Achievement)var12).getDescription() : null;
                     ArrayList var10 = Lists.newArrayList(var13.asFormattedString(), var8.asFormattedString());
                     if (var9 != null) {
-                        var10.addAll(this.font.wrapLines(var9, 150));
+                        var10.addAll(this.textRenderer.wrapLines(var9, 150));
                     }
 
                     this.renderTooltip(var10, var1, var2);
@@ -357,7 +357,7 @@ public class ChatScreen extends Screen implements IdentifiableBooleanConsumer {
     }
 
     @Override
-    public boolean isPauseScreen() {
+    public boolean shouldPauseGame() {
         return false;
     }
 }

@@ -34,7 +34,7 @@ public class SnooperScreen extends Screen {
         String var1 = I18n.translate("options.snooper.desc");
         ArrayList var2 = new ArrayList();
 
-        for (String var4 : this.font.wrapLines(var1, this.width - 30)) {
+        for (String var4 : this.textRenderer.wrapLines(var1, this.width - 30)) {
             var2.add(var4);
         }
 
@@ -48,17 +48,17 @@ public class SnooperScreen extends Screen {
                 )
             );
         this.buttons.add(new ButtonWidget(2, this.width / 2 + 2, this.height - 30, 150, 20, I18n.translate("gui.done")));
-        boolean var6 = this.minecraft.getServer() != null && this.minecraft.getServer().getSnooper() != null;
+        boolean var6 = this.client.getServer() != null && this.client.getServer().getSnooper() != null;
 
-        for (Entry var5 : new TreeMap(this.minecraft.getSnooper().getAllInfo()).entrySet()) {
+        for (Entry var5 : new TreeMap(this.client.getSnooper().getAllInfo()).entrySet()) {
             this.entryNames.add((var6 ? "C " : "") + (String)var5.getKey());
-            this.entryValues.add(this.font.trimToWidth((String)var5.getValue(), this.width - 220));
+            this.entryValues.add(this.textRenderer.trimToWidth((String)var5.getValue(), this.width - 220));
         }
 
         if (var6) {
-            for (Entry var9 : new TreeMap(this.minecraft.getServer().getSnooper().getAllInfo()).entrySet()) {
+            for (Entry var9 : new TreeMap(this.client.getServer().getSnooper().getAllInfo()).entrySet()) {
                 this.entryNames.add("S " + (String)var9.getKey());
-                this.entryValues.add(this.font.trimToWidth((String)var9.getValue(), this.width - 220));
+                this.entryValues.add(this.textRenderer.trimToWidth((String)var9.getValue(), this.width - 220));
             }
         }
 
@@ -71,12 +71,12 @@ public class SnooperScreen extends Screen {
             if (var1.id == 2) {
                 this.options.save();
                 this.options.save();
-                this.minecraft.setScreen(this.parent);
+                this.client.setScreen(this.parent);
             }
 
             if (var1.id == 1) {
                 this.options.setOption(GameOption.SNOOPER_ENABLED, 1);
-                this.enableButton.msg = this.options.getStringOption(GameOption.SNOOPER_ENABLED);
+                this.enableButton.message = this.options.getStringOption(GameOption.SNOOPER_ENABLED);
             }
         }
     }
@@ -85,12 +85,12 @@ public class SnooperScreen extends Screen {
     public void render(int var1, int var2, float var3) {
         this.renderBackground();
         this.field_1291.render(var1, var2, var3);
-        this.drawCenteredString(this.font, this.title, this.width / 2, 8, 16777215);
+        this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 8, 16777215);
         int var4 = 22;
 
         for (String var8 : this.description) {
-            this.drawCenteredString(this.font, var8, this.width / 2, var4, 8421504);
-            var4 += this.font.fontHeight;
+            this.drawCenteredString(this.textRenderer, var8, this.width / 2, var4, 8421504);
+            var4 += this.textRenderer.fontHeight;
         }
 
         super.render(var1, var2, var3);

@@ -54,7 +54,7 @@ public class SelectWorldScreen extends Screen implements IdentifiableBooleanCons
             this.loadWorlds();
         } catch (ClientException var2) {
             LOGGER.error("Couldn't load level list", var2);
-            this.minecraft.setScreen(new FatalErrorScreen("Unable to load worlds", var2.getMessage()));
+            this.client.setScreen(new FatalErrorScreen("Unable to load worlds", var2.getMessage()));
             return;
         }
 
@@ -64,12 +64,12 @@ public class SelectWorldScreen extends Screen implements IdentifiableBooleanCons
         this.gameModeTexts[GameMode.CREATIVE.getGameModeId()] = I18n.translate("gameMode.creative");
         this.gameModeTexts[GameMode.ADVENTURE.getGameModeId()] = I18n.translate("gameMode.adventure");
         this.field_1267 = new class_392(this);
-        this.field_1267.init(4, 5);
+        this.field_1267.setButtonIds(4, 5);
         this.initButtons();
     }
 
     private void loadWorlds() {
-        LevelStorageAccess var1 = this.minecraft.getCurrentSave();
+        LevelStorageAccess var1 = this.client.getCurrentSave();
         this.worlds = var1.getLevelList();
         Collections.sort(this.worlds);
         this.selectedWorld = -1;
@@ -109,23 +109,23 @@ public class SelectWorldScreen extends Screen implements IdentifiableBooleanCons
                 if (var2 != null) {
                     this.confimingDelete = true;
                     ConfirmScreen var3 = createDeleteWarningScreen(this, var2, this.selectedWorld);
-                    this.minecraft.setScreen(var3);
+                    this.client.setScreen(var3);
                 }
             } else if (var1.id == 1) {
                 this.joinWorld(this.selectedWorld);
             } else if (var1.id == 3) {
-                this.minecraft.setScreen(new CreateWorldScreen(this));
+                this.client.setScreen(new CreateWorldScreen(this));
             } else if (var1.id == 6) {
-                this.minecraft.setScreen(new EditWorldScreen(this, this.getWorldFileName(this.selectedWorld)));
+                this.client.setScreen(new EditWorldScreen(this, this.getWorldFileName(this.selectedWorld)));
             } else if (var1.id == 0) {
-                this.minecraft.setScreen(this.parent);
+                this.client.setScreen(this.parent);
             } else if (var1.id == 7) {
                 CreateWorldScreen var5 = new CreateWorldScreen(this);
-                SaveHandler var6 = this.minecraft.getCurrentSave().createSaveHandler(this.getWorldFileName(this.selectedWorld), false);
+                SaveHandler var6 = this.client.getCurrentSave().createSaveHandler(this.getWorldFileName(this.selectedWorld), false);
                 LevelProperties var4 = var6.getLevelProperties();
                 var6.clear();
                 var5.copyWorld(var4);
-                this.minecraft.setScreen(var5);
+                this.client.setScreen(var5);
             } else {
                 this.field_1267.buttonClicked(var1);
             }
@@ -133,7 +133,7 @@ public class SelectWorldScreen extends Screen implements IdentifiableBooleanCons
     }
 
     public void joinWorld(int var1) {
-        this.minecraft.setScreen(null);
+        this.client.setScreen(null);
         if (!this.joinedWorld) {
             this.joinedWorld = true;
             String var2 = this.getWorldFileName(var1);
@@ -146,8 +146,8 @@ public class SelectWorldScreen extends Screen implements IdentifiableBooleanCons
                 var3 = "World" + var1;
             }
 
-            if (this.minecraft.getCurrentSave().levelExists(var2)) {
-                this.minecraft.startIntegratedServer(var2, var3, null);
+            if (this.client.getCurrentSave().levelExists(var2)) {
+                this.client.startIntegratedServer(var2, var3, null);
             }
         }
     }
@@ -157,7 +157,7 @@ public class SelectWorldScreen extends Screen implements IdentifiableBooleanCons
         if (this.confimingDelete) {
             this.confimingDelete = false;
             if (var1) {
-                LevelStorageAccess var3 = this.minecraft.getCurrentSave();
+                LevelStorageAccess var3 = this.client.getCurrentSave();
                 var3.clearAll();
                 var3.deleteLevel(this.getWorldFileName(var2));
 
@@ -168,14 +168,14 @@ public class SelectWorldScreen extends Screen implements IdentifiableBooleanCons
                 }
             }
 
-            this.minecraft.setScreen(this);
+            this.client.setScreen(this);
         }
     }
 
     @Override
     public void render(int var1, int var2, float var3) {
         this.field_1267.render(var1, var2, var3);
-        this.drawCenteredString(this.font, this.title, this.width / 2, 20, 16777215);
+        this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 20, 16777215);
         super.render(var1, var2, var3);
     }
 

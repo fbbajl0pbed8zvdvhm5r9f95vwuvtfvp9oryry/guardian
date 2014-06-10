@@ -40,9 +40,9 @@ public class SettingsScreen extends Screen implements IdentifiableBooleanConsume
                 OptionButtonWidget var6 = new OptionButtonWidget(
                     var5.method_882(), this.width / 2 - 155 + var1 % 2 * 160, this.height / 6 - 12 + 24 * (var1 >> 1), var5, this.options.getStringOption(var5)
                 );
-                if (var5 == GameOption.DIFFICULTY && this.minecraft.world != null && this.minecraft.world.getLevelProperties().isHardcore()) {
+                if (var5 == GameOption.DIFFICULTY && this.client.world != null && this.client.world.getLevelProperties().isHardcore()) {
                     var6.active = false;
-                    var6.msg = I18n.translate("options.difficulty") + ": " + I18n.translate("options.difficulty.hardcore");
+                    var6.message = I18n.translate("options.difficulty") + ": " + I18n.translate("options.difficulty.hardcore");
                 }
 
                 this.buttons.add(var6);
@@ -68,58 +68,58 @@ public class SettingsScreen extends Screen implements IdentifiableBooleanConsume
         if (var1.active) {
             if (var1.id < 100 && var1 instanceof OptionButtonWidget) {
                 this.options.setOption(((OptionButtonWidget)var1).method_1088(), 1);
-                var1.msg = this.options.getStringOption(GameOption.method_880(var1.id));
+                var1.message = this.options.getStringOption(GameOption.method_880(var1.id));
             }
 
             if (var1.id == 8675309) {
-                this.minecraft.gameRenderer.superSecretSettings();
+                this.client.gameRenderer.superSecretSettings();
             }
 
             if (var1.id == 101) {
-                this.minecraft.options.save();
-                this.minecraft.setScreen(new VideoOptionsScreen(this, this.options));
+                this.client.options.save();
+                this.client.setScreen(new VideoOptionsScreen(this, this.options));
             }
 
             if (var1.id == 100) {
-                this.minecraft.options.save();
-                this.minecraft.setScreen(new ControlsOptionsScreen(this, this.options));
+                this.client.options.save();
+                this.client.setScreen(new ControlsOptionsScreen(this, this.options));
             }
 
             if (var1.id == 102) {
-                this.minecraft.options.save();
-                this.minecraft.setScreen(new LanguageOptionsScreen(this, this.options, this.minecraft.getLanguageManager()));
+                this.client.options.save();
+                this.client.setScreen(new LanguageOptionsScreen(this, this.options, this.client.getLanguageManager()));
             }
 
             if (var1.id == 103) {
-                this.minecraft.options.save();
-                this.minecraft.setScreen(new ChatOptionsScreen(this, this.options));
+                this.client.options.save();
+                this.client.setScreen(new ChatOptionsScreen(this, this.options));
             }
 
             if (var1.id == 104) {
-                this.minecraft.options.save();
-                this.minecraft.setScreen(new SnooperScreen(this, this.options));
+                this.client.options.save();
+                this.client.setScreen(new SnooperScreen(this, this.options));
             }
 
             if (var1.id == 200) {
-                this.minecraft.options.save();
-                this.minecraft.setScreen(this.parent);
+                this.client.options.save();
+                this.client.setScreen(this.parent);
             }
 
             if (var1.id == 105) {
-                this.minecraft.options.save();
-                this.minecraft.setScreen(new ResourcePackScreen(this));
+                this.client.options.save();
+                this.client.setScreen(new ResourcePackScreen(this));
             }
 
             if (var1.id == 106) {
-                this.minecraft.options.save();
-                this.minecraft.setScreen(new SoundsScreen(this, this.options));
+                this.client.options.save();
+                this.client.setScreen(new SoundsScreen(this, this.options));
             }
 
             if (var1.id == 107) {
-                this.minecraft.options.save();
-                TwitchStreamProvider var2 = this.minecraft.getTwitchStreamProvider();
+                this.client.options.save();
+                TwitchStreamProvider var2 = this.client.getTwitchStreamProvider();
                 if (var2.isLoginSuccessful() && var2.isRunning()) {
-                    this.minecraft.setScreen(new StreamScreen(this, this.options));
+                    this.client.setScreen(new StreamScreen(this, this.options));
                 } else {
                     TwitchErrorScreen.openNew(this);
                 }
@@ -130,7 +130,7 @@ public class SettingsScreen extends Screen implements IdentifiableBooleanConsume
     @Override
     public void render(int var1, int var2, float var3) {
         this.renderBackground();
-        this.drawCenteredString(this.font, this.title, this.width / 2, 15, 16777215);
+        this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 15, 16777215);
         super.render(var1, var2, var3);
     }
 }

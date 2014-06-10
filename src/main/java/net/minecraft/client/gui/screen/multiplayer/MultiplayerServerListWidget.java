@@ -35,7 +35,7 @@ public class MultiplayerServerListWidget extends EntryListWidget {
     }
 
     @Override
-    protected int getItemCount() {
+    protected int getEntryCount() {
         return this.servers.size() + 1 + this.lanServers.size();
     }
 
@@ -44,7 +44,7 @@ public class MultiplayerServerListWidget extends EntryListWidget {
     }
 
     @Override
-    protected boolean isSelectedItem(int var1) {
+    protected boolean isEntrySelected(int var1) {
         return var1 == this.selectedEntry;
     }
 

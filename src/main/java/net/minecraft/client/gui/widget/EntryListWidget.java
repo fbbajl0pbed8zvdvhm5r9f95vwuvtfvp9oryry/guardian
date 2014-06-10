@@ -13,11 +13,11 @@ public abstract class EntryListWidget extends ListWidget {
     }
 
     @Override
-    protected void selectItem(int var1, boolean var2, int var3, int var4) {
+    protected void selectEntry(int var1, boolean var2, int var3, int var4) {
     }
 
     @Override
-    protected boolean isSelectedItem(int var1) {
+    protected boolean isEntrySelected(int var1) {
         return false;
     }
 
@@ -26,20 +26,20 @@ public abstract class EntryListWidget extends ListWidget {
     }
 
     @Override
-    protected void renderItem(int var1, int var2, int var3, int var4, Tessellator var5, int var6, int var7) {
-        this.method_6697(var1).method_6700(var1, var2, var3, this.getRowWidth(), var4, var5, var6, var7, this.getItemAtPosition(var6, var7) == var1);
+    protected void method_1055(int var1, int var2, int var3, int var4, Tessellator var5, int var6, int var7) {
+        this.method_6697(var1).method_6700(var1, var2, var3, this.getRowWidth(), var4, var5, var6, var7, this.getEntryAt(var6, var7) == var1);
     }
 
     public boolean mouseClicked(int var1, int var2, int var3) {
         if (this.isMouseInList(var2)) {
-            int var4 = this.getItemAtPosition(var1, var2);
+            int var4 = this.getEntryAt(var1, var2);
             if (var4 >= 0) {
                 int var5 = this.xStart + this.width / 2 - this.getRowWidth() / 2 + 2;
-                int var6 = this.yStart + 4 - this.getScroll() + var4 * this.itemHeight + this.headerHeight;
+                int var6 = this.yStart + 4 - this.getScrollAmount() + var4 * this.entryHeight + this.headerHeight;
                 int var7 = var1 - var5;
                 int var8 = var2 - var6;
                 if (this.method_6697(var4).method_6699(var4, var1, var2, var3, var7, var8)) {
-                    this.setDraggingEnabled(false);
+                    this.setDragging(false);
                     return true;
                 }
             }
@@ -49,15 +49,15 @@ public abstract class EntryListWidget extends ListWidget {
     }
 
     public boolean mouseReleased(int var1, int var2, int var3) {
-        for (int var4 = 0; var4 < this.getItemCount(); var4++) {
+        for (int var4 = 0; var4 < this.getEntryCount(); var4++) {
             int var5 = this.xStart + this.width / 2 - this.getRowWidth() / 2 + 2;
-            int var6 = this.yStart + 4 - this.getScroll() + var4 * this.itemHeight + this.headerHeight;
+            int var6 = this.yStart + 4 - this.getScrollAmount() + var4 * this.entryHeight + this.headerHeight;
             int var7 = var1 - var5;
             int var8 = var2 - var6;
             this.method_6697(var4).method_6701(var4, var1, var2, var3, var7, var8);
         }
 
-        this.setDraggingEnabled(true);
+        this.setDragging(true);
         return false;
     }
 

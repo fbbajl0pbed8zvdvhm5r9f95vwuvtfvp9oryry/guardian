@@ -18,11 +18,11 @@ public class ButtonWidget extends DrawableHelper {
     protected int height = 20;
     public int x;
     public int y;
-    public String msg;
+    public String message;
     public int id;
     public boolean active = true;
     public boolean visible = true;
-    protected boolean isHovered;
+    protected boolean hovered;
 
     public ButtonWidget(int var1, int var2, int var3, String var4) {
         this(var1, var2, var3, 200, 20, var4);
@@ -34,10 +34,10 @@ public class ButtonWidget extends DrawableHelper {
         this.y = var3;
         this.width = var4;
         this.height = var5;
-        this.msg = var6;
+        this.message = var6;
     }
 
-    protected int getYImage(boolean var1) {
+    public int getYImage(boolean var1) {
         byte var2 = 1;
         if (!this.active) {
             var2 = 0;
@@ -53,37 +53,37 @@ public class ButtonWidget extends DrawableHelper {
             TextRenderer var4 = var1.textRenderer;
             var1.getTextureManager().bindTexture(WIDGETS_LOCATION);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            this.isHovered = var2 >= this.x && var3 >= this.y && var2 < this.x + this.width && var3 < this.y + this.height;
-            int var5 = this.getYImage(this.isHovered);
+            this.hovered = var2 >= this.x && var3 >= this.y && var2 < this.x + this.width && var3 < this.y + this.height;
+            int var5 = this.getYImage(this.hovered);
             GL11.glEnable(3042);
             GLX.glBlendFuncSeparate(770, 771, 1, 0);
             GL11.glBlendFunc(770, 771);
-            this.blit(this.x, this.y, 0, 46 + var5 * 20, this.width / 2, this.height);
-            this.blit(this.x + this.width / 2, this.y, 200 - this.width / 2, 46 + var5 * 20, this.width / 2, this.height);
-            this.renderBg(var1, var2, var3);
+            this.drawTexture(this.x, this.y, 0, 46 + var5 * 20, this.width / 2, this.height);
+            this.drawTexture(this.x + this.width / 2, this.y, 200 - this.width / 2, 46 + var5 * 20, this.width / 2, this.height);
+            this.mouseDragged(var1, var2, var3);
             int var6 = 14737632;
             if (!this.active) {
                 var6 = 10526880;
-            } else if (this.isHovered) {
+            } else if (this.hovered) {
                 var6 = 16777120;
             }
 
-            this.drawCenteredString(var4, this.msg, this.x + this.width / 2, this.y + (this.height - 8) / 2, var6);
+            this.drawCenteredString(var4, this.message, this.x + this.width / 2, this.y + (this.height - 8) / 2, var6);
         }
     }
 
-    protected void renderBg(MinecraftClient var1, int var2, int var3) {
+    protected void mouseDragged(MinecraftClient var1, int var2, int var3) {
     }
 
-    public void released(int var1, int var2) {
+    public void mouseReleased(int var1, int var2) {
     }
 
-    public boolean clicked(MinecraftClient var1, int var2, int var3) {
+    public boolean isMouseOver(MinecraftClient var1, int var2, int var3) {
         return this.active && this.visible && var2 >= this.x && var3 >= this.y && var2 < this.x + this.width && var3 < this.y + this.height;
     }
 
     public boolean isHovered() {
-        return this.isHovered;
+        return this.hovered;
     }
 
     public void renderToolTip(int var1, int var2) {
@@ -97,7 +97,7 @@ public class ButtonWidget extends DrawableHelper {
         return this.width;
     }
 
-    public int getHeight() {
+    public int method_6689() {
         return this.height;
     }
 }

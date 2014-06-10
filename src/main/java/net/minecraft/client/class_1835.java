@@ -26,12 +26,12 @@ class class_1835 extends ListWidget {
     }
 
     @Override
-    protected int getItemCount() {
+    protected int getEntryCount() {
         return StreamIngestScreen.method_6813(this.field_7862).getTwitchStreamProvider().getIngestServers().length;
     }
 
     @Override
-    protected void selectItem(int var1, boolean var2, int var3, int var4) {
+    protected void selectEntry(int var1, boolean var2, int var3, int var4) {
         StreamIngestScreen.method_6814(this.field_7862).options.currentTexturePackName = StreamIngestScreen.method_6815(this.field_7862)
                 .getTwitchStreamProvider()
                 .getIngestServers()[var1]
@@ -40,7 +40,7 @@ class class_1835 extends ListWidget {
     }
 
     @Override
-    protected boolean isSelectedItem(int var1) {
+    protected boolean isEntrySelected(int var1) {
         return StreamIngestScreen.method_6818(this.field_7862).getTwitchStreamProvider().getIngestServers()[var1]
             .serverUrl
             .equals(StreamIngestScreen.method_6817(this.field_7862).options.currentTexturePackName);
@@ -51,7 +51,7 @@ class class_1835 extends ListWidget {
     }
 
     @Override
-    protected void renderItem(int var1, int var2, int var3, int var4, Tessellator var5, int var6, int var7) {
+    protected void method_1055(int var1, int var2, int var3, int var4, Tessellator var5, int var6, int var7) {
         IngestServer var8 = StreamIngestScreen.method_6819(this.field_7862).getTwitchStreamProvider().getIngestServers()[var1];
         Serializable var9 = var8.serverUrl.replaceAll("\\{stream_key\\}", "");
         String var10 = (int)var8.bitrateKbps + " kbps";
@@ -73,15 +73,15 @@ class class_1835 extends ListWidget {
         }
 
         var2 -= 15;
-        if (this.isSelectedItem(var1)) {
+        if (this.isEntrySelected(var1)) {
             var11 = Formatting.BLUE + "(Preferred)";
         } else if (var8.defaultServer) {
             var11 = Formatting.GREEN + "(Default)";
         }
 
-        this.field_7862.drawString(StreamIngestScreen.method_6821(this.field_7862), var8.serverName, var2 + 2, var3 + 5, 16777215);
+        this.field_7862.drawWithShadow(StreamIngestScreen.method_6821(this.field_7862), var8.serverName, var2 + 2, var3 + 5, 16777215);
         this.field_7862
-            .drawString(
+            .drawWithShadow(
                 StreamIngestScreen.method_6822(this.field_7862),
                 var9,
                 var2 + 2,
@@ -89,7 +89,7 @@ class class_1835 extends ListWidget {
                 3158064
             );
         this.field_7862
-            .drawString(
+            .drawWithShadow(
                 StreamIngestScreen.method_6824(this.field_7862),
                 var10,
                 this.getScrollbarPosition() - 5 - StreamIngestScreen.method_6825(this.field_7862).getStringWidth(var10),
@@ -98,7 +98,7 @@ class class_1835 extends ListWidget {
             );
         if (var11 != null) {
             this.field_7862
-                .drawString(
+                .drawWithShadow(
                     StreamIngestScreen.method_6826(this.field_7862),
                     var11,
                     this.getScrollbarPosition() - 5 - StreamIngestScreen.method_6827(this.field_7862).getStringWidth(var11),

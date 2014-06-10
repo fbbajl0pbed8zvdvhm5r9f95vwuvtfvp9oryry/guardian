@@ -2,7 +2,6 @@ package net.minecraft.realms;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
@@ -22,9 +21,8 @@ public class RealmsSliderButton extends RealmsButton {
         super(var1, var2, var3, var4, 20, "");
         this.minValue = var7;
         this.maxValue = var8;
-        MinecraftClient var9 = MinecraftClient.getInstance();
         this.value = this.toPct(var6);
-        this.msg = this.getMessage();
+        this.getProxy().message = this.getMessage();
     }
 
     public String getMessage() {
@@ -53,15 +51,15 @@ public class RealmsSliderButton extends RealmsButton {
     }
 
     @Override
-    protected int getYImage(boolean var1) {
+    public int getYImage(boolean var1) {
         return 0;
     }
 
     @Override
-    protected void renderBg(MinecraftClient var1, int var2, int var3) {
-        if (this.visible) {
+    public void renderBg(int var1, int var2) {
+        if (this.getProxy().visible) {
             if (this.sliding) {
-                this.value = (float)(var2 - (this.x + 4)) / (this.width - 8);
+                this.value = (float)(var1 - (this.getProxy().x + 4)) / (this.getProxy().getWidth() - 8);
                 if (this.value < 0.0F) {
                     this.value = 0.0F;
                 }
@@ -70,37 +68,32 @@ public class RealmsSliderButton extends RealmsButton {
                     this.value = 1.0F;
                 }
 
-                float var4 = this.toValue(this.value);
-                this.clicked(var4);
-                this.value = this.toPct(var4);
-                this.msg = this.getMessage();
+                float var3 = this.toValue(this.value);
+                this.clicked(var3);
+                this.value = this.toPct(var3);
+                this.getProxy().message = this.getMessage();
             }
 
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            this.blit(this.x + (int)(this.value * (this.width - 8)), this.y, 0, 66, 4, 20);
-            this.blit(this.x + (int)(this.value * (this.width - 8)) + 4, this.y, 196, 66, 4, 20);
+            this.blit(this.getProxy().x + (int)(this.value * (this.getProxy().getWidth() - 8)), this.getProxy().y, 0, 66, 4, 20);
+            this.blit(this.getProxy().x + (int)(this.value * (this.getProxy().getWidth() - 8)) + 4, this.getProxy().y, 196, 66, 4, 20);
         }
     }
 
     @Override
-    public boolean clicked(MinecraftClient var1, int var2, int var3) {
-        if (super.clicked(var1, var2, var3)) {
-            this.value = (float)(var2 - (this.x + 4)) / (this.width - 8);
-            if (this.value < 0.0F) {
-                this.value = 0.0F;
-            }
-
-            if (this.value > 1.0F) {
-                this.value = 1.0F;
-            }
-
-            this.clicked(this.toValue(this.value));
-            this.msg = this.getMessage();
-            this.sliding = true;
-            return true;
-        } else {
-            return false;
+    public void clicked(int var1, int var2) {
+        this.value = (float)(var1 - (this.getProxy().x + 4)) / (this.getProxy().getWidth() - 8);
+        if (this.value < 0.0F) {
+            this.value = 0.0F;
         }
+
+        if (this.value > 1.0F) {
+            this.value = 1.0F;
+        }
+
+        this.clicked(this.toValue(this.value));
+        this.getProxy().message = this.getMessage();
+        this.sliding = true;
     }
 
     public void clicked(float var1) {

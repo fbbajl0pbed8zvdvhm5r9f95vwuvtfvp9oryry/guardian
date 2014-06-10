@@ -32,10 +32,10 @@ public class EditWorldScreen extends Screen {
         this.buttons.clear();
         this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 96 + 12, I18n.translate("selectWorld.renameButton")));
         this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 120 + 12, I18n.translate("gui.cancel")));
-        LevelStorageAccess var1 = this.minecraft.getCurrentSave();
+        LevelStorageAccess var1 = this.client.getCurrentSave();
         LevelProperties var2 = var1.getLevelProperties(this.levelName);
         String var3 = var2.getLevelName();
-        this.searchField = new TextFieldWidget(this.font, this.width / 2 - 100, 60, 200, 20);
+        this.searchField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 60, 200, 20);
         this.searchField.setFocused(true);
         this.searchField.setText(var3);
     }
@@ -49,11 +49,11 @@ public class EditWorldScreen extends Screen {
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.active) {
             if (var1.id == 1) {
-                this.minecraft.setScreen(this.parent);
+                this.client.setScreen(this.parent);
             } else if (var1.id == 0) {
-                LevelStorageAccess var2 = this.minecraft.getCurrentSave();
+                LevelStorageAccess var2 = this.client.getCurrentSave();
                 var2.renameLevel(this.levelName, this.searchField.getText().trim());
-                this.minecraft.setScreen(this.parent);
+                this.client.setScreen(this.parent);
             }
         }
     }
@@ -76,8 +76,8 @@ public class EditWorldScreen extends Screen {
     @Override
     public void render(int var1, int var2, float var3) {
         this.renderBackground();
-        this.drawCenteredString(this.font, I18n.translate("selectWorld.renameTitle"), this.width / 2, 20, 16777215);
-        this.drawString(this.font, I18n.translate("selectWorld.enterName"), this.width / 2 - 100, 47, 10526880);
+        this.drawCenteredString(this.textRenderer, I18n.translate("selectWorld.renameTitle"), this.width / 2, 20, 16777215);
+        this.drawWithShadow(this.textRenderer, I18n.translate("selectWorld.enterName"), this.width / 2 - 100, 47, 10526880);
         this.searchField.render();
         super.render(var1, var2, var3);
     }

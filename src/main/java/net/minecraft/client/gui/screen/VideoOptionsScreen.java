@@ -46,7 +46,7 @@ public class VideoOptionsScreen extends Screen {
         this.buttons.clear();
         this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height - 27, I18n.translate("gui.done")));
         if (GLX.nvidia) {
-            this.list = new OptionPairWidget(this.minecraft, this.width, this.height, 32, this.height - 32, 25, field_1298);
+            this.list = new OptionPairWidget(this.client, this.width, this.height, 32, this.height - 32, 25, field_1298);
         } else {
             GameOption[] var1 = new GameOption[field_1298.length - 1];
             int var2 = 0;
@@ -58,7 +58,7 @@ public class VideoOptionsScreen extends Screen {
                 }
             }
 
-            this.list = new OptionPairWidget(this.minecraft, this.width, this.height, 32, this.height - 32, 25, var1);
+            this.list = new OptionPairWidget(this.client, this.width, this.height, 32, this.height - 32, 25, var1);
         }
     }
 
@@ -66,8 +66,8 @@ public class VideoOptionsScreen extends Screen {
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.active) {
             if (var1.id == 200) {
-                this.minecraft.options.save();
-                this.minecraft.setScreen(this.parent);
+                this.client.options.save();
+                this.client.setScreen(this.parent);
             }
         }
     }
@@ -78,10 +78,10 @@ public class VideoOptionsScreen extends Screen {
         super.mouseClicked(var1, var2, var3);
         this.list.mouseClicked(var1, var2, var3);
         if (this.options.guiScale != var4) {
-            Window var5 = new Window(this.minecraft, this.minecraft.width, this.minecraft.height);
+            Window var5 = new Window(this.client, this.client.width, this.client.height);
             int var6 = var5.getWidth();
             int var7 = var5.getHeight();
-            this.init(this.minecraft, var6, var7);
+            this.init(this.client, var6, var7);
         }
     }
 
@@ -91,10 +91,10 @@ public class VideoOptionsScreen extends Screen {
         super.mouseReleased(var1, var2, var3);
         this.list.mouseReleased(var1, var2, var3);
         if (this.options.guiScale != var4) {
-            Window var5 = new Window(this.minecraft, this.minecraft.width, this.minecraft.height);
+            Window var5 = new Window(this.client, this.client.width, this.client.height);
             int var6 = var5.getWidth();
             int var7 = var5.getHeight();
-            this.init(this.minecraft, var6, var7);
+            this.init(this.client, var6, var7);
         }
     }
 
@@ -102,7 +102,7 @@ public class VideoOptionsScreen extends Screen {
     public void render(int var1, int var2, float var3) {
         this.renderBackground();
         this.list.render(var1, var2, var3);
-        this.drawCenteredString(this.font, this.title, this.width / 2, 5, 16777215);
+        this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 5, 16777215);
         super.render(var1, var2, var3);
     }
 }

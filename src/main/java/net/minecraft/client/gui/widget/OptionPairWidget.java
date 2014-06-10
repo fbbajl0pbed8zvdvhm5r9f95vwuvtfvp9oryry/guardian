@@ -41,7 +41,7 @@ public class OptionPairWidget extends EntryListWidget {
     }
 
     @Override
-    protected int getItemCount() {
+    protected int getEntryCount() {
         return this.entries.size();
     }
 

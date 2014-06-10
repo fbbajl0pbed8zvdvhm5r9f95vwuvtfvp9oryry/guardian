@@ -24,11 +24,11 @@ public class SleepingChatScreen extends ChatScreen {
         } else {
             String var3 = this.chatField.getText().trim();
             if (!var3.isEmpty()) {
-                this.minecraft.field_3805.method_1262(var3);
+                this.client.field_3805.method_1262(var3);
             }
 
             this.chatField.setText("");
-            this.minecraft.inGameHud.getChatHud().resetScroll();
+            this.client.inGameHud.getChatHud().resetScroll();
         }
     }
 
@@ -42,8 +42,8 @@ public class SleepingChatScreen extends ChatScreen {
     }
 
     private void stopSleeping() {
-        ClientPlayNetworkHandler var1 = this.minecraft.field_3805.field_1667;
-        var1.sendPacket(new ClientCommandC2SPacket(this.minecraft.field_3805, 3));
+        ClientPlayNetworkHandler var1 = this.client.field_3805.field_1667;
+        var1.sendPacket(new ClientCommandC2SPacket(this.client.field_3805, 3));
     }
 }
 

@@ -59,7 +59,7 @@ public abstract class HandledScreen extends Screen {
     @Override
     public void init() {
         super.init();
-        this.minecraft.field_3805.openScreenHandler = this.screenHandler;
+        this.client.field_3805.openScreenHandler = this.screenHandler;
         this.x = (this.width - this.backgroundWidth) / 2;
         this.y = (this.height - this.backgroundHeight) / 2;
     }
@@ -104,7 +104,7 @@ public abstract class HandledScreen extends Screen {
         }
 
         this.drawForeground(var1, var2);
-        PlayerInventory var15 = this.minecraft.field_3805.inventory;
+        PlayerInventory var15 = this.client.field_3805.inventory;
         ItemStack var16 = this.touchDragStack == null ? var15.getCursorStack() : this.touchDragStack;
         if (var16 != null) {
             byte var17 = 8;
@@ -151,11 +151,11 @@ public abstract class HandledScreen extends Screen {
 
     private void drawItem(ItemStack var1, int var2, int var3, String var4) {
         GL11.glTranslatef(0.0F, 0.0F, 32.0F);
-        this.blitOffset = 200.0F;
+        this.zOffset = 200.0F;
         itemRenderer.zOffset = 200.0F;
-        itemRenderer.method_6920(this.font, this.minecraft.getTextureManager(), var1, var2, var3);
-        itemRenderer.method_5178(this.font, this.minecraft.getTextureManager(), var1, var2, var3 - (this.touchDragStack == null ? 0 : 8), var4);
-        this.blitOffset = 0.0F;
+        itemRenderer.method_6920(this.textRenderer, this.client.getTextureManager(), var1, var2, var3);
+        itemRenderer.method_5178(this.textRenderer, this.client.getTextureManager(), var1, var2, var3 - (this.touchDragStack == null ? 0 : 8), var4);
+        this.zOffset = 0.0F;
         itemRenderer.zOffset = 0.0F;
     }
 
@@ -170,7 +170,7 @@ public abstract class HandledScreen extends Screen {
         ItemStack var4 = var1.getStack();
         boolean var5 = false;
         boolean var6 = var1 == this.touchDragSlotStart && this.touchDragStack != null && !this.touchIsRightClickDrag;
-        ItemStack var7 = this.minecraft.field_3805.inventory.getCursorStack();
+        ItemStack var7 = this.client.field_3805.inventory.getCursorStack();
         String var8 = null;
         if (var1 == this.touchDragSlotStart && this.touchDragStack != null && this.touchIsRightClickDrag && var4 != null) {
             var4 = var4.copy();
@@ -199,14 +199,14 @@ public abstract class HandledScreen extends Screen {
             }
         }
 
-        this.blitOffset = 100.0F;
+        this.zOffset = 100.0F;
         itemRenderer.zOffset = 100.0F;
         if (var4 == null) {
             Texture var9 = var1.method_3297();
             if (var9 != null) {
                 GL11.glDisable(2896);
-                this.minecraft.getTextureManager().bindTexture(SpriteAtlasTexture.field_6557);
-                this.blit(var2, var3, var9, 16, 16);
+                this.client.getTextureManager().bindTexture(SpriteAtlasTexture.field_6557);
+                this.method_4944(var2, var3, var9, 16, 16);
                 GL11.glEnable(2896);
                 var6 = true;
             }
@@ -218,16 +218,16 @@ public abstract class HandledScreen extends Screen {
             }
 
             GL11.glEnable(2929);
-            itemRenderer.method_6920(this.font, this.minecraft.getTextureManager(), var4, var2, var3);
-            itemRenderer.method_5178(this.font, this.minecraft.getTextureManager(), var4, var2, var3, var8);
+            itemRenderer.method_6920(this.textRenderer, this.client.getTextureManager(), var4, var2, var3);
+            itemRenderer.method_5178(this.textRenderer, this.client.getTextureManager(), var4, var2, var3, var8);
         }
 
         itemRenderer.zOffset = 0.0F;
-        this.blitOffset = 0.0F;
+        this.zOffset = 0.0F;
     }
 
     private void calculateOffset() {
-        ItemStack var1 = this.minecraft.field_3805.inventory.getCursorStack();
+        ItemStack var1 = this.client.field_3805.inventory.getCursorStack();
         if (var1 != null && this.isCursorDragging) {
             this.draggedStackRemainder = var1.count;
 
@@ -262,7 +262,7 @@ public abstract class HandledScreen extends Screen {
     @Override
     protected void mouseClicked(int var1, int var2, int var3) {
         super.mouseClicked(var1, var2, var3);
-        boolean var4 = var3 == this.minecraft.options.pickItemKey.getCode() + 100;
+        boolean var4 = var3 == this.client.options.pickItemKey.getCode() + 100;
         Slot var5 = this.getSlotAt(var1, var2);
         long var6 = MinecraftClient.getTime();
         this.isDoubleClicking = this.lastClickedSlot == var5 && var6 - this.lastButtonClickTime < 250L && this.lastClickedButton == var3;
@@ -280,13 +280,13 @@ public abstract class HandledScreen extends Screen {
                 var11 = -999;
             }
 
-            if (this.minecraft.options.touchscreen && var10 && this.minecraft.field_3805.inventory.getCursorStack() == null) {
-                this.minecraft.setScreen(null);
+            if (this.client.options.touchscreen && var10 && this.client.field_3805.inventory.getCursorStack() == null) {
+                this.client.setScreen(null);
                 return;
             }
 
             if (var11 != -1) {
-                if (this.minecraft.options.touchscreen) {
+                if (this.client.options.touchscreen) {
                     if (var5 != null && var5.hasStack()) {
                         this.touchDragSlotStart = var5;
                         this.touchDragStack = null;
@@ -295,8 +295,8 @@ public abstract class HandledScreen extends Screen {
                         this.touchDragSlotStart = null;
                     }
                 } else if (!this.isCursorDragging) {
-                    if (this.minecraft.field_3805.inventory.getCursorStack() == null) {
-                        if (var3 == this.minecraft.options.pickItemKey.getCode() + 100) {
+                    if (this.client.field_3805.inventory.getCursorStack() == null) {
+                        if (var3 == this.client.options.pickItemKey.getCode() + 100) {
                             this.onMouseClick(var5, var11, var3, 3);
                         } else {
                             boolean var12 = var11 != -999 && (Keyboard.isKeyDown(42) || Keyboard.isKeyDown(54));
@@ -334,8 +334,8 @@ public abstract class HandledScreen extends Screen {
     @Override
     protected void mouseDragged(int var1, int var2, int var3, long var4) {
         Slot var6 = this.getSlotAt(var1, var2);
-        ItemStack var7 = this.minecraft.field_3805.inventory.getCursorStack();
-        if (this.touchDragSlotStart != null && this.minecraft.options.touchscreen) {
+        ItemStack var7 = this.client.field_3805.inventory.getCursorStack();
+        if (this.touchDragSlotStart != null && this.client.options.touchscreen) {
             if (var3 == 0 || var3 == 1) {
                 if (this.touchDragStack == null) {
                     if (var6 != this.touchDragSlotStart) {
@@ -389,7 +389,7 @@ public abstract class HandledScreen extends Screen {
                 if (var4 != null && var4.inventory != null && this.quickMovingStack != null) {
                     for (Slot var14 : this.screenHandler.slots) {
                         if (var14 != null
-                            && var14.canTakeItems(this.minecraft.field_3805)
+                            && var14.canTakeItems(this.client.field_3805)
                             && var14.hasStack()
                             && var14.inventory == var4.inventory
                             && ScreenHandler.canInsertItemIntoSlot(var14, this.quickMovingStack, true)) {
@@ -416,7 +416,7 @@ public abstract class HandledScreen extends Screen {
                 return;
             }
 
-            if (this.touchDragSlotStart != null && this.minecraft.options.touchscreen) {
+            if (this.touchDragSlotStart != null && this.client.options.touchscreen) {
                 if (var3 == 0 || var3 == 1) {
                     if (this.touchDragStack == null && var4 != this.touchDragSlotStart) {
                         this.touchDragStack = this.touchDragSlotStart.getStack();
@@ -426,7 +426,7 @@ public abstract class HandledScreen extends Screen {
                     if (var8 != -1 && this.touchDragStack != null && var12) {
                         this.onMouseClick(this.touchDragSlotStart, this.touchDragSlotStart.id, var3, 0);
                         this.onMouseClick(var4, var8, 0, 0);
-                        if (this.minecraft.field_3805.inventory.getCursorStack() != null) {
+                        if (this.client.field_3805.inventory.getCursorStack() != null) {
                             this.onMouseClick(this.touchDragSlotStart, this.touchDragSlotStart.id, var3, 0);
                             this.touchDropX = var1 - var5;
                             this.touchDropY = var2 - var6;
@@ -455,8 +455,8 @@ public abstract class HandledScreen extends Screen {
                 }
 
                 this.onMouseClick(null, -999, ScreenHandler.packClickData(2, this.heldButtonType), 5);
-            } else if (this.minecraft.field_3805.inventory.getCursorStack() != null) {
-                if (var3 == this.minecraft.options.pickItemKey.getCode() + 100) {
+            } else if (this.client.field_3805.inventory.getCursorStack() != null) {
+                if (var3 == this.client.options.pickItemKey.getCode() + 100) {
                     this.onMouseClick(var4, var8, var3, 3);
                 } else {
                     boolean var9 = var8 != -999 && (Keyboard.isKeyDown(42) || Keyboard.isKeyDown(54));
@@ -469,7 +469,7 @@ public abstract class HandledScreen extends Screen {
             }
         }
 
-        if (this.minecraft.field_3805.inventory.getCursorStack() == null) {
+        if (this.client.field_3805.inventory.getCursorStack() == null) {
             this.lastButtonClickTime = 0L;
         }
 
@@ -493,29 +493,29 @@ public abstract class HandledScreen extends Screen {
             var2 = var1.id;
         }
 
-        this.minecraft.interactionManager.clickSlot(this.screenHandler.syncId, var2, var3, var4, this.minecraft.field_3805);
+        this.client.interactionManager.clickSlot(this.screenHandler.syncId, var2, var3, var4, this.client.field_3805);
     }
 
     @Override
     protected void keyPressed(char var1, int var2) {
-        if (var2 == 1 || var2 == this.minecraft.options.inventoryKey.getCode()) {
-            this.minecraft.field_3805.closeHandledScreen();
+        if (var2 == 1 || var2 == this.client.options.inventoryKey.getCode()) {
+            this.client.field_3805.closeHandledScreen();
         }
 
         this.handleHotbarKeyPressed(var2);
         if (this.focusedSlot != null && this.focusedSlot.hasStack()) {
-            if (var2 == this.minecraft.options.pickItemKey.getCode()) {
+            if (var2 == this.client.options.pickItemKey.getCode()) {
                 this.onMouseClick(this.focusedSlot, this.focusedSlot.id, 0, 3);
-            } else if (var2 == this.minecraft.options.dropKey.getCode()) {
+            } else if (var2 == this.client.options.dropKey.getCode()) {
                 this.onMouseClick(this.focusedSlot, this.focusedSlot.id, hasControlDown() ? 1 : 0, 4);
             }
         }
     }
 
     protected boolean handleHotbarKeyPressed(int var1) {
-        if (this.minecraft.field_3805.inventory.getCursorStack() == null && this.focusedSlot != null) {
+        if (this.client.field_3805.inventory.getCursorStack() == null && this.focusedSlot != null) {
             for (int var2 = 0; var2 < 9; var2++) {
-                if (var1 == this.minecraft.options.hotbarKeys[var2].getCode()) {
+                if (var1 == this.client.options.hotbarKeys[var2].getCode()) {
                     this.onMouseClick(this.focusedSlot, this.focusedSlot.id, var2, 2);
                     return true;
                 }
@@ -527,21 +527,21 @@ public abstract class HandledScreen extends Screen {
 
     @Override
     public void removed() {
-        if (this.minecraft.field_3805 != null) {
-            this.screenHandler.close(this.minecraft.field_3805);
+        if (this.client.field_3805 != null) {
+            this.screenHandler.close(this.client.field_3805);
         }
     }
 
     @Override
-    public boolean isPauseScreen() {
+    public boolean shouldPauseGame() {
         return false;
     }
 
     @Override
     public void tick() {
         super.tick();
-        if (!this.minecraft.field_3805.isAlive() || this.minecraft.field_3805.removed) {
-            this.minecraft.field_3805.closeHandledScreen();
+        if (!this.client.field_3805.isAlive() || this.client.field_3805.removed) {
+            this.client.field_3805.closeHandledScreen();
         }
     }
 }

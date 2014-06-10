@@ -22,22 +22,22 @@ public class BrewingStandScreen extends HandledScreen {
     @Override
     protected void drawForeground(int var1, int var2) {
         String var3 = this.field_1371.hasCustomName() ? this.field_1371.getInvName() : I18n.translate(this.field_1371.getInvName());
-        this.font.draw(var3, this.backgroundWidth / 2 - this.font.getStringWidth(var3) / 2, 6, 4210752);
-        this.font.draw(I18n.translate("container.inventory"), 8, this.backgroundHeight - 96 + 2, 4210752);
+        this.textRenderer.draw(var3, this.backgroundWidth / 2 - this.textRenderer.getStringWidth(var3) / 2, 6, 4210752);
+        this.textRenderer.draw(I18n.translate("container.inventory"), 8, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override
     protected void drawBackground(float var1, int var2, int var3) {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.getTextureManager().bindTexture(TEXTURE);
+        this.client.getTextureManager().bindTexture(TEXTURE);
         int var4 = (this.width - this.backgroundWidth) / 2;
         int var5 = (this.height - this.backgroundHeight) / 2;
-        this.blit(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
         int var6 = this.field_1371.getBrewTime();
         if (var6 > 0) {
             int var7 = (int)(28.0F * (1.0F - var6 / 400.0F));
             if (var7 > 0) {
-                this.blit(var4 + 97, var5 + 16, 176, 0, 9, var7);
+                this.drawTexture(var4 + 97, var5 + 16, 176, 0, 9, var7);
             }
 
             int var8 = var6 / 2 % 7;
@@ -65,7 +65,7 @@ public class BrewingStandScreen extends HandledScreen {
             }
 
             if (var7 > 0) {
-                this.blit(var4 + 65, var5 + 14 + 29 - var7, 185, 29 - var7, 12, var7);
+                this.drawTexture(var4 + 65, var5 + 14 + 29 - var7, 185, 29 - var7, 12, var7);
             }
         }
     }

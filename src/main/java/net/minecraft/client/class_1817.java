@@ -29,22 +29,22 @@ class class_1817 extends ListWidget {
     }
 
     @Override
-    protected int getItemCount() {
+    protected int getEntryCount() {
         return this.field_7796.size();
     }
 
     @Override
-    protected void selectItem(int var1, boolean var2, int var3, int var4) {
+    protected void selectEntry(int var1, boolean var2, int var3, int var4) {
     }
 
     @Override
-    protected boolean isSelectedItem(int var1) {
+    protected boolean isEntrySelected(int var1) {
         return false;
     }
 
     @Override
     protected int getMaxPosition() {
-        return this.getItemCount() * StatsScreen.method_6766(this.field_7795).fontHeight * 4;
+        return this.getEntryCount() * StatsScreen.method_6766(this.field_7795).fontHeight * 4;
     }
 
     @Override
@@ -53,7 +53,7 @@ class class_1817 extends ListWidget {
     }
 
     @Override
-    protected void renderItem(int var1, int var2, int var3, int var4, Tessellator var5, int var6, int var7) {
+    protected void method_1055(int var1, int var2, int var3, int var4, Tessellator var5, int var6, int var7) {
         class_868 var8 = (class_868)this.field_7796.get(var1);
         String var9 = I18n.translate("entity." + EntityType.getEntityName(var8.field_3273) + ".name");
         int var10 = StatsScreen.method_1106(this.field_7795).getStatLevel(var8.field_9082);
@@ -68,9 +68,9 @@ class class_1817 extends ListWidget {
             var13 = I18n.translate("stat.entityKilledBy.none", var9);
         }
 
-        this.field_7795.drawString(StatsScreen.method_6767(this.field_7795), var9, var2 + 2 - 10, var3 + 1, 16777215);
+        this.field_7795.drawWithShadow(StatsScreen.method_6767(this.field_7795), var9, var2 + 2 - 10, var3 + 1, 16777215);
         this.field_7795
-            .drawString(
+            .drawWithShadow(
                 StatsScreen.method_6768(this.field_7795),
                 var12,
                 var2 + 2,
@@ -78,7 +78,7 @@ class class_1817 extends ListWidget {
                 var10 == 0 ? 6316128 : 9474192
             );
         this.field_7795
-            .drawString(
+            .drawWithShadow(
                 StatsScreen.method_6770(this.field_7795),
                 var13,
                 var2 + 2,

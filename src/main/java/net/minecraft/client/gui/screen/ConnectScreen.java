@@ -23,7 +23,7 @@ public class ConnectScreen extends Screen {
     private final Screen parent;
 
     public ConnectScreen(Screen var1, MinecraftClient var2, ServerInfo var3) {
-        this.minecraft = var2;
+        this.client = var2;
         this.parent = var1;
         ServerAddress var4 = ServerAddress.parse(var3.address);
         var2.connect(null);
@@ -32,7 +32,7 @@ public class ConnectScreen extends Screen {
     }
 
     public ConnectScreen(Screen var1, MinecraftClient var2, String var3, int var4) {
-        this.minecraft = var2;
+        this.client = var2;
         this.parent = var1;
         var2.connect(null);
         this.connect(var3, var4);
@@ -72,7 +72,7 @@ public class ConnectScreen extends Screen {
                 this.connection.disconnect(new LiteralText("Aborted"));
             }
 
-            this.minecraft.setScreen(this.parent);
+            this.client.setScreen(this.parent);
         }
     }
 
@@ -80,9 +80,9 @@ public class ConnectScreen extends Screen {
     public void render(int var1, int var2, float var3) {
         this.renderBackground();
         if (this.connection == null) {
-            this.drawCenteredString(this.font, I18n.translate("connect.connecting"), this.width / 2, this.height / 2 - 50, 16777215);
+            this.drawCenteredString(this.textRenderer, I18n.translate("connect.connecting"), this.width / 2, this.height / 2 - 50, 16777215);
         } else {
-            this.drawCenteredString(this.font, I18n.translate("connect.authorizing"), this.width / 2, this.height / 2 - 50, 16777215);
+            this.drawCenteredString(this.textRenderer, I18n.translate("connect.authorizing"), this.width / 2, this.height / 2 - 50, 16777215);
         }
 
         super.render(var1, var2, var3);

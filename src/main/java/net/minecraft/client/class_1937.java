@@ -41,7 +41,7 @@ public class class_1937 extends Thread {
             RealmsConnect.access$100(this.field_8364)
                 .setPacketListener(
                     new ClientLoginNetworkHandler(
-                        RealmsConnect.access$100(this.field_8364), MinecraftClient.getInstance(), RealmsConnect.access$200(this.field_8364)
+                        RealmsConnect.access$100(this.field_8364), MinecraftClient.getInstance(), RealmsConnect.access$200(this.field_8364).getProxy()
                     )
                 );
             if (RealmsConnect.access$000(this.field_8364)) {

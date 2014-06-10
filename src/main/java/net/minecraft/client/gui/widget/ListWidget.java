@@ -11,43 +11,41 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public abstract class ListWidget {
-    private static final int NO_DRAG = -1;
-    private static final int DRAG_OUTSIDE = -2;
-    private final MinecraftClient minecraft;
-    public int width;
+    private final MinecraftClient client;
+    protected int width;
     private int height;
     protected int yStart;
     protected int yEnd;
     protected int xEnd;
     protected int xStart;
-    protected final int itemHeight;
-    private int upId;
-    private int downId;
-    public int lastMouseX;
-    public int lastMouseY;
+    protected final int entryHeight;
+    private int homeButtonId;
+    private int endButtonId;
+    protected int lastMouseX;
+    protected int lastMouseY;
     protected boolean centerListVertically = true;
-    private float yDrag = -2.0F;
-    private float yDragScale;
+    private float field_1253 = -2.0F;
+    private float scrollSpeed;
     private float scrollAmount;
-    private int lastSelection = -1;
-    private long lastSelectionTime;
+    private int selectedEntry = -1;
+    private long time;
     private boolean renderSelection = true;
     private boolean renderHeader;
     protected int headerHeight;
-    private boolean draggingEnabled = true;
+    private boolean dragging = true;
 
     public ListWidget(MinecraftClient var1, int var2, int var3, int var4, int var5, int var6) {
-        this.minecraft = var1;
+        this.client = var1;
         this.width = var2;
         this.height = var3;
         this.yStart = var4;
         this.yEnd = var5;
-        this.itemHeight = var6;
+        this.entryHeight = var6;
         this.xStart = 0;
         this.xEnd = var2;
     }
 
-    public void updateSize(int var1, int var2, int var3, int var4) {
+    public void updateBounds(int var1, int var2, int var3, int var4) {
         this.width = var1;
         this.height = var2;
         this.yStart = var3;
@@ -60,7 +58,7 @@ public abstract class ListWidget {
         this.renderSelection = var1;
     }
 
-    protected void setRenderHeader(boolean var1, int var2) {
+    protected void setHeader(boolean var1, int var2) {
         this.renderHeader = var1;
         this.headerHeight = var2;
         if (!var1) {
@@ -68,23 +66,19 @@ public abstract class ListWidget {
         }
     }
 
-    protected abstract int getItemCount();
+    protected abstract int getEntryCount();
 
-    public void selectItem(int var1) {
-        this.selectItem(var1, false, 0, 0);
-    }
+    protected abstract void selectEntry(int index, boolean doubleClick, int lastMouseX, int lastMouseY);
 
-    protected abstract void selectItem(int i, boolean bl, int j, int k);
-
-    protected abstract boolean isSelectedItem(int i);
+    protected abstract boolean isEntrySelected(int index);
 
     protected int getMaxPosition() {
-        return this.getItemCount() * this.itemHeight + this.headerHeight;
+        return this.getEntryCount() * this.entryHeight + this.headerHeight;
     }
 
     protected abstract void renderBackground();
 
-    protected abstract void renderItem(int i, int j, int k, int l, Tessellator tessellator, int m, int n);
+    protected abstract void method_1055(int i, int j, int k, int l, Tessellator tessellator, int m, int n);
 
     protected void renderHeader(int var1, int var2, Tessellator var3) {
     }
@@ -95,17 +89,17 @@ public abstract class ListWidget {
     protected void renderDecorations(int var1, int var2) {
     }
 
-    public int getItemAtPosition(int var1, int var2) {
+    public int getEntryAt(int var1, int var2) {
         int var3 = this.xStart + this.width / 2 - this.getRowWidth() / 2;
         int var4 = this.xStart + this.width / 2 + this.getRowWidth() / 2;
         int var5 = var2 - this.yStart - this.headerHeight + (int)this.scrollAmount - 4;
-        int var6 = var5 / this.itemHeight;
-        return var1 < this.getScrollbarPosition() && var1 >= var3 && var1 <= var4 && var6 >= 0 && var5 >= 0 && var6 < this.getItemCount() ? var6 : -1;
+        int var6 = var5 / this.entryHeight;
+        return var1 < this.getScrollbarPosition() && var1 >= var3 && var1 <= var4 && var6 >= 0 && var5 >= 0 && var6 < this.getEntryCount() ? var6 : -1;
     }
 
-    public void init(int var1, int var2) {
-        this.upId = var1;
-        this.downId = var2;
+    public void setButtonIds(int var1, int var2) {
+        this.homeButtonId = var1;
+        this.endButtonId = var2;
     }
 
     private void capYPosition() {
@@ -131,7 +125,7 @@ public abstract class ListWidget {
         return this.getMaxPosition() - (this.yEnd - this.yStart - 4);
     }
 
-    public int getScroll() {
+    public int getScrollAmount() {
         return (int)this.scrollAmount;
     }
 
@@ -139,25 +133,21 @@ public abstract class ListWidget {
         return var1 >= this.yStart && var1 <= this.yEnd;
     }
 
-    public int getScrollBottom() {
-        return (int)this.scrollAmount - this.height - this.headerHeight;
-    }
-
     public void scroll(int var1) {
         this.scrollAmount += var1;
         this.capYPosition();
-        this.yDrag = -2.0F;
+        this.field_1253 = -2.0F;
     }
 
     public void buttonClicked(ButtonWidget var1) {
         if (var1.active) {
-            if (var1.id == this.upId) {
-                this.scrollAmount = this.scrollAmount - this.itemHeight * 2 / 3;
-                this.yDrag = -2.0F;
+            if (var1.id == this.homeButtonId) {
+                this.scrollAmount = this.scrollAmount - this.entryHeight * 2 / 3;
+                this.field_1253 = -2.0F;
                 this.capYPosition();
-            } else if (var1.id == this.downId) {
-                this.scrollAmount = this.scrollAmount + this.itemHeight * 2 / 3;
-                this.yDrag = -2.0F;
+            } else if (var1.id == this.endButtonId) {
+                this.scrollAmount = this.scrollAmount + this.entryHeight * 2 / 3;
+                this.field_1253 = -2.0F;
                 this.capYPosition();
             }
         }
@@ -167,12 +157,12 @@ public abstract class ListWidget {
         this.lastMouseX = var1;
         this.lastMouseY = var2;
         this.renderBackground();
-        int var4 = this.getItemCount();
+        int var4 = this.getEntryCount();
         int var5 = this.getScrollbarPosition();
         int var6 = var5 + 6;
         if (var1 > this.xStart && var1 < this.xEnd && var2 > this.yStart && var2 < this.yEnd) {
-            if (!Mouse.isButtonDown(0) || !this.isDraggingEnabled()) {
-                for (; !this.minecraft.options.touchscreen && Mouse.next(); this.minecraft.currentScreen.mouseEvent()) {
+            if (!Mouse.isButtonDown(0) || !this.isDragging()) {
+                for (; !this.client.options.touchscreen && Mouse.next(); this.client.currentScreen.handleMouse()) {
                     int var15 = Mouse.getEventDWheel();
                     if (var15 != 0) {
                         if (var15 > 0) {
@@ -181,30 +171,30 @@ public abstract class ListWidget {
                             var15 = 1;
                         }
 
-                        this.scrollAmount = this.scrollAmount + var15 * this.itemHeight / 2;
+                        this.scrollAmount = this.scrollAmount + var15 * this.entryHeight / 2;
                     }
                 }
 
-                this.yDrag = -1.0F;
-            } else if (this.yDrag == -1.0F) {
+                this.field_1253 = -1.0F;
+            } else if (this.field_1253 == -1.0F) {
                 boolean var7 = true;
                 if (var2 >= this.yStart && var2 <= this.yEnd) {
                     int var8 = this.width / 2 - this.getRowWidth() / 2;
                     int var9 = this.width / 2 + this.getRowWidth() / 2;
                     int var10 = var2 - this.yStart - this.headerHeight + (int)this.scrollAmount - 4;
-                    int var11 = var10 / this.itemHeight;
+                    int var11 = var10 / this.entryHeight;
                     if (var1 >= var8 && var1 <= var9 && var11 >= 0 && var10 >= 0 && var11 < var4) {
-                        boolean var12 = var11 == this.lastSelection && MinecraftClient.getTime() - this.lastSelectionTime < 250L;
-                        this.selectItem(var11, var12, var1, var2);
-                        this.lastSelection = var11;
-                        this.lastSelectionTime = MinecraftClient.getTime();
+                        boolean var12 = var11 == this.selectedEntry && MinecraftClient.getTime() - this.time < 250L;
+                        this.selectEntry(var11, var12, var1, var2);
+                        this.selectedEntry = var11;
+                        this.time = MinecraftClient.getTime();
                     } else if (var1 >= var8 && var1 <= var9 && var10 < 0) {
                         this.clickedHeader(var1 - var8, var2 - this.yStart + (int)this.scrollAmount - 4);
                         var7 = false;
                     }
 
                     if (var1 >= var5 && var1 <= var6) {
-                        this.yDragScale = -1.0F;
+                        this.scrollSpeed = -1.0F;
                         int var21 = this.getMaxScroll();
                         if (var21 < 1) {
                             var21 = 1;
@@ -219,22 +209,22 @@ public abstract class ListWidget {
                             var13 = this.yEnd - this.yStart - 8;
                         }
 
-                        this.yDragScale = this.yDragScale / ((float)(this.yEnd - this.yStart - var13) / var21);
+                        this.scrollSpeed = this.scrollSpeed / ((float)(this.yEnd - this.yStart - var13) / var21);
                     } else {
-                        this.yDragScale = 1.0F;
+                        this.scrollSpeed = 1.0F;
                     }
 
                     if (var7) {
-                        this.yDrag = var2;
+                        this.field_1253 = var2;
                     } else {
-                        this.yDrag = -2.0F;
+                        this.field_1253 = -2.0F;
                     }
                 } else {
-                    this.yDrag = -2.0F;
+                    this.field_1253 = -2.0F;
                 }
-            } else if (this.yDrag >= 0.0F) {
-                this.scrollAmount = this.scrollAmount - (var2 - this.yDrag) * this.yDragScale;
-                this.yDrag = var2;
+            } else if (this.field_1253 >= 0.0F) {
+                this.scrollAmount = this.scrollAmount - (var2 - this.field_1253) * this.scrollSpeed;
+                this.field_1253 = var2;
             }
         }
 
@@ -242,7 +232,7 @@ public abstract class ListWidget {
         GL11.glDisable(2896);
         GL11.glDisable(2912);
         Tessellator var16 = Tessellator.INSTANCE;
-        this.minecraft.getTextureManager().bindTexture(DrawableHelper.BACKGROUND_LOCATION);
+        this.client.getTextureManager().bindTexture(DrawableHelper.OPTIONS_BACKGROUND_TEXTURE);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         float var17 = 32.0F;
         var16.begin();
@@ -330,12 +320,12 @@ public abstract class ListWidget {
         GL11.glDisable(3042);
     }
 
-    public void setDraggingEnabled(boolean var1) {
-        this.draggingEnabled = var1;
+    public void setDragging(boolean var1) {
+        this.dragging = var1;
     }
 
-    public boolean isDraggingEnabled() {
-        return this.draggingEnabled;
+    public boolean isDragging() {
+        return this.dragging;
     }
 
     public int getRowWidth() {
@@ -343,14 +333,14 @@ public abstract class ListWidget {
     }
 
     protected void renderList(int var1, int var2, int var3, int var4) {
-        int var5 = this.getItemCount();
+        int var5 = this.getEntryCount();
         Tessellator var6 = Tessellator.INSTANCE;
 
         for (int var7 = 0; var7 < var5; var7++) {
-            int var8 = var2 + var7 * this.itemHeight + this.headerHeight;
-            int var9 = this.itemHeight - 4;
+            int var8 = var2 + var7 * this.entryHeight + this.headerHeight;
+            int var9 = this.entryHeight - 4;
             if (var8 <= this.yEnd && var8 + var9 >= this.yStart) {
-                if (this.renderSelection && this.isSelectedItem(var7)) {
+                if (this.renderSelection && this.isEntrySelected(var7)) {
                     int var10 = this.xStart + (this.width / 2 - this.getRowWidth() / 2);
                     int var11 = this.xStart + this.width / 2 + this.getRowWidth() / 2;
                     GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
@@ -370,7 +360,7 @@ public abstract class ListWidget {
                     GL11.glEnable(3553);
                 }
 
-                this.renderItem(var7, var1, var8, var9, var6, var3, var4);
+                this.method_1055(var7, var1, var8, var9, var6, var3, var4);
             }
         }
     }
@@ -381,7 +371,7 @@ public abstract class ListWidget {
 
     private void renderHoleBackground(int var1, int var2, int var3, int var4) {
         Tessellator var5 = Tessellator.INSTANCE;
-        this.minecraft.getTextureManager().bindTexture(DrawableHelper.BACKGROUND_LOCATION);
+        this.client.getTextureManager().bindTexture(DrawableHelper.OPTIONS_BACKGROUND_TEXTURE);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         float var6 = 32.0F;
         var5.begin();
@@ -394,13 +384,13 @@ public abstract class ListWidget {
         var5.end();
     }
 
-    public void setLeftPos(int var1) {
+    public void setXPos(int var1) {
         this.xStart = var1;
         this.xEnd = var1 + this.width;
     }
 
     public int getItemHeight() {
-        return this.itemHeight;
+        return this.entryHeight;
     }
 }
 

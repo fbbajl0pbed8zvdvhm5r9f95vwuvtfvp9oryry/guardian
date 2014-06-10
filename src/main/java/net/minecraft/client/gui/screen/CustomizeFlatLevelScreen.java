@@ -72,12 +72,12 @@ public class CustomizeFlatLevelScreen extends Screen {
     protected void buttonClicked(ButtonWidget var1) {
         int var2 = this.helper.getLayers().size() - this.field_5066.field_5070 - 1;
         if (var1.id == 1) {
-            this.minecraft.setScreen(this.parent);
+            this.client.setScreen(this.parent);
         } else if (var1.id == 0) {
             this.parent.generatorOptions = this.getConfigString();
-            this.minecraft.setScreen(this.parent);
+            this.client.setScreen(this.parent);
         } else if (var1.id == 5) {
-            this.minecraft.setScreen(new SuperflatPresetScreen(this));
+            this.client.setScreen(new SuperflatPresetScreen(this));
         } else if (var1.id == 4 && this.hasLayerSelected()) {
             this.helper.getLayers().remove(var2);
             this.field_5066.field_5070 = Math.min(this.field_5066.field_5070, this.helper.getLayers().size() - 1);
@@ -103,10 +103,10 @@ public class CustomizeFlatLevelScreen extends Screen {
     public void render(int var1, int var2, float var3) {
         this.renderBackground();
         this.field_5066.render(var1, var2, var3);
-        this.drawCenteredString(this.font, this.title, this.width / 2, 8, 16777215);
+        this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 8, 16777215);
         int var4 = this.width / 2 - 92 - 16;
-        this.drawString(this.font, this.tileText, var4, 32, 16777215);
-        this.drawString(this.font, this.heightText, var4 + 2 + 213 - this.font.getStringWidth(this.heightText), 32, 16777215);
+        this.drawWithShadow(this.textRenderer, this.tileText, var4, 32, 16777215);
+        this.drawWithShadow(this.textRenderer, this.heightText, var4 + 2 + 213 - this.textRenderer.getStringWidth(this.heightText), 32, 16777215);
         super.render(var1, var2, var3);
     }
 }

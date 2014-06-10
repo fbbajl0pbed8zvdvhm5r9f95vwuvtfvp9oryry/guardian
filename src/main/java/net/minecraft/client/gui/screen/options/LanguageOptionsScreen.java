@@ -41,7 +41,7 @@ public class LanguageOptionsScreen extends Screen {
             );
         this.buttons.add(this.doneButton = new OptionButtonWidget(6, this.width / 2 - 155 + 160, this.height - 38, I18n.translate("gui.done")));
         this.field_1205 = new class_381(this);
-        this.field_1205.init(7, 8);
+        this.field_1205.setButtonIds(7, 8);
     }
 
     @Override
@@ -51,16 +51,16 @@ public class LanguageOptionsScreen extends Screen {
                 case 5:
                     break;
                 case 6:
-                    this.minecraft.setScreen(this.parent);
+                    this.client.setScreen(this.parent);
                     break;
                 case 100:
                     if (var1 instanceof OptionButtonWidget) {
                         this.options.setOption(((OptionButtonWidget)var1).method_1088(), 1);
-                        var1.msg = this.options.getStringOption(GameOption.FORCE_UNICODE_FONT);
-                        Window var2 = new Window(this.minecraft, this.minecraft.width, this.minecraft.height);
+                        var1.message = this.options.getStringOption(GameOption.FORCE_UNICODE_FONT);
+                        Window var2 = new Window(this.client, this.client.width, this.client.height);
                         int var3 = var2.getWidth();
                         int var4 = var2.getHeight();
-                        this.init(this.minecraft, var3, var4);
+                        this.init(this.client, var3, var4);
                     }
                     break;
                 default:
@@ -72,8 +72,8 @@ public class LanguageOptionsScreen extends Screen {
     @Override
     public void render(int var1, int var2, float var3) {
         this.field_1205.render(var1, var2, var3);
-        this.drawCenteredString(this.font, I18n.translate("options.language"), this.width / 2, 16, 16777215);
-        this.drawCenteredString(this.font, "(" + I18n.translate("options.languageWarning") + ")", this.width / 2, this.height - 56, 8421504);
+        this.drawCenteredString(this.textRenderer, I18n.translate("options.language"), this.width / 2, 16, 16777215);
+        this.drawCenteredString(this.textRenderer, "(" + I18n.translate("options.languageWarning") + ")", this.width / 2, this.height - 56, 8421504);
         super.render(var1, var2, var3);
     }
 }

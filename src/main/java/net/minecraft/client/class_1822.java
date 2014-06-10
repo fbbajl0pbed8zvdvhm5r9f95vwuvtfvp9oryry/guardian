@@ -42,7 +42,7 @@ public class class_1822 implements class_1803 {
         this.field_7809.render(ControlsListWidget.method_6773(this.field_7805), var7, var8);
         this.field_7808.x = var2 + 105;
         this.field_7808.y = var3;
-        this.field_7808.msg = GameOptions.getFormattedNameForKeyCode(this.field_7806.getCode());
+        this.field_7808.message = GameOptions.getFormattedNameForKeyCode(this.field_7806.getCode());
         boolean var11 = false;
         if (this.field_7806.getCode() != 0) {
             for (KeyBinding var15 : ControlsListWidget.method_6773(this.field_7805).options.allKeys) {
@@ -54,9 +54,9 @@ public class class_1822 implements class_1803 {
         }
 
         if (var10) {
-            this.field_7808.msg = Formatting.WHITE + "> " + Formatting.YELLOW + this.field_7808.msg + Formatting.WHITE + " <";
+            this.field_7808.message = Formatting.WHITE + "> " + Formatting.YELLOW + this.field_7808.message + Formatting.WHITE + " <";
         } else if (var11) {
-            this.field_7808.msg = Formatting.RED + this.field_7808.msg;
+            this.field_7808.message = Formatting.RED + this.field_7808.message;
         }
 
         this.field_7808.render(ControlsListWidget.method_6773(this.field_7805), var7, var8);
@@ -64,10 +64,10 @@ public class class_1822 implements class_1803 {
 
     @Override
     public boolean method_6699(int var1, int var2, int var3, int var4, int var5, int var6) {
-        if (this.field_7808.clicked(ControlsListWidget.method_6773(this.field_7805), var2, var3)) {
+        if (this.field_7808.isMouseOver(ControlsListWidget.method_6773(this.field_7805), var2, var3)) {
             ControlsListWidget.method_6774(this.field_7805).selectedKeyBinding = this.field_7806;
             return true;
-        } else if (this.field_7809.clicked(ControlsListWidget.method_6773(this.field_7805), var2, var3)) {
+        } else if (this.field_7809.isMouseOver(ControlsListWidget.method_6773(this.field_7805), var2, var3)) {
             ControlsListWidget.method_6773(this.field_7805).options.setKeyBindingCode(this.field_7806, this.field_7806.getDefaultCode());
             KeyBinding.updateKeysByCode();
             return true;
@@ -78,8 +78,8 @@ public class class_1822 implements class_1803 {
 
     @Override
     public void method_6701(int var1, int var2, int var3, int var4, int var5, int var6) {
-        this.field_7808.released(var2, var3);
-        this.field_7809.released(var2, var3);
+        this.field_7808.mouseReleased(var2, var3);
+        this.field_7809.mouseReleased(var2, var3);
     }
 }
 

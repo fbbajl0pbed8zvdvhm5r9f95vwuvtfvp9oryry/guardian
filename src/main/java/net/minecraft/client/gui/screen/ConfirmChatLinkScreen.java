@@ -46,7 +46,7 @@ public class ConfirmChatLinkScreen extends ConfirmScreen {
     public void render(int var1, int var2, float var3) {
         super.render(var1, var2, var3);
         if (this.drawWarning) {
-            this.drawCenteredString(this.font, this.warning, this.width / 2, 110, 16764108);
+            this.drawCenteredString(this.textRenderer, this.warning, this.width / 2, 110, 16764108);
         }
     }
 

@@ -2,6 +2,7 @@ package net.minecraft.realms;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.screen.Screen;
@@ -10,7 +11,7 @@ import net.minecraft.util.SharedConstants;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class RealmsEditBox extends DrawableHelper {
+public class RealmsEditBox {
     public static final int BACKWARDS = -1;
     public static final int FORWARDS = 1;
     private static final int CURSOR_INSERT_WIDTH = 1;
@@ -34,6 +35,10 @@ public class RealmsEditBox extends DrawableHelper {
     private int textColor = 14737632;
     private int textColorUneditable = 7368816;
     private boolean visible = true;
+
+    public RealmsEditBox(int var1, int var2, int var3, int var4) {
+        this(MinecraftClient.getInstance().textRenderer, var1, var2, var3, var4);
+    }
 
     public RealmsEditBox(TextRenderer var1, int var2, int var3, int var4, int var5) {
         this.font = var1;
@@ -319,8 +324,8 @@ public class RealmsEditBox extends DrawableHelper {
     public void render() {
         if (this.isVisible()) {
             if (this.isBordered()) {
-                fill(this.field_8911 - 1, this.field_8912 - 1, this.field_8911 + this.width + 1, this.field_8912 + this.height + 1, -6250336);
-                fill(this.field_8911, this.field_8912, this.field_8911 + this.width, this.field_8912 + this.height, -16777216);
+                DrawableHelper.fill(this.field_8911 - 1, this.field_8912 - 1, this.field_8911 + this.width + 1, this.field_8912 + this.height + 1, -6250336);
+                DrawableHelper.fill(this.field_8911, this.field_8912, this.field_8911 + this.width, this.field_8912 + this.height, -16777216);
             }
 
             int var1 = this.isEditable ? this.textColor : this.textColorUneditable;

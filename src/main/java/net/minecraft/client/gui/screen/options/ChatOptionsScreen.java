@@ -94,12 +94,12 @@ public class ChatOptionsScreen extends Screen {
         if (var1.active) {
             if (var1.id < 100 && var1 instanceof OptionButtonWidget) {
                 this.options.setOption(((OptionButtonWidget)var1).method_1088(), 1);
-                var1.msg = this.options.getStringOption(GameOption.method_880(var1.id));
+                var1.message = this.options.getStringOption(GameOption.method_880(var1.id));
             }
 
             if (var1.id == 200) {
-                this.minecraft.options.save();
-                this.minecraft.setScreen(this.parent);
+                this.client.options.save();
+                this.client.setScreen(this.parent);
             }
         }
     }
@@ -107,8 +107,8 @@ public class ChatOptionsScreen extends Screen {
     @Override
     public void render(int var1, int var2, float var3) {
         this.renderBackground();
-        this.drawCenteredString(this.font, this.title, this.width / 2, 20, 16777215);
-        this.drawCenteredString(this.font, this.field_5058, this.width / 2, this.field_5059 + 7, 16777215);
+        this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 20, 16777215);
+        this.drawCenteredString(this.textRenderer, this.field_5058, this.width / 2, this.field_5059 + 7, 16777215);
         super.render(var1, var2, var3);
     }
 }
