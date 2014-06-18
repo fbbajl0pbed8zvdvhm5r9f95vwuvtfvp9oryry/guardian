@@ -13,7 +13,7 @@ public class ServerInfo {
     public String label;
     public long ping;
     public int protocolVersion = 5;
-    public String version = "1.7.10-pre3";
+    public String version = "1.7.10-pre4";
     public boolean online;
     public String playerListSummary;
     private ServerResourcePackMode field_7927 = ServerResourcePackMode.PROMPT;

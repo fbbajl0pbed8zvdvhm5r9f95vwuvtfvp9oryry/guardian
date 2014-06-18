@@ -9,7 +9,7 @@ class MinecraftVersionProvider implements Callable {
     }
 
     public String call() {
-        return "1.7.10-pre3";
+        return "1.7.10-pre4";
     }
 }
 
