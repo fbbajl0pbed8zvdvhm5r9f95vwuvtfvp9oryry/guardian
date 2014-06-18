@@ -3,6 +3,7 @@ package net.minecraft.block;
 import java.util.Random;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 
@@ -13,23 +14,13 @@ public class ObsidianBlock extends Block {
     }
 
     @Override
-    public int getBaseDropCount(Random var1) {
-        return 1;
-    }
-
-    @Override
-    public Item getDropItem(int var1, Random var2, int var3) {
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
         return Item.byBlock(Blocks.OBSIDIAN);
     }
 
     @Override
-    public MapColor getMapColor(int var1) {
+    public MapColor getMapColor(BlockState var1) {
         return MapColor.SPRUCE;
-    }
-
-    @Override
-    public int getRenderType() {
-        return 3;
     }
 }
 

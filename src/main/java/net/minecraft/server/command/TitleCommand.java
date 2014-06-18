@@ -10,6 +10,7 @@ import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.Text;
+import net.minecraft.text.TextUtils;
 import net.minecraft.text.Text__Serializer;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.logging.log4j.LogManager;
@@ -75,7 +76,7 @@ public class TitleCommand extends AbstractCommand {
                 throw new CommandSyntaxException("commands.tellraw.jsonException", var8 == null ? "" : var8.getMessage());
             }
 
-            TitlesS2CPacket var7 = new TitlesS2CPacket(var4, TellRawCommand.updateForEntity(var1, var6, var3));
+            TitlesS2CPacket var7 = new TitlesS2CPacket(var4, TextUtils.updateForEntity(var1, var6, var3));
             var3.networkHandler.sendPacket(var7);
             sendSuccess(var1, this, "commands.title.success");
         }

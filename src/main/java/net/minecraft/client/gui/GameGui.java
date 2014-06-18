@@ -2,10 +2,8 @@ package net.minecraft.client.gui;
 
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
-import com.google.common.collect.Ordering;
 import java.awt.Color;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -14,17 +12,16 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.chat.ChatGui;
 import net.minecraft.client.gui.overlay.DebugOverlay;
+import net.minecraft.client.gui.overlay.PlayerTabOverlay;
 import net.minecraft.client.gui.overlay.StreamOverlay;
 import net.minecraft.client.gui.spectator.SpectatorGui;
-import net.minecraft.client.network.PlayerInfo;
-import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.Window;
 import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.Lighting;
-import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.TextureAtlas;
+import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.language.I18n;
@@ -41,16 +38,13 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
-import net.minecraft.scoreboard.criterion.ScoreboardCriterion__RenderType;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.StringUtils;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.HitResult__Type;
-import net.minecraft.world.WorldSettings__GameMode;
 import net.minecraft.world.border.WorldBorder;
 import org.lwjgl.opengl.GL11;
 
@@ -59,9 +53,9 @@ public class GameGui extends GuiElement {
     private static final Identifier VIGNETTE_LOCATION = new Identifier("textures/misc/vignette.png");
     private static final Identifier WIDGETS_LOCATION = new Identifier("textures/gui/widgets.png");
     private static final Identifier PUMPKIN_BLUR_LOCATION = new Identifier("textures/misc/pumpkinblur.png");
-    private static final ItemRenderer ITEM_RENDERER = new ItemRenderer(null);
     private final Random random = new Random();
     private final Minecraft minecraft;
+    private final ItemRenderer itemRenderer;
     private final ChatGui chat;
     private final StreamOverlay streamOverlay;
     private int ticks;
@@ -73,6 +67,7 @@ public class GameGui extends GuiElement {
     private ItemStack itemInMainHand;
     private final DebugOverlay debugOverlay;
     private final SpectatorGui spectatorGui;
+    private final PlayerTabOverlay playerTabOverlay;
     private int titleTime;
     private String title = "";
     private String subtitle = "";
@@ -82,10 +77,12 @@ public class GameGui extends GuiElement {
 
     public GameGui(Minecraft var1) {
         this.minecraft = var1;
+        this.itemRenderer = var1.getItemRenderer();
         this.debugOverlay = new DebugOverlay(var1);
         this.spectatorGui = new SpectatorGui(var1);
         this.chat = new ChatGui(var1);
         this.streamOverlay = new StreamOverlay(var1);
+        this.playerTabOverlay = new PlayerTabOverlay(var1);
         this.resetTitleTimes();
     }
 
@@ -271,145 +268,12 @@ public class GameGui extends GuiElement {
         var24 = var15.getDisplayObjective(0);
         if (this.minecraft.options.playerListKey.isPressed()
             && (!this.minecraft.isIntegratedServerRunning() || this.minecraft.player.networkHandler.getOnlinePlayers().size() > 1 || var24 != null)) {
-            this.renderPlayerList(var3, var15, var24);
+            this.playerTabOverlay.render(var3, var15, var24);
         }
 
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GL11.glDisable(2896);
         GL11.glEnable(3008);
-    }
-
-    protected void renderPlayerList(int var1, Scoreboard var2, ScoreboardObjective var3) {
-        this.minecraft.profiler.push("playerList");
-        ClientPlayNetworkHandler var4 = this.minecraft.player.networkHandler;
-        List var5 = Ordering.from(new GameGui__19132546(this, var2)).sortedCopy(var4.getOnlinePlayers());
-        int var6 = var5.size();
-        int var7 = var6;
-
-        int var8;
-        for (var8 = 1; var7 > 20; var7 = (var6 + var8 - 1) / var8) {
-            var8++;
-        }
-
-        int var9 = 300 / var8;
-        if (var9 > 150) {
-            var9 = 150;
-        }
-
-        int var10 = (var1 - var8 * var9) / 2;
-        byte var11 = 10;
-        fill(var10 - 1, var11 - 1, var10 + var9 * var8, var11 + 9 * var7, Integer.MIN_VALUE);
-        int var12 = 0;
-
-        for (PlayerInfo var14 : var5) {
-            String var15 = var14.getProfile().getName();
-            Team var16 = var2.getTeamOfMember(var15);
-            int var17 = this.getTextRenderer().getWidth(Team.getMemberDisplayName(var16, var15));
-            var12 = Math.max(var12, var17);
-        }
-
-        for (int var22 = 0; var22 < var6; var22++) {
-            int var23 = var10 + var22 % var8 * var9;
-            int var24 = var11 + var22 / var8 * 9;
-            fill(var23, var24, var23 + var9 - 1, var24 + 8, 553648127);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            GL11.glEnable(3008);
-            GL11.glEnable(3042);
-            GLX.blendFuncSeparate(770, 771, 1, 0);
-            if (var22 < var5.size()) {
-                PlayerInfo var25 = (PlayerInfo)var5.get(var22);
-                Team var26 = var2.getTeamOfMember(var25.getProfile().getName());
-                String var18 = var25.getProfile().getName();
-                boolean var19 = true;
-                if (var25.getGameMode() == WorldSettings__GameMode.SPECTATOR) {
-                    var18 = Formatting.ITALIC + var18;
-                    this.getTextRenderer().drawWithShadow(var18, var23, var24, -1862270977);
-                } else {
-                    var18 = Team.getMemberDisplayName(var26, var18);
-                    this.getTextRenderer().drawWithShadow(var18, var23, var24, 16777215);
-                }
-
-                if (var3 != null && var25.getGameMode() != WorldSettings__GameMode.SPECTATOR) {
-                    int var20 = var23 + var12 + 5;
-                    int var21 = var23 + var9 - 6;
-                    if (var3.getRenderType() == ScoreboardCriterion__RenderType.HEARTS) {
-                        var19 = false;
-                    } else {
-                        var21 -= 13;
-                    }
-
-                    if (var21 - var20 > 5) {
-                        this.renderPlayerListEntry(var3, var24, var25.getProfile().getName(), var20, var21);
-                    }
-                }
-
-                if (var19) {
-                    GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-                    this.minecraft.getTextureManager().bind(ICONS_LOCATION);
-                    byte var29 = 0;
-                    byte var30 = 0;
-                    if (var25.getPing() < 0) {
-                        var30 = 5;
-                    } else if (var25.getPing() < 150) {
-                        var30 = 0;
-                    } else if (var25.getPing() < 300) {
-                        var30 = 1;
-                    } else if (var25.getPing() < 600) {
-                        var30 = 2;
-                    } else if (var25.getPing() < 1000) {
-                        var30 = 3;
-                    } else {
-                        var30 = 4;
-                    }
-
-                    this.drawOffset += 100.0F;
-                    this.drawTexture(var23 + var9 - 11, var24, 0 + var29 * 10, 176 + var30 * 8, 10, 8);
-                    this.drawOffset -= 100.0F;
-                }
-            }
-        }
-    }
-
-    private void renderPlayerListEntry(ScoreboardObjective var1, int var2, String var3, int var4, int var5) {
-        ScoreboardScore var6 = var1.getScoreboard().getScore(var3, var1);
-        if (var1.getRenderType() == ScoreboardCriterion__RenderType.HEARTS) {
-            this.minecraft.getTextureManager().bind(ICONS_LOCATION);
-            int var7 = var6.get() / 2;
-            int var8 = Math.max(MathHelper.ceil(var6.get() / 2), 10);
-            boolean var9 = var6.get() % 2 != 0;
-            if (var7 > 0 || var9) {
-                var4 -= 5;
-                float var10 = Math.min((float)(var5 - var4) / var8, 9.0F);
-                if (var10 > 3.0F) {
-                    for (int var11 = var7; var11 < var8; var11++) {
-                        this.drawTexture(var4 + var11 * var10, var2, 16, 0, 9, 9);
-                    }
-
-                    for (int var17 = 0; var17 < var7; var17++) {
-                        this.drawTexture(var4 + var17 * var10, var2, 16, 0, 9, 9);
-                        this.drawTexture(var4 + var17 * var10, var2, 52, 0, 9, 9);
-                    }
-
-                    if (var9) {
-                        this.drawTexture(var4 + var7 * var10, var2, 16, 0, 9, 9);
-                        this.drawTexture(var4 + var7 * var10, var2, 61, 0, 9, 9);
-                    }
-                } else {
-                    var5 += 5;
-                    float var18 = MathHelper.clamp(var6.get() / 20.0F, 0.0F, 1.0F);
-                    int var12 = (int)((1.0F - var18) * 255.0F) << 16 | (int)(var18 * 255.0F) << 8;
-                    String var13 = "" + var6.get() / 2.0F;
-                    if (var5 - this.getTextRenderer().getWidth(var13 + "hp") >= var4) {
-                        var13 = var13 + "hp";
-                    }
-
-                    this.getTextRenderer().drawWithShadow(var13, var5 - this.getTextRenderer().getWidth(var13), var2, var12);
-                }
-            }
-        } else {
-            String var16 = Formatting.YELLOW + "" + var6.get();
-            this.getTextRenderer().drawWithShadow(var16, var5 - this.getTextRenderer().getWidth(var16), var2, 16777215);
-        }
     }
 
     protected void renderHotbar(Window var1, float var2) {
@@ -896,8 +760,8 @@ public class GameGui extends GuiElement {
         GL11.glDepthMask(false);
         GLX.blendFuncSeparate(770, 771, 1, 0);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, var1);
-        Sprite var3 = Blocks.NETHER_PORTAL.getSprite(Direction.UP);
         this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
+        TextureAtlasSprite var3 = this.minecraft.getBlockRenderDispatcher().getModelShaper().getParticleIcon(Blocks.NETHER_PORTAL, 0);
         float var4 = var3.getUMin();
         float var5 = var3.getVMin();
         float var6 = var3.getUMax();
@@ -927,12 +791,12 @@ public class GameGui extends GuiElement {
                 GL11.glTranslatef(-(var2 + 8), -(var3 + 12), 0.0F);
             }
 
-            ITEM_RENDERER.renderGuiItemWithEnchantmentGlint(this.minecraft.textRenderer, this.minecraft.getTextureManager(), var6, var2, var3);
+            this.itemRenderer.renderGuiItem(var6, var2, var3);
             if (var7 > 0.0F) {
                 GL11.glPopMatrix();
             }
 
-            ITEM_RENDERER.renderGuiItemDecoration(this.minecraft.textRenderer, this.minecraft.getTextureManager(), var6, var2, var3);
+            this.itemRenderer.renderGuiItemDecoration(this.minecraft.textRenderer, var6, var2, var3);
         }
     }
 

@@ -3,12 +3,12 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.client.render.texture.TextureAtlas;
+import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.Entity;
@@ -25,10 +25,13 @@ public abstract class EntityRenderer {
     protected final EntityRenderDispatcher dispatcher;
     protected float shadowSize;
     protected float shadowDarkness = 1.0F;
-    private boolean isStatic = false;
 
     protected EntityRenderer(EntityRenderDispatcher var1) {
         this.dispatcher = var1;
+    }
+
+    public boolean shouldRender(Entity var1, Culler var2, double var3, double var5, double var7) {
+        return var1.shouldRender(var3, var5, var7) && (var1.ignoreCameraFrustum || var2.isVisible(var1.getShape()));
     }
 
     public void render(Entity var1, double var2, double var4, double var6, float var8, float var9) {
@@ -42,7 +45,7 @@ public abstract class EntityRenderer {
     }
 
     protected boolean shouldRenderNameTag(Entity var1) {
-        return var1.hasCustomName();
+        return var1.shouldShowNameTag() && var1.hasCustomName();
     }
 
     protected void renderNameTag(Entity var1, double var2, double var4, double var6, String var8, float var9, double var10) {
@@ -50,10 +53,6 @@ public abstract class EntityRenderer {
     }
 
     protected abstract Identifier getTextureLocation(Entity entity);
-
-    public boolean isStatic() {
-        return this.isStatic;
-    }
 
     protected boolean bindTexture(Entity var1) {
         Identifier var2 = this.getTextureLocation(var1);
@@ -71,49 +70,50 @@ public abstract class EntityRenderer {
 
     private void renderOnFire(Entity var1, double var2, double var4, double var6, float var8) {
         GL11.glDisable(2896);
-        Sprite var9 = Blocks.FIRE.get(0);
-        Sprite var10 = Blocks.FIRE.get(1);
+        TextureAtlas var9 = Minecraft.getInstance().getBlocksAtlas();
+        TextureAtlasSprite var10 = var9.getSprite("minecraft:blocks/fire_layer_0");
+        TextureAtlasSprite var11 = var9.getSprite("minecraft:blocks/fire_layer_1");
         GL11.glPushMatrix();
         GL11.glTranslatef((float)var2, (float)var4, (float)var6);
-        float var11 = var1.width * 1.4F;
-        GL11.glScalef(var11, var11, var11);
-        Tesselator var12 = Tesselator.INSTANCE;
-        float var13 = 0.5F;
-        float var14 = 0.0F;
-        float var15 = var1.height / var11;
-        float var16 = (float)(var1.y - var1.getShape().minY);
+        float var12 = var1.width * 1.4F;
+        GL11.glScalef(var12, var12, var12);
+        Tesselator var13 = Tesselator.INSTANCE;
+        float var14 = 0.5F;
+        float var15 = 0.0F;
+        float var16 = var1.height / var12;
+        float var17 = (float)(var1.y - var1.getShape().minY);
         GL11.glRotatef(-this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
-        GL11.glTranslatef(0.0F, 0.0F, -0.3F + (int)var15 * 0.02F);
+        GL11.glTranslatef(0.0F, 0.0F, -0.3F + (int)var16 * 0.02F);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        float var17 = 0.0F;
-        int var18 = 0;
-        var12.begin();
+        float var18 = 0.0F;
+        int var19 = 0;
+        var13.begin();
 
-        while (var15 > 0.0F) {
-            Sprite var19 = var18 % 2 == 0 ? var9 : var10;
+        while (var16 > 0.0F) {
+            TextureAtlasSprite var20 = var19 % 2 == 0 ? var10 : var11;
             this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
-            float var20 = var19.getUMin();
-            float var21 = var19.getVMin();
-            float var22 = var19.getUMax();
-            float var23 = var19.getVMax();
-            if (var18 / 2 % 2 == 0) {
-                float var24 = var22;
-                var22 = var20;
-                var20 = var24;
+            float var21 = var20.getUMin();
+            float var22 = var20.getVMin();
+            float var23 = var20.getUMax();
+            float var24 = var20.getVMax();
+            if (var19 / 2 % 2 == 0) {
+                float var25 = var23;
+                var23 = var21;
+                var21 = var25;
             }
 
-            var12.vertex(var13 - var14, 0.0F - var16, var17, var22, var23);
-            var12.vertex(-var13 - var14, 0.0F - var16, var17, var20, var23);
-            var12.vertex(-var13 - var14, 1.4F - var16, var17, var20, var21);
-            var12.vertex(var13 - var14, 1.4F - var16, var17, var22, var21);
-            var15 -= 0.45F;
+            var13.vertex(var14 - var15, 0.0F - var17, var18, var23, var24);
+            var13.vertex(-var14 - var15, 0.0F - var17, var18, var21, var24);
+            var13.vertex(-var14 - var15, 1.4F - var17, var18, var21, var22);
+            var13.vertex(var14 - var15, 1.4F - var17, var18, var23, var22);
             var16 -= 0.45F;
-            var13 *= 0.9F;
-            var17 += 0.03F;
-            var18++;
+            var17 -= 0.45F;
+            var14 *= 0.9F;
+            var18 += 0.03F;
+            var19++;
         }
 
-        var12.end();
+        var13.end();
         GL11.glPopMatrix();
         GL11.glEnable(2896);
     }
@@ -266,7 +266,7 @@ public abstract class EntityRenderer {
     }
 
     public void postRender(Entity var1, double var2, double var4, double var6, float var8, float var9) {
-        if (this.dispatcher.options.fancyGraphics && this.shadowSize > 0.0F && !var1.isInvisible() && EntityRenderDispatcher.renderShadow) {
+        if (this.dispatcher.options.fancyGraphics && this.shadowSize > 0.0F && !var1.isInvisible() && this.dispatcher.shouldRenderShadow()) {
             double var10 = this.dispatcher.squaredDistanceToCamera(var1.x, var1.y, var1.z);
             float var12 = (float)((1.0 - var10 / 256.0) * this.shadowDarkness);
             if (var12 > 0.0F) {
@@ -281,9 +281,6 @@ public abstract class EntityRenderer {
 
     public TextRenderer getTextRenderer() {
         return this.dispatcher.getTextRenderer();
-    }
-
-    public void registerSprites(SpriteRegistry var1) {
     }
 
     protected void renderNameTag(Entity var1, String var2, double var3, double var5, double var7, int var9) {

@@ -1,14 +1,24 @@
 package net.minecraft.block.entity;
 
+import com.google.gson.JsonParseException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.SignUpdateS2CPacket;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.command.exception.CommandException;
+import net.minecraft.text.ClickEvent;
+import net.minecraft.text.ClickEvent__Action;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Style;
+import net.minecraft.text.Text;
+import net.minecraft.text.TextUtils;
+import net.minecraft.text.Text__Serializer;
 
 public class SignBlockEntity extends BlockEntity {
-    public String[] lines = new String[]{"", "", "", ""};
+    public final Text[] lines = new Text[]{new LiteralText(""), new LiteralText(""), new LiteralText(""), new LiteralText("")};
     public int currentRow = -1;
     private boolean editable = true;
     private PlayerEntity player;
@@ -16,30 +26,41 @@ public class SignBlockEntity extends BlockEntity {
     @Override
     public void writeNbt(NbtCompound var1) {
         super.writeNbt(var1);
-        var1.putString("Text1", this.lines[0]);
-        var1.putString("Text2", this.lines[1]);
-        var1.putString("Text3", this.lines[2]);
-        var1.putString("Text4", this.lines[3]);
+
+        for (int var2 = 0; var2 < 4; var2++) {
+            String var3 = Text__Serializer.toJson(this.lines[var2]);
+            var1.putString("Text" + (var2 + 1), var3);
+        }
     }
 
     @Override
     public void readNbt(NbtCompound var1) {
         this.editable = false;
         super.readNbt(var1);
+        SignBlockEntity__54078955 var2 = new SignBlockEntity__54078955(this);
 
-        for (int var2 = 0; var2 < 4; var2++) {
-            this.lines[var2] = var1.getString("Text" + (var2 + 1));
-            if (this.lines[var2].length() > 15) {
-                this.lines[var2] = this.lines[var2].substring(0, 15);
+        for (int var3 = 0; var3 < 4; var3++) {
+            String var4 = var1.getString("Text" + (var3 + 1));
+
+            try {
+                Text var5 = Text__Serializer.fromJson(var4);
+
+                try {
+                    this.lines[var3] = TextUtils.updateForEntity(var2, var5, null);
+                } catch (CommandException var7) {
+                    this.lines[var3] = var5;
+                }
+            } catch (JsonParseException var8) {
+                this.lines[var3] = new LiteralText(var4);
             }
         }
     }
 
     @Override
     public Packet createUpdatePacket() {
-        String[] var1 = new String[4];
+        Text[] var1 = new Text[4];
         System.arraycopy(this.lines, 0, var1, 0, 4);
-        return new SignUpdateS2CPacket(this.pos, var1);
+        return new SignUpdateS2CPacket(this.world, this.pos, var1);
     }
 
     public boolean isEditable() {
@@ -60,6 +81,28 @@ public class SignBlockEntity extends BlockEntity {
 
     public PlayerEntity getPlayer() {
         return this.player;
+    }
+
+    public boolean onUse(PlayerEntity var1) {
+        if (var1.inventory.getSelectedItem() != null) {
+            return false;
+        }
+
+        SignBlockEntity__24254726 var2 = new SignBlockEntity__24254726(this, var1);
+        boolean var3 = false;
+
+        for (int var4 = 0; var4 < this.lines.length; var4++) {
+            Style var5 = this.lines[var4] == null ? null : this.lines[var4].getStyle();
+            if (var5 != null && var5.getClickEvent() != null) {
+                ClickEvent var6 = var5.getClickEvent();
+                if (var6.getAction() == ClickEvent__Action.RUN_COMMAND) {
+                    MinecraftServer.getInstance().getCommandHandler().run(var2, var6.getValue());
+                    var3 = true;
+                }
+            }
+        }
+
+        return var3;
     }
 }
 

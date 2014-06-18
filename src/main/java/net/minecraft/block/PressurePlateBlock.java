@@ -1,10 +1,6 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Maps;
-import java.util.HashMap;
 import java.util.List;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
@@ -20,19 +16,19 @@ public class PressurePlateBlock extends AbstractPressurePlateBlock {
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
     private PressurePlateBlock__ActivationRule rule;
 
-    protected PressurePlateBlock(String var1, Material var2, PressurePlateBlock__ActivationRule var3) {
-        super(var1, var2);
-        this.rule = var3;
+    protected PressurePlateBlock(Material var1, PressurePlateBlock__ActivationRule var2) {
+        super(var1);
+        this.rule = var2;
     }
 
     @Override
-    protected int setOutputSignal(int var1) {
-        return var1 > 0 ? 1 : 0;
+    protected int getOutputSignal(BlockState var1) {
+        return var1.get(POWERED) ? 15 : 0;
     }
 
     @Override
-    protected int getOutputSignal(int var1) {
-        return var1 == 1 ? 15 : 0;
+    protected BlockState setOutputSignal(BlockState var1, int var2) {
+        return var1.set(POWERED, var2 > 0);
     }
 
     @Override
@@ -61,15 +57,11 @@ public class PressurePlateBlock extends AbstractPressurePlateBlock {
         return 0;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        HashMap var4 = Maps.newHashMap();
-        var4.put(POWERED, var3 == 1);
-        return this.stateDefinition().get(var4);
+        return this.defaultState().set(POWERED, var3 == 1);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getMetadataFromState(BlockState var1) {
         return var1.get(POWERED) ? 1 : 0;

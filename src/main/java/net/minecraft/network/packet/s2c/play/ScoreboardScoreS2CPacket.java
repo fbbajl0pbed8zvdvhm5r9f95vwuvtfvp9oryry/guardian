@@ -42,8 +42,8 @@ public class ScoreboardScoreS2CPacket implements Packet {
     public void read(PacketByteBuf var1) {
         this.owner = var1.readString(40);
         this.updateMode = (ScoreboardScoreS2CPacket__UpdateMode)var1.readEnum(ScoreboardScoreS2CPacket__UpdateMode.class);
+        this.objective = var1.readString(16);
         if (this.updateMode != ScoreboardScoreS2CPacket__UpdateMode.REMOVE) {
-            this.objective = var1.readString(16);
             this.score = var1.readVarInt();
         }
     }
@@ -52,8 +52,8 @@ public class ScoreboardScoreS2CPacket implements Packet {
     public void write(PacketByteBuf var1) {
         var1.writeString(this.owner);
         var1.writeEnum(this.updateMode);
+        var1.writeString(this.objective);
         if (this.updateMode != ScoreboardScoreS2CPacket__UpdateMode.REMOVE) {
-            var1.writeString(this.objective);
             var1.writeVarInt(this.score);
         }
     }

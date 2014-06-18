@@ -13,6 +13,10 @@ public class Path {
         this.length = var1.length;
     }
 
+    public void advance() {
+        this.currentIndex++;
+    }
+
     public boolean isDone() {
         return this.currentIndex >= this.length;
     }

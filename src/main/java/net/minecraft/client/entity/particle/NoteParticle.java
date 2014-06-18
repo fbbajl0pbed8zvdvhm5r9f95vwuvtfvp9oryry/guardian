@@ -3,6 +3,7 @@ package net.minecraft.client.entity.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -32,11 +33,11 @@ public class NoteParticle extends Particle {
     }
 
     @Override
-    public void render(Tesselator var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        float var8 = (this.age + var2) / this.lifetime * 32.0F;
-        var8 = MathHelper.clamp(var8, 0.0F, 1.0F);
-        this.size = this.initialSize * var8;
-        super.render(var1, var2, var3, var4, var5, var6, var7);
+    public void render(Tesselator var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
+        float var9 = (this.age + var3) / this.lifetime * 32.0F;
+        var9 = MathHelper.clamp(var9, 0.0F, 1.0F);
+        this.size = this.initialSize * var9;
+        super.render(var1, var2, var3, var4, var5, var6, var7, var8);
     }
 
     @Override

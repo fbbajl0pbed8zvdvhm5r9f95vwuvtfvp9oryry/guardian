@@ -1,8 +1,6 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -105,12 +103,7 @@ public class TripwireBlock extends Block {
     }
 
     @Override
-    public int getTickRate(World var1) {
-        return 10;
-    }
-
-    @Override
-    public Box getCollisionShape(World var1, BlockPos var2) {
+    public Box getCollisionShape(World var1, BlockPos var2, BlockState var3) {
         return null;
     }
 
@@ -130,28 +123,23 @@ public class TripwireBlock extends Block {
         return BlockLayer.TRANSLUCENT;
     }
 
-    @Override
-    public int getRenderType() {
-        return 3;
-    }
-
+    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
     }
 
     @Override
-    public Item getDropItem(int var1, Random var2, int var3) {
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
         return Items.STRING;
     }
 
     @Override
-    public void neighborChanged(World var1, BlockPos var2, Block var3) {
-        int var4 = var1.getBlockMetadata(var2);
-        boolean var5 = (var4 & 2) == 2;
+    public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
+        boolean var5 = (Boolean)var3.get(SUSPENDED);
         boolean var6 = !World.hasSolidTop(var1, var2.down());
         if (var5 != var6) {
-            this.dropItems(var1, var2, var4, 0);
+            this.dropItems(var1, var2, var3, 0);
             var1.removeBlock(var2);
         }
     }
@@ -177,42 +165,39 @@ public class TripwireBlock extends Block {
     }
 
     @Override
-    public void onAdded(World var1, BlockPos var2) {
-        int var3 = World.hasSolidTop(var1, var2.down()) ? 0 : 2;
-        var1.setBlockMetadata(var2, var3, 3);
+    public void onAdded(World var1, BlockPos var2, BlockState var3) {
+        var3 = var3.set(SUSPENDED, !World.hasSolidTop(var1, var2.down()));
+        var1.setBlockState(var2, var3, 3);
         this.updateTripwireHooks(var1, var2, var3);
     }
 
     @Override
-    public void onRemoved(World var1, BlockPos var2, Block var3, int var4) {
-        this.updateTripwireHooks(var1, var2, var4 | 1);
+    public void onRemoved(World var1, BlockPos var2, BlockState var3) {
+        this.updateTripwireHooks(var1, var2, var3.set(POWERED, true));
     }
 
     @Override
-    public void beforeMinedByPlayer(World var1, BlockPos var2, int var3, PlayerEntity var4) {
+    public void beforeMinedByPlayer(World var1, BlockPos var2, BlockState var3, PlayerEntity var4) {
         if (!var1.isClient) {
             if (var4.getItemInHand() != null && var4.getItemInHand().getItem() == Items.SHEARS) {
-                var1.setBlockMetadata(var2, var3 | 8, 4);
+                var1.setBlockState(var2, var3.set(DISARMED, true), 4);
             }
         }
     }
 
-    private void updateTripwireHooks(World var1, BlockPos var2, int var3) {
-        for (int var4 = 0; var4 < 2; var4++) {
-            Direction var5 = Direction.byIdHorizontal(var4);
-
-            for (int var6 = 1; var6 < 42; var6++) {
-                BlockPos var7 = var2.offset(var5, var6);
-                Block var8 = var1.getBlock(var7);
-                if (var8 == Blocks.TRIPWIRE_HOOK) {
-                    int var9 = var1.getBlockMetadata(var7) & 3;
-                    if (var9 == var5.getOpposite().getIdHorizontal()) {
-                        Blocks.TRIPWIRE_HOOK.updateState(var1, var7, false, var1.getBlockMetadata(var7), true, var6, var3);
+    private void updateTripwireHooks(World var1, BlockPos var2, BlockState var3) {
+        for (Direction var7 : new Direction[]{Direction.SOUTH, Direction.WEST}) {
+            for (int var8 = 1; var8 < 42; var8++) {
+                BlockPos var9 = var2.offset(var7, var8);
+                BlockState var10 = var1.getBlockState(var9);
+                if (var10.getBlock() == Blocks.TRIPWIRE_HOOK) {
+                    if (var10.get(TripwireHookBlock.FACING) == var7.getOpposite()) {
+                        Blocks.TRIPWIRE_HOOK.updateState(var1, var9, var10, false, true, var8, var3);
                     }
                     break;
                 }
 
-                if (var8 != Blocks.TRIPWIRE) {
+                if (var10.getBlock() != Blocks.TRIPWIRE) {
                     break;
                 }
             }
@@ -220,16 +205,20 @@ public class TripwireBlock extends Block {
     }
 
     @Override
-    public void onEntityCollision(World var1, BlockPos var2, Entity var3) {
+    public void onEntityCollision(World var1, BlockPos var2, BlockState var3, Entity var4) {
         if (!var1.isClient) {
-            if ((var1.getBlockMetadata(var2) & 1) != 1) {
+            if (!(Boolean)var3.get(POWERED)) {
                 this.updateOutputState(var1, var2);
             }
         }
     }
 
     @Override
-    public void tick(World var1, BlockPos var2, Random var3) {
+    public void randomTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+    }
+
+    @Override
+    public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
         if (!var1.isClient) {
             if ((var1.getBlockMetadata(var2) & 1) == 1) {
                 this.updateOutputState(var1, var2);
@@ -238,8 +227,8 @@ public class TripwireBlock extends Block {
     }
 
     private void updateOutputState(World var1, BlockPos var2) {
-        int var3 = var1.getBlockMetadata(var2);
-        boolean var4 = (var3 & 1) == 1;
+        BlockState var3 = var1.getBlockState(var2);
+        boolean var4 = (Boolean)var3.get(POWERED);
         boolean var5 = false;
         List var6 = var1.getEntities(
             null,
@@ -261,16 +250,9 @@ public class TripwireBlock extends Block {
             }
         }
 
-        if (var5 && !var4) {
-            var3 |= 1;
-        }
-
-        if (!var5 && var4) {
-            var3 &= -2;
-        }
-
         if (var5 != var4) {
-            var1.setBlockMetadata(var2, var3, 3);
+            var3 = var3.set(POWERED, var5);
+            var1.setBlockState(var2, var3, 3);
             this.updateTripwireHooks(var1, var2, var3);
         }
 
@@ -279,7 +261,6 @@ public class TripwireBlock extends Block {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public static boolean shouldConnectTo(WorldView var0, BlockPos var1, int var2, Direction var3) {
         BlockPos var4 = var1.offset(var3);
         Block var5 = var0.getBlock(var4);
@@ -295,22 +276,19 @@ public class TripwireBlock extends Block {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        HashMap var4 = Maps.newHashMap();
-        var4.put(POWERED, (var3 & 1) > 0);
-        var4.put(SUSPENDED, (var3 & 2) > 0);
-        var4.put(ATTACHED, (var3 & 4) > 0);
-        var4.put(DISARMED, (var3 & 8) > 0);
-        var4.put(NORTH, shouldConnectTo(var1, var2, var3, Direction.NORTH));
-        var4.put(EAST, shouldConnectTo(var1, var2, var3, Direction.EAST));
-        var4.put(SOUTH, shouldConnectTo(var1, var2, var3, Direction.SOUTH));
-        var4.put(WEST, shouldConnectTo(var1, var2, var3, Direction.WEST));
-        return this.stateDefinition().get(var4);
+        return this.defaultState()
+            .set(POWERED, (var3 & 1) > 0)
+            .set(SUSPENDED, (var3 & 2) > 0)
+            .set(ATTACHED, (var3 & 4) > 0)
+            .set(DISARMED, (var3 & 8) > 0)
+            .set(NORTH, shouldConnectTo(var1, var2, var3, Direction.NORTH))
+            .set(EAST, shouldConnectTo(var1, var2, var3, Direction.EAST))
+            .set(SOUTH, shouldConnectTo(var1, var2, var3, Direction.SOUTH))
+            .set(WEST, shouldConnectTo(var1, var2, var3, Direction.WEST));
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getMetadataFromState(BlockState var1) {
         byte var2 = 0;

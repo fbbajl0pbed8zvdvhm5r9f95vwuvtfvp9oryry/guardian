@@ -10,7 +10,6 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.block.entity.DropperBlockEntity;
 import net.minecraft.block.entity.HopperBlockEntity;
-import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
@@ -21,15 +20,6 @@ import net.minecraft.world.World;
 public class DropperBlock extends DispenserBlock {
     private static final List MODEL_VARIANTS = Lists.newArrayList("down", "up", "north", "south", "west", "east");
     private final DispenseBehavior dispenseBehavior = new DispenseItemBehavior();
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerSprites(SpriteRegistry var1) {
-        this.sprite = var1.registerSprite("furnace_side");
-        this.topSprite = var1.registerSprite("furnace_top");
-        this.horizontalSprite = var1.registerSprite(this.getSpriteName() + "_front_horizontal");
-        this.verticalSprite = var1.registerSprite(this.getSpriteName() + "_front_vertical");
-    }
 
     @Override
     protected DispenseBehavior getDispenseBehavior(ItemStack var1) {
@@ -77,17 +67,7 @@ public class DropperBlock extends DispenserBlock {
         }
     }
 
-    @Override
-    public int getRenderType() {
-        return 3;
-    }
-
     @Environment(EnvType.CLIENT)
-    @Override
-    public int getMetadataForRendering(int var1) {
-        return Direction.SOUTH.getId();
-    }
-
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;

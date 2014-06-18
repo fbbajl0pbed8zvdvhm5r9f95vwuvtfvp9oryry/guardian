@@ -25,7 +25,7 @@ public class SavannaBiome__ShatteredSavannaBiome extends MutatedBiome {
             this.subsurfaceBlock = Blocks.STONE;
         } else if (var7 > -0.5) {
             this.surfaceBlock = Blocks.DIRT;
-            this.surfaceBlockMetadata = DirtBlock__Variant.DOARSE_DIRT.getId();
+            this.surfaceBlockMetadata = DirtBlock__Variant.COARSE_DIRT.getId();
         }
 
         this.buildSurfaces(var1, var2, var3, var4, var5, var6, var7);

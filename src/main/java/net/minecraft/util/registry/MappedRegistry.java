@@ -2,6 +2,7 @@ package net.minecraft.util.registry;
 
 import com.google.common.collect.Maps;
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
 import org.apache.logging.log4j.LogManager;
@@ -35,6 +36,11 @@ public class MappedRegistry implements Registry {
 
     public boolean containsKey(Object var1) {
         return this.entries.containsKey(var1);
+    }
+
+    @Override
+    public Iterator iterator() {
+        return this.entries.values().iterator();
     }
 }
 

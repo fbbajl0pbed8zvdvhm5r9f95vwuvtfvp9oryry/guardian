@@ -8,16 +8,16 @@ import java.io.FileNotFoundException;
 import java.io.InputStream;
 import java.util.Map;
 import java.util.Set;
-import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.texture.TextureUtil;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.metadata.ResourceMetadataSection;
 import net.minecraft.client.resource.metadata.ResourceMetadataSerializerRegistry;
 
 @Environment(EnvType.CLIENT)
 public class BuiltInResourcePack implements ResourcePack {
-    public static final Set NAMESPACES = ImmutableSet.of("minecraft");
+    public static final Set NAMESPACES = ImmutableSet.of("minecraft", "realms");
     private final Map assets;
 
     public BuiltInResourcePack(Map var1) {
@@ -45,7 +45,7 @@ public class BuiltInResourcePack implements ResourcePack {
     }
 
     private InputStream openResource(Identifier var1) {
-        return BuiltInResourcePack.class.getResourceAsStream("/assets/minecraft/" + var1.getPath());
+        return BuiltInResourcePack.class.getResourceAsStream("/assets/" + var1.getNamespace() + "/" + var1.getPath());
     }
 
     @Override
@@ -61,7 +61,7 @@ public class BuiltInResourcePack implements ResourcePack {
     @Override
     public ResourceMetadataSection getMetadataSection(ResourceMetadataSerializerRegistry var1, String var2) {
         try {
-            FileInputStream var3 = new FileInputStream((File)this.assets.get("minecraft:pack.mcmeta"));
+            FileInputStream var3 = new FileInputStream((File)this.assets.get("pack.mcmeta"));
             return CustomResourcePack.getMetadataSection(var1, var3, var2);
         } catch (RuntimeException var4) {
             return null;
@@ -72,7 +72,7 @@ public class BuiltInResourcePack implements ResourcePack {
 
     @Override
     public BufferedImage getIcon() {
-        return ImageIO.read(BuiltInResourcePack.class.getResourceAsStream("/" + new Identifier("pack.png").getPath()));
+        return TextureUtil.readImage(BuiltInResourcePack.class.getResourceAsStream("/" + new Identifier("pack.png").getPath()));
     }
 
     @Override

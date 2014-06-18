@@ -5,6 +5,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.item.CreativeModeTab;
@@ -23,25 +24,21 @@ public class LilyPadBlock extends PlantBlock {
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
-    @Override
-    public int getRenderType() {
-        return 3;
-    }
-
+    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
     }
 
     @Override
-    public void addCollisions(World var1, BlockPos var2, Box var3, List var4, Entity var5) {
-        if (var5 == null || !(var5 instanceof BoatEntity)) {
-            super.addCollisions(var1, var2, var3, var4, var5);
+    public void addCollisions(World var1, BlockPos var2, BlockState var3, Box var4, List var5, Entity var6) {
+        if (var6 == null || !(var6 instanceof BoatEntity)) {
+            super.addCollisions(var1, var2, var3, var4, var5, var6);
         }
     }
 
     @Override
-    public Box getCollisionShape(World var1, BlockPos var2) {
+    public Box getCollisionShape(World var1, BlockPos var2, BlockState var3) {
         return new Box(
             var2.getX() + this.minX,
             var2.getY() + this.minY,
@@ -55,18 +52,18 @@ public class LilyPadBlock extends PlantBlock {
     @Environment(EnvType.CLIENT)
     @Override
     public int getColor() {
-        return 2129968;
+        return 7455580;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public int getColor(int var1) {
-        return 2129968;
+        return 7455580;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getColor(WorldView var1, BlockPos var2) {
+    public int getColor(WorldView var1, BlockPos var2, int var3) {
         return 2129968;
     }
 
@@ -76,10 +73,13 @@ public class LilyPadBlock extends PlantBlock {
     }
 
     @Override
-    public boolean canSurvive(World var1, BlockPos var2) {
-        return var2.getY() >= 0 && var2.getY() < 256
-            ? var1.getBlock(var2.down()).getMaterial() == Material.WATER && var1.getBlockMetadata(var2.down()) == 0
-            : false;
+    public boolean canSurvive(World var1, BlockPos var2, BlockState var3) {
+        if (var2.getY() >= 0 && var2.getY() < 256) {
+            BlockState var4 = var1.getBlockState(var2.down());
+            return var4.getBlock().getMaterial() == Material.WATER && (Integer)var4.get(LiquidBlock.LEVEL) == 0;
+        } else {
+            return false;
+        }
     }
 }
 

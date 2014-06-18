@@ -1,8 +1,6 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -12,6 +10,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.client.render.block.BlockLayer;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
@@ -32,7 +31,7 @@ public class TorchBlock extends Block {
     }
 
     @Override
-    public Box getCollisionShape(World var1, BlockPos var2) {
+    public Box getCollisionShape(World var1, BlockPos var2, BlockState var3) {
         return null;
     }
 
@@ -46,11 +45,7 @@ public class TorchBlock extends Block {
         return false;
     }
 
-    @Override
-    public int getRenderType() {
-        return 3;
-    }
-
+    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return Lists.newArrayList("standing", "wall_n", "wall_s", "wall_e", "wall_w");
@@ -85,48 +80,29 @@ public class TorchBlock extends Block {
     }
 
     @Override
-    public int getPlacementMetadata(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7) {
-        if (var3.getAxis().isHorizontal() && var1.isSolidBlockingCube(var2.offset(var3.getOpposite()), true)) {
-            return getMetadata(var3);
-        } else {
-            return var3 == Direction.UP && this.canSitOnTop(var1, var2.offset(var3.getOpposite())) ? getMetadata(var3) : var7;
-        }
+    public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
+        return (!var3.getAxis().isHorizontal() || !var1.isSolidBlockingCube(var2.offset(var3.getOpposite()), true))
+                && (var3 != Direction.UP || !this.canSitOnTop(var1, var2.offset(var3.getOpposite())))
+            ? this.defaultState()
+            : this.defaultState().set(FACING, var3);
     }
 
     @Override
-    public void tick(World var1, BlockPos var2, Random var3) {
-        super.tick(var1, var2, var3);
-        if (var1.getBlockMetadata(var2) == 0) {
-            this.onAdded(var1, var2);
-        }
+    public void onAdded(World var1, BlockPos var2, BlockState var3) {
+        this.canSurviveOrBreak(var1, var2, var3);
     }
 
     @Override
-    public void onAdded(World var1, BlockPos var2) {
-        if (var1.getBlockMetadata(var2) == 0) {
-            for (Direction var4 : FACING.values()) {
-                Direction var5 = var4.getOpposite();
-                if (var1.isSolidBlockingCube(var2.offset(var5), true) || var4.getAxis().isVertical() && this.canSitOnTop(var1, var2.offset(var5))) {
-                    var1.setBlockMetadata(var2, getMetadata(var4), 2);
-                    break;
-                }
-            }
-        }
-
-        this.canSurviveOrBreak(var1, var2);
-    }
-
-    @Override
-    public void neighborChanged(World var1, BlockPos var2, Block var3) {
+    public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
         this.tryBreak(var1, var2, var3);
     }
 
-    protected boolean tryBreak(World var1, BlockPos var2, Block var3) {
-        if (!this.canSurviveOrBreak(var1, var2)) {
+    protected boolean tryBreak(World var1, BlockPos var2, BlockState var3) {
+        if (!this.canSurviveOrBreak(var1, var2, var3)) {
             return true;
         }
 
-        Direction var4 = getFacing(var1.getBlockMetadata(var2));
+        Direction var4 = (Direction)var3.get(FACING);
         boolean var5 = false;
         if (var4.getAxis().isHorizontal() && !var1.isSolidBlockingCube(var2.offset(var4.getOpposite()), true)) {
             var5 = true;
@@ -135,7 +111,7 @@ public class TorchBlock extends Block {
         }
 
         if (var5) {
-            this.dropItems(var1, var2, var1.getBlockMetadata(var2), 0);
+            this.dropItems(var1, var2, var3, 0);
             var1.removeBlock(var2);
             return true;
         } else {
@@ -143,10 +119,10 @@ public class TorchBlock extends Block {
         }
     }
 
-    protected boolean canSurviveOrBreak(World var1, BlockPos var2) {
+    protected boolean canSurviveOrBreak(World var1, BlockPos var2, BlockState var3) {
         if (!this.canBePlaced(var1, var2)) {
             if (var1.getBlock(var2) == this) {
-                this.dropItems(var1, var2, var1.getBlockMetadata(var2), 0);
+                this.dropItems(var1, var2, var3, 0);
                 var1.removeBlock(var2);
             }
 
@@ -178,20 +154,20 @@ public class TorchBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(World var1, BlockPos var2, Random var3) {
-        Direction var4 = getFacing(var1.getBlockMetadata(var2));
-        double var5 = var2.getX() + 0.5F;
-        double var7 = var2.getY() + 0.7F;
-        double var9 = var2.getZ() + 0.5F;
-        double var11 = 0.22F;
-        double var13 = 0.27F;
-        if (var4.getAxis().isHorizontal()) {
-            Direction var15 = var4.getOpposite();
-            var1.addParticle(ParticleType.SMOKE_NORMAL, var5 + var13 * var15.getOffsetX(), var7 + var11, var9 + var13 * var15.getOffsetZ(), 0.0, 0.0, 0.0);
-            var1.addParticle(ParticleType.FLAME, var5 + var13 * var15.getOffsetX(), var7 + var11, var9 + var13 * var15.getOffsetZ(), 0.0, 0.0, 0.0);
+    public void randomDisplayTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+        Direction var5 = (Direction)var3.get(FACING);
+        double var6 = var2.getX() + 0.5F;
+        double var8 = var2.getY() + 0.7F;
+        double var10 = var2.getZ() + 0.5F;
+        double var12 = 0.22F;
+        double var14 = 0.27F;
+        if (var5.getAxis().isHorizontal()) {
+            Direction var16 = var5.getOpposite();
+            var1.addParticle(ParticleType.SMOKE_NORMAL, var6 + var14 * var16.getOffsetX(), var8 + var12, var10 + var14 * var16.getOffsetZ(), 0.0, 0.0, 0.0);
+            var1.addParticle(ParticleType.FLAME, var6 + var14 * var16.getOffsetX(), var8 + var12, var10 + var14 * var16.getOffsetZ(), 0.0, 0.0, 0.0);
         } else {
-            var1.addParticle(ParticleType.SMOKE_NORMAL, var5, var7, var9, 0.0, 0.0, 0.0);
-            var1.addParticle(ParticleType.FLAME, var5, var7, var9, 0.0, 0.0, 0.0);
+            var1.addParticle(ParticleType.SMOKE_NORMAL, var6, var8, var10, 0.0, 0.0, 0.0);
+            var1.addParticle(ParticleType.FLAME, var6, var8, var10, 0.0, 0.0, 0.0);
         }
     }
 
@@ -201,15 +177,11 @@ public class TorchBlock extends Block {
         return BlockLayer.CUTOUT;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        HashMap var4 = Maps.newHashMap();
-        var4.put(FACING, getFacing(var3));
-        return this.stateDefinition().get(var4);
+        return this.defaultState().set(FACING, getFacing(var3));
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getMetadataFromState(BlockState var1) {
         byte var2 = 0;

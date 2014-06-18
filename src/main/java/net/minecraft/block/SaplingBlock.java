@@ -1,8 +1,6 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -11,13 +9,10 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.block.state.property.IntegerProperty;
-import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
@@ -31,23 +26,12 @@ import net.minecraft.world.gen.feature.SpruceTreeFeature;
 import net.minecraft.world.gen.feature.TreeFeature;
 
 public class SaplingBlock extends PlantBlock implements Fertilizable {
-    private static final List MODEL_VARIANTS = Lists.newArrayList(
-        "oak_stage0",
-        "spruce_stage0",
-        "birch_stage0",
-        "jungle_stage0",
-        "acacia_stage0",
-        "dark_oak_stage0",
-        "oak_stage1",
-        "spruce_stage1",
-        "birch_stage1",
-        "jungle_stage1",
-        "acacia_stage1",
-        "dark_oak_stage1"
+    private static final List MODEL_VARIANTS = Lists.newArrayList("stage0", "stage1");
+    private static final List MODEL_DEFINITIONS = Lists.newArrayList(
+        "oak_sapling", "spruce_sapling", "birch_sapling", "jungle_sapling", "acacia_sapling", "dark_oak_sapling"
     );
     private static final EnumProperty TYPE = EnumProperty.of("type", PlanksBlock__Variant.class);
     private static final IntegerProperty STAGE = IntegerProperty.of("stage", 0, 1);
-    private final Sprite[] SPRITES = new Sprite[PlanksBlock__Variant.values().length];
 
     protected SaplingBlock() {
         float var1 = 0.4F;
@@ -55,43 +39,48 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public void tick(World var1, BlockPos var2, Random var3) {
-        if (!var1.isClient) {
-            super.tick(var1, var2, var3);
-            if (var1.getRawBrightness(var2.up()) >= 9 && var3.nextInt(7) == 0) {
-                this.tryGrow(var1, var2, var3);
-            }
-        }
+    public List getItemModelDefinitions(String var1) {
+        return MODEL_DEFINITIONS;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(Direction var1, int var2) {
-        return this.SPRITES[var2 & 7];
+    public List getModelDefinitions() {
+        return MODEL_DEFINITIONS;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
     }
 
-    public void tryGrow(World var1, BlockPos var2, Random var3) {
-        int var4 = var1.getBlockMetadata(var2);
-        if ((var4 & 8) == 0) {
-            var1.setBlockMetadata(var2, var4 | 8, 4);
-        } else {
-            this.grow(var1, var2, var3);
+    @Override
+    public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
+        if (!var1.isClient) {
+            super.tick(var1, var2, var3, var4);
+            if (var1.getRawBrightness(var2.up()) >= 9 && var4.nextInt(7) == 0) {
+                this.tryGrow(var1, var2, var3, var4);
+            }
         }
     }
 
-    public void grow(World var1, BlockPos var2, Random var3) {
-        int var4 = var1.getBlockMetadata(var2) & 7;
-        AbstractTreeFeature var5 = var3.nextInt(10) == 0 ? new LargeOakTreeFeature(true) : new TreeFeature(true);
+    public void tryGrow(World var1, BlockPos var2, BlockState var3, Random var4) {
+        if ((Integer)var3.get(STAGE) == 0) {
+            var1.setBlockState(var2, var3.next(STAGE), 4);
+        } else {
+            this.grow(var1, var2, var3, var4);
+        }
+    }
+
+    public void grow(World var1, BlockPos var2, BlockState var3, Random var4) {
+        AbstractTreeFeature var5 = var4.nextInt(10) == 0 ? new LargeOakTreeFeature(true) : new TreeFeature(true);
         int var6 = 0;
         int var7 = 0;
         boolean var8 = false;
-        switch (PlanksBlock__Variant.byId(var4)) {
+        switch ((PlanksBlock__Variant)var3.get(TYPE)) {
             case SPRUCE:
                 label80:
                 for (var6 = 0; var6 >= -1; var6--) {
@@ -100,7 +89,7 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
                             && this.isSapling(var1, var2.add(var6 + 1, 0, var7), PlanksBlock__Variant.SPRUCE)
                             && this.isSapling(var1, var2.add(var6, 0, var7 + 1), PlanksBlock__Variant.SPRUCE)
                             && this.isSapling(var1, var2.add(var6 + 1, 0, var7 + 1), PlanksBlock__Variant.SPRUCE)) {
-                            var5 = new GiantSpruceTreeFeature(false, var3.nextBoolean());
+                            var5 = new GiantSpruceTreeFeature(false, var4.nextBoolean());
                             var8 = true;
                             break label80;
                         }
@@ -134,7 +123,7 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
                 if (!var8) {
                     var7 = 0;
                     var6 = 0;
-                    var5 = new TreeFeature(true, 4 + var3.nextInt(7), PlanksBlock__Variant.JUNGLE.getId(), 3, false);
+                    var5 = new TreeFeature(true, 4 + var4.nextInt(7), PlanksBlock__Variant.JUNGLE.getId(), 3, false);
                 }
                 break;
             case ACACIA:
@@ -161,24 +150,24 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
             case OAK:
         }
 
-        Block var9 = Blocks.AIR;
+        BlockState var9 = Blocks.AIR.defaultState();
         if (var8) {
-            var1.setBlockWithMetadata(var2.add(var6, 0, var7), var9, 0, 4);
-            var1.setBlockWithMetadata(var2.add(var6 + 1, 0, var7), var9, 0, 4);
-            var1.setBlockWithMetadata(var2.add(var6, 0, var7 + 1), var9, 0, 4);
-            var1.setBlockWithMetadata(var2.add(var6 + 1, 0, var7 + 1), var9, 0, 4);
+            var1.setBlockState(var2.add(var6, 0, var7), var9, 4);
+            var1.setBlockState(var2.add(var6 + 1, 0, var7), var9, 4);
+            var1.setBlockState(var2.add(var6, 0, var7 + 1), var9, 4);
+            var1.setBlockState(var2.add(var6 + 1, 0, var7 + 1), var9, 4);
         } else {
-            var1.setBlockWithMetadata(var2, var9, 0, 4);
+            var1.setBlockState(var2, var9, 4);
         }
 
-        if (!var5.place(var1, var3, var2.add(var6, 0, var7))) {
+        if (!var5.place(var1, var4, var2.add(var6, 0, var7))) {
             if (var8) {
-                var1.setBlockWithMetadata(var2.add(var6, 0, var7), this, var4, 4);
-                var1.setBlockWithMetadata(var2.add(var6 + 1, 0, var7), this, var4, 4);
-                var1.setBlockWithMetadata(var2.add(var6, 0, var7 + 1), this, var4, 4);
-                var1.setBlockWithMetadata(var2.add(var6 + 1, 0, var7 + 1), this, var4, 4);
+                var1.setBlockState(var2.add(var6, 0, var7), var3, 4);
+                var1.setBlockState(var2.add(var6 + 1, 0, var7), var3, 4);
+                var1.setBlockState(var2.add(var6, 0, var7 + 1), var3, 4);
+                var1.setBlockState(var2.add(var6 + 1, 0, var7 + 1), var3, 4);
             } else {
-                var1.setBlockWithMetadata(var2, this, var4, 4);
+                var1.setBlockState(var2, var3, 4);
             }
         }
     }
@@ -188,12 +177,12 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public int getDropItemMetadata(int var1) {
-        return var1 & 7;
+    public int getDropItemMetadata(BlockState var1) {
+        return ((PlanksBlock__Variant)var1.get(TYPE)).getId();
     }
 
     @Override
-    public boolean canGrow(World var1, BlockPos var2, boolean var3) {
+    public boolean canGrow(World var1, BlockPos var2, BlockState var3, boolean var4) {
         return true;
     }
 
@@ -205,34 +194,21 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public void registerSprites(SpriteRegistry var1) {
-        for (int var2 = 0; var2 < this.SPRITES.length; var2++) {
-            this.SPRITES[var2] = var1.registerSprite(this.getSpriteName() + "_" + PlanksBlock__Variant.byId(var2).getTreeType());
-        }
-    }
-
-    @Override
-    public boolean canBeFertilized(World var1, Random var2, BlockPos var3) {
+    public boolean canBeFertilized(World var1, Random var2, BlockPos var3, BlockState var4) {
         return var1.random.nextFloat() < 0.45;
     }
 
     @Override
-    public void grow(World var1, Random var2, BlockPos var3) {
-        this.tryGrow(var1, var3, var2);
+    public void grow(World var1, Random var2, BlockPos var3, BlockState var4) {
+        this.tryGrow(var1, var3, var4, var2);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        HashMap var4 = Maps.newHashMap();
-        var4.put(TYPE, PlanksBlock__Variant.byId(var3 & 7));
-        var4.put(STAGE, (var3 & 8) >> 3);
-        return this.stateDefinition().get(var4);
+        return this.defaultState().set(TYPE, PlanksBlock__Variant.byId(var3 & 7)).set(STAGE, (var3 & 8) >> 3);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getMetadataFromState(BlockState var1) {
         int var2 = 0;

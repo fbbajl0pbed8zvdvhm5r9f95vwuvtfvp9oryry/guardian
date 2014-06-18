@@ -1,7 +1,7 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Maps;
-import java.util.HashMap;
+import com.google.common.collect.Lists;
+import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -10,72 +10,24 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.client.render.block.BlockLayer;
-import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.client.world.color.GrassColors;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class GrassBlock extends Block implements Fertilizable {
+    private static final List MODEL_VARIANTS = Lists.newArrayList("normal", "snowed");
     private static final Logger LOGGER = LogManager.getLogger();
     private static final BooleanProperty SNOWY = BooleanProperty.of("snowy");
-    @Environment(EnvType.CLIENT)
-    private Sprite topSprite;
-    @Environment(EnvType.CLIENT)
-    private Sprite sideSnowedSprite;
-    @Environment(EnvType.CLIENT)
-    private Sprite sideOverlaySprite;
 
     protected GrassBlock() {
         super(Material.GRASS);
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean hasColor(Direction var1) {
-        return var1 == Direction.UP;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Sprite getSprite(Direction var1, int var2) {
-        if (var1 == Direction.UP) {
-            return this.topSprite;
-        } else {
-            return var1 == Direction.DOWN ? Blocks.DIRT.getSprite(var1) : this.sprite;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Sprite getSprite(WorldView var1, BlockPos var2, Direction var3) {
-        if (var3 == Direction.UP) {
-            return this.topSprite;
-        }
-
-        if (var3 == Direction.DOWN) {
-            return Blocks.DIRT.getSprite(var3);
-        }
-
-        Material var4 = var1.getBlock(var2.up()).getMaterial();
-        return var4 != Material.SNOW_LAYER && var4 != Material.SNOW ? this.sprite : this.sideSnowedSprite;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerSprites(SpriteRegistry var1) {
-        this.sprite = var1.registerSprite(this.getSpriteName() + "_side");
-        this.topSprite = var1.registerSprite(this.getSpriteName() + "_top");
-        this.sideSnowedSprite = var1.registerSprite(this.getSpriteName() + "_side_snowed");
-        this.sideOverlaySprite = var1.registerSprite(this.getSpriteName() + "_side_overlay");
     }
 
     @Environment(EnvType.CLIENT)
@@ -94,37 +46,37 @@ public class GrassBlock extends Block implements Fertilizable {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getColor(WorldView var1, BlockPos var2) {
-        int var3 = 0;
+    public int getColor(WorldView var1, BlockPos var2, int var3) {
         int var4 = 0;
         int var5 = 0;
+        int var6 = 0;
 
-        for (int var6 = -1; var6 <= 1; var6++) {
-            for (int var7 = -1; var7 <= 1; var7++) {
-                int var8 = var1.getBiome(var2.add(var7, 0, var6)).getGrassColor(var2.add(var7, 0, var6));
-                var3 += (var8 & 0xFF0000) >> 16;
-                var4 += (var8 & 0xFF00) >> 8;
-                var5 += var8 & 0xFF;
+        for (int var7 = -1; var7 <= 1; var7++) {
+            for (int var8 = -1; var8 <= 1; var8++) {
+                int var9 = var1.getBiome(var2.add(var8, 0, var7)).getGrassColor(var2.add(var8, 0, var7));
+                var4 += (var9 & 0xFF0000) >> 16;
+                var5 += (var9 & 0xFF00) >> 8;
+                var6 += var9 & 0xFF;
             }
         }
 
-        return (var3 / 9 & 0xFF) << 16 | (var4 / 9 & 0xFF) << 8 | var5 / 9 & 0xFF;
+        return (var4 / 9 & 0xFF) << 16 | (var5 / 9 & 0xFF) << 8 | var6 / 9 & 0xFF;
     }
 
     @Override
-    public void tick(World var1, BlockPos var2, Random var3) {
+    public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
         if (!var1.isClient) {
             if (var1.getRawBrightness(var2.up()) < 4 && var1.getBlock(var2.up()).getOpacity() > 2) {
                 var1.setBlock(var2, Blocks.DIRT);
             } else if (var1.getRawBrightness(var2.up()) >= 9) {
-                for (int var4 = 0; var4 < 4; var4++) {
-                    BlockPos var5 = var2.add(var3.nextInt(3) - 1, var3.nextInt(5) - 3, var3.nextInt(3) - 1);
-                    Block var6 = var1.getBlock(var5.up());
-                    if (var1.getBlock(var5) == Blocks.DIRT
-                        && var1.getBlockMetadata(var5) == 0
-                        && var1.getRawBrightness(var5.up()) >= 4
-                        && var6.getOpacity() <= 2) {
-                        var1.setBlock(var5, Blocks.GRASS);
+                for (int var5 = 0; var5 < 4; var5++) {
+                    BlockPos var6 = var2.add(var4.nextInt(3) - 1, var4.nextInt(5) - 3, var4.nextInt(3) - 1);
+                    Block var7 = var1.getBlock(var6.up());
+                    if (var1.getBlock(var6) == Blocks.DIRT
+                        && var1.getBlockMetadata(var6) == 0
+                        && var1.getRawBrightness(var6.up()) >= 4
+                        && var7.getOpacity() <= 2) {
+                        var1.setBlock(var6, Blocks.GRASS);
                     }
                 }
             }
@@ -132,57 +84,45 @@ public class GrassBlock extends Block implements Fertilizable {
     }
 
     @Override
-    public Item getDropItem(int var1, Random var2, int var3) {
-        return Blocks.DIRT.getDropItem(0, var2, var3);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Sprite getModelSprite(WorldView var1, BlockPos var2, Direction var3) {
-        if (var3.getAxis().isHorizontal()) {
-            Material var4 = var1.getBlock(var2.up()).getMaterial();
-            if (var4 != Material.SNOW_LAYER && var4 != Material.SNOW) {
-                return this.sideOverlaySprite;
-            }
-        }
-
-        return null;
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
+        return Blocks.DIRT.getDropItem(Blocks.DIRT.stateDefinition().any().set(DirtBlock.VARIANT, DirtBlock__Variant.DIRT), var2, var3);
     }
 
     @Override
-    public boolean canGrow(World var1, BlockPos var2, boolean var3) {
+    public boolean canGrow(World var1, BlockPos var2, BlockState var3, boolean var4) {
         return true;
     }
 
     @Override
-    public boolean canBeFertilized(World var1, Random var2, BlockPos var3) {
+    public boolean canBeFertilized(World var1, Random var2, BlockPos var3, BlockState var4) {
         return true;
     }
 
     @Override
-    public void grow(World var1, Random var2, BlockPos var3) {
-        label38:
-        for (int var4 = 0; var4 < 128; var4++) {
-            BlockPos var5 = var3.up();
+    public void grow(World var1, Random var2, BlockPos var3, BlockState var4) {
+        label37:
+        for (int var5 = 0; var5 < 128; var5++) {
+            BlockPos var6 = var3.up();
 
-            for (int var6 = 0; var6 < var4 / 16; var6++) {
-                var5 = var5.add(var2.nextInt(3) - 1, (var2.nextInt(3) - 1) * var2.nextInt(3) / 2, var2.nextInt(3) - 1);
-                if (var1.getBlock(var5.down()) != Blocks.GRASS || var1.getBlock(var5).isSolid()) {
-                    continue label38;
+            for (int var7 = 0; var7 < var5 / 16; var7++) {
+                var6 = var6.add(var2.nextInt(3) - 1, (var2.nextInt(3) - 1) * var2.nextInt(3) / 2, var2.nextInt(3) - 1);
+                if (var1.getBlock(var6.down()) != Blocks.GRASS || var1.getBlock(var6).isSolid()) {
+                    continue label37;
                 }
             }
 
-            if (var1.getBlock(var5).material == Material.AIR) {
+            if (var1.getBlock(var6).material == Material.AIR) {
                 if (var2.nextInt(8) != 0) {
-                    if (Blocks.TALLGRASS.canSurvive(var1, var5)) {
-                        var1.setBlockWithMetadata(var5, Blocks.TALLGRASS, TallPlantBlock__Type.GRASS.getId(), 3);
+                    BlockState var10 = Blocks.TALLGRASS.defaultState().set(TallPlantBlock.TYPE, TallPlantBlock__Type.GRASS);
+                    if (Blocks.TALLGRASS.canSurvive(var1, var6, var10)) {
+                        var1.setBlockState(var6, var10, 3);
                     }
                 } else {
-                    FlowerBlock__Type var8 = var1.getBiome(var5).getRandomFlower(var2, var5);
-                    LOGGER.debug("Flower in " + var1.getBiome(var5).name + ": " + var8);
-                    FlowerBlock var7 = var8.getGroup().getBlock();
-                    if (var7 != null && var7.canSurvive(var1, var5)) {
-                        var1.setBlockWithMetadata(var5, var7, var8.getId(), 3);
+                    FlowerBlock__Type var11 = var1.getBiome(var6).getRandomFlower(var2, var6);
+                    FlowerBlock var8 = var11.getGroup().getBlock();
+                    BlockState var9 = var8.defaultState().set(var8.getTypeProperty(), var11);
+                    if (var8.canSurvive(var1, var6, var9)) {
+                        var1.setBlockState(var6, var9, 3);
                     }
                 }
             }
@@ -190,8 +130,9 @@ public class GrassBlock extends Block implements Fertilizable {
     }
 
     @Override
-    public int getRenderType() {
-        return 3;
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        Material var4 = var1.getBlock(var2.up()).getMaterial();
+        return this.defaultState().set(SNOWY, var4 == Material.SNOW_LAYER || var4 == Material.SNOW);
     }
 
     @Environment(EnvType.CLIENT)
@@ -202,14 +143,10 @@ public class GrassBlock extends Block implements Fertilizable {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        HashMap var4 = Maps.newHashMap();
-        Material var5 = var1.getBlock(var2.up()).getMaterial();
-        var4.put(SNOWY, var5 == Material.SNOW_LAYER || var5 == Material.SNOW);
-        return this.stateDefinition().get(var4);
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getMetadataFromState(BlockState var1) {
         return 0;

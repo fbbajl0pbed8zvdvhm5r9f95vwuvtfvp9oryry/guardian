@@ -1,32 +1,22 @@
 package net.minecraft.block;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-
 public enum StonebrickBlock__Variant {
-    DEFAULT(0, null, "default"),
-    MOSSY(1, "mossy", "mossy"),
-    CRACKED(2, "cracked", "cracked"),
-    CHISELED(3, "carved", "chiseled");
+    DEFAULT(0, "default"),
+    MOSSY(1, "mossy"),
+    CRACKED(2, "cracked"),
+    CHISELED(3, "chiseled");
 
     private static final StonebrickBlock__Variant[] BY_ID = new StonebrickBlock__Variant[values().length];
     private final int id;
-    private final String key;
     private final String name;
 
-    StonebrickBlock__Variant(int var3, String var4, String var5) {
+    StonebrickBlock__Variant(int var3, String var4) {
         this.id = var3;
-        this.key = var4;
-        this.name = var5;
+        this.name = var4;
     }
 
     public int getId() {
         return this.id;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public String getKey() {
-        return this.key;
     }
 
     public String getName() {

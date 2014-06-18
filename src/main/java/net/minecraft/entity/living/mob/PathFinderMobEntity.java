@@ -4,7 +4,7 @@ import java.util.UUID;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.WanderThroughVillageGoal;
-import net.minecraft.entity.ai.pathing.Path;
+import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.living.attribute.AttributeModifier;
 import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
 import net.minecraft.util.math.BlockPos;
@@ -14,7 +14,6 @@ public abstract class PathFinderMobEntity extends MobEntity {
     public static final UUID FLEEING_SPEED_BONUS_UUID = UUID.fromString("E199AD21-BA8A-4C53-8D13-6182D5C69D3A");
     public static final AttributeModifier FLEEING_SPEED_BONUS = new AttributeModifier(FLEEING_SPEED_BONUS_UUID, "Fleeing speed bonus", 2.0, 2)
         .setSerialized(false);
-    private Path path;
     private BlockPos pos = BlockPos.ORIGIN;
     private float villageRadius = -1.0F;
     private Goal goToWalkTargetGoal = new WanderThroughVillageGoal(this, 1.0);
@@ -33,12 +32,8 @@ public abstract class PathFinderMobEntity extends MobEntity {
         return super.canSpawn() && this.getPathfindingFavor(new BlockPos(this.x, this.getShape().minY, this.z)) >= 0.0F;
     }
 
-    public boolean hasPath() {
-        return this.path != null;
-    }
-
-    public void setPath(Path var1) {
-        this.path = var1;
+    public boolean isNavigating() {
+        return !this.entityNavigation.isDone();
     }
 
     public boolean isInVillage() {
@@ -87,7 +82,10 @@ public abstract class PathFinderMobEntity extends MobEntity {
 
             if (!this.leechedNavigation) {
                 this.goalSelector.addGoal(2, this.goToWalkTargetGoal);
-                this.getNavigation().setCanFloat(false);
+                if (this.getNavigation() instanceof GroundPathNavigation) {
+                    ((GroundPathNavigation)this.getNavigation()).setCanSwim(false);
+                }
+
                 this.leechedNavigation = true;
             }
 
@@ -111,7 +109,10 @@ public abstract class PathFinderMobEntity extends MobEntity {
         } else if (!this.isLeashed() && this.leechedNavigation) {
             this.leechedNavigation = false;
             this.goalSelector.removeGoal(this.goToWalkTargetGoal);
-            this.getNavigation().setCanFloat(true);
+            if (this.getNavigation() instanceof GroundPathNavigation) {
+                ((GroundPathNavigation)this.getNavigation()).setCanSwim(true);
+            }
+
             this.resetVillageRadius();
         }
     }

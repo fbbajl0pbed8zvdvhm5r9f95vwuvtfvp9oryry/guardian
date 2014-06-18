@@ -9,7 +9,7 @@ import net.minecraft.item.CreativeModeTab;
 
 public class GlassBlock extends TransparentBlock {
     public GlassBlock(Material var1, boolean var2) {
-        super("glass", var1, var2);
+        super(var1, var2);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
@@ -32,11 +32,6 @@ public class GlassBlock extends TransparentBlock {
     @Override
     protected boolean hasSilkTouchDrops() {
         return true;
-    }
-
-    @Override
-    public int getRenderType() {
-        return 3;
     }
 }
 

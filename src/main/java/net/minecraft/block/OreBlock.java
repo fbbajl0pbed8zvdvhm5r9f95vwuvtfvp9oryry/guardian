@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import java.util.Random;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.Item;
@@ -17,7 +18,7 @@ public class OreBlock extends Block {
     }
 
     @Override
-    public Item getDropItem(int var1, Random var2, int var3) {
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
         if (this == Blocks.COAL_ORE) {
             return Items.COAL;
         } else if (this == Blocks.DIAMOND_ORE) {
@@ -38,7 +39,7 @@ public class OreBlock extends Block {
 
     @Override
     public int getDropCount(int var1, Random var2) {
-        if (var1 > 0 && Item.byBlock(this) != this.getDropItem(0, var2, var1)) {
+        if (var1 > 0 && Item.byBlock(this) != this.getDropItem((BlockState)this.stateDefinition().all().values().iterator().next(), var2, var1)) {
             int var3 = var2.nextInt(var1 + 2) - 1;
             if (var3 < 0) {
                 var3 = 0;
@@ -51,7 +52,7 @@ public class OreBlock extends Block {
     }
 
     @Override
-    public void dropItems(World var1, BlockPos var2, int var3, float var4, int var5) {
+    public void dropItems(World var1, BlockPos var2, BlockState var3, float var4, int var5) {
         super.dropItems(var1, var2, var3, var4, var5);
         if (this.getDropItem(var3, var1.random, var5) != Item.byBlock(this)) {
             int var6 = 0;
@@ -72,13 +73,8 @@ public class OreBlock extends Block {
     }
 
     @Override
-    public int getDropItemMetadata(int var1) {
+    public int getDropItemMetadata(BlockState var1) {
         return this == Blocks.LAPIS_ORE ? DyeColor.BLUE.getMetadata() : 0;
-    }
-
-    @Override
-    public int getRenderType() {
-        return 3;
     }
 }
 

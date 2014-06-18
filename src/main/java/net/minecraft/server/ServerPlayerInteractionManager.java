@@ -5,6 +5,7 @@ import net.minecraft.block.ChestBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.LockableMenuProvider;
@@ -169,15 +170,14 @@ public class ServerPlayerInteractionManager {
     }
 
     private boolean mineBlock(BlockPos var1) {
-        Block var2 = this.world.getBlock(var1);
-        int var3 = this.world.getBlockMetadata(var1);
-        var2.beforeMinedByPlayer(this.world, var1, var3, this.player);
-        boolean var4 = this.world.removeBlock(var1);
-        if (var4) {
-            var2.onBroken(this.world, var1, var3);
+        BlockState var2 = this.world.getBlockState(var1);
+        var2.getBlock().beforeMinedByPlayer(this.world, var1, var2, this.player);
+        boolean var3 = this.world.removeBlock(var1);
+        if (var3) {
+            var2.getBlock().onBroken(this.world, var1, var2);
         }
 
-        return var4;
+        return var3;
     }
 
     public boolean tryMineBlock(BlockPos var1) {
@@ -185,45 +185,44 @@ public class ServerPlayerInteractionManager {
             return false;
         }
 
-        Block var2 = this.world.getBlock(var1);
-        int var3 = this.world.getBlockMetadata(var1);
+        BlockState var2 = this.world.getBlockState(var1);
         if (this.gameMode.restrictsWorldModification()) {
             if (this.gameMode == WorldSettings__GameMode.SPECTATOR) {
                 return false;
             }
 
             if (!this.player.canModifyWorld()) {
-                ItemStack var4 = this.player.getItemInHand();
-                if (var4 == null) {
+                ItemStack var3 = this.player.getItemInHand();
+                if (var3 == null) {
                     return false;
                 }
 
-                if (!var4.hasMineBlockOverride(var2)) {
+                if (!var3.hasMineBlockOverride(var2.getBlock())) {
                     return false;
                 }
             }
         }
 
-        this.world.doEvent(this.player, 2001, var1, Block.getId(var2) + (this.world.getBlockMetadata(var1) << 12));
-        boolean var7 = this.mineBlock(var1);
+        this.world.doEvent(this.player, 2001, var1, Block.getId(var2.getBlock()) + (this.world.getBlockMetadata(var1) << 12));
+        boolean var6 = this.mineBlock(var1);
         if (this.isCreative()) {
             this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(this.world, var1));
         } else {
-            ItemStack var5 = this.player.getItemInHand();
-            boolean var6 = this.player.canMineBlock(var2);
-            if (var5 != null) {
-                var5.mineBlock(this.world, var2, var1, this.player);
-                if (var5.size == 0) {
+            ItemStack var4 = this.player.getItemInHand();
+            boolean var5 = this.player.canMineBlock(var2.getBlock());
+            if (var4 != null) {
+                var4.mineBlock(this.world, var2.getBlock(), var1, this.player);
+                if (var4.size == 0) {
                     this.player.clearItemInHand();
                 }
             }
 
-            if (var7 && var6) {
-                var2.afterMinedByPlayer(this.world, this.player, var1, var3);
+            if (var6 && var5) {
+                var2.getBlock().afterMinedByPlayer(this.world, this.player, var1, var2);
             }
         }
 
-        return var7;
+        return var6;
     }
 
     public boolean useItem(PlayerEntity var1, World var2, ItemStack var3) {
@@ -259,37 +258,44 @@ public class ServerPlayerInteractionManager {
 
     public boolean useBlock(PlayerEntity var1, World var2, ItemStack var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
         if (this.gameMode == WorldSettings__GameMode.SPECTATOR) {
-            BlockEntity var12 = var2.getBlockEntity(var4);
-            if (var12 instanceof LockableMenuProvider) {
-                Block var13 = var2.getBlock(var4);
-                LockableMenuProvider var14 = (LockableMenuProvider)var12;
-                if (var14 instanceof ChestBlockEntity && var13 instanceof ChestBlock) {
-                    var14 = ((ChestBlock)var13).getInventory(var2, var4);
+            BlockEntity var13 = var2.getBlockEntity(var4);
+            if (var13 instanceof LockableMenuProvider) {
+                Block var14 = var2.getBlock(var4);
+                LockableMenuProvider var15 = (LockableMenuProvider)var13;
+                if (var15 instanceof ChestBlockEntity && var14 instanceof ChestBlock) {
+                    var15 = ((ChestBlock)var14).getInventory(var2, var4);
                 }
 
-                if (var14 != null) {
-                    var1.openChestMenu(var14);
+                if (var15 != null) {
+                    var1.openChestMenu(var15);
                     return true;
                 }
-            } else if (var12 instanceof Inventory) {
-                var1.openChestMenu((Inventory)var12);
+            } else if (var13 instanceof Inventory) {
+                var1.openChestMenu((Inventory)var13);
                 return true;
             }
 
             return false;
-        } else if ((!var1.isSneaking() || var1.getDisplayItemInHand() == null) && var2.getBlock(var4).use(var2, var4, var1, var5, var6, var7, var8)) {
-            return true;
-        } else if (var3 == null) {
-            return false;
-        } else if (this.isCreative()) {
-            int var9 = var3.getMetadata();
-            int var10 = var3.size;
-            boolean var11 = var3.useOn(var1, var2, var4, var5, var6, var7, var8);
-            var3.setDamage(var9);
-            var3.size = var10;
-            return var11;
         } else {
-            return var3.useOn(var1, var2, var4, var5, var6, var7, var8);
+            if (!var1.isSneaking() || var1.getDisplayItemInHand() == null) {
+                BlockState var9 = var2.getBlockState(var4);
+                if (var9.getBlock().use(var2, var4, var9, var1, var5, var6, var7, var8)) {
+                    return true;
+                }
+            }
+
+            if (var3 == null) {
+                return false;
+            } else if (this.isCreative()) {
+                int var12 = var3.getMetadata();
+                int var10 = var3.size;
+                boolean var11 = var3.useOn(var1, var2, var4, var5, var6, var7, var8);
+                var3.setDamage(var12);
+                var3.size = var10;
+                return var11;
+            } else {
+                return var3.useOn(var1, var2, var4, var5, var6, var7, var8);
+            }
         }
     }
 

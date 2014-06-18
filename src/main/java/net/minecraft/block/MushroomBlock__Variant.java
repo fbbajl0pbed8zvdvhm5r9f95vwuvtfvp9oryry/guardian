@@ -1,8 +1,5 @@
 package net.minecraft.block;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-
 public enum MushroomBlock__Variant {
     NORTH_WEST(1, "north_west"),
     NORTH(2, "north"),
@@ -36,7 +33,6 @@ public enum MushroomBlock__Variant {
         return this.key;
     }
 
-    @Environment(EnvType.CLIENT)
     public static MushroomBlock__Variant byId(int var0) {
         if (var0 < 0 || var0 >= BY_ID.length) {
             var0 = 0;

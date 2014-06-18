@@ -6,6 +6,7 @@ import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 
 public class CrashReportCategory {
@@ -185,6 +186,11 @@ public class CrashReportCategory {
         var0.add("Block type", new CrashReportCategory__88543491(var3, var2));
         var0.add("Block data value", "Unknown");
         var0.add("Block location", new CrashReportCategory__36313858(var1));
+    }
+
+    public static void addBlockDetails(CrashReportCategory var0, BlockPos var1, BlockState var2) {
+        var0.add("Block", new CrashReportCategory__56514075(var2));
+        var0.add("Block location", new CrashReportCategory__44642056(var1));
     }
 }
 

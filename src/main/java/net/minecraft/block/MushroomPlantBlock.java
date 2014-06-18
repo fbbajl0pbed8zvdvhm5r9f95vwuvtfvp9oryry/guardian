@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.HugeMushroomFeature;
@@ -13,40 +14,40 @@ public class MushroomPlantBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public void tick(World var1, BlockPos var2, Random var3) {
-        if (var3.nextInt(25) == 0) {
-            byte var4 = 4;
-            int var5 = 5;
+    public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
+        if (var4.nextInt(25) == 0) {
+            byte var5 = 4;
+            int var6 = 5;
 
-            for (int var6 = -var4; var6 <= var4; var6++) {
-                for (int var7 = -var4; var7 <= var4; var7++) {
-                    for (int var8 = -1; var8 <= 1; var8++) {
-                        if (var1.getBlock(var2.add(var6, var8, var7)) == this && --var5 <= 0) {
+            for (int var7 = -var5; var7 <= var5; var7++) {
+                for (int var8 = -var5; var8 <= var5; var8++) {
+                    for (int var9 = -1; var9 <= 1; var9++) {
+                        if (var1.getBlock(var2.add(var7, var9, var8)) == this && --var6 <= 0) {
                             return;
                         }
                     }
                 }
             }
 
-            BlockPos var9 = var2.add(var3.nextInt(3) - 1, var3.nextInt(2) - var3.nextInt(2), var3.nextInt(3) - 1);
+            BlockPos var10 = var2.add(var4.nextInt(3) - 1, var4.nextInt(2) - var4.nextInt(2), var4.nextInt(3) - 1);
 
-            for (int var10 = 0; var10 < 4; var10++) {
-                if (var1.isAir(var9) && this.canSurvive(var1, var9)) {
-                    var2 = var9;
+            for (int var11 = 0; var11 < 4; var11++) {
+                if (var1.isAir(var10) && this.canSurvive(var1, var10, this.defaultState())) {
+                    var2 = var10;
                 }
 
-                var9 = var2.add(var3.nextInt(3) - 1, var3.nextInt(2) - var3.nextInt(2), var3.nextInt(3) - 1);
+                var10 = var2.add(var4.nextInt(3) - 1, var4.nextInt(2) - var4.nextInt(2), var4.nextInt(3) - 1);
             }
 
-            if (var1.isAir(var9) && this.canSurvive(var1, var9)) {
-                var1.setBlockWithMetadata(var9, this, 0, 2);
+            if (var1.isAir(var10) && this.canSurvive(var1, var10, this.defaultState())) {
+                var1.setBlockState(var10, this.defaultState(), 2);
             }
         }
     }
 
     @Override
     public boolean canBePlaced(World var1, BlockPos var2) {
-        return super.canBePlaced(var1, var2) && this.canSurvive(var1, var2);
+        return super.canBePlaced(var1, var2) && this.canSurvive(var1, var2, this.defaultState());
     }
 
     @Override
@@ -55,19 +56,22 @@ public class MushroomPlantBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public boolean canSurvive(World var1, BlockPos var2) {
+    public boolean canSurvive(World var1, BlockPos var2, BlockState var3) {
         if (var2.getY() >= 0 && var2.getY() < 256) {
-            Block var3 = var1.getBlock(var2.down());
-            return var3 == Blocks.MYCELIUM
-                || var3 == Blocks.DIRT && var1.getBlockMetadata(var2.down()) == DirtBlock__Variant.PODZOL.getId()
-                || var1.getActualLight(var2) < 13 && this.canBePlacedOn(var3);
+            BlockState var4 = var1.getBlockState(var2.down());
+            if (var4.getBlock() == Blocks.MYCELIUM) {
+                return true;
+            } else {
+                return var4.getBlock() == Blocks.DIRT && var4.get(DirtBlock.VARIANT) == DirtBlock__Variant.PODZOL
+                    ? true
+                    : var1.getActualLight(var2) < 13 && this.canBePlacedOn(var4.getBlock());
+            }
         } else {
             return false;
         }
     }
 
-    public boolean grow(World var1, BlockPos var2, Random var3) {
-        int var4 = var1.getBlockMetadata(var2);
+    public boolean grow(World var1, BlockPos var2, BlockState var3, Random var4) {
         var1.removeBlock(var2);
         HugeMushroomFeature var5 = null;
         if (this == Blocks.BROWN_MUSHROOM) {
@@ -76,27 +80,27 @@ public class MushroomPlantBlock extends PlantBlock implements Fertilizable {
             var5 = new HugeMushroomFeature(1);
         }
 
-        if (var5 != null && var5.place(var1, var3, var2)) {
+        if (var5 != null && var5.place(var1, var4, var2)) {
             return true;
         }
 
-        var1.setBlockWithMetadata(var2, this, var4, 3);
+        var1.setBlockState(var2, var3, 3);
         return false;
     }
 
     @Override
-    public boolean canGrow(World var1, BlockPos var2, boolean var3) {
+    public boolean canGrow(World var1, BlockPos var2, BlockState var3, boolean var4) {
         return true;
     }
 
     @Override
-    public boolean canBeFertilized(World var1, Random var2, BlockPos var3) {
+    public boolean canBeFertilized(World var1, Random var2, BlockPos var3, BlockState var4) {
         return var2.nextFloat() < 0.4;
     }
 
     @Override
-    public void grow(World var1, Random var2, BlockPos var3) {
-        this.grow(var1, var3, var2);
+    public void grow(World var1, Random var2, BlockPos var3, BlockState var4) {
+        this.grow(var1, var3, var4, var2);
     }
 }
 

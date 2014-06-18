@@ -4,13 +4,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.world.CreateWorldScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.world.gen.chunk.FlatWorldGeneratorSettings;
 
 @Environment(EnvType.CLIENT)
 public class CustomizeFlatWorldScreen extends Screen {
-    private static ItemRenderer itemRenderer = new ItemRenderer(null);
     private final CreateWorldScreen parent;
     private FlatWorldGeneratorSettings generator = FlatWorldGeneratorSettings.ofDefault();
     private String title;

@@ -16,6 +16,7 @@ import org.apache.commons.io.IOUtils;
 @Environment(EnvType.CLIENT)
 public class SimpleResource implements Resource {
     private final Map metadataProviders = Maps.newHashMap();
+    private final String sourceName;
     private final Identifier location;
     private final InputStream resource;
     private final InputStream metadata;
@@ -23,11 +24,17 @@ public class SimpleResource implements Resource {
     private boolean hasReadMetadata;
     private JsonObject metadataJson;
 
-    public SimpleResource(Identifier var1, InputStream var2, InputStream var3, ResourceMetadataSerializerRegistry var4) {
-        this.location = var1;
-        this.resource = var2;
-        this.metadata = var3;
-        this.metadataSerializers = var4;
+    public SimpleResource(String var1, Identifier var2, InputStream var3, InputStream var4, ResourceMetadataSerializerRegistry var5) {
+        this.sourceName = var1;
+        this.location = var2;
+        this.resource = var3;
+        this.metadata = var4;
+        this.metadataSerializers = var5;
+    }
+
+    @Override
+    public Identifier getLocation() {
+        return this.location;
     }
 
     @Override
@@ -67,20 +74,30 @@ public class SimpleResource implements Resource {
     }
 
     @Override
+    public String getSourceName() {
+        return this.sourceName;
+    }
+
+    @Override
     public boolean equals(Object var1) {
         if (this == var1) {
             return true;
-        } else if (var1 instanceof SimpleResource) {
-            SimpleResource var2 = (SimpleResource)var1;
-            return this.location != null ? this.location.equals(var2.location) : var2.location == null;
-        } else {
+        } else if (!(var1 instanceof SimpleResource)) {
             return false;
+        } else {
+            SimpleResource var2 = (SimpleResource)var1;
+            if (this.location != null ? this.location.equals(var2.location) : var2.location == null) {
+                return this.sourceName != null ? this.sourceName.equals(var2.sourceName) : var2.sourceName == null;
+            } else {
+                return false;
+            }
         }
     }
 
     @Override
     public int hashCode() {
-        return this.location == null ? 0 : this.location.hashCode();
+        int var1 = this.sourceName != null ? this.sourceName.hashCode() : 0;
+        return 31 * var1 + (this.location != null ? this.location.hashCode() : 0);
     }
 }
 

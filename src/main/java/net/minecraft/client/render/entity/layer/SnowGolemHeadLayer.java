@@ -3,6 +3,7 @@ package net.minecraft.client.render.entity.layer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.entity.SnowGolemRenderer;
 import net.minecraft.entity.living.mob.SnowGolemEntity;
 import net.minecraft.item.ItemStack;
@@ -24,7 +25,7 @@ public class SnowGolemHeadLayer implements EntityRenderLayer {
             GL11.glTranslatef(0.0F, -0.34375F, 0.0F);
             GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
             GL11.glScalef(var9, -var9, -var9);
-            this.parent.getDispatcher().itemInHandRenderer.render(var1, new ItemStack(Blocks.PUMPKIN, 1), 0);
+            Minecraft.getInstance().getItemInHandRenderer().render(var1, new ItemStack(Blocks.PUMPKIN, 1));
             GL11.glPopMatrix();
         }
     }

@@ -36,7 +36,7 @@ public class EndPillarFeature extends Feature {
                         int var15 = var13 - var3.getX();
                         int var10 = var14 - var3.getZ();
                         if (var15 * var15 + var10 * var10 <= var5 * var5 + 1) {
-                            var1.setBlockWithMetadata(new BlockPos(var13, var11, var14), Blocks.OBSIDIAN, 0, 2);
+                            var1.setBlockState(new BlockPos(var13, var11, var14), Blocks.OBSIDIAN.defaultState(), 2);
                         }
                     }
                 }
@@ -45,7 +45,7 @@ public class EndPillarFeature extends Feature {
             EnderCrystalEntity var12 = new EnderCrystalEntity(var1);
             var12.setPositionAndAngles(var3.getX() + 0.5F, var3.getY() + var4, var3.getZ() + 0.5F, var2.nextFloat() * 360.0F, 0.0F);
             var1.addEntity(var12);
-            var1.setBlockWithMetadata(var3.up(var4), Blocks.BEDROCK, 0, 2);
+            var1.setBlockState(var3.up(var4), Blocks.BEDROCK.defaultState(), 2);
             return true;
         } else {
             return false;

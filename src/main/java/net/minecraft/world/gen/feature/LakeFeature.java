@@ -85,7 +85,7 @@ public class LakeFeature extends Feature {
             for (int var38 = 0; var38 < 16; var38++) {
                 for (int var42 = 0; var42 < 8; var42++) {
                     if (var4[(var33 * 16 + var38) * 8 + var42]) {
-                        var1.setBlockWithMetadata(var3.add(var33, var42, var38), var42 >= 4 ? Blocks.AIR : this.liquid, 0, 2);
+                        var1.setBlockState(var3.add(var33, var42, var38), var42 >= 4 ? Blocks.AIR.defaultState() : this.liquid.defaultState(), 2);
                     }
                 }
             }
@@ -99,9 +99,9 @@ public class LakeFeature extends Feature {
                         if (var1.getBlock(var47) == Blocks.DIRT && var1.getLight(LightType.SKY, var3.add(var34, var43, var39)) > 0) {
                             Biome var49 = var1.getBiome(var47);
                             if (var49.surfaceBlock == Blocks.MYCELIUM) {
-                                var1.setBlockWithMetadata(var47, Blocks.MYCELIUM, 0, 2);
+                                var1.setBlockState(var47, Blocks.MYCELIUM.defaultState(), 2);
                             } else {
-                                var1.setBlockWithMetadata(var47, Blocks.GRASS, 0, 2);
+                                var1.setBlockState(var47, Blocks.GRASS.defaultState(), 2);
                             }
                         }
                     }
@@ -123,7 +123,7 @@ public class LakeFeature extends Feature {
                                     || var44 > 0 && var4[(var35 * 16 + var40) * 8 + (var44 - 1)]
                             );
                         if (var48 && (var44 < 4 || var2.nextInt(2) != 0) && var1.getBlock(var3.add(var35, var44, var40)).getMaterial().isSolid()) {
-                            var1.setBlockWithMetadata(var3.add(var35, var44, var40), Blocks.STONE, 0, 2);
+                            var1.setBlockState(var3.add(var35, var44, var40), Blocks.STONE.defaultState(), 2);
                         }
                     }
                 }
@@ -135,7 +135,7 @@ public class LakeFeature extends Feature {
                 for (int var41 = 0; var41 < 16; var41++) {
                     byte var45 = 4;
                     if (var1.canFreeze(var3.add(var36, var45, var41))) {
-                        var1.setBlockWithMetadata(var3.add(var36, var45, var41), Blocks.ICE, 0, 2);
+                        var1.setBlockState(var3.add(var36, var45, var41), Blocks.ICE.defaultState(), 2);
                     }
                 }
             }

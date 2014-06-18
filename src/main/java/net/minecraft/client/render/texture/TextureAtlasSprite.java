@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.metadata.AnimationFrame;
 import net.minecraft.client.resource.metadata.AnimationMetadata;
 import net.minecraft.util.crash.CrashException;
@@ -13,12 +14,12 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 
 @Environment(EnvType.CLIENT)
-public class TextureAtlasSprite implements Sprite {
+public class TextureAtlasSprite {
     private final String name;
     protected List frames = Lists.newArrayList();
+    protected int[][] textureImage;
     private AnimationMetadata animation;
     protected boolean rotated;
-    private boolean anisotropicFiltering;
     protected int x;
     protected int y;
     protected int width;
@@ -29,9 +30,28 @@ public class TextureAtlasSprite implements Sprite {
     private float vMax;
     protected int activeFrame;
     protected int frameTicks;
+    private static String clockPath = "builtin/clock";
+    private static String compassPath = "builtin/compass";
 
     protected TextureAtlasSprite(String var1) {
         this.name = var1;
+    }
+
+    protected static TextureAtlasSprite builtIn(Identifier var0) {
+        String var1 = var0.toString();
+        if (clockPath.equals(var1)) {
+            return new ClockSprite(var1);
+        } else {
+            return compassPath.equals(var1) ? new CompassSprite(var1) : new TextureAtlasSprite(var1);
+        }
+    }
+
+    public static void setClockPath(String var0) {
+        clockPath = var0;
+    }
+
+    public static void setCompassPath(String var0) {
+        compassPath = var0;
     }
 
     public void init(int var1, int var2, int var3, int var4, boolean var5) {
@@ -44,14 +64,6 @@ public class TextureAtlasSprite implements Sprite {
         this.uMax = (var3 + this.width) / (float)var1 - var6;
         this.vMin = (float)var4 / var2 + var7;
         this.vMax = (float)(var4 + this.height) / var2 - var7;
-        if (this.anisotropicFiltering) {
-            float var8 = 8.0F / var1;
-            float var9 = 8.0F / var2;
-            this.uMin += var8;
-            this.uMax -= var8;
-            this.vMin += var9;
-            this.vMax -= var9;
-        }
     }
 
     public void set(TextureAtlasSprite var1) {
@@ -74,49 +86,40 @@ public class TextureAtlasSprite implements Sprite {
         return this.y;
     }
 
-    @Override
     public int getWidth() {
         return this.width;
     }
 
-    @Override
     public int getHeight() {
         return this.height;
     }
 
-    @Override
     public float getUMin() {
         return this.uMin;
     }
 
-    @Override
     public float getUMax() {
         return this.uMax;
     }
 
-    @Override
     public float getU(double var1) {
         float var3 = this.uMax - this.uMin;
         return this.uMin + var3 * (float)var1 / 16.0F;
     }
 
-    @Override
     public float getVMin() {
         return this.vMin;
     }
 
-    @Override
     public float getVMax() {
         return this.vMax;
     }
 
-    @Override
     public float getV(double var1) {
         float var3 = this.vMax - this.vMin;
         return this.vMin + var3 * ((float)var1 / 16.0F);
     }
 
-    @Override
     public String getName() {
         return this.name;
     }
@@ -132,6 +135,41 @@ public class TextureAtlasSprite implements Sprite {
             if (var1 != var3 && var3 >= 0 && var3 < this.frames.size()) {
                 TextureUtil.upload((int[][])this.frames.get(var3), this.width, this.height, this.x, this.y, false, false);
             }
+        } else if (this.animation.isInterpolated()) {
+            this.animatePrismarine();
+        }
+    }
+
+    private void animatePrismarine() {
+        double var1 = 1.0 - (double)this.frameTicks / this.animation.getFrameTime(this.activeFrame);
+        int var3 = this.animation.getFrameIndex(this.activeFrame);
+        int var4 = this.animation.getFrameCount() == 0 ? this.frames.size() : this.animation.getFrameCount();
+        int var5 = this.animation.getFrameIndex((this.activeFrame + 1) % var4);
+        if (var3 != var5 && var5 >= 0 && var5 < this.frames.size()) {
+            int[][] var6 = (int[][])this.frames.get(var3);
+            int[][] var7 = (int[][])this.frames.get(var5);
+            if (this.textureImage == null || this.textureImage.length != var6.length) {
+                this.textureImage = new int[var6.length][];
+            }
+
+            for (int var8 = 0; var8 < var6.length; var8++) {
+                if (this.textureImage[var8] == null) {
+                    this.textureImage[var8] = new int[var6[var8].length];
+                }
+
+                if (var8 < var7.length && var7[var8].length == var6[var8].length) {
+                    for (int var9 = 0; var9 < var6[var8].length; var9++) {
+                        int var10 = var6[var8][var9];
+                        int var11 = var7[var8][var9];
+                        int var12 = (int)(((var10 & 0xFF0000) >> 16) * var1 + ((var11 & 0xFF0000) >> 16) * (1.0 - var1));
+                        int var13 = (int)(((var10 & 0xFF00) >> 8) * var1 + ((var11 & 0xFF00) >> 8) * (1.0 - var1));
+                        int var14 = (int)((var10 & 0xFF) * var1 + (var11 & 0xFF) * (1.0 - var1));
+                        this.textureImage[var8][var9] = var10 & 0xFF000000 | var12 << 16 | var13 << 8 | var14;
+                    }
+                }
+            }
+
+            TextureUtil.upload(this.textureImage, this.width, this.height, this.x, this.y, false, false);
         }
     }
 
@@ -151,73 +189,67 @@ public class TextureAtlasSprite implements Sprite {
         this.height = var1;
     }
 
-    public void load(BufferedImage[] var1, AnimationMetadata var2, boolean var3) {
+    public void load(BufferedImage[] var1, AnimationMetadata var2) {
         this.clear();
-        this.anisotropicFiltering = var3;
-        int var4 = var1[0].getWidth();
-        int var5 = var1[0].getHeight();
-        this.width = var4;
-        this.height = var5;
-        if (var3) {
-            this.width += 16;
-            this.height += 16;
-        }
+        int var3 = var1[0].getWidth();
+        int var4 = var1[0].getHeight();
+        this.width = var3;
+        this.height = var4;
+        int[][] var5 = new int[var1.length][];
 
-        int[][] var6 = new int[var1.length][];
-
-        for (int var7 = 0; var7 < var1.length; var7++) {
-            BufferedImage var8 = var1[var7];
-            if (var8 != null) {
-                if (var7 > 0 && (var8.getWidth() != var4 >> var7 || var8.getHeight() != var5 >> var7)) {
+        for (int var6 = 0; var6 < var1.length; var6++) {
+            BufferedImage var7 = var1[var6];
+            if (var7 != null) {
+                if (var6 > 0 && (var7.getWidth() != var3 >> var6 || var7.getHeight() != var4 >> var6)) {
                     throw new RuntimeException(
                         String.format(
                             "Unable to load miplevel: %d, image is size: %dx%d, expected %dx%d",
-                            var7,
-                            var8.getWidth(),
-                            var8.getHeight(),
-                            var4 >> var7,
-                            var5 >> var7
+                            var6,
+                            var7.getWidth(),
+                            var7.getHeight(),
+                            var3 >> var6,
+                            var4 >> var6
                         )
                     );
                 }
 
-                var6[var7] = new int[var8.getWidth() * var8.getHeight()];
-                var8.getRGB(0, 0, var8.getWidth(), var8.getHeight(), var6[var7], 0, var8.getWidth());
+                var5[var6] = new int[var7.getWidth() * var7.getHeight()];
+                var7.getRGB(0, 0, var7.getWidth(), var7.getHeight(), var5[var6], 0, var7.getWidth());
             }
         }
 
         if (var2 == null) {
-            if (var5 != var4) {
+            if (var4 != var3) {
                 throw new RuntimeException("broken aspect ratio and not an animation");
             }
 
-            this.interpolateColor(var6);
-            this.frames.add(this.applyAnisotropicFiltering(var6, var4, var5));
+            this.interpolateColor(var5);
+            this.frames.add(var5);
         } else {
-            int var12 = var5 / var4;
-            int var13 = var4;
-            int var9 = var4;
+            int var11 = var4 / var3;
+            int var12 = var3;
+            int var8 = var3;
             this.height = this.width;
             if (var2.getFrameCount() > 0) {
-                for (int var11 : var2.getUniqueFrameIndices()) {
-                    if (var11 >= var12) {
-                        throw new RuntimeException("invalid frameindex " + var11);
+                for (int var10 : var2.getUniqueFrameIndices()) {
+                    if (var10 >= var11) {
+                        throw new RuntimeException("invalid frameindex " + var10);
                     }
 
-                    this.expandFrames(var11);
-                    this.frames.set(var11, this.applyAnisotropicFiltering(resize(var6, var13, var9, var11), var13, var9));
+                    this.expandFrames(var10);
+                    this.frames.set(var10, resize(var5, var12, var8, var10));
                 }
 
                 this.animation = var2;
             } else {
-                ArrayList var14 = Lists.newArrayList();
+                ArrayList var13 = Lists.newArrayList();
 
-                for (int var15 = 0; var15 < var12; var15++) {
-                    this.frames.add(this.applyAnisotropicFiltering(resize(var6, var13, var9, var15), var13, var9));
-                    var14.add(new AnimationFrame(var15, -1));
+                for (int var14 = 0; var14 < var11; var14++) {
+                    this.frames.add(resize(var5, var12, var8, var14));
+                    var13.add(new AnimationFrame(var14, -1));
                 }
 
-                this.animation = new AnimationMetadata(var14, this.width, this.height, var2.getDefaultFrameTime());
+                this.animation = new AnimationMetadata(var13, this.width, this.height, var2.getDefaultFrameTime(), var2.isInterpolated());
             }
         }
     }
@@ -270,25 +302,6 @@ public class TextureAtlasSprite implements Sprite {
                 }
             }
         }
-    }
-
-    private int[][] applyAnisotropicFiltering(int[][] var1, int var2, int var3) {
-        if (!this.anisotropicFiltering) {
-            return var1;
-        }
-
-        int[][] var4 = new int[var1.length][];
-
-        for (int var5 = 0; var5 < var1.length; var5++) {
-            int[] var6 = var1[var5];
-            if (var6 != null) {
-                int[] var7 = new int[(var2 + 16 >> var5) * (var3 + 16 >> var5)];
-                System.arraycopy(var6, 0, var7, 0, var6.length);
-                var4[var5] = TextureUtil.setTextureFrames(var7, var2 >> var5, var3 >> var5, 8 >> var5);
-            }
-        }
-
-        return var4;
     }
 
     private void expandFrames(int var1) {

@@ -2,6 +2,7 @@ package net.minecraft.entity.vehicle;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
@@ -67,20 +68,20 @@ public class FurnaceMinecartEntity extends MinecartEntity {
     }
 
     @Override
-    protected void moveOnRail(BlockPos var1, Block var2, int var3) {
-        super.moveOnRail(var1, var2, var3);
-        double var4 = this.pushX * this.pushX + this.pushZ * this.pushZ;
-        if (var4 > 1.0E-4 && this.velocityX * this.velocityX + this.velocityZ * this.velocityZ > 0.001) {
-            var4 = MathHelper.sqrt(var4);
-            this.pushX /= var4;
-            this.pushZ /= var4;
+    protected void moveOnRail(BlockPos var1, BlockState var2) {
+        super.moveOnRail(var1, var2);
+        double var3 = this.pushX * this.pushX + this.pushZ * this.pushZ;
+        if (var3 > 1.0E-4 && this.velocityX * this.velocityX + this.velocityZ * this.velocityZ > 0.001) {
+            var3 = MathHelper.sqrt(var3);
+            this.pushX /= var3;
+            this.pushZ /= var3;
             if (this.pushX * this.velocityX + this.pushZ * this.velocityZ < 0.0) {
                 this.pushX = 0.0;
                 this.pushZ = 0.0;
             } else {
-                double var6 = var4 / this.getMaxSpeed();
-                this.pushX *= var6;
-                this.pushZ *= var6;
+                double var5 = var3 / this.getMaxSpeed();
+                this.pushX *= var5;
+                this.pushZ *= var5;
             }
         }
     }

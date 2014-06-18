@@ -8,40 +8,18 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class VertexFormatElement {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final int type;
-    private final int usage;
+    private final VertexFormatElement__Type type;
+    private final VertexFormatElement__Usage usage;
     private int index;
     private int count;
     private int formatSize;
 
-    @Override
-    public int hashCode() {
-        return this.usage & 15 | this.type << 4 | this.count - 1 << 7 | this.index << 9;
-    }
-
-    public static int getTypeSize(int var0) {
-        switch (var0) {
-            case 0:
-            case 5:
-            case 6:
-                return 4;
-            case 1:
-            case 2:
-                return 1;
-            case 3:
-            case 4:
-                return 2;
-            default:
-                return -1;
-        }
-    }
-
-    public VertexFormatElement(int var1, int var2, int var3, int var4) {
+    public VertexFormatElement(int var1, VertexFormatElement__Type var2, VertexFormatElement__Usage var3, int var4) {
         if (!this.supportsUsage(var1, var3)) {
             LOGGER.warn("Multiple vertex elements of the same type other than UVs are not supported. Forcing type to UV.");
-            this.usage = 3;
+            this.usage = VertexFormatElement__Usage.UV;
         } else {
-            this.usage = var3 & 65535;
+            this.usage = var3;
         }
 
         this.type = var2;
@@ -58,11 +36,15 @@ public class VertexFormatElement {
         return this.formatSize;
     }
 
-    private final boolean supportsUsage(int var1, int var2) {
-        return var1 == 0 || (var2 & 65535) == 3;
+    private final boolean supportsUsage(int var1, VertexFormatElement__Usage var2) {
+        return var1 == 0 || var2 == VertexFormatElement__Usage.UV;
     }
 
-    public final int getUsage() {
+    public final VertexFormatElement__Type getType() {
+        return this.type;
+    }
+
+    public final VertexFormatElement__Usage getUsage() {
         return this.usage;
     }
 
@@ -74,80 +56,48 @@ public class VertexFormatElement {
         return this.index;
     }
 
-    public final int getGlCode() {
-        switch (this.type) {
-            case 0:
-                return 5126;
-            case 1:
-                return 5121;
-            case 2:
-                return 5120;
-            case 3:
-                return 5123;
-            case 4:
-                return 5122;
-            case 5:
-                return 5125;
-            case 6:
-                return 5124;
-            default:
-                return 5126;
-        }
+    @Override
+    public String toString() {
+        return this.count + "," + this.usage.getName() + "," + this.type.getName();
     }
 
-    public static String getTypeName(int var0) {
-        switch (var0) {
-            case 0:
-                return "Float";
-            case 1:
-                return "Unsigned Byte";
-            case 2:
-                return "Byte";
-            case 3:
-                return "Unsigned Short";
-            case 4:
-                return "Short";
-            case 5:
-                return "Unsigned Int";
-            case 6:
-                return "Int";
-            default:
-                return "Unknown";
-        }
+    public final int getByteSize() {
+        return this.type.getSize() * this.count;
     }
 
-    public static String getUsageName(int var0) {
-        switch (var0 & -2147418113) {
-            case -2147483645:
-                return "UVRecalc Side " + ((var0 & 2147418112) >> 16);
-            case 0:
-                return "Position";
-            case 1:
-                return "Normal";
-            case 2:
-                return "Vertex Color";
-            case 3:
-                return "UV";
-            case 4:
-                return "Mat Index";
-            case 5:
-                return "Blend Weight";
-            default:
-                return "Unknown";
+    public final boolean isPosition() {
+        return this.usage == VertexFormatElement__Usage.POSITION;
+    }
+
+    @Override
+    public boolean equals(Object var1) {
+        if (this == var1) {
+            return true;
+        }
+
+        if (var1 != null && this.getClass() == var1.getClass()) {
+            VertexFormatElement var2 = (VertexFormatElement)var1;
+            if (this.count != var2.count) {
+                return false;
+            } else if (this.index != var2.index) {
+                return false;
+            } else if (this.formatSize != var2.formatSize) {
+                return false;
+            } else {
+                return this.type != var2.type ? false : this.usage == var2.usage;
+            }
+        } else {
+            return false;
         }
     }
 
     @Override
-    public String toString() {
-        return this.count + "," + getUsageName(this.usage) + "," + getTypeName(this.type);
-    }
-
-    public final int getByteSize() {
-        return getTypeSize(this.type) * this.count;
-    }
-
-    public final boolean isPosition() {
-        return this.usage == 0;
+    public int hashCode() {
+        int var1 = this.type.hashCode();
+        var1 = 31 * var1 + this.usage.hashCode();
+        var1 = 31 * var1 + this.index;
+        var1 = 31 * var1 + this.count;
+        return 31 * var1 + this.formatSize;
     }
 }
 

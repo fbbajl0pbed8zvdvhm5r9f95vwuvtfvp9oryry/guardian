@@ -4,6 +4,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.FallingBlockEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
@@ -20,17 +21,17 @@ public class DragonEggBlock extends Block {
     }
 
     @Override
-    public void onAdded(World var1, BlockPos var2) {
+    public void onAdded(World var1, BlockPos var2, BlockState var3) {
         var1.scheduleTick(var2, this, this.getTickRate(var1));
     }
 
     @Override
-    public void neighborChanged(World var1, BlockPos var2, Block var3) {
+    public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
         var1.scheduleTick(var2, this, this.getTickRate(var1));
     }
 
     @Override
-    public void tick(World var1, BlockPos var2, Random var3) {
+    public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
         this.tryFall(var1, var2);
     }
 
@@ -49,14 +50,14 @@ public class DragonEggBlock extends Block {
                 }
 
                 if (var4.getY() > 0) {
-                    var1.setBlockWithMetadata(var4, this, 0, 2);
+                    var1.setBlockState(var4, this.defaultState(), 2);
                 }
             }
         }
     }
 
     @Override
-    public boolean use(World var1, BlockPos var2, PlayerEntity var3, Direction var4, float var5, float var6, float var7) {
+    public boolean use(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
         this.tryTeleport(var1, var2);
         return true;
     }
@@ -118,11 +119,6 @@ public class DragonEggBlock extends Block {
     @Override
     public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
         return true;
-    }
-
-    @Override
-    public int getRenderType() {
-        return 3;
     }
 
     @Environment(EnvType.CLIENT)

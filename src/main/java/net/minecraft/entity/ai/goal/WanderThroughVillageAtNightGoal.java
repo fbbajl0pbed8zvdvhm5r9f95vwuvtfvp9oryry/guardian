@@ -3,6 +3,7 @@ package net.minecraft.entity.ai.goal;
 import com.google.common.collect.Lists;
 import java.util.List;
 import net.minecraft.entity.ai.TargetFinder;
+import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.util.math.BlockPos;
@@ -24,6 +25,9 @@ public class WanderThroughVillageAtNightGoal extends Goal {
         this.speed = var2;
         this.friendly = var4;
         this.setControls(1);
+        if (!(var1.getNavigation() instanceof GroundPathNavigation)) {
+            throw new IllegalArgumentException("Unsupported mob for MoveThroughVillageGoal");
+        }
     }
 
     @Override
@@ -43,24 +47,25 @@ public class WanderThroughVillageAtNightGoal extends Goal {
             return false;
         }
 
-        boolean var2 = this.entity.getNavigation().canOpenDoors();
-        this.entity.getNavigation().setCanOpenDoors(false);
-        this.path = this.entity.getNavigation().findPath(this.villageDoor.getPos());
-        this.entity.getNavigation().setCanOpenDoors(var2);
+        GroundPathNavigation var2 = (GroundPathNavigation)this.entity.getNavigation();
+        boolean var3 = var2.canPassThroughDoors();
+        var2.setCanOpenDoors(false);
+        this.path = var2.findPath(this.villageDoor.getPos());
+        var2.setCanOpenDoors(var3);
         if (this.path != null) {
             return true;
         }
 
-        Vec3d var3 = TargetFinder.getTargetAwayFromPosition(
+        Vec3d var4 = TargetFinder.getTargetAwayFromPosition(
             this.entity, 10, 7, new Vec3d(this.villageDoor.getPos().getX(), this.villageDoor.getPos().getY(), this.villageDoor.getPos().getZ())
         );
-        if (var3 == null) {
+        if (var4 == null) {
             return false;
         }
 
-        this.entity.getNavigation().setCanOpenDoors(false);
-        this.path = this.entity.getNavigation().findPath(var3.x, var3.y, var3.z);
-        this.entity.getNavigation().setCanOpenDoors(var2);
+        var2.setCanOpenDoors(false);
+        this.path = this.entity.getNavigation().findPath(var4.x, var4.y, var4.z);
+        var2.setCanOpenDoors(var3);
         return this.path != null;
     }
 

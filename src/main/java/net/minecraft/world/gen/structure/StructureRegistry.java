@@ -82,11 +82,13 @@ public class StructureRegistry {
         registerStart(FortressStructure__Start.class, "Fortress");
         registerStart(StrongholdStructure__Start.class, "Stronghold");
         registerStart(TempleStructure__Start.class, "Temple");
+        registerStart(OceanMonumentStructure__Start.class, "Monument");
         MineshaftPieces.register();
         VillagePieces.register();
         FortressPieces.register();
         StrongholdPieces.register();
         TemplePieces.register();
+        OceanMonumentPieces.register();
     }
 }
 

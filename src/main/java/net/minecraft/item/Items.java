@@ -174,6 +174,8 @@ public class Items {
     public static final Item RECORD_WARD;
     public static final Item RECORD_11;
     public static final Item RECORD_WAIT;
+    public static final Item PRISMARINE_SHARD;
+    public static final Item PRISMARINE_CRYSTALS;
 
     static {
         if (!Bootstrap.isInitialized()) {
@@ -351,6 +353,8 @@ public class Items {
         RECORD_WARD = (Item)Item.REGISTRY.get("record_ward");
         RECORD_11 = (Item)Item.REGISTRY.get("record_11");
         RECORD_WAIT = (Item)Item.REGISTRY.get("record_wait");
+        PRISMARINE_SHARD = (Item)Item.REGISTRY.get("prismarine_shard");
+        PRISMARINE_CRYSTALS = (Item)Item.REGISTRY.get("prismarine_crystals");
     }
 }
 

@@ -1,11 +1,11 @@
 package net.minecraft.server.command;
 
 import java.util.List;
+import java.util.Set;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.SnbtParser;
 import net.minecraft.server.command.exception.CommandException;
@@ -60,12 +60,7 @@ public class SummonCommand extends AbstractCommand {
             Text var14 = parseText(var1, var2, 4);
 
             try {
-                NbtElement var15 = SnbtParser.parse(var14.getString());
-                if (!(var15 instanceof NbtCompound)) {
-                    throw new CommandException("commands.summon.tagError", "Not a valid tag");
-                }
-
-                var12 = (NbtCompound)var15;
+                var12 = SnbtParser.parse(var14.getString());
                 var13 = true;
             } catch (NbtException var19) {
                 throw new CommandException("commands.summon.tagError", var19.getMessage());
@@ -91,17 +86,17 @@ public class SummonCommand extends AbstractCommand {
         }
 
         var11.addEntity(var20);
-        Entity var21 = var20;
+        Entity var15 = var20;
 
-        for (NbtCompound var16 = var12; var21 != null && var16.contains("Riding", 10); var16 = var16.getCompound("Riding")) {
+        for (NbtCompound var16 = var12; var15 != null && var16.contains("Riding", 10); var16 = var16.getCompound("Riding")) {
             Entity var17 = Entities.create(var16.getCompound("Riding"), var11);
             if (var17 != null) {
                 var17.setPositionAndAngles(var5, var7, var9, var17.yaw, var17.pitch);
                 var11.addEntity(var17);
-                var21.startRiding(var17);
+                var15.startRiding(var17);
             }
 
-            var21 = var17;
+            var15 = var17;
         }
 
         sendSuccess(var1, this, "commands.summon.success");
@@ -113,7 +108,8 @@ public class SummonCommand extends AbstractCommand {
     }
 
     protected String[] getEntityIds() {
-        return Entities.getKeys().toArray(new String[0]);
+        Set var1 = Entities.getKeys();
+        return var1.toArray(new String[var1.size()]);
     }
 }
 

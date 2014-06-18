@@ -15,6 +15,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
@@ -140,37 +141,37 @@ public class TargetSelector {
                 }
 
                 if (var4.containsKey("rym") || var4.containsKey("ry")) {
-                    int var34 = wrapDegrees(parseInt(var4, "rym", 0));
-                    int var37 = wrapDegrees(parseInt(var4, "ry", 359));
-                    var30.add(new TargetSelector__81168456(var34, var37));
+                    int var35 = wrapDegrees(parseInt(var4, "rym", 0));
+                    int var38 = wrapDegrees(parseInt(var4, "ry", 359));
+                    var30.add(new TargetSelector__81168456(var35, var38));
                 }
 
                 if (var4.containsKey("rxm") || var4.containsKey("rx")) {
-                    int var35 = wrapDegrees(parseInt(var4, "rxm", 0));
-                    int var38 = wrapDegrees(parseInt(var4, "rx", 359));
-                    var30.add(new TargetSelector__72163334(var35, var38));
+                    int var36 = wrapDegrees(parseInt(var4, "rxm", 0));
+                    int var39 = wrapDegrees(parseInt(var4, "rx", 359));
+                    var30.add(new TargetSelector__72163334(var36, var39));
                 }
 
-                Predicate var36 = Predicates.and(var30);
-                Predicate var39 = Predicates.and(EntityFilter.ALIVE, var36);
+                Predicate var37 = Predicates.and(var30);
+                Predicate var40 = Predicates.and(EntityFilter.ALIVE, var37);
                 if (var6 != null) {
                     if (var9 >= 0 || var10 >= 0 || var11 >= 0) {
-                        Box var40 = new Box(var6.getX(), var6.getY(), var6.getZ(), var6.getX() + var9 + 1, var6.getY() + var10 + 1, var6.getZ() + var11 + 1);
-                        var27.addAll(var29.getEntitiesOfType(var2, var40, var39));
+                        Box var41 = new Box(var6.getX(), var6.getY(), var6.getZ(), var6.getX() + var9 + 1, var6.getY() + var10 + 1, var6.getZ() + var11 + 1);
+                        var27.addAll(var29.getEntitiesOfType(var2, var41, var40));
                     } else if (var8 >= 0) {
                         Box var33 = new Box(
                             var6.getX() - var8, var6.getY() - var8, var6.getZ() - var8, var6.getX() + var8 + 1, var6.getY() + var8 + 1, var6.getZ() + var8 + 1
                         );
-                        var27.addAll(var29.getEntitiesOfType(var2, var33, var39));
+                        var27.addAll(var29.getEntitiesOfType(var2, var33, var40));
                     } else if (var5.equals("a")) {
-                        var27.addAll(var29.getPlayers(var2, var36));
+                        var27.addAll(var29.getPlayers(var2, var37));
                     } else {
-                        var27.addAll(var29.getEntities(var2, var39));
+                        var27.addAll(var29.getEntities(var2, var40));
                     }
                 } else if (var5.equals("a")) {
-                    var27.addAll(var29.getPlayers(var2, var36));
+                    var27.addAll(var29.getPlayers(var2, var37));
                 } else {
-                    var27.addAll(var29.getEntities(var2, var39));
+                    var27.addAll(var29.getEntities(var2, var40));
                 }
             }
         }
@@ -181,6 +182,11 @@ public class TargetSelector {
             }
         } else if (var6 != null) {
             Collections.sort(var27, new TargetSelector__83391232(var6));
+        }
+
+        Entity var34 = var0.asEntity();
+        if (var34 instanceof PlayerEntity && var5.equals("p") && var27.contains(var34)) {
+            var27 = Lists.newArrayList(var34);
         }
 
         if (var12 != 0) {

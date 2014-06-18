@@ -1,8 +1,6 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
-import java.util.HashMap;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -11,8 +9,6 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.block.state.property.IntegerProperty;
-import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.FallingBlockEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -21,7 +17,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -40,17 +36,20 @@ public class AnvilBlock extends FallingBlock {
         "very_damaged_n",
         "very_damaged_e"
     );
-    protected static final DirectionProperty FACING = DirectionProperty.of("facing", new AnvilBlock__09565386());
-    protected static final IntegerProperty DAMAGE = IntegerProperty.of("damage", 0, 3);
+    protected static final DirectionProperty FACING = DirectionProperty.of("facing", Direction__Plane.HORIZONTAL);
+    public static final IntegerProperty DAMAGE = IntegerProperty.of("damage", 0, 3);
     public static final String[] VARIANTS = new String[]{"intact", "slightlyDamaged", "veryDamaged"};
-    private static final String[] TOP_SPRITE_NAMES = new String[]{"anvil_top_damaged_0", "anvil_top_damaged_1", "anvil_top_damaged_2"};
-    @Environment(EnvType.CLIENT)
-    private Sprite[] topSprites;
 
     protected AnvilBlock() {
         super(Material.ANVIL);
         this.setOpacity(0);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getItemModelDefinitions(String var1) {
+        return Lists.newArrayList(var1 + "_intact", var1 + "_slightly_damaged", var1 + "_very_damaged");
     }
 
     @Override
@@ -65,36 +64,13 @@ public class AnvilBlock extends FallingBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(Direction var1, int var2) {
-        if (var1 == Direction.UP) {
-            int var3 = getDamage(var2);
-            return this.topSprites[var3 % this.topSprites.length];
-        } else {
-            return this.sprite;
-        }
-    }
-
-    @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
     }
 
     @Override
-    public void onPlaced(World var1, BlockPos var2, LivingEntity var3, ItemStack var4) {
-        Direction var5 = Direction.byIdHorizontal(((MathHelper.floor(var3.yaw * 4.0F / 360.0F + 0.5) & 3) + 1) % 4);
-        int var6 = getDamage(var1.getBlockMetadata(var2));
-        var1.setBlockMetadata(var2, var5.getOpposite().getIdHorizontal() | getMetadata(var6), 2);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerSprites(SpriteRegistry var1) {
-        this.sprite = var1.registerSprite("anvil_base");
-        this.topSprites = new Sprite[TOP_SPRITE_NAMES.length];
-
-        for (int var2 = 0; var2 < this.topSprites.length; var2++) {
-            this.topSprites[var2] = var1.registerSprite(TOP_SPRITE_NAMES[var2]);
-        }
+    public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
+        return super.getPlacementState(var1, var2, var3, var4, var5, var6, var7, var8).set(FACING, var8.getHorizontalFacing());
     }
 
     private static int getMetadata(int var0) {
@@ -106,23 +82,18 @@ public class AnvilBlock extends FallingBlock {
     }
 
     @Override
-    public boolean use(World var1, BlockPos var2, PlayerEntity var3, Direction var4, float var5, float var6, float var7) {
+    public boolean use(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
         if (var1.isClient) {
             return true;
         }
 
-        var3.openMenu(new AnvilBlock__MenuProvider(var1, var2));
+        var4.openMenu(new AnvilBlock__MenuProvider(var1, var2));
         return true;
     }
 
     @Override
-    public int getRenderType() {
-        return 3;
-    }
-
-    @Override
-    public int getDropItemMetadata(int var1) {
-        return getDamage(var1);
+    public int getDropItemMetadata(BlockState var1) {
+        return (Integer)var1.get(DAMAGE);
     }
 
     @Override
@@ -158,8 +129,8 @@ public class AnvilBlock extends FallingBlock {
     }
 
     @Override
-    protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, FACING, DAMAGE);
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        return this.defaultState().set(FACING, getFacing(var3)).set(DAMAGE, getDamage(var3));
     }
 
     @Environment(EnvType.CLIENT)
@@ -174,21 +145,16 @@ public class AnvilBlock extends FallingBlock {
         return var1 << 2;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        HashMap var4 = Maps.newHashMap();
-        var4.put(FACING, getFacing(var3));
-        var4.put(DAMAGE, getDamage(var3));
-        return this.stateDefinition().get(var4);
-    }
-
-    @Environment(EnvType.CLIENT)
     @Override
     public int getMetadataFromState(BlockState var1) {
         int var2 = 0;
         var2 |= ((Direction)var1.get(FACING)).getIdHorizontal();
         return var2 | getMetadata((Integer)var1.get(DAMAGE));
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, FACING, DAMAGE);
     }
 }
 

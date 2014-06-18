@@ -106,7 +106,7 @@ public class BlazeEntity extends MonsterEntity {
     }
 
     @Override
-    protected void serverTickAi() {
+    protected void mobAiTick() {
         if (this.isInWaterOrRain()) {
             this.takeDamage(DamageSource.DROWN, 1.0F);
         }
@@ -123,7 +123,7 @@ public class BlazeEntity extends MonsterEntity {
             this.velocityDirty = true;
         }
 
-        super.serverTickAi();
+        super.mobAiTick();
     }
 
     @Override

@@ -97,7 +97,7 @@ public class DebugOverlay extends GuiElement {
         }
 
         ArrayList var5 = Lists.newArrayList(
-            "Minecraft 14w21b (" + this.minecraft.fpsDebugInfo + ")",
+            "Minecraft 14w25a (" + this.minecraft.fpsDebugInfo + ")",
             this.minecraft.worldRenderer.getChunkDebugInfo(),
             this.minecraft.worldRenderer.getEntityDebugInfo(),
             "P: " + this.minecraft.particleManager.getDebugInfo() + ". T: " + this.minecraft.world.getDebugInfo(),
@@ -159,7 +159,7 @@ public class DebugOverlay extends GuiElement {
             if (var14 == null) {
                 var9.add("Model: " + Formatting.RED + "null");
             } else {
-                var9.add("Model: " + var14.getId());
+                var9.add("Model: IDUNNOMYNAME:*(");
             }
 
             if (var13 == null) {

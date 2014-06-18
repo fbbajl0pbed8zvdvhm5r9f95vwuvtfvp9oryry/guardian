@@ -1,9 +1,9 @@
 package net.minecraft.item;
 
+import com.google.common.collect.Lists;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
@@ -14,13 +14,17 @@ import net.minecraft.world.World;
 
 public class BowItem extends Item {
     public static final String[] BOW_PULLING_LEVELS = new String[]{"pulling_0", "pulling_1", "pulling_2"};
-    @Environment(EnvType.CLIENT)
-    private Sprite[] bowSprites;
 
     public BowItem() {
         this.maxStackSize = 1;
         this.setMaxDamage(384);
         this.setCreativeModeTab(CreativeModeTab.COMBAT);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelDefinitions() {
+        return Lists.newArrayList("bow", "bow_pulling_0", "bow_pulling_1", "bow_pulling_2");
     }
 
     @Override
@@ -99,22 +103,6 @@ public class BowItem extends Item {
     @Override
     public int getEnchantability() {
         return 1;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerSprites(SpriteRegistry var1) {
-        this.sprite = var1.registerSprite(this.getSpriteName() + "_standby");
-        this.bowSprites = new Sprite[BOW_PULLING_LEVELS.length];
-
-        for (int var2 = 0; var2 < this.bowSprites.length; var2++) {
-            this.bowSprites[var2] = var1.registerSprite(this.getSpriteName() + "_" + BOW_PULLING_LEVELS[var2]);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Sprite getBowSprite(int var1) {
-        return this.bowSprites[var1];
     }
 }
 

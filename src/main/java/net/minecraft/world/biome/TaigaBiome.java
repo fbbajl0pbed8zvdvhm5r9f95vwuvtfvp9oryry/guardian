@@ -51,7 +51,7 @@ public class TaigaBiome extends Biome {
 
     @Override
     public Feature pickPlant(Random var1) {
-        return var1.nextInt(5) > 0 ? new TallPlantFeature(TallPlantBlock__Type.FERN.getId()) : new TallPlantFeature(TallPlantBlock__Type.GRASS.getId());
+        return var1.nextInt(5) > 0 ? new TallPlantFeature(TallPlantBlock__Type.FERN) : new TallPlantFeature(TallPlantBlock__Type.GRASS);
     }
 
     @Override
@@ -87,7 +87,7 @@ public class TaigaBiome extends Biome {
             this.subsurfaceBlock = Blocks.DIRT;
             if (var7 > 1.75) {
                 this.surfaceBlock = Blocks.DIRT;
-                this.surfaceBlockMetadata = DirtBlock__Variant.DOARSE_DIRT.getId();
+                this.surfaceBlockMetadata = DirtBlock__Variant.COARSE_DIRT.getId();
             } else if (var7 > -0.95) {
                 this.surfaceBlock = Blocks.DIRT;
                 this.surfaceBlockMetadata = DirtBlock__Variant.PODZOL.getId();

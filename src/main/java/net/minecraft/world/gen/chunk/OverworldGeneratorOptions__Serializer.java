@@ -40,6 +40,7 @@ public class OverworldGeneratorOptions__Serializer implements JsonDeserializer, 
             var5.useVillages = JsonUtils.getBooleanOrDefault(var4, "useVillages", var5.useVillages);
             var5.useMineshafts = JsonUtils.getBooleanOrDefault(var4, "useMineShafts", var5.useMineshafts);
             var5.useTemples = JsonUtils.getBooleanOrDefault(var4, "useTemples", var5.useTemples);
+            var5.useMonuments = JsonUtils.getBooleanOrDefault(var4, "useMonuments", var5.useMonuments);
             var5.useRavines = JsonUtils.getBooleanOrDefault(var4, "useRavines", var5.useRavines);
             var5.useWaterLakes = JsonUtils.getBooleanOrDefault(var4, "useWaterLakes", var5.useWaterLakes);
             var5.waterLakeChance = JsonUtils.getIntegerOrDefault(var4, "waterLakeChance", var5.waterLakeChance);
@@ -131,6 +132,7 @@ public class OverworldGeneratorOptions__Serializer implements JsonDeserializer, 
         var4.addProperty("useVillages", var1.useVillages);
         var4.addProperty("useMineShafts", var1.useMineshafts);
         var4.addProperty("useTemples", var1.useTemples);
+        var4.addProperty("useMonuments", var1.useMonuments);
         var4.addProperty("useRavines", var1.useRavines);
         var4.addProperty("useWaterLakes", var1.useWaterLakes);
         var4.addProperty("waterLakeChance", var1.waterLakeChance);

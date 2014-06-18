@@ -43,7 +43,7 @@ public class BlockVeinFeature extends Feature {
 
             for (BlockPos var11 : BlockPos.iterateRegion(var3.add(-var6, -var7, -var8), var3.add(var6, var7, var8))) {
                 if (var11.squaredDistanceTo(var3) <= var9 * var9) {
-                    var1.setBlockWithMetadata(var11, this.block, 0, 4);
+                    var1.setBlockState(var11, this.block.defaultState(), 4);
                 }
             }
 

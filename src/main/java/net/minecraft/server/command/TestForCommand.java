@@ -3,7 +3,6 @@ package net.minecraft.server.command;
 import java.util.List;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.SnbtParser;
 import net.minecraft.server.MinecraftServer;
@@ -37,21 +36,16 @@ public class TestForCommand extends AbstractCommand {
         NbtCompound var4 = null;
         if (var2.length >= 2) {
             try {
-                NbtElement var5 = SnbtParser.parse(parseString(var2, 1));
-                if (!(var5 instanceof NbtCompound)) {
-                    throw new CommandException("commands.testfor.tagError", "Not a valid tag");
-                }
-
-                var4 = (NbtCompound)var5;
+                var4 = SnbtParser.parse(parseString(var2, 1));
             } catch (NbtException var6) {
                 throw new CommandException("commands.testfor.tagError", var6.getMessage());
             }
         }
 
         if (var4 != null) {
-            NbtCompound var7 = new NbtCompound();
-            var3.writeNbtWithoutId(var7);
-            if (!TestForBlockCommand.matchesNbt(var4, var7, true)) {
+            NbtCompound var5 = new NbtCompound();
+            var3.writeNbtWithoutId(var5);
+            if (!TestForBlockCommand.matchesNbt(var4, var5, true)) {
                 throw new CommandException("commands.testfor.failure", var3.getName());
             }
         }

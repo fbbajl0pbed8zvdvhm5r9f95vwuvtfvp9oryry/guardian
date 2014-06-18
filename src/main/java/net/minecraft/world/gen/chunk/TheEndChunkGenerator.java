@@ -242,6 +242,11 @@ public class TheEndChunkGenerator implements ChunkSource {
     }
 
     @Override
+    public boolean populateChunkAfterTerrain(ChunkSource var1, WorldChunk var2, int var3, int var4) {
+        return false;
+    }
+
+    @Override
     public boolean save(boolean var1, ProgressListener var2) {
         return true;
     }
@@ -281,7 +286,7 @@ public class TheEndChunkGenerator implements ChunkSource {
     }
 
     @Override
-    public void placeStructures(int var1, int var2) {
+    public void placeStructures(WorldChunk var1, int var2, int var3) {
     }
 
     @Override

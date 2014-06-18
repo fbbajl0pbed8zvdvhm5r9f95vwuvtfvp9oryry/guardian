@@ -36,6 +36,7 @@ import net.minecraft.client.entity.particle.LargeSmokeParticle__Factory;
 import net.minecraft.client.entity.particle.LavaParticle__Factory;
 import net.minecraft.client.entity.particle.LiquidDripParticle__LavaFactory;
 import net.minecraft.client.entity.particle.LiquidDripParticle__WaterFactory;
+import net.minecraft.client.entity.particle.MobAppearanceParticle__Factory;
 import net.minecraft.client.entity.particle.NoteParticle__Factory;
 import net.minecraft.client.entity.particle.Particle;
 import net.minecraft.client.entity.particle.ParticleFactory;
@@ -133,6 +134,7 @@ public class ParticleManager {
         this.register(ParticleType.EXPLOSION_HUGE.getId(), new HugeExplosionParticle__Factory());
         this.register(ParticleType.EXPLOSION_LARGE.getId(), new LargeExplosionParticle__Factory());
         this.register(ParticleType.FIREWORKS_SPARK.getId(), new FireworksParticles__Factory());
+        this.register(ParticleType.MOB_APPEARANCE.getId(), new MobAppearanceParticle__Factory());
     }
 
     public void register(int var1, ParticleFactory var2) {
@@ -247,9 +249,6 @@ public class ParticleManager {
                             break;
                         case 1:
                             this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
-                            break;
-                        case 2:
-                            this.textureManager.bind(TextureAtlas.ITEMS_LOCATION);
                     }
 
                     GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
@@ -261,7 +260,7 @@ public class ParticleManager {
                         var10.brightness(var12.getLightLevel(var2));
 
                         try {
-                            var12.render(var10, var2, var3, var7, var4, var5, var6);
+                            var12.render(var10, var1, var2, var3, var7, var4, var5, var6);
                         } catch (Throwable var17) {
                             CrashReport var14 = CrashReport.of(var17, "Rendering Particle");
                             CrashReportCategory var15 = var14.addCategory("Particle being rendered");
@@ -298,7 +297,7 @@ public class ParticleManager {
                 for (int var12 = 0; var12 < var10.size(); var12++) {
                     Particle var13 = (Particle)var10.get(var12);
                     var11.brightness(var13.getLightLevel(var2));
-                    var13.render(var11, var2, var4, var8, var5, var6, var7);
+                    var13.render(var11, var1, var2, var4, var8, var5, var6, var7);
                 }
             }
         }

@@ -2,7 +2,7 @@ package net.minecraft.block;
 
 public enum DirtBlock__Variant {
     DIRT(0, "default"),
-    DOARSE_DIRT(1, "default"),
+    COARSE_DIRT(1, "coarse"),
     PODZOL(2, "podzol");
 
     private static final DirtBlock__Variant[] BY_ID = new DirtBlock__Variant[values().length];
@@ -24,7 +24,7 @@ public enum DirtBlock__Variant {
 
     @Override
     public String toString() {
-        return this == DOARSE_DIRT ? "grassless" : this.name;
+        return this == COARSE_DIRT ? "coarse_dirt" : this.name;
     }
 
     public static DirtBlock__Variant byId(int var0) {

@@ -1,9 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Maps;
-import java.util.HashMap;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
@@ -19,7 +15,7 @@ public class WeightedPressurePlateBlock extends AbstractPressurePlateBlock {
     private final int weight;
 
     protected WeightedPressurePlateBlock(String var1, Material var2, int var3) {
-        super(var1, var2);
+        super(var2);
         this.weight = var3;
     }
 
@@ -35,13 +31,13 @@ public class WeightedPressurePlateBlock extends AbstractPressurePlateBlock {
     }
 
     @Override
-    protected int getOutputSignal(int var1) {
-        return var1;
+    protected int getOutputSignal(BlockState var1) {
+        return (Integer)var1.get(POWER);
     }
 
     @Override
-    protected int setOutputSignal(int var1) {
-        return var1;
+    protected BlockState setOutputSignal(BlockState var1, int var2) {
+        return var1.set(POWER, var2);
     }
 
     @Override
@@ -49,15 +45,11 @@ public class WeightedPressurePlateBlock extends AbstractPressurePlateBlock {
         return 10;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        HashMap var4 = Maps.newHashMap();
-        var4.put(POWER, var3);
-        return this.stateDefinition().get(var4);
+        return this.defaultState().set(POWER, var3);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getMetadataFromState(BlockState var1) {
         return (Integer)var1.get(POWER);

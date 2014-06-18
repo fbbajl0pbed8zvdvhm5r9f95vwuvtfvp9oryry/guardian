@@ -124,7 +124,7 @@ public class ServerChunkCache implements ChunkSource {
             if (var3 != null) {
                 var3.setLastSaveTime(this.world.getTime());
                 if (this.generator != null) {
-                    this.generator.placeStructures(var1, var2);
+                    this.generator.placeStructures(var3, var1, var2);
                 }
             }
 
@@ -167,6 +167,17 @@ public class ServerChunkCache implements ChunkSource {
                 this.generator.populateChunk(var1, var2, var3);
                 var4.markDirty();
             }
+        }
+    }
+
+    @Override
+    public boolean populateChunkAfterTerrain(ChunkSource var1, WorldChunk var2, int var3, int var4) {
+        if (this.generator != null && this.generator.populateChunkAfterTerrain(var1, var2, var3, var4)) {
+            WorldChunk var5 = this.getChunk(var3, var4);
+            var5.markDirty();
+            return true;
+        } else {
+            return false;
         }
     }
 
@@ -252,7 +263,7 @@ public class ServerChunkCache implements ChunkSource {
     }
 
     @Override
-    public void placeStructures(int var1, int var2) {
+    public void placeStructures(WorldChunk var1, int var2, int var3) {
     }
 
     @Override

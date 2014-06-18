@@ -17,6 +17,8 @@ public interface ChunkSource {
 
     void populateChunk(ChunkSource chunkSource, int i, int j);
 
+    boolean populateChunkAfterTerrain(ChunkSource chunkSource, WorldChunk worldChunk, int i, int j);
+
     boolean save(boolean bl, ProgressListener progressListener);
 
     boolean tick();
@@ -31,7 +33,7 @@ public interface ChunkSource {
 
     int size();
 
-    void placeStructures(int i, int j);
+    void placeStructures(WorldChunk worldChunk, int i, int j);
 
     void flush();
 }

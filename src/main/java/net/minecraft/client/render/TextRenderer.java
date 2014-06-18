@@ -9,16 +9,17 @@ import java.io.InputStream;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
-import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.texture.TextureManager;
+import net.minecraft.client.render.texture.TextureUtil;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.client.resource.manager.ResourceReloadListener;
+import org.apache.commons.io.IOUtils;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -90,7 +91,7 @@ public class TextRenderer implements ResourceReloadListener {
     private void init() {
         BufferedImage var1;
         try {
-            var1 = ImageIO.read(Minecraft.getInstance().getResourceManager().getResource(this.fontLocation).asStream());
+            var1 = TextureUtil.readImage(Minecraft.getInstance().getResourceManager().getResource(this.fontLocation).asStream());
         } catch (IOException var17) {
             throw new RuntimeException(var17);
         }
@@ -133,11 +134,15 @@ public class TextRenderer implements ResourceReloadListener {
     }
 
     private void initGlyphSizes() {
+        InputStream var1 = null;
+
         try {
-            InputStream var1 = Minecraft.getInstance().getResourceManager().getResource(new Identifier("font/glyph_sizes.bin")).asStream();
+            var1 = Minecraft.getInstance().getResourceManager().getResource(new Identifier("font/glyph_sizes.bin")).asStream();
             var1.read(this.glyphSizes);
-        } catch (IOException var2) {
-            throw new RuntimeException(var2);
+        } catch (IOException var6) {
+            throw new RuntimeException(var6);
+        } finally {
+            IOUtils.closeQuietly(var1);
         }
     }
 

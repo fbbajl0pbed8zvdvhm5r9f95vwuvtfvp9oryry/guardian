@@ -1,9 +1,6 @@
 package net.minecraft.block;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-
-enum AbstractRailBlock__Shape {
+public enum AbstractRailBlock__Shape {
     NORTH_SOUTH(0, "north_south"),
     EAST_WEST(1, "east_west"),
     ASCENDING_EAST(2, "ascending_east"),
@@ -33,7 +30,10 @@ enum AbstractRailBlock__Shape {
         return this.key;
     }
 
-    @Environment(EnvType.CLIENT)
+    public boolean isAscending() {
+        return this == ASCENDING_NORTH || this == ASCENDING_EAST || this == ASCENDING_SOUTH || this == ASCENDING_WEST;
+    }
+
     public static AbstractRailBlock__Shape byId(int var0) {
         if (var0 < 0 || var0 >= BY_ID.length) {
             var0 = 0;

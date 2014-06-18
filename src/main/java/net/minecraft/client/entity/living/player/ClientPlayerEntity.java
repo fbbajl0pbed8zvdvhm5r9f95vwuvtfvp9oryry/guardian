@@ -1,7 +1,6 @@
 package net.minecraft.client.entity.living.player;
 
 import com.mojang.authlib.GameProfile;
-import com.mojang.authlib.minecraft.MinecraftProfileTexture.Type;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -11,8 +10,6 @@ import net.minecraft.client.render.texture.SkinImageProcessor;
 import net.minecraft.client.render.texture.Texture;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.resource.Identifier;
-import net.minecraft.client.resource.skin.SkinManager;
-import net.minecraft.client.resource.skin.SkinManager__SkinTextureCallback;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -22,18 +19,12 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldSettings__GameMode;
 
 @Environment(EnvType.CLIENT)
-public abstract class ClientPlayerEntity extends PlayerEntity implements SkinManager__SkinTextureCallback {
+public abstract class ClientPlayerEntity extends PlayerEntity {
     public static final Identifier STEVE_LOCATION = new Identifier("textures/entity/steve.png");
-    private Identifier skinLocation;
-    private Identifier capeLocation;
+    private PlayerInfo player;
 
     public ClientPlayerEntity(World var1, GameProfile var2) {
         super(var1, var2);
-        String var3 = this.getName();
-        if (!var3.isEmpty()) {
-            SkinManager var4 = Minecraft.getInstance().getSkinManager();
-            var4.register(var2, this, true);
-        }
     }
 
     @Override
@@ -42,20 +33,31 @@ public abstract class ClientPlayerEntity extends PlayerEntity implements SkinMan
         return var1 != null && var1.getGameMode() == WorldSettings__GameMode.SPECTATOR;
     }
 
-    public boolean hasCapeTexture() {
-        return this.capeLocation != null;
+    public boolean hasInfo() {
+        return this.getInfo() != null;
+    }
+
+    protected PlayerInfo getInfo() {
+        if (this.player == null) {
+            this.player = Minecraft.getInstance().getNetworkHandler().getOnlinePlayer(this.getUuid());
+        }
+
+        return this.player;
     }
 
     public boolean hasSkinTexture() {
-        return this.skinLocation != null;
+        PlayerInfo var1 = this.getInfo();
+        return var1 != null && var1.hasSkinTexture();
     }
 
     public Identifier getSkinTextureLocation() {
-        return this.skinLocation == null ? STEVE_LOCATION : this.skinLocation;
+        PlayerInfo var1 = this.getInfo();
+        return var1 == null ? STEVE_LOCATION : var1.getSkinTexture();
     }
 
     public Identifier getCapeTextureLocation() {
-        return this.capeLocation;
+        PlayerInfo var1 = this.getInfo();
+        return var1 == null ? null : var1.getCapeTexture();
     }
 
     public static HttpTexture loadSkinTexture(Identifier var0, String var1) {
@@ -103,17 +105,6 @@ public abstract class ClientPlayerEntity extends PlayerEntity implements SkinMan
         }
 
         return var1;
-    }
-
-    @Override
-    public void textureAvailable(Type var1, Identifier var2) {
-        switch (var1) {
-            case SKIN:
-                this.skinLocation = var2;
-                break;
-            case CAPE:
-                this.capeLocation = var2;
-        }
     }
 }
 

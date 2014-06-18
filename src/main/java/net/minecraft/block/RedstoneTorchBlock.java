@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.Item;
 import net.minecraft.util.math.BlockPos;
@@ -52,49 +53,48 @@ public class RedstoneTorchBlock extends TorchBlock {
     }
 
     @Override
-    public void onAdded(World var1, BlockPos var2) {
-        if (var1.getBlockMetadata(var2) == 0) {
-            super.onAdded(var1, var2);
-        }
-
+    public void onAdded(World var1, BlockPos var2, BlockState var3) {
         if (this.lit) {
-            for (Direction var6 : Direction.values()) {
-                var1.updateNeighbors(var2.offset(var6), this);
+            for (Direction var7 : Direction.values()) {
+                var1.updateNeighbors(var2.offset(var7), this);
             }
         }
     }
 
     @Override
-    public void onRemoved(World var1, BlockPos var2, Block var3, int var4) {
+    public void onRemoved(World var1, BlockPos var2, BlockState var3) {
         if (this.lit) {
-            for (Direction var8 : Direction.values()) {
-                var1.updateNeighbors(var2.offset(var8), this);
+            for (Direction var7 : Direction.values()) {
+                var1.updateNeighbors(var2.offset(var7), this);
             }
         }
     }
 
     @Override
-    public int getSignal(WorldView var1, BlockPos var2, Direction var3) {
-        return this.lit && getFacing(var1.getBlockMetadata(var2)) != var3 ? 15 : 0;
+    public int getSignal(WorldView var1, BlockPos var2, BlockState var3, Direction var4) {
+        return this.lit && var3.get(FACING) != var4 ? 15 : 0;
     }
 
-    private boolean hasNeighborSignal(World var1, BlockPos var2) {
-        Direction var3 = getFacing(var1.getBlockMetadata(var2));
-        Direction var4 = var3.getOpposite();
+    private boolean hasNeighborSignal(World var1, BlockPos var2, BlockState var3) {
+        Direction var4 = ((Direction)var3.get(FACING)).getOpposite();
         return var1.hasSignal(var2.offset(var4), var4);
     }
 
     @Override
-    public void tick(World var1, BlockPos var2, Random var3) {
-        boolean var4 = this.hasNeighborSignal(var1, var2);
-        List var5 = (List)RECENT_TOGGLES.get(var1);
+    public void randomTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+    }
 
-        while (var5 != null && !var5.isEmpty() && var1.getTime() - ((RedstoneTorchBlock__ToggleEntry)var5.get(0)).time > 60L) {
-            var5.remove(0);
+    @Override
+    public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
+        boolean var5 = this.hasNeighborSignal(var1, var2, var3);
+        List var6 = (List)RECENT_TOGGLES.get(var1);
+
+        while (var6 != null && !var6.isEmpty() && var1.getTime() - ((RedstoneTorchBlock__ToggleEntry)var6.get(0)).time > 60L) {
+            var6.remove(0);
         }
 
         if (this.lit) {
-            if (var4) {
+            if (var5) {
                 var1.setBlockWithMetadata(var2, Blocks.UNLIT_REDSTONE_TORCH, var1.getBlockMetadata(var2), 3);
                 if (this.shouldBurnOut(var1, var2, true)) {
                     var1.playSound(
@@ -106,36 +106,38 @@ public class RedstoneTorchBlock extends TorchBlock {
                         2.6F + (var1.random.nextFloat() - var1.random.nextFloat()) * 0.8F
                     );
 
-                    for (int var6 = 0; var6 < 5; var6++) {
-                        double var7 = var2.getX() + var3.nextDouble() * 0.6 + 0.2;
-                        double var9 = var2.getY() + var3.nextDouble() * 0.6 + 0.2;
-                        double var11 = var2.getZ() + var3.nextDouble() * 0.6 + 0.2;
-                        var1.addParticle(ParticleType.SMOKE_NORMAL, var7, var9, var11, 0.0, 0.0, 0.0);
+                    for (int var7 = 0; var7 < 5; var7++) {
+                        double var8 = var2.getX() + var4.nextDouble() * 0.6 + 0.2;
+                        double var10 = var2.getY() + var4.nextDouble() * 0.6 + 0.2;
+                        double var12 = var2.getZ() + var4.nextDouble() * 0.6 + 0.2;
+                        var1.addParticle(ParticleType.SMOKE_NORMAL, var8, var10, var12, 0.0, 0.0, 0.0);
                     }
+
+                    var1.scheduleTick(var2, var1.getBlock(var2), 160);
                 }
             }
-        } else if (!var4 && !this.shouldBurnOut(var1, var2, false)) {
+        } else if (!var5 && !this.shouldBurnOut(var1, var2, false)) {
             var1.setBlockWithMetadata(var2, Blocks.REDSTONE_TORCH, var1.getBlockMetadata(var2), 3);
         }
     }
 
     @Override
-    public void neighborChanged(World var1, BlockPos var2, Block var3) {
+    public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
         if (!this.tryBreak(var1, var2, var3)) {
-            boolean var4 = this.hasNeighborSignal(var1, var2);
-            if (this.lit && var4 || !this.lit && !var4) {
+            boolean var5 = this.hasNeighborSignal(var1, var2, var3);
+            if (this.lit && var5 || !this.lit && !var5) {
                 var1.scheduleTick(var2, this, this.getTickRate(var1));
             }
         }
     }
 
     @Override
-    public int getDirectSignal(WorldView var1, BlockPos var2, Direction var3) {
-        return var3 == Direction.DOWN ? this.getSignal(var1, var2, var3) : 0;
+    public int getDirectSignal(WorldView var1, BlockPos var2, BlockState var3, Direction var4) {
+        return var4 == Direction.DOWN ? this.getSignal(var1, var2, var3, var4) : 0;
     }
 
     @Override
-    public Item getDropItem(int var1, Random var2, int var3) {
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
         return Item.byBlock(Blocks.REDSTONE_TORCH);
     }
 
@@ -146,19 +148,19 @@ public class RedstoneTorchBlock extends TorchBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(World var1, BlockPos var2, Random var3) {
+    public void randomDisplayTick(World var1, BlockPos var2, BlockState var3, Random var4) {
         if (this.lit) {
-            Direction var4 = getFacing(var1.getBlockMetadata(var2));
-            double var5 = var2.getX() + 0.5F + (var3.nextFloat() - 0.5F) * 0.2;
-            double var7 = var2.getY() + 0.7F + (var3.nextFloat() - 0.5F) * 0.2;
-            double var9 = var2.getZ() + 0.5F + (var3.nextFloat() - 0.5F) * 0.2;
-            double var11 = 0.22F;
-            double var13 = 0.27F;
-            if (var4.getAxis().isHorizontal()) {
-                Direction var15 = var4.getOpposite();
-                var1.addParticle(ParticleType.REDSTONE, var5 + var13 * var15.getOffsetX(), var7 + var11, var9 + var13 * var15.getOffsetZ(), 0.0, 0.0, 0.0);
+            Direction var5 = (Direction)var3.get(FACING);
+            double var6 = var2.getX() + 0.5F + (var4.nextFloat() - 0.5F) * 0.2;
+            double var8 = var2.getY() + 0.7F + (var4.nextFloat() - 0.5F) * 0.2;
+            double var10 = var2.getZ() + 0.5F + (var4.nextFloat() - 0.5F) * 0.2;
+            double var12 = 0.22F;
+            double var14 = 0.27F;
+            if (var5.getAxis().isHorizontal()) {
+                Direction var16 = var5.getOpposite();
+                var1.addParticle(ParticleType.REDSTONE, var6 + var14 * var16.getOffsetX(), var8 + var12, var10 + var14 * var16.getOffsetZ(), 0.0, 0.0, 0.0);
             } else {
-                var1.addParticle(ParticleType.REDSTONE, var5, var7, var9, 0.0, 0.0, 0.0);
+                var1.addParticle(ParticleType.REDSTONE, var6, var8, var10, 0.0, 0.0, 0.0);
             }
         }
     }

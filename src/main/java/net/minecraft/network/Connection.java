@@ -1,6 +1,5 @@
 package net.minecraft.network;
 
-import com.google.common.collect.BiMap;
 import com.google.common.collect.Queues;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import io.netty.bootstrap.Bootstrap;
@@ -40,9 +39,7 @@ public class Connection extends SimpleChannelInboundHandler {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final Marker MARKER_NETWORK = MarkerManager.getMarker("NETWORK");
     public static final Marker MARKER_NETWORK_PACKETS = MarkerManager.getMarker("NETWORK_PACKETS", MARKER_NETWORK);
-    public static final AttributeKey PROTOCOL = new AttributeKey("protocol");
-    public static final AttributeKey RECEIVABLE_PACKETS = new AttributeKey("receivable_packets");
-    public static final AttributeKey SENDABLE_PACKETS = new AttributeKey("sendable_packets");
+    public static final AttributeKey PROTOCOL = AttributeKey.valueOf("protocol");
     public static final NioEventLoopGroup NETWORK_GROUP = new NioEventLoopGroup(
         0, new ThreadFactoryBuilder().setNameFormat("Netty Client IO #%d").setDaemon(true).build()
     );
@@ -62,13 +59,16 @@ public class Connection extends SimpleChannelInboundHandler {
         super.channelActive(var1);
         this.channel = var1.channel();
         this.address = this.channel.remoteAddress();
-        this.setProtocol(NetworkProtocol.HANDSHAKE);
+
+        try {
+            this.setProtocol(NetworkProtocol.HANDSHAKE);
+        } catch (Throwable var3) {
+            LOGGER.fatal(var3);
+        }
     }
 
     public void setProtocol(NetworkProtocol var1) {
         this.channel.<NetworkProtocol>attr(PROTOCOL).set(var1);
-        this.channel.<BiMap>attr(RECEIVABLE_PACKETS).set(var1.getIncomingPackets(this.isClient));
-        this.channel.<BiMap>attr(SENDABLE_PACKETS).set(var1.getOutgoingPackets(this.isClient));
         this.channel.config().setAutoRead(true);
         LOGGER.debug("Enabled auto read");
     }

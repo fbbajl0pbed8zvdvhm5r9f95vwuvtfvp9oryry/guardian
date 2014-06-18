@@ -4,7 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.entity.WitchRenderer;
 import net.minecraft.client.render.model.entity.WitchModel;
@@ -38,8 +37,8 @@ public class WitchItemInHandLayer implements EntityRenderLayer {
             ((WitchModel)this.parent.getModel()).nose.transform(0.0625F);
             GL11.glTranslatef(-0.0625F, 0.53125F, 0.21875F);
             Item var13 = var9.getItem();
-            BlockRenderDispatcher var11 = Minecraft.getInstance().getBlockRenderDispatcher();
-            if (var13 instanceof BlockItem && var11.isItem3d(Block.byItem(var13), var9.getMetadata())) {
+            Minecraft var11 = Minecraft.getInstance();
+            if (var13 instanceof BlockItem && var11.getBlockRenderDispatcher().isItem3d(Block.byItem(var13), var9.getMetadata())) {
                 GL11.glTranslatef(0.0F, 0.1875F, -0.3125F);
                 GL11.glRotatef(20.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
@@ -75,11 +74,7 @@ public class WitchItemInHandLayer implements EntityRenderLayer {
             GL11.glRotatef(-15.0F, 1.0F, 0.0F, 0.0F);
             GL11.glRotatef(40.0F, 0.0F, 0.0F, 1.0F);
             EntityRenderDispatcher var17 = this.parent.getDispatcher();
-            var17.itemInHandRenderer.render(var1, var9, 0);
-            if (var13.isLayered()) {
-                var17.itemInHandRenderer.render(var1, var9, 1);
-            }
-
+            var11.getItemInHandRenderer().render(var1, var9);
             GL11.glPopMatrix();
         }
     }

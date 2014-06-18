@@ -11,10 +11,10 @@ public class Blocks {
     public static final Block PLANKS;
     public static final Block SAPLING;
     public static final Block BEDROCK;
-    public static final LiquidBlock FLOWING_WATER;
-    public static final Block WATER;
-    public static final LiquidBlock FLOWING_LAVA;
-    public static final Block LAVA;
+    public static final FlowingLiquidBlock FLOWING_WATER;
+    public static final LiquidSourceBlock WATER;
+    public static final FlowingLiquidBlock FLOWING_LAVA;
+    public static final LiquidSourceBlock LAVA;
     public static final SandBlock SAND;
     public static final Block GRAVEL;
     public static final Block GOLD_ORE;
@@ -177,6 +177,8 @@ public class Blocks {
     public static final DoublePlantBlock DOUBLE_PLANT;
     public static final StainedGlassBlock STAINED_GLASS;
     public static final StainedGlassPaneBlock STAINED_GLASS_PANE;
+    public static final Block PRISMARINE;
+    public static final Block SEA_LANTERN;
 
     static {
         if (!Bootstrap.isInitialized()) {
@@ -191,10 +193,10 @@ public class Blocks {
         PLANKS = (Block)Block.REGISTRY.get("planks");
         SAPLING = (Block)Block.REGISTRY.get("sapling");
         BEDROCK = (Block)Block.REGISTRY.get("bedrock");
-        FLOWING_WATER = (LiquidBlock)Block.REGISTRY.get("flowing_water");
-        WATER = (Block)Block.REGISTRY.get("water");
-        FLOWING_LAVA = (LiquidBlock)Block.REGISTRY.get("flowing_lava");
-        LAVA = (Block)Block.REGISTRY.get("lava");
+        FLOWING_WATER = (FlowingLiquidBlock)Block.REGISTRY.get("flowing_water");
+        WATER = (LiquidSourceBlock)Block.REGISTRY.get("water");
+        FLOWING_LAVA = (FlowingLiquidBlock)Block.REGISTRY.get("flowing_lava");
+        LAVA = (LiquidSourceBlock)Block.REGISTRY.get("lava");
         SAND = (SandBlock)Block.REGISTRY.get("sand");
         GRAVEL = (Block)Block.REGISTRY.get("gravel");
         GOLD_ORE = (Block)Block.REGISTRY.get("gold_ore");
@@ -357,6 +359,8 @@ public class Blocks {
         DOUBLE_PLANT = (DoublePlantBlock)Block.REGISTRY.get("double_plant");
         STAINED_GLASS = (StainedGlassBlock)Block.REGISTRY.get("stained_glass");
         STAINED_GLASS_PANE = (StainedGlassPaneBlock)Block.REGISTRY.get("stained_glass_pane");
+        PRISMARINE = (Block)Block.REGISTRY.get("prismarine");
+        SEA_LANTERN = (Block)Block.REGISTRY.get("sea_lantern");
     }
 }
 

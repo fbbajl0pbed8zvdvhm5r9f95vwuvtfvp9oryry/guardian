@@ -1,8 +1,7 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
-import java.util.HashMap;
+import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -11,14 +10,11 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.EnumProperty;
-import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldView;
 
 public class ColoredBlock extends Block {
@@ -26,28 +22,46 @@ public class ColoredBlock extends Block {
         "black", "red", "green", "brown", "blue", "purple", "cyan", "silver", "gray", "pink", "lime", "yellow", "light_blue", "magenta", "orange", "white"
     );
     private static final EnumProperty COLOR = EnumProperty.of("color", DyeColor.class);
-    @Environment(EnvType.CLIENT)
-    private Sprite[] blockSprite;
+    private final String model;
 
-    public ColoredBlock(Material var1) {
+    public ColoredBlock(Material var1, String var2) {
         super(var1);
+        this.model = var2;
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(Direction var1, int var2) {
-        return this.blockSprite[var2 % this.blockSprite.length];
+    public List getItemModelDefinitions(String var1) {
+        ArrayList var2 = Lists.newArrayList();
+
+        for (String var4 : MODEL_VARIANTS) {
+            var2.add(var4 + "_" + this.model);
+        }
+
+        return var2;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
-        return MODEL_VARIANTS;
-    }
+    public List getModelDefinitions() {
+        ArrayList var1 = Lists.newArrayList();
 
-    @Override
-    public int getDropItemMetadata(int var1) {
+        for (String var3 : MODEL_VARIANTS) {
+            var1.add(var3 + "_" + this.model);
+        }
+
         return var1;
+    }
+
+    @Override
+    public int getDropItemMetadata(BlockState var1) {
+        return ((DyeColor)var1.get(COLOR)).getId();
+    }
+
+    @Override
+    public MapColor getMapColor(BlockState var1) {
+        return ((DyeColor)var1.get(COLOR)).getMapColor();
     }
 
     @Environment(EnvType.CLIENT)
@@ -58,35 +72,11 @@ public class ColoredBlock extends Block {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerSprites(SpriteRegistry var1) {
-        this.blockSprite = new Sprite[16];
-
-        for (int var2 = 0; var2 < this.blockSprite.length; var2++) {
-            this.blockSprite[var2] = var1.registerSprite(this.getSpriteName() + "_" + DyeColor.byId(var2).getKey());
-        }
-    }
-
-    @Override
-    public MapColor getMapColor(int var1) {
-        return DyeColor.byId(var1).getMapColor();
-    }
-
-    @Override
-    public int getRenderType() {
-        return 3;
-    }
-
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        HashMap var4 = Maps.newHashMap();
-        var4.put(COLOR, DyeColor.byId(var3));
-        return this.stateDefinition().get(var4);
+        return this.defaultState().set(COLOR, DyeColor.byId(var3));
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getMetadataFromState(BlockState var1) {
         return ((DyeColor)var1.get(COLOR)).getId();

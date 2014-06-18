@@ -8,6 +8,7 @@ import io.netty.handler.timeout.ReadTimeoutHandler;
 import net.minecraft.network.Connection;
 import net.minecraft.network.PacketDecoder;
 import net.minecraft.network.PacketEncoder;
+import net.minecraft.network.PacketFlow;
 import net.minecraft.network.SizePrepender;
 import net.minecraft.network.SplitterHandler;
 import net.minecraft.server.network.handler.RemoteHandshakeNetworkHandler;
@@ -33,9 +34,9 @@ class ConnectionListener__40061135 extends ChannelInitializer {
             .addLast("timeout", new ReadTimeoutHandler(30))
             .addLast("legacy_query", new LegacyQueryHandler(this.f_87345409))
             .addLast("splitter", new SplitterHandler())
-            .addLast("decoder", new PacketDecoder())
+            .addLast("decoder", new PacketDecoder(PacketFlow.SERVERBOUND))
             .addLast("prepender", new SizePrepender())
-            .addLast("encoder", new PacketEncoder());
+            .addLast("encoder", new PacketEncoder(PacketFlow.CLIENTBOUND));
         Connection var2 = new Connection(false);
         ConnectionListener.m_22913510(this.f_87345409).add(var2);
         var1.pipeline().addLast("packet_handler", var2);

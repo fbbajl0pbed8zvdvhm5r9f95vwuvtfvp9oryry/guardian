@@ -1,18 +1,16 @@
 package net.minecraft.block;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.util.math.Direction;
 
 public enum LeverBlock__Facing {
-    UP_X(0, "up_x", Direction.UP),
+    DOWN_X(0, "down_x", Direction.DOWN),
     EAST(1, "east", Direction.EAST),
     WEST(2, "west", Direction.WEST),
     SOUTH(3, "south", Direction.SOUTH),
     NORTH(4, "north", Direction.NORTH),
-    DOWN_Z(5, "down_z", Direction.DOWN),
-    DOWN_X(6, "down_x", Direction.DOWN),
-    UP_Z(7, "up_z", Direction.UP);
+    UP_Z(5, "up_z", Direction.UP),
+    UP_X(6, "up_x", Direction.UP),
+    DOWN_Z(7, "down_z", Direction.DOWN);
 
     private static final LeverBlock__Facing[] BY_ID = new LeverBlock__Facing[values().length];
     private final int id;
@@ -29,18 +27,56 @@ public enum LeverBlock__Facing {
         return this.id;
     }
 
+    public Direction getAttachmentDirection() {
+        return this.attachmentDir;
+    }
+
     @Override
     public String toString() {
         return this.key;
     }
 
-    @Environment(EnvType.CLIENT)
     public static LeverBlock__Facing byId(int var0) {
         if (var0 < 0 || var0 >= BY_ID.length) {
             var0 = 0;
         }
 
         return BY_ID[var0];
+    }
+
+    // $VF: Unable to simplify switch on enum
+    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
+    public static LeverBlock__Facing byAttachmentAndFacing(Direction var0, Direction var1) {
+        switch (var0) {
+            case DOWN:
+                switch (var1.getAxis()) {
+                    case X:
+                        return DOWN_X;
+                    case Z:
+                        return DOWN_Z;
+                    default:
+                        throw new IllegalArgumentException("Invalid entityFacing " + var1 + " for facing " + var0);
+                }
+            case UP:
+                switch (var1.getAxis()) {
+                    case X:
+                        return UP_X;
+                    case Z:
+                        return UP_Z;
+                    default:
+                        throw new IllegalArgumentException("Invalid entityFacing " + var1 + " for facing " + var0);
+                }
+            case NORTH:
+                return NORTH;
+            case SOUTH:
+                return SOUTH;
+            case WEST:
+                return WEST;
+            case EAST:
+                return EAST;
+            default:
+                throw new IllegalArgumentException("Invalid facing: " + var0);
+        }
     }
 
     static {

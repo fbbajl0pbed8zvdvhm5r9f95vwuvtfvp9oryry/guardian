@@ -42,7 +42,7 @@ public class ExtremeHillsBiome extends Biome {
             int var8 = var2.nextInt(16);
             BlockPos var9 = var3.add(var6, var7, var8);
             if (var1.getBlock(var9) == Blocks.STONE) {
-                var1.setBlockWithMetadata(var9, Blocks.EMERALD_ORE, 0, 2);
+                var1.setBlockState(var9, Blocks.EMERALD_ORE.defaultState(), 2);
             }
         }
 

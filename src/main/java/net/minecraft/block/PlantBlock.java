@@ -4,6 +4,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
@@ -33,29 +34,29 @@ public class PlantBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(World var1, BlockPos var2, Block var3) {
-        super.neighborChanged(var1, var2, var3);
-        this.canSurviveOrBreak(var1, var2);
+    public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
+        super.neighborChanged(var1, var2, var3, var4);
+        this.canSurviveOrBreak(var1, var2, var3);
     }
 
     @Override
-    public void tick(World var1, BlockPos var2, Random var3) {
-        this.canSurviveOrBreak(var1, var2);
+    public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
+        this.canSurviveOrBreak(var1, var2, var3);
     }
 
-    protected void canSurviveOrBreak(World var1, BlockPos var2) {
-        if (!this.canSurvive(var1, var2)) {
-            this.dropItems(var1, var2, var1.getBlockMetadata(var2), 0);
-            var1.setBlockWithMetadata(var2, Blocks.AIR, 0, 3);
+    protected void canSurviveOrBreak(World var1, BlockPos var2, BlockState var3) {
+        if (!this.canSurvive(var1, var2, var3)) {
+            this.dropItems(var1, var2, var3, 0);
+            var1.setBlockState(var2, Blocks.AIR.defaultState(), 3);
         }
     }
 
-    public boolean canSurvive(World var1, BlockPos var2) {
+    public boolean canSurvive(World var1, BlockPos var2, BlockState var3) {
         return this.canBePlacedOn(var1.getBlock(var2.down()));
     }
 
     @Override
-    public Box getCollisionShape(World var1, BlockPos var2) {
+    public Box getCollisionShape(World var1, BlockPos var2, BlockState var3) {
         return null;
     }
 
@@ -67,11 +68,6 @@ public class PlantBlock extends Block {
     @Override
     public boolean isCube() {
         return false;
-    }
-
-    @Override
-    public int getRenderType() {
-        return 3;
     }
 
     @Environment(EnvType.CLIENT)

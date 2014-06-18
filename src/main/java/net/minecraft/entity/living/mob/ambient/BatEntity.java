@@ -94,8 +94,8 @@ public class BatEntity extends AmbientMobEntity {
     }
 
     @Override
-    protected void serverTickAi() {
-        super.serverTickAi();
+    protected void mobAiTick() {
+        super.mobAiTick();
         BlockPos var1 = new BlockPos(this);
         BlockPos var2 = var1.up();
         if (this.isRoosting()) {

@@ -81,5 +81,21 @@ public class LookControl {
 
         return var1 + var4;
     }
+
+    public boolean isLookingAtSpecificPosition() {
+        return this.active;
+    }
+
+    public double getLookX() {
+        return this.lookX;
+    }
+
+    public double getLookY() {
+        return this.lookY;
+    }
+
+    public double getLookZ() {
+        return this.lookZ;
+    }
 }
 

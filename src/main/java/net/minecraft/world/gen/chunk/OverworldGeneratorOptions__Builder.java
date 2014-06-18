@@ -31,6 +31,7 @@ public class OverworldGeneratorOptions__Builder {
     public boolean useVillages = true;
     public boolean useMineshafts = true;
     public boolean useTemples = true;
+    public boolean useMonuments = true;
     public boolean useRavines = true;
     public boolean useWaterLakes = true;
     public int waterLakeChance = 4;
@@ -131,6 +132,7 @@ public class OverworldGeneratorOptions__Builder {
         this.useVillages = true;
         this.useMineshafts = true;
         this.useTemples = true;
+        this.useMonuments = true;
         this.useRavines = true;
         this.useWaterLakes = true;
         this.waterLakeChance = 4;
@@ -342,6 +344,8 @@ public class OverworldGeneratorOptions__Builder {
                 return false;
             } else if (this.useTemples != var2.useTemples) {
                 return false;
+            } else if (this.useMonuments != var2.useMonuments) {
+                return false;
             } else if (this.useVillages != var2.useVillages) {
                 return false;
             } else {
@@ -378,6 +382,7 @@ public class OverworldGeneratorOptions__Builder {
         var1 = 31 * var1 + (this.useVillages ? 1 : 0);
         var1 = 31 * var1 + (this.useMineshafts ? 1 : 0);
         var1 = 31 * var1 + (this.useTemples ? 1 : 0);
+        var1 = 31 * var1 + (this.useMonuments ? 1 : 0);
         var1 = 31 * var1 + (this.useRavines ? 1 : 0);
         var1 = 31 * var1 + (this.useWaterLakes ? 1 : 0);
         var1 = 31 * var1 + this.waterLakeChance;

@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import java.util.Random;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
@@ -13,18 +14,13 @@ public class ClayBlock extends Block {
     }
 
     @Override
-    public Item getDropItem(int var1, Random var2, int var3) {
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
         return Items.CLAY_BALL;
     }
 
     @Override
     public int getBaseDropCount(Random var1) {
         return 4;
-    }
-
-    @Override
-    public int getRenderType() {
-        return 3;
     }
 }
 

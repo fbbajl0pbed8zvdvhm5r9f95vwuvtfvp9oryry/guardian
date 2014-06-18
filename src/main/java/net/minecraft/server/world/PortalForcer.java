@@ -331,7 +331,8 @@ public class PortalForcer {
                     int var57 = var15 + var47;
                     int var61 = var35 + (var43 - 1) * var18;
                     boolean var67 = var43 == 0 || var43 == 3 || var47 == -1 || var47 == 3;
-                    this.world.setBlockWithMetadata(new BlockPos(var51, var57, var61), var67 ? Blocks.OBSIDIAN : Blocks.NETHER_PORTAL, 0, 2);
+                    this.world
+                        .setBlockState(new BlockPos(var51, var57, var61), var67 ? Blocks.OBSIDIAN.defaultState() : Blocks.NETHER_PORTAL.defaultState(), 2);
                 }
             }
 

@@ -17,7 +17,7 @@ import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
-import net.minecraft.entity.ai.pathing.Path;
+import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttribute;
@@ -100,7 +100,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
         this.setSize(1.4F, 1.6F);
         this.immuneToFire = false;
         this.setHasChest(false);
-        this.getNavigation().setCanFloat(true);
+        ((GroundPathNavigation)this.getNavigation()).setCanSwim(true);
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(1, new EscapeDangerGoal(this, 1.2));
         this.goalSelector.addGoal(1, new HorseBondWithPlayerGoal(this, 1.2));
@@ -871,8 +871,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
             if (this.isBred() && !this.isOldEnoughForBreeding() && !this.isEatingHay()) {
                 HorseBaseEntity var1 = this.findNearestEntity(this, 16.0);
                 if (var1 != null && this.squaredDistanceTo(var1) > 4.0) {
-                    Path var2 = this.world.findPath(this, var1, 16.0F, true, false, false, true);
-                    this.setPath(var2);
+                    this.entityNavigation.findPath(var1);
                 }
             }
         }

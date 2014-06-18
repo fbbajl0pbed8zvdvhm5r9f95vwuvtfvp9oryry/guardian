@@ -6,7 +6,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
-public class WallClimberPathNavigation extends PathNavigation {
+public class WallClimberPathNavigation extends GroundPathNavigation {
     private BlockPos target;
 
     public WallClimberPathNavigation(MobEntity var1, World var2) {

@@ -1,8 +1,6 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -14,8 +12,6 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.client.render.block.BlockLayer;
-import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.living.LivingEntity;
@@ -40,8 +36,6 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
         BooleanProperty.of("has_bottle_0"), BooleanProperty.of("has_bottle_1"), BooleanProperty.of("has_bottle_2")
     };
     private final Random random = new Random();
-    @Environment(EnvType.CLIENT)
-    private Sprite baseSprite;
 
     public BrewingStandBlock() {
         super(Material.IRON);
@@ -57,6 +51,7 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
         return 3;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
@@ -73,11 +68,11 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void addCollisions(World var1, BlockPos var2, Box var3, List var4, Entity var5) {
+    public void addCollisions(World var1, BlockPos var2, BlockState var3, Box var4, List var5, Entity var6) {
         this.setShape(0.4375F, 0.0F, 0.4375F, 0.5625F, 0.875F, 0.5625F);
-        super.addCollisions(var1, var2, var3, var4, var5);
+        super.addCollisions(var1, var2, var3, var4, var5, var6);
         this.resetShape();
-        super.addCollisions(var1, var2, var3, var4, var5);
+        super.addCollisions(var1, var2, var3, var4, var5, var6);
     }
 
     @Override
@@ -86,76 +81,76 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean use(World var1, BlockPos var2, PlayerEntity var3, Direction var4, float var5, float var6, float var7) {
+    public boolean use(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
         if (var1.isClient) {
             return true;
         }
 
-        BrewingStandBlockEntity var8 = (BrewingStandBlockEntity)var1.getBlockEntity(var2);
-        if (var8 != null) {
-            var3.openChestMenu(var8);
+        BrewingStandBlockEntity var9 = (BrewingStandBlockEntity)var1.getBlockEntity(var2);
+        if (var9 != null) {
+            var4.openChestMenu(var9);
         }
 
         return true;
     }
 
     @Override
-    public void onPlaced(World var1, BlockPos var2, LivingEntity var3, ItemStack var4) {
-        if (var4.hasCustomHoverName()) {
-            BrewingStandBlockEntity var5 = (BrewingStandBlockEntity)var1.getBlockEntity(var2);
-            if (var5 != null) {
-                var5.setCustomName(var4.getHoverName());
+    public void onPlaced(World var1, BlockPos var2, BlockState var3, LivingEntity var4, ItemStack var5) {
+        if (var5.hasCustomHoverName()) {
+            BrewingStandBlockEntity var6 = (BrewingStandBlockEntity)var1.getBlockEntity(var2);
+            if (var6 != null) {
+                var6.setCustomName(var5.getHoverName());
             }
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(World var1, BlockPos var2, Random var3) {
-        double var4 = var2.getX() + 0.4F + var3.nextFloat() * 0.2F;
-        double var6 = var2.getY() + 0.7F + var3.nextFloat() * 0.3F;
-        double var8 = var2.getZ() + 0.4F + var3.nextFloat() * 0.2F;
-        var1.addParticle(ParticleType.SMOKE_NORMAL, var4, var6, var8, 0.0, 0.0, 0.0);
+    public void randomDisplayTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+        double var5 = var2.getX() + 0.4F + var4.nextFloat() * 0.2F;
+        double var7 = var2.getY() + 0.7F + var4.nextFloat() * 0.3F;
+        double var9 = var2.getZ() + 0.4F + var4.nextFloat() * 0.2F;
+        var1.addParticle(ParticleType.SMOKE_NORMAL, var5, var7, var9, 0.0, 0.0, 0.0);
     }
 
     @Override
-    public void onRemoved(World var1, BlockPos var2, Block var3, int var4) {
-        BlockEntity var5 = var1.getBlockEntity(var2);
-        if (var5 instanceof BrewingStandBlockEntity) {
-            BrewingStandBlockEntity var6 = (BrewingStandBlockEntity)var5;
+    public void onRemoved(World var1, BlockPos var2, BlockState var3) {
+        BlockEntity var4 = var1.getBlockEntity(var2);
+        if (var4 instanceof BrewingStandBlockEntity) {
+            BrewingStandBlockEntity var5 = (BrewingStandBlockEntity)var4;
 
-            for (int var7 = 0; var7 < var6.getSize(); var7++) {
-                ItemStack var8 = var6.getItem(var7);
-                if (var8 != null) {
+            for (int var6 = 0; var6 < var5.getSize(); var6++) {
+                ItemStack var7 = var5.getItem(var6);
+                if (var7 != null) {
+                    float var8 = this.random.nextFloat() * 0.8F + 0.1F;
                     float var9 = this.random.nextFloat() * 0.8F + 0.1F;
                     float var10 = this.random.nextFloat() * 0.8F + 0.1F;
-                    float var11 = this.random.nextFloat() * 0.8F + 0.1F;
 
-                    while (var8.size > 0) {
-                        int var12 = this.random.nextInt(21) + 10;
-                        if (var12 > var8.size) {
-                            var12 = var8.size;
+                    while (var7.size > 0) {
+                        int var11 = this.random.nextInt(21) + 10;
+                        if (var11 > var7.size) {
+                            var11 = var7.size;
                         }
 
-                        var8.size -= var12;
-                        ItemEntity var13 = new ItemEntity(
-                            var1, var2.getX() + var9, var2.getY() + var10, var2.getZ() + var11, new ItemStack(var8.getItem(), var12, var8.getMetadata())
+                        var7.size -= var11;
+                        ItemEntity var12 = new ItemEntity(
+                            var1, var2.getX() + var8, var2.getY() + var9, var2.getZ() + var10, new ItemStack(var7.getItem(), var11, var7.getMetadata())
                         );
-                        float var14 = 0.05F;
-                        var13.velocityX = this.random.nextGaussian() * var14;
-                        var13.velocityY = this.random.nextGaussian() * var14 + 0.2F;
-                        var13.velocityZ = this.random.nextGaussian() * var14;
-                        var1.addEntity(var13);
+                        float var13 = 0.05F;
+                        var12.velocityX = this.random.nextGaussian() * var13;
+                        var12.velocityY = this.random.nextGaussian() * var13 + 0.2F;
+                        var12.velocityZ = this.random.nextGaussian() * var13;
+                        var1.addEntity(var12);
                     }
                 }
             }
         }
 
-        super.onRemoved(var1, var2, var3, var4);
+        super.onRemoved(var1, var2, var3);
     }
 
     @Override
-    public Item getDropItem(int var1, Random var2, int var3) {
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
         return Items.BREWING_STAND;
     }
 
@@ -171,21 +166,8 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public int getAnalogSignal(World var1, BlockPos var2, int var3) {
+    public int getAnalogSignal(World var1, BlockPos var2) {
         return InventoryMenu.getAnalogSignal((Inventory)var1.getBlockEntity(var2));
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerSprites(SpriteRegistry var1) {
-        super.registerSprites(var1);
-        this.baseSprite = var1.registerSprite(this.getSpriteName() + "_base");
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Sprite getSprite(Direction var1, int var2) {
-        return var1 == Direction.DOWN ? this.sprite : this.baseSprite;
     }
 
     @Environment(EnvType.CLIENT)
@@ -194,19 +176,17 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
         return BlockLayer.CUTOUT;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        HashMap var4 = Maps.newHashMap();
+        BlockState var4 = this.defaultState();
 
         for (int var5 = 0; var5 < 3; var5++) {
-            var4.put(HAS_BOTTLE[var5], (var3 & 1 << var5) > 0);
+            var4 = var4.set(HAS_BOTTLE[var5], (var3 & 1 << var5) > 0);
         }
 
-        return this.stateDefinition().get(var4);
+        return var4;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getMetadataFromState(BlockState var1) {
         int var2 = 0;

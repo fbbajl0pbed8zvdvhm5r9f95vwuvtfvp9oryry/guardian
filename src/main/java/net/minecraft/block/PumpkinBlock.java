@@ -1,37 +1,34 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
-import java.util.HashMap;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.pattern.BlockPattern;
+import net.minecraft.block.pattern.BlockPatternBuilder;
+import net.minecraft.block.pattern.BlockPattern__Match;
+import net.minecraft.block.pattern.BlockPointer;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
-import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.render.texture.SpriteRegistry;
+import net.minecraft.block.state.predicate.BlockStatePredicate;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.SnowGolemEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.CreativeModeTab;
-import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Direction__Axis;
-import net.minecraft.util.math.Direction__Plane;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class PumpkinBlock extends HorizontalFacingBlock {
     private static final List MODEL_VARIANTS = Lists.newArrayList("north", "south", "west", "east");
+    private BlockPattern snowGolemBodyPattern;
+    private BlockPattern snowGolemPattern;
+    private BlockPattern ironGolemBodyPattern;
+    private BlockPattern ironGolemPattern;
     private final boolean lit;
-    @Environment(EnvType.CLIENT)
-    private Sprite topSprite;
-    @Environment(EnvType.CLIENT)
-    private Sprite faceSprite;
 
     protected PumpkinBlock(boolean var1) {
         super(Material.PUMPKIN);
@@ -42,116 +39,79 @@ public class PumpkinBlock extends HorizontalFacingBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(Direction var1, int var2) {
-        if (var1 == Direction.UP) {
-            return this.topSprite;
-        } else if (var1 == Direction.DOWN) {
-            return this.topSprite;
-        } else if (var2 == 2 && var1 == Direction.NORTH) {
-            return this.faceSprite;
-        } else if (var2 == 3 && var1 == Direction.EAST) {
-            return this.faceSprite;
-        } else if (var2 == 0 && var1 == Direction.SOUTH) {
-            return this.faceSprite;
-        } else {
-            return var2 == 1 && var1 == Direction.WEST ? this.faceSprite : this.sprite;
-        }
-    }
-
-    @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
     }
 
     @Override
-    public void onAdded(World var1, BlockPos var2) {
-        super.onAdded(var1, var2);
+    public void onAdded(World var1, BlockPos var2, BlockState var3) {
+        super.onAdded(var1, var2, var3);
         this.trySpawnGolem(var1, var2);
     }
 
     public boolean canSpawnGolem(World var1, BlockPos var2) {
-        BlockPos var3 = var2.down();
-        BlockPos var4 = var3.down();
-        Block var5 = var1.getBlock(var3);
-        Block var6 = var1.getBlock(var4);
-        if (var5 == Blocks.SNOW && var6 == Blocks.SNOW) {
-            return true;
-        }
-
-        if (var5 == Blocks.IRON_BLOCK && var6 == Blocks.IRON_BLOCK) {
-            for (Direction__Axis var10 : Direction__Plane.HORIZONTAL.getAxes()) {
-                BlockPos var11 = var3.offset(var10, -1);
-                BlockPos var12 = var3.offset(var10, 1);
-                if (var1.getBlock(var11) == Blocks.IRON_BLOCK && var1.getBlock(var12) == Blocks.IRON_BLOCK) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
+        return this.getSnowGolemBodyPattern().find(var1, var2) != null || this.getIronGolemBodyPattern().find(var1, var2) != null;
     }
 
     private void trySpawnGolem(World var1, BlockPos var2) {
-        BlockPos var3 = var2.down();
-        BlockPos var4 = var3.down();
-        Block var5 = var1.getBlock(var3);
-        Block var6 = var1.getBlock(var4);
-        if (var5 == Blocks.SNOW && var6 == Blocks.SNOW) {
-            var1.setBlockWithMetadata(var2, Blocks.AIR, 0, 2);
-            var1.setBlockWithMetadata(var3, Blocks.AIR, 0, 2);
-            var1.setBlockWithMetadata(var4, Blocks.AIR, 0, 2);
-            SnowGolemEntity var15 = new SnowGolemEntity(var1);
-            var15.setPositionAndAngles(var2.getX() + 0.5, var2.getY() - 1.95, var2.getZ() + 0.5, 0.0F, 0.0F);
-            var1.addEntity(var15);
+        BlockPattern__Match var3;
+        if ((var3 = this.getSnowGolemPattern().find(var1, var2)) != null) {
+            for (int var4 = 0; var4 < this.getSnowGolemPattern().getWidth(); var4++) {
+                BlockPointer var5 = var3.getBlock(0, var4, 0);
+                var1.setBlockState(var5.getPos(), Blocks.AIR.defaultState(), 2);
+            }
 
-            for (int var16 = 0; var16 < 120; var16++) {
+            SnowGolemEntity var10 = new SnowGolemEntity(var1);
+            BlockPos var13 = var3.getBlock(0, 2, 0).getPos();
+            var10.setPositionAndAngles(var13.getX() + 0.5, var13.getY() + 0.05, var13.getZ() + 0.5, 0.0F, 0.0F);
+            var1.addEntity(var10);
+
+            for (int var6 = 0; var6 < 120; var6++) {
                 var1.addParticle(
                     ParticleType.SNOW_SHOVEL,
-                    var2.getX() + var1.random.nextDouble(),
-                    var2.getY() - 2 + var1.random.nextDouble() * 2.5,
-                    var2.getZ() + var1.random.nextDouble(),
+                    var13.getX() + var1.random.nextDouble(),
+                    var13.getY() + var1.random.nextDouble() * 2.5,
+                    var13.getZ() + var1.random.nextDouble(),
                     0.0,
                     0.0,
                     0.0
                 );
             }
 
-            var1.onBlockChanged(var2, Blocks.AIR);
-            var1.onBlockChanged(var3, Blocks.AIR);
-            var1.onBlockChanged(var4, Blocks.AIR);
-        } else if (var5 == Blocks.IRON_BLOCK && var6 == Blocks.IRON_BLOCK) {
-            for (Direction__Axis var10 : Direction__Plane.HORIZONTAL.getAxes()) {
-                BlockPos var11 = var3.offset(var10, -1);
-                BlockPos var12 = var3.offset(var10, 1);
-                if (var1.getBlock(var11) == Blocks.IRON_BLOCK && var1.getBlock(var12) == Blocks.IRON_BLOCK) {
-                    var1.setBlockWithMetadata(var2, Blocks.AIR, 0, 2);
-                    var1.setBlockWithMetadata(var3, Blocks.AIR, 0, 2);
-                    var1.setBlockWithMetadata(var4, Blocks.AIR, 0, 2);
-                    var1.setBlockWithMetadata(var11, Blocks.AIR, 0, 2);
-                    var1.setBlockWithMetadata(var12, Blocks.AIR, 0, 2);
-                    IronGolemEntity var13 = new IronGolemEntity(var1);
-                    var13.setPlayerCreated(true);
-                    var13.setPositionAndAngles(var2.getX() + 0.5, var2.getY() - 1.95, var2.getZ() + 0.5, 0.0F, 0.0F);
-                    var1.addEntity(var13);
+            for (int var16 = 0; var16 < this.getSnowGolemPattern().getWidth(); var16++) {
+                BlockPointer var7 = var3.getBlock(0, var16, 0);
+                var1.onBlockChanged(var7.getPos(), Blocks.AIR);
+            }
+        } else if ((var3 = this.getIronGolemPattern().find(var1, var2)) != null) {
+            for (int var11 = 0; var11 < this.getIronGolemPattern().getHeight(); var11++) {
+                for (int var14 = 0; var14 < this.getIronGolemPattern().getWidth(); var14++) {
+                    BlockPointer var17 = var3.getBlock(var11, var14, 0);
+                    var1.setBlockState(var17.getPos(), Blocks.AIR.defaultState(), 2);
+                }
+            }
 
-                    for (int var14 = 0; var14 < 120; var14++) {
-                        var1.addParticle(
-                            ParticleType.SNOWBALL,
-                            var2.getX() + var1.random.nextDouble(),
-                            var2.getY() - 2 + var1.random.nextDouble() * 3.9,
-                            var2.getZ() + var1.random.nextDouble(),
-                            0.0,
-                            0.0,
-                            0.0
-                        );
-                    }
+            BlockPos var12 = var3.getBlock(1, 2, 0).getPos();
+            IronGolemEntity var15 = new IronGolemEntity(var1);
+            var15.setPlayerCreated(true);
+            var15.setPositionAndAngles(var12.getX() + 0.5, var12.getY() + 0.05, var12.getZ() + 0.5, 0.0F, 0.0F);
+            var1.addEntity(var15);
 
-                    var1.onBlockChanged(var2, Blocks.AIR);
-                    var1.onBlockChanged(var3, Blocks.AIR);
-                    var1.onBlockChanged(var4, Blocks.AIR);
-                    var1.onBlockChanged(var11, Blocks.AIR);
-                    var1.onBlockChanged(var12, Blocks.AIR);
-                    return;
+            for (int var18 = 0; var18 < 120; var18++) {
+                var1.addParticle(
+                    ParticleType.SNOWBALL,
+                    var12.getX() + var1.random.nextDouble(),
+                    var12.getY() + var1.random.nextDouble() * 3.9,
+                    var12.getZ() + var1.random.nextDouble(),
+                    0.0,
+                    0.0,
+                    0.0
+                );
+            }
+
+            for (int var19 = 0; var19 < this.getIronGolemPattern().getHeight(); var19++) {
+                for (int var20 = 0; var20 < this.getIronGolemPattern().getWidth(); var20++) {
+                    BlockPointer var8 = var3.getBlock(var19, var20, 0);
+                    var1.onBlockChanged(var8.getPos(), Blocks.AIR);
                 }
             }
         }
@@ -163,44 +123,20 @@ public class PumpkinBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public void onPlaced(World var1, BlockPos var2, LivingEntity var3, ItemStack var4) {
-        int var5 = MathHelper.floor(var3.yaw * 4.0F / 360.0F + 2.5) & 3;
-        var1.setBlockMetadata(var2, var5, 2);
+    public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
+        return this.defaultState().set(FACING, var8.getHorizontalFacing());
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerSprites(SpriteRegistry var1) {
-        this.faceSprite = var1.registerSprite(this.getSpriteName() + "_face_" + (this.lit ? "on" : "off"));
-        this.topSprite = var1.registerSprite(this.getSpriteName() + "_top");
-        this.sprite = var1.registerSprite(this.getSpriteName() + "_side");
-    }
-
-    @Override
-    public int getRenderType() {
-        return 3;
-    }
-
-    @Override
-    protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, FACING);
-    }
-
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        HashMap var4 = Maps.newHashMap();
-        var4.put(FACING, getFacing(var3));
-        return this.stateDefinition().get(var4);
+        return this.defaultState().set(FACING, getFacing(var3));
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getMetadataFromState(BlockState var1) {
         return getMetadata((Direction)var1.get(FACING));
     }
 
-    @Environment(EnvType.CLIENT)
     public static Direction getFacing(int var0) {
         switch (var0 & 3) {
             case 0:
@@ -215,7 +151,6 @@ public class PumpkinBlock extends HorizontalFacingBlock {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public static int getMetadata(Direction var0) {
         switch (var0) {
             case NORTH:
@@ -228,6 +163,59 @@ public class PumpkinBlock extends HorizontalFacingBlock {
             default:
                 return 1;
         }
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, FACING);
+    }
+
+    protected BlockPattern getSnowGolemBodyPattern() {
+        if (this.snowGolemBodyPattern == null) {
+            this.snowGolemBodyPattern = BlockPatternBuilder.start()
+                .aisle(" ", "#", "#")
+                .with('#', BlockPointer.hasState(BlockStatePredicate.of(Blocks.SNOW)))
+                .build();
+        }
+
+        return this.snowGolemBodyPattern;
+    }
+
+    protected BlockPattern getSnowGolemPattern() {
+        if (this.snowGolemPattern == null) {
+            this.snowGolemPattern = BlockPatternBuilder.start()
+                .aisle("^", "#", "#")
+                .with('^', BlockPointer.hasState(BlockStatePredicate.of(Blocks.PUMPKIN)))
+                .with('#', BlockPointer.hasState(BlockStatePredicate.of(Blocks.SNOW)))
+                .build();
+        }
+
+        return this.snowGolemPattern;
+    }
+
+    protected BlockPattern getIronGolemBodyPattern() {
+        if (this.ironGolemBodyPattern == null) {
+            this.ironGolemBodyPattern = BlockPatternBuilder.start()
+                .aisle("   ", "###", "~#~")
+                .with('#', BlockPointer.hasState(BlockStatePredicate.of(Blocks.IRON_BLOCK)))
+                .with('~', BlockPointer.hasState(BlockStatePredicate.of(Blocks.AIR)))
+                .build();
+        }
+
+        return this.ironGolemBodyPattern;
+    }
+
+    protected BlockPattern getIronGolemPattern() {
+        if (this.ironGolemPattern == null) {
+            this.ironGolemPattern = BlockPatternBuilder.start()
+                .aisle(" ^ ", "###", "~#~")
+                .with('^', BlockPointer.hasState(BlockStatePredicate.of(Blocks.PUMPKIN)))
+                .with('#', BlockPointer.hasState(BlockStatePredicate.of(Blocks.IRON_BLOCK)))
+                .with('~', BlockPointer.hasState(BlockStatePredicate.of(Blocks.AIR)))
+                .build();
+        }
+
+        return this.ironGolemPattern;
     }
 }
 

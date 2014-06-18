@@ -39,7 +39,7 @@ public class ProgressRenderer implements ProgressListener {
         this.start(var1);
     }
 
-    public void start(String var1) {
+    private void start(String var1) {
         this.title = var1;
         if (!this.minecraft.running) {
             if (!this.noAbort) {
@@ -152,7 +152,7 @@ public class ProgressRenderer implements ProgressListener {
                     this.target.draw(var6 * var5, var7 * var5);
                 }
 
-                this.minecraft.updateWindow();
+                this.minecraft.updateDisplay();
 
                 try {
                     Thread.yield();

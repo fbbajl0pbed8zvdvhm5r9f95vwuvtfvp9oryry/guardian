@@ -1,20 +1,15 @@
 package net.minecraft.client.render.block;
 
-import com.google.common.collect.Lists;
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.RedstoneWireBlock;
 import net.minecraft.client.resource.ModelIdentifier;
-import net.minecraft.client.resource.model.BlockModelProvider;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldView;
 
 @Environment(EnvType.CLIENT)
-class BlockRenderDispatcher__RedstoneWireModelProvider implements BlockModelProvider {
-    private final List models = Lists.newArrayList();
-
+class BlockRenderDispatcher__RedstoneWireModelProvider extends BlockRenderDispatcher__BuiltInBlockModelProvider {
     public BlockRenderDispatcher__RedstoneWireModelProvider() {
         this.models.add(new ModelIdentifier("redstone_wire", "none"));
         this.models.add(new ModelIdentifier("redstone_wire", "n"));

@@ -54,7 +54,8 @@ public class AnimationMetadataSerializer extends AbstractResourceMetadataSeriali
             Validate.inclusiveBetween(1, Integer.MAX_VALUE, var13, "Invalid height");
         }
 
-        return new AnimationMetadata(var4, var12, var13, var6);
+        boolean var14 = JsonUtils.getBooleanOrDefault(var5, "interpolate", false);
+        return new AnimationMetadata(var4, var12, var13, var6, var14);
     }
 
     private AnimationFrame deserializeFrame(int var1, JsonElement var2) {

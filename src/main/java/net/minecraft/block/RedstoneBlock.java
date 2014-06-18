@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import net.minecraft.block.material.MapColor;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -18,13 +19,8 @@ public class RedstoneBlock extends MineralBlock {
     }
 
     @Override
-    public int getSignal(WorldView var1, BlockPos var2, Direction var3) {
+    public int getSignal(WorldView var1, BlockPos var2, BlockState var3, Direction var4) {
         return 15;
-    }
-
-    @Override
-    public int getRenderType() {
-        return 3;
     }
 }
 

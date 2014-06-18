@@ -19,8 +19,8 @@ public class DirtyChunkSorter implements Comparator {
         } else if (var2.visible && !var1.visible) {
             return -1;
         } else {
-            double var3 = var1.squaredDistanceToCenter(this.camera);
-            double var5 = var2.squaredDistanceToCenter(this.camera);
+            double var3 = var1.squaredDistanceToCenterDoubleHeight(this.camera);
+            double var5 = var2.squaredDistanceToCenterDoubleHeight(this.camera);
             if (var3 < var5) {
                 return 1;
             } else if (var3 > var5) {

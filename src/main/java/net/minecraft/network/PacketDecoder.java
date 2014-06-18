@@ -1,6 +1,5 @@
 package net.minecraft.network;
 
-import com.google.common.collect.BiMap;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.ByteToMessageDecoder;
@@ -15,15 +14,10 @@ import org.apache.logging.log4j.MarkerManager;
 public class PacketDecoder extends ByteToMessageDecoder {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Marker MARKER = MarkerManager.getMarker("PACKET_RECEIVED", Connection.MARKER_NETWORK_PACKETS);
+    private final PacketFlow flow;
 
-    public static Packet createPacket(BiMap var0, int var1) {
-        try {
-            Class var2 = (Class)var0.get(var1);
-            return var2 == null ? null : (Packet)var2.newInstance();
-        } catch (Exception var3) {
-            LOGGER.error("Couldn't create packet " + var1, var3);
-            return null;
-        }
+    public PacketDecoder(PacketFlow var1) {
+        this.flow = var1;
     }
 
     @Override
@@ -31,7 +25,7 @@ public class PacketDecoder extends ByteToMessageDecoder {
         if (var2.readableBytes() != 0) {
             PacketByteBuf var4 = new PacketByteBuf(var2);
             int var5 = var4.readVarInt();
-            Packet var6 = createPacket(var1.channel().<BiMap>attr(Connection.RECEIVABLE_PACKETS).get(), var5);
+            Packet var6 = var1.channel().<NetworkProtocol>attr(Connection.PROTOCOL).get().createPacket(this.flow, var5);
             if (var6 == null) {
                 throw new IOException("Bad packet id " + var5);
             }

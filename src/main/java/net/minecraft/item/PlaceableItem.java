@@ -2,6 +2,7 @@ package net.minecraft.item;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -32,12 +33,12 @@ public class PlaceableItem extends Item {
         }
 
         if (var3.canPlace(this.block, var4, false, var5, null, var1)) {
-            int var10 = this.block.getPlacementMetadata(var3, var4, var5, var6, var7, var8, 0);
-            if (var3.setBlockWithMetadata(var4, this.block, var10, 3)) {
-                if (var3.getBlock(var4) == this.block) {
+            BlockState var10 = this.block.getPlacementState(var3, var4, var5, var6, var7, var8, 0, var2);
+            if (var3.setBlockState(var4, var10, 3)) {
+                var10 = var3.getBlockState(var4);
+                if (var10.getBlock() == this.block) {
                     BlockItem.setBlockNbt(var3, var4, var1);
-                    this.block.onPlaced(var3, var4, var2, var1);
-                    this.block.onPlaced(var3, var4, var10);
+                    var10.getBlock().onPlaced(var3, var4, var10, var2, var1);
                 }
 
                 var3.playSound(

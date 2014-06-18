@@ -34,10 +34,6 @@ public enum MobCategory {
         return this.cap;
     }
 
-    public Material getSpawnableMaterial() {
-        return this.spawnableMaterial;
-    }
-
     public boolean isPeaceful() {
         return this.peaceful;
     }

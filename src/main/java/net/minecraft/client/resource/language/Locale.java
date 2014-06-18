@@ -67,7 +67,13 @@ public class Locale {
 
     private void load(List var1) {
         for (Resource var3 : var1) {
-            this.load(var3.asStream());
+            InputStream var4 = var3.asStream();
+
+            try {
+                this.load(var4);
+            } finally {
+                IOUtils.closeQuietly(var4);
+            }
         }
     }
 

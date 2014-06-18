@@ -13,7 +13,7 @@ public class LilyPadFeature extends Feature {
             int var6 = var3.getY() + var2.nextInt(4) - var2.nextInt(4);
             int var7 = var3.getZ() + var2.nextInt(8) - var2.nextInt(8);
             if (var1.isAir(new BlockPos(var5, var6, var7)) && Blocks.LILY_PAD.canBePlaced(var1, new BlockPos(var5, var6, var7))) {
-                var1.setBlockWithMetadata(new BlockPos(var5, var6, var7), Blocks.LILY_PAD, 0, 2);
+                var1.setBlockState(new BlockPos(var5, var6, var7), Blocks.LILY_PAD.defaultState(), 2);
             }
         }
 

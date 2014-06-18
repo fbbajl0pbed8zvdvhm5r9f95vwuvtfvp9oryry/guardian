@@ -3,16 +3,16 @@ package net.minecraft.util;
 import com.google.common.base.Predicates;
 import com.google.common.collect.Iterators;
 import com.google.common.collect.Lists;
-import gnu.trove.map.hash.TIntIntHashMap;
+import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.List;
 
 public class CrudeIncrementalIntIdentityHashMap implements IdObjectIterable {
-    private TIntIntHashMap ids = new TIntIntHashMap(256, 0.5F, -1, -1);
+    private IdentityHashMap ids = new IdentityHashMap(512);
     private List values = Lists.newArrayList();
 
     public void put(Object var1, int var2) {
-        this.ids.put(System.identityHashCode(var1), var2);
+        this.ids.put(var1, var2);
 
         while (this.values.size() <= var2) {
             this.values.add(null);
@@ -22,7 +22,8 @@ public class CrudeIncrementalIntIdentityHashMap implements IdObjectIterable {
     }
 
     public int getId(Object var1) {
-        return this.ids.get(System.identityHashCode(var1));
+        Integer var2 = (Integer)this.ids.get(var1);
+        return var2 == null ? -1 : var2;
     }
 
     public Object get(int var1) {

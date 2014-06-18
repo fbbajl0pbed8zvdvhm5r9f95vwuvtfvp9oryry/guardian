@@ -22,7 +22,6 @@ import org.apache.logging.log4j.Logger;
 public class TextureManager implements Tickable, ResourceReloadListener {
     private static final Logger LOGGER = LogManager.getLogger();
     private final Map textures = Maps.newHashMap();
-    private final Map textureAtlases = Maps.newHashMap();
     private final List tickableTextures = Lists.newArrayList();
     private final Map dynamicIdCounter = Maps.newHashMap();
     private ResourceManager resourceManager;
@@ -39,19 +38,6 @@ public class TextureManager implements Tickable, ResourceReloadListener {
         }
 
         TextureUtil.bind(var2.getGlId());
-    }
-
-    public Identifier getAtlas(int var1) {
-        return (Identifier)this.textureAtlases.get(var1);
-    }
-
-    public boolean registerAtlas(Identifier var1, TextureAtlas var2) {
-        if (this.register(var1, var2)) {
-            this.textureAtlases.put(var2.getType(), var1);
-            return true;
-        } else {
-            return false;
-        }
     }
 
     public boolean register(Identifier var1, TickableTexture var2) {

@@ -8,9 +8,12 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.model.ModelRotation;
 import net.minecraft.util.JsonUtils;
 
@@ -18,23 +21,52 @@ import net.minecraft.util.JsonUtils;
 public class BlockModelDefinition__Serializer implements JsonDeserializer {
     public BlockModelDefinition deserialize(JsonElement var1, Type var2, JsonDeserializationContext var3) {
         JsonObject var4 = var1.getAsJsonObject();
-        ArrayList var5 = Lists.newArrayList();
+        List var5 = this.deserializeVariants(var4);
+        return new BlockModelDefinition((Collection)var5);
+    }
 
-        for (Entry var7 : JsonUtils.getJsonObject(var4, "variants").entrySet()) {
-            String var8 = (String)var7.getKey();
-            JsonObject var9 = ((JsonElement)var7.getValue()).getAsJsonObject();
-            String var10 = JsonUtils.getString(var9, "model");
-            int var11 = JsonUtils.getIntegerOrDefault(var9, "x", 0);
-            int var12 = JsonUtils.getIntegerOrDefault(var9, "y", 0);
-            ModelRotation var13 = ModelRotation.by(var11, var12);
-            if (var13 == null) {
-                throw new JsonParseException("Invalid BlockRotation x: " + var11 + ", y: " + var12);
-            }
+    protected List deserializeVariants(JsonObject var1) {
+        JsonObject var2 = JsonUtils.getJsonObject(var1, "variants");
+        ArrayList var3 = Lists.newArrayList();
 
-            var5.add(new BlockModelDefinition__Variant(var8, var10, var13));
+        for (Entry var5 : var2.entrySet()) {
+            var3.add(this.deserializeVariant(var5));
         }
 
-        return new BlockModelDefinition(var5);
+        return var3;
+    }
+
+    protected BlockModelDefinition__Variant deserializeVariant(Entry var1) {
+        JsonObject var2 = JsonUtils.asJsonObject((JsonElement)var1.getValue(), "BlockModelDefinition.Variant");
+        String var3 = (String)var1.getKey();
+        String var4 = this.deserializeModelPath(var2);
+        ModelRotation var5 = this.deserializeModelRotation(var2);
+        boolean var6 = this.deserializeUvLock(var2);
+        return new BlockModelDefinition__Variant(var3, this.deserializeId(var4), var5, var6);
+    }
+
+    private Identifier deserializeId(String var1) {
+        Identifier var2 = new Identifier(var1);
+        return new Identifier(var2.getNamespace(), "block/" + var2.getPath());
+    }
+
+    private boolean deserializeUvLock(JsonObject var1) {
+        return JsonUtils.getBooleanOrDefault(var1, "uvlock", false);
+    }
+
+    protected ModelRotation deserializeModelRotation(JsonObject var1) {
+        int var2 = JsonUtils.getIntegerOrDefault(var1, "x", 0);
+        int var3 = JsonUtils.getIntegerOrDefault(var1, "y", 0);
+        ModelRotation var4 = ModelRotation.by(var2, var3);
+        if (var4 == null) {
+            throw new JsonParseException("Invalid BlockModelRotation x: " + var2 + ", y: " + var3);
+        } else {
+            return var4;
+        }
+    }
+
+    protected String deserializeModelPath(JsonObject var1) {
+        return JsonUtils.getString(var1, "model");
     }
 }
 

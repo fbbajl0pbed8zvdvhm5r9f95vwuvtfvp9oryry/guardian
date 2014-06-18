@@ -17,6 +17,7 @@ import net.minecraft.world.gen.feature.CactusFeature;
 import net.minecraft.world.gen.feature.ClayPatchFeature;
 import net.minecraft.world.gen.feature.DeadBushFeature;
 import net.minecraft.world.gen.feature.Feature;
+import net.minecraft.world.gen.feature.FlowerFeature;
 import net.minecraft.world.gen.feature.HugeMushroomFeature;
 import net.minecraft.world.gen.feature.LilyPadFeature;
 import net.minecraft.world.gen.feature.LiquidFallFeature;
@@ -44,7 +45,7 @@ public class FeatureDecorator {
     protected Feature redstoneOreVein;
     protected Feature diamondOreVein;
     protected Feature lapisOreVein;
-    protected PlantFeature flower = new PlantFeature(Blocks.YELLOW_FLOWER);
+    protected FlowerFeature flower = new FlowerFeature(Blocks.YELLOW_FLOWER, FlowerBlock__Type.DANDELION);
     protected Feature brownMushroom = new PlantFeature(Blocks.BROWN_MUSHROOM);
     protected Feature redMushroom = new PlantFeature(Blocks.RED_MUSHROOM);
     protected Feature hugeRedMushroom = new HugeMushroomFeature();
@@ -147,7 +148,7 @@ public class FeatureDecorator {
             FlowerBlock__Type var8 = var1.getRandomFlower(this.random, var70);
             FlowerBlock var9 = var8.getGroup().getBlock();
             if (var9.getMaterial() != Material.AIR) {
-                this.flower.set(var9, var8.getId());
+                this.flower.set(var9, var8);
                 this.flower.place(this.world, this.random, var70);
             }
         }

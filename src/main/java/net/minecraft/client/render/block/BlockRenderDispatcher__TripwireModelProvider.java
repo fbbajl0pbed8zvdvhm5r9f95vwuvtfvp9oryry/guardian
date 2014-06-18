@@ -1,20 +1,15 @@
 package net.minecraft.client.render.block;
 
-import com.google.common.collect.Lists;
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.TripwireBlock;
 import net.minecraft.client.resource.ModelIdentifier;
-import net.minecraft.client.resource.model.BlockModelProvider;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldView;
 
 @Environment(EnvType.CLIENT)
-class BlockRenderDispatcher__TripwireModelProvider implements BlockModelProvider {
-    private final List models = Lists.newArrayList();
-
+class BlockRenderDispatcher__TripwireModelProvider extends BlockRenderDispatcher__BuiltInBlockModelProvider {
     public BlockRenderDispatcher__TripwireModelProvider() {
         this.models.add(new ModelIdentifier("tripwire", "none"));
         this.models.add(new ModelIdentifier("tripwire", "n"));

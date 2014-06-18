@@ -152,6 +152,12 @@ public class MathHelper {
     }
 
     @Environment(EnvType.CLIENT)
+    public static boolean equalsApproximate(float var0, float var1) {
+        float var2 = abs(var1 - var0);
+        return var2 < 1.0E-5F;
+    }
+
+    @Environment(EnvType.CLIENT)
     public static int floorMod(int var0, int var1) {
         return (var0 % var1 + var1) % var1;
     }

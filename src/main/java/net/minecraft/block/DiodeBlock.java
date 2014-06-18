@@ -4,13 +4,12 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
-import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -38,30 +37,22 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public void tick(World var1, BlockPos var2, Random var3) {
-        int var4 = var1.getBlockMetadata(var2);
-        if (!this.isLocked(var1, var2, var4)) {
-            boolean var5 = this.shouldBePowered(var1, var2, var4);
-            if (this.powered && !var5) {
-                var1.setBlockWithMetadata(var2, this.getUnpoweredBlock(), var4, 2);
-            } else if (!this.powered) {
-                var1.setBlockWithMetadata(var2, this.getPoweredBlock(), var4, 2);
-                if (!var5) {
-                    var1.scheduleTick(var2, this.getPoweredBlock(), this.getTickingDelay(var4), -1);
-                }
-            }
-        }
+    public void randomTick(World var1, BlockPos var2, BlockState var3, Random var4) {
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(Direction var1, int var2) {
-        if (var1 == Direction.DOWN) {
-            return this.powered ? Blocks.REDSTONE_TORCH.getSprite(var1) : Blocks.UNLIT_REDSTONE_TORCH.getSprite(var1);
-        } else if (var1 == Direction.UP) {
-            return this.sprite;
-        } else {
-            return var1 == Direction.NORTH ? Blocks.BEDROCK.getSprite(Direction.NORTH) : Blocks.DOUBLE_STONE_SLAB.getSprite(Direction.UP);
+    public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
+        int var5 = var1.getBlockMetadata(var2);
+        if (!this.isLocked(var1, var2, var3)) {
+            boolean var6 = this.shouldBePowered(var1, var2, var3);
+            if (this.powered && !var6) {
+                var1.setBlockWithMetadata(var2, this.getUnpoweredBlock(), var5, 2);
+            } else if (!this.powered) {
+                var1.setBlockWithMetadata(var2, this.getPoweredBlock(), var5, 2);
+                if (!var6) {
+                    var1.scheduleTick(var2, this.getPoweredBlock(), this.getTickingDelay(var3), -1);
+                }
+            }
         }
     }
 
@@ -71,89 +62,74 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
         return var3 != Direction.DOWN && var3 != Direction.UP;
     }
 
-    @Override
-    public int getRenderType() {
-        return 3;
-    }
-
-    protected boolean isPowered(int var1) {
+    protected boolean isPowered(BlockState var1) {
         return this.powered;
     }
 
     @Override
-    public int getDirectSignal(WorldView var1, BlockPos var2, Direction var3) {
-        return this.getSignal(var1, var2, var3);
+    public int getDirectSignal(WorldView var1, BlockPos var2, BlockState var3, Direction var4) {
+        return this.getSignal(var1, var2, var3, var4);
     }
 
     @Override
-    public int getSignal(WorldView var1, BlockPos var2, Direction var3) {
-        int var4 = var1.getBlockMetadata(var2);
-        if (!this.isPowered(var4)) {
+    public int getSignal(WorldView var1, BlockPos var2, BlockState var3, Direction var4) {
+        if (!this.isPowered(var3)) {
             return 0;
         } else {
-            return getFacing(var4) == var3 ? this.getOutputSignal(var1, var2, var4) : 0;
+            return var3.get(FACING) == var4 ? this.getOutputSignal(var1, var2, var3) : 0;
         }
     }
 
     @Override
-    public void neighborChanged(World var1, BlockPos var2, Block var3) {
+    public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
         if (this.canSurvive(var1, var2)) {
             this.checkOutputState(var1, var2, var3);
         } else {
-            this.dropItems(var1, var2, var1.getBlockMetadata(var2), 0);
+            this.dropItems(var1, var2, var3, 0);
             var1.removeBlock(var2);
 
-            for (Direction var7 : Direction.values()) {
-                var1.updateNeighbors(var2.offset(var7), this);
+            for (Direction var8 : Direction.values()) {
+                var1.updateNeighbors(var2.offset(var8), this);
             }
         }
     }
 
-    protected void checkOutputState(World var1, BlockPos var2, Block var3) {
-        int var4 = var1.getBlockMetadata(var2);
-        if (!this.isLocked(var1, var2, var4)) {
-            boolean var5 = this.shouldBePowered(var1, var2, var4);
-            if ((this.powered && !var5 || !this.powered && var5) && !var1.willTickThisTick(var2, this)) {
-                byte var6 = -1;
-                if (this.shouldPrioritize(var1, var2, var4)) {
-                    var6 = -3;
+    protected void checkOutputState(World var1, BlockPos var2, BlockState var3) {
+        if (!this.isLocked(var1, var2, var3)) {
+            boolean var4 = this.shouldBePowered(var1, var2, var3);
+            if ((this.powered && !var4 || !this.powered && var4) && !var1.willTickThisTick(var2, this)) {
+                byte var5 = -1;
+                if (this.shouldPrioritize(var1, var2, var3)) {
+                    var5 = -3;
                 } else if (this.powered) {
-                    var6 = -2;
+                    var5 = -2;
                 }
 
-                var1.scheduleTick(var2, this, this.getDelay(var4), var6);
+                var1.scheduleTick(var2, this, this.getDelay(var3), var5);
             }
         }
     }
 
-    public boolean isLocked(WorldView var1, BlockPos var2, int var3) {
+    public boolean isLocked(WorldView var1, BlockPos var2, BlockState var3) {
         return false;
     }
 
-    protected boolean shouldBePowered(World var1, BlockPos var2, int var3) {
+    protected boolean shouldBePowered(World var1, BlockPos var2, BlockState var3) {
         return this.getInputSignal(var1, var2, var3) > 0;
     }
 
-    protected int getInputSignal(World var1, BlockPos var2, int var3) {
-        Direction var4 = getFacing(var3);
+    protected int getInputSignal(World var1, BlockPos var2, BlockState var3) {
+        Direction var4 = (Direction)var3.get(FACING);
         BlockPos var5 = var2.offset(var4);
         int var6 = var1.getSignal(var5, var4);
         return var6 >= 15 ? var6 : Math.max(var6, var1.getBlock(var5) == Blocks.REDSTONE_WIRE ? var1.getBlockMetadata(var5) : 0);
     }
 
-    protected int getInputSignalFromSides(WorldView var1, BlockPos var2, int var3) {
-        switch (getFacing(var3)) {
-            case SOUTH:
-            case NORTH:
-                return Math.max(this.getInputSignalFromSide(var1, var2.west(), Direction.WEST), this.getInputSignalFromSide(var1, var2.east(), Direction.EAST));
-            case EAST:
-            case WEST:
-                return Math.max(
-                    this.getInputSignalFromSide(var1, var2.south(), Direction.SOUTH), this.getInputSignalFromSide(var1, var2.north(), Direction.NORTH)
-                );
-            default:
-                return 0;
-        }
+    protected int getInputSignalFromSides(WorldView var1, BlockPos var2, BlockState var3) {
+        Direction var4 = (Direction)var3.get(FACING);
+        Direction var5 = var4.clockwiseY();
+        Direction var6 = var4.counterClockwiseY();
+        return Math.max(this.getInputSignalFromSide(var1, var2.offset(var5), var5), this.getInputSignalFromSide(var1, var2.offset(var6), var6));
     }
 
     protected int getInputSignalFromSide(WorldView var1, BlockPos var2, Direction var3) {
@@ -171,29 +147,32 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public void onPlaced(World var1, BlockPos var2, LivingEntity var3, ItemStack var4) {
-        int var5 = ((MathHelper.floor(var3.yaw * 4.0F / 360.0F + 0.5) & 3) + 2) % 4;
-        var1.setBlockMetadata(var2, var5, 3);
-        boolean var6 = this.shouldBePowered(var1, var2, var5);
+    public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
+        return this.defaultState().set(FACING, var8.getHorizontalFacing());
+    }
+
+    @Override
+    public void onPlaced(World var1, BlockPos var2, BlockState var3, LivingEntity var4, ItemStack var5) {
+        boolean var6 = this.shouldBePowered(var1, var2, var3);
         if (var6) {
             var1.scheduleTick(var2, this, 1);
         }
     }
 
     @Override
-    public void onAdded(World var1, BlockPos var2) {
-        this.updateNeighbors(var1, var2);
+    public void onAdded(World var1, BlockPos var2, BlockState var3) {
+        this.updateNeighbors(var1, var2, var3);
     }
 
-    protected void updateNeighbors(World var1, BlockPos var2) {
-        Direction var3 = getFacing(var1.getBlockMetadata(var2));
-        BlockPos var4 = var2.offset(var3.getOpposite());
-        var1.neighborChanged(var4, this);
-        var1.updateNeighborsExcept(var4, this, var3);
+    protected void updateNeighbors(World var1, BlockPos var2, BlockState var3) {
+        Direction var4 = (Direction)var3.get(FACING);
+        BlockPos var5 = var2.offset(var4.getOpposite());
+        var1.neighborChanged(var5, this);
+        var1.updateNeighborsExcept(var5, this, var4);
     }
 
     @Override
-    public void onBroken(World var1, BlockPos var2, int var3) {
+    public void onBroken(World var1, BlockPos var2, BlockState var3) {
         if (this.powered) {
             for (Direction var7 : Direction.values()) {
                 var1.updateNeighbors(var2.offset(var7), this);
@@ -212,7 +191,7 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
         return var1.isSignalSource();
     }
 
-    protected int getOutputSignal(WorldView var1, BlockPos var2, int var3) {
+    protected int getOutputSignal(WorldView var1, BlockPos var2, BlockState var3) {
         return 15;
     }
 
@@ -224,17 +203,17 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
         return var1 == this.getPoweredBlock() || var1 == this.getUnpoweredBlock();
     }
 
-    public boolean shouldPrioritize(World var1, BlockPos var2, int var3) {
-        Direction var4 = getFacing(var3).getOpposite();
+    public boolean shouldPrioritize(World var1, BlockPos var2, BlockState var3) {
+        Direction var4 = ((Direction)var3.get(FACING)).getOpposite();
         BlockPos var5 = var2.offset(var4);
-        return isDiode(var1.getBlock(var5)) ? getFacing(var1.getBlockMetadata(var5)) != var4 : false;
+        return isDiode(var1.getBlock(var5)) ? var1.getBlockState(var5).get(FACING) != var4 : false;
     }
 
-    protected int getTickingDelay(int var1) {
+    protected int getTickingDelay(BlockState var1) {
         return this.getDelay(var1);
     }
 
-    protected abstract int getDelay(int i);
+    protected abstract int getDelay(BlockState blockState);
 
     protected abstract DiodeBlock getPoweredBlock();
 

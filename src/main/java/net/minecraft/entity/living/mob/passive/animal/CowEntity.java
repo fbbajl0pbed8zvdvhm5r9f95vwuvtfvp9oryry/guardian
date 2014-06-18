@@ -9,6 +9,7 @@ import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.TemptGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -22,7 +23,7 @@ public class CowEntity extends AnimalEntity {
     public CowEntity(World var1) {
         super(var1);
         this.setSize(0.9F, 1.3F);
-        this.getNavigation().setCanFloat(true);
+        ((GroundPathNavigation)this.getNavigation()).setCanSwim(true);
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(1, new EscapeDangerGoal(this, 2.0));
         this.goalSelector.addGoal(2, new AnimalBreedGoal(this, 1.0));

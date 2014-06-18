@@ -2,7 +2,6 @@ package net.minecraft.client.render.texture;
 
 import java.awt.image.BufferedImage;
 import java.io.InputStream;
-import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.Identifier;
@@ -29,7 +28,7 @@ public class SimpleTexture extends AbstractTexture {
         try {
             Resource var3 = var1.getResource(this.location);
             var2 = var3.asStream();
-            BufferedImage var4 = ImageIO.read(var2);
+            BufferedImage var4 = TextureUtil.readImage(var2);
             boolean var5 = false;
             boolean var6 = false;
             if (var3.hasMetadata()) {

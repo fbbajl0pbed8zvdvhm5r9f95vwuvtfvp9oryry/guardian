@@ -6,13 +6,13 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.render.texture.TextureAtlas;
+import net.minecraft.block.QuartzBlock__Variant;
+import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.resource.ModelIdentifier;
 import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.client.resource.manager.ResourceReloadListener;
 import net.minecraft.client.resource.model.BakedModel;
+import net.minecraft.client.resource.model.BakedModel__Builder;
 import net.minecraft.client.resource.model.ModelManager;
 import net.minecraft.item.DyeColor;
 import net.minecraft.util.crash.CrashException;
@@ -20,23 +20,15 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldView;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class BlockRenderDispatcher implements ResourceReloadListener {
-    private static final Logger LOGGER = LogManager.getLogger();
     private List renderers = Lists.newArrayList();
     private BlockModelRenderer modelRenderer = new BlockModelRenderer();
-    private BakedModel model;
-    private Sprite sprite = null;
-    private boolean missingModel = false;
-    private ModelManager modelManager;
     private BlockModelShaper modelShaper;
 
     public BlockRenderDispatcher(ModelManager var1) {
-        this.modelManager = var1;
-        this.register(0, new BlockRenderer());
+        this.modelShaper = new BlockModelShaper(var1);
         this.register(2, new AnimatedBlockEntityRenderer());
         this.register(1, new LiquidRenderer());
         this.registerModels();
@@ -47,7 +39,6 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
     }
 
     private void registerModels() {
-        this.modelShaper = new BlockModelShaper(this.modelManager);
         this.modelShaper.register(Blocks.SNOW_LAYER, 0, new ModelIdentifier("snow_layer", "height2"));
         this.modelShaper.register(Blocks.SNOW_LAYER, 1, new ModelIdentifier("snow_layer", "height4"));
         this.modelShaper.register(Blocks.SNOW_LAYER, 2, new ModelIdentifier("snow_layer", "height6"));
@@ -56,129 +47,126 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         this.modelShaper.register(Blocks.SNOW_LAYER, 5, new ModelIdentifier("snow_layer", "height12"));
         this.modelShaper.register(Blocks.SNOW_LAYER, 6, new ModelIdentifier("snow_layer", "height14"));
         this.modelShaper.register(Blocks.SNOW_LAYER, 7, new ModelIdentifier("snow_layer", "height16"));
-        this.modelShaper.register(Blocks.STONE_SLAB, 0, new ModelIdentifier("stone_slab", "stone"));
-        this.modelShaper.register(Blocks.STONE_SLAB, 1, new ModelIdentifier("stone_slab", "sandstone"));
-        this.modelShaper.register(Blocks.STONE_SLAB, 2, new ModelIdentifier("stone_slab", "wood_old"));
-        this.modelShaper.register(Blocks.STONE_SLAB, 3, new ModelIdentifier("stone_slab", "cobble"));
-        this.modelShaper.register(Blocks.STONE_SLAB, 4, new ModelIdentifier("stone_slab", "brick"));
-        this.modelShaper.register(Blocks.STONE_SLAB, 5, new ModelIdentifier("stone_slab", "stone_brick"));
-        this.modelShaper.register(Blocks.STONE_SLAB, 6, new ModelIdentifier("stone_slab", "nether_brick"));
-        this.modelShaper.register(Blocks.STONE_SLAB, 7, new ModelIdentifier("stone_slab", "quartz"));
-        this.modelShaper.register(Blocks.STONE_SLAB, 8, new ModelIdentifier("stone_slab", "stone_upper"));
-        this.modelShaper.register(Blocks.STONE_SLAB, 9, new ModelIdentifier("stone_slab", "sandstone_upper"));
-        this.modelShaper.register(Blocks.STONE_SLAB, 10, new ModelIdentifier("stone_slab", "wood_old_upper"));
-        this.modelShaper.register(Blocks.STONE_SLAB, 11, new ModelIdentifier("stone_slab", "cobble_upper"));
-        this.modelShaper.register(Blocks.STONE_SLAB, 12, new ModelIdentifier("stone_slab", "brick_upper"));
-        this.modelShaper.register(Blocks.STONE_SLAB, 13, new ModelIdentifier("stone_slab", "stone_brick_upper"));
-        this.modelShaper.register(Blocks.STONE_SLAB, 14, new ModelIdentifier("stone_slab", "nether_brick_upper"));
-        this.modelShaper.register(Blocks.STONE_SLAB, 15, new ModelIdentifier("stone_slab", "quartz_upper"));
-        this.modelShaper.register(Blocks.WOODEN_SLAB, 0, new ModelIdentifier("wooden_slab", "oak"));
-        this.modelShaper.register(Blocks.WOODEN_SLAB, 1, new ModelIdentifier("wooden_slab", "spruce"));
-        this.modelShaper.register(Blocks.WOODEN_SLAB, 2, new ModelIdentifier("wooden_slab", "birch"));
-        this.modelShaper.register(Blocks.WOODEN_SLAB, 3, new ModelIdentifier("wooden_slab", "jungle"));
-        this.modelShaper.register(Blocks.WOODEN_SLAB, 4, new ModelIdentifier("wooden_slab", "acacia"));
-        this.modelShaper.register(Blocks.WOODEN_SLAB, 5, new ModelIdentifier("wooden_slab", "dark_oak"));
-        this.modelShaper.register(Blocks.WOODEN_SLAB, 8, new ModelIdentifier("wooden_slab", "oak_upper"));
-        this.modelShaper.register(Blocks.WOODEN_SLAB, 9, new ModelIdentifier("wooden_slab", "spruce_upper"));
-        this.modelShaper.register(Blocks.WOODEN_SLAB, 10, new ModelIdentifier("wooden_slab", "birch_upper"));
-        this.modelShaper.register(Blocks.WOODEN_SLAB, 11, new ModelIdentifier("wooden_slab", "jungle_upper"));
-        this.modelShaper.register(Blocks.WOODEN_SLAB, 12, new ModelIdentifier("wooden_slab", "acacia_upper"));
-        this.modelShaper.register(Blocks.WOODEN_SLAB, 13, new ModelIdentifier("wooden_slab", "dark_oak_upper"));
-        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 0, new ModelIdentifier("double_stone_slab", "stone"));
-        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 1, new ModelIdentifier("double_stone_slab", "sandstone"));
-        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 2, new ModelIdentifier("double_stone_slab", "wood_old"));
-        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 3, new ModelIdentifier("double_stone_slab", "cobble"));
-        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 4, new ModelIdentifier("double_stone_slab", "brick"));
-        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 5, new ModelIdentifier("double_stone_slab", "stone_brick"));
-        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 6, new ModelIdentifier("double_stone_slab", "nether_brick"));
-        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 7, new ModelIdentifier("double_stone_slab", "quartz"));
-        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 8, new ModelIdentifier("double_stone_slab", "top_stone"));
-        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 9, new ModelIdentifier("double_stone_slab", "top_sandstone"));
-        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 10, new ModelIdentifier("double_stone_slab", "top_wood_old"));
-        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 11, new ModelIdentifier("double_stone_slab", "top_cobble"));
-        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 12, new ModelIdentifier("double_stone_slab", "top_brick"));
-        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 13, new ModelIdentifier("double_stone_slab", "top_stone_brick"));
-        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 14, new ModelIdentifier("double_stone_slab", "top_nether_brick"));
-        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 15, new ModelIdentifier("double_stone_slab", "top_quartz"));
-        this.modelShaper.register(Blocks.DOUBLE_WOODEN_SLAB, 0, new ModelIdentifier("double_wooden_slab", "oak"));
-        this.modelShaper.register(Blocks.DOUBLE_WOODEN_SLAB, 1, new ModelIdentifier("double_wooden_slab", "spruce"));
-        this.modelShaper.register(Blocks.DOUBLE_WOODEN_SLAB, 2, new ModelIdentifier("double_wooden_slab", "birch"));
-        this.modelShaper.register(Blocks.DOUBLE_WOODEN_SLAB, 3, new ModelIdentifier("double_wooden_slab", "jungle"));
-        this.modelShaper.register(Blocks.DOUBLE_WOODEN_SLAB, 4, new ModelIdentifier("double_wooden_slab", "acacia"));
-        this.modelShaper.register(Blocks.DOUBLE_WOODEN_SLAB, 5, new ModelIdentifier("double_wooden_slab", "dark_oak"));
+        this.modelShaper.register(Blocks.STONE_SLAB, 0, new ModelIdentifier("stone_slab", "lower"));
+        this.modelShaper.register(Blocks.STONE_SLAB, 1, new ModelIdentifier("sandstone_slab", "lower"));
+        this.modelShaper.register(Blocks.STONE_SLAB, 2, new ModelIdentifier("wood_old_slab", "lower"));
+        this.modelShaper.register(Blocks.STONE_SLAB, 3, new ModelIdentifier("cobble_slab", "lower"));
+        this.modelShaper.register(Blocks.STONE_SLAB, 4, new ModelIdentifier("brick_slab", "lower"));
+        this.modelShaper.register(Blocks.STONE_SLAB, 5, new ModelIdentifier("stone_brick_slab", "lower"));
+        this.modelShaper.register(Blocks.STONE_SLAB, 6, new ModelIdentifier("nether_brick_slab", "lower"));
+        this.modelShaper.register(Blocks.STONE_SLAB, 7, new ModelIdentifier("quartz_slab", "lower"));
+        this.modelShaper.register(Blocks.STONE_SLAB, 8, new ModelIdentifier("stone_slab", "upper"));
+        this.modelShaper.register(Blocks.STONE_SLAB, 9, new ModelIdentifier("sandstone_slab", "upper"));
+        this.modelShaper.register(Blocks.STONE_SLAB, 10, new ModelIdentifier("wood_old_slab", "upper"));
+        this.modelShaper.register(Blocks.STONE_SLAB, 11, new ModelIdentifier("cobble_slab", "upper"));
+        this.modelShaper.register(Blocks.STONE_SLAB, 12, new ModelIdentifier("brick_slab", "upper"));
+        this.modelShaper.register(Blocks.STONE_SLAB, 13, new ModelIdentifier("stone_brick_slab", "upper"));
+        this.modelShaper.register(Blocks.STONE_SLAB, 14, new ModelIdentifier("nether_brick_slab", "upper"));
+        this.modelShaper.register(Blocks.STONE_SLAB, 15, new ModelIdentifier("quartz_slab", "upper"));
+        this.modelShaper.register(Blocks.WOODEN_SLAB, 0, new ModelIdentifier("oak_slab", "lower"));
+        this.modelShaper.register(Blocks.WOODEN_SLAB, 1, new ModelIdentifier("spruce_slab", "lower"));
+        this.modelShaper.register(Blocks.WOODEN_SLAB, 2, new ModelIdentifier("birch_slab", "lower"));
+        this.modelShaper.register(Blocks.WOODEN_SLAB, 3, new ModelIdentifier("jungle_slab", "lower"));
+        this.modelShaper.register(Blocks.WOODEN_SLAB, 4, new ModelIdentifier("acacia_slab", "lower"));
+        this.modelShaper.register(Blocks.WOODEN_SLAB, 5, new ModelIdentifier("dark_oak_slab", "lower"));
+        this.modelShaper.register(Blocks.WOODEN_SLAB, 8, new ModelIdentifier("oak_slab", "upper"));
+        this.modelShaper.register(Blocks.WOODEN_SLAB, 9, new ModelIdentifier("spruce_slab", "upper"));
+        this.modelShaper.register(Blocks.WOODEN_SLAB, 10, new ModelIdentifier("birch_slab", "upper"));
+        this.modelShaper.register(Blocks.WOODEN_SLAB, 11, new ModelIdentifier("jungle_slab", "upper"));
+        this.modelShaper.register(Blocks.WOODEN_SLAB, 12, new ModelIdentifier("acacia_slab", "upper"));
+        this.modelShaper.register(Blocks.WOODEN_SLAB, 13, new ModelIdentifier("dark_oak_slab", "upper"));
+        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 0, new ModelIdentifier("stone_double_slab"));
+        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 1, new ModelIdentifier("sandstone_double_slab"));
+        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 2, new ModelIdentifier("wood_old_double_slab"));
+        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 3, new ModelIdentifier("cobble_double_slab"));
+        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 4, new ModelIdentifier("brick_double_slab"));
+        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 5, new ModelIdentifier("stone_brick_double_slab"));
+        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 6, new ModelIdentifier("nether_brick_double_slab"));
+        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 7, new ModelIdentifier("quartz_double_slab"));
+        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 8, new ModelIdentifier("stone_double_slab", "all"));
+        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 9, new ModelIdentifier("sandstone_double_slab", "all"));
+        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 10, new ModelIdentifier("wood_old_double_slab", "all"));
+        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 11, new ModelIdentifier("cobble_double_slab", "all"));
+        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 12, new ModelIdentifier("brick_double_slab", "all"));
+        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 13, new ModelIdentifier("stone_brick_double_slab", "all"));
+        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 14, new ModelIdentifier("nether_brick_double_slab", "all"));
+        this.modelShaper.register(Blocks.DOUBLE_STONE_SLAB, 15, new ModelIdentifier("quartz_double_slab", "all"));
+        this.modelShaper.register(Blocks.DOUBLE_WOODEN_SLAB, 0, new ModelIdentifier("oak_double_slab"));
+        this.modelShaper.register(Blocks.DOUBLE_WOODEN_SLAB, 1, new ModelIdentifier("spruce_double_slab"));
+        this.modelShaper.register(Blocks.DOUBLE_WOODEN_SLAB, 2, new ModelIdentifier("birch_double_slab"));
+        this.modelShaper.register(Blocks.DOUBLE_WOODEN_SLAB, 3, new ModelIdentifier("jungle_double_slab"));
+        this.modelShaper.register(Blocks.DOUBLE_WOODEN_SLAB, 4, new ModelIdentifier("acacia_double_slab"));
+        this.modelShaper.register(Blocks.DOUBLE_WOODEN_SLAB, 5, new ModelIdentifier("dark_oak_double_slab"));
         this.modelShaper.register(Blocks.STONE_PRESSURE_PLATE, 0, new ModelIdentifier("stone_pressure_plate", "up"));
         this.modelShaper.register(Blocks.STONE_PRESSURE_PLATE, 1, new ModelIdentifier("stone_pressure_plate", "down"));
-        this.modelShaper.register(Blocks.STONE_PRESSURE_PLATE, new ModelIdentifier("stone_pressure_plate", "inventory"));
         this.modelShaper.register(Blocks.WOODEN_PRESSURE_PLATE, 0, new ModelIdentifier("wooden_pressure_plate", "up"));
         this.modelShaper.register(Blocks.WOODEN_PRESSURE_PLATE, 1, new ModelIdentifier("wooden_pressure_plate", "down"));
-        this.modelShaper.register(Blocks.WOODEN_PRESSURE_PLATE, new ModelIdentifier("wooden_pressure_plate", "inventory"));
-        this.modelShaper.register(Blocks.FARMLAND, 0, new ModelIdentifier("farmland", "dry"));
-        this.modelShaper.register(Blocks.FARMLAND, 1, new ModelIdentifier("farmland", "dry"));
-        this.modelShaper.register(Blocks.FARMLAND, 2, new ModelIdentifier("farmland", "dry"));
-        this.modelShaper.register(Blocks.FARMLAND, 3, new ModelIdentifier("farmland", "dry"));
-        this.modelShaper.register(Blocks.FARMLAND, 4, new ModelIdentifier("farmland", "dry"));
-        this.modelShaper.register(Blocks.FARMLAND, 5, new ModelIdentifier("farmland", "dry"));
-        this.modelShaper.register(Blocks.FARMLAND, 6, new ModelIdentifier("farmland", "dry"));
-        this.modelShaper.register(Blocks.FARMLAND, 7, new ModelIdentifier("farmland", "moist"));
+        this.modelShaper.register(Blocks.FARMLAND, 0, new ModelIdentifier("farmland", "moisture0"));
+        this.modelShaper.register(Blocks.FARMLAND, 1, new ModelIdentifier("farmland", "moisture1"));
+        this.modelShaper.register(Blocks.FARMLAND, 2, new ModelIdentifier("farmland", "moisture2"));
+        this.modelShaper.register(Blocks.FARMLAND, 3, new ModelIdentifier("farmland", "moisture3"));
+        this.modelShaper.register(Blocks.FARMLAND, 4, new ModelIdentifier("farmland", "moisture4"));
+        this.modelShaper.register(Blocks.FARMLAND, 5, new ModelIdentifier("farmland", "moisture5"));
+        this.modelShaper.register(Blocks.FARMLAND, 6, new ModelIdentifier("farmland", "moisture6"));
+        this.modelShaper.register(Blocks.FARMLAND, 7, new ModelIdentifier("farmland", "moisture7"));
         this.modelShaper.register(Blocks.RED_MUSHROOM, 0, new ModelIdentifier("red_mushroom"));
         this.modelShaper.register(Blocks.BROWN_MUSHROOM, 0, new ModelIdentifier("brown_mushroom"));
-        this.modelShaper.register(Blocks.SAPLING, 0, new ModelIdentifier("sapling", "oak_stage0"));
-        this.modelShaper.register(Blocks.SAPLING, 1, new ModelIdentifier("sapling", "spruce_stage0"));
-        this.modelShaper.register(Blocks.SAPLING, 2, new ModelIdentifier("sapling", "birch_stage0"));
-        this.modelShaper.register(Blocks.SAPLING, 3, new ModelIdentifier("sapling", "jungle_stage0"));
-        this.modelShaper.register(Blocks.SAPLING, 4, new ModelIdentifier("sapling", "acacia_stage0"));
-        this.modelShaper.register(Blocks.SAPLING, 5, new ModelIdentifier("sapling", "dark_oak_stage0"));
-        this.modelShaper.register(Blocks.SAPLING, 8, new ModelIdentifier("sapling", "oak_stage1"));
-        this.modelShaper.register(Blocks.SAPLING, 9, new ModelIdentifier("sapling", "spruce_stage1"));
-        this.modelShaper.register(Blocks.SAPLING, 10, new ModelIdentifier("sapling", "birch_stage1"));
-        this.modelShaper.register(Blocks.SAPLING, 11, new ModelIdentifier("sapling", "jungle_stage1"));
-        this.modelShaper.register(Blocks.SAPLING, 12, new ModelIdentifier("sapling", "acacia_stage1"));
-        this.modelShaper.register(Blocks.SAPLING, 13, new ModelIdentifier("sapling", "dark_oak_stage1"));
-        this.modelShaper.register(Blocks.DEADBUSH, 0, new ModelIdentifier("deadbush"));
+        this.modelShaper.register(Blocks.SAPLING, 0, new ModelIdentifier("oak_sapling", "stage0"));
+        this.modelShaper.register(Blocks.SAPLING, 8, new ModelIdentifier("oak_sapling", "stage1"));
+        this.modelShaper.register(Blocks.SAPLING, 1, new ModelIdentifier("spruce_sapling", "stage0"));
+        this.modelShaper.register(Blocks.SAPLING, 9, new ModelIdentifier("spruce_sapling", "stage1"));
+        this.modelShaper.register(Blocks.SAPLING, 2, new ModelIdentifier("birch_sapling", "stage0"));
+        this.modelShaper.register(Blocks.SAPLING, 10, new ModelIdentifier("birch_sapling", "stage1"));
+        this.modelShaper.register(Blocks.SAPLING, 3, new ModelIdentifier("jungle_sapling", "stage0"));
+        this.modelShaper.register(Blocks.SAPLING, 11, new ModelIdentifier("jungle_sapling", "stage1"));
+        this.modelShaper.register(Blocks.SAPLING, 4, new ModelIdentifier("acacia_sapling", "stage0"));
+        this.modelShaper.register(Blocks.SAPLING, 12, new ModelIdentifier("acacia_sapling", "stage1"));
+        this.modelShaper.register(Blocks.SAPLING, 5, new ModelIdentifier("dark_oak_sapling", "stage0"));
+        this.modelShaper.register(Blocks.SAPLING, 13, new ModelIdentifier("dark_oak_sapling", "stage1"));
+        this.modelShaper.register(Blocks.DEADBUSH, 0, new ModelIdentifier("dead_bush"));
         this.modelShaper.register(Blocks.WEB, 0, new ModelIdentifier("web"));
-        this.modelShaper.register(Blocks.RED_FLOWER, 0, new ModelIdentifier("red_flower", "rose"));
-        this.modelShaper.register(Blocks.RED_FLOWER, 1, new ModelIdentifier("red_flower", "orchid"));
-        this.modelShaper.register(Blocks.RED_FLOWER, 2, new ModelIdentifier("red_flower", "allium"));
-        this.modelShaper.register(Blocks.RED_FLOWER, 3, new ModelIdentifier("red_flower", "houstonia"));
-        this.modelShaper.register(Blocks.RED_FLOWER, 4, new ModelIdentifier("red_flower", "tulip_red"));
-        this.modelShaper.register(Blocks.RED_FLOWER, 5, new ModelIdentifier("red_flower", "tulip_orange"));
-        this.modelShaper.register(Blocks.RED_FLOWER, 6, new ModelIdentifier("red_flower", "tulip_white"));
-        this.modelShaper.register(Blocks.RED_FLOWER, 7, new ModelIdentifier("red_flower", "tulip_pink"));
-        this.modelShaper.register(Blocks.RED_FLOWER, 8, new ModelIdentifier("red_flower", "daisy"));
-        this.modelShaper.register(Blocks.YELLOW_FLOWER, 0, new ModelIdentifier("yellow_flower", "dandelion"));
-        this.modelShaper.register(Blocks.TALLGRASS, 0, new ModelIdentifier("tallgrass", "dead_bush"));
-        this.modelShaper.register(Blocks.TALLGRASS, 1, new ModelIdentifier("tallgrass", "tallgrass"));
-        this.modelShaper.register(Blocks.TALLGRASS, 2, new ModelIdentifier("tallgrass", "fern"));
-        this.modelShaper.register(Blocks.GRASS, 0, new ModelIdentifier("grass"));
-        this.modelShaper.register(Blocks.LEAVES, 0, new ModelIdentifier("leaves", "oak"));
-        this.modelShaper.register(Blocks.LEAVES, 1, new ModelIdentifier("leaves", "spruce"));
-        this.modelShaper.register(Blocks.LEAVES, 2, new ModelIdentifier("leaves", "birch"));
-        this.modelShaper.register(Blocks.LEAVES, 3, new ModelIdentifier("leaves", "jungle"));
-        this.modelShaper.register(Blocks.LEAVES, 4, new ModelIdentifier("leaves", "oak"));
-        this.modelShaper.register(Blocks.LEAVES, 5, new ModelIdentifier("leaves", "spruce"));
-        this.modelShaper.register(Blocks.LEAVES, 6, new ModelIdentifier("leaves", "birch"));
-        this.modelShaper.register(Blocks.LEAVES, 7, new ModelIdentifier("leaves", "jungle"));
-        this.modelShaper.register(Blocks.LEAVES, 8, new ModelIdentifier("leaves", "oak"));
-        this.modelShaper.register(Blocks.LEAVES, 9, new ModelIdentifier("leaves", "spruce"));
-        this.modelShaper.register(Blocks.LEAVES, 10, new ModelIdentifier("leaves", "birch"));
-        this.modelShaper.register(Blocks.LEAVES, 11, new ModelIdentifier("leaves", "jungle"));
-        this.modelShaper.register(Blocks.LEAVES, 12, new ModelIdentifier("leaves", "oak"));
-        this.modelShaper.register(Blocks.LEAVES, 13, new ModelIdentifier("leaves", "spruce"));
-        this.modelShaper.register(Blocks.LEAVES, 14, new ModelIdentifier("leaves", "birch"));
-        this.modelShaper.register(Blocks.LEAVES, 15, new ModelIdentifier("leaves", "jungle"));
-        this.modelShaper.register(Blocks.LEAVES2, 0, new ModelIdentifier("leaves2", "acacia"));
-        this.modelShaper.register(Blocks.LEAVES2, 1, new ModelIdentifier("leaves2", "dark_oak"));
-        this.modelShaper.register(Blocks.LEAVES2, 4, new ModelIdentifier("leaves2", "acacia"));
-        this.modelShaper.register(Blocks.LEAVES2, 5, new ModelIdentifier("leaves2", "dark_oak"));
-        this.modelShaper.register(Blocks.LEAVES2, 8, new ModelIdentifier("leaves2", "acacia"));
-        this.modelShaper.register(Blocks.LEAVES2, 9, new ModelIdentifier("leaves2", "dark_oak"));
-        this.modelShaper.register(Blocks.LEAVES2, 12, new ModelIdentifier("leaves2", "acacia"));
-        this.modelShaper.register(Blocks.LEAVES2, 13, new ModelIdentifier("leaves2", "dark_oak"));
+        this.modelShaper.register(Blocks.RED_FLOWER, 0, new ModelIdentifier("poppy"));
+        this.modelShaper.register(Blocks.RED_FLOWER, 1, new ModelIdentifier("orchid"));
+        this.modelShaper.register(Blocks.RED_FLOWER, 2, new ModelIdentifier("allium"));
+        this.modelShaper.register(Blocks.RED_FLOWER, 3, new ModelIdentifier("houstonia"));
+        this.modelShaper.register(Blocks.RED_FLOWER, 4, new ModelIdentifier("red_tulip"));
+        this.modelShaper.register(Blocks.RED_FLOWER, 5, new ModelIdentifier("orange_tulip"));
+        this.modelShaper.register(Blocks.RED_FLOWER, 6, new ModelIdentifier("white_tulip"));
+        this.modelShaper.register(Blocks.RED_FLOWER, 7, new ModelIdentifier("pink_tulip"));
+        this.modelShaper.register(Blocks.RED_FLOWER, 8, new ModelIdentifier("daisy"));
+        this.modelShaper.register(Blocks.YELLOW_FLOWER, 0, new ModelIdentifier("dandelion"));
+        this.modelShaper.register(Blocks.TALLGRASS, 0, new ModelIdentifier("dead_bush"));
+        this.modelShaper.register(Blocks.TALLGRASS, 1, new ModelIdentifier("tall_grass"));
+        this.modelShaper.register(Blocks.TALLGRASS, 2, new ModelIdentifier("fern"));
+        this.modelShaper.register(Blocks.LEAVES, 0, new ModelIdentifier("oak_leaves"));
+        this.modelShaper.register(Blocks.LEAVES, 4, new ModelIdentifier("oak_leaves"));
+        this.modelShaper.register(Blocks.LEAVES, 8, new ModelIdentifier("oak_leaves"));
+        this.modelShaper.register(Blocks.LEAVES, 12, new ModelIdentifier("oak_leaves"));
+        this.modelShaper.register(Blocks.LEAVES, 1, new ModelIdentifier("spruce_leaves"));
+        this.modelShaper.register(Blocks.LEAVES, 5, new ModelIdentifier("spruce_leaves"));
+        this.modelShaper.register(Blocks.LEAVES, 9, new ModelIdentifier("spruce_leaves"));
+        this.modelShaper.register(Blocks.LEAVES, 13, new ModelIdentifier("spruce_leaves"));
+        this.modelShaper.register(Blocks.LEAVES, 2, new ModelIdentifier("birch_leaves"));
+        this.modelShaper.register(Blocks.LEAVES, 6, new ModelIdentifier("birch_leaves"));
+        this.modelShaper.register(Blocks.LEAVES, 10, new ModelIdentifier("birch_leaves"));
+        this.modelShaper.register(Blocks.LEAVES, 14, new ModelIdentifier("birch_leaves"));
+        this.modelShaper.register(Blocks.LEAVES, 3, new ModelIdentifier("jungle_leaves"));
+        this.modelShaper.register(Blocks.LEAVES, 7, new ModelIdentifier("jungle_leaves"));
+        this.modelShaper.register(Blocks.LEAVES, 11, new ModelIdentifier("jungle_leaves"));
+        this.modelShaper.register(Blocks.LEAVES, 15, new ModelIdentifier("jungle_leaves"));
+        this.modelShaper.register(Blocks.LEAVES2, 0, new ModelIdentifier("acacia_leaves"));
+        this.modelShaper.register(Blocks.LEAVES2, 4, new ModelIdentifier("acacia_leaves"));
+        this.modelShaper.register(Blocks.LEAVES2, 8, new ModelIdentifier("acacia_leaves"));
+        this.modelShaper.register(Blocks.LEAVES2, 12, new ModelIdentifier("acacia_leaves"));
+        this.modelShaper.register(Blocks.LEAVES2, 1, new ModelIdentifier("dark_oak_leaves"));
+        this.modelShaper.register(Blocks.LEAVES2, 5, new ModelIdentifier("dark_oak_leaves"));
+        this.modelShaper.register(Blocks.LEAVES2, 9, new ModelIdentifier("dark_oak_leaves"));
+        this.modelShaper.register(Blocks.LEAVES2, 13, new ModelIdentifier("dark_oak_leaves"));
         this.modelShaper.register(Blocks.BREWING_STAND, 0, new ModelIdentifier("brewing_stand", "empty"));
         this.modelShaper.register(Blocks.BREWING_STAND, 1, new ModelIdentifier("brewing_stand", "bottles_1"));
         this.modelShaper.register(Blocks.BREWING_STAND, 2, new ModelIdentifier("brewing_stand", "bottles_2"));
-        this.modelShaper.register(Blocks.BREWING_STAND, 3, new ModelIdentifier("brewing_stand", "bottles_3"));
-        this.modelShaper.register(Blocks.BREWING_STAND, 4, new ModelIdentifier("brewing_stand", "bottles_12"));
+        this.modelShaper.register(Blocks.BREWING_STAND, 3, new ModelIdentifier("brewing_stand", "bottles_12"));
+        this.modelShaper.register(Blocks.BREWING_STAND, 4, new ModelIdentifier("brewing_stand", "bottles_3"));
         this.modelShaper.register(Blocks.BREWING_STAND, 5, new ModelIdentifier("brewing_stand", "bottles_13"));
         this.modelShaper.register(Blocks.BREWING_STAND, 6, new ModelIdentifier("brewing_stand", "bottles_23"));
         this.modelShaper.register(Blocks.BREWING_STAND, 7, new ModelIdentifier("brewing_stand", "bottles_123"));
@@ -301,35 +289,35 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         this.modelShaper.register(Blocks.HOPPER, 11, new ModelIdentifier("hopper", "south"));
         this.modelShaper.register(Blocks.HOPPER, 12, new ModelIdentifier("hopper", "west"));
         this.modelShaper.register(Blocks.HOPPER, 13, new ModelIdentifier("hopper", "east"));
-        this.modelShaper.register(Blocks.QUARTZ_BLOCK, 0, new ModelIdentifier("quartz_block", "normal"));
-        this.modelShaper.register(Blocks.QUARTZ_BLOCK, 1, new ModelIdentifier("quartz_block", "chiseled"));
-        this.modelShaper.register(Blocks.QUARTZ_BLOCK, 2, new ModelIdentifier("quartz_block", "upright"));
-        this.modelShaper.register(Blocks.QUARTZ_BLOCK, 3, new ModelIdentifier("quartz_block", "side_e"));
-        this.modelShaper.register(Blocks.QUARTZ_BLOCK, 4, new ModelIdentifier("quartz_block", "side_n"));
-        this.modelShaper.register(Blocks.LOG, 0, new ModelIdentifier("log", "upright"));
-        this.modelShaper.register(Blocks.LOG, 1, new ModelIdentifier("log", "upright"));
-        this.modelShaper.register(Blocks.LOG, 2, new ModelIdentifier("log", "upright"));
-        this.modelShaper.register(Blocks.LOG, 3, new ModelIdentifier("log", "upright"));
-        this.modelShaper.register(Blocks.LOG, 4, new ModelIdentifier("log", "side_e"));
-        this.modelShaper.register(Blocks.LOG, 5, new ModelIdentifier("log", "side_e"));
-        this.modelShaper.register(Blocks.LOG, 6, new ModelIdentifier("log", "side_e"));
-        this.modelShaper.register(Blocks.LOG, 7, new ModelIdentifier("log", "side_e"));
-        this.modelShaper.register(Blocks.LOG, 8, new ModelIdentifier("log", "side_n"));
-        this.modelShaper.register(Blocks.LOG, 9, new ModelIdentifier("log", "side_n"));
-        this.modelShaper.register(Blocks.LOG, 10, new ModelIdentifier("log", "side_n"));
-        this.modelShaper.register(Blocks.LOG, 11, new ModelIdentifier("log", "side_n"));
-        this.modelShaper.register(Blocks.LOG, 12, new ModelIdentifier("log", "all_bark"));
-        this.modelShaper.register(Blocks.LOG, 13, new ModelIdentifier("log", "all_bark"));
-        this.modelShaper.register(Blocks.LOG, 14, new ModelIdentifier("log", "all_bark"));
-        this.modelShaper.register(Blocks.LOG, 15, new ModelIdentifier("log", "all_bark"));
-        this.modelShaper.register(Blocks.LOG2, 0, new ModelIdentifier("log2", "upright"));
-        this.modelShaper.register(Blocks.LOG2, 1, new ModelIdentifier("log2", "upright"));
-        this.modelShaper.register(Blocks.LOG2, 4, new ModelIdentifier("log2", "side_e"));
-        this.modelShaper.register(Blocks.LOG2, 5, new ModelIdentifier("log2", "side_e"));
-        this.modelShaper.register(Blocks.LOG2, 8, new ModelIdentifier("log2", "side_n"));
-        this.modelShaper.register(Blocks.LOG2, 9, new ModelIdentifier("log2", "side_n"));
-        this.modelShaper.register(Blocks.LOG2, 12, new ModelIdentifier("log2", "all_bark"));
-        this.modelShaper.register(Blocks.LOG2, 13, new ModelIdentifier("log2", "all_bark"));
+        this.modelShaper.register(Blocks.QUARTZ_BLOCK, QuartzBlock__Variant.DEFAULT.getId(), new ModelIdentifier("quartz_block", "normal"));
+        this.modelShaper.register(Blocks.QUARTZ_BLOCK, QuartzBlock__Variant.CHISELED.getId(), new ModelIdentifier("quartz_block", "chiseled"));
+        this.modelShaper.register(Blocks.QUARTZ_BLOCK, QuartzBlock__Variant.LINES_Y.getId(), new ModelIdentifier("quartz_block", "upright"));
+        this.modelShaper.register(Blocks.QUARTZ_BLOCK, QuartzBlock__Variant.LINES_X.getId(), new ModelIdentifier("quartz_block", "side_e"));
+        this.modelShaper.register(Blocks.QUARTZ_BLOCK, QuartzBlock__Variant.LINES_Z.getId(), new ModelIdentifier("quartz_block", "side_n"));
+        this.modelShaper.register(Blocks.LOG, 0, new ModelIdentifier("oak_log", "upright"));
+        this.modelShaper.register(Blocks.LOG, 4, new ModelIdentifier("oak_log", "side_e"));
+        this.modelShaper.register(Blocks.LOG, 8, new ModelIdentifier("oak_log", "side_n"));
+        this.modelShaper.register(Blocks.LOG, 12, new ModelIdentifier("oak_log", "all_bark"));
+        this.modelShaper.register(Blocks.LOG, 1, new ModelIdentifier("spruce_log", "upright"));
+        this.modelShaper.register(Blocks.LOG, 5, new ModelIdentifier("spruce_log", "side_e"));
+        this.modelShaper.register(Blocks.LOG, 9, new ModelIdentifier("spruce_log", "side_n"));
+        this.modelShaper.register(Blocks.LOG, 13, new ModelIdentifier("spruce_log", "all_bark"));
+        this.modelShaper.register(Blocks.LOG, 2, new ModelIdentifier("birch_log", "upright"));
+        this.modelShaper.register(Blocks.LOG, 6, new ModelIdentifier("birch_log", "side_e"));
+        this.modelShaper.register(Blocks.LOG, 10, new ModelIdentifier("birch_log", "side_n"));
+        this.modelShaper.register(Blocks.LOG, 14, new ModelIdentifier("birch_log", "all_bark"));
+        this.modelShaper.register(Blocks.LOG, 3, new ModelIdentifier("jungle_log", "upright"));
+        this.modelShaper.register(Blocks.LOG, 7, new ModelIdentifier("jungle_log", "side_e"));
+        this.modelShaper.register(Blocks.LOG, 11, new ModelIdentifier("jungle_log", "side_n"));
+        this.modelShaper.register(Blocks.LOG, 15, new ModelIdentifier("jungle_log", "all_bark"));
+        this.modelShaper.register(Blocks.LOG2, 0, new ModelIdentifier("acacia_log", "upright"));
+        this.modelShaper.register(Blocks.LOG2, 4, new ModelIdentifier("acacia_log", "side_e"));
+        this.modelShaper.register(Blocks.LOG2, 8, new ModelIdentifier("acacia_log", "side_n"));
+        this.modelShaper.register(Blocks.LOG2, 12, new ModelIdentifier("acacia_log", "all_bark"));
+        this.modelShaper.register(Blocks.LOG2, 1, new ModelIdentifier("dark_oak_log", "upright"));
+        this.modelShaper.register(Blocks.LOG2, 5, new ModelIdentifier("dark_oak_log", "side_e"));
+        this.modelShaper.register(Blocks.LOG2, 9, new ModelIdentifier("dark_oak_log", "side_n"));
+        this.modelShaper.register(Blocks.LOG2, 13, new ModelIdentifier("dark_oak_log", "all_bark"));
         this.modelShaper.register(Blocks.HAY, 0, new ModelIdentifier("hay_block", "upright"));
         this.modelShaper.register(Blocks.HAY, 1, new ModelIdentifier("hay_block", "upright"));
         this.modelShaper.register(Blocks.HAY, 2, new ModelIdentifier("hay_block", "upright"));
@@ -370,15 +358,15 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         this.modelShaper.register(Blocks.ANVIL, 9, new ModelIdentifier("anvil", "very_damaged_w"));
         this.modelShaper.register(Blocks.ANVIL, 10, new ModelIdentifier("anvil", "very_damaged_n"));
         this.modelShaper.register(Blocks.ANVIL, 11, new ModelIdentifier("anvil", "very_damaged_e"));
-        this.modelShaper.register(Blocks.PLANKS, 0, new ModelIdentifier("planks", "oak"));
-        this.modelShaper.register(Blocks.PLANKS, 1, new ModelIdentifier("planks", "spruce"));
-        this.modelShaper.register(Blocks.PLANKS, 2, new ModelIdentifier("planks", "birch"));
-        this.modelShaper.register(Blocks.PLANKS, 3, new ModelIdentifier("planks", "jungle"));
-        this.modelShaper.register(Blocks.PLANKS, 4, new ModelIdentifier("planks", "acacia"));
-        this.modelShaper.register(Blocks.PLANKS, 5, new ModelIdentifier("planks", "dark_oak"));
+        this.modelShaper.register(Blocks.PLANKS, 0, new ModelIdentifier("oak_planks"));
+        this.modelShaper.register(Blocks.PLANKS, 1, new ModelIdentifier("spruce_planks"));
+        this.modelShaper.register(Blocks.PLANKS, 2, new ModelIdentifier("birch_planks"));
+        this.modelShaper.register(Blocks.PLANKS, 3, new ModelIdentifier("jungle_planks"));
+        this.modelShaper.register(Blocks.PLANKS, 4, new ModelIdentifier("acacia_planks"));
+        this.modelShaper.register(Blocks.PLANKS, 5, new ModelIdentifier("dark_oak_planks"));
         this.modelShaper.register(Blocks.BEDROCK, 0, new ModelIdentifier("bedrock"));
-        this.modelShaper.register(Blocks.SAND, 0, new ModelIdentifier("sand", "normal"));
-        this.modelShaper.register(Blocks.SAND, 1, new ModelIdentifier("sand", "red"));
+        this.modelShaper.register(Blocks.SAND, 0, new ModelIdentifier("sand"));
+        this.modelShaper.register(Blocks.SAND, 1, new ModelIdentifier("red_sand"));
         this.modelShaper.register(Blocks.DISPENSER, 0, new ModelIdentifier("dispenser", "down"));
         this.modelShaper.register(Blocks.DISPENSER, 1, new ModelIdentifier("dispenser", "up"));
         this.modelShaper.register(Blocks.DISPENSER, 2, new ModelIdentifier("dispenser", "north"));
@@ -415,7 +403,6 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         this.modelShaper.register(Blocks.PISTON, 11, new ModelIdentifier("piston", "extended_south"));
         this.modelShaper.register(Blocks.PISTON, 12, new ModelIdentifier("piston", "extended_west"));
         this.modelShaper.register(Blocks.PISTON, 13, new ModelIdentifier("piston", "extended_east"));
-        this.modelShaper.register(Blocks.PISTON, new ModelIdentifier("piston", "inventory"));
         this.modelShaper.register(Blocks.STICKY_PISTON, 0, new ModelIdentifier("sticky_piston", "down"));
         this.modelShaper.register(Blocks.STICKY_PISTON, 1, new ModelIdentifier("sticky_piston", "up"));
         this.modelShaper.register(Blocks.STICKY_PISTON, 2, new ModelIdentifier("sticky_piston", "north"));
@@ -428,7 +415,6 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         this.modelShaper.register(Blocks.STICKY_PISTON, 11, new ModelIdentifier("sticky_piston", "extended_south"));
         this.modelShaper.register(Blocks.STICKY_PISTON, 12, new ModelIdentifier("sticky_piston", "extended_west"));
         this.modelShaper.register(Blocks.STICKY_PISTON, 13, new ModelIdentifier("sticky_piston", "extended_east"));
-        this.modelShaper.register(Blocks.STICKY_PISTON, new ModelIdentifier("sticky_piston", "inventory"));
         this.modelShaper.register(Blocks.DROPPER, 0, new ModelIdentifier("dropper", "down"));
         this.modelShaper.register(Blocks.DROPPER, 1, new ModelIdentifier("dropper", "up"));
         this.modelShaper.register(Blocks.DROPPER, 2, new ModelIdentifier("dropper", "north"));
@@ -475,23 +461,27 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         this.modelShaper.register(Blocks.LIT_PUMPKIN, 1, new ModelIdentifier("lit_pumpkin", "west"));
         this.modelShaper.register(Blocks.LIT_PUMPKIN, 2, new ModelIdentifier("lit_pumpkin", "north"));
         this.modelShaper.register(Blocks.LIT_PUMPKIN, 3, new ModelIdentifier("lit_pumpkin", "east"));
-        this.modelShaper.register(Blocks.STONE_BRICKS, 0, new ModelIdentifier("stonebrick", "normal"));
-        this.modelShaper.register(Blocks.STONE_BRICKS, 1, new ModelIdentifier("stonebrick", "mossy"));
-        this.modelShaper.register(Blocks.STONE_BRICKS, 2, new ModelIdentifier("stonebrick", "cracked"));
-        this.modelShaper.register(Blocks.STONE_BRICKS, 3, new ModelIdentifier("stonebrick", "chiseled"));
-        this.modelShaper.register(Blocks.SANDSTONE, 0, new ModelIdentifier("sandstone", "normal"));
-        this.modelShaper.register(Blocks.SANDSTONE, 1, new ModelIdentifier("sandstone", "chiseled"));
-        this.modelShaper.register(Blocks.SANDSTONE, 2, new ModelIdentifier("sandstone", "smooth"));
-        this.modelShaper.register(Blocks.DIRT, 0, new ModelIdentifier("dirt", "dirt"));
-        this.modelShaper.register(Blocks.DIRT, 1, new ModelIdentifier("dirt", "dirt"));
-        this.modelShaper.register(Blocks.DIRT, 2, new ModelIdentifier("dirt", "podzol"));
-        this.modelShaper.register(Blocks.STONE, 0, new ModelIdentifier("stone", "stone"));
-        this.modelShaper.register(Blocks.STONE, 1, new ModelIdentifier("stone", "granite"));
-        this.modelShaper.register(Blocks.STONE, 2, new ModelIdentifier("stone", "granite_smooth"));
-        this.modelShaper.register(Blocks.STONE, 3, new ModelIdentifier("stone", "diorite"));
-        this.modelShaper.register(Blocks.STONE, 4, new ModelIdentifier("stone", "diorite_smooth"));
-        this.modelShaper.register(Blocks.STONE, 5, new ModelIdentifier("stone", "andesite"));
-        this.modelShaper.register(Blocks.STONE, 6, new ModelIdentifier("stone", "andesite_smooth"));
+        this.modelShaper.register(Blocks.STONE_BRICKS, 0, new ModelIdentifier("stonebrick"));
+        this.modelShaper.register(Blocks.STONE_BRICKS, 1, new ModelIdentifier("mossy_stonebrick"));
+        this.modelShaper.register(Blocks.STONE_BRICKS, 2, new ModelIdentifier("cracked_stonebrick"));
+        this.modelShaper.register(Blocks.STONE_BRICKS, 3, new ModelIdentifier("chiseled_stonebrick"));
+        this.modelShaper.register(Blocks.SANDSTONE, 0, new ModelIdentifier("sandstone"));
+        this.modelShaper.register(Blocks.SANDSTONE, 1, new ModelIdentifier("chiseled_sandstone"));
+        this.modelShaper.register(Blocks.SANDSTONE, 2, new ModelIdentifier("smooth_sandstone"));
+        this.modelShaper.register(Blocks.PRISMARINE, 0, new ModelIdentifier("prismarine_rough"));
+        this.modelShaper.register(Blocks.PRISMARINE, 1, new ModelIdentifier("prismarine_bricks"));
+        this.modelShaper.register(Blocks.PRISMARINE, 2, new ModelIdentifier("prismarine_dark"));
+        this.modelShaper.register(Blocks.DIRT, 0, new ModelIdentifier("dirt"));
+        this.modelShaper.register(Blocks.DIRT, 1, new ModelIdentifier("coarse_dirt"));
+        this.modelShaper.register(Blocks.DIRT, 2, new ModelIdentifier("podzol"));
+        this.modelShaper.register(Blocks.SEA_LANTERN, 0, new ModelIdentifier("sea_lantern"));
+        this.modelShaper.register(Blocks.STONE, 0, new ModelIdentifier("stone"));
+        this.modelShaper.register(Blocks.STONE, 1, new ModelIdentifier("granite"));
+        this.modelShaper.register(Blocks.STONE, 2, new ModelIdentifier("granite_smooth"));
+        this.modelShaper.register(Blocks.STONE, 3, new ModelIdentifier("diorite"));
+        this.modelShaper.register(Blocks.STONE, 4, new ModelIdentifier("diorite_smooth"));
+        this.modelShaper.register(Blocks.STONE, 5, new ModelIdentifier("andesite"));
+        this.modelShaper.register(Blocks.STONE, 6, new ModelIdentifier("andesite_smooth"));
         this.modelShaper.register(Blocks.CAKE, 0, new ModelIdentifier("cake", "uneaten"));
         this.modelShaper.register(Blocks.CAKE, 1, new ModelIdentifier("cake", "slice1"));
         this.modelShaper.register(Blocks.CAKE, 2, new ModelIdentifier("cake", "slice2"));
@@ -514,7 +504,8 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         this.modelShaper.register(Blocks.LAPIS_BLOCK, 0, new ModelIdentifier("lapis_block"));
         this.modelShaper.register(Blocks.EMERALD_ORE, 0, new ModelIdentifier("emerald_ore"));
         this.modelShaper.register(Blocks.EMERALD_BLOCK, 0, new ModelIdentifier("emerald_block"));
-        this.modelShaper.register(Blocks.SPONGE, 0, new ModelIdentifier("sponge"));
+        this.modelShaper.register(Blocks.SPONGE, 0, new ModelIdentifier("sponge", "dry"));
+        this.modelShaper.register(Blocks.SPONGE, 1, new ModelIdentifier("sponge", "wet"));
         this.modelShaper.register(Blocks.GLASS, 0, new ModelIdentifier("glass"));
         this.modelShaper.register(Blocks.NOTEBLOCK, 0, new ModelIdentifier("noteblock"));
         this.modelShaper.register(Blocks.BRICKS, 0, new ModelIdentifier("brick_block"));
@@ -633,7 +624,6 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         this.modelShaper.register(Blocks.STONE_BUTTON, 3, new ModelIdentifier("stone_button", "south"));
         this.modelShaper.register(Blocks.STONE_BUTTON, 4, new ModelIdentifier("stone_button", "north"));
         this.modelShaper.register(Blocks.STONE_BUTTON, 5, new ModelIdentifier("stone_button", "up"));
-        this.modelShaper.register(Blocks.STONE_BUTTON, 6, new ModelIdentifier("stone_button", "inventory"));
         this.modelShaper.register(Blocks.STONE_BUTTON, 8, new ModelIdentifier("stone_button", "pressed_down"));
         this.modelShaper.register(Blocks.STONE_BUTTON, 9, new ModelIdentifier("stone_button", "pressed_east"));
         this.modelShaper.register(Blocks.STONE_BUTTON, 10, new ModelIdentifier("stone_button", "pressed_west"));
@@ -646,13 +636,38 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         this.modelShaper.register(Blocks.WOODEN_BUTTON, 3, new ModelIdentifier("wooden_button", "south"));
         this.modelShaper.register(Blocks.WOODEN_BUTTON, 4, new ModelIdentifier("wooden_button", "north"));
         this.modelShaper.register(Blocks.WOODEN_BUTTON, 5, new ModelIdentifier("wooden_button", "up"));
-        this.modelShaper.register(Blocks.WOODEN_BUTTON, 6, new ModelIdentifier("wooden_button", "inventory"));
         this.modelShaper.register(Blocks.WOODEN_BUTTON, 8, new ModelIdentifier("wooden_button", "pressed_down"));
         this.modelShaper.register(Blocks.WOODEN_BUTTON, 9, new ModelIdentifier("wooden_button", "pressed_east"));
         this.modelShaper.register(Blocks.WOODEN_BUTTON, 10, new ModelIdentifier("wooden_button", "pressed_west"));
         this.modelShaper.register(Blocks.WOODEN_BUTTON, 11, new ModelIdentifier("wooden_button", "pressed_south"));
         this.modelShaper.register(Blocks.WOODEN_BUTTON, 12, new ModelIdentifier("wooden_button", "pressed_north"));
         this.modelShaper.register(Blocks.WOODEN_BUTTON, 13, new ModelIdentifier("wooden_button", "pressed_up"));
+        this.modelShaper.register(Blocks.BROWN_MUSHROOM_BLOCK, 0, new ModelIdentifier("brown_mushroom_block", "cap_all"));
+        this.modelShaper.register(Blocks.BROWN_MUSHROOM_BLOCK, 1, new ModelIdentifier("brown_mushroom_block", "nw"));
+        this.modelShaper.register(Blocks.BROWN_MUSHROOM_BLOCK, 2, new ModelIdentifier("brown_mushroom_block", "n"));
+        this.modelShaper.register(Blocks.BROWN_MUSHROOM_BLOCK, 3, new ModelIdentifier("brown_mushroom_block", "ne"));
+        this.modelShaper.register(Blocks.BROWN_MUSHROOM_BLOCK, 4, new ModelIdentifier("brown_mushroom_block", "w"));
+        this.modelShaper.register(Blocks.BROWN_MUSHROOM_BLOCK, 5, new ModelIdentifier("brown_mushroom_block", "c"));
+        this.modelShaper.register(Blocks.BROWN_MUSHROOM_BLOCK, 6, new ModelIdentifier("brown_mushroom_block", "e"));
+        this.modelShaper.register(Blocks.BROWN_MUSHROOM_BLOCK, 7, new ModelIdentifier("brown_mushroom_block", "sw"));
+        this.modelShaper.register(Blocks.BROWN_MUSHROOM_BLOCK, 8, new ModelIdentifier("brown_mushroom_block", "s"));
+        this.modelShaper.register(Blocks.BROWN_MUSHROOM_BLOCK, 9, new ModelIdentifier("brown_mushroom_block", "se"));
+        this.modelShaper.register(Blocks.BROWN_MUSHROOM_BLOCK, 10, new ModelIdentifier("brown_mushroom_block", "stem"));
+        this.modelShaper.register(Blocks.BROWN_MUSHROOM_BLOCK, 14, new ModelIdentifier("brown_mushroom_block", "cap_all"));
+        this.modelShaper.register(Blocks.BROWN_MUSHROOM_BLOCK, 15, new ModelIdentifier("brown_mushroom_block", "stem_all"));
+        this.modelShaper.register(Blocks.RED_MUSHROOM_BLOCK, 0, new ModelIdentifier("red_mushroom_block", "cap_all"));
+        this.modelShaper.register(Blocks.RED_MUSHROOM_BLOCK, 1, new ModelIdentifier("red_mushroom_block", "nw"));
+        this.modelShaper.register(Blocks.RED_MUSHROOM_BLOCK, 2, new ModelIdentifier("red_mushroom_block", "n"));
+        this.modelShaper.register(Blocks.RED_MUSHROOM_BLOCK, 3, new ModelIdentifier("red_mushroom_block", "ne"));
+        this.modelShaper.register(Blocks.RED_MUSHROOM_BLOCK, 4, new ModelIdentifier("red_mushroom_block", "w"));
+        this.modelShaper.register(Blocks.RED_MUSHROOM_BLOCK, 5, new ModelIdentifier("red_mushroom_block", "c"));
+        this.modelShaper.register(Blocks.RED_MUSHROOM_BLOCK, 6, new ModelIdentifier("red_mushroom_block", "e"));
+        this.modelShaper.register(Blocks.RED_MUSHROOM_BLOCK, 7, new ModelIdentifier("red_mushroom_block", "sw"));
+        this.modelShaper.register(Blocks.RED_MUSHROOM_BLOCK, 8, new ModelIdentifier("red_mushroom_block", "s"));
+        this.modelShaper.register(Blocks.RED_MUSHROOM_BLOCK, 9, new ModelIdentifier("red_mushroom_block", "se"));
+        this.modelShaper.register(Blocks.RED_MUSHROOM_BLOCK, 10, new ModelIdentifier("red_mushroom_block", "stem"));
+        this.modelShaper.register(Blocks.RED_MUSHROOM_BLOCK, 14, new ModelIdentifier("red_mushroom_block", "cap_all"));
+        this.modelShaper.register(Blocks.RED_MUSHROOM_BLOCK, 15, new ModelIdentifier("red_mushroom_block", "stem_all"));
         this.modelShaper.register(Blocks.NETHER_PORTAL, new BlockRenderDispatcher__PortalModelProvider());
         this.modelShaper.register(Blocks.REDSTONE_WIRE, new BlockRenderDispatcher__RedstoneWireModelProvider());
         this.modelShaper.register(Blocks.TRIPWIRE_HOOK, new BlockRenderDispatcher__TripwireHookModelProvider());
@@ -666,7 +681,7 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         this.modelShaper.register(Blocks.MELON_STEM, new BlockRenderDispatcher__StemModelProvider(Blocks.MELON_STEM));
         this.modelShaper.register(Blocks.PUMPKIN_STEM, new BlockRenderDispatcher__StemModelProvider(Blocks.PUMPKIN_STEM));
         this.modelShaper.register(Blocks.LILY_PAD, new BlockRenderDispatcher__LilyPadModelProvider());
-        this.modelShaper.register(Blocks.STAINED_GLASS_PANE, new BlockRenderDispatcher__PaneModelProvider(Blocks.STAINED_GLASS_PANE));
+        this.modelShaper.register(Blocks.STAINED_GLASS_PANE, new BlockRenderDispatcher__StainedGlassPaneModelProvider(Blocks.STAINED_GLASS_PANE));
         this.modelShaper.register(Blocks.GLASS_PANE, new BlockRenderDispatcher__PaneModelProvider(Blocks.GLASS_PANE));
         this.modelShaper.register(Blocks.IRON_BARS, new BlockRenderDispatcher__PaneModelProvider(Blocks.IRON_BARS));
         this.modelShaper.register(Blocks.COBBLESTONE_WALL, new BlockRenderDispatcher__WallModelProvider());
@@ -675,6 +690,7 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         this.modelShaper.register(Blocks.FENCE_GATE, new BlockRenderDispatcher__FenceGateModelProvider());
         this.modelShaper.register(Blocks.FLOWER_POT, new BlockRenderDispatcher__FlowerPotModelProvider());
         this.modelShaper.register(Blocks.DOUBLE_PLANT, new BlockRenderDispatcher__DoublePlantModelProvider());
+        this.modelShaper.register(Blocks.GRASS, new BlockRenderDispatcher__GrassModelProvider());
         this.modelShaper.register(Blocks.OAK_STAIRS, new BlockRenderDispatcher__StairsModelProvider(Blocks.OAK_STAIRS));
         this.modelShaper.register(Blocks.STONE_STAIRS, new BlockRenderDispatcher__StairsModelProvider(Blocks.STONE_STAIRS));
         this.modelShaper.register(Blocks.BRICK_STAIRS, new BlockRenderDispatcher__StairsModelProvider(Blocks.BRICK_STAIRS));
@@ -687,13 +703,71 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         this.modelShaper.register(Blocks.QUARTZ_STAIRS, new BlockRenderDispatcher__StairsModelProvider(Blocks.QUARTZ_STAIRS));
         this.modelShaper.register(Blocks.ACACIA_STAIRS, new BlockRenderDispatcher__StairsModelProvider(Blocks.ACACIA_STAIRS));
         this.modelShaper.register(Blocks.DARK_OAK_STAIRS, new BlockRenderDispatcher__StairsModelProvider(Blocks.DARK_OAK_STAIRS));
-        this.registerColoredBlockModels(Blocks.WOOL, "wool");
-        this.registerColoredBlockModels(Blocks.STAINED_HARDENED_CLAY, "stained_hardened_clay");
-        this.registerColoredBlockModels(Blocks.STAINED_GLASS, "stained_glass");
-        this.registerColoredBlockModels(Blocks.CARPET, "carpet");
+        this.modelShaper.register(Blocks.WOOL, 0, new ModelIdentifier("white_wool"));
+        this.modelShaper.register(Blocks.WOOL, 1, new ModelIdentifier("orange_wool"));
+        this.modelShaper.register(Blocks.WOOL, 2, new ModelIdentifier("magenta_wool"));
+        this.modelShaper.register(Blocks.WOOL, 3, new ModelIdentifier("light_blue_wool"));
+        this.modelShaper.register(Blocks.WOOL, 4, new ModelIdentifier("yellow_wool"));
+        this.modelShaper.register(Blocks.WOOL, 5, new ModelIdentifier("lime_wool"));
+        this.modelShaper.register(Blocks.WOOL, 6, new ModelIdentifier("pink_wool"));
+        this.modelShaper.register(Blocks.WOOL, 7, new ModelIdentifier("gray_wool"));
+        this.modelShaper.register(Blocks.WOOL, 8, new ModelIdentifier("silver_wool"));
+        this.modelShaper.register(Blocks.WOOL, 9, new ModelIdentifier("cyan_wool"));
+        this.modelShaper.register(Blocks.WOOL, 10, new ModelIdentifier("purple_wool"));
+        this.modelShaper.register(Blocks.WOOL, 11, new ModelIdentifier("blue_wool"));
+        this.modelShaper.register(Blocks.WOOL, 12, new ModelIdentifier("brown_wool"));
+        this.modelShaper.register(Blocks.WOOL, 13, new ModelIdentifier("green_wool"));
+        this.modelShaper.register(Blocks.WOOL, 14, new ModelIdentifier("red_wool"));
+        this.modelShaper.register(Blocks.WOOL, 15, new ModelIdentifier("black_wool"));
+        this.modelShaper.register(Blocks.STAINED_HARDENED_CLAY, 0, new ModelIdentifier("white_stained_hardened_clay"));
+        this.modelShaper.register(Blocks.STAINED_HARDENED_CLAY, 1, new ModelIdentifier("orange_stained_hardened_clay"));
+        this.modelShaper.register(Blocks.STAINED_HARDENED_CLAY, 2, new ModelIdentifier("magenta_stained_hardened_clay"));
+        this.modelShaper.register(Blocks.STAINED_HARDENED_CLAY, 3, new ModelIdentifier("light_blue_stained_hardened_clay"));
+        this.modelShaper.register(Blocks.STAINED_HARDENED_CLAY, 4, new ModelIdentifier("yellow_stained_hardened_clay"));
+        this.modelShaper.register(Blocks.STAINED_HARDENED_CLAY, 5, new ModelIdentifier("lime_stained_hardened_clay"));
+        this.modelShaper.register(Blocks.STAINED_HARDENED_CLAY, 6, new ModelIdentifier("pink_stained_hardened_clay"));
+        this.modelShaper.register(Blocks.STAINED_HARDENED_CLAY, 7, new ModelIdentifier("gray_stained_hardened_clay"));
+        this.modelShaper.register(Blocks.STAINED_HARDENED_CLAY, 8, new ModelIdentifier("silver_stained_hardened_clay"));
+        this.modelShaper.register(Blocks.STAINED_HARDENED_CLAY, 9, new ModelIdentifier("cyan_stained_hardened_clay"));
+        this.modelShaper.register(Blocks.STAINED_HARDENED_CLAY, 10, new ModelIdentifier("purple_stained_hardened_clay"));
+        this.modelShaper.register(Blocks.STAINED_HARDENED_CLAY, 11, new ModelIdentifier("blue_stained_hardened_clay"));
+        this.modelShaper.register(Blocks.STAINED_HARDENED_CLAY, 12, new ModelIdentifier("brown_stained_hardened_clay"));
+        this.modelShaper.register(Blocks.STAINED_HARDENED_CLAY, 13, new ModelIdentifier("green_stained_hardened_clay"));
+        this.modelShaper.register(Blocks.STAINED_HARDENED_CLAY, 14, new ModelIdentifier("red_stained_hardened_clay"));
+        this.modelShaper.register(Blocks.STAINED_HARDENED_CLAY, 15, new ModelIdentifier("black_stained_hardened_clay"));
+        this.modelShaper.register(Blocks.STAINED_GLASS, 0, new ModelIdentifier("white_stained_glass"));
+        this.modelShaper.register(Blocks.STAINED_GLASS, 1, new ModelIdentifier("orange_stained_glass"));
+        this.modelShaper.register(Blocks.STAINED_GLASS, 2, new ModelIdentifier("magenta_stained_glass"));
+        this.modelShaper.register(Blocks.STAINED_GLASS, 3, new ModelIdentifier("light_blue_stained_glass"));
+        this.modelShaper.register(Blocks.STAINED_GLASS, 4, new ModelIdentifier("yellow_stained_glass"));
+        this.modelShaper.register(Blocks.STAINED_GLASS, 5, new ModelIdentifier("lime_stained_glass"));
+        this.modelShaper.register(Blocks.STAINED_GLASS, 6, new ModelIdentifier("pink_stained_glass"));
+        this.modelShaper.register(Blocks.STAINED_GLASS, 7, new ModelIdentifier("gray_stained_glass"));
+        this.modelShaper.register(Blocks.STAINED_GLASS, 8, new ModelIdentifier("silver_stained_glass"));
+        this.modelShaper.register(Blocks.STAINED_GLASS, 9, new ModelIdentifier("cyan_stained_glass"));
+        this.modelShaper.register(Blocks.STAINED_GLASS, 10, new ModelIdentifier("purple_stained_glass"));
+        this.modelShaper.register(Blocks.STAINED_GLASS, 11, new ModelIdentifier("blue_stained_glass"));
+        this.modelShaper.register(Blocks.STAINED_GLASS, 12, new ModelIdentifier("brown_stained_glass"));
+        this.modelShaper.register(Blocks.STAINED_GLASS, 13, new ModelIdentifier("green_stained_glass"));
+        this.modelShaper.register(Blocks.STAINED_GLASS, 14, new ModelIdentifier("red_stained_glass"));
+        this.modelShaper.register(Blocks.STAINED_GLASS, 15, new ModelIdentifier("black_stained_glass"));
+        this.modelShaper.register(Blocks.CARPET, 0, new ModelIdentifier("white_carpet"));
+        this.modelShaper.register(Blocks.CARPET, 1, new ModelIdentifier("orange_carpet"));
+        this.modelShaper.register(Blocks.CARPET, 2, new ModelIdentifier("magenta_carpet"));
+        this.modelShaper.register(Blocks.CARPET, 3, new ModelIdentifier("light_blue_carpet"));
+        this.modelShaper.register(Blocks.CARPET, 4, new ModelIdentifier("yellow_carpet"));
+        this.modelShaper.register(Blocks.CARPET, 5, new ModelIdentifier("lime_carpet"));
+        this.modelShaper.register(Blocks.CARPET, 6, new ModelIdentifier("pink_carpet"));
+        this.modelShaper.register(Blocks.CARPET, 7, new ModelIdentifier("gray_carpet"));
+        this.modelShaper.register(Blocks.CARPET, 8, new ModelIdentifier("silver_carpet"));
+        this.modelShaper.register(Blocks.CARPET, 9, new ModelIdentifier("cyan_carpet"));
+        this.modelShaper.register(Blocks.CARPET, 10, new ModelIdentifier("purple_carpet"));
+        this.modelShaper.register(Blocks.CARPET, 11, new ModelIdentifier("blue_carpet"));
+        this.modelShaper.register(Blocks.CARPET, 12, new ModelIdentifier("brown_carpet"));
+        this.modelShaper.register(Blocks.CARPET, 13, new ModelIdentifier("green_carpet"));
+        this.modelShaper.register(Blocks.CARPET, 14, new ModelIdentifier("red_carpet"));
+        this.modelShaper.register(Blocks.CARPET, 15, new ModelIdentifier("black_carpet"));
         this.m_64517924();
-        this.sprite = ((TextureAtlas)Minecraft.getInstance().getTextureManager().get(TextureAtlas.BLOCKS_LOCATION)).getSprite("missingno");
-        this.model = this.modelShaper.getManager().getModel(new ModelIdentifier("missingno"));
     }
 
     private void m_64517924() {
@@ -729,44 +803,12 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         this.modelShaper.register(Blocks.CACTUS, 13, new ModelIdentifier("cactus"));
         this.modelShaper.register(Blocks.CACTUS, 14, new ModelIdentifier("cactus"));
         this.modelShaper.register(Blocks.CACTUS, 15, new ModelIdentifier("cactus"));
-        this.modelShaper.register(Blocks.MONSTER_EGG, 0, new ModelIdentifier("monster_egg", "stone"));
-        this.modelShaper.register(Blocks.MONSTER_EGG, 1, new ModelIdentifier("monster_egg", "cobblestone"));
-        this.modelShaper.register(Blocks.MONSTER_EGG, 2, new ModelIdentifier("monster_egg", "stone_brick"));
-        this.modelShaper.register(Blocks.MONSTER_EGG, 3, new ModelIdentifier("monster_egg", "mossy_brick"));
-        this.modelShaper.register(Blocks.MONSTER_EGG, 4, new ModelIdentifier("monster_egg", "cracked"));
-        this.modelShaper.register(Blocks.MONSTER_EGG, 5, new ModelIdentifier("monster_egg", "chiseled"));
-        this.modelShaper.register(Blocks.RED_MUSHROOM_BLOCK, 0, new ModelIdentifier("red_mushroom_block"));
-        this.modelShaper.register(Blocks.RED_MUSHROOM_BLOCK, 1, new ModelIdentifier("red_mushroom_block"));
-        this.modelShaper.register(Blocks.RED_MUSHROOM_BLOCK, 2, new ModelIdentifier("red_mushroom_block"));
-        this.modelShaper.register(Blocks.RED_MUSHROOM_BLOCK, 3, new ModelIdentifier("red_mushroom_block"));
-        this.modelShaper.register(Blocks.RED_MUSHROOM_BLOCK, 4, new ModelIdentifier("red_mushroom_block"));
-        this.modelShaper.register(Blocks.RED_MUSHROOM_BLOCK, 5, new ModelIdentifier("red_mushroom_block"));
-        this.modelShaper.register(Blocks.RED_MUSHROOM_BLOCK, 6, new ModelIdentifier("red_mushroom_block"));
-        this.modelShaper.register(Blocks.RED_MUSHROOM_BLOCK, 7, new ModelIdentifier("red_mushroom_block"));
-        this.modelShaper.register(Blocks.RED_MUSHROOM_BLOCK, 8, new ModelIdentifier("red_mushroom_block"));
-        this.modelShaper.register(Blocks.RED_MUSHROOM_BLOCK, 9, new ModelIdentifier("red_mushroom_block"));
-        this.modelShaper.register(Blocks.RED_MUSHROOM_BLOCK, 10, new ModelIdentifier("red_mushroom_block"));
-        this.modelShaper.register(Blocks.RED_MUSHROOM_BLOCK, 11, new ModelIdentifier("red_mushroom_block"));
-        this.modelShaper.register(Blocks.RED_MUSHROOM_BLOCK, 12, new ModelIdentifier("red_mushroom_block"));
-        this.modelShaper.register(Blocks.RED_MUSHROOM_BLOCK, 13, new ModelIdentifier("red_mushroom_block"));
-        this.modelShaper.register(Blocks.RED_MUSHROOM_BLOCK, 14, new ModelIdentifier("red_mushroom_block"));
-        this.modelShaper.register(Blocks.RED_MUSHROOM_BLOCK, 15, new ModelIdentifier("red_mushroom_block"));
-        this.modelShaper.register(Blocks.BROWN_MUSHROOM_BLOCK, 0, new ModelIdentifier("brown_mushroom_block"));
-        this.modelShaper.register(Blocks.BROWN_MUSHROOM_BLOCK, 1, new ModelIdentifier("brown_mushroom_block"));
-        this.modelShaper.register(Blocks.BROWN_MUSHROOM_BLOCK, 2, new ModelIdentifier("brown_mushroom_block"));
-        this.modelShaper.register(Blocks.BROWN_MUSHROOM_BLOCK, 3, new ModelIdentifier("brown_mushroom_block"));
-        this.modelShaper.register(Blocks.BROWN_MUSHROOM_BLOCK, 4, new ModelIdentifier("brown_mushroom_block"));
-        this.modelShaper.register(Blocks.BROWN_MUSHROOM_BLOCK, 5, new ModelIdentifier("brown_mushroom_block"));
-        this.modelShaper.register(Blocks.BROWN_MUSHROOM_BLOCK, 6, new ModelIdentifier("brown_mushroom_block"));
-        this.modelShaper.register(Blocks.BROWN_MUSHROOM_BLOCK, 7, new ModelIdentifier("brown_mushroom_block"));
-        this.modelShaper.register(Blocks.BROWN_MUSHROOM_BLOCK, 8, new ModelIdentifier("brown_mushroom_block"));
-        this.modelShaper.register(Blocks.BROWN_MUSHROOM_BLOCK, 9, new ModelIdentifier("brown_mushroom_block"));
-        this.modelShaper.register(Blocks.BROWN_MUSHROOM_BLOCK, 10, new ModelIdentifier("brown_mushroom_block"));
-        this.modelShaper.register(Blocks.BROWN_MUSHROOM_BLOCK, 11, new ModelIdentifier("brown_mushroom_block"));
-        this.modelShaper.register(Blocks.BROWN_MUSHROOM_BLOCK, 12, new ModelIdentifier("brown_mushroom_block"));
-        this.modelShaper.register(Blocks.BROWN_MUSHROOM_BLOCK, 13, new ModelIdentifier("brown_mushroom_block"));
-        this.modelShaper.register(Blocks.BROWN_MUSHROOM_BLOCK, 14, new ModelIdentifier("brown_mushroom_block"));
-        this.modelShaper.register(Blocks.BROWN_MUSHROOM_BLOCK, 15, new ModelIdentifier("brown_mushroom_block"));
+        this.modelShaper.register(Blocks.MONSTER_EGG, 0, new ModelIdentifier("stone_monster_egg"));
+        this.modelShaper.register(Blocks.MONSTER_EGG, 1, new ModelIdentifier("cobblestone_monster_egg"));
+        this.modelShaper.register(Blocks.MONSTER_EGG, 2, new ModelIdentifier("stone_brick_monster_egg"));
+        this.modelShaper.register(Blocks.MONSTER_EGG, 3, new ModelIdentifier("mossy_brick_monster_egg"));
+        this.modelShaper.register(Blocks.MONSTER_EGG, 4, new ModelIdentifier("cracked_monster_egg"));
+        this.modelShaper.register(Blocks.MONSTER_EGG, 5, new ModelIdentifier("chiseled_monster_egg"));
         this.modelShaper.register(Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE, 0, new ModelIdentifier("heavy_weighted_pressure_plate", "up"));
         this.modelShaper.register(Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE, 1, new ModelIdentifier("heavy_weighted_pressure_plate", "down"));
         this.modelShaper.register(Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE, 2, new ModelIdentifier("heavy_weighted_pressure_plate", "down"));
@@ -783,7 +825,6 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         this.modelShaper.register(Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE, 13, new ModelIdentifier("heavy_weighted_pressure_plate", "down"));
         this.modelShaper.register(Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE, 14, new ModelIdentifier("heavy_weighted_pressure_plate", "down"));
         this.modelShaper.register(Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE, 15, new ModelIdentifier("heavy_weighted_pressure_plate", "down"));
-        this.modelShaper.register(Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE, new ModelIdentifier("heavy_weighted_pressure_plate", "inventory"));
         this.modelShaper.register(Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE, 0, new ModelIdentifier("light_weighted_pressure_plate", "up"));
         this.modelShaper.register(Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE, 1, new ModelIdentifier("light_weighted_pressure_plate", "down"));
         this.modelShaper.register(Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE, 2, new ModelIdentifier("light_weighted_pressure_plate", "down"));
@@ -800,7 +841,6 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         this.modelShaper.register(Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE, 13, new ModelIdentifier("light_weighted_pressure_plate", "down"));
         this.modelShaper.register(Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE, 14, new ModelIdentifier("light_weighted_pressure_plate", "down"));
         this.modelShaper.register(Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE, 15, new ModelIdentifier("light_weighted_pressure_plate", "down"));
-        this.modelShaper.register(Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE, new ModelIdentifier("light_weighted_pressure_plate", "inventory"));
         this.modelShaper.register(Blocks.DAYLIGHT_DETECTOR, 0, new ModelIdentifier("daylight_detector"));
         this.modelShaper.register(Blocks.DAYLIGHT_DETECTOR, 1, new ModelIdentifier("daylight_detector"));
         this.modelShaper.register(Blocks.DAYLIGHT_DETECTOR, 2, new ModelIdentifier("daylight_detector"));
@@ -819,25 +859,6 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         this.modelShaper.register(Blocks.DAYLIGHT_DETECTOR, 15, new ModelIdentifier("daylight_detector"));
     }
 
-    private void registerColoredBlockModels(Block var1, String var2) {
-        this.modelShaper.register(var1, 0, new ModelIdentifier(var2, "black"));
-        this.modelShaper.register(var1, 1, new ModelIdentifier(var2, "red"));
-        this.modelShaper.register(var1, 2, new ModelIdentifier(var2, "green"));
-        this.modelShaper.register(var1, 3, new ModelIdentifier(var2, "brown"));
-        this.modelShaper.register(var1, 4, new ModelIdentifier(var2, "blue"));
-        this.modelShaper.register(var1, 5, new ModelIdentifier(var2, "purple"));
-        this.modelShaper.register(var1, 6, new ModelIdentifier(var2, "cyan"));
-        this.modelShaper.register(var1, 7, new ModelIdentifier(var2, "silver"));
-        this.modelShaper.register(var1, 8, new ModelIdentifier(var2, "gray"));
-        this.modelShaper.register(var1, 9, new ModelIdentifier(var2, "pink"));
-        this.modelShaper.register(var1, 10, new ModelIdentifier(var2, "lime"));
-        this.modelShaper.register(var1, 11, new ModelIdentifier(var2, "yellow"));
-        this.modelShaper.register(var1, 12, new ModelIdentifier(var2, "light_blue"));
-        this.modelShaper.register(var1, 13, new ModelIdentifier(var2, "magenta"));
-        this.modelShaper.register(var1, 14, new ModelIdentifier(var2, "orange"));
-        this.modelShaper.register(var1, 15, new ModelIdentifier(var2, "white"));
-    }
-
     public void register(int var1, BlockRenderer var2) {
         if (var1 >= this.renderers.size()) {
             for (int var3 = this.renderers.size(); var3 <= var1; var3++) {
@@ -848,20 +869,14 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         this.renderers.set(var1, var2);
     }
 
-    public void renderMiningProgress(Block var1, BlockPos var2, Sprite var3, WorldView var4) {
+    public void renderMiningProgress(Block var1, BlockPos var2, TextureAtlasSprite var3, WorldView var4) {
         int var5 = var1.getRenderType();
-        if (var5 != -1) {
-            BlockRenderer var6 = this.getRenderer(var1, var4.getBlockMetadata(var2), var4, var2);
-            var6.setWorld(var4);
-            if (this.missingModel) {
-                var6.setForcedSprite(this.sprite);
-            } else {
-                var6.setForcedSprite(var3);
-            }
-
-            var6.tesselateInWorld(var1, var2);
-            var6.clearForcedSprite();
-            this.missingModel = false;
+        if (var5 == 3) {
+            BakedModel var6 = this.modelShaper.getModel(var1, var4.getBlockMetadata(var2), var4, var2);
+            BakedModel var7 = new BakedModel__Builder(var6, var3).build();
+            this.modelRenderer.setModel(var7);
+            this.modelRenderer.setWorld(var4);
+            this.modelRenderer.tesselateInWorld(var1, var2);
         }
     }
 
@@ -875,18 +890,8 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
 
         try {
             BlockRenderer var6 = this.getRenderer(var1, var3.getBlockMetadata(var2), var3, var2);
-            if (this.missingModel) {
-                var6.setForcedSprite(this.sprite);
-            }
-
             var6.setWorld(var3);
-            boolean var10 = var6.tesselateInWorld(var1, var2);
-            if (this.missingModel) {
-                var6.clearForcedSprite();
-                this.missingModel = false;
-            }
-
-            return var10;
+            return var6.tesselateInWorld(var1, var2);
         } catch (Throwable var9) {
             CrashReport var7 = CrashReport.of(var9, "Tesselating block in world");
             CrashReportCategory var8 = var7.addCategory("Block being tesselated");
@@ -895,36 +900,15 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         }
     }
 
-    public BlockRenderer getModelRenderer() {
-        return (BlockRenderer)this.renderers.get(0);
+    public BlockModelRenderer getModelRenderer() {
+        return this.modelRenderer;
     }
 
     public BlockRenderer getRenderer(Block var1, int var2, WorldView var3, BlockPos var4) {
         int var5 = var1.getRenderType();
         if (var5 == 3) {
             BakedModel var6 = this.modelShaper.getModel(var1, var2, var3, var4);
-            this.missingModel = var6 == null;
-            if (this.missingModel) {
-                LOGGER.debug("Missing model for block: {}, data {}", Block.REGISTRY.getKey(var1), var2);
-            }
-
-            this.modelRenderer.setModel(this.missingModel ? this.model : var6);
-            return this.modelRenderer;
-        } else {
-            return (BlockRenderer)this.renderers.get(var1.getRenderType());
-        }
-    }
-
-    public BlockRenderer getRenderer(Block var1, int var2) {
-        int var3 = var1.getRenderType();
-        if (var3 == 3) {
-            BakedModel var4 = this.modelShaper.getModel(var1, var2);
-            this.missingModel = var4 == null;
-            if (this.missingModel) {
-                LOGGER.debug("Missing model for block: {}, data {}", Block.REGISTRY.getKey(var1), var2);
-            }
-
-            this.modelRenderer.setModel(this.missingModel ? this.model : var4);
+            this.modelRenderer.setModel(var6);
             return this.modelRenderer;
         } else {
             return (BlockRenderer)this.renderers.get(var1.getRenderType());
@@ -934,34 +918,24 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
     public void renderAsItem(Block var1, int var2, float var3) {
         int var4 = var1.getRenderType();
         if (var4 != -1 && (var4 < this.renderers.size() || var4 == 3)) {
-            BlockRenderer var5 = this.getRenderer(var1, var2);
-            if (this.missingModel) {
-                var5.setForcedSprite(this.sprite);
-            }
-
+            BlockRenderer var5 = this.getRenderer(var1, var2, null, null);
             var5.tesselateAsItem(var1, var2, var3);
-            if (this.missingModel) {
-                var5.clearForcedSprite();
-                this.missingModel = false;
-            }
         }
     }
 
     public boolean isItem3d(Block var1, int var2) {
-        int var3 = var1.getRenderType();
-        if (var3 == 3) {
-            BakedModel var4 = this.modelShaper.getModel(var1, var2);
-            return var4 != null ? var4.isGui3d() : false;
-        } else if (var3 == 2) {
-            return true;
-        } else {
-            return var3 == -1 ? false : false;
+        if (var1 == null) {
+            return false;
         }
+
+        int var3 = var1.getRenderType();
+        return var3 == 3 ? false : var3 == 2;
     }
 
     @Override
     public void reload(ResourceManager var1) {
         this.registerModels();
+        this.modelShaper.rebuildCache();
     }
 }
 

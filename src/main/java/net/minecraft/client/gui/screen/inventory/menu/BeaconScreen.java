@@ -165,20 +165,12 @@ public class BeaconScreen extends InventoryMenuScreen {
         int var4 = (this.width - this.backgroundWidth) / 2;
         int var5 = (this.height - this.backgroundHeight) / 2;
         this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
-        itemRenderer.zOffset = 100.0F;
-        itemRenderer.renderGuiItemWithEnchantmentGlint(
-            this.textRenderer, this.minecraft.getTextureManager(), new ItemStack(Items.EMERALD), var4 + 42, var5 + 109
-        );
-        itemRenderer.renderGuiItemWithEnchantmentGlint(
-            this.textRenderer, this.minecraft.getTextureManager(), new ItemStack(Items.DIAMOND), var4 + 42 + 22, var5 + 109
-        );
-        itemRenderer.renderGuiItemWithEnchantmentGlint(
-            this.textRenderer, this.minecraft.getTextureManager(), new ItemStack(Items.GOLD_INGOT), var4 + 42 + 44, var5 + 109
-        );
-        itemRenderer.renderGuiItemWithEnchantmentGlint(
-            this.textRenderer, this.minecraft.getTextureManager(), new ItemStack(Items.IRON_INGOT), var4 + 42 + 66, var5 + 109
-        );
-        itemRenderer.zOffset = 0.0F;
+        this.itemRenderer.zOffset = 100.0F;
+        this.itemRenderer.renderGuiItem(new ItemStack(Items.EMERALD), var4 + 42, var5 + 109);
+        this.itemRenderer.renderGuiItem(new ItemStack(Items.DIAMOND), var4 + 42 + 22, var5 + 109);
+        this.itemRenderer.renderGuiItem(new ItemStack(Items.GOLD_INGOT), var4 + 42 + 44, var5 + 109);
+        this.itemRenderer.renderGuiItem(new ItemStack(Items.IRON_INGOT), var4 + 42 + 66, var5 + 109);
+        this.itemRenderer.zOffset = 0.0F;
     }
 }
 

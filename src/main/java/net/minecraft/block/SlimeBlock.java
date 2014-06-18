@@ -11,7 +11,7 @@ import net.minecraft.world.World;
 
 public class SlimeBlock extends TransparentBlock {
     public SlimeBlock() {
-        super("slime", Material.CLAY, false);
+        super(Material.CLAY, false);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
         this.slipperiness = 0.8F;
     }
@@ -20,11 +20,6 @@ public class SlimeBlock extends TransparentBlock {
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.TRANSLUCENT;
-    }
-
-    @Override
-    public int getRenderType() {
-        return 3;
     }
 
     @Override

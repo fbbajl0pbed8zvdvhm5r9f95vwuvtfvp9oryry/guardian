@@ -48,9 +48,6 @@ public class BlockEntity {
 
     public void readNbt(NbtCompound var1) {
         this.pos = new BlockPos(var1.getInt("x"), var1.getInt("y"), var1.getInt("z"));
-        if (var1.contains("data", 99)) {
-            this.setMetadata(var1.getInt("data"), 3);
-        }
     }
 
     public void writeNbt(NbtCompound var1) {
@@ -95,15 +92,6 @@ public class BlockEntity {
         }
 
         return this.metadata;
-    }
-
-    public void setMetadataCache(int var1) {
-        this.metadata = var1;
-    }
-
-    public void setMetadata(int var1, int var2) {
-        this.metadata = var1;
-        this.world.setBlockMetadata(this.pos, var1, var2);
     }
 
     public void markDirty() {

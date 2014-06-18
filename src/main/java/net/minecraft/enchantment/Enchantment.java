@@ -20,6 +20,7 @@ public abstract class Enchantment {
     public static final Enchantment RESPIRATION = new RespirationEnchantment(5, 2);
     public static final Enchantment AQUA_AFFINITY = new AquaAffinityEnchantment(6, 2);
     public static final Enchantment THORNS = new ThornsEnchantment(7, 1);
+    public static final Enchantment DEPTH_STRIDER = new DepthStriderEnchantment(8, 2);
     public static final Enchantment SHARPNESS = new DamageEnchantment(16, 10, 0);
     public static final Enchantment SMITE = new DamageEnchantment(17, 5, 1);
     public static final Enchantment BANE_OF_ARTHROPODS = new DamageEnchantment(18, 5, 2);

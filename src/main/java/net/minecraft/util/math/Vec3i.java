@@ -61,6 +61,14 @@ public class Vec3i implements Comparable {
         return this.z;
     }
 
+    public Vec3i cross(Vec3i var1) {
+        return new Vec3i(
+            this.getY() * var1.getZ() - this.getZ() * var1.getY(),
+            this.getZ() * var1.getX() - this.getX() * var1.getZ(),
+            this.getX() * var1.getY() - this.getY() * var1.getX()
+        );
+    }
+
     public double squaredDistanceTo(double var1, double var3, double var5) {
         double var7 = this.x - var1;
         double var9 = this.y - var3;

@@ -46,21 +46,22 @@ public abstract class StructureFeature extends Generator {
         }
     }
 
-    public boolean place(World var1, Random var2, int var3, int var4) {
+    public boolean place(World var1, Random var2, ChunkPos var3) {
         this.loadSavedData(var1);
-        int var5 = (var3 << 4) + 8;
-        int var6 = (var4 << 4) + 8;
-        boolean var7 = false;
+        int var4 = (var3.x << 4) + 8;
+        int var5 = (var3.z << 4) + 8;
+        boolean var6 = false;
 
-        for (StructureStart var9 : this.structures.values()) {
-            if (var9.isValid() && var9.getBounds().intersects(var5, var6, var5 + 15, var6 + 15)) {
-                var9.postProcess(var1, var2, new StructureBox(var5, var6, var5 + 15, var6 + 15));
-                var7 = true;
-                this.saveStructure(var9.getChunkX(), var9.getChunkZ(), var9);
+        for (StructureStart var8 : this.structures.values()) {
+            if (var8.isValid() && var8.isValid(var3) && var8.getBounds().intersects(var4, var5, var4 + 15, var5 + 15)) {
+                var8.postProcess(var1, var2, new StructureBox(var4, var5, var4 + 15, var5 + 15));
+                var8.postPlacement(var3);
+                var6 = true;
+                this.saveStructure(var8.getChunkX(), var8.getChunkZ(), var8);
             }
         }
 
-        return var7;
+        return var6;
     }
 
     public boolean isInside(BlockPos var1) {
@@ -86,8 +87,8 @@ public abstract class StructureFeature extends Generator {
         this.loadSavedData(this.world);
 
         for (StructureStart var3 : this.structures.values()) {
-            if (var3.isValid()) {
-                return var3.getBounds().contains(var1);
+            if (var3.isValid() && var3.getBounds().contains(var1)) {
+                return true;
             }
         }
 

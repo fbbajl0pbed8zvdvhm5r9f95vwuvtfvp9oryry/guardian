@@ -1,6 +1,8 @@
 package net.minecraft.inventory.menu;
 
+import net.minecraft.block.AnvilBlock;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.InventorySlot;
@@ -46,18 +48,14 @@ class AnvilMenu__79481498 extends InventorySlot {
         }
 
         this.f_55445974.repairCost = 0;
-        if (!var1.abilities.creativeMode
-            && !this.f_05359163.isClient
-            && this.f_05359163.getBlock(this.f_75875169) == Blocks.ANVIL
-            && var1.getRandom().nextFloat() < 0.12F) {
-            int var6 = this.f_05359163.getBlockMetadata(this.f_75875169);
-            int var4 = var6 & 3;
-            int var5 = var6 >> 2;
-            if (++var5 > 2) {
+        BlockState var5 = this.f_05359163.getBlockState(this.f_75875169);
+        if (!var1.abilities.creativeMode && !this.f_05359163.isClient && var5.getBlock() == Blocks.ANVIL && var1.getRandom().nextFloat() < 0.12F) {
+            int var4 = (Integer)var5.get(AnvilBlock.DAMAGE);
+            if (++var4 > 2) {
                 this.f_05359163.removeBlock(this.f_75875169);
                 this.f_05359163.doEvent(1020, this.f_75875169, 0);
             } else {
-                this.f_05359163.setBlockMetadata(this.f_75875169, var4 | var5 << 2, 2);
+                this.f_05359163.setBlockState(this.f_75875169, var5.set(AnvilBlock.DAMAGE, var4), 2);
                 this.f_05359163.doEvent(1021, this.f_75875169, 0);
             }
         } else if (!this.f_05359163.isClient) {

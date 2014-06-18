@@ -1,10 +1,10 @@
 package net.minecraft.item;
 
+import com.google.common.collect.Lists;
+import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.effect.PotionHelper;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
@@ -38,10 +38,18 @@ public class FishItem extends FoodItem {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void registerSprites(SpriteRegistry var1) {
-        for (FishItem__Type var5 : FishItem__Type.values()) {
-            var5.loadSprites(var1);
+    public List getModelDefinitions() {
+        if (this.cooked) {
+            return Lists.newArrayList("cooked_cod", "cooked_salmon");
         }
+
+        ArrayList var1 = Lists.newArrayList();
+
+        for (FishItem__Type var5 : FishItem__Type.values()) {
+            var1.add(var5.getKey());
+        }
+
+        return var1;
     }
 
     @Override
@@ -60,13 +68,6 @@ public class FishItem extends FoodItem {
     public String getTranslationKey(ItemStack var1) {
         FishItem__Type var2 = FishItem__Type.byItem(var1);
         return this.getTranslationKey() + "." + var2.getKey() + "." + (this.cooked && var2.canBeCooked() ? "cooked" : "raw");
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Sprite getSprite(int var1) {
-        FishItem__Type var2 = FishItem__Type.byId(var1);
-        return this.cooked && var2.canBeCooked() ? var2.getSpriteForCooked() : var2.getSpriteForRaw();
     }
 
     @Environment(EnvType.CLIENT)

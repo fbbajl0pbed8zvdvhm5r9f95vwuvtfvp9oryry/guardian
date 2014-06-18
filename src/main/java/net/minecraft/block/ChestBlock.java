@@ -1,17 +1,12 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Maps;
-import java.util.HashMap;
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.DirectionProperty;
-import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.living.LivingEntity;
@@ -27,12 +22,13 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class ChestBlock extends BlockWithBlockEntity {
-    public static final DirectionProperty FACING = DirectionProperty.of("facing", new ChestBlock__81688690());
+    public static final DirectionProperty FACING = DirectionProperty.of("facing", Direction__Plane.HORIZONTAL);
     private final Random random = new Random();
     public final int type;
 
@@ -74,159 +70,138 @@ public class ChestBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void onAdded(World var1, BlockPos var2) {
-        super.onAdded(var1, var2);
-        this.updateState(var1, var2);
-        Block var3 = var1.getBlock(var2.north());
-        Block var4 = var1.getBlock(var2.south());
-        Block var5 = var1.getBlock(var2.west());
-        Block var6 = var1.getBlock(var2.east());
-        if (var3 == this) {
-            this.updateState(var1, var2.north());
-        }
+    public void onAdded(World var1, BlockPos var2, BlockState var3) {
+        this.updateState(var1, var2, var3);
 
-        if (var4 == this) {
-            this.updateState(var1, var2.south());
-        }
-
-        if (var5 == this) {
-            this.updateState(var1, var2.west());
-        }
-
-        if (var6 == this) {
-            this.updateState(var1, var2.east());
+        for (Direction var7 : Direction__Plane.HORIZONTAL.get()) {
+            BlockPos var8 = var2.offset(var7);
+            BlockState var9 = var1.getBlockState(var8);
+            if (var9.getBlock() == this) {
+                this.updateState(var1, var8, var9);
+            }
         }
     }
 
     @Override
-    public void onPlaced(World var1, BlockPos var2, LivingEntity var3, ItemStack var4) {
-        Block var5 = var1.getBlock(var2.north());
-        Block var6 = var1.getBlock(var2.south());
-        Block var7 = var1.getBlock(var2.west());
-        Block var8 = var1.getBlock(var2.east());
-        Direction var9 = Direction.DOWN;
-        int var10 = MathHelper.floor(var3.yaw * 4.0F / 360.0F + 0.5) & 3;
-        if (var10 == 0) {
-            var9 = Direction.NORTH;
-        }
+    public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
+        return this.defaultState().set(FACING, var8.getHorizontalFacing());
+    }
 
-        if (var10 == 1) {
-            var9 = Direction.EAST;
-        }
-
-        if (var10 == 2) {
-            var9 = Direction.SOUTH;
-        }
-
-        if (var10 == 3) {
-            var9 = Direction.WEST;
-        }
-
-        if (var5 != this && var6 != this && var7 != this && var8 != this) {
-            var1.setBlockMetadata(var2, var9.getId(), 3);
+    @Override
+    public void onPlaced(World var1, BlockPos var2, BlockState var3, LivingEntity var4, ItemStack var5) {
+        Block var6 = var1.getBlock(var2.north());
+        Block var7 = var1.getBlock(var2.south());
+        Block var8 = var1.getBlock(var2.west());
+        Block var9 = var1.getBlock(var2.east());
+        Direction var10 = Direction.byIdHorizontal(MathHelper.floor(var4.yaw * 4.0F / 360.0F + 0.5) & 3).getOpposite();
+        var3 = var3.set(FACING, var10);
+        if (var6 != this && var7 != this && var8 != this && var9 != this) {
+            var1.setBlockState(var2, var3, 3);
         } else {
-            if ((var5 == this || var6 == this) && (var9 == Direction.WEST || var9 == Direction.EAST)) {
-                if (var5 == this) {
-                    var1.setBlockMetadata(var2.north(), var9.getId(), 3);
+            if ((var6 == this || var7 == this) && (var10 == Direction.WEST || var10 == Direction.EAST)) {
+                if (var6 == this) {
+                    var1.setBlockState(var2.north(), var3, 3);
                 } else {
-                    var1.setBlockMetadata(var2.south(), var9.getId(), 3);
+                    var1.setBlockState(var2.south(), var3, 3);
                 }
 
-                var1.setBlockMetadata(var2, var9.getId(), 3);
+                var1.setBlockState(var2, var3, 3);
             }
 
-            if ((var7 == this || var8 == this) && (var9 == Direction.NORTH || var9 == Direction.SOUTH)) {
-                if (var7 == this) {
-                    var1.setBlockMetadata(var2.west(), var9.getId(), 3);
+            if ((var8 == this || var9 == this) && (var10 == Direction.NORTH || var10 == Direction.SOUTH)) {
+                if (var8 == this) {
+                    var1.setBlockState(var2.west(), var3, 3);
                 } else {
-                    var1.setBlockMetadata(var2.east(), var9.getId(), 3);
+                    var1.setBlockState(var2.east(), var3, 3);
                 }
 
-                var1.setBlockMetadata(var2, var9.getId(), 3);
+                var1.setBlockState(var2, var3, 3);
             }
         }
 
-        if (var4.hasCustomHoverName()) {
-            ((ChestBlockEntity)var1.getBlockEntity(var2)).setCustomName(var4.getHoverName());
+        if (var5.hasCustomHoverName()) {
+            ((ChestBlockEntity)var1.getBlockEntity(var2)).setCustomName(var5.getHoverName());
         }
     }
 
-    public void updateState(World var1, BlockPos var2) {
-        if (!var1.isClient) {
-            Block var3 = var1.getBlock(var2.north());
-            Block var4 = var1.getBlock(var2.south());
-            Block var5 = var1.getBlock(var2.west());
-            Block var6 = var1.getBlock(var2.east());
-            byte var7 = 4;
-            if (var3 != this && var4 != this) {
-                if (var5 != this && var6 != this) {
-                    var7 = 3;
-                    if (var3.isOpaque() && !var4.isOpaque()) {
-                        var7 = 3;
-                    }
+    public BlockState updateState(World var1, BlockPos var2, BlockState var3) {
+        if (var1.isClient) {
+            return var3;
+        }
 
-                    if (var4.isOpaque() && !var3.isOpaque()) {
-                        var7 = 2;
-                    }
-
-                    if (var5.isOpaque() && !var6.isOpaque()) {
-                        var7 = 5;
-                    }
-
-                    if (var6.isOpaque() && !var5.isOpaque()) {
-                        var7 = 4;
-                    }
-                } else {
-                    BlockPos var13 = var5 == this ? var2.west() : var2.east();
-                    Block var14 = var1.getBlock(var13.north());
-                    Block var15 = var1.getBlock(var13.south());
-                    var7 = 3;
-                    int var17 = -1;
-                    if (var5 == this) {
-                        var17 = var1.getBlockMetadata(var2.west());
-                    } else {
-                        var17 = var1.getBlockMetadata(var2.east());
-                    }
-
-                    if (var17 == 2) {
-                        var7 = 2;
-                    }
-
-                    if ((var3.isOpaque() || var14.isOpaque()) && !var4.isOpaque() && !var15.isOpaque()) {
-                        var7 = 3;
-                    }
-
-                    if ((var4.isOpaque() || var15.isOpaque()) && !var3.isOpaque() && !var14.isOpaque()) {
-                        var7 = 2;
-                    }
-                }
+        BlockState var4 = var1.getBlockState(var2.north());
+        BlockState var5 = var1.getBlockState(var2.south());
+        BlockState var6 = var1.getBlockState(var2.west());
+        BlockState var7 = var1.getBlockState(var2.east());
+        Direction var8;
+        if (var4.getBlock() == this || var5.getBlock() == this) {
+            BlockPos var14 = var4.getBlock() == this ? var2.north() : var2.south();
+            BlockState var15 = var1.getBlockState(var14.west());
+            BlockState var16 = var1.getBlockState(var14.east());
+            var8 = Direction.EAST;
+            Direction var17;
+            if (var4.getBlock() == this) {
+                var17 = (Direction)var4.get(FACING);
             } else {
-                BlockPos var8 = var3 == this ? var2.north() : var2.south();
-                Block var9 = var1.getBlock(var8.west());
-                Block var10 = var1.getBlock(var8.east());
-                var7 = 5;
-                int var11 = -1;
-                if (var3 == this) {
-                    var11 = var1.getBlockMetadata(var2.north());
-                } else {
-                    var11 = var1.getBlockMetadata(var2.south());
-                }
-
-                if (var11 == 4) {
-                    var7 = 4;
-                }
-
-                if ((var5.isOpaque() || var9.isOpaque()) && !var6.isOpaque() && !var10.isOpaque()) {
-                    var7 = 5;
-                }
-
-                if ((var6.isOpaque() || var10.isOpaque()) && !var5.isOpaque() && !var9.isOpaque()) {
-                    var7 = 4;
-                }
+                var17 = (Direction)var5.get(FACING);
             }
 
-            var1.setBlockMetadata(var2, var7, 3);
+            if (var17 == Direction.WEST) {
+                var8 = Direction.WEST;
+            }
+
+            if ((var6.getBlock().isOpaque() || var15.getBlock().isOpaque()) && !var7.getBlock().isOpaque() && !var16.getBlock().isOpaque()) {
+                var8 = Direction.EAST;
+            }
+
+            if ((var7.getBlock().isOpaque() || var16.getBlock().isOpaque()) && !var6.getBlock().isOpaque() && !var15.getBlock().isOpaque()) {
+                var8 = Direction.WEST;
+            }
+        } else if (var6.getBlock() != this && var7.getBlock() != this) {
+            var8 = Direction.SOUTH;
+            if (var4.getBlock().isOpaque() && !var5.getBlock().isOpaque()) {
+                var8 = Direction.SOUTH;
+            }
+
+            if (var5.getBlock().isOpaque() && !var4.getBlock().isOpaque()) {
+                var8 = Direction.NORTH;
+            }
+
+            if (var6.getBlock().isOpaque() && !var7.getBlock().isOpaque()) {
+                var8 = Direction.EAST;
+            }
+
+            if (var7.getBlock().isOpaque() && !var6.getBlock().isOpaque()) {
+                var8 = Direction.WEST;
+            }
+        } else {
+            BlockPos var9 = var6.getBlock() == this ? var2.west() : var2.east();
+            BlockState var10 = var1.getBlockState(var9.north());
+            BlockState var11 = var1.getBlockState(var9.south());
+            var8 = Direction.SOUTH;
+            Direction var12;
+            if (var6.getBlock() == this) {
+                var12 = (Direction)var6.get(FACING);
+            } else {
+                var12 = (Direction)var7.get(FACING);
+            }
+
+            if (var12 == Direction.NORTH) {
+                var8 = Direction.NORTH;
+            }
+
+            if ((var4.getBlock().isOpaque() || var10.getBlock().isOpaque()) && !var5.getBlock().isOpaque() && !var11.getBlock().isOpaque()) {
+                var8 = Direction.SOUTH;
+            }
+
+            if ((var5.getBlock().isOpaque() || var11.getBlock().isOpaque()) && !var4.getBlock().isOpaque() && !var10.getBlock().isOpaque()) {
+                var8 = Direction.NORTH;
+            }
         }
+
+        var3 = var3.set(FACING, var8);
+        var1.setBlockState(var2, var3, 3);
+        return var3;
     }
 
     @Override
@@ -272,63 +247,63 @@ public class ChestBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void neighborChanged(World var1, BlockPos var2, Block var3) {
-        super.neighborChanged(var1, var2, var3);
-        ChestBlockEntity var4 = (ChestBlockEntity)var1.getBlockEntity(var2);
-        if (var4 != null) {
-            var4.clearBlockCache();
+    public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
+        super.neighborChanged(var1, var2, var3, var4);
+        ChestBlockEntity var5 = (ChestBlockEntity)var1.getBlockEntity(var2);
+        if (var5 != null) {
+            var5.clearBlockCache();
         }
     }
 
     @Override
-    public void onRemoved(World var1, BlockPos var2, Block var3, int var4) {
-        ChestBlockEntity var5 = (ChestBlockEntity)var1.getBlockEntity(var2);
-        if (var5 != null) {
-            for (int var6 = 0; var6 < var5.getSize(); var6++) {
-                ItemStack var7 = var5.getItem(var6);
-                if (var7 != null) {
+    public void onRemoved(World var1, BlockPos var2, BlockState var3) {
+        ChestBlockEntity var4 = (ChestBlockEntity)var1.getBlockEntity(var2);
+        if (var4 != null) {
+            for (int var5 = 0; var5 < var4.getSize(); var5++) {
+                ItemStack var6 = var4.getItem(var5);
+                if (var6 != null) {
+                    float var7 = this.random.nextFloat() * 0.8F + 0.1F;
                     float var8 = this.random.nextFloat() * 0.8F + 0.1F;
                     float var9 = this.random.nextFloat() * 0.8F + 0.1F;
-                    float var10 = this.random.nextFloat() * 0.8F + 0.1F;
 
-                    while (var7.size > 0) {
-                        int var11 = this.random.nextInt(21) + 10;
-                        if (var11 > var7.size) {
-                            var11 = var7.size;
+                    while (var6.size > 0) {
+                        int var10 = this.random.nextInt(21) + 10;
+                        if (var10 > var6.size) {
+                            var10 = var6.size;
                         }
 
-                        var7.size -= var11;
-                        ItemEntity var12 = new ItemEntity(
-                            var1, var2.getX() + var8, var2.getY() + var9, var2.getZ() + var10, new ItemStack(var7.getItem(), var11, var7.getMetadata())
+                        var6.size -= var10;
+                        ItemEntity var11 = new ItemEntity(
+                            var1, var2.getX() + var7, var2.getY() + var8, var2.getZ() + var9, new ItemStack(var6.getItem(), var10, var6.getMetadata())
                         );
-                        float var13 = 0.05F;
-                        var12.velocityX = this.random.nextGaussian() * var13;
-                        var12.velocityY = this.random.nextGaussian() * var13 + 0.2F;
-                        var12.velocityZ = this.random.nextGaussian() * var13;
-                        if (var7.hasNbt()) {
-                            var12.getItem().setNbt((NbtCompound)var7.getNbt().copy());
+                        float var12 = 0.05F;
+                        var11.velocityX = this.random.nextGaussian() * var12;
+                        var11.velocityY = this.random.nextGaussian() * var12 + 0.2F;
+                        var11.velocityZ = this.random.nextGaussian() * var12;
+                        if (var6.hasNbt()) {
+                            var11.getItem().setNbt((NbtCompound)var6.getNbt().copy());
                         }
 
-                        var1.addEntity(var12);
+                        var1.addEntity(var11);
                     }
                 }
             }
 
-            var1.updateNeighborComparators(var2, var3);
+            var1.updateNeighborComparators(var2, this);
         }
 
-        super.onRemoved(var1, var2, var3, var4);
+        super.onRemoved(var1, var2, var3);
     }
 
     @Override
-    public boolean use(World var1, BlockPos var2, PlayerEntity var3, Direction var4, float var5, float var6, float var7) {
+    public boolean use(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
         if (var1.isClient) {
             return true;
         }
 
-        LockableMenuProvider var8 = this.getInventory(var1, var2);
-        if (var8 != null) {
-            var3.openChestMenu(var8);
+        LockableMenuProvider var9 = this.getInventory(var1, var2);
+        if (var9 != null) {
+            var4.openChestMenu(var9);
         }
 
         return true;
@@ -394,23 +369,23 @@ public class ChestBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public int getSignal(WorldView var1, BlockPos var2, Direction var3) {
+    public int getSignal(WorldView var1, BlockPos var2, BlockState var3, Direction var4) {
         if (!this.isSignalSource()) {
             return 0;
         }
 
-        int var4 = 0;
-        BlockEntity var5 = var1.getBlockEntity(var2);
-        if (var5 instanceof ChestBlockEntity) {
-            var4 = ((ChestBlockEntity)var5).viewerCount;
+        int var5 = 0;
+        BlockEntity var6 = var1.getBlockEntity(var2);
+        if (var6 instanceof ChestBlockEntity) {
+            var5 = ((ChestBlockEntity)var6).viewerCount;
         }
 
-        return MathHelper.clamp(var4, 0, 15);
+        return MathHelper.clamp(var5, 0, 15);
     }
 
     @Override
-    public int getDirectSignal(WorldView var1, BlockPos var2, Direction var3) {
-        return var3 == Direction.UP ? this.getSignal(var1, var2, var3) : 0;
+    public int getDirectSignal(WorldView var1, BlockPos var2, BlockState var3, Direction var4) {
+        return var4 == Direction.UP ? this.getSignal(var1, var2, var3, var4) : 0;
     }
 
     private static boolean isLockedByOcelot(World var0, BlockPos var1) {
@@ -432,25 +407,15 @@ public class ChestBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public int getAnalogSignal(World var1, BlockPos var2, int var3) {
+    public int getAnalogSignal(World var1, BlockPos var2) {
         return InventoryMenu.getAnalogSignal(this.getInventory(var1, var2));
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerSprites(SpriteRegistry var1) {
-        this.sprite = var1.registerSprite("planks_oak");
-    }
-
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        HashMap var4 = Maps.newHashMap();
-        var4.put(FACING, Direction.byId(var3));
-        return this.stateDefinition().get(var4);
+        return this.defaultState().set(FACING, Direction.byId(var3));
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getMetadataFromState(BlockState var1) {
         return ((Direction)var1.get(FACING)).getId();

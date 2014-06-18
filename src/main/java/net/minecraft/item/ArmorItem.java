@@ -4,8 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.DispenserBlock;
 import net.minecraft.block.dispenser.DispenseBehavior;
-import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -17,17 +15,16 @@ public class ArmorItem extends Item {
         "leather_helmet_overlay", "leather_chestplate_overlay", "leather_leggings_overlay", "leather_boots_overlay"
     };
     public static final String[] EMPTY_SLOTS = new String[]{
-        "empty_armor_slot_helmet", "empty_armor_slot_chestplate", "empty_armor_slot_leggings", "empty_armor_slot_boots"
+        "minecraft:items/empty_armor_slot_helmet",
+        "minecraft:items/empty_armor_slot_chestplate",
+        "minecraft:items/empty_armor_slot_leggings",
+        "minecraft:items/empty_armor_slot_boots"
     };
     private static final DispenseBehavior DISPENSE_BEHAVIOR = new ArmorItem__58727343();
     public final int slot;
     public final int protection;
     public final int material;
     private final ArmorItem__Tier tier;
-    @Environment(EnvType.CLIENT)
-    private Sprite overlaySprite;
-    @Environment(EnvType.CLIENT)
-    private Sprite sprite;
 
     public ArmorItem(ArmorItem__Tier var1, int var2, int var3) {
         this.tier = var1;
@@ -55,12 +52,6 @@ public class ArmorItem extends Item {
         return var3;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean isLayered() {
-        return this.tier == ArmorItem__Tier.CLOTH;
-    }
-
     @Override
     public int getEnchantability() {
         return this.tier.getEnchantability();
@@ -83,25 +74,17 @@ public class ArmorItem extends Item {
     public int getColor(ItemStack var1) {
         if (this.tier != ArmorItem__Tier.CLOTH) {
             return -1;
-        } else {
-            NbtCompound var2 = var1.getNbt();
-            if (var2 == null) {
-                return 10511680;
-            } else {
-                NbtCompound var3 = var2.getCompound("display");
-                if (var3 == null) {
-                    return 10511680;
-                } else {
-                    return var3.contains("color", 3) ? var3.getInt("color") : 10511680;
-                }
+        }
+
+        NbtCompound var2 = var1.getNbt();
+        if (var2 != null) {
+            NbtCompound var3 = var2.getCompound("display");
+            if (var3 != null && var3.contains("color", 3)) {
+                return var3.getInt("color");
             }
         }
-    }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Sprite getSprite(int var1, int var2) {
-        return var2 == 1 ? this.overlaySprite : super.getSprite(var1, var2);
+        return 10511680;
     }
 
     public void removeColor(ItemStack var1) {
@@ -150,33 +133,6 @@ public class ArmorItem extends Item {
         }
 
         return var1;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerSprites(SpriteRegistry var1) {
-        super.registerSprites(var1);
-        if (this.tier == ArmorItem__Tier.CLOTH) {
-            this.overlaySprite = var1.registerSprite(OVERLAYS[this.slot]);
-        }
-
-        this.sprite = var1.registerSprite(EMPTY_SLOTS[this.slot]);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static Sprite getTexture(int var0) {
-        switch (var0) {
-            case 0:
-                return Items.DIAMOND_HELMET.sprite;
-            case 1:
-                return Items.DIAMOND_CHESTPLATE.sprite;
-            case 2:
-                return Items.DIAMOND_LEGGINGS.sprite;
-            case 3:
-                return Items.DIAMOND_BOOTS.sprite;
-            default:
-                return null;
-        }
     }
 }
 

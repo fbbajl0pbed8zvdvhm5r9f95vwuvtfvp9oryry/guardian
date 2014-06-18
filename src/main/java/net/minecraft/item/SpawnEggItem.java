@@ -6,8 +6,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.FenceBlock;
 import net.minecraft.block.LiquidBlock;
-import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entities__SpawnEggData;
 import net.minecraft.entity.Entity;
@@ -24,9 +22,6 @@ import net.minecraft.world.HitResult__Type;
 import net.minecraft.world.World;
 
 public class SpawnEggItem extends Item {
-    @Environment(EnvType.CLIENT)
-    private Sprite texture;
-
     public SpawnEggItem() {
         this.setHasCustomData(true);
         this.setCreativeModeTab(CreativeModeTab.MISC);
@@ -52,18 +47,6 @@ public class SpawnEggItem extends Item {
         } else {
             return 16777215;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean isLayered() {
-        return true;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Sprite getSprite(int var1, int var2) {
-        return var2 > 0 ? this.texture : super.getSprite(var1, var2);
     }
 
     @Override
@@ -162,13 +145,6 @@ public class SpawnEggItem extends Item {
         for (Entities__SpawnEggData var5 : Entities.SPAWN_EGG_DATA.values()) {
             var3.add(new ItemStack(var1, 1, var5.id));
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerSprites(SpriteRegistry var1) {
-        super.registerSprites(var1);
-        this.texture = var1.registerSprite(this.getSpriteName() + "_overlay");
     }
 }
 

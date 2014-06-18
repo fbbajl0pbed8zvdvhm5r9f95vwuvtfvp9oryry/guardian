@@ -1,7 +1,5 @@
 package net.minecraft.client.render.block;
 
-import com.google.common.collect.Lists;
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -9,14 +7,11 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.WallBlock;
 import net.minecraft.block.WallBlock__Variant;
 import net.minecraft.client.resource.ModelIdentifier;
-import net.minecraft.client.resource.model.BlockModelProvider;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldView;
 
 @Environment(EnvType.CLIENT)
-class BlockRenderDispatcher__WallModelProvider implements BlockModelProvider {
-    private final List models = Lists.newArrayList();
-
+class BlockRenderDispatcher__WallModelProvider extends BlockRenderDispatcher__BuiltInBlockModelProvider {
     public BlockRenderDispatcher__WallModelProvider() {
         String var1 = Block.REGISTRY.getKey(Blocks.COBBLESTONE_WALL);
         this.models.add(new ModelIdentifier(var1, "none"));
@@ -35,7 +30,7 @@ class BlockRenderDispatcher__WallModelProvider implements BlockModelProvider {
         this.models.add(new ModelIdentifier(var1, "swn"));
         this.models.add(new ModelIdentifier(var1, "nse"));
         this.models.add(new ModelIdentifier(var1, "nsew"));
-        this.models.add(new ModelIdentifier(var1, "none"));
+        this.models.add(new ModelIdentifier(var1, "mossy_none"));
         this.models.add(new ModelIdentifier(var1, "mossy_w"));
         this.models.add(new ModelIdentifier(var1, "mossy_e"));
         this.models.add(new ModelIdentifier(var1, "mossy_ew"));

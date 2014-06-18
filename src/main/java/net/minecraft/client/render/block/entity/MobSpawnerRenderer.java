@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.spawner.MobSpawner;
-import net.minecraft.client.render.entity.EntityRenderDispatcher;
+import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import org.lwjgl.opengl.GL11;
 
@@ -27,7 +27,7 @@ public class MobSpawnerRenderer extends BlockEntityRenderer {
             GL11.glTranslatef(0.0F, -0.4F, 0.0F);
             GL11.glScalef(var9, var9, var9);
             var8.setPositionAndAngles(var1, var3, var5, 0.0F, 0.0F);
-            EntityRenderDispatcher.INSTANCE.render(var8, 0.0, 0.0, 0.0, 0.0F, var7);
+            Minecraft.getInstance().getEntityRenderDispatcher().render(var8, 0.0, 0.0, 0.0, 0.0F, var7);
         }
     }
 }

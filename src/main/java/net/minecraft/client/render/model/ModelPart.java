@@ -76,6 +76,11 @@ public class ModelPart {
         return this;
     }
 
+    public ModelPart addBox(float var1, float var2, float var3, int var4, int var5, int var6, boolean var7) {
+        this.boxes.add(new Box(this, this.u, this.v, var1, var2, var3, var4, var5, var6, 0.0F, var7));
+        return this;
+    }
+
     public void addBox(float var1, float var2, float var3, int var4, int var5, int var6, float var7) {
         this.boxes.add(new Box(this, this.u, this.v, var1, var2, var3, var4, var5, var6, var7));
     }

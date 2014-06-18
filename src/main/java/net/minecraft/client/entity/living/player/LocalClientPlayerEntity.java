@@ -6,7 +6,6 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.Session;
 import net.minecraft.client.entity.particle.EntityPickupParticle;
 import net.minecraft.client.gui.screen.CommandBlockScreen;
 import net.minecraft.client.gui.screen.inventory.BookEditScreen;
@@ -89,10 +88,10 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     public float portalTime;
     public float lastPortalTime;
 
-    public LocalClientPlayerEntity(Minecraft var1, World var2, Session var3, ClientPlayNetworkHandler var4, PlayerStats var5) {
-        super(var2, var4.getProfile());
-        this.networkHandler = var4;
-        this.stats = var5;
+    public LocalClientPlayerEntity(Minecraft var1, World var2, ClientPlayNetworkHandler var3, PlayerStats var4) {
+        super(var2, var3.getProfile());
+        this.networkHandler = var3;
+        this.stats = var4;
         this.minecraft = var1;
         this.dimension = 0;
     }
@@ -422,9 +421,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     @Override
     public void openEditBookScreen(ItemStack var1) {
         Item var2 = var1.getItem();
-        if (var2 == Items.WRITTEN_BOOK) {
-            this.minecraft.openScreen(new BookEditScreen(this, var1, false));
-        } else if (var2 == Items.WRITABLE_BOOK) {
+        if (var2 == Items.WRITABLE_BOOK) {
             this.minecraft.openScreen(new BookEditScreen(this, var1, true));
         }
     }

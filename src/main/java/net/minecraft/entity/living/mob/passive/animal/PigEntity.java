@@ -10,6 +10,7 @@ import net.minecraft.entity.ai.goal.PlayerControlGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.TemptGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.monster.ZombiePigmanEntity;
@@ -29,7 +30,7 @@ public class PigEntity extends AnimalEntity {
     public PigEntity(World var1) {
         super(var1);
         this.setSize(0.9F, 0.9F);
-        this.getNavigation().setCanFloat(true);
+        ((GroundPathNavigation)this.getNavigation()).setCanSwim(true);
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(1, new EscapeDangerGoal(this, 1.25));
         this.goalSelector.addGoal(2, this.playerControlGoal = new PlayerControlGoal(this, 0.3F));
@@ -47,11 +48,6 @@ public class PigEntity extends AnimalEntity {
         super.initAttributes();
         this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(10.0);
         this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.25);
-    }
-
-    @Override
-    protected void serverTickAi() {
-        super.serverTickAi();
     }
 
     @Override

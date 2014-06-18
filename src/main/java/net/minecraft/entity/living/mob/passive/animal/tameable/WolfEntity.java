@@ -18,6 +18,7 @@ import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.UntamedActiveTargetGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.ai.goal.WolfBegGoal;
+import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
@@ -52,7 +53,7 @@ public class WolfEntity extends TameableEntity {
     public WolfEntity(World var1) {
         super(var1);
         this.setSize(0.6F, 0.8F);
-        this.getNavigation().setCanFloat(true);
+        ((GroundPathNavigation)this.getNavigation()).setCanSwim(true);
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(2, this.sitGoal);
         this.goalSelector.addGoal(3, new PounceAtTargetGoal(this, 0.4F));
@@ -160,7 +161,7 @@ public class WolfEntity extends TameableEntity {
     @Override
     public void mobTick() {
         super.mobTick();
-        if (!this.world.isClient && this.wet && !this.shaking && !this.hasPath() && this.onGround) {
+        if (!this.world.isClient && this.wet && !this.shaking && !this.isNavigating() && this.onGround) {
             this.shaking = true;
             this.shakeProgress = 0.0F;
             this.lastShakeProgress = 0.0F;
@@ -314,7 +315,7 @@ public class WolfEntity extends TameableEntity {
             if (this.isOwner(var1) && !this.world.isClient && !this.isBreedingItem(var2)) {
                 this.sitGoal.setEnabledWithOwner(!this.isSitting());
                 this.jumping = false;
-                this.setPath(null);
+                this.entityNavigation.stop();
                 this.setAttackTarget(null);
             }
         } else if (var2 != null && var2.getItem() == Items.BONE && !this.isAngry()) {
@@ -329,7 +330,7 @@ public class WolfEntity extends TameableEntity {
             if (!this.world.isClient) {
                 if (this.random.nextInt(3) == 0) {
                     this.setTamed(true);
-                    this.setPath(null);
+                    this.entityNavigation.stop();
                     this.setAttackTarget(null);
                     this.sitGoal.setEnabledWithOwner(true);
                     this.setHealth(20.0F);

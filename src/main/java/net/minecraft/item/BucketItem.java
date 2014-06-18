@@ -113,7 +113,7 @@ public class BucketItem extends Item {
                 var1.breakBlock(var2, true);
             }
 
-            var1.setBlockWithMetadata(var2, this.liquid, 0, 3);
+            var1.setBlockState(var2, this.liquid.defaultState(), 3);
         }
 
         return true;

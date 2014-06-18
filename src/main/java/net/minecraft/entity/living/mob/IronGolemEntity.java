@@ -18,6 +18,7 @@ import net.minecraft.entity.ai.goal.TrackIronGolemTargetGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.ai.goal.WanderThroughVillageAtNightGoal;
 import net.minecraft.entity.ai.goal.WanderThroughVillageGoal;
+import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
@@ -41,7 +42,7 @@ public class IronGolemEntity extends GolemEntity {
     public IronGolemEntity(World var1) {
         super(var1);
         this.setSize(1.4F, 2.9F);
-        this.getNavigation().setCanFloat(true);
+        ((GroundPathNavigation)this.getNavigation()).setCanSwim(true);
         this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.0, true));
         this.goalSelector.addGoal(2, new GoToEntityTargetGoal(this, 0.9, 32.0F));
         this.goalSelector.addGoal(3, new WanderThroughVillageAtNightGoal(this, 0.6, true));

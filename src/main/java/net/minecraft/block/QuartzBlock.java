@@ -6,132 +6,99 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.render.texture.SpriteRegistry;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.EnumProperty;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class QuartzBlock extends Block {
     private static final List MODEL_VARIANTS = Lists.newArrayList("normal", "chiseled", "upright", "side_n", "side_e");
+    public static final EnumProperty VARIANT = EnumProperty.of("variant", QuartzBlock__Variant.class);
     public static final String[] VARIANTS = new String[]{"default", "chiseled", "lines"};
-    private static final String[] SPRITE_NAMES = new String[]{"side", "chiseled", "lines", null, null};
+
     @Environment(EnvType.CLIENT)
-    private Sprite[] sideSprites;
-    @Environment(EnvType.CLIENT)
-    private Sprite chiseledTopSprite;
-    @Environment(EnvType.CLIENT)
-    private Sprite linesTopSprite;
-    @Environment(EnvType.CLIENT)
-    private Sprite topSprite;
-    @Environment(EnvType.CLIENT)
-    private Sprite bottomSprite;
+    @Override
+    public List getItemModelDefinitions(String var1) {
+        return Lists.newArrayList(var1, var1 + "_chiseled", var1 + "_column");
+    }
 
     public QuartzBlock() {
         super(Material.STONE);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(Direction var1, int var2) {
-        if (var2 != 2 && var2 != 3 && var2 != 4) {
-            if (var2 != 1 || var1 != Direction.UP && var1 != Direction.DOWN) {
-                if (var1 == Direction.UP) {
-                    return this.topSprite;
-                }
-
-                if (var1 == Direction.DOWN) {
-                    return this.bottomSprite;
-                }
-
-                if (var2 < 0 || var2 >= this.sideSprites.length) {
-                    var2 = 0;
-                }
-
-                return this.sideSprites[var2];
-            } else {
-                return this.chiseledTopSprite;
+    public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
+        if (var7 == QuartzBlock__Variant.LINES_Y.getId()) {
+            switch (var3) {
+                case NORTH:
+                case SOUTH:
+                    return this.defaultState().set(VARIANT, QuartzBlock__Variant.LINES_Z);
+                case EAST:
+                case WEST:
+                    return this.defaultState().set(VARIANT, QuartzBlock__Variant.LINES_X);
+                case UP:
+                case DOWN:
+                    return this.defaultState().set(VARIANT, QuartzBlock__Variant.LINES_Y);
             }
-        } else {
-            return var1 != Direction.UP && var1 != Direction.DOWN ? this.sideSprites[var2] : this.linesTopSprite;
         }
+
+        return this.defaultState();
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
     }
 
     @Override
-    public int getPlacementMetadata(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7) {
-        if (var7 == 2) {
-            switch (var3) {
-                case NORTH:
-                case SOUTH:
-                    var7 = 4;
-                    break;
-                case EAST:
-                case WEST:
-                    var7 = 3;
-                    break;
-                case UP:
-                case DOWN:
-                    var7 = 2;
-            }
-        }
-
-        return var7;
+    public int getDropItemMetadata(BlockState var1) {
+        QuartzBlock__Variant var2 = (QuartzBlock__Variant)var1.get(VARIANT);
+        return var2 != QuartzBlock__Variant.LINES_X && var2 != QuartzBlock__Variant.LINES_Z ? var2.getId() : QuartzBlock__Variant.LINES_Y.getId();
     }
 
     @Override
-    public int getDropItemMetadata(int var1) {
-        return var1 != 3 && var1 != 4 ? var1 : 2;
-    }
-
-    @Override
-    protected ItemStack getSilkTouchDrop(int var1) {
-        return var1 != 3 && var1 != 4 ? super.getSilkTouchDrop(var1) : new ItemStack(Item.byBlock(this), 1, 2);
-    }
-
-    @Override
-    public int getRenderType() {
-        return 3;
-    }
-
-    @Override
-    public MapColor getMapColor(int var1) {
-        return MapColor.QUARTZ;
+    protected ItemStack getSilkTouchDrop(BlockState var1) {
+        QuartzBlock__Variant var2 = (QuartzBlock__Variant)var1.get(VARIANT);
+        return var2 != QuartzBlock__Variant.LINES_X && var2 != QuartzBlock__Variant.LINES_Z
+            ? super.getSilkTouchDrop(var1)
+            : new ItemStack(Item.byBlock(this), 1, QuartzBlock__Variant.LINES_Y.getId());
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
-        var3.add(new ItemStack(var1, 1, 0));
-        var3.add(new ItemStack(var1, 1, 1));
-        var3.add(new ItemStack(var1, 1, 2));
+        var3.add(new ItemStack(var1, 1, QuartzBlock__Variant.DEFAULT.getId()));
+        var3.add(new ItemStack(var1, 1, QuartzBlock__Variant.CHISELED.getId()));
+        var3.add(new ItemStack(var1, 1, QuartzBlock__Variant.LINES_Y.getId()));
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public void registerSprites(SpriteRegistry var1) {
-        this.sideSprites = new Sprite[SPRITE_NAMES.length];
+    public MapColor getMapColor(BlockState var1) {
+        return MapColor.QUARTZ;
+    }
 
-        for (int var2 = 0; var2 < this.sideSprites.length; var2++) {
-            if (SPRITE_NAMES[var2] == null) {
-                this.sideSprites[var2] = this.sideSprites[var2 - 1];
-            } else {
-                this.sideSprites[var2] = var1.registerSprite(this.getSpriteName() + "_" + SPRITE_NAMES[var2]);
-            }
-        }
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        return this.defaultState().set(VARIANT, QuartzBlock__Variant.byId(var3));
+    }
 
-        this.topSprite = var1.registerSprite(this.getSpriteName() + "_" + "top");
-        this.chiseledTopSprite = var1.registerSprite(this.getSpriteName() + "_" + "chiseled_top");
-        this.linesTopSprite = var1.registerSprite(this.getSpriteName() + "_" + "lines_top");
-        this.bottomSprite = var1.registerSprite(this.getSpriteName() + "_" + "bottom");
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        return ((QuartzBlock__Variant)var1.get(VARIANT)).getId();
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, VARIANT);
     }
 }
 

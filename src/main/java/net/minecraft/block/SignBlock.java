@@ -6,8 +6,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.render.texture.SpriteRegistry;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
@@ -24,20 +24,9 @@ public class SignBlock extends BlockWithBlockEntity {
         this.setShape(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, var2, 0.5F + var1);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(Direction var1, int var2) {
-        return Blocks.PLANKS.getSprite(var1);
-    }
-
-    @Override
-    public Box getCollisionShape(World var1, BlockPos var2) {
+    public Box getCollisionShape(World var1, BlockPos var2, BlockState var3) {
         return null;
-    }
-
-    @Override
-    public boolean isCube() {
-        return false;
     }
 
     @Environment(EnvType.CLIENT)
@@ -45,6 +34,11 @@ public class SignBlock extends BlockWithBlockEntity {
     public Box getOutlineShape(World var1, BlockPos var2) {
         this.updateShape(var1, var2);
         return super.getOutlineShape(var1, var2);
+    }
+
+    @Override
+    public boolean isCube() {
+        return false;
     }
 
     @Override
@@ -63,19 +57,24 @@ public class SignBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public Item getDropItem(int var1, Random var2, int var3) {
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
         return Items.SIGN;
+    }
+
+    @Override
+    public boolean use(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
+        if (var1.isClient) {
+            return false;
+        }
+
+        BlockEntity var9 = var1.getBlockEntity(var2);
+        return var9 instanceof SignBlockEntity ? ((SignBlockEntity)var9).onUse(var4) : false;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public Item getPickItem(World var1, BlockPos var2) {
         return Items.SIGN;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerSprites(SpriteRegistry var1) {
     }
 }
 

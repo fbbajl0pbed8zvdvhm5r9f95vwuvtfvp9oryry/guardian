@@ -3,6 +3,7 @@ package net.minecraft.client.entity.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -14,21 +15,21 @@ public class FireworksParticles__Overlay extends Particle {
     }
 
     @Override
-    public void render(Tesselator var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        float var8 = 0.25F;
-        float var9 = var8 + 0.25F;
-        float var10 = 0.125F;
-        float var11 = var10 + 0.25F;
-        float var12 = 7.1F * MathHelper.sin((this.age + var2 - 1.0F) * 0.25F * (float) Math.PI);
-        this.alpha = 0.6F - (this.age + var2 - 1.0F) * 0.25F * 0.5F;
-        float var13 = (float)(this.lastX + (this.x - this.lastX) * var2 - lerpCameraX);
-        float var14 = (float)(this.lastY + (this.y - this.lastY) * var2 - lerpCameraY);
-        float var15 = (float)(this.lastZ + (this.z - this.lastZ) * var2 - lerpCameraZ);
+    public void render(Tesselator var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
+        float var9 = 0.25F;
+        float var10 = var9 + 0.25F;
+        float var11 = 0.125F;
+        float var12 = var11 + 0.25F;
+        float var13 = 7.1F * MathHelper.sin((this.age + var3 - 1.0F) * 0.25F * (float) Math.PI);
+        this.alpha = 0.6F - (this.age + var3 - 1.0F) * 0.25F * 0.5F;
+        float var14 = (float)(this.lastX + (this.x - this.lastX) * var3 - lerpCameraX);
+        float var15 = (float)(this.lastY + (this.y - this.lastY) * var3 - lerpCameraY);
+        float var16 = (float)(this.lastZ + (this.z - this.lastZ) * var3 - lerpCameraZ);
         var1.color(this.red, this.green, this.blue, this.alpha);
-        var1.vertex(var13 - var3 * var12 - var6 * var12, var14 - var4 * var12, var15 - var5 * var12 - var7 * var12, var9, var11);
-        var1.vertex(var13 - var3 * var12 + var6 * var12, var14 + var4 * var12, var15 - var5 * var12 + var7 * var12, var9, var10);
-        var1.vertex(var13 + var3 * var12 + var6 * var12, var14 + var4 * var12, var15 + var5 * var12 + var7 * var12, var8, var10);
-        var1.vertex(var13 + var3 * var12 - var6 * var12, var14 - var4 * var12, var15 + var5 * var12 - var7 * var12, var8, var11);
+        var1.vertex(var14 - var4 * var13 - var7 * var13, var15 - var5 * var13, var16 - var6 * var13 - var8 * var13, var10, var12);
+        var1.vertex(var14 - var4 * var13 + var7 * var13, var15 + var5 * var13, var16 - var6 * var13 + var8 * var13, var10, var11);
+        var1.vertex(var14 + var4 * var13 + var7 * var13, var15 + var5 * var13, var16 + var6 * var13 + var8 * var13, var9, var11);
+        var1.vertex(var14 + var4 * var13 - var7 * var13, var15 - var5 * var13, var16 + var6 * var13 - var8 * var13, var9, var12);
     }
 }
 

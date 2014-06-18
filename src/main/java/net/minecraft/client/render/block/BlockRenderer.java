@@ -3,476 +3,61 @@ package net.minecraft.client.render.block;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.GameRenderer;
-import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.render.texture.TextureAtlas;
-import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Direction__AxisDirection;
-import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class BlockRenderer {
+public abstract class BlockRenderer {
     public WorldView world;
-    protected Sprite forcedSprite;
-    protected boolean renderFlipped;
-    protected boolean f_45954551;
-    protected boolean renderFaceAlways;
-    public static boolean fancyGraphics = true;
-    public boolean updateColor = true;
+    public boolean colored = true;
     protected double[] faceShape = new double[Direction.values().length * 2];
-    protected double[] textureDelta = new double[Direction.values().length * 2];
     protected double minX;
     protected double maxX;
     protected double minY;
     protected double maxY;
     protected double minZ;
     protected double maxZ;
-    private boolean inItemFrame;
     protected boolean maxAmbientOcclusion;
-    private final Minecraft minecraft;
+    protected final Minecraft minecraft = Minecraft.getInstance();
     protected boolean ambientOcclusion;
-    protected boolean disableAmbientOcclusion = false;
-    protected final BlockRenderer__AmbientOcclusionFace ambientOcclusionFace = new BlockRenderer__AmbientOcclusionFace(this);
-    protected int vertex1Brightness;
-    protected int vertex2Brightness;
-    protected int vertex3Brightness;
-    protected int vertex4Brightness;
-    protected float vertex1R;
-    protected float vertex2R;
-    protected float vertex3R;
-    protected float vertex4R;
-    protected float vertex1G;
-    protected float vertex2G;
-    protected float vertex3G;
-    protected float vertex4G;
-    protected float vertex1B;
-    protected float vertex2B;
-    protected float vertex3B;
-    protected float vertex4B;
-    protected final double[] textureU = new double[4];
-    protected final double[] textureV = new double[4];
-    protected final double[] vertices = new double[6];
-    protected BlockRenderer__Rotation[] faceRotations = new BlockRenderer__Rotation[6];
-
-    public BlockRenderer(WorldView var1) {
-        this.world = var1;
-        this.f_45954551 = false;
-        this.renderFlipped = false;
-        this.minecraft = Minecraft.getInstance();
-    }
-
-    public BlockRenderer() {
-        this.minecraft = Minecraft.getInstance();
-    }
 
     public void setWorld(WorldView var1) {
         this.world = var1;
     }
 
-    public void setForcedSprite(Sprite var1) {
-        this.forcedSprite = var1;
-    }
-
-    public void clearForcedSprite() {
-        this.forcedSprite = null;
-    }
-
-    public boolean hasForcedSprite() {
-        return this.forcedSprite != null;
-    }
-
-    public void setRenderFaceAlways(boolean var1) {
-        this.renderFaceAlways = var1;
-    }
-
     public void prepare(Block var1) {
-        if (!this.inItemFrame) {
-            this.faceShape[Direction.WEST.getId()] = var1.getMinX();
-            this.faceShape[Direction.EAST.getId()] = var1.getMaxX();
-            this.faceShape[Direction.DOWN.getId()] = var1.getMinY();
-            this.faceShape[Direction.UP.getId()] = var1.getMaxY();
-            this.faceShape[Direction.NORTH.getId()] = var1.getMinZ();
-            this.faceShape[Direction.SOUTH.getId()] = var1.getMaxZ();
-            this.faceShape[Direction.values().length + Direction.WEST.getId()] = 1.0 - var1.getMinX();
-            this.faceShape[Direction.values().length + Direction.EAST.getId()] = 1.0 - var1.getMaxX();
-            this.faceShape[Direction.values().length + Direction.DOWN.getId()] = 1.0 - var1.getMinY();
-            this.faceShape[Direction.values().length + Direction.UP.getId()] = 1.0 - var1.getMaxY();
-            this.faceShape[Direction.values().length + Direction.NORTH.getId()] = 1.0 - var1.getMinZ();
-            this.faceShape[Direction.values().length + Direction.SOUTH.getId()] = 1.0 - var1.getMaxZ();
-            this.textureDelta[Direction.WEST.getId()] = var1.getMinX() * 16.0;
-            this.textureDelta[Direction.EAST.getId()] = var1.getMaxX() * 16.0;
-            this.textureDelta[Direction.DOWN.getId()] = var1.getMinY() * 16.0;
-            this.textureDelta[Direction.UP.getId()] = var1.getMaxY() * 16.0;
-            this.textureDelta[Direction.NORTH.getId()] = var1.getMinZ() * 16.0;
-            this.textureDelta[Direction.SOUTH.getId()] = var1.getMaxZ() * 16.0;
-            this.textureDelta[Direction.values().length + Direction.WEST.getId()] = 16.0 - this.textureDelta[Direction.WEST.getId()];
-            this.textureDelta[Direction.values().length + Direction.EAST.getId()] = 16.0 - this.textureDelta[Direction.EAST.getId()];
-            this.textureDelta[Direction.values().length + Direction.DOWN.getId()] = 16.0 - this.textureDelta[Direction.DOWN.getId()];
-            this.textureDelta[Direction.values().length + Direction.UP.getId()] = 16.0 - this.textureDelta[Direction.UP.getId()];
-            this.textureDelta[Direction.values().length + Direction.NORTH.getId()] = 16.0 - this.textureDelta[Direction.NORTH.getId()];
-            this.textureDelta[Direction.values().length + Direction.SOUTH.getId()] = 16.0 - this.textureDelta[Direction.SOUTH.getId()];
-            this.minX = var1.getMinX();
-            this.maxX = var1.getMaxX();
-            this.minY = var1.getMinY();
-            this.maxY = var1.getMaxY();
-            this.minZ = var1.getMinZ();
-            this.maxZ = var1.getMaxZ();
-            this.maxAmbientOcclusion = this.minecraft.options.ambientOcclusion >= 2
-                && (this.minX > 0.0 || this.maxX < 1.0 || this.minY > 0.0 || this.maxY < 1.0 || this.minZ > 0.0 || this.maxZ < 1.0);
-        }
-    }
-
-    public void prepareInItemFrame(double var1, double var3, double var5, double var7, double var9, double var11) {
-        this.faceShape[Direction.WEST.getId()] = var1;
-        this.faceShape[Direction.EAST.getId()] = var7;
-        this.faceShape[Direction.DOWN.getId()] = var3;
-        this.faceShape[Direction.UP.getId()] = var9;
-        this.faceShape[Direction.NORTH.getId()] = var5;
-        this.faceShape[Direction.SOUTH.getId()] = var11;
-        this.faceShape[Direction.values().length + Direction.WEST.getId()] = 1.0 - var1;
-        this.faceShape[Direction.values().length + Direction.EAST.getId()] = 1.0 - var7;
-        this.faceShape[Direction.values().length + Direction.DOWN.getId()] = 1.0 - var3;
-        this.faceShape[Direction.values().length + Direction.UP.getId()] = 1.0 - var9;
-        this.faceShape[Direction.values().length + Direction.NORTH.getId()] = 1.0 - var5;
-        this.faceShape[Direction.values().length + Direction.SOUTH.getId()] = 1.0 - var11;
-        this.textureDelta[Direction.WEST.getId()] = var1 * 16.0;
-        this.textureDelta[Direction.EAST.getId()] = var7 * 16.0;
-        this.textureDelta[Direction.DOWN.getId()] = var3 * 16.0;
-        this.textureDelta[Direction.UP.getId()] = var9 * 16.0;
-        this.textureDelta[Direction.NORTH.getId()] = var5 * 16.0;
-        this.textureDelta[Direction.SOUTH.getId()] = var11 * 16.0;
-        this.textureDelta[Direction.values().length + Direction.WEST.getId()] = 16.0 - this.textureDelta[Direction.WEST.getId()];
-        this.textureDelta[Direction.values().length + Direction.EAST.getId()] = 16.0 - this.textureDelta[Direction.EAST.getId()];
-        this.textureDelta[Direction.values().length + Direction.DOWN.getId()] = 16.0 - this.textureDelta[Direction.DOWN.getId()];
-        this.textureDelta[Direction.values().length + Direction.UP.getId()] = 16.0 - this.textureDelta[Direction.UP.getId()];
-        this.textureDelta[Direction.values().length + Direction.NORTH.getId()] = 16.0 - this.textureDelta[Direction.NORTH.getId()];
-        this.textureDelta[Direction.values().length + Direction.SOUTH.getId()] = 16.0 - this.textureDelta[Direction.SOUTH.getId()];
-        this.minX = var1;
-        this.maxX = var7;
-        this.minY = var3;
-        this.maxY = var9;
-        this.minZ = var5;
-        this.maxZ = var11;
-        this.inItemFrame = true;
+        this.faceShape[Direction.WEST.getId()] = var1.getMinX();
+        this.faceShape[Direction.EAST.getId()] = var1.getMaxX();
+        this.faceShape[Direction.DOWN.getId()] = var1.getMinY();
+        this.faceShape[Direction.UP.getId()] = var1.getMaxY();
+        this.faceShape[Direction.NORTH.getId()] = var1.getMinZ();
+        this.faceShape[Direction.SOUTH.getId()] = var1.getMaxZ();
+        this.faceShape[Direction.values().length + Direction.WEST.getId()] = 1.0 - var1.getMinX();
+        this.faceShape[Direction.values().length + Direction.EAST.getId()] = 1.0 - var1.getMaxX();
+        this.faceShape[Direction.values().length + Direction.DOWN.getId()] = 1.0 - var1.getMinY();
+        this.faceShape[Direction.values().length + Direction.UP.getId()] = 1.0 - var1.getMaxY();
+        this.faceShape[Direction.values().length + Direction.NORTH.getId()] = 1.0 - var1.getMinZ();
+        this.faceShape[Direction.values().length + Direction.SOUTH.getId()] = 1.0 - var1.getMaxZ();
+        this.minX = var1.getMinX();
+        this.maxX = var1.getMaxX();
+        this.minY = var1.getMinY();
+        this.maxY = var1.getMaxY();
+        this.minZ = var1.getMinZ();
+        this.maxZ = var1.getMaxZ();
         this.maxAmbientOcclusion = this.minecraft.options.ambientOcclusion >= 2
             && (this.minX > 0.0 || this.maxX < 1.0 || this.minY > 0.0 || this.maxY < 1.0 || this.minZ > 0.0 || this.maxZ < 1.0);
     }
 
-    public void clearInItemFrame() {
-        this.inItemFrame = false;
-    }
-
     public boolean tesselateInWorld(Block var1, BlockPos var2) {
-        var1.updateShape(this.world, var2);
-        this.prepare(var1);
-        return this.tesselateBlock(var1, var2);
-    }
-
-    public void tesselateFallingBlock(Block var1, World var2, BlockPos var3, int var4) {
-        Tesselator var5 = Tesselator.INSTANCE;
-        var5.begin();
-        var5.brightness(var1.getLightColor(var2, var3));
-
-        for (Direction var9 : Direction.values()) {
-            BlockRenderer__AdjacencyData var10 = BlockRenderer__AdjacencyData.byDirection(var9);
-            var5.color(var10.weight, var10.weight, var10.weight);
-            this.tesselateFace(-0.5, 0.0, -0.5, this.getSprite(var1, var9, var4), var9);
-        }
-
-        var5.end();
+        return false;
     }
 
     public boolean tesselateBlock(Block var1, BlockPos var2) {
-        int var3 = var1.getColor(this.world, var2);
-        float var4 = (var3 >> 16 & 0xFF) / 255.0F;
-        float var5 = (var3 >> 8 & 0xFF) / 255.0F;
-        float var6 = (var3 & 0xFF) / 255.0F;
-        if (GameRenderer.anaglyphEnabled) {
-            float var7 = (var4 * 30.0F + var5 * 59.0F + var6 * 11.0F) / 100.0F;
-            float var8 = (var4 * 30.0F + var5 * 70.0F) / 100.0F;
-            float var9 = (var4 * 30.0F + var6 * 70.0F) / 100.0F;
-            var4 = var7;
-            var5 = var8;
-            var6 = var9;
-        }
-
-        return Minecraft.isAmbientOcclusionEnabled() && var1.getLight() == 0 && !this.disableAmbientOcclusion
-            ? this.tesselateWithAmbientOcclusion(var1, var2, var4, var5, var6, !this.maxAmbientOcclusion)
-            : this.tesselateWithoutAmbientOcclusion(var1, var2, var4, var5, var6);
+        return false;
     }
 
-    public boolean tesselateWithAmbientOcclusion(Block var1, BlockPos var2, float var3, float var4, float var5, boolean var6) {
-        this.ambientOcclusion = true;
-        boolean var7 = false;
-        int var8 = var1.getLightColor(this.world, var2);
-        Tesselator var9 = Tesselator.INSTANCE;
-        var9.brightness(983055);
-
-        for (Direction var13 : Direction.values()) {
-            if (this.renderFaceAlways || var1.shouldRenderFace(this.world, var2.offset(var13), var13)) {
-                this.ambientOcclusionFace.compute(var1, var2, var13, var8, var3, var4, var5, var6);
-                this.tesselateFace(var2, this.getSprite(var1, this.world, var2, var13), var13);
-                if (fancyGraphics && !this.hasForcedSprite()) {
-                    Sprite var14 = var1.getModelSprite(this.world, var2, var13);
-                    if (var14 != null) {
-                        this.vertex1R *= var3;
-                        this.vertex2R *= var3;
-                        this.vertex3R *= var3;
-                        this.vertex4R *= var3;
-                        this.vertex1G *= var4;
-                        this.vertex2G *= var4;
-                        this.vertex3G *= var4;
-                        this.vertex4G *= var4;
-                        this.vertex1B *= var5;
-                        this.vertex2B *= var5;
-                        this.vertex3B *= var5;
-                        this.vertex4B *= var5;
-                        this.tesselateFace(var2, var14, var13);
-                    }
-                }
-
-                var7 = true;
-            }
-        }
-
-        this.ambientOcclusion = false;
-        return var7;
-    }
-
-    public boolean tesselateWithoutAmbientOcclusion(Block var1, BlockPos var2, float var3, float var4, float var5) {
-        this.ambientOcclusion = false;
-        Tesselator var6 = Tesselator.INSTANCE;
-        boolean var7 = false;
-        int var8 = var1.getLightColor(this.world, var2);
-
-        for (Direction var12 : Direction.values()) {
-            if (this.renderFaceAlways || var1.shouldRenderFace(this.world, var2.offset(var12), var12)) {
-                BlockRenderer__AdjacencyData var13 = BlockRenderer__AdjacencyData.byDirection(var12);
-                boolean var14 = var12.getAxisDirection() == Direction__AxisDirection.NEGATIVE && this.faceShape[var12.getId()] > 0.0;
-                boolean var15 = var12.getAxisDirection() == Direction__AxisDirection.POSITIVE && this.faceShape[var12.getId()] < 1.0;
-                var6.brightness(!var14 && !var15 ? var1.getLightColor(this.world, var2.offset(var12)) : var8);
-                if (var1.hasColor(var12)) {
-                    var6.color(var13.weight * var3, var13.weight * var4, var13.weight * var5);
-                } else {
-                    var6.color(var13.weight, var13.weight, var13.weight);
-                }
-
-                this.tesselateFace(var2, this.getSprite(var1, this.world, var2, var12), var12);
-                if (fancyGraphics && !this.hasForcedSprite()) {
-                    Sprite var16 = var1.getModelSprite(this.world, var2, var12);
-                    if (var16 != null) {
-                        var6.color(var13.weight * var3, var13.weight * var4, var13.weight * var5);
-                        this.tesselateFace(var2, var16, var12);
-                    }
-                }
-
-                var7 = true;
-            }
-        }
-
-        return var7;
-    }
-
-    protected void tesselateFace(BlockPos var1, Sprite var2, Direction var3) {
-        this.tesselateFace(var1.getX(), var1.getY(), var1.getZ(), var2, var3);
-    }
-
-    protected void tesselateFace(double var1, double var3, double var5, Sprite var7, Direction var8) {
-        BlockRenderer__TextureFace var9 = BlockRenderer__TextureFace.byDirection(var8);
-        int var10 = var8.getId();
-        BlockRenderer__BlockFace var11 = BlockRenderer__BlockFace.byDirection(var8);
-        int[] var12 = var11.vertex1.data;
-        int[] var13 = var11.vertex2.data;
-        int[] var14 = var11.vertex3.data;
-        int[] var15 = var11.vertex4.data;
-        Tesselator var16 = Tesselator.INSTANCE;
-        if (this.hasForcedSprite()) {
-            var7 = this.forcedSprite;
-        }
-
-        BlockRenderer__TextureFace__Vertex var17 = var9.vertex1;
-        if (this.faceShape[var17.vertex1.shape] >= 0.0 && this.faceShape[var17.vertex3.shape] <= 1.0) {
-            this.textureU[0] = var7.getU(this.textureDelta[var17.vertex1.shape]);
-            this.textureU[3] = var7.getU(this.textureDelta[var17.vertex3.shape]);
-        } else {
-            this.textureU[0] = var7.getUMin();
-            this.textureU[3] = var7.getUMax();
-        }
-
-        if (this.f_45954551 && (var8 == Direction.NORTH || var8 == Direction.EAST)) {
-            this.textureU[3] = var7.getU(16.0 - this.textureDelta[var17.vertex1.shape]);
-            this.textureU[0] = var7.getU(16.0 - this.textureDelta[var17.vertex3.shape]);
-        }
-
-        if (this.renderFlipped && !var8.getAxis().isVertical()) {
-            double var18 = this.textureU[0];
-            this.textureU[0] = this.textureU[3];
-            this.textureU[3] = var18;
-        }
-
-        this.textureU[1] = this.textureU[3];
-        this.textureU[2] = this.textureU[0];
-        if (this.faceShape[var17.vertex2.shape] >= 0.0 && this.faceShape[var17.vertex4.shape] <= 1.0) {
-            this.textureV[0] = var7.getV(this.textureDelta[var17.vertex2.shape]);
-            this.textureV[3] = var7.getV(this.textureDelta[var17.vertex4.shape]);
-        } else {
-            this.textureV[0] = var7.getVMin();
-            this.textureV[3] = var7.getVMax();
-        }
-
-        this.textureV[1] = this.textureV[0];
-        this.textureV[2] = this.textureV[3];
-        if (this.faceRotations[var10] == BlockRenderer__Rotation.FLIP_CCW) {
-            this.textureU[0] = var7.getU(this.textureDelta[BlockRenderer__TextureFace.m_51612762(var9).vertex1.shape]);
-            this.textureV[0] = var7.getV(this.textureDelta[BlockRenderer__TextureFace.m_51612762(var9).vertex2.shape]);
-            this.textureU[3] = var7.getU(this.textureDelta[BlockRenderer__TextureFace.m_51612762(var9).vertex3.shape]);
-            this.textureV[3] = var7.getV(this.textureDelta[BlockRenderer__TextureFace.m_51612762(var9).vertex4.shape]);
-        } else if (this.faceRotations[var10] == BlockRenderer__Rotation.FLIP_CW) {
-            this.textureU[0] = var7.getU(this.textureDelta[BlockRenderer__TextureFace.m_49617273(var9).vertex1.shape]);
-            this.textureV[0] = var7.getV(this.textureDelta[BlockRenderer__TextureFace.m_49617273(var9).vertex2.shape]);
-            this.textureU[3] = var7.getU(this.textureDelta[BlockRenderer__TextureFace.m_49617273(var9).vertex3.shape]);
-            this.textureV[3] = var7.getV(this.textureDelta[BlockRenderer__TextureFace.m_49617273(var9).vertex4.shape]);
-        } else if (this.faceRotations[var10] == BlockRenderer__Rotation.FLIP_180) {
-            this.textureU[0] = var7.getU(this.textureDelta[BlockRenderer__TextureFace.m_44893920(var9).vertex1.shape]);
-            this.textureV[0] = var7.getV(this.textureDelta[BlockRenderer__TextureFace.m_44893920(var9).vertex2.shape]);
-            this.textureU[3] = var7.getU(this.textureDelta[BlockRenderer__TextureFace.m_44893920(var9).vertex3.shape]);
-            this.textureV[3] = var7.getV(this.textureDelta[BlockRenderer__TextureFace.m_44893920(var9).vertex4.shape]);
-            this.textureU[1] = this.textureU[3];
-            this.textureU[2] = this.textureU[0];
-            this.textureV[1] = this.textureV[0];
-            this.textureV[2] = this.textureV[3];
-        }
-
-        if (this.faceRotations[var10] == BlockRenderer__TextureFace.m_13442956(var9)) {
-            this.textureU[1] = this.textureU[0];
-            this.textureU[2] = this.textureU[3];
-            this.textureV[1] = this.textureV[0];
-            this.textureV[2] = this.textureV[3];
-            this.textureV[0] = this.textureV[3];
-            this.textureV[3] = this.textureV[1];
-        } else if (this.faceRotations[var10] == BlockRenderer__TextureFace.m_49538710(var9)) {
-            this.textureU[1] = this.textureU[3];
-            this.textureU[2] = this.textureU[0];
-            this.textureU[0] = this.textureU[1];
-            this.textureU[3] = this.textureU[2];
-            this.textureV[1] = this.textureV[3];
-            this.textureV[2] = this.textureV[0];
-        }
-
-        this.vertices[Direction.DOWN.getId()] = var3 + this.faceShape[Direction.DOWN.getId()];
-        this.vertices[Direction.UP.getId()] = var3 + this.faceShape[Direction.UP.getId()];
-        this.vertices[Direction.EAST.getId()] = var1 + this.faceShape[Direction.EAST.getId()];
-        this.vertices[Direction.WEST.getId()] = var1 + this.faceShape[Direction.WEST.getId()];
-        this.vertices[Direction.NORTH.getId()] = var5 + this.faceShape[Direction.NORTH.getId()];
-        this.vertices[Direction.SOUTH.getId()] = var5 + this.faceShape[Direction.SOUTH.getId()];
-        if (this.ambientOcclusion) {
-            var16.color(this.vertex1R, this.vertex1G, this.vertex1B);
-            var16.brightness(this.vertex1Brightness);
-            var16.vertex(this.vertices[var12[0]], this.vertices[var12[1]], this.vertices[var12[2]], this.textureU[var12[3]], this.textureV[var12[3]]);
-            var16.color(this.vertex2R, this.vertex2G, this.vertex2B);
-            var16.brightness(this.vertex2Brightness);
-            var16.vertex(this.vertices[var13[0]], this.vertices[var13[1]], this.vertices[var13[2]], this.textureU[var13[3]], this.textureV[var13[3]]);
-            var16.color(this.vertex3R, this.vertex3G, this.vertex3B);
-            var16.brightness(this.vertex3Brightness);
-            var16.vertex(this.vertices[var14[0]], this.vertices[var14[1]], this.vertices[var14[2]], this.textureU[var14[3]], this.textureV[var14[3]]);
-            var16.color(this.vertex4R, this.vertex4G, this.vertex4B);
-            var16.brightness(this.vertex4Brightness);
-            var16.vertex(this.vertices[var15[0]], this.vertices[var15[1]], this.vertices[var15[2]], this.textureU[var15[3]], this.textureV[var15[3]]);
-        } else {
-            var16.vertex(this.vertices[var12[0]], this.vertices[var12[1]], this.vertices[var12[2]], this.textureU[var12[3]], this.textureV[var12[3]]);
-            var16.vertex(this.vertices[var13[0]], this.vertices[var13[1]], this.vertices[var13[2]], this.textureU[var13[3]], this.textureV[var13[3]]);
-            var16.vertex(this.vertices[var14[0]], this.vertices[var14[1]], this.vertices[var14[2]], this.textureU[var14[3]], this.textureV[var14[3]]);
-            var16.vertex(this.vertices[var15[0]], this.vertices[var15[1]], this.vertices[var15[2]], this.textureU[var15[3]], this.textureV[var15[3]]);
-        }
-    }
-
-    protected void glColor(Block var1, int var2, float var3) {
-        if (this.updateColor) {
-            int var4 = var1.getColor(var2);
-            float var5 = (var4 >> 16 & 0xFF) / 255.0F;
-            float var6 = (var4 >> 8 & 0xFF) / 255.0F;
-            float var7 = (var4 & 0xFF) / 255.0F;
-            GL11.glColor4f(var5 * var3, var6 * var3, var7 * var3, 1.0F);
-        }
-    }
-
-    public void tesselateAsItem(Block var1, int var2, float var3) {
-        Tesselator var4 = Tesselator.INSTANCE;
-        boolean var5 = var1 == Blocks.GRASS;
-        int var6 = var1.getMetadataForRendering(var2);
-        if (var6 != -1) {
-            var2 = var6;
-        }
-
-        this.glColor(var1, var2, var3);
-        this.prepare(var1);
-        var1.resetShape();
-        this.prepare(var1);
-        GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
-        GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
-        var4.begin();
-        var4.normal(0.0F, -1.0F, 0.0F);
-        this.tesselateFace(0.0, 0.0, 0.0, this.getSprite(var1, Direction.DOWN, var2), Direction.DOWN);
-        var4.end();
-        if (var5 && this.updateColor) {
-            int var7 = var1.getColor(var2);
-            float var8 = (var7 >> 16 & 0xFF) / 255.0F;
-            float var9 = (var7 >> 8 & 0xFF) / 255.0F;
-            float var10 = (var7 & 0xFF) / 255.0F;
-            GL11.glColor4f(var8 * var3, var9 * var3, var10 * var3, 1.0F);
-        }
-
-        var4.begin();
-        var4.normal(0.0F, 1.0F, 0.0F);
-        this.tesselateFace(0.0, 0.0, 0.0, this.getSprite(var1, Direction.UP, var2), Direction.UP);
-        var4.end();
-        if (var5 && this.updateColor) {
-            GL11.glColor4f(var3, var3, var3, 1.0F);
-        }
-
-        var4.begin();
-        var4.normal(0.0F, 0.0F, -1.0F);
-        this.tesselateFace(0.0, 0.0, 0.0, this.getSprite(var1, Direction.NORTH, var2), Direction.NORTH);
-        var4.end();
-        var4.begin();
-        var4.normal(0.0F, 0.0F, 1.0F);
-        this.tesselateFace(0.0, 0.0, 0.0, this.getSprite(var1, Direction.SOUTH, var2), Direction.SOUTH);
-        var4.end();
-        var4.begin();
-        var4.normal(-1.0F, 0.0F, 0.0F);
-        this.tesselateFace(0.0, 0.0, 0.0, this.getSprite(var1, Direction.WEST, var2), Direction.WEST);
-        var4.end();
-        var4.begin();
-        var4.normal(1.0F, 0.0F, 0.0F);
-        this.tesselateFace(0.0, 0.0, 0.0, this.getSprite(var1, Direction.EAST, var2), Direction.EAST);
-        var4.end();
-        GL11.glTranslatef(0.5F, 0.5F, 0.5F);
-    }
-
-    public Sprite getSprite(Block var1, WorldView var2, BlockPos var3, Direction var4) {
-        return this.getSpriteOrMissing(var1.getSprite(var2, var3, var4));
-    }
-
-    public Sprite getSprite(Block var1, Direction var2, int var3) {
-        return this.getSpriteOrMissing(var1.getSprite(var2, var3));
-    }
-
-    public Sprite getSprite(Block var1, Direction var2) {
-        return this.getSprite(var1, var2, 0);
-    }
-
-    public Sprite getSpriteOrMissing(Sprite var1) {
-        if (var1 == null) {
-            var1 = ((TextureAtlas)Minecraft.getInstance().getTextureManager().get(TextureAtlas.BLOCKS_LOCATION)).getSprite("missingno");
-        }
-
-        return var1;
-    }
+    public abstract void tesselateAsItem(Block block, int i, float f);
 }
 

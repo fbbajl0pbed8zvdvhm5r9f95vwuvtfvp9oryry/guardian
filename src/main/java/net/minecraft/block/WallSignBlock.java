@@ -1,19 +1,16 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Maps;
-import java.util.HashMap;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class WallSignBlock extends SignBlock {
-    public static final DirectionProperty FACING = DirectionProperty.of("facing", new WallSignBlock__09850296());
+    public static final DirectionProperty FACING = DirectionProperty.of("facing", Direction__Plane.HORIZONTAL);
 
     @Override
     public void updateShape(WorldView var1, BlockPos var2) {
@@ -40,25 +37,21 @@ public class WallSignBlock extends SignBlock {
     }
 
     @Override
-    public void neighborChanged(World var1, BlockPos var2, Block var3) {
-        Direction var4 = Direction.byId(var1.getBlockMetadata(var2));
-        if (!var1.getBlock(var2.offset(var4.getOpposite())).getMaterial().isSolid()) {
-            this.dropItems(var1, var2, var1.getBlockMetadata(var2), 0);
+    public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
+        Direction var5 = (Direction)var3.get(FACING);
+        if (!var1.getBlock(var2.offset(var5.getOpposite())).getMaterial().isSolid()) {
+            this.dropItems(var1, var2, var3, 0);
             var1.removeBlock(var2);
         }
 
-        super.neighborChanged(var1, var2, var3);
+        super.neighborChanged(var1, var2, var3, var4);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        HashMap var4 = Maps.newHashMap();
-        var4.put(FACING, Direction.byId(var3));
-        return this.stateDefinition().get(var4);
+        return this.defaultState().set(FACING, Direction.byId(var3));
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getMetadataFromState(BlockState var1) {
         return ((Direction)var1.get(FACING)).getId();

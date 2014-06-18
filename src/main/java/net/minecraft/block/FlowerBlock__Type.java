@@ -7,28 +7,26 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 public enum FlowerBlock__Type {
-    DANDELION(FlowerBlock__Group.YELLOW, 0, "flower_dandelion", "dandelion"),
-    POPPY(FlowerBlock__Group.RED, 0, "flower_rose", "poppy"),
-    BLUE_ORCHID(FlowerBlock__Group.RED, 1, "flower_blue_orchid", "blueOrchid"),
-    ALLIUM(FlowerBlock__Group.RED, 2, "flower_allium", "allium"),
-    HOUSTONIA(FlowerBlock__Group.RED, 3, "flower_houstonia", "houstonia"),
-    RED_TULIP(FlowerBlock__Group.RED, 4, "flower_tulip_red", "tulipRed"),
-    ORANGE_TULIP(FlowerBlock__Group.RED, 5, "flower_tulip_orange", "tulipOrange"),
-    WHITE_TULIP(FlowerBlock__Group.RED, 6, "flower_tulip_white", "tulipWhite"),
-    PINK_TULIP(FlowerBlock__Group.RED, 7, "flower_tulip_pink", "tulipPink"),
-    OXEY_DAISY(FlowerBlock__Group.RED, 8, "flower_oxeye_daisy", "oxeyeDaisy");
+    DANDELION(FlowerBlock__Group.YELLOW, 0, "dandelion"),
+    POPPY(FlowerBlock__Group.RED, 0, "poppy"),
+    BLUE_ORCHID(FlowerBlock__Group.RED, 1, "blueOrchid"),
+    ALLIUM(FlowerBlock__Group.RED, 2, "allium"),
+    HOUSTONIA(FlowerBlock__Group.RED, 3, "houstonia"),
+    RED_TULIP(FlowerBlock__Group.RED, 4, "tulipRed"),
+    ORANGE_TULIP(FlowerBlock__Group.RED, 5, "tulipOrange"),
+    WHITE_TULIP(FlowerBlock__Group.RED, 6, "tulipWhite"),
+    PINK_TULIP(FlowerBlock__Group.RED, 7, "tulipPink"),
+    OXEY_DAISY(FlowerBlock__Group.RED, 8, "oxeyeDaisy");
 
     private static final FlowerBlock__Type[][] BY_ID_PER_GROUP = new FlowerBlock__Type[FlowerBlock__Group.values().length][];
     private final FlowerBlock__Group group;
     private final int id;
-    private final String key;
     private final String name;
 
-    FlowerBlock__Type(FlowerBlock__Group var3, int var4, String var5, String var6) {
+    FlowerBlock__Type(FlowerBlock__Group var3, int var4, String var5) {
         this.group = var3;
         this.id = var4;
-        this.key = var5;
-        this.name = var6;
+        this.name = var5;
     }
 
     public FlowerBlock__Group getGroup() {
@@ -37,11 +35,6 @@ public enum FlowerBlock__Type {
 
     public int getId() {
         return this.id;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public String getKey() {
-        return this.key;
     }
 
     public String getName() {

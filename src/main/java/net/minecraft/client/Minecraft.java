@@ -55,6 +55,7 @@ import net.minecraft.client.gui.screen.StreamUnavailableScreen;
 import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.screen.inventory.menu.SurvivalInventoryScreen;
 import net.minecraft.client.gui.screen.options.ControlsOptionsScreen;
+import net.minecraft.client.main.RunArgs;
 import net.minecraft.client.network.handler.ClientLoginNetworkHandler;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.client.options.GameOptions;
@@ -68,8 +69,8 @@ import net.minecraft.client.render.ProgressRenderer;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.Window;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
-import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
+import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.pipeline.RenderTarget;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.MemoryTracker;
@@ -105,8 +106,6 @@ import net.minecraft.client.resource.skin.SkinManager;
 import net.minecraft.client.sound.MusicManager;
 import net.minecraft.client.sound.MusicManager__Music;
 import net.minecraft.client.sound.system.SoundManager;
-import net.minecraft.client.texture.BlockSpriteSource;
-import net.minecraft.client.texture.ItemSpriteSource;
 import net.minecraft.client.twitch.ErrorTwitchStream;
 import net.minecraft.client.twitch.Twitch;
 import net.minecraft.client.twitch.TwitchStream;
@@ -162,6 +161,7 @@ import net.minecraft.world.dimension.TheEndDimension;
 import net.minecraft.world.storage.AnvilWorldStorageSource;
 import net.minecraft.world.storage.WorldStorage;
 import net.minecraft.world.storage.WorldStorageSource;
+import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -191,6 +191,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     private static Minecraft INSTANCE;
     public ClientPlayerInteractionManager interactionManager;
     private boolean fullscreen;
+    private boolean logGlErrors;
     private boolean crashed;
     private CrashReport crashReport;
     public int width;
@@ -199,6 +200,9 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     private Snooper snooper = new Snooper("client", this, MinecraftServer.getTimeMillis());
     public ClientWorld world;
     public WorldRenderer worldRenderer;
+    private EntityRenderDispatcher entityRenderDispatcher;
+    private ItemRenderer itemRenderer;
+    private ItemInHandRenderer itemInHandRenderer;
     public LocalClientPlayerEntity player;
     private Entity camera;
     public Entity targetEntity;
@@ -264,458 +268,33 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     long timeAfterLastTick = -1L;
     private String openProfilerSection = "root";
 
-    public Minecraft(
-        Session var1,
-        int var2,
-        int var3,
-        boolean var4,
-        boolean var5,
-        File var6,
-        File var7,
-        File var8,
-        Proxy var9,
-        String var10,
-        PropertyMap var11,
-        String var12
-    ) {
+    public Minecraft(RunArgs var1) {
         INSTANCE = this;
-        this.gameDir = var6;
-        this.assetsDir = var7;
-        this.resourcePacksDir = var8;
-        this.gameVersion = var10;
-        this.userProperties = var11;
-        this.defaultResourcePack = new BuiltInResourcePack(new AssetIndex(var7, var12).getIndex());
-        this.proxy = var9 == null ? Proxy.NO_PROXY : var9;
-        this.sessionService = new YggdrasilAuthenticationService(var9, UUID.randomUUID().toString()).createMinecraftSessionService();
-        this.addDefaultResourcePacks();
-        this.initTimerHackThread();
-        this.session = var1;
-        LOGGER.info("Setting user: " + var1.getUsername());
-        LOGGER.info("(Session ID is " + var1.getSessionId() + ")");
-        this.demo = var5;
-        this.width = var2 > 0 ? var2 : 1;
-        this.height = var3 > 0 ? var3 : 1;
-        this.initWidth = var2;
-        this.initHeight = var3;
-        this.fullscreen = var4;
+        this.gameDir = var1.location.gameDir;
+        this.assetsDir = var1.location.assetsDir;
+        this.resourcePacksDir = var1.location.resourcePacksDir;
+        this.gameVersion = var1.game.version;
+        this.userProperties = var1.user.userProperties;
+        this.defaultResourcePack = new BuiltInResourcePack(new AssetIndex(var1.location.assetsDir, var1.location.assetIndex).getIndex());
+        this.proxy = var1.user.proxy == null ? Proxy.NO_PROXY : var1.user.proxy;
+        this.sessionService = new YggdrasilAuthenticationService(var1.user.proxy, UUID.randomUUID().toString()).createMinecraftSessionService();
+        this.session = var1.user.session;
+        LOGGER.info("Setting user: " + this.session.getUsername());
+        LOGGER.info("(Session ID is " + this.session.getSessionId() + ")");
+        this.demo = var1.game.demo;
+        this.width = var1.display.width > 0 ? var1.display.width : 1;
+        this.height = var1.display.height > 0 ? var1.display.height : 1;
+        this.initWidth = var1.display.width;
+        this.initHeight = var1.display.height;
+        this.fullscreen = var1.display.fullscreen;
         this.is64Bit = checkIs64Bit();
+        if (var1.server.ip != null) {
+            this.startupServerAddress = var1.server.ip;
+            this.startupServerPort = var1.server.port;
+        }
+
         ImageIO.setUseCache(false);
         Bootstrap.init();
-    }
-
-    private static boolean checkIs64Bit() {
-        String[] var0 = new String[]{"sun.arch.data.model", "com.ibm.vm.bitmode", "os.arch"};
-
-        for (String var4 : var0) {
-            String var5 = System.getProperty(var4);
-            if (var5 != null && var5.contains("64")) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    public RenderTarget getRenderTarget() {
-        return this.renderTarget;
-    }
-
-    private void initTimerHackThread() {
-        Minecraft__32171470 var1 = new Minecraft__32171470(this, "Timer hack thread");
-        var1.setDaemon(true);
-        var1.start();
-    }
-
-    public void integratedServerCrashed(CrashReport var1) {
-        this.crashed = true;
-        this.crashReport = var1;
-    }
-
-    public void gameCrashed(CrashReport var1) {
-        File var2 = new File(getInstance().gameDir, "crash-reports");
-        File var3 = new File(var2, "crash-" + new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date()) + "-client.txt");
-        System.out.println(var1.build());
-        if (var1.getFile() != null) {
-            System.out.println("#@!@# Game crashed! Crash report saved to: #@!@# " + var1.getFile());
-            System.exit(-1);
-        } else if (var1.writeToFile(var3)) {
-            System.out.println("#@!@# Game crashed! Crash report saved to: #@!@# " + var3.getAbsolutePath());
-            System.exit(-1);
-        } else {
-            System.out.println("#@?@# Game crashed! Crash report could not be saved. #@?@#");
-            System.exit(-2);
-        }
-    }
-
-    public void setStartupServer(String var1, int var2) {
-        this.startupServerAddress = var1;
-        this.startupServerPort = var2;
-    }
-
-    private void init() {
-        this.options = new GameOptions(this, this.gameDir);
-        if (this.options.overrideHeight > 0 && this.options.overrideWidth > 0) {
-            this.width = this.options.overrideWidth;
-            this.height = this.options.overrideHeight;
-        }
-
-        if (this.fullscreen) {
-            Display.setFullscreen(true);
-            this.width = Display.getDisplayMode().getWidth();
-            this.height = Display.getDisplayMode().getHeight();
-            if (this.width <= 0) {
-                this.width = 1;
-            }
-
-            if (this.height <= 0) {
-                this.height = 1;
-            }
-        } else {
-            Display.setDisplayMode(new DisplayMode(this.width, this.height));
-        }
-
-        Display.setResizable(true);
-        Display.setTitle("Minecraft 14w21b");
-        LOGGER.info("LWJGL Version: " + Sys.getVersion());
-        Utils__OS var1 = Utils.getOS();
-        if (var1 != Utils__OS.MACOS) {
-            try {
-                InputStream var2 = this.defaultResourcePack.getAsset(new Identifier("icons/icon_16x16.png"));
-                InputStream var3 = this.defaultResourcePack.getAsset(new Identifier("icons/icon_32x32.png"));
-                if (var2 != null && var3 != null) {
-                    Display.setIcon(new ByteBuffer[]{this.readImageBuffer(var2), this.readImageBuffer(var3)});
-                }
-            } catch (IOException var8) {
-                LOGGER.error("Couldn't set icon", var8);
-            }
-        }
-
-        try {
-            Display.create(new PixelFormat().withDepthBits(24));
-        } catch (LWJGLException var7) {
-            LOGGER.error("Couldn't set pixel format", var7);
-
-            try {
-                Thread.sleep(1000L);
-            } catch (InterruptedException var6) {
-            }
-
-            if (this.fullscreen) {
-                this.updateDisplayMode();
-            }
-
-            Display.create();
-        }
-
-        GLX.init();
-
-        try {
-            this.twitchStream = new Twitch(this, Iterables.getFirst(this.userProperties.get("twitch_access_token"), null));
-        } catch (Throwable var5) {
-            this.twitchStream = new ErrorTwitchStream(var5);
-            LOGGER.error("Couldn't initialize twitch stream");
-        }
-
-        this.renderTarget = new RenderTarget(this.width, this.height, true);
-        this.renderTarget.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
-        this.toast = new ToastGui(this);
-        this.resourceMetadataSerializerRegistry.register(new TextureMetadataSerializer(), TextureMetadata.class);
-        this.resourceMetadataSerializerRegistry.register(new FontMetadataSerializer(), FontMetadata.class);
-        this.resourceMetadataSerializerRegistry.register(new AnimationMetadataSerializer(), AnimationMetadata.class);
-        this.resourceMetadataSerializerRegistry.register(new PackMetadataSerializer(), ResourcePackMetadata.class);
-        this.resourceMetadataSerializerRegistry.register(new LanguageMetadataSerializer(), LanguageMetadata.class);
-        this.worldStorageSource = new AnvilWorldStorageSource(new File(this.gameDir, "saves"));
-        this.resourcePacks = new ResourcePacks(
-            this.resourcePacksDir,
-            new File(this.gameDir, "server-resource-packs"),
-            this.defaultResourcePack,
-            this.resourceMetadataSerializerRegistry,
-            this.options
-        );
-        this.resourceManager = new SimpleReloadableResourceManager(this.resourceMetadataSerializerRegistry);
-        this.languageManager = new LanguageManager(this.resourceMetadataSerializerRegistry, this.options.language);
-        this.resourceManager.addListener(this.languageManager);
-        this.reloadResources();
-        this.textureManager = new TextureManager(this.resourceManager);
-        this.resourceManager.addListener(this.textureManager);
-        this.skinManager = new SkinManager(this.textureManager, new File(this.assetsDir, "skins"), this.sessionService);
-        this.renderLoadingScreen();
-        this.soundManager = new SoundManager(this.resourceManager, this.options);
-        this.resourceManager.addListener(this.soundManager);
-        this.musicManager = new MusicManager(this);
-        this.textRenderer = new TextRenderer(this.options, new Identifier("textures/font/ascii.png"), this.textureManager, false);
-        if (this.options.language != null) {
-            this.textRenderer.setUnicode(this.isUnicode());
-            this.textRenderer.setBidirectional(this.languageManager.isBidirectional());
-        }
-
-        this.enchantingPhraseRenderer = new TextRenderer(this.options, new Identifier("textures/font/ascii_sga.png"), this.textureManager, false);
-        this.resourceManager.addListener(this.textRenderer);
-        this.resourceManager.addListener(this.enchantingPhraseRenderer);
-        this.resourceManager.addListener(new GrassColorReloader());
-        this.resourceManager.addListener(new FoliageColorReloader());
-        EntityRenderDispatcher.INSTANCE.itemInHandRenderer = new ItemInHandRenderer(this);
-        this.gameRenderer = new GameRenderer(this, this.resourceManager);
-        this.resourceManager.addListener(this.gameRenderer);
-        Achievements.OPEN_INVENTORY.setFormatter(new Minecraft__59268710(this));
-        this.mouse = new Mouse();
-        this.logGlError("Pre startup");
-        GL11.glEnable(3553);
-        GL11.glShadeModel(7425);
-        GL11.glClearDepth(1.0);
-        GL11.glEnable(2929);
-        GL11.glDepthFunc(515);
-        GL11.glEnable(3008);
-        GL11.glAlphaFunc(516, 0.1F);
-        GL11.glCullFace(1029);
-        GL11.glMatrixMode(5889);
-        GL11.glLoadIdentity();
-        GL11.glMatrixMode(5888);
-        this.logGlError("Startup");
-        this.worldRenderer = new WorldRenderer(this);
-        this.blocksAtlas = new TextureAtlas(0, "textures/blocks", new BlockSpriteSource());
-        this.blocksAtlas.setAnisotropicFiltering(this.options.anisotropicFiltering);
-        this.blocksAtlas.setMaxMipLevel(this.options.mipmapLevels);
-        this.textureManager.registerAtlas(TextureAtlas.BLOCKS_LOCATION, this.blocksAtlas);
-        this.textureManager.registerAtlas(TextureAtlas.ITEMS_LOCATION, new TextureAtlas(1, "textures/items", new ItemSpriteSource()));
-        this.modelManager = new ModelManager();
-        this.resourceManager.addListener(this.modelManager);
-        this.blockRenderer = new BlockRenderDispatcher(this.modelManager);
-        this.resourceManager.addListener(this.blockRenderer);
-        GL11.glViewport(0, 0, this.width, this.height);
-        this.particleManager = new ParticleManager(this.world, this.textureManager);
-        this.logGlError("Post startup");
-        this.gui = new GameGui(this);
-        if (this.startupServerAddress != null) {
-            this.openScreen(new ConnectScreen(new TitleScreen(), this, this.startupServerAddress, this.startupServerPort));
-        } else {
-            this.openScreen(new TitleScreen());
-        }
-
-        this.textureManager.close(this.logoLocation);
-        this.logoLocation = null;
-        this.progressRenderer = new ProgressRenderer(this);
-        if (this.options.fullscreen && !this.fullscreen) {
-            this.toggleFullscreen();
-        }
-
-        try {
-            Display.setVSyncEnabled(this.options.vsync);
-        } catch (OpenGLException var4) {
-            this.options.vsync = false;
-            this.options.save();
-        }
-
-        this.worldRenderer.loadEntityOutline();
-    }
-
-    public boolean isUnicode() {
-        return this.languageManager.isUnicode() || this.options.forceUnicodeFont;
-    }
-
-    public void reloadResources() {
-        ArrayList var1 = Lists.newArrayList(this.defaultResourcePacks);
-
-        for (ResourcePacks__Entry var3 : this.resourcePacks.getApplied()) {
-            var1.add(var3.get());
-        }
-
-        if (this.resourcePacks.getServerPack() != null) {
-            var1.add(this.resourcePacks.getServerPack());
-        }
-
-        try {
-            this.resourceManager.reload(var1);
-        } catch (RuntimeException var4) {
-            LOGGER.info("Caught error stitching, removing all assigned resourcepacks", var4);
-            var1.clear();
-            var1.addAll(this.defaultResourcePacks);
-            this.resourcePacks.apply(Collections.emptyList());
-            this.resourceManager.reload(var1);
-            this.options.resourcePacks.clear();
-            this.options.save();
-        }
-
-        this.languageManager.reload(var1);
-        if (this.worldRenderer != null) {
-            this.worldRenderer.reload();
-        }
-    }
-
-    private void addDefaultResourcePacks() {
-        this.defaultResourcePacks.add(this.defaultResourcePack);
-    }
-
-    private ByteBuffer readImageBuffer(InputStream var1) {
-        BufferedImage var2 = ImageIO.read(var1);
-        int[] var3 = var2.getRGB(0, 0, var2.getWidth(), var2.getHeight(), null, 0, var2.getWidth());
-        ByteBuffer var4 = ByteBuffer.allocate(4 * var3.length);
-
-        for (int var8 : var3) {
-            var4.putInt(var8 << 8 | var8 >> 24 & 0xFF);
-        }
-
-        ((Buffer)var4).flip();
-        return var4;
-    }
-
-    private void updateDisplayMode() {
-        HashSet var1 = Sets.newHashSet();
-        Collections.addAll(var1, Display.getAvailableDisplayModes());
-        DisplayMode var2 = Display.getDesktopDisplayMode();
-        if (!var1.contains(var2) && Utils.getOS() == Utils__OS.MACOS) {
-            for (DisplayMode var4 : DISPLAY_MODES) {
-                boolean var5 = true;
-
-                for (DisplayMode var7 : var1) {
-                    if (var7.getBitsPerPixel() == 32 && var7.getWidth() == var4.getWidth() && var7.getHeight() == var4.getHeight()) {
-                        var5 = false;
-                        break;
-                    }
-                }
-
-                if (!var5) {
-                    for (DisplayMode var9 : var1) {
-                        if (var9.getBitsPerPixel() == 32 && var9.getWidth() == var4.getWidth() / 2 && var9.getHeight() == var4.getHeight() / 2) {
-                            var2 = var9;
-                            break;
-                        }
-                    }
-                }
-            }
-        }
-
-        Display.setDisplayMode(var2);
-        this.width = var2.getWidth();
-        this.height = var2.getHeight();
-    }
-
-    private void renderLoadingScreen() {
-        Window var1 = new Window(this, this.width, this.height);
-        int var2 = var1.getScale();
-        RenderTarget var3 = new RenderTarget(var1.getWidth() * var2, var1.getHeight() * var2, true);
-        var3.bindWrite(false);
-        GL11.glMatrixMode(5889);
-        GL11.glLoadIdentity();
-        GL11.glOrtho(0.0, var1.getWidth(), var1.getHeight(), 0.0, 1000.0, 3000.0);
-        GL11.glMatrixMode(5888);
-        GL11.glLoadIdentity();
-        GL11.glTranslatef(0.0F, 0.0F, -2000.0F);
-        GL11.glDisable(2896);
-        GL11.glDisable(2912);
-        GL11.glDisable(2929);
-        GL11.glEnable(3553);
-
-        try {
-            this.logoLocation = this.textureManager
-                .register("logo", new DynamicTexture(ImageIO.read(this.defaultResourcePack.getResource(MOJANG_LOGO_LOCATION))));
-            this.textureManager.bind(this.logoLocation);
-        } catch (IOException var7) {
-            LOGGER.error("Unable to load logo: " + MOJANG_LOGO_LOCATION, var7);
-        }
-
-        Tesselator var4 = Tesselator.INSTANCE;
-        var4.begin();
-        var4.color(16777215);
-        var4.vertex(0.0, this.height, 0.0, 0.0, 0.0);
-        var4.vertex(this.width, this.height, 0.0, 0.0, 0.0);
-        var4.vertex(this.width, 0.0, 0.0, 0.0, 0.0);
-        var4.vertex(0.0, 0.0, 0.0, 0.0, 0.0);
-        var4.end();
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        var4.color(16777215);
-        short var5 = 256;
-        short var6 = 256;
-        this.draw((var1.getWidth() - var5) / 2, (var1.getHeight() - var6) / 2, 0, 0, var5, var6);
-        GL11.glDisable(2896);
-        GL11.glDisable(2912);
-        var3.unbindWrite();
-        var3.draw(var1.getWidth() * var2, var1.getHeight() * var2);
-        GL11.glEnable(3008);
-        GL11.glAlphaFunc(516, 0.1F);
-        this.updateWindow();
-    }
-
-    public void draw(int var1, int var2, int var3, int var4, int var5, int var6) {
-        float var7 = 0.00390625F;
-        float var8 = 0.00390625F;
-        Tesselator var9 = Tesselator.INSTANCE;
-        var9.begin();
-        var9.vertex(var1 + 0, var2 + var6, 0.0, (var3 + 0) * var7, (var4 + var6) * var8);
-        var9.vertex(var1 + var5, var2 + var6, 0.0, (var3 + var5) * var7, (var4 + var6) * var8);
-        var9.vertex(var1 + var5, var2 + 0, 0.0, (var3 + var5) * var7, (var4 + 0) * var8);
-        var9.vertex(var1 + 0, var2 + 0, 0.0, (var3 + 0) * var7, (var4 + 0) * var8);
-        var9.end();
-    }
-
-    public WorldStorageSource getWorldStorageSource() {
-        return this.worldStorageSource;
-    }
-
-    public void openScreen(Screen var1) {
-        if (this.screen != null) {
-            this.screen.removed();
-        }
-
-        if (var1 == null && this.world == null) {
-            var1 = new TitleScreen();
-        } else if (var1 == null && this.player.getHealth() <= 0.0F) {
-            var1 = new DeathScreen();
-        }
-
-        if (var1 instanceof TitleScreen) {
-            this.options.debugEnabled = false;
-            this.gui.getChat().clear();
-        }
-
-        this.screen = var1;
-        if (var1 != null) {
-            this.unlockMouse();
-            Window var2 = new Window(this, this.width, this.height);
-            int var3 = var2.getWidth();
-            int var4 = var2.getHeight();
-            var1.init(this, var3, var4);
-            this.skipGameRender = false;
-        } else {
-            this.soundManager.resume();
-            this.lockMouse();
-        }
-    }
-
-    private void logGlError(String var1) {
-        int var2 = GL11.glGetError();
-        if (var2 != 0) {
-            String var3 = GLU.gluErrorString(var2);
-            LOGGER.error("########## GL ERROR ##########");
-            LOGGER.error("@ " + var1);
-            LOGGER.error(var2 + ": " + var3);
-        }
-    }
-
-    public void shutdown() {
-        try {
-            this.twitchStream.shutdown();
-            LOGGER.info("Stopping!");
-
-            try {
-                this.setWorld(null);
-            } catch (Throwable var7) {
-            }
-
-            try {
-                MemoryTracker.releaseLists();
-            } catch (Throwable var6) {
-            }
-
-            this.soundManager.close();
-        } finally {
-            Display.destroy();
-            if (!this.crashed) {
-                System.exit(0);
-            }
-        }
-
-        System.gc();
     }
 
     public void run() {
@@ -765,6 +344,436 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         }
     }
 
+    private void init() {
+        this.options = new GameOptions(this, this.gameDir);
+        this.defaultResourcePacks.add(this.defaultResourcePack);
+        this.initTimerHackThread();
+        if (this.options.overrideHeight > 0 && this.options.overrideWidth > 0) {
+            this.width = this.options.overrideWidth;
+            this.height = this.options.overrideHeight;
+        }
+
+        LOGGER.info("LWJGL Version: " + Sys.getVersion());
+        this.initIcon();
+        this.initDisplayMode();
+        this.initDisplay();
+        GLX.init();
+        this.renderTarget = new RenderTarget(this.width, this.height, true);
+        this.renderTarget.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
+        this.initResourceMetadataSerializers();
+        this.resourcePacks = new ResourcePacks(
+            this.resourcePacksDir,
+            new File(this.gameDir, "server-resource-packs"),
+            this.defaultResourcePack,
+            this.resourceMetadataSerializerRegistry,
+            this.options
+        );
+        this.resourceManager = new SimpleReloadableResourceManager(this.resourceMetadataSerializerRegistry);
+        this.languageManager = new LanguageManager(this.resourceMetadataSerializerRegistry, this.options.language);
+        this.resourceManager.addListener(this.languageManager);
+        this.reloadResources();
+        this.textureManager = new TextureManager(this.resourceManager);
+        this.resourceManager.addListener(this.textureManager);
+        this.renderLoadingScreen(this.textureManager);
+        this.initTwitchStream();
+        this.skinManager = new SkinManager(this.textureManager, new File(this.assetsDir, "skins"), this.sessionService);
+        this.worldStorageSource = new AnvilWorldStorageSource(new File(this.gameDir, "saves"));
+        this.soundManager = new SoundManager(this.resourceManager, this.options);
+        this.resourceManager.addListener(this.soundManager);
+        this.musicManager = new MusicManager(this);
+        this.textRenderer = new TextRenderer(this.options, new Identifier("textures/font/ascii.png"), this.textureManager, false);
+        if (this.options.language != null) {
+            this.textRenderer.setUnicode(this.isUnicode());
+            this.textRenderer.setBidirectional(this.languageManager.isBidirectional());
+        }
+
+        this.enchantingPhraseRenderer = new TextRenderer(this.options, new Identifier("textures/font/ascii_sga.png"), this.textureManager, false);
+        this.resourceManager.addListener(this.textRenderer);
+        this.resourceManager.addListener(this.enchantingPhraseRenderer);
+        this.resourceManager.addListener(new GrassColorReloader());
+        this.resourceManager.addListener(new FoliageColorReloader());
+        Achievements.OPEN_INVENTORY.setFormatter(new Minecraft__59268710(this));
+        this.mouse = new Mouse();
+        this.logGlError("Pre startup");
+        GL11.glEnable(3553);
+        GL11.glShadeModel(7425);
+        GL11.glClearDepth(1.0);
+        GL11.glEnable(2929);
+        GL11.glDepthFunc(515);
+        GL11.glEnable(3008);
+        GL11.glAlphaFunc(516, 0.1F);
+        GL11.glCullFace(1029);
+        GL11.glMatrixMode(5889);
+        GL11.glLoadIdentity();
+        GL11.glMatrixMode(5888);
+        this.logGlError("Startup");
+        this.blocksAtlas = new TextureAtlas("textures");
+        this.blocksAtlas.setMaxMipLevel(this.options.mipmapLevels);
+        this.textureManager.register(TextureAtlas.BLOCKS_LOCATION, this.blocksAtlas);
+        this.modelManager = new ModelManager(this.blocksAtlas);
+        this.resourceManager.addListener(this.modelManager);
+        this.itemRenderer = new ItemRenderer(this.textureManager, this.modelManager);
+        this.entityRenderDispatcher = new EntityRenderDispatcher(this.textureManager, this.itemRenderer);
+        this.itemInHandRenderer = new ItemInHandRenderer(this);
+        this.resourceManager.addListener(this.itemRenderer);
+        this.gameRenderer = new GameRenderer(this, this.resourceManager);
+        this.resourceManager.addListener(this.gameRenderer);
+        this.blockRenderer = new BlockRenderDispatcher(this.modelManager);
+        this.resourceManager.addListener(this.blockRenderer);
+        this.worldRenderer = new WorldRenderer(this);
+        this.toast = new ToastGui(this);
+        GL11.glViewport(0, 0, this.width, this.height);
+        this.particleManager = new ParticleManager(this.world, this.textureManager);
+        this.logGlError("Post startup");
+        this.gui = new GameGui(this);
+        if (this.startupServerAddress != null) {
+            this.openScreen(new ConnectScreen(new TitleScreen(), this, this.startupServerAddress, this.startupServerPort));
+        } else {
+            this.openScreen(new TitleScreen());
+        }
+
+        this.textureManager.close(this.logoLocation);
+        this.logoLocation = null;
+        this.progressRenderer = new ProgressRenderer(this);
+        if (this.options.fullscreen && !this.fullscreen) {
+            this.toggleFullscreen();
+        }
+
+        try {
+            Display.setVSyncEnabled(this.options.vsync);
+        } catch (OpenGLException var2) {
+            this.options.vsync = false;
+            this.options.save();
+        }
+
+        this.worldRenderer.loadEntityOutline();
+    }
+
+    private void initResourceMetadataSerializers() {
+        this.resourceMetadataSerializerRegistry.register(new TextureMetadataSerializer(), TextureMetadata.class);
+        this.resourceMetadataSerializerRegistry.register(new FontMetadataSerializer(), FontMetadata.class);
+        this.resourceMetadataSerializerRegistry.register(new AnimationMetadataSerializer(), AnimationMetadata.class);
+        this.resourceMetadataSerializerRegistry.register(new PackMetadataSerializer(), ResourcePackMetadata.class);
+        this.resourceMetadataSerializerRegistry.register(new LanguageMetadataSerializer(), LanguageMetadata.class);
+    }
+
+    private void initTwitchStream() {
+        try {
+            this.twitchStream = new Twitch(this, Iterables.getFirst(this.userProperties.get("twitch_access_token"), null));
+        } catch (Throwable var2) {
+            this.twitchStream = new ErrorTwitchStream(var2);
+            LOGGER.error("Couldn't initialize twitch stream");
+        }
+    }
+
+    private void initDisplay() {
+        Display.setResizable(true);
+        Display.setTitle("Minecraft 14w25a");
+
+        try {
+            Display.create(new PixelFormat().withDepthBits(24));
+        } catch (LWJGLException var4) {
+            LOGGER.error("Couldn't set pixel format", var4);
+
+            try {
+                Thread.sleep(1000L);
+            } catch (InterruptedException var3) {
+            }
+
+            if (this.fullscreen) {
+                this.updateDisplayMode();
+            }
+
+            Display.create();
+        }
+    }
+
+    private void initDisplayMode() {
+        if (this.fullscreen) {
+            Display.setFullscreen(true);
+            DisplayMode var1 = Display.getDisplayMode();
+            this.width = Math.max(1, var1.getWidth());
+            this.height = Math.max(1, var1.getHeight());
+        } else {
+            Display.setDisplayMode(new DisplayMode(this.width, this.height));
+        }
+    }
+
+    private void initIcon() {
+        Utils__OS var1 = Utils.getOS();
+        if (var1 != Utils__OS.MACOS) {
+            InputStream var2 = null;
+            InputStream var3 = null;
+
+            try {
+                var2 = this.defaultResourcePack.getAsset(new Identifier("icons/icon_16x16.png"));
+                var3 = this.defaultResourcePack.getAsset(new Identifier("icons/icon_32x32.png"));
+                if (var2 != null && var3 != null) {
+                    Display.setIcon(new ByteBuffer[]{this.readImageBuffer(var2), this.readImageBuffer(var3)});
+                }
+            } catch (IOException var8) {
+                LOGGER.error("Couldn't set icon", var8);
+            } finally {
+                IOUtils.closeQuietly(var2);
+                IOUtils.closeQuietly(var3);
+            }
+        }
+    }
+
+    private static boolean checkIs64Bit() {
+        String[] var0 = new String[]{"sun.arch.data.model", "com.ibm.vm.bitmode", "os.arch"};
+
+        for (String var4 : var0) {
+            String var5 = System.getProperty(var4);
+            if (var5 != null && var5.contains("64")) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public RenderTarget getRenderTarget() {
+        return this.renderTarget;
+    }
+
+    private void initTimerHackThread() {
+        Minecraft__32171470 var1 = new Minecraft__32171470(this, "Timer hack thread");
+        var1.setDaemon(true);
+        var1.start();
+    }
+
+    public void integratedServerCrashed(CrashReport var1) {
+        this.crashed = true;
+        this.crashReport = var1;
+    }
+
+    public void gameCrashed(CrashReport var1) {
+        File var2 = new File(getInstance().gameDir, "crash-reports");
+        File var3 = new File(var2, "crash-" + new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date()) + "-client.txt");
+        System.out.println(var1.build());
+        if (var1.getFile() != null) {
+            System.out.println("#@!@# Game crashed! Crash report saved to: #@!@# " + var1.getFile());
+            System.exit(-1);
+        } else if (var1.writeToFile(var3)) {
+            System.out.println("#@!@# Game crashed! Crash report saved to: #@!@# " + var3.getAbsolutePath());
+            System.exit(-1);
+        } else {
+            System.out.println("#@?@# Game crashed! Crash report could not be saved. #@?@#");
+            System.exit(-2);
+        }
+    }
+
+    public boolean isUnicode() {
+        return this.languageManager.isUnicode() || this.options.forceUnicodeFont;
+    }
+
+    public void reloadResources() {
+        ArrayList var1 = Lists.newArrayList(this.defaultResourcePacks);
+
+        for (ResourcePacks__Entry var3 : this.resourcePacks.getApplied()) {
+            var1.add(var3.get());
+        }
+
+        if (this.resourcePacks.getServerPack() != null) {
+            var1.add(this.resourcePacks.getServerPack());
+        }
+
+        try {
+            this.resourceManager.reload(var1);
+        } catch (RuntimeException var4) {
+            LOGGER.info("Caught error stitching, removing all assigned resourcepacks", var4);
+            var1.clear();
+            var1.addAll(this.defaultResourcePacks);
+            this.resourcePacks.apply(Collections.emptyList());
+            this.resourceManager.reload(var1);
+            this.options.resourcePacks.clear();
+            this.options.save();
+        }
+
+        this.languageManager.reload(var1);
+        if (this.worldRenderer != null) {
+            this.worldRenderer.reload();
+        }
+    }
+
+    private ByteBuffer readImageBuffer(InputStream var1) {
+        BufferedImage var2 = ImageIO.read(var1);
+        int[] var3 = var2.getRGB(0, 0, var2.getWidth(), var2.getHeight(), null, 0, var2.getWidth());
+        ByteBuffer var4 = ByteBuffer.allocate(4 * var3.length);
+
+        for (int var8 : var3) {
+            var4.putInt(var8 << 8 | var8 >> 24 & 0xFF);
+        }
+
+        ((Buffer)var4).flip();
+        return var4;
+    }
+
+    private void updateDisplayMode() {
+        HashSet var1 = Sets.newHashSet();
+        Collections.addAll(var1, Display.getAvailableDisplayModes());
+        DisplayMode var2 = Display.getDesktopDisplayMode();
+        if (!var1.contains(var2) && Utils.getOS() == Utils__OS.MACOS) {
+            for (DisplayMode var4 : DISPLAY_MODES) {
+                boolean var5 = true;
+
+                for (DisplayMode var7 : var1) {
+                    if (var7.getBitsPerPixel() == 32 && var7.getWidth() == var4.getWidth() && var7.getHeight() == var4.getHeight()) {
+                        var5 = false;
+                        break;
+                    }
+                }
+
+                if (!var5) {
+                    for (DisplayMode var9 : var1) {
+                        if (var9.getBitsPerPixel() == 32 && var9.getWidth() == var4.getWidth() / 2 && var9.getHeight() == var4.getHeight() / 2) {
+                            var2 = var9;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        Display.setDisplayMode(var2);
+        this.width = var2.getWidth();
+        this.height = var2.getHeight();
+    }
+
+    private void renderLoadingScreen(TextureManager var1) {
+        Window var2 = new Window(this, this.width, this.height);
+        int var3 = var2.getScale();
+        RenderTarget var4 = new RenderTarget(var2.getWidth() * var3, var2.getHeight() * var3, true);
+        var4.bindWrite(false);
+        GL11.glMatrixMode(5889);
+        GL11.glLoadIdentity();
+        GL11.glOrtho(0.0, var2.getWidth(), var2.getHeight(), 0.0, 1000.0, 3000.0);
+        GL11.glMatrixMode(5888);
+        GL11.glLoadIdentity();
+        GL11.glTranslatef(0.0F, 0.0F, -2000.0F);
+        GL11.glDisable(2896);
+        GL11.glDisable(2912);
+        GL11.glDisable(2929);
+        GL11.glEnable(3553);
+        InputStream var5 = null;
+
+        try {
+            var5 = this.defaultResourcePack.getResource(MOJANG_LOGO_LOCATION);
+            this.logoLocation = var1.register("logo", new DynamicTexture(ImageIO.read(var5)));
+            var1.bind(this.logoLocation);
+        } catch (IOException var11) {
+            LOGGER.error("Unable to load logo: " + MOJANG_LOGO_LOCATION, var11);
+        } finally {
+            IOUtils.closeQuietly(var5);
+        }
+
+        Tesselator var6 = Tesselator.INSTANCE;
+        var6.begin();
+        var6.color(16777215);
+        var6.vertex(0.0, this.height, 0.0, 0.0, 0.0);
+        var6.vertex(this.width, this.height, 0.0, 0.0, 0.0);
+        var6.vertex(this.width, 0.0, 0.0, 0.0, 0.0);
+        var6.vertex(0.0, 0.0, 0.0, 0.0, 0.0);
+        var6.end();
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        var6.color(16777215);
+        short var7 = 256;
+        short var8 = 256;
+        this.draw((var2.getWidth() - var7) / 2, (var2.getHeight() - var8) / 2, 0, 0, var7, var8);
+        GL11.glDisable(2896);
+        GL11.glDisable(2912);
+        var4.unbindWrite();
+        var4.draw(var2.getWidth() * var3, var2.getHeight() * var3);
+        GL11.glEnable(3008);
+        GL11.glAlphaFunc(516, 0.1F);
+        this.updateDisplay();
+    }
+
+    public void draw(int var1, int var2, int var3, int var4, int var5, int var6) {
+        float var7 = 0.00390625F;
+        float var8 = 0.00390625F;
+        Tesselator var9 = Tesselator.INSTANCE;
+        var9.begin();
+        var9.vertex(var1 + 0, var2 + var6, 0.0, (var3 + 0) * var7, (var4 + var6) * var8);
+        var9.vertex(var1 + var5, var2 + var6, 0.0, (var3 + var5) * var7, (var4 + var6) * var8);
+        var9.vertex(var1 + var5, var2 + 0, 0.0, (var3 + var5) * var7, (var4 + 0) * var8);
+        var9.vertex(var1 + 0, var2 + 0, 0.0, (var3 + 0) * var7, (var4 + 0) * var8);
+        var9.end();
+    }
+
+    public WorldStorageSource getWorldStorageSource() {
+        return this.worldStorageSource;
+    }
+
+    public void openScreen(Screen var1) {
+        if (this.screen != null) {
+            this.screen.removed();
+        }
+
+        if (var1 == null && this.world == null) {
+            var1 = new TitleScreen();
+        } else if (var1 == null && this.player.getHealth() <= 0.0F) {
+            var1 = new DeathScreen();
+        }
+
+        if (var1 instanceof TitleScreen) {
+            this.options.debugEnabled = false;
+            this.gui.getChat().clear();
+        }
+
+        this.screen = var1;
+        if (var1 != null) {
+            this.unlockMouse();
+            Window var2 = new Window(this, this.width, this.height);
+            int var3 = var2.getWidth();
+            int var4 = var2.getHeight();
+            var1.init(this, var3, var4);
+            this.skipGameRender = false;
+        } else {
+            this.soundManager.resume();
+            this.lockMouse();
+        }
+    }
+
+    private void logGlError(String var1) {
+        if (this.logGlErrors) {
+            int var2 = GL11.glGetError();
+            if (var2 != 0) {
+                String var3 = GLU.gluErrorString(var2);
+                LOGGER.error("########## GL ERROR ##########");
+                LOGGER.error("@ " + var1);
+                LOGGER.error(var2 + ": " + var3);
+            }
+        }
+    }
+
+    public void shutdown() {
+        try {
+            this.twitchStream.shutdown();
+            LOGGER.info("Stopping!");
+
+            try {
+                this.setWorld(null);
+            } catch (Throwable var7) {
+            }
+
+            try {
+                MemoryTracker.releaseLists();
+            } catch (Throwable var6) {
+            }
+
+            this.soundManager.close();
+        } finally {
+            Display.destroy();
+            if (!this.crashed) {
+                System.exit(0);
+            }
+        }
+
+        System.gc();
+    }
+
     private void runGame() {
         this.profiler.push("root");
         if (Display.isCreated() && Display.isCloseRequested()) {
@@ -794,7 +803,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.profiler.swap("preRenderErrors");
         long var6 = System.nanoTime() - var5;
         this.logGlError("Pre render");
-        BlockRenderer.fancyGraphics = this.options.fancyGraphics;
         this.profiler.swap("sound");
         this.soundManager.updateListener(this.player, this.timer.partialTick);
         this.profiler.pop();
@@ -842,7 +850,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.gameRenderer.renderStreamOverlay(this.timer.partialTick);
         GL11.glPopMatrix();
         this.profiler.push("root");
-        this.updateWindow();
+        this.updateDisplay();
         Thread.yield();
         this.profiler.push("stream");
         this.profiler.push("update");
@@ -873,8 +881,12 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         }
     }
 
-    public void updateWindow() {
+    public void updateDisplay() {
         Display.update();
+        this.updateWindow();
+    }
+
+    protected void updateWindow() {
         if (!this.fullscreen && Display.wasResized()) {
             int var1 = this.width;
             int var2 = this.height;
@@ -1204,20 +1216,18 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
             Display.setFullscreen(this.fullscreen);
             Display.setVSyncEnabled(this.options.vsync);
-            this.updateWindow();
+            this.updateDisplay();
         } catch (Exception var2) {
             LOGGER.error("Couldn't toggle fullscreen", var2);
         }
     }
 
     private void resize(int var1, int var2) {
-        this.width = var1 <= 0 ? 1 : var1;
-        this.height = var2 <= 0 ? 1 : var2;
+        this.width = Math.max(1, var1);
+        this.height = Math.max(1, var2);
         if (this.screen != null) {
             Window var3 = new Window(this, var1, var2);
-            int var4 = var3.getWidth();
-            int var5 = var3.getHeight();
-            this.screen.init(this, var4, var5);
+            this.screen.init(this, var3.getWidth(), var3.getHeight());
         }
 
         this.progressRenderer = new ProgressRenderer(this);
@@ -1402,7 +1412,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                         }
 
                         if (Keyboard.getEventKey() == 48 && Keyboard.isKeyDown(61)) {
-                            EntityRenderDispatcher.renderHitboxes = !EntityRenderDispatcher.renderHitboxes;
+                            this.entityRenderDispatcher.setRenderHitboxes(!this.entityRenderDispatcher.shouldRenderHitboxes());
                         }
 
                         if (Keyboard.getEventKey() == 25 && Keyboard.isKeyDown(61)) {
@@ -1637,7 +1647,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress var11 = this.server.getConnection().bindLocal();
         Connection var12 = Connection.connectLocal(var11);
         var12.setListener(new ClientLoginNetworkHandler(var12, this, null));
-        var12.send(new HandshakeC2SPacket(20, var11.toString(), 0, NetworkProtocol.LOGIN));
+        var12.send(new HandshakeC2SPacket(21, var11.toString(), 0, NetworkProtocol.LOGIN));
         var12.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = var12;
     }
@@ -1871,7 +1881,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         var1.getSystemDetails().add("Resource Packs", new Minecraft__06710648(this));
         var1.getSystemDetails().add("Current Language", new Minecraft__59179332(this));
         var1.getSystemDetails().add("Profiler Position", new Minecraft__33963373(this));
-        var1.getSystemDetails().add("Anisotropic Filtering", new Minecraft__17795611(this));
         if (this.world != null) {
             this.world.populateCrashReport(var1);
         }
@@ -1999,7 +2008,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         var1.putFixed("gl_caps[EXT_texture_3d]", var2.GL_EXT_texture_3d);
         var1.putFixed("gl_caps[EXT_texture_array]", var2.GL_EXT_texture_array);
         var1.putFixed("gl_caps[EXT_texture_buffer_object]", var2.GL_EXT_texture_buffer_object);
-        var1.putFixed("gl_caps[EXT_texture_filter_anisotropic]", var2.GL_EXT_texture_filter_anisotropic);
         var1.putFixed("gl_caps[EXT_texture_integer]", var2.GL_EXT_texture_integer);
         var1.putFixed("gl_caps[EXT_texture_lod_bias]", var2.GL_EXT_texture_lod_bias);
         var1.putFixed("gl_caps[EXT_texture_sRGB]", var2.GL_EXT_texture_sRGB);
@@ -2232,6 +2240,18 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     public BlockRenderDispatcher getBlockRenderDispatcher() {
         return this.blockRenderer;
+    }
+
+    public EntityRenderDispatcher getEntityRenderDispatcher() {
+        return this.entityRenderDispatcher;
+    }
+
+    public ItemRenderer getItemRenderer() {
+        return this.itemRenderer;
+    }
+
+    public ItemInHandRenderer getItemInHandRenderer() {
+        return this.itemInHandRenderer;
     }
 }
 

@@ -1,11 +1,8 @@
 package net.minecraft.block;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.util.math.Direction;
 
 // $VF: synthetic class
-@Environment(EnvType.CLIENT)
 class StairsBlock__14352998 {
     static {
         try {

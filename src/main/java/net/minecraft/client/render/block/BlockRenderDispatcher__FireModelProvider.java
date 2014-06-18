@@ -1,20 +1,16 @@
 package net.minecraft.client.render.block;
 
-import com.google.common.collect.Lists;
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.resource.ModelIdentifier;
-import net.minecraft.client.resource.model.BlockModelProvider;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 @Environment(EnvType.CLIENT)
-class BlockRenderDispatcher__FireModelProvider implements BlockModelProvider {
-    private final List models = Lists.newArrayList();
+class BlockRenderDispatcher__FireModelProvider extends BlockRenderDispatcher__BuiltInBlockModelProvider {
     private final int f_77406819 = 0;
     private final int f_45757147 = 1;
     private final int f_40949411 = 2;

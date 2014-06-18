@@ -12,7 +12,6 @@ import java.util.Set;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.SnbtParser;
 import net.minecraft.scoreboard.Scoreboard;
@@ -619,38 +618,33 @@ public class ScoreboardCommand extends AbstractCommand {
         int var5 = var3;
         String var6 = parseEntityName(var1, var2[var3++]);
         ScoreboardObjective var7 = this.getObjective(var2[var3++], true);
-        int var8 = var4.equalsIgnoreCase("set") ? parseInt(var2[var3++]) : parseInt(var2[var3++], 1);
+        int var8 = var4.equalsIgnoreCase("set") ? parseInt(var2[var3++]) : parseInt(var2[var3++], 0);
         if (var2.length > var3) {
             Entity var9 = parseEntity(var1, var2[var5]);
 
             try {
-                NbtElement var10 = SnbtParser.parse(parseString(var2, var3));
-                if (!(var10 instanceof NbtCompound)) {
-                    throw new CommandException("commands.scoreboard.players.set.tagError", "Not a valid tag");
-                }
-
-                NbtCompound var11 = (NbtCompound)var10;
-                NbtCompound var12 = new NbtCompound();
-                var9.writeNbtWithoutId(var12);
-                if (!TestForBlockCommand.matchesNbt(var11, var12, true)) {
+                NbtCompound var10 = SnbtParser.parse(parseString(var2, var3));
+                NbtCompound var11 = new NbtCompound();
+                var9.writeNbtWithoutId(var11);
+                if (!TestForBlockCommand.matchesNbt(var10, var11, true)) {
                     throw new CommandException("commands.scoreboard.players.set.tagMismatch", var6);
                 }
-            } catch (NbtException var13) {
-                throw new CommandException("commands.scoreboard.players.set.tagError", var13.getMessage());
+            } catch (NbtException var12) {
+                throw new CommandException("commands.scoreboard.players.set.tagError", var12.getMessage());
             }
         }
 
-        Scoreboard var17 = this.getScoreboard();
-        ScoreboardScore var18 = var17.getScore(var6, var7);
+        Scoreboard var16 = this.getScoreboard();
+        ScoreboardScore var17 = var16.getScore(var6, var7);
         if (var4.equalsIgnoreCase("set")) {
-            var18.set(var8);
+            var17.set(var8);
         } else if (var4.equalsIgnoreCase("add")) {
-            var18.increase(var8);
+            var17.increase(var8);
         } else {
-            var18.decrease(var8);
+            var17.decrease(var8);
         }
 
-        sendSuccess(var1, this, "commands.scoreboard.players.set.success", var7.getName(), var6, var18.get());
+        sendSuccess(var1, this, "commands.scoreboard.players.set.success", var7.getName(), var6, var17.get());
     }
 
     protected void resetScore(CommandSource var1, String[] var2, int var3) {
@@ -720,14 +714,20 @@ public class ScoreboardCommand extends AbstractCommand {
             if (var11.get() != 0) {
                 var10.set(var10.get() / var11.get());
             }
-        } else {
-            if (!var7.equals("%=")) {
-                throw new CommandException("commands.scoreboard.players.operation.invalidOperation", var7);
-            }
-
+        } else if (var7.equals("%=")) {
             if (var11.get() != 0) {
                 var10.set(var10.get() % var11.get());
             }
+        } else if (var7.equals("=")) {
+            var10.set(var11.get());
+        } else if (var7.equals("<")) {
+            var10.set(Math.min(var10.get(), var11.get()));
+        } else {
+            if (!var7.equals(">")) {
+                throw new CommandException("commands.scoreboard.players.operation.invalidOperation", var7);
+            }
+
+            var10.set(Math.max(var10.get(), var11.get()));
         }
 
         sendSuccess(var1, this, "commands.scoreboard.players.operation.success");
@@ -790,7 +790,7 @@ public class ScoreboardCommand extends AbstractCommand {
                         }
 
                         if (var2.length == 5) {
-                            return suggestMatching(var2, "+=", "-=", "*=", "/=", "%=");
+                            return suggestMatching(var2, "+=", "-=", "*=", "/=", "%=", "=", "<", ">");
                         }
 
                         if (var2.length == 6) {

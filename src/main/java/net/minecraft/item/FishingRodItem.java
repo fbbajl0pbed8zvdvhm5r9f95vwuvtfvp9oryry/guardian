@@ -1,9 +1,9 @@
 package net.minecraft.item;
 
+import com.google.common.collect.Lists;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.FishingBobberEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -11,9 +11,6 @@ import net.minecraft.stat.Stats;
 import net.minecraft.world.World;
 
 public class FishingRodItem extends Item {
-    @Environment(EnvType.CLIENT)
-    private Sprite fishingRodSprite;
-
     public FishingRodItem() {
         this.setMaxDamage(64);
         this.setMaxStackSize(1);
@@ -58,14 +55,8 @@ public class FishingRodItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void registerSprites(SpriteRegistry var1) {
-        this.sprite = var1.registerSprite(this.getSpriteName() + "_uncast");
-        this.fishingRodSprite = var1.registerSprite(this.getSpriteName() + "_cast");
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Sprite getFishingRodSprite() {
-        return this.fishingRodSprite;
+    public List getModelDefinitions() {
+        return Lists.newArrayList("fishing_rod", "fishing_rod_cast");
     }
 
     @Override

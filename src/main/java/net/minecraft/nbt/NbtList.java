@@ -74,7 +74,6 @@ public class NbtList extends NbtElement {
         this.elements.add(var1);
     }
 
-    @Environment(EnvType.CLIENT)
     public void setElement(int var1, NbtElement var2) {
         if (var1 >= 0 && var1 < this.elements.size()) {
             if (this.type == 0) {

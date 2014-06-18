@@ -1,32 +1,27 @@
 package net.minecraft.client.render.block;
 
-import com.google.common.collect.Lists;
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.DoublePlantBlock;
 import net.minecraft.client.resource.ModelIdentifier;
-import net.minecraft.client.resource.model.BlockModelProvider;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldView;
 
 @Environment(EnvType.CLIENT)
-class BlockRenderDispatcher__DoublePlantModelProvider implements BlockModelProvider {
-    private final List models = Lists.newArrayList();
-
+class BlockRenderDispatcher__DoublePlantModelProvider extends BlockRenderDispatcher__BuiltInBlockModelProvider {
     public BlockRenderDispatcher__DoublePlantModelProvider() {
-        this.models.add(new ModelIdentifier("double_plant", "sunflower_bottom"));
-        this.models.add(new ModelIdentifier("double_plant", "syringa_bottom"));
-        this.models.add(new ModelIdentifier("double_plant", "grass_bottom"));
-        this.models.add(new ModelIdentifier("double_plant", "fern_bottom"));
-        this.models.add(new ModelIdentifier("double_plant", "rose_bottom"));
-        this.models.add(new ModelIdentifier("double_plant", "paeonia_bottom"));
-        this.models.add(new ModelIdentifier("double_plant", "sunflower_top"));
-        this.models.add(new ModelIdentifier("double_plant", "syringa_top"));
-        this.models.add(new ModelIdentifier("double_plant", "grass_top"));
-        this.models.add(new ModelIdentifier("double_plant", "fern_top"));
-        this.models.add(new ModelIdentifier("double_plant", "rose_top"));
-        this.models.add(new ModelIdentifier("double_plant", "paeonia_top"));
+        this.models.add(new ModelIdentifier("sunflower", "bottom"));
+        this.models.add(new ModelIdentifier("syringa", "bottom"));
+        this.models.add(new ModelIdentifier("double_grass", "bottom"));
+        this.models.add(new ModelIdentifier("double_fern", "bottom"));
+        this.models.add(new ModelIdentifier("double_rose", "bottom"));
+        this.models.add(new ModelIdentifier("paeonia", "bottom"));
+        this.models.add(new ModelIdentifier("sunflower", "top"));
+        this.models.add(new ModelIdentifier("syringa", "top"));
+        this.models.add(new ModelIdentifier("double_grass", "top"));
+        this.models.add(new ModelIdentifier("double_fern", "top"));
+        this.models.add(new ModelIdentifier("double_rose", "top"));
+        this.models.add(new ModelIdentifier("paeonia", "top"));
     }
 
     @Override
@@ -34,7 +29,8 @@ class BlockRenderDispatcher__DoublePlantModelProvider implements BlockModelProvi
         int var3 = var1.getBlockMetadata(var2);
         int var4 = 0;
         if (DoublePlantBlock.isBottomHalf(var3)) {
-            var4 += 6 + var1.getBlockMetadata(var2.down()) & 7;
+            var4 = var1.getBlockMetadata(var2.down()) & 7;
+            var4 += 6;
         } else {
             var4 += var3 & 7;
         }

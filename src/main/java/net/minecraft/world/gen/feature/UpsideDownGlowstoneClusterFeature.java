@@ -18,7 +18,7 @@ public class UpsideDownGlowstoneClusterFeature extends Feature {
             return false;
         }
 
-        var1.setBlockWithMetadata(var3, Blocks.GLOWSTONE, 0, 2);
+        var1.setBlockState(var3, Blocks.GLOWSTONE.defaultState(), 2);
 
         for (int var4 = 0; var4 < 1500; var4++) {
             BlockPos var5 = var3.add(var2.nextInt(8) - var2.nextInt(8), -var2.nextInt(12), var2.nextInt(8) - var2.nextInt(8));
@@ -36,7 +36,7 @@ public class UpsideDownGlowstoneClusterFeature extends Feature {
                 }
 
                 if (var6 == 1) {
-                    var1.setBlockWithMetadata(var5, Blocks.GLOWSTONE, 0, 2);
+                    var1.setBlockState(var5, Blocks.GLOWSTONE.defaultState(), 2);
                 }
             }
         }

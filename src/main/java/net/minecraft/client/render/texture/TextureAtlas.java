@@ -8,7 +8,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -26,50 +25,46 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class TextureAtlas extends AbstractTexture implements TickableTexture, SpriteRegistry {
+public class TextureAtlas extends AbstractTexture implements TickableTexture {
     private static final Logger LOGGER = LogManager.getLogger();
+    public static final Identifier MISSING_TEXTURE_ID = new Identifier("missingno");
     public static final Identifier BLOCKS_LOCATION = new Identifier("textures/atlas/blocks.png");
-    public static final Identifier ITEMS_LOCATION = new Identifier("textures/atlas/items.png");
     private final List animatedSprites = Lists.newArrayList();
     private final Map sourcedSprites = Maps.newHashMap();
     private final Map stitchedSprites = Maps.newHashMap();
-    private final int type;
     private final String path;
+    private final SpriteSource spriteSource;
     private int maxMipLevel;
-    private int anisotropicFiltering = 1;
     private final TextureAtlasSprite missingSprite = new TextureAtlasSprite("missingno");
 
-    public TextureAtlas(int var1, String var2, SpriteSource var3) {
-        this.type = var1;
-        this.path = var2;
-        this.sourcedSprites.clear();
-        var3.registerSprites(this);
+    public TextureAtlas(String var1) {
+        this(var1, null);
+    }
+
+    public TextureAtlas(String var1, SpriteSource var2) {
+        this.path = var1;
+        this.spriteSource = var2;
     }
 
     private void loadMissingTexture() {
-        int[] var1;
-        if (this.anisotropicFiltering > 1.0F) {
-            byte var2 = 16;
-            byte var3 = 32;
-            byte var4 = 32;
-            this.missingSprite.setWidth(32);
-            this.missingSprite.setHeight(32);
-            var1 = new int[1024];
-            System.arraycopy(TextureUtil.MISSING_DATA, 0, var1, 0, TextureUtil.MISSING_DATA.length);
-            TextureUtil.setTextureFrames(var1, 16, 16, 8);
-        } else {
-            var1 = TextureUtil.MISSING_DATA;
-            this.missingSprite.setWidth(16);
-            this.missingSprite.setHeight(16);
-        }
-
-        int[][] var5 = new int[this.maxMipLevel + 1][];
-        var5[0] = var1;
-        this.missingSprite.setFrames(Lists.newArrayList(var5));
+        int[] var1 = TextureUtil.MISSING_DATA;
+        this.missingSprite.setWidth(16);
+        this.missingSprite.setHeight(16);
+        int[][] var2 = new int[this.maxMipLevel + 1][];
+        var2[0] = var1;
+        this.missingSprite.setFrames(Lists.newArrayList(var2));
     }
 
     @Override
     public void load(ResourceManager var1) {
+        if (this.spriteSource != null) {
+            this.load(var1, this.spriteSource);
+        }
+    }
+
+    public void load(ResourceManager var1, SpriteSource var2) {
+        this.sourcedSprites.clear();
+        var2.registerSprites(this);
         this.loadMissingTexture();
         this.clearGlId();
         this.loadAndStitch(var1);
@@ -90,7 +85,7 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
             try {
                 Resource var10 = var1.getResource(var9);
                 BufferedImage[] var11 = new BufferedImage[1 + this.maxMipLevel];
-                var11[0] = ImageIO.read(var10.asStream());
+                var11[0] = TextureUtil.readImage(var10.asStream());
                 TextureMetadata var12 = (TextureMetadata)var10.getMetadata("texture");
                 if (var12 != null) {
                     List var13 = var12.getMipmaps();
@@ -107,7 +102,7 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
                             Identifier var16 = this.getResourceId(var8, var39);
 
                             try {
-                                var11[var39] = ImageIO.read(var1.getResource(var16).asStream());
+                                var11[var39] = TextureUtil.readImage(var1.getResource(var16).asStream());
                             } catch (IOException var21) {
                                 LOGGER.error("Unable to load miplevel {} from: {}", var39, var16, var21);
                             }
@@ -116,7 +111,7 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
                 }
 
                 AnimationMetadata var37 = (AnimationMetadata)var10.getMetadata("animation");
-                var7.load(var11, var37, this.anisotropicFiltering > 1.0F);
+                var7.load(var11, var37);
             } catch (RuntimeException var22) {
                 LOGGER.error("Unable to parse metadata from " + var9, var22);
                 continue;
@@ -159,7 +154,7 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
         }
 
         LOGGER.info("Created: {}x{} {}-atlas", var3.getWidth(), var3.getHeight(), this.path);
-        TextureUtil.prepare(this.getGlId(), this.maxMipLevel, var3.getWidth(), var3.getHeight(), this.anisotropicFiltering);
+        TextureUtil.prepare(this.getGlId(), this.maxMipLevel, var3.getWidth(), var3.getHeight());
         HashMap var26 = Maps.newHashMap(this.sourcedSprites);
 
         for (TextureAtlasSprite var30 : var3.collectSprites()) {
@@ -179,14 +174,14 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
 
             if (var30.isAnimated()) {
                 this.animatedSprites.add(var30);
-            } else {
-                var30.clearFrames();
             }
         }
 
         for (TextureAtlasSprite var31 : var26.values()) {
             var31.set(this.missingSprite);
         }
+
+        TextureUtil.savePng(this.path.replaceAll("/", "_"), this.getGlId(), this.maxMipLevel, var3.getWidth(), var3.getHeight());
     }
 
     private Identifier getResourceId(Identifier var1, int var2) {
@@ -212,35 +207,18 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
         }
     }
 
-    @Override
-    public Sprite registerSprite(String var1) {
+    public TextureAtlasSprite registerSprite(Identifier var1) {
         if (var1 == null) {
-            throw new IllegalArgumentException("Name cannot be null!");
+            throw new IllegalArgumentException("Location cannot be null!");
         }
 
-        var1 = var1.replaceAll("\\\\", "/");
         TextureAtlasSprite var2 = (TextureAtlasSprite)this.sourcedSprites.get(var1);
         if (var2 == null) {
-            if (this.type == 1) {
-                if ("clock".equals(var1)) {
-                    var2 = new ClockSprite(var1);
-                } else if ("compass".equals(var1)) {
-                    var2 = new CompassSprite(var1);
-                } else {
-                    var2 = new TextureAtlasSprite(var1);
-                }
-            } else {
-                var2 = new TextureAtlasSprite(var1);
-            }
-
-            this.sourcedSprites.put(var1, var2);
+            var2 = TextureAtlasSprite.builtIn(var1);
+            this.sourcedSprites.put(var1.toString(), var2);
         }
 
         return var2;
-    }
-
-    public int getType() {
-        return this.type;
     }
 
     @Override
@@ -252,8 +230,8 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
         this.maxMipLevel = var1;
     }
 
-    public void setAnisotropicFiltering(int var1) {
-        this.anisotropicFiltering = var1;
+    public TextureAtlasSprite getMissingSprite() {
+        return this.missingSprite;
     }
 }
 

@@ -5,9 +5,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
-import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
@@ -29,14 +28,14 @@ public class BeaconBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean use(World var1, BlockPos var2, PlayerEntity var3, Direction var4, float var5, float var6, float var7) {
+    public boolean use(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
         if (var1.isClient) {
             return true;
         }
 
-        BeaconBlockEntity var8 = (BeaconBlockEntity)var1.getBlockEntity(var2);
-        if (var8 != null) {
-            var3.openChestMenu(var8);
+        BeaconBlockEntity var9 = (BeaconBlockEntity)var1.getBlockEntity(var2);
+        if (var9 != null) {
+            var4.openChestMenu(var9);
         }
 
         return true;
@@ -57,29 +56,13 @@ public class BeaconBlock extends BlockWithBlockEntity {
         return 3;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(Direction var1, int var2) {
-        if (var1 == Direction.DOWN) {
-            return Blocks.GLASS.getSprite(var1);
-        } else {
-            return var1 == Direction.UP ? Blocks.OBSIDIAN.getSprite(var1) : this.sprite;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerSprites(SpriteRegistry var1) {
-        super.registerSprites(var1);
-    }
-
-    @Override
-    public void onPlaced(World var1, BlockPos var2, LivingEntity var3, ItemStack var4) {
-        super.onPlaced(var1, var2, var3, var4);
-        if (var4.hasCustomHoverName()) {
-            BeaconBlockEntity var5 = (BeaconBlockEntity)var1.getBlockEntity(var2);
-            if (var5 != null) {
-                var5.setCustomName(var4.getHoverName());
+    public void onPlaced(World var1, BlockPos var2, BlockState var3, LivingEntity var4, ItemStack var5) {
+        super.onPlaced(var1, var2, var3, var4, var5);
+        if (var5.hasCustomHoverName()) {
+            BeaconBlockEntity var6 = (BeaconBlockEntity)var1.getBlockEntity(var2);
+            if (var6 != null) {
+                var6.setCustomName(var5.getHoverName());
             }
         }
     }

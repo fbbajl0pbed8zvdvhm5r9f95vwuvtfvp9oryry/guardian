@@ -14,6 +14,7 @@ import net.minecraft.entity.ai.control.JumpControl;
 import net.minecraft.entity.ai.control.LookControl;
 import net.minecraft.entity.ai.control.MovementControl;
 import net.minecraft.entity.ai.goal.GoalSelector;
+import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.ai.pathing.PathNavigation;
 import net.minecraft.entity.decoration.DecorationEntity;
 import net.minecraft.entity.decoration.LeadKnotEntity;
@@ -72,7 +73,7 @@ public abstract class MobEntity extends LivingEntity {
         this.movementControl = new MovementControl(this);
         this.jumpControl = new JumpControl(this);
         this.bodyControl = new BodyControl(this);
-        this.entityNavigation = new PathNavigation(this, var1);
+        this.entityNavigation = this.createNavigation(var1);
         this.mobVisibilityCache = new MobVisibilityCache(this);
 
         for (int var2 = 0; var2 < this.inventoryDropChances.length; var2++) {
@@ -84,6 +85,10 @@ public abstract class MobEntity extends LivingEntity {
     protected void initAttributes() {
         super.initAttributes();
         this.getAttributes().register(EntityAttributes.FOLLOW_RANGE).setBase(16.0);
+    }
+
+    protected PathNavigation createNavigation(World var1) {
+        return new GroundPathNavigation(this, var1);
     }
 
     public LookControl getLookControl() {
@@ -426,7 +431,7 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     @Override
-    protected void serverTickAi() {
+    protected final void serverTickAi() {
         this.farFromPlayerTicks++;
         this.world.profiler.push("checkDespawn");
         this.checkDespawn();
@@ -455,6 +460,9 @@ public abstract class MobEntity extends LivingEntity {
         this.jumpControl.tick();
         this.world.profiler.pop();
         this.world.profiler.pop();
+    }
+
+    protected void mobAiTick() {
     }
 
     public int getLookPitchSpeed() {
@@ -495,16 +503,16 @@ public abstract class MobEntity extends LivingEntity {
     public boolean canSpawn() {
         return this.world.isUnobstructed(this.getShape(), this)
             && this.world.getCollisions(this, this.getShape()).isEmpty()
-            && !this.world.containsLiquid(this.getShape());
-    }
-
-    public int getLimitPerChunk() {
-        return 4;
+            && (this.getSpawnEnvironment() == MobEntity__SpawnEnvironment.IN_WATER || !this.world.containsLiquid(this.getShape()));
     }
 
     @Environment(EnvType.CLIENT)
     public float getShadowScale() {
         return 1.0F;
+    }
+
+    public int getLimitPerChunk() {
+        return 4;
     }
 
     @Override
@@ -823,6 +831,10 @@ public abstract class MobEntity extends LivingEntity {
         }
 
         this.leashNbt = null;
+    }
+
+    public MobEntity__SpawnEnvironment getSpawnEnvironment() {
+        return MobEntity__SpawnEnvironment.ON_GROUND;
     }
 }
 

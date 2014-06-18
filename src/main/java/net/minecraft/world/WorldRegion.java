@@ -6,6 +6,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.biome.Biome;
@@ -89,6 +90,22 @@ public class WorldRegion implements WorldView {
     }
 
     @Override
+    public BlockState getBlockState(BlockPos var1) {
+        if (var1.getY() >= 0 && var1.getY() < 256) {
+            int var2 = (var1.getX() >> 4) - this.chunkX;
+            int var3 = (var1.getZ() >> 4) - this.chunkZ;
+            if (var2 >= 0 && var2 < this.chunks.length && var3 >= 0 && var3 < this.chunks[var2].length) {
+                WorldChunk var4 = this.chunks[var2][var3];
+                if (var4 != null) {
+                    return var4.getBlockState(var1);
+                }
+            }
+        }
+
+        return Blocks.AIR.getStateFromMetadata(this, var1, 0);
+    }
+
+    @Override
     public int getBlockMetadata(BlockPos var1) {
         if (var1.getY() < 0) {
             return 0;
@@ -101,11 +118,6 @@ public class WorldRegion implements WorldView {
         int var2 = (var1.getX() >> 4) - this.chunkX;
         int var3 = (var1.getZ() >> 4) - this.chunkZ;
         return this.chunks[var2][var3].getBlockMetadata(var1);
-    }
-
-    @Override
-    public int getDirectSignal(BlockPos var1, Direction var2) {
-        return this.getBlock(var1).getDirectSignal(this, var1, var2);
     }
 
     @Environment(EnvType.CLIENT)
@@ -154,10 +166,15 @@ public class WorldRegion implements WorldView {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public boolean isAir(BlockPos var1) {
         return this.getBlock(var1).getMaterial() == Material.AIR;
+    }
+
+    @Override
+    public int getDirectSignal(BlockPos var1, Direction var2) {
+        BlockState var3 = this.getBlockState(var1);
+        return var3.getBlock().getDirectSignal(this, var1, var3, var2);
     }
 
     @Environment(EnvType.CLIENT)

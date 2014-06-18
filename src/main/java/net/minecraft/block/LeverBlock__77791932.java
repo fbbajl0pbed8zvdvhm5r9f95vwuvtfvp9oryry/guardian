@@ -1,10 +1,23 @@
 package net.minecraft.block;
 
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Direction__Axis;
 
 // $VF: synthetic class
 class LeverBlock__77791932 {
     static {
+        try {
+            f_62025477[Direction__Axis.X.ordinal()] = 1;
+        } catch (NoSuchFieldError var8) {
+        }
+
+        try {
+            f_62025477[Direction__Axis.Z.ordinal()] = 2;
+        } catch (NoSuchFieldError var7) {
+        }
+
+        f_64846484 = new int[Direction.values().length];
+
         try {
             f_64846484[Direction.DOWN.ordinal()] = 1;
         } catch (NoSuchFieldError var6) {

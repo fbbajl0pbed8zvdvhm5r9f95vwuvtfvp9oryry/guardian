@@ -2,64 +2,76 @@ package net.minecraft.block;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.world.World;
 
 public class AbstractRailBlock__RailNode {
     private final World world;
     private final BlockPos pos;
+    private final AbstractRailBlock block;
+    private BlockState state;
     private final boolean alwaysStraight;
     private final List connections;
 
-    public AbstractRailBlock__RailNode(AbstractRailBlock var1, World var2, BlockPos var3) {
+    public AbstractRailBlock__RailNode(AbstractRailBlock var1, World var2, BlockPos var3, BlockState var4) {
         this.f_43951729 = var1;
         this.connections = Lists.newArrayList();
         this.world = var2;
         this.pos = var3;
-        Block var4 = var2.getBlock(var3);
-        int var5 = var2.getBlockMetadata(var3);
-        if (((AbstractRailBlock)var4).alwaysStraight) {
-            this.alwaysStraight = true;
-            var5 &= -9;
-        } else {
-            this.alwaysStraight = false;
-        }
-
+        this.state = var4;
+        this.block = (AbstractRailBlock)var4.getBlock();
+        AbstractRailBlock__Shape var5 = (AbstractRailBlock__Shape)var4.get(var1.getShapeProperty());
+        this.alwaysStraight = this.block.alwaysStraight;
         this.updateConnections(var5);
     }
 
-    private void updateConnections(int var1) {
+    // $VF: Unable to simplify switch on enum
+    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
+    private void updateConnections(AbstractRailBlock__Shape var1) {
         this.connections.clear();
-        if (var1 == 0) {
-            this.connections.add(this.pos.north());
-            this.connections.add(this.pos.south());
-        } else if (var1 == 1) {
-            this.connections.add(this.pos.west());
-            this.connections.add(this.pos.east());
-        } else if (var1 == 2) {
-            this.connections.add(this.pos.west());
-            this.connections.add(this.pos.east().up());
-        } else if (var1 == 3) {
-            this.connections.add(this.pos.west().up());
-            this.connections.add(this.pos.east());
-        } else if (var1 == 4) {
-            this.connections.add(this.pos.north().up());
-            this.connections.add(this.pos.south());
-        } else if (var1 == 5) {
-            this.connections.add(this.pos.north());
-            this.connections.add(this.pos.south().up());
-        } else if (var1 == 6) {
-            this.connections.add(this.pos.east());
-            this.connections.add(this.pos.south());
-        } else if (var1 == 7) {
-            this.connections.add(this.pos.west());
-            this.connections.add(this.pos.south());
-        } else if (var1 == 8) {
-            this.connections.add(this.pos.west());
-            this.connections.add(this.pos.north());
-        } else if (var1 == 9) {
-            this.connections.add(this.pos.east());
-            this.connections.add(this.pos.north());
+        switch (var1) {
+            case NORTH_SOUTH:
+                this.connections.add(this.pos.north());
+                this.connections.add(this.pos.south());
+                break;
+            case EAST_WEST:
+                this.connections.add(this.pos.west());
+                this.connections.add(this.pos.east());
+                break;
+            case ASCENDING_EAST:
+                this.connections.add(this.pos.west());
+                this.connections.add(this.pos.east().up());
+                break;
+            case ASCENDING_WEST:
+                this.connections.add(this.pos.west().up());
+                this.connections.add(this.pos.east());
+                break;
+            case ASCENDING_NORTH:
+                this.connections.add(this.pos.north().up());
+                this.connections.add(this.pos.south());
+                break;
+            case ASCENDING_SOUTH:
+                this.connections.add(this.pos.north());
+                this.connections.add(this.pos.south().up());
+                break;
+            case SOUTH_EAST:
+                this.connections.add(this.pos.east());
+                this.connections.add(this.pos.south());
+                break;
+            case SOUTH_WEST:
+                this.connections.add(this.pos.west());
+                this.connections.add(this.pos.south());
+                break;
+            case NORTH_WEST:
+                this.connections.add(this.pos.west());
+                this.connections.add(this.pos.north());
+                break;
+            case NORTH_EAST:
+                this.connections.add(this.pos.east());
+                this.connections.add(this.pos.north());
         }
     }
 
@@ -81,13 +93,21 @@ public class AbstractRailBlock__RailNode {
     }
 
     private AbstractRailBlock__RailNode getNeighborRail(BlockPos var1) {
-        if (AbstractRailBlock.isRail(this.world, var1)) {
-            return new AbstractRailBlock__RailNode(this.f_43951729, this.world, var1);
-        } else if (AbstractRailBlock.isRail(this.world, var1.up())) {
-            return new AbstractRailBlock__RailNode(this.f_43951729, this.world, var1.up());
-        } else {
-            return AbstractRailBlock.isRail(this.world, var1.down()) ? new AbstractRailBlock__RailNode(this.f_43951729, this.world, var1.down()) : null;
+        BlockPos var2 = var1;
+        BlockState var3 = this.world.getBlockState(var2);
+        if (AbstractRailBlock.isRail(var3)) {
+            return new AbstractRailBlock__RailNode(this.f_43951729, this.world, var2, var3);
         }
+
+        var2 = var1.up();
+        var3 = this.world.getBlockState(var2);
+        if (AbstractRailBlock.isRail(var3)) {
+            return new AbstractRailBlock__RailNode(this.f_43951729, this.world, var2, var3);
+        }
+
+        var2 = var1.down();
+        var3 = this.world.getBlockState(var2);
+        return AbstractRailBlock.isRail(var3) ? new AbstractRailBlock__RailNode(this.f_43951729, this.world, var2, var3) : null;
     }
 
     private boolean connectsTo(AbstractRailBlock__RailNode var1) {
@@ -107,27 +127,18 @@ public class AbstractRailBlock__RailNode {
 
     protected int countConnections() {
         int var1 = 0;
-        if (this.couldConnectTo(this.pos.north())) {
-            var1++;
-        }
 
-        if (this.couldConnectTo(this.pos.south())) {
-            var1++;
-        }
-
-        if (this.couldConnectTo(this.pos.west())) {
-            var1++;
-        }
-
-        if (this.couldConnectTo(this.pos.east())) {
-            var1++;
+        for (Direction var5 : Direction__Plane.HORIZONTAL.get()) {
+            if (this.couldConnectTo(this.pos.offset(var5))) {
+                var1++;
+            }
         }
 
         return var1;
     }
 
     private boolean canConnectTo(AbstractRailBlock__RailNode var1) {
-        return this.connectsTo(var1) ? true : this.connections.size() != 2;
+        return this.connectsTo(var1) || this.connections.size() != 2;
     }
 
     private void addConnection(AbstractRailBlock__RailNode var1) {
@@ -140,63 +151,59 @@ public class AbstractRailBlock__RailNode {
         boolean var7 = this.hasConnection(var3);
         boolean var8 = this.hasConnection(var4);
         boolean var9 = this.hasConnection(var5);
-        byte var10 = -1;
+        AbstractRailBlock__Shape var10 = null;
         if (var6 || var7) {
-            var10 = 0;
+            var10 = AbstractRailBlock__Shape.NORTH_SOUTH;
         }
 
         if (var8 || var9) {
-            var10 = 1;
+            var10 = AbstractRailBlock__Shape.EAST_WEST;
         }
 
         if (!this.alwaysStraight) {
             if (var7 && var9 && !var6 && !var8) {
-                var10 = 6;
+                var10 = AbstractRailBlock__Shape.SOUTH_EAST;
             }
 
             if (var7 && var8 && !var6 && !var9) {
-                var10 = 7;
+                var10 = AbstractRailBlock__Shape.SOUTH_WEST;
             }
 
             if (var6 && var8 && !var7 && !var9) {
-                var10 = 8;
+                var10 = AbstractRailBlock__Shape.NORTH_WEST;
             }
 
             if (var6 && var9 && !var7 && !var8) {
-                var10 = 9;
+                var10 = AbstractRailBlock__Shape.NORTH_EAST;
             }
         }
 
-        if (var10 == 0) {
+        if (var10 == AbstractRailBlock__Shape.NORTH_SOUTH) {
             if (AbstractRailBlock.isRail(this.world, var2.up())) {
-                var10 = 4;
+                var10 = AbstractRailBlock__Shape.ASCENDING_NORTH;
             }
 
             if (AbstractRailBlock.isRail(this.world, var3.up())) {
-                var10 = 5;
+                var10 = AbstractRailBlock__Shape.ASCENDING_SOUTH;
             }
         }
 
-        if (var10 == 1) {
+        if (var10 == AbstractRailBlock__Shape.EAST_WEST) {
             if (AbstractRailBlock.isRail(this.world, var5.up())) {
-                var10 = 2;
+                var10 = AbstractRailBlock__Shape.ASCENDING_EAST;
             }
 
             if (AbstractRailBlock.isRail(this.world, var4.up())) {
-                var10 = 3;
+                var10 = AbstractRailBlock__Shape.ASCENDING_WEST;
             }
         }
 
-        if (var10 == -1) {
-            var10 = 0;
+        if (var10 == null) {
+            var10 = AbstractRailBlock__Shape.NORTH_SOUTH;
         }
 
-        int var11 = var10;
-        if (this.alwaysStraight) {
-            var11 = this.world.getBlockMetadata(this.pos) & 8 | var10;
-        }
-
-        this.world.setBlockMetadata(this.pos, var11, 3);
+        this.state = this.state.set(this.block.getShapeProperty(), var10);
+        this.world.setBlockState(this.pos, this.state, 3);
     }
 
     private boolean hasNeighborRail(BlockPos var1) {
@@ -209,7 +216,7 @@ public class AbstractRailBlock__RailNode {
         return var2.canConnectTo(this);
     }
 
-    public void updateState(boolean var1, boolean var2) {
+    public AbstractRailBlock__RailNode updateState(boolean var1, boolean var2) {
         BlockPos var3 = this.pos.north();
         BlockPos var4 = this.pos.south();
         BlockPos var5 = this.pos.west();
@@ -218,122 +225,124 @@ public class AbstractRailBlock__RailNode {
         boolean var8 = this.hasNeighborRail(var4);
         boolean var9 = this.hasNeighborRail(var5);
         boolean var10 = this.hasNeighborRail(var6);
-        byte var11 = -1;
+        AbstractRailBlock__Shape var11 = null;
         if ((var7 || var8) && !var9 && !var10) {
-            var11 = 0;
+            var11 = AbstractRailBlock__Shape.NORTH_SOUTH;
         }
 
         if ((var9 || var10) && !var7 && !var8) {
-            var11 = 1;
+            var11 = AbstractRailBlock__Shape.EAST_WEST;
         }
 
         if (!this.alwaysStraight) {
             if (var8 && var10 && !var7 && !var9) {
-                var11 = 6;
+                var11 = AbstractRailBlock__Shape.SOUTH_EAST;
             }
 
             if (var8 && var9 && !var7 && !var10) {
-                var11 = 7;
+                var11 = AbstractRailBlock__Shape.SOUTH_WEST;
             }
 
             if (var7 && var9 && !var8 && !var10) {
-                var11 = 8;
+                var11 = AbstractRailBlock__Shape.NORTH_WEST;
             }
 
             if (var7 && var10 && !var8 && !var9) {
-                var11 = 9;
+                var11 = AbstractRailBlock__Shape.NORTH_EAST;
             }
         }
 
-        if (var11 == -1) {
+        if (var11 == null) {
             if (var7 || var8) {
-                var11 = 0;
+                var11 = AbstractRailBlock__Shape.NORTH_SOUTH;
             }
 
             if (var9 || var10) {
-                var11 = 1;
+                var11 = AbstractRailBlock__Shape.EAST_WEST;
             }
 
             if (!this.alwaysStraight) {
                 if (var1) {
                     if (var8 && var10) {
-                        var11 = 6;
+                        var11 = AbstractRailBlock__Shape.SOUTH_EAST;
                     }
 
                     if (var9 && var8) {
-                        var11 = 7;
+                        var11 = AbstractRailBlock__Shape.SOUTH_WEST;
                     }
 
                     if (var10 && var7) {
-                        var11 = 9;
+                        var11 = AbstractRailBlock__Shape.NORTH_EAST;
                     }
 
                     if (var7 && var9) {
-                        var11 = 8;
+                        var11 = AbstractRailBlock__Shape.NORTH_WEST;
                     }
                 } else {
                     if (var7 && var9) {
-                        var11 = 8;
+                        var11 = AbstractRailBlock__Shape.NORTH_WEST;
                     }
 
                     if (var10 && var7) {
-                        var11 = 9;
+                        var11 = AbstractRailBlock__Shape.NORTH_EAST;
                     }
 
                     if (var9 && var8) {
-                        var11 = 7;
+                        var11 = AbstractRailBlock__Shape.SOUTH_WEST;
                     }
 
                     if (var8 && var10) {
-                        var11 = 6;
+                        var11 = AbstractRailBlock__Shape.SOUTH_EAST;
                     }
                 }
             }
         }
 
-        if (var11 == 0) {
+        if (var11 == AbstractRailBlock__Shape.NORTH_SOUTH) {
             if (AbstractRailBlock.isRail(this.world, var3.up())) {
-                var11 = 4;
+                var11 = AbstractRailBlock__Shape.ASCENDING_NORTH;
             }
 
             if (AbstractRailBlock.isRail(this.world, var4.up())) {
-                var11 = 5;
+                var11 = AbstractRailBlock__Shape.ASCENDING_SOUTH;
             }
         }
 
-        if (var11 == 1) {
+        if (var11 == AbstractRailBlock__Shape.EAST_WEST) {
             if (AbstractRailBlock.isRail(this.world, var6.up())) {
-                var11 = 2;
+                var11 = AbstractRailBlock__Shape.ASCENDING_EAST;
             }
 
             if (AbstractRailBlock.isRail(this.world, var5.up())) {
-                var11 = 3;
+                var11 = AbstractRailBlock__Shape.ASCENDING_WEST;
             }
         }
 
-        if (var11 < 0) {
-            var11 = 0;
+        if (var11 == null) {
+            var11 = AbstractRailBlock__Shape.NORTH_SOUTH;
         }
 
         this.updateConnections(var11);
-        int var12 = var11;
-        if (this.alwaysStraight) {
-            var12 = this.world.getBlockMetadata(this.pos) & 8 | var11;
-        }
+        this.state = this.state.set(this.block.getShapeProperty(), var11);
+        if (var2 || !this.world.getBlockState(this.pos).equals(this.state)) {
+            this.world.setBlockState(this.pos, this.state, 3);
 
-        if (var2 || this.world.getBlockMetadata(this.pos) != var12) {
-            this.world.setBlockMetadata(this.pos, var12, 3);
-
-            for (int var13 = 0; var13 < this.connections.size(); var13++) {
-                AbstractRailBlock__RailNode var14 = this.getNeighborRail((BlockPos)this.connections.get(var13));
-                if (var14 != null) {
-                    var14.removeSoftConnections();
-                    if (var14.canConnectTo(this)) {
-                        var14.addConnection(this);
+            for (int var12 = 0; var12 < this.connections.size(); var12++) {
+                AbstractRailBlock__RailNode var13 = this.getNeighborRail((BlockPos)this.connections.get(var12));
+                if (var13 != null) {
+                    var13.removeSoftConnections();
+                    if (var13.canConnectTo(this)) {
+                        var13.addConnection(this);
                     }
                 }
             }
         }
+
+        return this;
+    }
+
+    public BlockState getState() {
+        return this.state;
     }
 }
 

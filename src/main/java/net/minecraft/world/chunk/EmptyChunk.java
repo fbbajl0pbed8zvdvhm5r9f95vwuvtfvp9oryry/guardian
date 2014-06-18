@@ -59,11 +59,6 @@ public class EmptyChunk extends WorldChunk {
     }
 
     @Override
-    public boolean setBlockMetadata(BlockPos var1, int var2) {
-        return false;
-    }
-
-    @Override
     public int getLight(LightType var1, BlockPos var2) {
         return 0;
     }

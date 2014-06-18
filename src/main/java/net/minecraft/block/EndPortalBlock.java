@@ -8,7 +8,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.EndPortalBlockEntity;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.render.texture.SpriteRegistry;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.Item;
@@ -44,7 +44,7 @@ public class EndPortalBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void addCollisions(World var1, BlockPos var2, Box var3, List var4, Entity var5) {
+    public void addCollisions(World var1, BlockPos var2, BlockState var3, Box var4, List var5, Entity var6) {
     }
 
     @Override
@@ -63,14 +63,14 @@ public class EndPortalBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void onEntityCollision(World var1, BlockPos var2, Entity var3) {
-        if (var3.vehicle == null && var3.rider == null && !var1.isClient) {
-            var3.changeDimension(1);
+    public void onEntityCollision(World var1, BlockPos var2, BlockState var3, Entity var4) {
+        if (var4.vehicle == null && var4.rider == null && !var1.isClient) {
+            var4.changeDimension(1);
         }
     }
 
     @Override
-    public void onAdded(World var1, BlockPos var2) {
+    public void onAdded(World var1, BlockPos var2, BlockState var3) {
         if (!forcePlace) {
             if (var1.dimension.getId() != 0) {
                 var1.removeBlock(var2);
@@ -80,14 +80,14 @@ public class EndPortalBlock extends BlockWithBlockEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(World var1, BlockPos var2, Random var3) {
-        double var4 = var2.getX() + var3.nextFloat();
-        double var6 = var2.getY() + 0.8F;
-        double var8 = var2.getZ() + var3.nextFloat();
-        double var10 = 0.0;
-        double var12 = 0.0;
-        double var14 = 0.0;
-        var1.addParticle(ParticleType.SMOKE_NORMAL, var4, var6, var8, var10, var12, var14);
+    public void randomDisplayTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+        double var5 = var2.getX() + var4.nextFloat();
+        double var7 = var2.getY() + 0.8F;
+        double var9 = var2.getZ() + var4.nextFloat();
+        double var11 = 0.0;
+        double var13 = 0.0;
+        double var15 = 0.0;
+        var1.addParticle(ParticleType.SMOKE_NORMAL, var5, var7, var9, var11, var13, var15);
     }
 
     @Environment(EnvType.CLIENT)
@@ -96,14 +96,8 @@ public class EndPortalBlock extends BlockWithBlockEntity {
         return Item.byId(0);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public void registerSprites(SpriteRegistry var1) {
-        this.sprite = var1.registerSprite("portal");
-    }
-
-    @Override
-    public MapColor getMapColor(int var1) {
+    public MapColor getMapColor(BlockState var1) {
         return MapColor.SPRUCE;
     }
 }

@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import java.util.Random;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.FallingBlockEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
@@ -20,17 +21,17 @@ public class FallingBlock extends Block {
     }
 
     @Override
-    public void onAdded(World var1, BlockPos var2) {
+    public void onAdded(World var1, BlockPos var2, BlockState var3) {
         var1.scheduleTick(var2, this, this.getTickRate(var1));
     }
 
     @Override
-    public void neighborChanged(World var1, BlockPos var2, Block var3) {
+    public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
         var1.scheduleTick(var2, this, this.getTickRate(var1));
     }
 
     @Override
-    public void tick(World var1, BlockPos var2, Random var3) {
+    public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
         if (!var1.isClient) {
             this.tryFall(var1, var2);
         }

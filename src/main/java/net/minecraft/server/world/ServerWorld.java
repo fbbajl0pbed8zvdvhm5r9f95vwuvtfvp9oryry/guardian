@@ -18,6 +18,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.living.mob.MobCategory;
@@ -312,15 +313,15 @@ public class ServerWorld extends World implements BlockableEventLoop {
             this.profiler.swap("iceandsnow");
             if (this.random.nextInt(16) == 0) {
                 this.randomTickLCG = this.randomTickLCG * 3 + 1013904223;
-                int var19 = this.randomTickLCG >> 2;
-                BlockPos var21 = this.getPrecipitationHeight(new BlockPos(var5 + (var19 & 15), 0, var6 + (var19 >> 8 & 15)));
-                BlockPos var10 = var21.down();
+                int var20 = this.randomTickLCG >> 2;
+                BlockPos var22 = this.getPrecipitationHeight(new BlockPos(var5 + (var20 & 15), 0, var6 + (var20 >> 8 & 15)));
+                BlockPos var10 = var22.down();
                 if (this.canFreezeNaturally(var10)) {
                     this.setBlock(var10, Blocks.ICE);
                 }
 
-                if (this.isRaining() && this.canSnowFall(var21, true)) {
-                    this.setBlock(var21, Blocks.SNOW_LAYER);
+                if (this.isRaining() && this.canSnowFall(var22, true)) {
+                    this.setBlock(var22, Blocks.SNOW_LAYER);
                 }
 
                 if (this.isRaining() && this.getBiome(var10).isRainy()) {
@@ -329,21 +330,23 @@ public class ServerWorld extends World implements BlockableEventLoop {
             }
 
             this.profiler.swap("tickBlocks");
-            int var20 = this.getGameRules().getInt("randomTickSpeed");
-            if (var20 > 0) {
+            int var21 = this.getGameRules().getInt("randomTickSpeed");
+            if (var21 > 0) {
                 for (WorldChunkSection var12 : var7.getSections()) {
                     if (var12 != null && var12.hasRandomTickingBlocks()) {
-                        for (int var13 = 0; var13 < var20; var13++) {
+                        for (int var13 = 0; var13 < var21; var13++) {
                             this.randomTickLCG = this.randomTickLCG * 3 + 1013904223;
                             int var14 = this.randomTickLCG >> 2;
                             int var15 = var14 & 15;
                             int var16 = var14 >> 8 & 15;
                             int var17 = var14 >> 16 & 15;
                             var2++;
-                            Block var18 = var12.getBlock(var15, var17, var16);
-                            if (var18.ticksRandomly()) {
+                            BlockPos var18 = new BlockPos(var15 + var5, var17 + var12.getOffsetY(), var16 + var6);
+                            BlockState var19 = var12.getBlock(var15, var17, var16)
+                                .getStateFromMetadata(this, var18, var12.getBlockMetadata(var15, var17, var16));
+                            if (var19.getBlock().ticksRandomly()) {
                                 var1++;
-                                var18.tick(this, new BlockPos(var15 + var5, var17 + var12.getOffsetY(), var16 + var6), this.random);
+                                var19.getBlock().randomTick(this, var18, var19, this.random);
                             }
                         }
                     }
@@ -373,9 +376,9 @@ public class ServerWorld extends World implements BlockableEventLoop {
             if (var2.acceptsImmediateTicks()) {
                 var6 = 8;
                 if (this.isAreaLoaded(var5.pos.add(-var6, -var6, -var6), var5.pos.add(var6, var6, var6))) {
-                    Block var7 = this.getBlock(var5.pos);
-                    if (var7.getMaterial() != Material.AIR && var7 == var5.getBlock()) {
-                        var7.tick(this, var5.pos, this.random);
+                    BlockState var7 = this.getBlockState(var5.pos);
+                    if (var7.getBlock().getMaterial() != Material.AIR && var7 == var5.getBlock()) {
+                        var7.getBlock().tick(this, var5.pos, var7, this.random);
                     }
                 }
 
@@ -462,10 +465,10 @@ public class ServerWorld extends World implements BlockableEventLoop {
             var14.remove();
             byte var5 = 0;
             if (this.isAreaLoaded(var15.pos.add(-var5, -var5, -var5), var15.pos.add(var5, var5, var5))) {
-                Block var6 = this.getBlock(var15.pos);
-                if (var6.getMaterial() != Material.AIR && Block.areEqual(var6, var15.getBlock())) {
+                BlockState var6 = this.getBlockState(var15.pos);
+                if (var6.getBlock().getMaterial() != Material.AIR && Block.areEqual(var6.getBlock(), var15.getBlock())) {
                     try {
-                        var6.tick(this, var15.pos, this.random);
+                        var6.getBlock().tick(this, var15.pos, var6, this.random);
                     } catch (Throwable var13) {
                         CrashReport var8 = CrashReport.of(var13, "Exception while ticking a block");
                         CrashReportCategory var9 = var8.addCategory("Block being ticked");
@@ -477,7 +480,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
                             var10 = -1;
                         }
 
-                        CrashReportCategory.addBlockDetails(var9, var15.pos, var6, var10);
+                        CrashReportCategory.addBlockDetails(var9, var15.pos, var6.getBlock(), var10);
                         throw new CrashException(var8);
                     }
                 }
@@ -792,8 +795,8 @@ public class ServerWorld extends World implements BlockableEventLoop {
     }
 
     private boolean doBlockEvent(BlockEvent var1) {
-        Block var2 = this.getBlock(var1.getPos());
-        return var2 == var1.getBlock() ? var2.doEvent(this, var1.getPos(), var1.getType(), var1.getData()) : false;
+        BlockState var2 = this.getBlockState(var1.getPos());
+        return var2.getBlock() == var1.getBlock() ? var2.getBlock().doEvent(this, var1.getPos(), var2, var1.getType(), var1.getData()) : false;
     }
 
     public void forceSave() {

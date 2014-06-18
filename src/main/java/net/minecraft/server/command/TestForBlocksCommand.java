@@ -1,9 +1,9 @@
 package net.minecraft.server.command;
 
 import java.util.List;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
@@ -58,9 +58,11 @@ public class TestForBlocksCommand extends AbstractCommand {
                                 BlockPos var15 = new BlockPos(var14, var13, var12);
                                 BlockPos var16 = var15.add(var11);
                                 boolean var17 = false;
-                                Block var18 = var9.getBlock(var15);
-                                if ((!var10 || var18 != Blocks.AIR) && var18 != null) {
-                                    if (var18 == var9.getBlock(var16) && var9.getBlockMetadata(var15) == var9.getBlockMetadata(var16)) {
+                                BlockState var18 = var9.getBlockState(var15);
+                                if (!var10 || var18.getBlock() != Blocks.AIR) {
+                                    if (!var18.equals(var9.getBlock(var16))) {
+                                        var17 = true;
+                                    } else {
                                         BlockEntity var19 = var9.getBlockEntity(var15);
                                         BlockEntity var20 = var9.getBlockEntity(var16);
                                         if (var19 != null && var20 != null) {
@@ -80,8 +82,6 @@ public class TestForBlocksCommand extends AbstractCommand {
                                         } else if (var19 != null) {
                                             var17 = true;
                                         }
-                                    } else {
-                                        var17 = true;
                                     }
 
                                     var8++;

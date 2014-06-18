@@ -1,10 +1,10 @@
 package net.minecraft.item;
 
 import net.minecraft.block.AbstractRailBlock;
-import net.minecraft.block.Block;
 import net.minecraft.block.DispenserBlock;
 import net.minecraft.block.dispenser.DispenseItemBehavior;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -22,7 +22,7 @@ final class MinecartItem__78919150 extends DispenseItemBehavior {
         double var7 = Math.floor(var1.getY()) + var3.getOffsetY();
         double var9 = var1.getZ() + var3.getOffsetZ() * 1.125F;
         BlockPos var11 = var1.getPos().offset(var3);
-        Block var12 = var4.getBlock(var11);
+        BlockState var12 = var4.getBlockState(var11);
         int var13 = var4.getBlockMetadata(var11) & 7;
         double var14;
         if (AbstractRailBlock.isRail(var12)) {
@@ -32,7 +32,7 @@ final class MinecartItem__78919150 extends DispenseItemBehavior {
                 var14 = 0.1;
             }
         } else {
-            if (var12.getMaterial() != Material.AIR || !AbstractRailBlock.isRail(var4.getBlock(var11.down()))) {
+            if (var12.getBlock().getMaterial() != Material.AIR || !AbstractRailBlock.isRail(var4.getBlockState(var11.down()))) {
                 return this.fallback.dispense(var1, var2);
             }
 

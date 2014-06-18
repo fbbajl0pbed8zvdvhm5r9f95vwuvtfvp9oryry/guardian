@@ -8,8 +8,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.Lighting;
-import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.TextureAtlas;
+import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.InventoryMenu;
@@ -152,13 +152,11 @@ public abstract class InventoryMenuScreen extends Screen {
     private void drawItem(ItemStack var1, int var2, int var3, String var4) {
         GL11.glTranslatef(0.0F, 0.0F, 32.0F);
         this.drawOffset = 200.0F;
-        itemRenderer.zOffset = 200.0F;
-        itemRenderer.renderGuiItemWithEnchantmentGlint(this.textRenderer, this.minecraft.getTextureManager(), var1, var2, var3);
-        itemRenderer.renderGuiItemDecoration(
-            this.textRenderer, this.minecraft.getTextureManager(), var1, var2, var3 - (this.touchDraggedItem == null ? 0 : 8), var4
-        );
+        this.itemRenderer.zOffset = 200.0F;
+        this.itemRenderer.renderGuiItem(var1, var2, var3);
+        this.itemRenderer.renderGuiItemDecorations(this.textRenderer, var1, var2, var3 - (this.touchDraggedItem == null ? 0 : 8), var4);
         this.drawOffset = 0.0F;
-        itemRenderer.zOffset = 0.0F;
+        this.itemRenderer.zOffset = 0.0F;
     }
 
     protected void renderLabels(int var1, int var2) {
@@ -202,13 +200,14 @@ public abstract class InventoryMenuScreen extends Screen {
         }
 
         this.drawOffset = 100.0F;
-        itemRenderer.zOffset = 100.0F;
+        this.itemRenderer.zOffset = 100.0F;
         if (var4 == null) {
-            Sprite var9 = var1.getTexture();
+            String var9 = var1.getTexture();
             if (var9 != null) {
+                TextureAtlasSprite var10 = this.minecraft.getBlocksAtlas().getSprite(var9);
                 GL11.glDisable(2896);
-                this.minecraft.getTextureManager().bind(TextureAtlas.ITEMS_LOCATION);
-                this.drawSprite(var2, var3, var9, 16, 16);
+                this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
+                this.drawSprite(var2, var3, var10, 16, 16);
                 GL11.glEnable(2896);
                 var6 = true;
             }
@@ -220,11 +219,11 @@ public abstract class InventoryMenuScreen extends Screen {
             }
 
             GL11.glEnable(2929);
-            itemRenderer.renderGuiItemWithEnchantmentGlint(this.textRenderer, this.minecraft.getTextureManager(), var4, var2, var3);
-            itemRenderer.renderGuiItemDecoration(this.textRenderer, this.minecraft.getTextureManager(), var4, var2, var3, var8);
+            this.itemRenderer.renderGuiItem(var4, var2, var3);
+            this.itemRenderer.renderGuiItemDecorations(this.textRenderer, var4, var2, var3, var8);
         }
 
-        itemRenderer.zOffset = 0.0F;
+        this.itemRenderer.zOffset = 0.0F;
         this.drawOffset = 0.0F;
     }
 

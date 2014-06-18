@@ -9,6 +9,7 @@ import net.minecraft.entity.ai.goal.PounceAtTargetGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.ai.pathing.PathNavigation;
 import net.minecraft.entity.ai.pathing.WallClimberPathNavigation;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffect;
@@ -34,7 +35,11 @@ public class SpiderEntity extends MonsterEntity {
         this.goalSelector.addGoal(6, new LookAroundGoal(this));
         this.targetSelector.addGoal(1, new RevengeGoal(this, false));
         this.targetSelector.addGoal(2, new SpiderEntity__TargetGoal(this));
-        this.entityNavigation = new WallClimberPathNavigation(this, var1);
+    }
+
+    @Override
+    protected PathNavigation createNavigation(World var1) {
+        return new WallClimberPathNavigation(this, var1);
     }
 
     @Override

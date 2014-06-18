@@ -20,6 +20,7 @@ import net.minecraft.entity.living.mob.monster.EndermanEntity;
 import net.minecraft.entity.living.mob.monster.EndermiteEntity;
 import net.minecraft.entity.living.mob.monster.GhastEntity;
 import net.minecraft.entity.living.mob.monster.GiantEntity;
+import net.minecraft.entity.living.mob.monster.GuardianEntity;
 import net.minecraft.entity.living.mob.monster.MagmaCubeEntity;
 import net.minecraft.entity.living.mob.monster.MonsterEntity;
 import net.minecraft.entity.living.mob.monster.SilverfishEntity;
@@ -229,6 +230,7 @@ public class Entities {
         registerWithSpawnEgg(BatEntity.class, "Bat", 65, 4996656, 986895);
         registerWithSpawnEgg(WitchEntity.class, "Witch", 66, 3407872, 5349438);
         registerWithSpawnEgg(EndermiteEntity.class, "Endermite", 67, 1447446, 7237230);
+        registerWithSpawnEgg(GuardianEntity.class, "Guardian", 68, 5931634, 15826224);
         registerWithSpawnEgg(PigEntity.class, "Pig", 90, 15771042, 14377823);
         registerWithSpawnEgg(SheepEntity.class, "Sheep", 91, 15198183, 16758197);
         registerWithSpawnEgg(CowEntity.class, "Cow", 92, 4470310, 10592673);

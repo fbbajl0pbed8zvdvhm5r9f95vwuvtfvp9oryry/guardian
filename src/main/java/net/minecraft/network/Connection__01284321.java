@@ -29,9 +29,9 @@ final class Connection__01284321 extends ChannelInitializer {
         var1.pipeline()
             .addLast("timeout", new ReadTimeoutHandler(20))
             .addLast("splitter", new SplitterHandler())
-            .addLast("decoder", new PacketDecoder())
+            .addLast("decoder", new PacketDecoder(PacketFlow.CLIENTBOUND))
             .addLast("prepender", new SizePrepender())
-            .addLast("encoder", new PacketEncoder())
+            .addLast("encoder", new PacketEncoder(PacketFlow.SERVERBOUND))
             .addLast("packet_handler", this.f_17717830);
     }
 }

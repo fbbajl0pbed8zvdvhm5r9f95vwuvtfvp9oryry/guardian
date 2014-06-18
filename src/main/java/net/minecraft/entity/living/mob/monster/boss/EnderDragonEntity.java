@@ -405,7 +405,8 @@ public class EnderDragonEntity extends MobEntity implements Monster, Boss, Ender
                 for (int var12 = var4; var12 <= var7; var12++) {
                     Block var13 = this.world.getBlock(new BlockPos(var10, var11, var12));
                     if (var13.getMaterial() != Material.AIR) {
-                        if (var13 != Blocks.OBSIDIAN
+                        if (var13 != Blocks.BARRIER
+                            && var13 != Blocks.OBSIDIAN
                             && var13 != Blocks.END_STONE
                             && var13 != Blocks.BEDROCK
                             && this.world.getGameRules().getBoolean("mobGriefing")) {

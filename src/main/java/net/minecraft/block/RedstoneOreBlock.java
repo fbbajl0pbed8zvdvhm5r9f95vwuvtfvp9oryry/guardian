@@ -4,6 +4,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
@@ -44,9 +45,9 @@ public class RedstoneOreBlock extends Block {
     }
 
     @Override
-    public boolean use(World var1, BlockPos var2, PlayerEntity var3, Direction var4, float var5, float var6, float var7) {
+    public boolean use(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
         this.interact(var1, var2);
-        return super.use(var1, var2, var3, var4, var5, var6, var7);
+        return super.use(var1, var2, var3, var4, var5, var6, var7, var8);
     }
 
     private void interact(World var1, BlockPos var2) {
@@ -57,14 +58,14 @@ public class RedstoneOreBlock extends Block {
     }
 
     @Override
-    public void tick(World var1, BlockPos var2, Random var3) {
+    public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
         if (this == Blocks.LIT_REDSTONE_ORE) {
             var1.setBlock(var2, Blocks.REDSTONE_ORE);
         }
     }
 
     @Override
-    public Item getDropItem(int var1, Random var2, int var3) {
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
         return Items.REDSTONE;
     }
 
@@ -79,7 +80,7 @@ public class RedstoneOreBlock extends Block {
     }
 
     @Override
-    public void dropItems(World var1, BlockPos var2, int var3, float var4, int var5) {
+    public void dropItems(World var1, BlockPos var2, BlockState var3, float var4, int var5) {
         super.dropItems(var1, var2, var3, var4, var5);
         if (this.getDropItem(var3, var1.random, var5) != Item.byBlock(this)) {
             int var6 = 1 + var1.random.nextInt(5);
@@ -89,7 +90,7 @@ public class RedstoneOreBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(World var1, BlockPos var2, Random var3) {
+    public void randomDisplayTick(World var1, BlockPos var2, BlockState var3, Random var4) {
         if (this.lit) {
             this.addParticles(var1, var2);
         }
@@ -134,12 +135,7 @@ public class RedstoneOreBlock extends Block {
     }
 
     @Override
-    public int getRenderType() {
-        return 3;
-    }
-
-    @Override
-    protected ItemStack getSilkTouchDrop(int var1) {
+    protected ItemStack getSilkTouchDrop(BlockState var1) {
         return new ItemStack(Blocks.REDSTONE_ORE);
     }
 }

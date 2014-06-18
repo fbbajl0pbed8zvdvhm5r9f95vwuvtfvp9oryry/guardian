@@ -7,9 +7,9 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.TallPlantBlock__Type;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
@@ -20,7 +20,6 @@ import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public class PresetsScreen extends Screen {
-    private static ItemRenderer presetItemRenderer = new ItemRenderer(null);
     private static final List PRESETS = Lists.newArrayList();
     private final CustomizeFlatWorldScreen parent;
     private String titleText;
@@ -114,29 +113,33 @@ public class PresetsScreen extends Screen {
     }
 
     private static void addRedstonePreset(String var0, Item var1, Biome var2, FlatWorldLayer... var3) {
-        addPreset(var0, var1, var2, null, var3);
+        addFlatWorldPreset(var0, var1, 0, var2, null, var3);
     }
 
-    private static void addPreset(String var0, Item var1, Biome var2, List var3, FlatWorldLayer... var4) {
-        FlatWorldGeneratorSettings var5 = new FlatWorldGeneratorSettings();
+    private static void addFlatWorldPreset(String var0, Item var1, Biome var2, List var3, FlatWorldLayer... var4) {
+        addFlatWorldPreset(var0, var1, 0, var2, var3, var4);
+    }
 
-        for (int var6 = var4.length - 1; var6 >= 0; var6--) {
-            var5.getLayers().add(var4[var6]);
+    private static void addFlatWorldPreset(String var0, Item var1, int var2, Biome var3, List var4, FlatWorldLayer... var5) {
+        FlatWorldGeneratorSettings var6 = new FlatWorldGeneratorSettings();
+
+        for (int var7 = var5.length - 1; var7 >= 0; var7--) {
+            var6.getLayers().add(var5[var7]);
         }
 
-        var5.setBiome(var2.id);
-        var5.processLayers();
-        if (var3 != null) {
-            for (String var7 : var3) {
-                var5.getFeatures().put(var7, Maps.newHashMap());
+        var6.setBiome(var3.id);
+        var6.processLayers();
+        if (var4 != null) {
+            for (String var8 : var4) {
+                var6.getFeatures().put(var8, Maps.newHashMap());
             }
         }
 
-        PRESETS.add(new PresetsScreen__FlatWorldPreset(var1, var0, var5.toString()));
+        PRESETS.add(new PresetsScreen__FlatWorldPreset(var1, var2, var0, var6.toString()));
     }
 
     static {
-        addPreset(
+        addFlatWorldPreset(
             "Classic Flat",
             Item.byBlock(Blocks.GRASS),
             Biome.PLAINS,
@@ -145,7 +148,7 @@ public class PresetsScreen extends Screen {
             new FlatWorldLayer(2, Blocks.DIRT),
             new FlatWorldLayer(1, Blocks.BEDROCK)
         );
-        addPreset(
+        addFlatWorldPreset(
             "Tunnelers' Dream",
             Item.byBlock(Blocks.STONE),
             Biome.EXTREME_HILLS,
@@ -155,9 +158,9 @@ public class PresetsScreen extends Screen {
             new FlatWorldLayer(230, Blocks.STONE),
             new FlatWorldLayer(1, Blocks.BEDROCK)
         );
-        addPreset(
+        addFlatWorldPreset(
             "Water World",
-            Item.byBlock(Blocks.FLOWING_WATER),
+            Items.WATER_BUCKET,
             Biome.PLAINS,
             Arrays.asList("village", "biome_1"),
             new FlatWorldLayer(90, Blocks.WATER),
@@ -166,9 +169,10 @@ public class PresetsScreen extends Screen {
             new FlatWorldLayer(5, Blocks.STONE),
             new FlatWorldLayer(1, Blocks.BEDROCK)
         );
-        addPreset(
+        addFlatWorldPreset(
             "Overworld",
             Item.byBlock(Blocks.TALLGRASS),
+            TallPlantBlock__Type.GRASS.getId(),
             Biome.PLAINS,
             Arrays.asList("village", "biome_1", "decoration", "stronghold", "mineshaft", "dungeon", "lake", "lava_lake"),
             new FlatWorldLayer(1, Blocks.GRASS),
@@ -176,7 +180,7 @@ public class PresetsScreen extends Screen {
             new FlatWorldLayer(59, Blocks.STONE),
             new FlatWorldLayer(1, Blocks.BEDROCK)
         );
-        addPreset(
+        addFlatWorldPreset(
             "Snowy Kingdom",
             Item.byBlock(Blocks.SNOW_LAYER),
             Biome.ICE_PLAINS,
@@ -187,7 +191,7 @@ public class PresetsScreen extends Screen {
             new FlatWorldLayer(59, Blocks.STONE),
             new FlatWorldLayer(1, Blocks.BEDROCK)
         );
-        addPreset(
+        addFlatWorldPreset(
             "Bottomless Pit",
             Items.FEATHER,
             Biome.PLAINS,
@@ -196,7 +200,7 @@ public class PresetsScreen extends Screen {
             new FlatWorldLayer(3, Blocks.DIRT),
             new FlatWorldLayer(2, Blocks.COBBLESTONE)
         );
-        addPreset(
+        addFlatWorldPreset(
             "Desert",
             Item.byBlock(Blocks.SAND),
             Biome.DESERT,

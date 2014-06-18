@@ -22,7 +22,7 @@ public class EmitterParticle extends Particle {
     }
 
     @Override
-    public void render(Tesselator var1, float var2, float var3, float var4, float var5, float var6, float var7) {
+    public void render(Tesselator var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
     }
 
     @Override

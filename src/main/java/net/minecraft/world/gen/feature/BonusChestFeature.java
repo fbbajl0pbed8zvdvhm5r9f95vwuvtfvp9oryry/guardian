@@ -34,7 +34,7 @@ public class BonusChestFeature extends Feature {
         for (int var5 = 0; var5 < 4; var5++) {
             BlockPos var6 = var3.add(var2.nextInt(4) - var2.nextInt(4), var2.nextInt(3) - var2.nextInt(3), var2.nextInt(4) - var2.nextInt(4));
             if (var1.isAir(var6) && World.hasSolidTop(var1, var6.down())) {
-                var1.setBlockWithMetadata(var6, Blocks.CHEST, 0, 2);
+                var1.setBlockState(var6, Blocks.CHEST.defaultState(), 2);
                 ChestBlockEntity var7 = (ChestBlockEntity)var1.getBlockEntity(var6);
                 BlockPos var8 = var6.east();
                 BlockPos var9 = var6.west();
@@ -45,19 +45,19 @@ public class BonusChestFeature extends Feature {
                 }
 
                 if (var1.isAir(var9) && World.hasSolidTop(var1, var9.down())) {
-                    var1.setBlockWithMetadata(var9, Blocks.TORCH, 0, 2);
+                    var1.setBlockState(var9, Blocks.TORCH.defaultState(), 2);
                 }
 
                 if (var1.isAir(var8) && World.hasSolidTop(var1, var8.down())) {
-                    var1.setBlockWithMetadata(var8, Blocks.TORCH, 0, 2);
+                    var1.setBlockState(var8, Blocks.TORCH.defaultState(), 2);
                 }
 
                 if (var1.isAir(var10) && World.hasSolidTop(var1, var10.down())) {
-                    var1.setBlockWithMetadata(var10, Blocks.TORCH, 0, 2);
+                    var1.setBlockState(var10, Blocks.TORCH.defaultState(), 2);
                 }
 
                 if (var1.isAir(var11) && World.hasSolidTop(var1, var11.down())) {
-                    var1.setBlockWithMetadata(var11, Blocks.TORCH, 0, 2);
+                    var1.setBlockState(var11, Blocks.TORCH.defaultState(), 2);
                 }
 
                 return true;

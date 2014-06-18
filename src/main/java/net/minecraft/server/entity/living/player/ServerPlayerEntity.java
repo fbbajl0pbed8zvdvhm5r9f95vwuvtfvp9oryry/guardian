@@ -38,7 +38,9 @@ import net.minecraft.inventory.menu.LockableMenuProvider;
 import net.minecraft.inventory.menu.MenuProvider;
 import net.minecraft.inventory.menu.TraderMenu;
 import net.minecraft.inventory.slot.CraftingResultSlot;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.item.NetworkSyncedItem;
 import net.minecraft.item.UseAction;
 import net.minecraft.nbt.NbtCompound;
@@ -625,6 +627,14 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         this.menu = new HorseMenu(this.inventory, var2, var1, this);
         this.menu.networkId = this.menuId;
         this.menu.addListener(this);
+    }
+
+    @Override
+    public void openEditBookScreen(ItemStack var1) {
+        Item var2 = var1.getItem();
+        if (var2 == Items.WRITTEN_BOOK) {
+            this.networkHandler.sendPacket(new CustomPayloadS2CPacket("MC|BOpen", new byte[0]));
+        }
     }
 
     @Override

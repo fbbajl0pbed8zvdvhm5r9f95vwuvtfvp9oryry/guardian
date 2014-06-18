@@ -4,6 +4,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.SlabBlock;
+import net.minecraft.block.SlabBlock__Half;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.Property;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -47,27 +50,31 @@ public class SlabItem extends BlockItem {
             return false;
         }
 
-        Block var9 = var3.getBlock(var4);
-        int var10 = var3.getBlockMetadata(var4);
-        int var11 = var10 & 7;
-        boolean var12 = (var10 & 8) != 0;
-        if ((var5 == Direction.UP && !var12 || var5 == Direction.DOWN && var12) && var9 == this.singleSlab && var11 == var1.getMetadata()) {
-            if (var3.isUnobstructed(this.doubleSlab.getCollisionShape(var3, var4)) && var3.setBlockWithMetadata(var4, this.doubleSlab, var11, 3)) {
-                var3.playSound(
-                    var4.getX() + 0.5F,
-                    var4.getY() + 0.5F,
-                    var4.getZ() + 0.5F,
-                    this.doubleSlab.sounds.getPlacing(),
-                    (this.doubleSlab.sounds.getVolume() + 1.0F) / 2.0F,
-                    this.doubleSlab.sounds.getPitch() * 0.8F
-                );
-                var1.size--;
-            }
+        Object var9 = this.singleSlab.getVariant(var1);
+        BlockState var10 = var3.getBlockState(var4);
+        if (var10.getBlock() == this.singleSlab) {
+            Property var11 = this.singleSlab.getVariantProperty();
+            Comparable var12 = var10.get(var11);
+            SlabBlock__Half var13 = (SlabBlock__Half)var10.get(SlabBlock.HALF);
+            if ((var5 == Direction.UP && var13 == SlabBlock__Half.BOTTOM || var5 == Direction.DOWN && var13 == SlabBlock__Half.TOP) && var12 == var9) {
+                BlockState var14 = this.doubleSlab.stateDefinition().any().set(var11, var12);
+                if (var3.isUnobstructed(this.doubleSlab.getCollisionShape(var3, var4, var14)) && var3.setBlockState(var4, var14, 3)) {
+                    var3.playSound(
+                        var4.getX() + 0.5F,
+                        var4.getY() + 0.5F,
+                        var4.getZ() + 0.5F,
+                        this.doubleSlab.sounds.getPlacing(),
+                        (this.doubleSlab.sounds.getVolume() + 1.0F) / 2.0F,
+                        this.doubleSlab.sounds.getPitch() * 0.8F
+                    );
+                    var1.size--;
+                }
 
-            return true;
-        } else {
-            return this.combineSlabs(var1, var2, var3, var4, var5) ? true : super.useOn(var1, var2, var3, var4, var5, var6, var7, var8);
+                return true;
+            }
         }
+
+        return this.combineSlabs(var1, var3, var4.offset(var5), var9) ? true : super.useOn(var1, var2, var3, var4, var5, var6, var7, var8);
     }
 
     @Environment(EnvType.CLIENT)
@@ -89,28 +96,29 @@ public class SlabItem extends BlockItem {
         return var11 == this.singleSlab && var9 == var5.getMetadata() ? true : super.onPlace(var1, var6, var3, var4, var5);
     }
 
-    private boolean combineSlabs(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5) {
-        var4 = var4.offset(var5);
-        Block var6 = var3.getBlock(var4);
-        int var7 = var3.getBlockMetadata(var4);
-        int var8 = var7 & 7;
-        if (var6 == this.singleSlab && var8 == var1.getMetadata()) {
-            if (var3.isUnobstructed(this.doubleSlab.getCollisionShape(var3, var4)) && var3.setBlockWithMetadata(var4, this.doubleSlab, var8, 3)) {
-                var3.playSound(
-                    var4.getX() + 0.5F,
-                    var4.getY() + 0.5F,
-                    var4.getZ() + 0.5F,
-                    this.doubleSlab.sounds.getPlacing(),
-                    (this.doubleSlab.sounds.getVolume() + 1.0F) / 2.0F,
-                    this.doubleSlab.sounds.getPitch() * 0.8F
-                );
-                var1.size--;
-            }
+    private boolean combineSlabs(ItemStack var1, World var2, BlockPos var3, Object var4) {
+        BlockState var5 = var2.getBlockState(var3);
+        if (var5.getBlock() == this.singleSlab) {
+            Comparable var6 = var5.get(this.singleSlab.getVariantProperty());
+            if (var6 == var4) {
+                BlockState var7 = this.doubleSlab.stateDefinition().any().set(this.singleSlab.getVariantProperty(), var6);
+                if (var2.isUnobstructed(this.doubleSlab.getCollisionShape(var2, var3, var7)) && var2.setBlockState(var3, var7, 3)) {
+                    var2.playSound(
+                        var3.getX() + 0.5F,
+                        var3.getY() + 0.5F,
+                        var3.getZ() + 0.5F,
+                        this.doubleSlab.sounds.getPlacing(),
+                        (this.doubleSlab.sounds.getVolume() + 1.0F) / 2.0F,
+                        this.doubleSlab.sounds.getPitch() * 0.8F
+                    );
+                    var1.size--;
+                }
 
-            return true;
-        } else {
-            return false;
+                return true;
+            }
         }
+
+        return false;
     }
 }
 

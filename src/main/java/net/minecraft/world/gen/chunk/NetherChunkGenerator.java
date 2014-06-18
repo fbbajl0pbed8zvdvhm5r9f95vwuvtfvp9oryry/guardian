@@ -9,6 +9,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
@@ -300,22 +301,23 @@ public class NetherChunkGenerator implements ChunkSource {
     public void populateChunk(ChunkSource var1, int var2, int var3) {
         FallingBlock.fallImmediately = true;
         BlockPos var4 = new BlockPos(var2 * 16, 0, var3 * 16);
-        this.fortress.place(this.world, this.random, var2, var3);
+        ChunkPos var5 = new ChunkPos(var2, var3);
+        this.fortress.place(this.world, this.random, var5);
 
-        for (int var5 = 0; var5 < 8; var5++) {
+        for (int var6 = 0; var6 < 8; var6++) {
             this.lavaPocket.place(this.world, this.random, var4.add(this.random.nextInt(16) + 8, this.random.nextInt(120) + 4, this.random.nextInt(16) + 8));
         }
 
-        for (int var6 = 0; var6 < this.random.nextInt(this.random.nextInt(10) + 1) + 1; var6++) {
+        for (int var7 = 0; var7 < this.random.nextInt(this.random.nextInt(10) + 1) + 1; var7++) {
             this.firePatch.place(this.world, this.random, var4.add(this.random.nextInt(16) + 8, this.random.nextInt(120) + 4, this.random.nextInt(16) + 8));
         }
 
-        for (int var7 = 0; var7 < this.random.nextInt(this.random.nextInt(10) + 1); var7++) {
+        for (int var8 = 0; var8 < this.random.nextInt(this.random.nextInt(10) + 1); var8++) {
             this.upsideDownGlowstoneCluster
                 .place(this.world, this.random, var4.add(this.random.nextInt(16) + 8, this.random.nextInt(120) + 4, this.random.nextInt(16) + 8));
         }
 
-        for (int var8 = 0; var8 < 10; var8++) {
+        for (int var9 = 0; var9 < 10; var9++) {
             this.glowstoneCluster.place(this.world, this.random, var4.add(this.random.nextInt(16) + 8, this.random.nextInt(128), this.random.nextInt(16) + 8));
         }
 
@@ -327,15 +329,20 @@ public class NetherChunkGenerator implements ChunkSource {
             this.redMushroom.place(this.world, this.random, var4.add(this.random.nextInt(16) + 8, this.random.nextInt(128), this.random.nextInt(16) + 8));
         }
 
-        for (int var9 = 0; var9 < 16; var9++) {
+        for (int var10 = 0; var10 < 16; var10++) {
             this.quartzOreVein.place(this.world, this.random, var4.add(this.random.nextInt(16), this.random.nextInt(108) + 10, this.random.nextInt(16)));
         }
 
-        for (int var10 = 0; var10 < 16; var10++) {
+        for (int var11 = 0; var11 < 16; var11++) {
             this.exposedLavaPocket.place(this.world, this.random, var4.add(this.random.nextInt(16), this.random.nextInt(108) + 10, this.random.nextInt(16)));
         }
 
         FallingBlock.fallImmediately = false;
+    }
+
+    @Override
+    public boolean populateChunkAfterTerrain(ChunkSource var1, WorldChunk var2, int var3, int var4) {
+        return false;
     }
 
     @Override
@@ -389,8 +396,8 @@ public class NetherChunkGenerator implements ChunkSource {
     }
 
     @Override
-    public void placeStructures(int var1, int var2) {
-        this.fortress.place(this, this.world, var1, var2, null);
+    public void placeStructures(WorldChunk var1, int var2, int var3) {
+        this.fortress.place(this, this.world, var2, var3, null);
     }
 
     @Override

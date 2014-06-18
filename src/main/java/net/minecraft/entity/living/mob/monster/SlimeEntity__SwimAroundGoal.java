@@ -1,6 +1,7 @@
 package net.minecraft.entity.living.mob.monster;
 
 import net.minecraft.entity.ai.goal.Goal;
+import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 
 class SlimeEntity__SwimAroundGoal extends Goal {
     private SlimeEntity slime;
@@ -8,7 +9,7 @@ class SlimeEntity__SwimAroundGoal extends Goal {
     public SlimeEntity__SwimAroundGoal(SlimeEntity var1) {
         this.slime = var1;
         this.setControls(5);
-        var1.getNavigation().setCanSwim(true);
+        ((GroundPathNavigation)var1.getNavigation()).setCanFloat(true);
     }
 
     @Override

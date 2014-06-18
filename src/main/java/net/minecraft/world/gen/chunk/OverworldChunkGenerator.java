@@ -8,6 +8,7 @@ import net.minecraft.block.FallingBlock;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.NaturalSpawner;
 import net.minecraft.world.World;
@@ -23,6 +24,7 @@ import net.minecraft.world.gen.feature.LakeFeature;
 import net.minecraft.world.gen.noise.PerlinNoise;
 import net.minecraft.world.gen.noise.PerlinSimplexNoise;
 import net.minecraft.world.gen.structure.MineshaftStructure;
+import net.minecraft.world.gen.structure.OceanMonumentStructure;
 import net.minecraft.world.gen.structure.StrongholdStructure;
 import net.minecraft.world.gen.structure.TempleStructure;
 import net.minecraft.world.gen.structure.VillageStructure;
@@ -50,6 +52,7 @@ public class OverworldChunkGenerator implements ChunkSource {
     private MineshaftStructure mineshaft = new MineshaftStructure();
     private TempleStructure witchHut = new TempleStructure();
     private Generator ravine = new RavineWorldCarver();
+    private OceanMonumentStructure oceanMonument = new OceanMonumentStructure();
     private Biome[] biomes;
     double[] perlinNoiseBuffer;
     double[] minLimitPerlinNoiseBuffer;
@@ -198,6 +201,10 @@ public class OverworldChunkGenerator implements ChunkSource {
             this.witchHut.place(this, this.world, var1, var2, var3);
         }
 
+        if (this.options.useMonuments && this.placeStructures) {
+            this.oceanMonument.place(this, this.world, var1, var2, var3);
+        }
+
         WorldChunk var5 = new WorldChunk(this.world, var3, var4, var1, var2);
         byte[] var6 = var5.getBiomes();
 
@@ -337,20 +344,25 @@ public class OverworldChunkGenerator implements ChunkSource {
         long var10 = this.random.nextLong() / 2L * 2L + 1L;
         this.random.setSeed(var2 * var8 + var3 * var10 ^ this.world.getSeed());
         boolean var12 = false;
+        ChunkPos var13 = new ChunkPos(var2, var3);
         if (this.options.useMineshafts && this.placeStructures) {
-            this.mineshaft.place(this.world, this.random, var2, var3);
+            this.mineshaft.place(this.world, this.random, var13);
         }
 
         if (this.options.useVillages && this.placeStructures) {
-            var12 = this.village.place(this.world, this.random, var2, var3);
+            var12 = this.village.place(this.world, this.random, var13);
         }
 
         if (this.options.useStrongholds && this.placeStructures) {
-            this.stronghold.place(this.world, this.random, var2, var3);
+            this.stronghold.place(this.world, this.random, var13);
         }
 
         if (this.options.useTemples && this.placeStructures) {
-            this.witchHut.place(this.world, this.random, var2, var3);
+            this.witchHut.place(this.world, this.random, var13);
+        }
+
+        if (this.options.useMonuments && this.placeStructures) {
+            this.oceanMonument.place(this.world, this.random, var13);
         }
 
         if (var7 != Biome.DESERT
@@ -358,27 +370,27 @@ public class OverworldChunkGenerator implements ChunkSource {
             && this.options.useWaterLakes
             && !var12
             && this.random.nextInt(this.options.waterLakeChance) == 0) {
-            int var13 = this.random.nextInt(16) + 8;
-            int var14 = this.random.nextInt(256);
-            int var15 = this.random.nextInt(16) + 8;
-            new LakeFeature(Blocks.WATER).place(this.world, this.random, var6.add(var13, var14, var15));
+            int var14 = this.random.nextInt(16) + 8;
+            int var15 = this.random.nextInt(256);
+            int var16 = this.random.nextInt(16) + 8;
+            new LakeFeature(Blocks.WATER).place(this.world, this.random, var6.add(var14, var15, var16));
         }
 
         if (!var12 && this.random.nextInt(this.options.lavaLakeChance / 10) == 0 && this.options.useLavaLakes) {
-            int var18 = this.random.nextInt(16) + 8;
-            int var21 = this.random.nextInt(this.random.nextInt(248) + 8);
-            int var24 = this.random.nextInt(16) + 8;
-            if (var21 < 63 || this.random.nextInt(this.options.lavaLakeChance / 8) == 0) {
-                new LakeFeature(Blocks.LAVA).place(this.world, this.random, var6.add(var18, var21, var24));
+            int var19 = this.random.nextInt(16) + 8;
+            int var22 = this.random.nextInt(this.random.nextInt(248) + 8);
+            int var25 = this.random.nextInt(16) + 8;
+            if (var22 < 63 || this.random.nextInt(this.options.lavaLakeChance / 8) == 0) {
+                new LakeFeature(Blocks.LAVA).place(this.world, this.random, var6.add(var19, var22, var25));
             }
         }
 
         if (this.options.useDungeons) {
-            for (int var19 = 0; var19 < this.options.dungeonChance; var19++) {
-                int var22 = this.random.nextInt(16) + 8;
-                int var25 = this.random.nextInt(256);
-                int var16 = this.random.nextInt(16) + 8;
-                new DungeonFeature().place(this.world, this.random, var6.add(var22, var25, var16));
+            for (int var20 = 0; var20 < this.options.dungeonChance; var20++) {
+                int var23 = this.random.nextInt(16) + 8;
+                int var26 = this.random.nextInt(256);
+                int var17 = this.random.nextInt(16) + 8;
+                new DungeonFeature().place(this.world, this.random, var6.add(var23, var26, var17));
             }
         }
 
@@ -386,21 +398,31 @@ public class OverworldChunkGenerator implements ChunkSource {
         NaturalSpawner.populateChunk(this.world, var7, var4 + 8, var5 + 8, 16, 16, this.random);
         var6 = var6.add(8, 0, 8);
 
-        for (int var20 = 0; var20 < 16; var20++) {
-            for (int var23 = 0; var23 < 16; var23++) {
-                BlockPos var26 = this.world.getPrecipitationHeight(var6.add(var20, 0, var23));
-                BlockPos var27 = var26.down();
-                if (this.world.canFreeze(var27)) {
-                    this.world.setBlockWithMetadata(var27, Blocks.ICE, 0, 2);
+        for (int var21 = 0; var21 < 16; var21++) {
+            for (int var24 = 0; var24 < 16; var24++) {
+                BlockPos var27 = this.world.getPrecipitationHeight(var6.add(var21, 0, var24));
+                BlockPos var28 = var27.down();
+                if (this.world.canFreeze(var28)) {
+                    this.world.setBlockState(var28, Blocks.ICE.defaultState(), 2);
                 }
 
-                if (this.world.canSnowFall(var26, true)) {
-                    this.world.setBlockWithMetadata(var26, Blocks.SNOW_LAYER, 0, 2);
+                if (this.world.canSnowFall(var27, true)) {
+                    this.world.setBlockState(var27, Blocks.SNOW_LAYER.defaultState(), 2);
                 }
             }
         }
 
         FallingBlock.fallImmediately = false;
+    }
+
+    @Override
+    public boolean populateChunkAfterTerrain(ChunkSource var1, WorldChunk var2, int var3, int var4) {
+        boolean var5 = false;
+        if (this.options.useMonuments && this.placeStructures && var2.getInhabitedTime() < 3600L) {
+            var5 |= this.oceanMonument.place(this.world, this.random, new ChunkPos(var3, var4));
+        }
+
+        return var5;
     }
 
     @Override
@@ -430,7 +452,11 @@ public class OverworldChunkGenerator implements ChunkSource {
     @Override
     public List getSpawnEntries(MobCategory var1, BlockPos var2) {
         Biome var3 = this.world.getBiome(var2);
-        return var1 == MobCategory.MONSTER && this.witchHut.isWitchHut(var2) ? this.witchHut.getSpawnEntries() : var3.getSpawnEntries(var1);
+        if (var1 == MobCategory.MONSTER && this.witchHut.isWitchHut(var2)) {
+            return this.witchHut.getSpawnEntries();
+        } else {
+            return var1 == MobCategory.MONSTER && this.oceanMonument.isInsideBounds(var2) ? this.oceanMonument.getSpawnEntries() : var3.getSpawnEntries(var1);
+        }
     }
 
     @Override
@@ -444,21 +470,25 @@ public class OverworldChunkGenerator implements ChunkSource {
     }
 
     @Override
-    public void placeStructures(int var1, int var2) {
+    public void placeStructures(WorldChunk var1, int var2, int var3) {
         if (this.options.useMineshafts && this.placeStructures) {
-            this.mineshaft.place(this, this.world, var1, var2, null);
+            this.mineshaft.place(this, this.world, var2, var3, null);
         }
 
         if (this.options.useVillages && this.placeStructures) {
-            this.village.place(this, this.world, var1, var2, null);
+            this.village.place(this, this.world, var2, var3, null);
         }
 
         if (this.options.useStrongholds && this.placeStructures) {
-            this.stronghold.place(this, this.world, var1, var2, null);
+            this.stronghold.place(this, this.world, var2, var3, null);
         }
 
         if (this.options.useTemples && this.placeStructures) {
-            this.witchHut.place(this, this.world, var1, var2, null);
+            this.witchHut.place(this, this.world, var2, var3, null);
+        }
+
+        if (this.options.useMonuments && this.placeStructures) {
+            this.oceanMonument.place(this, this.world, var2, var3, null);
         }
     }
 

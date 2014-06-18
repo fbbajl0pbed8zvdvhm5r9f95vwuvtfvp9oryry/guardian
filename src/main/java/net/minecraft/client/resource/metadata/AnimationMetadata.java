@@ -13,12 +13,14 @@ public class AnimationMetadata implements ResourceMetadataSection {
     private final int frameWidth;
     private final int frameHeight;
     private final int defaultFrameTime;
+    private final boolean interpolated;
 
-    public AnimationMetadata(List var1, int var2, int var3, int var4) {
+    public AnimationMetadata(List var1, int var2, int var3, int var4, boolean var5) {
         this.frames = var1;
         this.frameWidth = var2;
         this.frameHeight = var3;
         this.defaultFrameTime = var4;
+        this.interpolated = var5;
     }
 
     public int getFrameHeight() {
@@ -35,6 +37,10 @@ public class AnimationMetadata implements ResourceMetadataSection {
 
     public int getDefaultFrameTime() {
         return this.defaultFrameTime;
+    }
+
+    public boolean isInterpolated() {
+        return this.interpolated;
     }
 
     private AnimationFrame getFrame(int var1) {

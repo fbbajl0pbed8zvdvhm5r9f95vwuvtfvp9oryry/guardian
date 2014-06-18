@@ -11,9 +11,11 @@ import net.minecraft.world.World;
 public class CompassSprite extends TextureAtlasSprite {
     public double angle;
     public double angleDelta;
+    public static String name;
 
     public CompassSprite(String var1) {
         super(var1);
+        name = var1;
     }
 
     @Override

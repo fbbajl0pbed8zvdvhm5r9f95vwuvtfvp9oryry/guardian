@@ -2,6 +2,7 @@ package net.minecraft;
 
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DispenserBlock;
+import net.minecraft.block.TntBlock;
 import net.minecraft.block.dispenser.DispenseItemBehavior;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
@@ -21,7 +22,7 @@ final class Bootstrap__46052348 extends DispenseItemBehavior {
                 var2.size = 0;
             }
         } else if (var3.getBlock(var4) == Blocks.TNT) {
-            Blocks.TNT.onBroken(var3, var4, 1);
+            Blocks.TNT.onBroken(var3, var4, Blocks.TNT.stateDefinition().any().set(TntBlock.EXPLODE, true));
             var3.removeBlock(var4);
         } else {
             this.ignited = false;

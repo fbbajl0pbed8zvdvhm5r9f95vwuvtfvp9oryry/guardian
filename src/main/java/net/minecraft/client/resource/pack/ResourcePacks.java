@@ -17,10 +17,13 @@ import net.minecraft.client.gui.screen.ProgressScreen;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.resource.metadata.ResourceMetadataSerializerRegistry;
 import net.minecraft.util.HttpUtil;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ResourcePacks {
-    protected static final FileFilter FILE_FILTER = new ResourcePacks__68040160();
+    private static final Logger LOGGER = LogManager.getLogger();
+    private static final FileFilter FILE_FILTER = new ResourcePacks__68040160();
     private final File dir;
     public final ResourcePack defaultPack;
     private final File serverPackDir;
@@ -49,9 +52,8 @@ public class ResourcePacks {
     }
 
     private void mkdirs() {
-        if (!this.dir.isDirectory()) {
-            this.dir.delete();
-            this.dir.mkdirs();
+        if (!this.dir.isDirectory() && (!this.dir.delete() || !this.dir.mkdirs())) {
+            LOGGER.debug("Unable to create resourcepack folder: " + this.dir);
         }
     }
 
@@ -123,7 +125,7 @@ public class ResourcePacks {
         ProgressScreen var4 = new ProgressScreen();
         var3.put("X-Minecraft-Username", Minecraft.getInstance().getSession().getUsername());
         var3.put("X-Minecraft-UUID", Minecraft.getInstance().getSession().getUuid());
-        var3.put("X-Minecraft-Version", "14w21b");
+        var3.put("X-Minecraft-Version", "14w25a");
         this.awaitingServerResourcePack = true;
         Minecraft.getInstance().openScreen(var4);
         HttpUtil.downloadServerResourcePack(var2, var1, new ResourcePacks__26596354(this), var3, 52428800, var4, Minecraft.getInstance().getNetworkProxy());

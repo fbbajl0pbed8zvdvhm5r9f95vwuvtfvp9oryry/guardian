@@ -1,18 +1,11 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Maps;
-import java.util.HashMap;
-import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.DaylightDetectorBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.IntegerProperty;
-import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -23,7 +16,6 @@ import net.minecraft.world.WorldView;
 
 public class DaylightDetectorBlock extends BlockWithBlockEntity {
     public static final IntegerProperty POWER = IntegerProperty.of("power", 0, 15);
-    private Sprite[] sprites = new Sprite[2];
 
     public DaylightDetectorBlock() {
         super(Material.WOOD);
@@ -37,25 +29,13 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public int getSignal(WorldView var1, BlockPos var2, Direction var3) {
-        return var1.getBlockMetadata(var2);
-    }
-
-    @Override
-    public void tick(World var1, BlockPos var2, Random var3) {
-    }
-
-    @Override
-    public void neighborChanged(World var1, BlockPos var2, Block var3) {
-    }
-
-    @Override
-    public void onAdded(World var1, BlockPos var2) {
+    public int getSignal(WorldView var1, BlockPos var2, BlockState var3, Direction var4) {
+        return (Integer)var3.get(POWER);
     }
 
     public void updateOutputState(World var1, BlockPos var2) {
         if (!var1.dimension.hasNoSky()) {
-            int var3 = var1.getBlockMetadata(var2);
+            BlockState var3 = var1.getBlockState(var2);
             int var4 = var1.getLight(LightType.SKY, var2) - var1.getAmbientDarkness();
             float var5 = var1.getSunAngle(1.0F);
             if (var5 < (float) Math.PI) {
@@ -66,8 +46,8 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
 
             var4 = Math.round(var4 * MathHelper.cos(var5));
             var4 = MathHelper.clamp(var4, 0, 15);
-            if (var3 != var4) {
-                var1.setBlockMetadata(var2, var4, 3);
+            if ((Integer)var3.get(POWER) != var4) {
+                var1.setBlockState(var2, var3.set(POWER, var4), 3);
             }
         }
     }
@@ -97,28 +77,11 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
         return new DaylightDetectorBlockEntity();
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Sprite getSprite(Direction var1, int var2) {
-        return var1 == Direction.UP ? this.sprites[0] : this.sprites[1];
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerSprites(SpriteRegistry var1) {
-        this.sprites[0] = var1.registerSprite(this.getSpriteName() + "_top");
-        this.sprites[1] = var1.registerSprite(this.getSpriteName() + "_side");
-    }
-
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        HashMap var4 = Maps.newHashMap();
-        var4.put(POWER, var3);
-        return this.stateDefinition().get(var4);
+        return this.defaultState().set(POWER, var3);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getMetadataFromState(BlockState var1) {
         return (Integer)var1.get(POWER);

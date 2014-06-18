@@ -96,7 +96,7 @@ public class ShapedRecipe implements Recipe {
             for (int var3 = 0; var3 < var1.getSize(); var3++) {
                 ItemStack var4 = var1.getItem(var3);
                 if (var4 != null && var4.hasNbt()) {
-                    var2.setNbt((NbtCompound)var4.nbt.copy());
+                    var2.setNbt((NbtCompound)var4.getNbt().copy());
                 }
             }
         }

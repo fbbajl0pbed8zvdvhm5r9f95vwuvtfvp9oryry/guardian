@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.ai.pathing.PathNavigation;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
@@ -26,6 +27,9 @@ public class FollowOwnerGoal extends Goal {
         this.minDistance = var4;
         this.maxDistance = var5;
         this.setControls(3);
+        if (!(var1.getNavigation() instanceof GroundPathNavigation)) {
+            throw new IllegalArgumentException("Unsupported mob type for FollowOwnerGoal");
+        }
     }
 
     @Override
@@ -55,15 +59,15 @@ public class FollowOwnerGoal extends Goal {
     @Override
     public void start() {
         this.updateTimer = 0;
-        this.isInWater = this.pet.getNavigation().canFloat();
-        this.pet.getNavigation().setCanFloat(false);
+        this.isInWater = ((GroundPathNavigation)this.pet.getNavigation()).canSwim();
+        ((GroundPathNavigation)this.pet.getNavigation()).setCanSwim(false);
     }
 
     @Override
     public void stop() {
         this.owner = null;
         this.navigation.stop();
-        this.pet.getNavigation().setCanFloat(this.isInWater);
+        ((GroundPathNavigation)this.pet.getNavigation()).setCanSwim(true);
     }
 
     @Override

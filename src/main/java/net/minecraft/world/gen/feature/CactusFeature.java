@@ -15,7 +15,7 @@ public class CactusFeature extends Feature {
 
                 for (int var7 = 0; var7 < var6; var7++) {
                     if (Blocks.CACTUS.canSurvive(var1, var5)) {
-                        var1.setBlockWithMetadata(var5.up(var7), Blocks.CACTUS, 0, 2);
+                        var1.setBlockState(var5.up(var7), Blocks.CACTUS.defaultState(), 2);
                     }
                 }
             }

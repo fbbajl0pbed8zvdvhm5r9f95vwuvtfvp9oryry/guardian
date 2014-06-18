@@ -26,7 +26,7 @@ public class ToastGui extends GuiElement {
 
     public ToastGui(Minecraft var1) {
         this.minecraft = var1;
-        this.itemRenderer = new ItemRenderer(null);
+        this.itemRenderer = var1.getItemRenderer();
     }
 
     public void set(AchievementStat var1) {
@@ -112,8 +112,7 @@ public class ToastGui extends GuiElement {
             GL11.glEnable(32826);
             GL11.glEnable(2903);
             GL11.glEnable(2896);
-            this.itemRenderer
-                .renderGuiItemWithEnchantmentGlint(this.minecraft.textRenderer, this.minecraft.getTextureManager(), this.achievement.icon, var5 + 8, var6 + 8);
+            this.itemRenderer.renderGuiItem(this.achievement.icon, var5 + 8, var6 + 8);
             GL11.glDisable(2896);
             GL11.glDepthMask(true);
             GL11.glEnable(2929);

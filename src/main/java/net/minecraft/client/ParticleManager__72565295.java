@@ -16,8 +16,6 @@ class ParticleManager__72565295 implements Callable {
             return "MISC_TEXTURE";
         } else if (this.id == 1) {
             return "TERRAIN_TEXTURE";
-        } else if (this.id == 2) {
-            return "ITEM_TEXTURE";
         } else {
             return this.id == 3 ? "ENTITY_PARTICLE_TEXTURE" : "Unknown - " + this.id;
         }

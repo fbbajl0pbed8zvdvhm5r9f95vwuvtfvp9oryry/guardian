@@ -50,7 +50,7 @@ public final class NbtUtils {
         return var4;
     }
 
-    public static void writeProfile(NbtCompound var0, GameProfile var1) {
+    public static NbtCompound writeProfile(NbtCompound var0, GameProfile var1) {
         if (!StringUtils.isStringEmpty(var1.getName())) {
             var0.putString("Name", var1.getName());
         }
@@ -80,6 +80,8 @@ public final class NbtUtils {
 
             var0.put("Properties", var2);
         }
+
+        return var0;
     }
 }
 

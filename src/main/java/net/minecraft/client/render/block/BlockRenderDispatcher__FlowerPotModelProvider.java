@@ -1,25 +1,21 @@
 package net.minecraft.client.render.block;
 
-import com.google.common.collect.Lists;
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FlowerBlock__Group;
 import net.minecraft.block.FlowerBlock__Type;
+import net.minecraft.block.PlanksBlock__Variant;
 import net.minecraft.block.entity.FlowerPotBlockEntity;
 import net.minecraft.client.resource.ModelIdentifier;
-import net.minecraft.client.resource.model.BlockModelProvider;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldView;
 
 @Environment(EnvType.CLIENT)
-class BlockRenderDispatcher__FlowerPotModelProvider implements BlockModelProvider {
-    private final List models = Lists.newArrayList();
-
+class BlockRenderDispatcher__FlowerPotModelProvider extends BlockRenderDispatcher__BuiltInBlockModelProvider {
     public BlockRenderDispatcher__FlowerPotModelProvider() {
         this.models.add(new ModelIdentifier("flower_pot", "empty"));
         this.models.add(new ModelIdentifier("flower_pot", "rose"));
@@ -59,18 +55,18 @@ class BlockRenderDispatcher__FlowerPotModelProvider implements BlockModelProvide
         if (var4 instanceof BlockItem) {
             Block var6 = Block.byItem(var4);
             if (var6 == Blocks.SAPLING) {
-                switch (var5) {
-                    case 0:
+                switch (PlanksBlock__Variant.byId(var5)) {
+                    case OAK:
                         return (ModelIdentifier)this.models.get(11);
-                    case 1:
+                    case SPRUCE:
                         return (ModelIdentifier)this.models.get(12);
-                    case 2:
+                    case BIRCH:
                         return (ModelIdentifier)this.models.get(13);
-                    case 3:
+                    case JUNGLE:
                         return (ModelIdentifier)this.models.get(14);
-                    case 4:
+                    case ACACIA:
                         return (ModelIdentifier)this.models.get(15);
-                    case 5:
+                    case DARK_OAK:
                         return (ModelIdentifier)this.models.get(16);
                     default:
                         return (ModelIdentifier)this.models.get(0);
