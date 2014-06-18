@@ -1,47 +1,22 @@
 package net.minecraft.client.gui.screen;
 
-import com.google.common.base.Splitter;
 import com.google.common.collect.Lists;
-import com.google.common.collect.Sets;
-import java.io.File;
-import java.net.URI;
-import java.net.URISyntaxException;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.entity.Entities;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtException;
-import net.minecraft.nbt.SnbtParser;
 import net.minecraft.network.packet.c2s.play.CommandSuggestionsC2SPacket;
-import net.minecraft.stat.Stat;
-import net.minecraft.stat.Stats;
-import net.minecraft.stat.achievement.AchievementStat;
-import net.minecraft.text.ClickEvent;
-import net.minecraft.text.ClickEvent__Action;
-import net.minecraft.text.Formatting;
-import net.minecraft.text.HoverEvent;
-import net.minecraft.text.HoverEvent__Action;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
-import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.MathHelper;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
-import org.lwjgl.opengl.GL11;
-import tv.twitch.chat.ChatUserInfo;
 
 @Environment(EnvType.CLIENT)
-public class ChatScreen extends Screen implements ConfirmationListener {
-    private static final Set WEB_PROTOCOLS = Sets.newHashSet("http", "https");
+public class ChatScreen extends Screen {
     private static final Logger LOGGER = LogManager.getLogger();
     private String lastChatMessage = "";
     private int messageHistorySize = -1;
@@ -49,7 +24,6 @@ public class ChatScreen extends Screen implements ConfirmationListener {
     private boolean completed;
     private int currentMessageId;
     private List messageHistory = Lists.newArrayList();
-    private URI uri;
     protected TextFieldWidget chatField;
     private String initialChatText = "";
 
@@ -97,7 +71,7 @@ public class ChatScreen extends Screen implements ConfirmationListener {
         } else if (var2 == 28 || var2 == 156) {
             String var3 = this.chatField.getText().trim();
             if (var3.length() > 0) {
-                this.sendMessage(var3);
+                this.sendChatMessage(var3);
             }
 
             this.minecraft.openScreen(null);
@@ -112,18 +86,6 @@ public class ChatScreen extends Screen implements ConfirmationListener {
         } else {
             this.chatField.keyPressed(var1, var2);
         }
-    }
-
-    public void sendMessage(String var1) {
-        this.sendMessage(var1, true);
-    }
-
-    public void sendMessage(String var1, boolean var2) {
-        if (var2) {
-            this.minecraft.gui.getChat().addRecentMessage(var1);
-        }
-
-        this.minecraft.player.sendChat(var1);
     }
 
     @Override
@@ -151,49 +113,8 @@ public class ChatScreen extends Screen implements ConfirmationListener {
     protected void mouseClicked(int var1, int var2, int var3) {
         if (var3 == 0 && this.minecraft.options.chatLinks) {
             Text var4 = this.minecraft.gui.getChat().getMessageAt(Mouse.getX(), Mouse.getY());
-            if (var4 != null) {
-                ClickEvent var5 = var4.getStyle().getClickEvent();
-                if (isShiftDown()) {
-                    if (var4.getStyle().getInsertion() != null) {
-                        this.chatField.write(var4.getStyle().getInsertion());
-                    }
-                } else if (var5 != null) {
-                    if (var5.getAction() == ClickEvent__Action.OPEN_URL) {
-                        try {
-                            URI var6 = new URI(var5.getValue());
-                            if (!WEB_PROTOCOLS.contains(var6.getScheme().toLowerCase())) {
-                                throw new URISyntaxException(var5.getValue(), "Unsupported protocol: " + var6.getScheme().toLowerCase());
-                            }
-
-                            if (this.minecraft.options.chatLinksPrompt) {
-                                this.uri = var6;
-                                this.minecraft.openScreen(new ConfirmChatLinkScreen(this, var5.getValue(), 0, false));
-                            } else {
-                                this.openLink(var6);
-                            }
-                        } catch (URISyntaxException var7) {
-                            LOGGER.error("Can't open url for " + var5, var7);
-                        }
-                    } else if (var5.getAction() == ClickEvent__Action.OPEN_FILE) {
-                        URI var8 = new File(var5.getValue()).toURI();
-                        this.openLink(var8);
-                    } else if (var5.getAction() == ClickEvent__Action.SUGGEST_COMMAND) {
-                        this.chatField.setText(var5.getValue());
-                    } else if (var5.getAction() == ClickEvent__Action.RUN_COMMAND) {
-                        this.sendMessage(var5.getValue(), false);
-                    } else if (var5.getAction() == ClickEvent__Action.TWITCH_USER_INFO) {
-                        ChatUserInfo var9 = this.minecraft.getTwitchStream().m_8560465(var5.getValue());
-                        if (var9 != null) {
-                            this.minecraft.openScreen(new TwitchUserInfoScreen(this.minecraft.getTwitchStream(), var9));
-                        } else {
-                            LOGGER.error("Tried to handle twitch user but couldn't find them!");
-                        }
-                    } else {
-                        LOGGER.error("Don't know how to handle " + var5);
-                    }
-
-                    return;
-                }
+            if (this.handleClickEvent(var4)) {
+                return;
             }
         }
 
@@ -202,24 +123,11 @@ public class ChatScreen extends Screen implements ConfirmationListener {
     }
 
     @Override
-    public void confirmResult(boolean var1, int var2) {
-        if (var2 == 0) {
-            if (var1) {
-                this.openLink(this.uri);
-            }
-
-            this.uri = null;
-            this.minecraft.openScreen(this);
-        }
-    }
-
-    private void openLink(URI var1) {
-        try {
-            Class var2 = Class.forName("java.awt.Desktop");
-            Object var3 = var2.getMethod("getDesktop").invoke(null);
-            var2.getMethod("browse", URI.class).invoke(var3, var1);
-        } catch (Throwable var4) {
-            LOGGER.error("Couldn't open link", var4);
+    protected void insertText(String var1, boolean var2) {
+        if (var2) {
+            this.chatField.setText(var1);
+        } else {
+            this.chatField.write(var1);
         }
     }
 
@@ -293,66 +201,7 @@ public class ChatScreen extends Screen implements ConfirmationListener {
         this.chatField.render();
         Text var4 = this.minecraft.gui.getChat().getMessageAt(Mouse.getX(), Mouse.getY());
         if (var4 != null && var4.getStyle().getHoverEvent() != null) {
-            HoverEvent var5 = var4.getStyle().getHoverEvent();
-            if (var5.getAction() == HoverEvent__Action.SHOW_ITEM) {
-                ItemStack var14 = null;
-
-                try {
-                    NbtElement var16 = SnbtParser.parse(var5.getValue().getString());
-                    if (var16 != null && var16 instanceof NbtCompound) {
-                        var14 = ItemStack.fromNbt((NbtCompound)var16);
-                    }
-                } catch (NbtException var11) {
-                }
-
-                if (var14 != null) {
-                    this.renderTooltip(var14, var1, var2);
-                } else {
-                    this.renderTooltip(Formatting.RED + "Invalid Item!", var1, var2);
-                }
-            } else if (var5.getAction() == HoverEvent__Action.SHOW_ENTITY) {
-                if (this.minecraft.options.advancedItemTooltips) {
-                    try {
-                        NbtElement var13 = SnbtParser.parse(var5.getValue().getString());
-                        if (var13 != null && var13 instanceof NbtCompound) {
-                            ArrayList var15 = Lists.newArrayList();
-                            NbtCompound var17 = (NbtCompound)var13;
-                            var15.add(var17.getString("name"));
-                            if (var17.contains("type", 8)) {
-                                String var18 = var17.getString("type");
-                                var15.add("Type: " + var18 + " (" + Entities.getId(var18) + ")");
-                            }
-
-                            var15.add(var17.getString("id"));
-                            this.renderTooltip(var15, var1, var2);
-                        } else {
-                            this.renderTooltip(Formatting.RED + "Invalid Entity!", var1, var2);
-                        }
-                    } catch (NbtException var12) {
-                        this.renderTooltip(Formatting.RED + "Invalid Entity!", var1, var2);
-                    }
-                }
-            } else if (var5.getAction() == HoverEvent__Action.SHOW_TEXT) {
-                this.renderTooltip(Splitter.on("\n").splitToList(var5.getValue().getFormattedString()), var1, var2);
-            } else if (var5.getAction() == HoverEvent__Action.SHOW_ACHIEVEMENT) {
-                Stat var6 = Stats.byKey(var5.getValue().getString());
-                if (var6 != null) {
-                    Text var7 = var6.getDecoratedName();
-                    TranslatableText var8 = new TranslatableText("stats.tooltip.type." + (var6.isAchievement() ? "achievement" : "statistic"));
-                    var8.getStyle().setItalic(true);
-                    String var9 = var6 instanceof AchievementStat ? ((AchievementStat)var6).getDescription() : null;
-                    ArrayList var10 = Lists.newArrayList(var7.getFormattedString(), var8.getFormattedString());
-                    if (var9 != null) {
-                        var10.addAll(this.textRenderer.split(var9, 150));
-                    }
-
-                    this.renderTooltip(var10, var1, var2);
-                } else {
-                    this.renderTooltip(Formatting.RED + "Invalid statistic/achievement!", var1, var2);
-                }
-            }
-
-            GL11.glDisable(2896);
+            this.renderTextHoverEffect(var4, var1, var2);
         }
 
         super.render(var1, var2, var3);

@@ -21,6 +21,7 @@ import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.ai.goal.WanderThroughVillageAtNightGoal;
 import net.minecraft.entity.ai.goal.WanderThroughVillageGoal;
+import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AttributeModifier;
@@ -57,7 +58,7 @@ public class ZombieEntity extends MonsterEntity {
 
     public ZombieEntity(World var1) {
         super(var1);
-        this.getNavigation().setCanOpenDoors(true);
+        ((GroundPathNavigation)this.getNavigation()).setCanOpenDoors(true);
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(2, new MeleeAttackGoal(this, PlayerEntity.class, 1.0, false));
         this.goalSelector.addGoal(2, this.fleeExplodingCreeperGoal);

@@ -20,12 +20,11 @@ class PresetsScreen__PresetsListWidget extends ListWidget {
         this.selectedEntryIndex = -1;
     }
 
-    private void renderIcon(int var1, int var2, Item var3) {
+    private void renderEntry(int var1, int var2, Item var3, int var4) {
         this.render(var1 + 1, var2 + 1);
         GL11.glEnable(32826);
         Lighting.turnOnGui();
-        PresetsScreen.getPresetsItemRenderer()
-            .renderGuiItem(this.screen.textRenderer, this.minecraft.getTextureManager(), new ItemStack(var3, 1, 0), var1 + 2, var2 + 2);
+        this.screen.itemRenderer.renderGuiItemModel(new ItemStack(var3, 1, var4), var1 + 2, var2 + 2);
         Lighting.turnOff();
         GL11.glDisable(32826);
     }
@@ -77,7 +76,7 @@ class PresetsScreen__PresetsListWidget extends ListWidget {
     @Override
     protected void renderEntry(int var1, int var2, int var3, int var4, Tesselator var5, int var6, int var7) {
         PresetsScreen__FlatWorldPreset var8 = (PresetsScreen__FlatWorldPreset)PresetsScreen.getPresetsList().get(var1);
-        this.renderIcon(var2, var3, var8.presetItem);
+        this.renderEntry(var2, var3, var8.presetItem, var8.presetItemMetadata);
         this.screen.textRenderer.draw(var8.presetName, var2 + 18 + 5, var3 + 6, 16777215);
     }
 }

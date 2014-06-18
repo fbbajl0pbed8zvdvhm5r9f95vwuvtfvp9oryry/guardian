@@ -1,20 +1,15 @@
 package net.minecraft.client.render.block;
 
-import com.google.common.collect.Lists;
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.FenceBlock;
 import net.minecraft.client.resource.ModelIdentifier;
-import net.minecraft.client.resource.model.BlockModelProvider;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldView;
 
 @Environment(EnvType.CLIENT)
-class BlockRenderDispatcher__FenceModelProvider implements BlockModelProvider {
-    private final List models = Lists.newArrayList();
-
+class BlockRenderDispatcher__FenceModelProvider extends BlockRenderDispatcher__BuiltInBlockModelProvider {
     public BlockRenderDispatcher__FenceModelProvider(Block var1) {
         String var2 = Block.REGISTRY.getKey(var1);
         this.models.add(new ModelIdentifier(var2, "none"));

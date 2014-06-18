@@ -34,7 +34,7 @@ public class BlockPatchFeature extends Feature {
                         BlockPos var11 = new BlockPos(var6, var10, var7);
                         Block var12 = var1.getBlock(var11);
                         if (var12 == Blocks.DIRT || var12 == Blocks.GRASS) {
-                            var1.setBlockWithMetadata(var11, this.block, 0, 2);
+                            var1.setBlockState(var11, this.block.defaultState(), 2);
                         }
                     }
                 }

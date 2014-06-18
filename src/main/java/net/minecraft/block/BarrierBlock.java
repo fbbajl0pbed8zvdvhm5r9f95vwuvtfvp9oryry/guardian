@@ -3,9 +3,8 @@ package net.minecraft.block;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class BarrierBlock extends Block {
@@ -15,12 +14,6 @@ public class BarrierBlock extends Block {
         this.setBlastResistance(6000001.0F);
         this.disableStats();
         this.isTranslucent = true;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Sprite getSprite(Direction var1, int var2) {
-        return Blocks.REDSTONE_BLOCK.getSprite(var1);
     }
 
     @Override
@@ -40,7 +33,7 @@ public class BarrierBlock extends Block {
     }
 
     @Override
-    public void dropItems(World var1, BlockPos var2, int var3, float var4, int var5) {
+    public void dropItems(World var1, BlockPos var2, BlockState var3, float var4, int var5) {
     }
 }
 

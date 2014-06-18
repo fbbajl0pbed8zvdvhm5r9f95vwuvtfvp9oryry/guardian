@@ -9,9 +9,9 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.texture.TextureUtil;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.metadata.ResourceMetadataSection;
 import net.minecraft.client.resource.metadata.ResourceMetadataSerializerRegistry;
@@ -77,7 +77,7 @@ public abstract class CustomResourcePack implements ResourcePack {
 
     @Override
     public BufferedImage getIcon() {
-        return ImageIO.read(this.openResource("pack.png"));
+        return TextureUtil.readImage(this.openResource("pack.png"));
     }
 
     @Override

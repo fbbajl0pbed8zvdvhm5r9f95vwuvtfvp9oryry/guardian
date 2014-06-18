@@ -72,13 +72,13 @@ public class VillagerFarmGoal extends GoToBlockGoal {
                     boolean var8 = false;
                     if (var7 != null) {
                         if (var7.getItem() == Items.WHEAT_SEEDS) {
-                            var1.setBlockWithMetadata(var2, Blocks.WHEAT, 0, 3);
+                            var1.setBlockState(var2, Blocks.WHEAT.defaultState(), 3);
                             var8 = true;
                         } else if (var7.getItem() == Items.POTATO) {
-                            var1.setBlockWithMetadata(var2, Blocks.POTATOES, 0, 3);
+                            var1.setBlockState(var2, Blocks.POTATOES.defaultState(), 3);
                             var8 = true;
                         } else if (var7.getItem() == Items.CARROT) {
-                            var1.setBlockWithMetadata(var2, Blocks.CARROTS, 0, 3);
+                            var1.setBlockState(var2, Blocks.CARROTS.defaultState(), 3);
                             var8 = true;
                         }
                     }

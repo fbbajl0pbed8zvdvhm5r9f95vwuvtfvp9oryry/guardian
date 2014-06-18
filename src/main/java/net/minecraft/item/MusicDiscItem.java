@@ -7,7 +7,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.JukeboxBlock;
-import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.locale.I18n;
 import net.minecraft.util.math.BlockPos;
@@ -25,15 +25,10 @@ public class MusicDiscItem extends Item {
         RECORD_TYPES.put(var1, this);
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Sprite getSprite(int var1) {
-        return this.sprite;
-    }
-
     @Override
     public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
-        if (var3.getBlock(var4) != Blocks.JUKEBOX || var3.getBlockMetadata(var4) != 0) {
+        BlockState var9 = var3.getBlockState(var4);
+        if (var9.getBlock() != Blocks.JUKEBOX || (Boolean)var9.get(JukeboxBlock.HAS_RECORD)) {
             return false;
         }
 
@@ -41,15 +36,10 @@ public class MusicDiscItem extends Item {
             return true;
         }
 
-        ((JukeboxBlock)Blocks.JUKEBOX).setRecord(var3, var4, var1);
+        ((JukeboxBlock)Blocks.JUKEBOX).setRecord(var3, var4, var9, var1);
         var3.doEvent(null, 1005, var4, Item.getId(this));
         var1.size--;
         return true;
-    }
-
-    @Override
-    public Rarity getRarity(ItemStack var1) {
-        return Rarity.RARE;
     }
 
     @Environment(EnvType.CLIENT)
@@ -61,6 +51,11 @@ public class MusicDiscItem extends Item {
     @Environment(EnvType.CLIENT)
     public String getDescription() {
         return I18n.translate("item.record." + this.record + ".desc");
+    }
+
+    @Override
+    public Rarity getRarity(ItemStack var1) {
+        return Rarity.RARE;
     }
 
     @Environment(EnvType.CLIENT)

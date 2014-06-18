@@ -23,6 +23,7 @@ import net.minecraft.entity.ai.goal.VillagerFarmGoal;
 import net.minecraft.entity.ai.goal.VillagerMatingGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.ai.goal.WanderThroughVillageGoal;
+import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.living.LivingEntity;
@@ -291,8 +292,8 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
         super(var1);
         this.setProfession(var2);
         this.setSize(0.6F, 1.8F);
-        this.getNavigation().setCanOpenDoors(true);
-        this.getNavigation().setCanFloat(true);
+        ((GroundPathNavigation)this.getNavigation()).setCanOpenDoors(true);
+        ((GroundPathNavigation)this.getNavigation()).setCanSwim(true);
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(1, new FleeEntityGoal(this, new VillagerEntity__1485748(this), 8.0F, 0.6, 0.6));
         this.goalSelector.addGoal(1, new StopFollowingCustomerGoal(this));

@@ -183,8 +183,8 @@ public class VillagePieces__Road extends VillagePieces__RoadPiece {
                 BlockPos var8 = new BlockPos(var6, 64, var7);
                 if (var3.contains(var8)) {
                     var8 = var1.getSurfaceHeight(var8).down();
-                    var1.setBlockWithMetadata(var8, var4, 0, 2);
-                    var1.setBlockWithMetadata(var8.down(), var5, 0, 2);
+                    var1.setBlockState(var8, var4.defaultState(), 2);
+                    var1.setBlockState(var8.down(), var5.defaultState(), 2);
                 }
             }
         }

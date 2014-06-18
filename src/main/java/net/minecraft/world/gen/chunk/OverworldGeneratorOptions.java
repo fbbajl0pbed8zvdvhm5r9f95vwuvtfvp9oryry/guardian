@@ -25,6 +25,7 @@ public class OverworldGeneratorOptions {
     public final boolean useVillages;
     public final boolean useMineshafts;
     public final boolean useTemples;
+    public final boolean useMonuments;
     public final boolean useRavines;
     public final boolean useWaterLakes;
     public final int waterLakeChance;
@@ -104,6 +105,7 @@ public class OverworldGeneratorOptions {
         this.useVillages = var1.useVillages;
         this.useMineshafts = var1.useMineshafts;
         this.useTemples = var1.useTemples;
+        this.useMonuments = var1.useMonuments;
         this.useRavines = var1.useRavines;
         this.useWaterLakes = var1.useWaterLakes;
         this.waterLakeChance = var1.waterLakeChance;

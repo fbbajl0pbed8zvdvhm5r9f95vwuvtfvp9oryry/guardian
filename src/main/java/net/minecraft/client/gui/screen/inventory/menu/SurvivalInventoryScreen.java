@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screen.inventory.menu;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.StatsScreen;
 import net.minecraft.client.gui.screen.menu.AchievementsScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -83,10 +84,11 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen {
         var5.headYaw = var5.yaw;
         var5.lastHeadYaw = var5.yaw;
         GL11.glTranslatef(0.0F, 0.0F, 0.0F);
-        EntityRenderDispatcher.INSTANCE.cameraYaw = 180.0F;
-        EntityRenderDispatcher.renderShadow = false;
-        EntityRenderDispatcher.INSTANCE.render(var5, 0.0, 0.0, 0.0, 0.0F, 1.0F);
-        EntityRenderDispatcher.renderShadow = true;
+        EntityRenderDispatcher var11 = Minecraft.getInstance().getEntityRenderDispatcher();
+        var11.setCameraYaw(180.0F);
+        var11.setRenderShadow(false);
+        var11.render(var5, 0.0, 0.0, 0.0, 0.0F, 1.0F);
+        var11.setRenderShadow(true);
         var5.bodyYaw = var6;
         var5.yaw = var7;
         var5.pitch = var8;

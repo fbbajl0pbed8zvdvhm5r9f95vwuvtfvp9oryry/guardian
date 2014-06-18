@@ -60,9 +60,9 @@ public class GameOptions {
     public boolean advancedOpengl;
     public boolean fboEnable = true;
     public int fpsLimit = 120;
+    public boolean renderClouds = true;
     public boolean fancyGraphics = true;
     public int ambientOcclusion = 2;
-    public boolean renderClouds = true;
     public List resourcePacks = Lists.newArrayList();
     public PlayerEntity__ChatVisibility chatVisibility = PlayerEntity__ChatVisibility.FULL;
     public boolean chatColors = true;
@@ -86,7 +86,6 @@ public class GameOptions {
     public float focusedChatHeight = 1.0F;
     public boolean showInventoryAchievementHint = true;
     public int mipmapLevels = 4;
-    public int anisotropicFiltering = 1;
     private Map soundCategoryVolumes = Maps.newEnumMap(SoundCategory.class);
     public float streamBytesPerPixel = 0.5F;
     public float streamMicVolume = 1.0F;
@@ -251,19 +250,10 @@ public class GameOptions {
             this.minecraft.gui.getChat().reset();
         }
 
-        if (var1 == GameOptions__Option.ANISOTROPIC_FILTERING) {
-            int var3 = this.anisotropicFiltering;
-            this.anisotropicFiltering = (int)var2;
-            if (var3 != var2) {
-                this.minecraft.getBlocksAtlas().setAnisotropicFiltering(this.anisotropicFiltering);
-                this.minecraft.onApplyServerResourcePack();
-            }
-        }
-
         if (var1 == GameOptions__Option.MAPMAP_LEVELS) {
-            int var4 = this.mipmapLevels;
+            int var3 = this.mipmapLevels;
             this.mipmapLevels = (int)var2;
-            if (var4 != var2) {
+            if (var3 != var2) {
                 this.minecraft.getBlocksAtlas().setMaxMipLevel(this.mipmapLevels);
                 this.minecraft.onApplyServerResourcePack();
             }
@@ -426,8 +416,6 @@ public class GameOptions {
             return this.chatWidth;
         } else if (var1 == GameOptions__Option.FRAMERATE_LIMIT) {
             return this.fpsLimit;
-        } else if (var1 == GameOptions__Option.ANISOTROPIC_FILTERING) {
-            return this.anisotropicFiltering;
         } else if (var1 == GameOptions__Option.MAPMAP_LEVELS) {
             return this.mipmapLevels;
         } else if (var1 == GameOptions__Option.RENDER_DISTANCE) {
@@ -512,6 +500,10 @@ public class GameOptions {
                     return var6 == GameOptions__Option.getMaxValue(var1) ? var2 + I18n.translate("options.framerateLimit.max") : var2 + (int)var6 + " fps";
                 }
 
+                if (var1 == GameOptions__Option.RENDER_CLOUDS) {
+                    return var6 == GameOptions__Option.m_7734756(var1) ? var2 + I18n.translate("options.cloudHeight.min") : var2 + ((int)var6 + 128);
+                }
+
                 if (var1 == GameOptions__Option.GAMMA) {
                     if (var4 == 0.0F) {
                         return var2 + I18n.translate("options.gamma.min");
@@ -530,8 +522,6 @@ public class GameOptions {
                     return var2 + ChatGui.getWidth(var4) + "px";
                 } else if (var1 == GameOptions__Option.RENDER_DISTANCE) {
                     return var2 + (int)var6 + " chunks";
-                } else if (var1 == GameOptions__Option.ANISOTROPIC_FILTERING) {
-                    return var6 == 1.0F ? var2 + I18n.translate("options.off") : var2 + (int)var6;
                 } else if (var1 == GameOptions__Option.MAPMAP_LEVELS) {
                     return var6 == 0.0F ? var2 + I18n.translate("options.off") : var2 + (int)var6;
                 } else if (var1 == GameOptions__Option.STREAM_FPS) {
@@ -678,7 +668,7 @@ public class GameOptions {
                         }
                     }
 
-                    if (var3[0].equals("clouds")) {
+                    if (var3[0].equals("renderClouds")) {
                         this.renderClouds = var3[1].equals("true");
                     }
 
@@ -779,10 +769,6 @@ public class GameOptions {
 
                     if (var3[0].equals("mipmapLevels")) {
                         this.mipmapLevels = Integer.parseInt(var3[1]);
-                    }
-
-                    if (var3[0].equals("anisotropicFiltering")) {
-                        this.anisotropicFiltering = Integer.parseInt(var3[1]);
                     }
 
                     if (var3[0].equals("streamBytesPerPixel")) {
@@ -889,7 +875,7 @@ public class GameOptions {
             var1.println("difficulty:" + this.difficulty.getId());
             var1.println("fancyGraphics:" + this.fancyGraphics);
             var1.println("ao:" + this.ambientOcclusion);
-            var1.println("clouds:" + this.renderClouds);
+            var1.println("renderClouds:" + this.renderClouds);
             var1.println("resourcePacks:" + GSON.toJson(this.resourcePacks));
             var1.println("lastServer:" + this.lastServer);
             var1.println("lang:" + this.language);
@@ -914,7 +900,6 @@ public class GameOptions {
             var1.println("chatWidth:" + this.chatWidth);
             var1.println("showInventoryAchievementHint:" + this.showInventoryAchievementHint);
             var1.println("mipmapLevels:" + this.mipmapLevels);
-            var1.println("anisotropicFiltering:" + this.anisotropicFiltering);
             var1.println("streamBytesPerPixel:" + this.streamBytesPerPixel);
             var1.println("streamMicVolume:" + this.streamMicVolume);
             var1.println("streamSystemVolume:" + this.streamSystemVolume);

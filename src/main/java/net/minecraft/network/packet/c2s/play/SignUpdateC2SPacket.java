@@ -5,28 +5,29 @@ import net.fabricmc.api.Environment;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
+import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 
 public class SignUpdateC2SPacket implements Packet {
     private BlockPos pos;
-    private String[] lines;
+    private Text[] lines;
 
     public SignUpdateC2SPacket() {
     }
 
     @Environment(EnvType.CLIENT)
-    public SignUpdateC2SPacket(BlockPos var1, String[] var2) {
+    public SignUpdateC2SPacket(BlockPos var1, Text[] var2) {
         this.pos = var1;
-        this.lines = new String[]{var2[0], var2[1], var2[2], var2[3]};
+        this.lines = new Text[]{var2[0], var2[1], var2[2], var2[3]};
     }
 
     @Override
     public void read(PacketByteBuf var1) {
         this.pos = var1.readBlockPos();
-        this.lines = new String[4];
+        this.lines = new Text[4];
 
         for (int var2 = 0; var2 < 4; var2++) {
-            this.lines[var2] = var1.readString(15);
+            this.lines[var2] = var1.readText();
         }
     }
 
@@ -35,7 +36,7 @@ public class SignUpdateC2SPacket implements Packet {
         var1.writeBlockPos(this.pos);
 
         for (int var2 = 0; var2 < 4; var2++) {
-            var1.writeString(this.lines[var2]);
+            var1.writeText(this.lines[var2]);
         }
     }
 
@@ -47,7 +48,7 @@ public class SignUpdateC2SPacket implements Packet {
         return this.pos;
     }
 
-    public String[] getLines() {
+    public Text[] getLines() {
         return this.lines;
     }
 }

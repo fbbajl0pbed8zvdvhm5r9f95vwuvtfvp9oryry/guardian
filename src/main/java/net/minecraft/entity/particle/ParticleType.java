@@ -44,13 +44,15 @@ public enum ParticleType {
     BLOCK_CRACK("blockcrack_", 37, false, 2),
     BLOCK_DUST("blockdust_", 38, false, 2),
     WATER_DROP("droplet", 39, false),
-    ITEM_TAKE("take", 40, false);
+    ITEM_TAKE("take", 40, false),
+    MOB_APPEARANCE("mobappearance", 41, true);
 
     private final String key;
     private final int id;
     private final boolean ignoreDistance;
     private final int parameterCount;
     private static final Map BY_ID = Maps.newHashMap();
+    private static final String[] BASIC_TYPES = new String[values().length];
 
     ParticleType(String var3, int var4, boolean var5, int var6) {
         this.key = var3;
@@ -61,6 +63,10 @@ public enum ParticleType {
 
     ParticleType(String var3, int var4, boolean var5) {
         this(var3, var4, var5, 0);
+    }
+
+    public static String[] getBasicTypes() {
+        return BASIC_TYPES;
     }
 
     public String getKey() {
@@ -88,8 +94,11 @@ public enum ParticleType {
     }
 
     static {
-        for (ParticleType var3 : values()) {
-            BY_ID.put(var3.getId(), var3);
+        int var0 = 0;
+
+        for (ParticleType var4 : values()) {
+            BY_ID.put(var4.getId(), var4);
+            BASIC_TYPES[var0++] = var4.getKey();
         }
     }
 }

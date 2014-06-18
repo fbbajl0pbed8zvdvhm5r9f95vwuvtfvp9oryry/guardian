@@ -7,10 +7,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.particle.FireworksParticles__Starter;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
-import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.sound.instance.EmptyMinecartSoundInstance;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
@@ -170,10 +170,6 @@ public class ClientWorld extends World {
                 this.forcedEntities.remove(var1);
             }
         }
-
-        if (EntityRenderDispatcher.INSTANCE.getRenderer(var1).isStatic() && !var2) {
-            this.minecraft.worldRenderer.notifyEntityChanged();
-        }
     }
 
     public void forceEntity(int var1, Entity var2) {
@@ -189,9 +185,6 @@ public class ClientWorld extends World {
         }
 
         this.entitiesById.put(var1, var2);
-        if (EntityRenderDispatcher.INSTANCE.getRenderer(var2).isStatic()) {
-            this.minecraft.worldRenderer.notifyEntityChanged();
-        }
     }
 
     @Override
@@ -244,9 +237,9 @@ public class ClientWorld extends World {
             int var10 = var2 + this.random.nextInt(var4) - this.random.nextInt(var4);
             int var11 = var3 + this.random.nextInt(var4) - this.random.nextInt(var4);
             BlockPos var12 = new BlockPos(var9, var10, var11);
-            Block var13 = this.getBlock(var12);
-            var13.randomDisplayTick(this, var12, var5);
-            if (var7 && var13 == Blocks.BARRIER) {
+            BlockState var13 = this.getBlockState(var12);
+            var13.getBlock().randomDisplayTick(this, var12, var13, var5);
+            if (var7 && var13.getBlock() == Blocks.BARRIER) {
                 this.addParticle(ParticleType.BARRIER, var9 + 0.5F, var10 + 0.5F, var11 + 0.5F, 0.0, 0.0, 0.0);
             }
         }

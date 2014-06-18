@@ -1,9 +1,10 @@
 package net.minecraft.block;
 
-import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.Property;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
@@ -17,11 +18,12 @@ public abstract class AbstractRailBlock extends Block {
     protected final boolean alwaysStraight;
 
     public static boolean isRail(World var0, BlockPos var1) {
-        return isRail(var0.getBlock(var1));
+        return isRail(var0.getBlockState(var1));
     }
 
-    public static boolean isRail(Block var0) {
-        return var0 == Blocks.RAIL || var0 == Blocks.POWERED_RAIL || var0 == Blocks.DETECTOR_RAIL || var0 == Blocks.ACTIVATOR_RAIL;
+    public static boolean isRail(BlockState var0) {
+        Block var1 = var0.getBlock();
+        return var1 == Blocks.RAIL || var1 == Blocks.POWERED_RAIL || var1 == Blocks.DETECTOR_RAIL || var1 == Blocks.ACTIVATOR_RAIL;
     }
 
     protected AbstractRailBlock(boolean var1) {
@@ -31,12 +33,8 @@ public abstract class AbstractRailBlock extends Block {
         this.setCreativeModeTab(CreativeModeTab.TRANSPORTATION);
     }
 
-    public boolean isAlwaysStraight() {
-        return this.alwaysStraight;
-    }
-
     @Override
-    public Box getCollisionShape(World var1, BlockPos var2) {
+    public Box getCollisionShape(World var1, BlockPos var2, BlockState var3) {
         return null;
     }
 
@@ -67,70 +65,53 @@ public abstract class AbstractRailBlock extends Block {
     }
 
     @Override
-    public int getRenderType() {
-        return 3;
-    }
-
-    @Override
-    public int getBaseDropCount(Random var1) {
-        return 1;
-    }
-
-    @Override
     public boolean canBePlaced(World var1, BlockPos var2) {
         return World.hasSolidTop(var1, var2.down());
     }
 
     @Override
-    public void onAdded(World var1, BlockPos var2) {
+    public void onAdded(World var1, BlockPos var2, BlockState var3) {
         if (!var1.isClient) {
-            this.updateShape(var1, var2, true);
+            var3 = this.updateShape(var1, var2, var3, true);
             if (this.alwaysStraight) {
-                this.neighborChanged(var1, var2, this);
+                this.neighborChanged(var1, var2, var3, this);
             }
         }
     }
 
     @Override
-    public void neighborChanged(World var1, BlockPos var2, Block var3) {
+    public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
         if (!var1.isClient) {
-            int var4 = var1.getBlockMetadata(var2);
-            int var5 = var4;
-            if (this.alwaysStraight) {
-                var5 &= 7;
-            }
-
+            AbstractRailBlock__Shape var5 = (AbstractRailBlock__Shape)var3.get(this.getShapeProperty());
             boolean var6 = false;
             if (!World.hasSolidTop(var1, var2.down())) {
                 var6 = true;
             }
 
-            if (var5 == 2 && !World.hasSolidTop(var1, var2.east())) {
+            if (var5 == AbstractRailBlock__Shape.ASCENDING_EAST && !World.hasSolidTop(var1, var2.east())) {
                 var6 = true;
-            } else if (var5 == 3 && !World.hasSolidTop(var1, var2.west())) {
+            } else if (var5 == AbstractRailBlock__Shape.ASCENDING_WEST && !World.hasSolidTop(var1, var2.west())) {
                 var6 = true;
-            } else if (var5 == 4 && !World.hasSolidTop(var1, var2.north())) {
+            } else if (var5 == AbstractRailBlock__Shape.ASCENDING_NORTH && !World.hasSolidTop(var1, var2.north())) {
                 var6 = true;
-            } else if (var5 == 5 && !World.hasSolidTop(var1, var2.south())) {
+            } else if (var5 == AbstractRailBlock__Shape.ASCENDING_SOUTH && !World.hasSolidTop(var1, var2.south())) {
                 var6 = true;
             }
 
             if (var6) {
-                this.dropItems(var1, var2, var1.getBlockMetadata(var2), 0);
+                this.dropItems(var1, var2, var3, 0);
                 var1.removeBlock(var2);
             } else {
-                this.updateState(var1, var2, var4, var5, var3);
+                this.updateState(var1, var2, var3, var4);
             }
         }
     }
 
-    protected void updateState(World var1, BlockPos var2, int var3, int var4, Block var5) {
+    protected void updateState(World var1, BlockPos var2, BlockState var3, Block var4) {
     }
 
-    protected void updateShape(World var1, BlockPos var2, boolean var3) {
-        if (!var1.isClient) {
-            new AbstractRailBlock__RailNode(this, var1, var2).updateState(var1.hasNeighborSignal(var2), var3);
-        }
+    protected BlockState updateShape(World var1, BlockPos var2, BlockState var3, boolean var4) {
+        return var1.isClient ? var3 : new AbstractRailBlock__RailNode(this, var1, var2, var3).updateState(var1.hasNeighborSignal(var2), var4).getState();
     }
 
     @Override
@@ -145,21 +126,18 @@ public abstract class AbstractRailBlock extends Block {
     }
 
     @Override
-    public void onRemoved(World var1, BlockPos var2, Block var3, int var4) {
-        int var5 = var4;
-        if (this.alwaysStraight) {
-            var5 &= 7;
-        }
-
-        super.onRemoved(var1, var2, var3, var4);
-        if (var5 >= 2 && var5 <= 5) {
-            var1.updateNeighbors(var2.up(), var3);
+    public void onRemoved(World var1, BlockPos var2, BlockState var3) {
+        super.onRemoved(var1, var2, var3);
+        if (((AbstractRailBlock__Shape)var3.get(this.getShapeProperty())).isAscending()) {
+            var1.updateNeighbors(var2.up(), this);
         }
 
         if (this.alwaysStraight) {
-            var1.updateNeighbors(var2, var3);
-            var1.updateNeighbors(var2.down(), var3);
+            var1.updateNeighbors(var2, this);
+            var1.updateNeighbors(var2.down(), this);
         }
     }
+
+    public abstract Property getShapeProperty();
 }
 

@@ -5,6 +5,7 @@ import java.util.LinkedList;
 import java.util.Random;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
 
 public abstract class StructureStart {
@@ -121,6 +122,13 @@ public abstract class StructureStart {
 
     public boolean isValid() {
         return true;
+    }
+
+    public boolean isValid(ChunkPos var1) {
+        return true;
+    }
+
+    public void postPlacement(ChunkPos var1) {
     }
 
     public int getChunkX() {

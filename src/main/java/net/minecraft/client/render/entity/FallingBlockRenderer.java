@@ -2,13 +2,10 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.AnvilBlock;
 import net.minecraft.block.Block;
-import net.minecraft.block.DragonEggBlock;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockModelRenderer;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
-import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
@@ -38,13 +35,7 @@ public class FallingBlockRenderer extends EntityRenderer {
             GL11.glTranslatef((float)var2, (float)var4, (float)var6);
             this.bindTexture(var1);
             GL11.glDisable(2896);
-            if (!(var11 instanceof DragonEggBlock) && !(var11 instanceof AnvilBlock)) {
-                if (var11.getRenderType() != -1) {
-                    BlockRenderer var19 = var16.getRenderer(var11, var1.metadata, null, null);
-                    var19.prepare(var11);
-                    var19.tesselateFallingBlock(var11, var10, var12, var1.metadata);
-                }
-            } else {
+            if (var11.getRenderType() != -1) {
                 BlockModelRenderer var17 = (BlockModelRenderer)var16.getRenderer(var11, var1.metadata, null, null);
                 Tesselator var18 = Tesselator.INSTANCE;
                 var18.begin();

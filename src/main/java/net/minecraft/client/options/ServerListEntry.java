@@ -11,8 +11,8 @@ public class ServerListEntry {
     public String status;
     public String motd;
     public long ping;
-    public int protocol = 20;
-    public String version = "14w21b";
+    public int protocol = 21;
+    public String version = "14w25a";
     public boolean loaded;
     public String onlinePlayers;
     private ServerListEntry__ResourcePackStatus resourcePackStatus = ServerListEntry__ResourcePackStatus.PROMPT;

@@ -4,8 +4,8 @@ import com.mojang.authlib.GameProfile;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.block.entity.SkullRenderer;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.model.ModelPart;
@@ -34,19 +34,19 @@ public class WornSkullLayer implements EntityRenderLayer {
         ItemStack var9 = var1.getArmor(3);
         if (var9 != null && var9.getItem() != null) {
             Item var10 = var9.getItem();
-            BlockRenderDispatcher var11 = Minecraft.getInstance().getBlockRenderDispatcher();
+            Minecraft var11 = Minecraft.getInstance();
             GL11.glPushMatrix();
             this.model.transform(0.0625F);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             if (var10 instanceof BlockItem) {
-                if (var11.isItem3d(Block.byItem(var10), var9.getMetadata())) {
+                if (var11.getBlockRenderDispatcher().isItem3d(Block.byItem(var10), var9.getMetadata())) {
                     float var12 = 0.625F;
                     GL11.glTranslatef(0.0F, -0.25F, 0.0F);
                     GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
                     GL11.glScalef(var12, -var12, -var12);
                 }
 
-                this.dispatcher.itemInHandRenderer.render(var1, var9, 0);
+                var11.getItemInHandRenderer().render(var1, var9);
             } else if (var10 == Items.SKULL) {
                 float var15 = 1.0625F;
                 GL11.glScalef(var15, -var15, -var15);
@@ -56,7 +56,8 @@ public class WornSkullLayer implements EntityRenderLayer {
                     if (var14.contains("SkullOwner", 10)) {
                         var13 = NbtUtils.readProfile(var14.getCompound("SkullOwner"));
                     } else if (var14.contains("SkullOwner", 8)) {
-                        var13 = new GameProfile(null, var14.getString("SkullOwner"));
+                        var13 = SkullBlockEntity.updateProfile(new GameProfile(null, var14.getString("SkullOwner")));
+                        var14.put("SkullOwner", NbtUtils.writeProfile(new NbtCompound(), var13));
                     }
                 }
 

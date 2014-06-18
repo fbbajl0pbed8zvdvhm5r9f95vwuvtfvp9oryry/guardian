@@ -18,11 +18,6 @@ public class BookAndQuillItem extends Item {
         return var1;
     }
 
-    @Override
-    public boolean shouldSyncNbt() {
-        return true;
-    }
-
     public static boolean isValid(NbtCompound var0) {
         if (var0 == null) {
             return false;
@@ -40,7 +35,7 @@ public class BookAndQuillItem extends Item {
                 return false;
             }
 
-            if (var3.length() > 256) {
+            if (var3.length() > 32767) {
                 return false;
             }
         }

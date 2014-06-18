@@ -1,9 +1,14 @@
 package net.minecraft.client.network;
 
+import com.google.common.base.Objects;
 import com.mojang.authlib.GameProfile;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.living.player.ClientPlayerEntity;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.network.packet.s2c.play.PlayerInfoS2CPacket__Entry;
+import net.minecraft.scoreboard.team.Team;
 import net.minecraft.world.WorldSettings__GameMode;
 
 @Environment(EnvType.CLIENT)
@@ -11,6 +16,9 @@ public class PlayerInfo {
     private final GameProfile profile;
     private WorldSettings__GameMode gameMode;
     private int ping;
+    private boolean waitingForTextures = false;
+    private Identifier skinTexture;
+    private Identifier capeTexture;
 
     public PlayerInfo(GameProfile var1) {
         this.profile = var1;
@@ -40,6 +48,39 @@ public class PlayerInfo {
 
     protected void setPing(int var1) {
         this.ping = var1;
+    }
+
+    public boolean hasSkinTexture() {
+        return this.skinTexture != null;
+    }
+
+    public Identifier getSkinTexture() {
+        if (this.skinTexture == null) {
+            this.registerTextures();
+        }
+
+        return (Identifier)Objects.firstNonNull(this.skinTexture, ClientPlayerEntity.STEVE_LOCATION);
+    }
+
+    public Identifier getCapeTexture() {
+        if (this.capeTexture == null) {
+            this.registerTextures();
+        }
+
+        return this.capeTexture;
+    }
+
+    public Team getTeam() {
+        return Minecraft.getInstance().world.getScoreboard().getTeamOfMember(this.getProfile().getName());
+    }
+
+    protected void registerTextures() {
+        synchronized (this) {
+            if (!this.waitingForTextures) {
+                this.waitingForTextures = true;
+                Minecraft.getInstance().getSkinManager().register(this.profile, new PlayerInfo__7479725(this), true);
+            }
+        }
     }
 }
 

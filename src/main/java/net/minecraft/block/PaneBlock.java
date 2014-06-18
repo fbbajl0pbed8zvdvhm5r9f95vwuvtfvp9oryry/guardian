@@ -1,8 +1,6 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -12,8 +10,6 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.client.render.block.BlockLayer;
-import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
@@ -32,22 +28,16 @@ public class PaneBlock extends Block {
     protected static final BooleanProperty EAST = BooleanProperty.of("east");
     protected static final BooleanProperty SOUTH = BooleanProperty.of("south");
     protected static final BooleanProperty WEST = BooleanProperty.of("west");
-    private final String topSpriteName;
     private final boolean hasDrops;
-    private final String sideSpriteName;
-    @Environment(EnvType.CLIENT)
-    private Sprite topSprite;
 
-    protected PaneBlock(String var1, String var2, Material var3, boolean var4) {
-        super(var3);
-        this.topSpriteName = var2;
-        this.hasDrops = var4;
-        this.sideSpriteName = var1;
+    protected PaneBlock(Material var1, boolean var2) {
+        super(var1);
+        this.hasDrops = var2;
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
     @Override
-    public Item getDropItem(int var1, Random var2, int var3) {
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
         return !this.hasDrops ? null : super.getDropItem(var1, var2, var3);
     }
 
@@ -61,11 +51,6 @@ public class PaneBlock extends Block {
         return false;
     }
 
-    @Override
-    public int getRenderType() {
-        return 3;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
@@ -73,35 +58,35 @@ public class PaneBlock extends Block {
     }
 
     @Override
-    public void addCollisions(World var1, BlockPos var2, Box var3, List var4, Entity var5) {
-        boolean var6 = this.shouldConnectTo(var1.getBlock(var2.north()));
-        boolean var7 = this.shouldConnectTo(var1.getBlock(var2.south()));
-        boolean var8 = this.shouldConnectTo(var1.getBlock(var2.west()));
-        boolean var9 = this.shouldConnectTo(var1.getBlock(var2.east()));
-        if ((!var8 || !var9) && (var8 || var9 || var6 || var7)) {
-            if (var8 && !var9) {
+    public void addCollisions(World var1, BlockPos var2, BlockState var3, Box var4, List var5, Entity var6) {
+        boolean var7 = (Boolean)var3.get(NORTH);
+        boolean var8 = (Boolean)var3.get(SOUTH);
+        boolean var9 = (Boolean)var3.get(WEST);
+        boolean var10 = (Boolean)var3.get(EAST);
+        if ((!var9 || !var10) && (var9 || var10 || var7 || var8)) {
+            if (var9) {
                 this.setShape(0.0F, 0.0F, 0.4375F, 0.5F, 1.0F, 0.5625F);
-                super.addCollisions(var1, var2, var3, var4, var5);
-            } else if (!var8 && var9) {
+                super.addCollisions(var1, var2, var3, var4, var5, var6);
+            } else if (var10) {
                 this.setShape(0.5F, 0.0F, 0.4375F, 1.0F, 1.0F, 0.5625F);
-                super.addCollisions(var1, var2, var3, var4, var5);
+                super.addCollisions(var1, var2, var3, var4, var5, var6);
             }
         } else {
             this.setShape(0.0F, 0.0F, 0.4375F, 1.0F, 1.0F, 0.5625F);
-            super.addCollisions(var1, var2, var3, var4, var5);
+            super.addCollisions(var1, var2, var3, var4, var5, var6);
         }
 
-        if ((!var6 || !var7) && (var8 || var9 || var6 || var7)) {
-            if (var6 && !var7) {
+        if ((!var7 || !var8) && (var9 || var10 || var7 || var8)) {
+            if (var7) {
                 this.setShape(0.4375F, 0.0F, 0.0F, 0.5625F, 1.0F, 0.5F);
-                super.addCollisions(var1, var2, var3, var4, var5);
-            } else if (!var6 && var7) {
+                super.addCollisions(var1, var2, var3, var4, var5, var6);
+            } else if (var8) {
                 this.setShape(0.4375F, 0.0F, 0.5F, 0.5625F, 1.0F, 1.0F);
-                super.addCollisions(var1, var2, var3, var4, var5);
+                super.addCollisions(var1, var2, var3, var4, var5, var6);
             }
         } else {
             this.setShape(0.4375F, 0.0F, 0.0F, 0.5625F, 1.0F, 1.0F);
-            super.addCollisions(var1, var2, var3, var4, var5);
+            super.addCollisions(var1, var2, var3, var4, var5, var6);
         }
     }
 
@@ -145,17 +130,6 @@ public class PaneBlock extends Block {
         this.setShape(var3, 0.0F, var5, var4, 1.0F, var6);
     }
 
-    @Override
-    public List getModelVariants() {
-        return MODEL_VARIANTS;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Sprite getSprite(Direction var1, int var2) {
-        return var1 == Direction.DOWN ? this.topSprite : this.sprite;
-    }
-
     public final boolean shouldConnectTo(Block var1) {
         return var1.isOpaque()
             || var1 == this
@@ -165,19 +139,20 @@ public class PaneBlock extends Block {
             || var1 instanceof PaneBlock;
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
+    }
+
     @Override
     protected boolean hasSilkTouchDrops() {
         return true;
     }
 
     @Override
-    protected ItemStack getSilkTouchDrop(int var1) {
-        return new ItemStack(Item.byBlock(this), 1, var1);
-    }
-
-    @Override
-    protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, NORTH, EAST, WEST, SOUTH);
+    protected ItemStack getSilkTouchDrop(BlockState var1) {
+        return new ItemStack(Item.byBlock(this), 1, 0);
     }
 
     @Environment(EnvType.CLIENT)
@@ -186,28 +161,23 @@ public class PaneBlock extends Block {
         return BlockLayer.CUTOUT_MIPPED;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerSprites(SpriteRegistry var1) {
-        this.sprite = var1.registerSprite(this.sideSpriteName);
-        this.topSprite = var1.registerSprite(this.topSpriteName);
-    }
-
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        HashMap var4 = Maps.newHashMap();
-        var4.put(NORTH, this.shouldConnectTo(var1.getBlock(var2.north())));
-        var4.put(EAST, this.shouldConnectTo(var1.getBlock(var2.east())));
-        var4.put(SOUTH, this.shouldConnectTo(var1.getBlock(var2.south())));
-        var4.put(WEST, this.shouldConnectTo(var1.getBlock(var2.west())));
-        return this.stateDefinition().get(var4);
+        return this.defaultState()
+            .set(NORTH, this.shouldConnectTo(var1.getBlock(var2.north())))
+            .set(EAST, this.shouldConnectTo(var1.getBlock(var2.east())))
+            .set(SOUTH, this.shouldConnectTo(var1.getBlock(var2.south())))
+            .set(WEST, this.shouldConnectTo(var1.getBlock(var2.west())));
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getMetadataFromState(BlockState var1) {
         return 0;
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, NORTH, EAST, WEST, SOUTH);
     }
 }
 

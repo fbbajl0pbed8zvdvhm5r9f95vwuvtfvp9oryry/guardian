@@ -1,8 +1,6 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
-import java.util.HashMap;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -11,15 +9,13 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.block.state.property.EnumProperty;
-import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
-import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -52,17 +48,12 @@ public class LeverBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(Direction var1, int var2) {
-        return var1 == Direction.DOWN ? Blocks.COBBLESTONE.getSprite(var1) : this.sprite;
-    }
-
-    @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
     }
 
     @Override
-    public Box getCollisionShape(World var1, BlockPos var2) {
+    public Box getCollisionShape(World var1, BlockPos var2, BlockState var3) {
         return null;
     }
 
@@ -74,11 +65,6 @@ public class LeverBlock extends Block {
     @Override
     public boolean isCube() {
         return false;
-    }
-
-    @Override
-    public int getRenderType() {
-        return 3;
     }
 
     @Override
@@ -102,56 +88,18 @@ public class LeverBlock extends Block {
     }
 
     @Override
-    public int getPlacementMetadata(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7) {
-        int var8 = var7;
-        int var9 = var8 & 8;
-        var8 &= 7;
-        byte var11 = -1;
-        if (var3 == Direction.DOWN && var1.getBlock(var2.up()).isSolid()) {
-            var11 = 0;
+    public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
+        if (var1.getBlock(var2.offset(var3.getOpposite())).isSolid()) {
+            return this.defaultState().set(FACING, LeverBlock__Facing.byAttachmentAndFacing(var3, var8.getHorizontalFacing()));
         }
 
-        if (var3 == Direction.UP && World.hasSolidTop(var1, var2.down())) {
-            var11 = 5;
-        }
-
-        if (var3 == Direction.NORTH && var1.getBlock(var2.south()).isSolid()) {
-            var11 = 4;
-        }
-
-        if (var3 == Direction.SOUTH && var1.getBlock(var2.north()).isSolid()) {
-            var11 = 3;
-        }
-
-        if (var3 == Direction.WEST && var1.getBlock(var2.east()).isSolid()) {
-            var11 = 2;
-        }
-
-        if (var3 == Direction.EAST && var1.getBlock(var2.west()).isSolid()) {
-            var11 = 1;
-        }
-
-        return var11 + var9;
-    }
-
-    @Override
-    public void onPlaced(World var1, BlockPos var2, LivingEntity var3, ItemStack var4) {
-        int var5 = var1.getBlockMetadata(var2);
-        int var6 = var5 & 7;
-        int var7 = var5 & 8;
-        if (var6 == getMetadataUnpowered(Direction.UP)) {
-            if ((MathHelper.floor(var3.yaw * 4.0F / 360.0F + 0.5) & 1) == 0) {
-                var1.setBlockMetadata(var2, 5 | var7, 2);
-            } else {
-                var1.setBlockMetadata(var2, 6 | var7, 2);
-            }
-        } else if (var6 == getMetadataUnpowered(Direction.DOWN)) {
-            if ((MathHelper.floor(var3.yaw * 4.0F / 360.0F + 0.5) & 1) == 0) {
-                var1.setBlockMetadata(var2, 7 | var7, 2);
-            } else {
-                var1.setBlockMetadata(var2, 0 | var7, 2);
+        for (Direction var12 : Direction__Plane.HORIZONTAL.get()) {
+            if (var1.getBlock(var2.offset(var12.getOpposite())).isSolid()) {
+                return this.defaultState().set(FACING, LeverBlock__Facing.byAttachmentAndFacing(var12, var8.getHorizontalFacing()));
             }
         }
+
+        return this.defaultState();
     }
 
     public static int getMetadataUnpowered(Direction var0) {
@@ -174,52 +122,17 @@ public class LeverBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(World var1, BlockPos var2, Block var3) {
-        if (this.canSurviveOrBreak(var1, var2)) {
-            int var4 = var1.getBlockMetadata(var2) & 7;
-            boolean var5 = false;
-            if (!var1.getBlock(var2.west()).isSolid() && var4 == 1) {
-                var5 = true;
-            }
-
-            if (!var1.getBlock(var2.east()).isSolid() && var4 == 2) {
-                var5 = true;
-            }
-
-            if (!var1.getBlock(var2.north()).isSolid() && var4 == 3) {
-                var5 = true;
-            }
-
-            if (!var1.getBlock(var2.south()).isSolid() && var4 == 4) {
-                var5 = true;
-            }
-
-            if (!World.hasSolidTop(var1, var2.down()) && var4 == 5) {
-                var5 = true;
-            }
-
-            if (!World.hasSolidTop(var1, var2.down()) && var4 == 6) {
-                var5 = true;
-            }
-
-            if (!var1.getBlock(var2.up()).isSolid() && var4 == 0) {
-                var5 = true;
-            }
-
-            if (!var1.getBlock(var2.up()).isSolid() && var4 == 7) {
-                var5 = true;
-            }
-
-            if (var5) {
-                this.dropItems(var1, var2, var1.getBlockMetadata(var2), 0);
-                var1.removeBlock(var2);
-            }
+    public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
+        if (this.canSurviveOrBreak(var1, var2)
+            && !var1.getBlock(var2.offset(((LeverBlock__Facing)var3.get(FACING)).getAttachmentDirection().getOpposite())).isSolid()) {
+            this.dropItems(var1, var2, var3, 0);
+            var1.removeBlock(var2);
         }
     }
 
     private boolean canSurviveOrBreak(World var1, BlockPos var2) {
         if (!this.canBePlaced(var1, var2)) {
-            this.dropItems(var1, var2, var1.getBlockMetadata(var2), 0);
+            this.dropItems(var1, var2, var1.getBlockState(var2), 0);
             var1.removeBlock(var2);
             return false;
         } else {
@@ -249,86 +162,42 @@ public class LeverBlock extends Block {
     }
 
     @Override
-    public boolean use(World var1, BlockPos var2, PlayerEntity var3, Direction var4, float var5, float var6, float var7) {
+    public boolean use(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
         if (var1.isClient) {
             return true;
         }
 
-        int var8 = var1.getBlockMetadata(var2);
-        int var9 = var8 & 7;
-        int var10 = 8 - (var8 & 8);
-        var1.setBlockMetadata(var2, var9 + var10, 3);
-        var1.playSound(var2.getX() + 0.5, var2.getY() + 0.5, var2.getZ() + 0.5, "random.click", 0.3F, var10 > 0 ? 0.6F : 0.5F);
+        var3 = var3.next(POWERED);
+        var1.setBlockState(var2, var3, 3);
+        var1.playSound(var2.getX() + 0.5, var2.getY() + 0.5, var2.getZ() + 0.5, "random.click", 0.3F, var3.get(POWERED) ? 0.6F : 0.5F);
         var1.updateNeighbors(var2, this);
-        if (var9 == 1) {
-            var1.updateNeighbors(var2.west(), this);
-        } else if (var9 == 2) {
-            var1.updateNeighbors(var2.east(), this);
-        } else if (var9 == 3) {
-            var1.updateNeighbors(var2.north(), this);
-        } else if (var9 == 4) {
-            var1.updateNeighbors(var2.south(), this);
-        } else if (var9 == 5 || var9 == 6) {
-            var1.updateNeighbors(var2.down(), this);
-        } else if (var9 == 0 || var9 == 7) {
-            var1.updateNeighbors(var2.up(), this);
-        }
-
+        Direction var9 = ((LeverBlock__Facing)var3.get(FACING)).getAttachmentDirection();
+        var1.updateNeighbors(var2.offset(var9.getOpposite()), this);
         return true;
     }
 
     @Override
-    public void onRemoved(World var1, BlockPos var2, Block var3, int var4) {
-        if ((var4 & 8) > 0) {
+    public void onRemoved(World var1, BlockPos var2, BlockState var3) {
+        if ((Boolean)var3.get(POWERED)) {
             var1.updateNeighbors(var2, this);
-            int var5 = var4 & 7;
-            if (var5 == 1) {
-                var1.updateNeighbors(var2.west(), this);
-            } else if (var5 == 2) {
-                var1.updateNeighbors(var2.east(), this);
-            } else if (var5 == 3) {
-                var1.updateNeighbors(var2.north(), this);
-            } else if (var5 == 4) {
-                var1.updateNeighbors(var2.south(), this);
-            } else if (var5 == 5 || var5 == 6) {
-                var1.updateNeighbors(var2.down(), this);
-            } else if (var5 == 0 || var5 == 7) {
-                var1.updateNeighbors(var2.up(), this);
-            }
+            Direction var4 = ((LeverBlock__Facing)var3.get(FACING)).getAttachmentDirection();
+            var1.updateNeighbors(var2.offset(var4.getOpposite()), this);
         }
 
-        super.onRemoved(var1, var2, var3, var4);
+        super.onRemoved(var1, var2, var3);
     }
 
     @Override
-    public int getSignal(WorldView var1, BlockPos var2, Direction var3) {
-        return (var1.getBlockMetadata(var2) & 8) > 0 ? 15 : 0;
+    public int getSignal(WorldView var1, BlockPos var2, BlockState var3, Direction var4) {
+        return var3.get(POWERED) ? 15 : 0;
     }
 
     @Override
-    public int getDirectSignal(WorldView var1, BlockPos var2, Direction var3) {
-        int var4 = var1.getBlockMetadata(var2);
-        if ((var4 & 8) == 0) {
+    public int getDirectSignal(WorldView var1, BlockPos var2, BlockState var3, Direction var4) {
+        if (!(Boolean)var3.get(POWERED)) {
             return 0;
         } else {
-            int var5 = var4 & 7;
-            if (var5 == 0 && var3 == Direction.DOWN) {
-                return 15;
-            } else if (var5 == 7 && var3 == Direction.DOWN) {
-                return 15;
-            } else if (var5 == 6 && var3 == Direction.UP) {
-                return 15;
-            } else if (var5 == 5 && var3 == Direction.UP) {
-                return 15;
-            } else if (var5 == 4 && var3 == Direction.NORTH) {
-                return 15;
-            } else if (var5 == 3 && var3 == Direction.SOUTH) {
-                return 15;
-            } else if (var5 == 2 && var3 == Direction.WEST) {
-                return 15;
-            } else {
-                return var5 == 1 && var3 == Direction.EAST ? 15 : 0;
-            }
+            return ((LeverBlock__Facing)var3.get(FACING)).getAttachmentDirection() == var4 ? 15 : 0;
         }
     }
 
@@ -337,16 +206,11 @@ public class LeverBlock extends Block {
         return true;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        HashMap var4 = Maps.newHashMap();
-        var4.put(FACING, LeverBlock__Facing.byId(var3 & 7));
-        var4.put(POWERED, (var3 & 8) > 0);
-        return this.stateDefinition().get(var4);
+        return this.defaultState().set(FACING, LeverBlock__Facing.byId(var3 & 7)).set(POWERED, (var3 & 8) > 0);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getMetadataFromState(BlockState var1) {
         int var2 = 0;

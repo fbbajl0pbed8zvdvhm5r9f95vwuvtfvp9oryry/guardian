@@ -148,8 +148,8 @@ public class GameRenderer implements ResourceReloadListener {
     public GameRenderer(Minecraft var1, ResourceManager var2) {
         this.minecraft = var1;
         this.resourceManager = var2;
+        this.itemInHandRenderer = var1.getItemInHandRenderer();
         this.mapRenderer = new MapRenderer(var1.getTextureManager());
-        this.itemInHandRenderer = new ItemInHandRenderer(var1);
         this.lightmapTexture = new DynamicTexture(16, 16);
         this.lightMapTextureLocation = var1.getTextureManager().register("lightMap", this.lightmapTexture);
         this.lightMapPixels = this.lightmapTexture.getPixels();
@@ -624,9 +624,9 @@ public class GameRenderer implements ResourceReloadListener {
 
             boolean var4 = this.minecraft.getCamera() instanceof LivingEntity && ((LivingEntity)this.minecraft.getCamera()).isSleeping();
             if (this.minecraft.options.perspective == 0 && !var4 && !this.minecraft.options.hideGui && !this.minecraft.interactionManager.hidesGui()) {
-                this.enableLightMap(var1);
-                this.itemInHandRenderer.renderHand(var1);
-                this.disableLightMap(var1);
+                this.enableLightMap();
+                this.itemInHandRenderer.renderInFirstPerson(var1);
+                this.disableLightMap();
             }
 
             GL11.glPopMatrix();
@@ -641,18 +641,18 @@ public class GameRenderer implements ResourceReloadListener {
         }
     }
 
-    public void disableLightMap(double var1) {
+    public void disableLightMap() {
         GLX.activeTexture(GLX.GL_TEXTURE1);
         GL11.glDisable(3553);
         GLX.activeTexture(GLX.GL_TEXTURE0);
     }
 
-    public void enableLightMap(double var1) {
+    public void enableLightMap() {
         GLX.activeTexture(GLX.GL_TEXTURE1);
         GL11.glMatrixMode(5890);
         GL11.glLoadIdentity();
-        float var3 = 0.00390625F;
-        GL11.glScalef(var3, var3, var3);
+        float var1 = 0.00390625F;
+        GL11.glScalef(var1, var1, var1);
         GL11.glTranslatef(8.0F, 8.0F, 8.0F);
         GL11.glMatrixMode(5888);
         this.minecraft.getTextureManager().bind(this.lightMapTextureLocation);
@@ -1002,18 +1002,7 @@ public class GameRenderer implements ResourceReloadListener {
         this.minecraft.profiler.swap("culling");
         FrustumCuller var15 = new FrustumCuller();
         var15.prepare(var8, var10, var12);
-        this.minecraft.worldRenderer.cullChunks(var15, var2);
-        if (var1 == 0 || var1 == 2) {
-            this.minecraft.profiler.swap("updatechunks");
-
-            while (!this.minecraft.worldRenderer.compileChunks(var5, false) && var3 != 0L) {
-                long var16 = var3 - System.nanoTime();
-                if (var16 < 0L || var16 > 1000000000L) {
-                    break;
-                }
-            }
-        }
-
+        this.updateChunkCulling(var1, var2, var3, var5, var15);
         if (var5.y < 128.0) {
             this.renderClouds(var6, var2, var1);
         }
@@ -1040,15 +1029,15 @@ public class GameRenderer implements ResourceReloadListener {
             this.minecraft.profiler.swap("entities");
             var6.renderEntities(var5, var15, var2);
             Lighting.turnOff();
-            this.disableLightMap(var2);
+            this.disableLightMap();
             GL11.glMatrixMode(5888);
             GL11.glPopMatrix();
             GL11.glPushMatrix();
             if (this.minecraft.crosshairTarget != null && var5.isSubmergedIn(Material.WATER) && var14) {
-                PlayerEntity var18 = (PlayerEntity)var5;
+                PlayerEntity var16 = (PlayerEntity)var5;
                 GL11.glDisable(3008);
                 this.minecraft.profiler.swap("outline");
-                var6.renderBlockOutline(var18, this.minecraft.crosshairTarget, 0, var2);
+                var6.renderBlockOutline(var16, this.minecraft.crosshairTarget, 0, var2);
                 GL11.glEnable(3008);
             }
         }
@@ -1056,10 +1045,10 @@ public class GameRenderer implements ResourceReloadListener {
         GL11.glMatrixMode(5888);
         GL11.glPopMatrix();
         if (var14 && this.minecraft.crosshairTarget != null && !var5.isSubmergedIn(Material.WATER)) {
-            PlayerEntity var19 = (PlayerEntity)var5;
+            PlayerEntity var17 = (PlayerEntity)var5;
             GL11.glDisable(3008);
             this.minecraft.profiler.swap("outline");
-            var6.renderBlockOutline(var19, this.minecraft.crosshairTarget, 0, var2);
+            var6.renderBlockOutline(var17, this.minecraft.crosshairTarget, 0, var2);
             GL11.glEnable(3008);
         }
 
@@ -1069,14 +1058,14 @@ public class GameRenderer implements ResourceReloadListener {
         var6.renderMiningProgress(Tesselator.INSTANCE, var5, var2);
         GL11.glDisable(3042);
         if (!this.debugCamera) {
-            this.enableLightMap(var2);
+            this.enableLightMap();
             this.minecraft.profiler.swap("litParticles");
             var7.renderLit(var5, var2);
             Lighting.turnOff();
             this.setupFog(0, var2);
             this.minecraft.profiler.swap("particles");
             var7.render(var5, var2);
-            this.disableLightMap(var2);
+            this.disableLightMap();
         }
 
         GL11.glDepthMask(false);
@@ -1123,6 +1112,14 @@ public class GameRenderer implements ResourceReloadListener {
             GL11.glClear(256);
             this.renderItemInHand(var2, var1);
             this.renderAxisIndicators(var2);
+        }
+    }
+
+    private void updateChunkCulling(int var1, float var2, long var3, Entity var5, Culler var6) {
+        if (var1 == 0 || var1 == 2) {
+            this.minecraft.worldRenderer.cullChunks(var6, var2);
+            this.minecraft.profiler.swap("updatechunks");
+            this.minecraft.worldRenderer.compileChunksUntil(var3, var5);
         }
     }
 
@@ -1205,7 +1202,7 @@ public class GameRenderer implements ResourceReloadListener {
     protected void renderSnowAndRain(float var1) {
         float var2 = this.minecraft.world.getRain(var1);
         if (!(var2 <= 0.0F)) {
-            this.enableLightMap(var1);
+            this.enableLightMap();
             Entity var3 = this.minecraft.getCamera();
             ClientWorld var4 = this.minecraft.world;
             int var5 = MathHelper.floor(var3.x);
@@ -1327,7 +1324,7 @@ public class GameRenderer implements ResourceReloadListener {
             GL11.glEnable(2884);
             GL11.glDisable(3042);
             GL11.glAlphaFunc(516, 0.1F);
-            this.disableLightMap(var1);
+            this.disableLightMap();
         }
     }
 
@@ -1402,6 +1399,10 @@ public class GameRenderer implements ResourceReloadListener {
             this.fogBlue = (float)var26.z;
         } else if (var24.getMaterial() == Material.WATER) {
             float var27 = EnchantmentHelper.getRespirationLevel(var3) * 0.2F;
+            if (var3 instanceof LivingEntity && ((LivingEntity)var3).hasStatusEffect(StatusEffect.WATER_BREATHING)) {
+                var27 = var27 * 0.3F + 0.6F;
+            }
+
             this.fogRed = 0.02F + var27;
             this.fogGreen = 0.02F + var27;
             this.fogBlue = 0.2F + var27;
@@ -1507,7 +1508,7 @@ public class GameRenderer implements ResourceReloadListener {
         } else if (var5.getMaterial() == Material.WATER) {
             GL11.glFogi(2917, 2048);
             if (var3 instanceof LivingEntity && ((LivingEntity)var3).hasStatusEffect(StatusEffect.WATER_BREATHING)) {
-                GL11.glFogf(2914, 0.05F);
+                GL11.glFogf(2914, 0.01F);
             } else {
                 GL11.glFogf(2914, 0.1F - EnchantmentHelper.getRespirationLevel(var3) * 0.03F);
             }

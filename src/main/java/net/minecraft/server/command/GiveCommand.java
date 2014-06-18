@@ -4,8 +4,6 @@ import java.util.List;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.SnbtParser;
 import net.minecraft.server.MinecraftServer;
@@ -52,13 +50,7 @@ public class GiveCommand extends AbstractCommand {
             String var8 = parseText(var1, var2, 4).getString();
 
             try {
-                NbtElement var9 = SnbtParser.parse(var8);
-                if (!(var9 instanceof NbtCompound)) {
-                    sendSuccess(var1, this, "commands.give.tagError", "Not a valid tag");
-                    return;
-                }
-
-                var7.setNbt((NbtCompound)var9);
+                var7.setNbt(SnbtParser.parse(var8));
             } catch (NbtException var10) {
                 sendSuccess(var1, this, "commands.give.tagError", var10.getMessage());
                 return;
@@ -72,12 +64,12 @@ public class GiveCommand extends AbstractCommand {
 
         if (var11 && var7.size <= 0) {
             var7.size = 1;
-            ItemEntity var13 = var3.dropItem(var7, false);
-            var13.makeFakeItem();
-        } else {
             ItemEntity var12 = var3.dropItem(var7, false);
-            var12.setNoPickUpDelay();
-            var12.setOwner(var3.getName());
+            var12.makeFakeItem();
+        } else {
+            ItemEntity var9 = var3.dropItem(var7, false);
+            var9.setNoPickUpDelay();
+            var9.setOwner(var3.getName());
         }
 
         sendSuccess(var1, this, "commands.give.success", var7.getDisplayName(), var5, var3.getName());

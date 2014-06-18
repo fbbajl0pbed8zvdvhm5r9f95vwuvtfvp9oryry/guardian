@@ -143,17 +143,17 @@ public class VillagerScreen extends InventoryMenuScreen {
             GL11.glEnable(32826);
             GL11.glEnable(2903);
             GL11.glEnable(2896);
-            itemRenderer.zOffset = 100.0F;
-            itemRenderer.renderGuiItemWithEnchantmentGlint(this.textRenderer, this.minecraft.getTextureManager(), var9, var5 + 36, var6 + 24);
-            itemRenderer.renderGuiItemDecoration(this.textRenderer, this.minecraft.getTextureManager(), var9, var5 + 36, var6 + 24);
+            this.itemRenderer.zOffset = 100.0F;
+            this.itemRenderer.renderGuiItem(var9, var5 + 36, var6 + 24);
+            this.itemRenderer.renderGuiItemDecoration(this.textRenderer, var9, var5 + 36, var6 + 24);
             if (var10 != null) {
-                itemRenderer.renderGuiItemWithEnchantmentGlint(this.textRenderer, this.minecraft.getTextureManager(), var10, var5 + 62, var6 + 24);
-                itemRenderer.renderGuiItemDecoration(this.textRenderer, this.minecraft.getTextureManager(), var10, var5 + 62, var6 + 24);
+                this.itemRenderer.renderGuiItem(var10, var5 + 62, var6 + 24);
+                this.itemRenderer.renderGuiItemDecoration(this.textRenderer, var10, var5 + 62, var6 + 24);
             }
 
-            itemRenderer.renderGuiItemWithEnchantmentGlint(this.textRenderer, this.minecraft.getTextureManager(), var11, var5 + 120, var6 + 24);
-            itemRenderer.renderGuiItemDecoration(this.textRenderer, this.minecraft.getTextureManager(), var11, var5 + 120, var6 + 24);
-            itemRenderer.zOffset = 0.0F;
+            this.itemRenderer.renderGuiItem(var11, var5 + 120, var6 + 24);
+            this.itemRenderer.renderGuiItemDecoration(this.textRenderer, var11, var5 + 120, var6 + 24);
+            this.itemRenderer.zOffset = 0.0F;
             GL11.glDisable(2896);
             if (this.isMouseInRegion(36, 24, 16, 16, var1, var2) && var9 != null) {
                 this.renderTooltip(var9, var1, var2);

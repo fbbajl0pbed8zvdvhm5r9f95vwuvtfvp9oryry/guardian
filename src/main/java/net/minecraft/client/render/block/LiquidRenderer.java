@@ -5,7 +5,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.TextureAtlas;
+import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -13,54 +14,70 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class LiquidRenderer extends BlockRenderer {
+    private TextureAtlasSprite[] lavaSprites = new TextureAtlasSprite[2];
+    private TextureAtlasSprite[] waterSprites = new TextureAtlasSprite[2];
+
+    public LiquidRenderer() {
+        TextureAtlas var1 = this.minecraft.getBlocksAtlas();
+        this.lavaSprites[0] = var1.getSprite("minecraft:blocks/lava_still");
+        this.lavaSprites[1] = var1.getSprite("minecraft:blocks/lava_flow");
+        this.waterSprites[0] = var1.getSprite("minecraft:blocks/water_still");
+        this.waterSprites[1] = var1.getSprite("minecraft:blocks/water_flow");
+    }
+
     @Override
     public boolean tesselateInWorld(Block var1, BlockPos var2) {
-        var1.updateShape(this.world, var2);
-        this.prepare(var1);
+        return this.tesselateLiquid((LiquidBlock)var1, var2);
+    }
+
+    @Override
+    public boolean tesselateBlock(Block var1, BlockPos var2) {
         return this.tesselateLiquid((LiquidBlock)var1, var2);
     }
 
     public boolean tesselateLiquid(LiquidBlock var1, BlockPos var2) {
-        Tesselator var3 = Tesselator.INSTANCE;
-        int var4 = var1.getColor(this.world, var2);
-        float var5 = (var4 >> 16 & 0xFF) / 255.0F;
-        float var6 = (var4 >> 8 & 0xFF) / 255.0F;
-        float var7 = (var4 & 0xFF) / 255.0F;
-        boolean var8 = var1.shouldRenderFace(this.world, var2.up(), Direction.UP);
-        boolean var9 = var1.shouldRenderFace(this.world, var2.down(), Direction.DOWN);
-        boolean[] var10 = new boolean[]{
+        var1.updateShape(this.world, var2);
+        this.prepare(var1);
+        TextureAtlasSprite[] var3 = var1.getMaterial() == Material.LAVA ? this.lavaSprites : this.waterSprites;
+        Tesselator var4 = Tesselator.INSTANCE;
+        int var5 = var1.getColor(this.world, var2);
+        float var6 = (var5 >> 16 & 0xFF) / 255.0F;
+        float var7 = (var5 >> 8 & 0xFF) / 255.0F;
+        float var8 = (var5 & 0xFF) / 255.0F;
+        boolean var9 = var1.shouldRenderFace(this.world, var2.up(), Direction.UP);
+        boolean var10 = var1.shouldRenderFace(this.world, var2.down(), Direction.DOWN);
+        boolean[] var11 = new boolean[]{
             var1.shouldRenderFace(this.world, var2.north(), Direction.NORTH),
             var1.shouldRenderFace(this.world, var2.south(), Direction.SOUTH),
             var1.shouldRenderFace(this.world, var2.west(), Direction.WEST),
             var1.shouldRenderFace(this.world, var2.east(), Direction.EAST)
         };
-        if (!var8 && !var9 && !var10[0] && !var10[1] && !var10[2] && !var10[3]) {
+        if (!var9 && !var10 && !var11[0] && !var11[1] && !var11[2] && !var11[3]) {
             return false;
         }
 
-        boolean var11 = false;
-        float var12 = 0.5F;
-        float var13 = 1.0F;
-        float var14 = 0.8F;
-        float var15 = 0.6F;
-        double var16 = 0.0;
-        double var18 = 1.0;
-        Material var20 = var1.getMaterial();
-        int var21 = this.world.getBlockMetadata(var2);
-        double var22 = this.getLiquidHeight(var2, var20);
-        double var24 = this.getLiquidHeight(var2.south(), var20);
-        double var26 = this.getLiquidHeight(var2.east().south(), var20);
-        double var28 = this.getLiquidHeight(var2.east(), var20);
+        boolean var12 = false;
+        float var13 = 0.5F;
+        float var14 = 1.0F;
+        float var15 = 0.8F;
+        float var16 = 0.6F;
+        double var17 = 0.0;
+        double var19 = 1.0;
+        Material var21 = var1.getMaterial();
+        double var22 = this.getLiquidHeight(var2, var21);
+        double var24 = this.getLiquidHeight(var2.south(), var21);
+        double var26 = this.getLiquidHeight(var2.east().south(), var21);
+        double var28 = this.getLiquidHeight(var2.east(), var21);
         double var30 = var2.getX();
         double var32 = var2.getY();
         double var34 = var2.getZ();
         double var36 = 0.001F;
-        if (this.renderFaceAlways || var8) {
-            var11 = true;
-            Sprite var38 = this.getSprite(var1, Direction.UP, var21);
-            float var39 = (float)LiquidBlock.getFlowAngle(this.world, var2, var20);
+        if (var9) {
+            var12 = true;
+            TextureAtlasSprite var38 = var3[0];
+            float var39 = (float)LiquidBlock.getFlowAngle(this.world, var2, var21);
             if (var39 > -999.0F) {
-                var38 = this.getSprite(var1, Direction.NORTH, var21);
+                var38 = var3[1];
             }
 
             var22 -= var36;
@@ -98,68 +115,99 @@ public class LiquidRenderer extends BlockRenderer {
                 var54 = var38.getV(8.0F + (-var57 - var56) * 16.0F);
             }
 
-            var3.brightness(var1.getLightColor(this.world, var2));
-            var3.color(var13 * var5, var13 * var6, var13 * var7);
-            var3.vertex(var30 + 0.0, var32 + var22, var34 + 0.0, var40, var48);
-            var3.vertex(var30 + 0.0, var32 + var24, var34 + 1.0, var42, var50);
-            var3.vertex(var30 + 1.0, var32 + var26, var34 + 1.0, var44, var52);
-            var3.vertex(var30 + 1.0, var32 + var28, var34 + 0.0, var46, var54);
-            var3.vertex(var30 + 0.0, var32 + var22, var34 + 0.0, var40, var48);
-            var3.vertex(var30 + 1.0, var32 + var28, var34 + 0.0, var46, var54);
-            var3.vertex(var30 + 1.0, var32 + var26, var34 + 1.0, var44, var52);
-            var3.vertex(var30 + 0.0, var32 + var24, var34 + 1.0, var42, var50);
+            var4.brightness(var1.getLightColor(this.world, var2));
+            var4.color(var14 * var6, var14 * var7, var14 * var8);
+            var4.vertex(var30 + 0.0, var32 + var22, var34 + 0.0, var40, var48);
+            var4.vertex(var30 + 0.0, var32 + var24, var34 + 1.0, var42, var50);
+            var4.vertex(var30 + 1.0, var32 + var26, var34 + 1.0, var44, var52);
+            var4.vertex(var30 + 1.0, var32 + var28, var34 + 0.0, var46, var54);
+            var4.vertex(var30 + 0.0, var32 + var22, var34 + 0.0, var40, var48);
+            var4.vertex(var30 + 1.0, var32 + var28, var34 + 0.0, var46, var54);
+            var4.vertex(var30 + 1.0, var32 + var26, var34 + 1.0, var44, var52);
+            var4.vertex(var30 + 0.0, var32 + var24, var34 + 1.0, var42, var50);
         }
 
-        if (this.renderFaceAlways || var9) {
-            var3.brightness(var1.getLightColor(this.world, var2.down()));
-            var3.color(var12, var12, var12);
-            this.tesselateFace(var30, var32 + var36, var34, this.getSprite(var1, Direction.DOWN), Direction.DOWN);
-            var11 = true;
+        if (var10) {
+            var4.brightness(var1.getLightColor(this.world, var2.down()));
+            var4.color(var13, var13, var13);
+            float var62 = var3[0].getUMin();
+            float var64 = var3[0].getUMax();
+            float var41 = var3[0].getVMin();
+            float var67 = var3[0].getVMax();
+            var4.vertex(
+                var30 + this.faceShape[Direction.WEST.getId()],
+                var32 + this.faceShape[Direction.DOWN.getId()],
+                var34 + this.faceShape[Direction.SOUTH.getId()],
+                var62,
+                var67
+            );
+            var4.vertex(
+                var30 + this.faceShape[Direction.WEST.getId()],
+                var32 + this.faceShape[Direction.DOWN.getId()],
+                var34 + this.faceShape[Direction.NORTH.getId()],
+                var62,
+                var41
+            );
+            var4.vertex(
+                var30 + this.faceShape[Direction.EAST.getId()],
+                var32 + this.faceShape[Direction.DOWN.getId()],
+                var34 + this.faceShape[Direction.NORTH.getId()],
+                var64,
+                var41
+            );
+            var4.vertex(
+                var30 + this.faceShape[Direction.EAST.getId()],
+                var32 + this.faceShape[Direction.DOWN.getId()],
+                var34 + this.faceShape[Direction.SOUTH.getId()],
+                var64,
+                var67
+            );
+            var12 = true;
         }
 
-        for (int var61 = 0; var61 < 4; var61++) {
-            int var62 = 0;
-            int var63 = 0;
-            if (var61 == 0) {
-                var63--;
+        for (int var63 = 0; var63 < 4; var63++) {
+            int var65 = 0;
+            int var66 = 0;
+            if (var63 == 0) {
+                var66--;
             }
 
-            if (var61 == 1) {
-                var63++;
+            if (var63 == 1) {
+                var66++;
             }
 
-            if (var61 == 2) {
-                var62--;
+            if (var63 == 2) {
+                var65--;
             }
 
-            if (var61 == 3) {
-                var62++;
+            if (var63 == 3) {
+                var65++;
             }
 
-            BlockPos var41 = var2.add(var62, 0, var63);
-            Sprite var64 = this.getSprite(var1, Direction.byId(var61 + 2), var21);
-            if (this.renderFaceAlways || var10[var61]) {
+            BlockPos var68 = var2.add(var65, 0, var66);
+            TextureAtlasSprite var61 = var3[1];
+            if (var11[var63]) {
                 double var43;
                 double var45;
                 double var47;
                 double var49;
                 double var51;
                 double var53;
-                if (var61 == 0) {
+                if (var63 == 0) {
                     var43 = var22;
                     var45 = var28;
                     var47 = var30;
                     var51 = var30 + 1.0;
                     var49 = var34 + var36;
                     var53 = var34 + var36;
-                } else if (var61 == 1) {
+                } else if (var63 == 1) {
                     var43 = var26;
                     var45 = var24;
                     var47 = var30 + 1.0;
                     var51 = var30;
                     var49 = var34 + 1.0 - var36;
                     var53 = var34 + 1.0 - var36;
-                } else if (var61 == 2) {
+                } else if (var63 == 2) {
                     var43 = var24;
                     var45 = var22;
                     var47 = var30 + var36;
@@ -175,30 +223,34 @@ public class LiquidRenderer extends BlockRenderer {
                     var53 = var34 + 1.0;
                 }
 
-                var11 = true;
-                float var55 = var64.getU(0.0);
-                float var65 = var64.getU(8.0);
-                float var66 = var64.getV((1.0 - var43) * 16.0 * 0.5);
-                float var67 = var64.getV((1.0 - var45) * 16.0 * 0.5);
-                float var59 = var64.getV(8.0);
-                var3.brightness(var1.getLightColor(this.world, var41));
+                var12 = true;
+                float var55 = var61.getU(0.0);
+                float var69 = var61.getU(8.0);
+                float var70 = var61.getV((1.0 - var43) * 16.0 * 0.5);
+                float var71 = var61.getV((1.0 - var45) * 16.0 * 0.5);
+                float var59 = var61.getV(8.0);
+                var4.brightness(var1.getLightColor(this.world, var68));
                 float var60 = 1.0F;
-                var60 *= var61 < 2 ? var14 : var15;
-                var3.color(var13 * var60 * var5, var13 * var60 * var6, var13 * var60 * var7);
-                var3.vertex(var47, var32 + var43, var49, var55, var66);
-                var3.vertex(var51, var32 + var45, var53, var65, var67);
-                var3.vertex(var51, var32 + 0.0, var53, var65, var59);
-                var3.vertex(var47, var32 + 0.0, var49, var55, var59);
-                var3.vertex(var47, var32 + 0.0, var49, var55, var59);
-                var3.vertex(var51, var32 + 0.0, var53, var65, var59);
-                var3.vertex(var51, var32 + var45, var53, var65, var67);
-                var3.vertex(var47, var32 + var43, var49, var55, var66);
+                var60 *= var63 < 2 ? var15 : var16;
+                var4.color(var14 * var60 * var6, var14 * var60 * var7, var14 * var60 * var8);
+                var4.vertex(var47, var32 + var43, var49, var55, var70);
+                var4.vertex(var51, var32 + var45, var53, var69, var71);
+                var4.vertex(var51, var32 + 0.0, var53, var69, var59);
+                var4.vertex(var47, var32 + 0.0, var49, var55, var59);
+                var4.vertex(var47, var32 + 0.0, var49, var55, var59);
+                var4.vertex(var51, var32 + 0.0, var53, var69, var59);
+                var4.vertex(var51, var32 + var45, var53, var69, var71);
+                var4.vertex(var47, var32 + var43, var49, var55, var70);
             }
         }
 
-        this.minY = var16;
-        this.maxY = var18;
-        return var11;
+        this.minY = var17;
+        this.maxY = var19;
+        return var12;
+    }
+
+    @Override
+    public void tesselateAsItem(Block var1, int var2, float var3) {
     }
 
     private float getLiquidHeight(BlockPos var1, Material var2) {

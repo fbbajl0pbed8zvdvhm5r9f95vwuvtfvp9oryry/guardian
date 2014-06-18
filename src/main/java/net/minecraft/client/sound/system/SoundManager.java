@@ -5,6 +5,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.lang.reflect.ParameterizedType;
 import java.util.ArrayList;
@@ -28,6 +29,7 @@ import net.minecraft.client.sound.SoundPool;
 import net.minecraft.client.sound.instance.SoundInstance;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.Tickable;
+import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -56,7 +58,7 @@ public class SoundManager implements ResourceReloadListener, Tickable {
             try {
                 for (Resource var6 : var1.getResources(new Identifier(var3, "sounds.json"))) {
                     try {
-                        Map var7 = GSON.fromJson(new InputStreamReader(var6.asStream()), TYPE);
+                        Map var7 = this.loadContainers(var6.asStream());
 
                         for (Entry var9 : var7.entrySet()) {
                             this.register(new Identifier(var3, (String)var9.getKey()), (SoundList)var9.getValue());
@@ -70,45 +72,60 @@ public class SoundManager implements ResourceReloadListener, Tickable {
         }
     }
 
+    protected Map loadContainers(InputStream var1) {
+        try {
+            return GSON.fromJson(new InputStreamReader(var1), TYPE);
+        } finally {
+            IOUtils.closeQuietly(var1);
+        }
+    }
+
     private void register(Identifier var1, SoundList var2) {
+        boolean var4 = !this.registry.containsKey(var1);
         SoundPool var3;
-        if (this.registry.containsKey(var1) && !var2.isReplacable()) {
+        if (!var4 && !var2.isReplacable()) {
             var3 = (SoundPool)this.registry.get(var1);
         } else {
-            LOGGER.debug("Registered/replaced new sound event location {}", new Object[]{var1});
+            if (!var4) {
+                LOGGER.debug("Replaced sound event location {}", new Object[]{var1});
+            }
+
             var3 = new SoundPool(var1, 1.0, 1.0, var2.getCategory());
             this.registry.add(var3);
         }
 
-        for (SoundList__Sound var5 : var2.getSounds()) {
-            String var6 = var5.getName();
-            Identifier var7 = new Identifier(var6);
-            String var8 = var6.contains(":") ? var7.getNamespace() : var1.getNamespace();
-            SoundContainer var9;
-            switch (var5.getType()) {
+        for (SoundList__Sound var6 : var2.getSounds()) {
+            String var7 = var6.getName();
+            Identifier var8 = new Identifier(var7);
+            String var9 = var7.contains(":") ? var8.getNamespace() : var1.getNamespace();
+            SoundContainer var10;
+            switch (var6.getType()) {
                 case FILE:
-                    Identifier var10 = new Identifier(var8, "sounds/" + var7.getPath() + ".ogg");
+                    Identifier var11 = new Identifier(var9, "sounds/" + var8.getPath() + ".ogg");
+                    InputStream var12 = null;
 
                     try {
-                        this.resourceManager.getResource(var10);
-                    } catch (FileNotFoundException var12) {
-                        LOGGER.warn("File {} does not exist, cannot add it to event {}", var10, var1);
+                        var12 = this.resourceManager.getResource(var11).asStream();
+                    } catch (FileNotFoundException var18) {
+                        LOGGER.warn("File {} does not exist, cannot add it to event {}", var11, var1);
                         continue;
-                    } catch (IOException var13) {
-                        LOGGER.warn("Could not load sound file " + var10 + ", cannot add it to event " + var1, var13);
+                    } catch (IOException var19) {
+                        LOGGER.warn("Could not load sound file " + var11 + ", cannot add it to event " + var1, var19);
                         continue;
+                    } finally {
+                        IOUtils.closeQuietly(var12);
                     }
 
-                    var9 = new FileSoundContainer(new Sound(var10, var5.getPitch(), var5.getVolume(), var5.isStream()), var5.getWeight());
+                    var10 = new FileSoundContainer(new Sound(var11, var6.getPitch(), var6.getVolume(), var6.isStream()), var6.getWeight());
                     break;
                 case EVENT:
-                    var9 = new SoundManager__1935729(this, var8, var5);
+                    var10 = new SoundManager__1935729(this, var9, var6);
                     break;
                 default:
                     throw new IllegalStateException("IN YOU FACE");
             }
 
-            var3.add(var9);
+            var3.add(var10);
         }
     }
 

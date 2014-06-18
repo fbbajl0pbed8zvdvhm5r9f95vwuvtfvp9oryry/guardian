@@ -1,8 +1,6 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
-import java.util.HashMap;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -11,8 +9,6 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.block.state.property.EnumProperty;
-import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -24,7 +20,6 @@ import net.minecraft.world.WorldView;
 
 public class WallBlock extends Block {
     protected static final List MODEL_VARIANTS = Lists.newArrayList(
-        "inventory",
         "none",
         "n",
         "e",
@@ -79,24 +74,14 @@ public class WallBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(Direction var1, int var2) {
-        switch (WallBlock__Variant.byId(var2)) {
-            case MOSSY:
-                return Blocks.MOSSY_COBBLESTONE.getSprite(var1);
-            case NORMAL:
-            default:
-                return Blocks.COBBLESTONE.getSprite(var1);
-        }
+    public List getItemModelDefinitions(String var1) {
+        return Lists.newArrayList(var1, var1 + "_mossy");
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
-    }
-
-    @Override
-    public int getRenderType() {
-        return 3;
     }
 
     @Override
@@ -155,10 +140,10 @@ public class WallBlock extends Block {
     }
 
     @Override
-    public Box getCollisionShape(World var1, BlockPos var2) {
+    public Box getCollisionShape(World var1, BlockPos var2, BlockState var3) {
         this.updateShape(var1, var2);
         this.maxY = 1.5;
-        return super.getCollisionShape(var1, var2);
+        return super.getCollisionShape(var1, var2, var3);
     }
 
     public boolean shouldConnectTo(WorldView var1, BlockPos var2) {
@@ -181,13 +166,19 @@ public class WallBlock extends Block {
     }
 
     @Override
-    public int getDropItemMetadata(int var1) {
-        return var1;
+    public int getDropItemMetadata(BlockState var1) {
+        return ((WallBlock__Variant)var1.get(VARIANT)).getId();
     }
 
     @Override
-    protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, UP, NORTH, EAST, WEST, SOUTH, VARIANT);
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        return this.defaultState()
+            .set(UP, !var1.isAir(var2.up()))
+            .set(NORTH, this.shouldConnectTo(var1, var2.north()))
+            .set(EAST, this.shouldConnectTo(var1, var2.east()))
+            .set(SOUTH, this.shouldConnectTo(var1, var2.south()))
+            .set(WEST, this.shouldConnectTo(var1, var2.west()))
+            .set(VARIANT, WallBlock__Variant.byId(var3));
     }
 
     @Environment(EnvType.CLIENT)
@@ -196,28 +187,14 @@ public class WallBlock extends Block {
         return var3 == Direction.DOWN ? super.shouldRenderFace(var1, var2, var3) : true;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerSprites(SpriteRegistry var1) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        HashMap var4 = Maps.newHashMap();
-        var4.put(UP, !var1.isAir(var2.up()));
-        var4.put(NORTH, this.shouldConnectTo(var1, var2.north()));
-        var4.put(EAST, this.shouldConnectTo(var1, var2.east()));
-        var4.put(SOUTH, this.shouldConnectTo(var1, var2.south()));
-        var4.put(WEST, this.shouldConnectTo(var1, var2.west()));
-        var4.put(VARIANT, WallBlock__Variant.byId(var3));
-        return this.stateDefinition().get(var4);
-    }
-
-    @Environment(EnvType.CLIENT)
     @Override
     public int getMetadataFromState(BlockState var1) {
         return ((WallBlock__Variant)var1.get(VARIANT)).getId();
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, UP, NORTH, EAST, WEST, SOUTH, VARIANT);
     }
 }
 

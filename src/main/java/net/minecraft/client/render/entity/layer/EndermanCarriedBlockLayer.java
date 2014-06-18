@@ -29,6 +29,7 @@ public class EndermanCarriedBlockLayer implements EntityRenderLayer {
             GL11.glTranslatef(0.0F, 0.6875F, -0.75F);
             GL11.glRotatef(20.0F, 1.0F, 0.0F, 0.0F);
             GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
+            GL11.glTranslatef(0.25F, 0.1875F, 0.25F);
             float var11 = 0.5F;
             GL11.glScalef(-var11, -var11, var11);
             int var12 = var1.getLightLevel(var4);

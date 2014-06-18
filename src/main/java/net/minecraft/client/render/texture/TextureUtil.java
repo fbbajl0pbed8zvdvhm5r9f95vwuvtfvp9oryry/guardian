@@ -1,18 +1,22 @@
 package net.minecraft.client.render.texture;
 
 import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
 import java.nio.Buffer;
 import java.nio.IntBuffer;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.manager.ResourceManager;
+import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -23,7 +27,6 @@ public class TextureUtil {
     public static final int[] MISSING_DATA = MISSING_TEXTURE.getPixels();
     private static int textureMinFilter = -1;
     private static int textureMagFilter = -1;
-    private static float f_6587401 = -1.0F;
     private static final int[] MIPMAP_BUFFER;
 
     public static int genTextures() {
@@ -161,16 +164,12 @@ public class TextureUtil {
     }
 
     public static void prepare(int var0, int var1, int var2) {
-        prepare(var0, 0, var1, var2, 1.0F);
+        prepare(var0, 0, var1, var2);
     }
 
-    public static void prepare(int var0, int var1, int var2, int var3, float var4) {
+    public static void prepare(int var0, int var1, int var2, int var3) {
         deleteTextures(var0);
         bind(var0);
-        if (GLX.anisotropicFiltering) {
-            GL11.glTexParameterf(3553, 34046, var4);
-        }
-
         if (var1 > 0) {
             GL11.glTexParameteri(3553, 33085, var1);
             GL11.glTexParameterf(3553, 33082, 0.0F);
@@ -178,8 +177,8 @@ public class TextureUtil {
             GL11.glTexParameterf(3553, 34049, 0.0F);
         }
 
-        for (int var5 = 0; var5 <= var1; var5++) {
-            GL11.glTexImage2D(3553, var5, 6408, var2 >> var5, var3 >> var5, 0, 32993, 33639, (IntBuffer)null);
+        for (int var4 = 0; var4 <= var1; var4++) {
+            GL11.glTexImage2D(3553, var4, 6408, var2 >> var4, var3 >> var4, 0, 32993, 33639, (IntBuffer)null);
         }
     }
 
@@ -221,19 +220,15 @@ public class TextureUtil {
         setTextureFilter(var0, false);
     }
 
-    public static void m_6045122(boolean var0, boolean var1, float var2) {
+    public static void updateTextureFilter(boolean var0, boolean var1) {
         textureMinFilter = GL11.glGetTexParameteri(3553, 10241);
         textureMagFilter = GL11.glGetTexParameteri(3553, 10240);
-        f_6587401 = GL11.glGetTexParameterf(3553, 34046);
         setTextureFilter(var0, var1);
-        m_2067894(var2);
     }
 
     public static void resetTextureFilter() {
-        if (textureMinFilter >= 0 && textureMagFilter >= 0 && !(f_6587401 < 0.0F)) {
+        if (textureMinFilter >= 0 && textureMagFilter >= 0) {
             setTextureFilter(textureMinFilter, textureMagFilter);
-            m_2067894(f_6587401);
-            f_6587401 = -1.0F;
             textureMinFilter = -1;
             textureMagFilter = -1;
         }
@@ -242,10 +237,6 @@ public class TextureUtil {
     private static void setTextureFilter(int var0, int var1) {
         GL11.glTexParameteri(3553, 10241, var0);
         GL11.glTexParameteri(3553, 10240, var1);
-    }
-
-    private static void m_2067894(float var0) {
-        GL11.glTexParameterf(3553, 34046, var0);
     }
 
     private static void setTextureFilter(boolean var0, boolean var1) {
@@ -278,7 +269,7 @@ public class TextureUtil {
     }
 
     public static int[] getPixels(ResourceManager var0, Identifier var1) {
-        BufferedImage var2 = ImageIO.read(var0.getResource(var1).asStream());
+        BufferedImage var2 = readImage(var0.getResource(var1).asStream());
         int var3 = var2.getWidth();
         int var4 = var2.getHeight();
         int[] var5 = new int[var3 * var4];
@@ -286,53 +277,59 @@ public class TextureUtil {
         return var5;
     }
 
+    public static BufferedImage readImage(InputStream var0) {
+        try {
+            return ImageIO.read(var0);
+        } finally {
+            IOUtils.closeQuietly(var0);
+        }
+    }
+
     public static int[] getAnaglyphColors(int[] var0) {
         int[] var1 = new int[var0.length];
 
         for (int var2 = 0; var2 < var0.length; var2++) {
-            int var3 = var0[var2] >> 24 & 0xFF;
-            int var4 = var0[var2] >> 16 & 0xFF;
-            int var5 = var0[var2] >> 8 & 0xFF;
-            int var6 = var0[var2] & 0xFF;
-            int var7 = (var4 * 30 + var5 * 59 + var6 * 11) / 100;
-            int var8 = (var4 * 30 + var5 * 70) / 100;
-            int var9 = (var4 * 30 + var6 * 70) / 100;
-            var1[var2] = var3 << 24 | var7 << 16 | var8 << 8 | var9;
+            var1[var2] = getAnaglyphColor(var0[var2]);
         }
 
         return var1;
     }
 
-    public static int[] setTextureFrames(int[] var0, int var1, int var2, int var3) {
-        int var4 = var1 + 2 * var3;
+    public static int getAnaglyphColor(int var0) {
+        int var1 = var0 >> 24 & 0xFF;
+        int var2 = var0 >> 16 & 0xFF;
+        int var3 = var0 >> 8 & 0xFF;
+        int var4 = var0 & 0xFF;
+        int var5 = (var2 * 30 + var3 * 59 + var4 * 11) / 100;
+        int var6 = (var2 * 30 + var3 * 70) / 100;
+        int var7 = (var2 * 30 + var4 * 70) / 100;
+        return var1 << 24 | var5 << 16 | var6 << 8 | var7;
+    }
 
-        for (int var5 = var2 - 1; var5 >= 0; var5--) {
-            int var6 = var5 * var1;
-            int var7 = var3 + (var5 + var3) * var4;
+    public static void savePng(String var0, int var1, int var2, int var3, int var4) {
+        bind(var1);
+        GL11.glPixelStorei(3333, 1);
+        GL11.glPixelStorei(3317, 1);
 
-            for (int var8 = 0; var8 < var3; var8 += var1) {
-                int var9 = Math.min(var1, var3 - var8);
-                System.arraycopy(var0, var6 + var1 - var9, var0, var7 - var8 - var9, var9);
+        for (int var5 = 0; var5 <= var2; var5++) {
+            File var6 = new File(var0 + "_" + var5 + ".png");
+            int var7 = var3 >> var5;
+            int var8 = var4 >> var5;
+            int var9 = var7 * var8;
+            IntBuffer var10 = BufferUtils.createIntBuffer(var9);
+            int[] var11 = new int[var9];
+            GL11.glGetTexImage(3553, var5, 32993, 33639, var10);
+            var10.get(var11);
+            BufferedImage var12 = new BufferedImage(var7, var8, 2);
+            var12.setRGB(0, 0, var7, var8, var11, 0, var7);
+
+            try {
+                ImageIO.write(var12, "png", var6);
+                LOGGER.debug("Exported png to: {}", new Object[]{var6.getAbsolutePath()});
+            } catch (IOException var14) {
+                LOGGER.debug("Unable to write: ", var14);
             }
-
-            System.arraycopy(var0, var6, var0, var7, var1);
-
-            for (int var14 = 0; var14 < var3; var14 += var1) {
-                System.arraycopy(var0, var6, var0, var7 + var1 + var14, Math.min(var1, var3 - var14));
-            }
         }
-
-        for (int var10 = 0; var10 < var3; var10 += var2) {
-            int var12 = Math.min(var2, var3 - var10);
-            System.arraycopy(var0, (var3 + var2 - var12) * var4, var0, (var3 - var10 - var12) * var4, var4 * var12);
-        }
-
-        for (int var11 = 0; var11 < var3; var11 += var2) {
-            int var13 = Math.min(var2, var3 - var11);
-            System.arraycopy(var0, var3 * var4, var0, (var2 + var3 + var11) * var4, var4 * var13);
-        }
-
-        return var0;
     }
 
     public static void copyTextureValues(int[] var0, int var1, int var2) {

@@ -131,7 +131,7 @@ public class EndermanEntity extends MonsterEntity {
     }
 
     @Override
-    protected void serverTickAi() {
+    protected void mobAiTick() {
         if (this.isInWaterOrRain()) {
             this.takeDamage(DamageSource.DROWN, 1.0F);
         }
@@ -150,7 +150,7 @@ public class EndermanEntity extends MonsterEntity {
             }
         }
 
-        super.serverTickAi();
+        super.mobAiTick();
     }
 
     protected boolean teleport() {
@@ -308,7 +308,7 @@ public class EndermanEntity extends MonsterEntity {
         }
 
         boolean var3 = super.takeDamage(var1, var2);
-        if (var1.bypassesArmor() && this.random.nextInt(10) == 0) {
+        if (var1.bypassesArmor() && this.random.nextInt(10) != 0) {
             this.teleport();
         }
 

@@ -11,6 +11,7 @@ public class WanderAroundGoal extends Goal {
     private double targetZ;
     private double speed;
     private int interval;
+    private boolean shouldUpdateGoal;
 
     public WanderAroundGoal(PathFinderMobEntity var1, double var2) {
         this(var1, var2, 120);
@@ -25,12 +26,14 @@ public class WanderAroundGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        if (this.entity.getDespawnTimer() >= 100) {
-            return false;
-        }
+        if (!this.shouldUpdateGoal) {
+            if (this.entity.getDespawnTimer() >= 100) {
+                return false;
+            }
 
-        if (this.entity.getRandom().nextInt(this.interval) != 0) {
-            return false;
+            if (this.entity.getRandom().nextInt(this.interval) != 0) {
+                return false;
+            }
         }
 
         Vec3d var1 = TargetFinder.getTarget(this.entity, 10, 7);
@@ -41,6 +44,7 @@ public class WanderAroundGoal extends Goal {
         this.targetX = var1.x;
         this.targetY = var1.y;
         this.targetZ = var1.z;
+        this.shouldUpdateGoal = false;
         return true;
     }
 
@@ -52,6 +56,14 @@ public class WanderAroundGoal extends Goal {
     @Override
     public void start() {
         this.entity.getNavigation().moveTo(this.targetX, this.targetY, this.targetZ, this.speed);
+    }
+
+    public void updateGoal() {
+        this.shouldUpdateGoal = true;
+    }
+
+    public void setInterval(int var1) {
+        this.interval = var1;
     }
 }
 

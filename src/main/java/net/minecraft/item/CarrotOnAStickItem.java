@@ -35,7 +35,7 @@ public class CarrotOnAStickItem extends Item {
                 var1.takeDamageAndBreak(7, var3);
                 if (var1.size == 0) {
                     ItemStack var5 = new ItemStack(Items.FISHING_ROD);
-                    var5.setNbt(var1.nbt);
+                    var5.setNbt(var1.getNbt());
                     return var5;
                 }
             }

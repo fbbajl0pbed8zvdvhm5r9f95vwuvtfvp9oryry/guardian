@@ -1,11 +1,15 @@
 package net.minecraft.crafting;
 
 import net.minecraft.block.Blocks;
+import net.minecraft.block.DirtBlock__Variant;
+import net.minecraft.block.PrismarineBlock;
+import net.minecraft.block.QuartzBlock__Variant;
 import net.minecraft.block.SandBlock__Variant;
 import net.minecraft.block.SandstoneBlock__Type;
 import net.minecraft.block.StoneBlock__Variant;
 import net.minecraft.block.StoneSlabBlock__Variant;
 import net.minecraft.block.StonebrickBlock;
+import net.minecraft.item.DyeColor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 
@@ -26,9 +30,19 @@ public class BlockRecipes {
             new ItemStack(Blocks.STONE_SLAB, 1, StoneSlabBlock__Variant.SAND.getId())
         );
         var1.registerShaped(
-            new ItemStack(Blocks.QUARTZ_BLOCK, 1, 1), "#", "#", '#', new ItemStack(Blocks.STONE_SLAB, 1, StoneSlabBlock__Variant.QUARTZ.getId())
+            new ItemStack(Blocks.QUARTZ_BLOCK, 1, QuartzBlock__Variant.CHISELED.getId()),
+            "#",
+            "#",
+            '#',
+            new ItemStack(Blocks.STONE_SLAB, 1, StoneSlabBlock__Variant.QUARTZ.getId())
         );
-        var1.registerShaped(new ItemStack(Blocks.QUARTZ_BLOCK, 2, 2), "#", "#", '#', new ItemStack(Blocks.QUARTZ_BLOCK, 1, 0));
+        var1.registerShaped(
+            new ItemStack(Blocks.QUARTZ_BLOCK, 2, QuartzBlock__Variant.LINES_Y.getId()),
+            "#",
+            "#",
+            '#',
+            new ItemStack(Blocks.QUARTZ_BLOCK, 1, QuartzBlock__Variant.DEFAULT.getId())
+        );
         var1.registerShaped(new ItemStack(Blocks.STONE_BRICKS, 4), "##", "##", '#', new ItemStack(Blocks.STONE, 1, StoneBlock__Variant.STONE.getId()));
         var1.registerShaped(
             new ItemStack(Blocks.STONE_BRICKS, 1, StonebrickBlock.CHISELED_ID),
@@ -56,6 +70,15 @@ public class BlockRecipes {
             Blocks.COBBLESTONE
         );
         var1.registerShaped(
+            new ItemStack(Blocks.DIRT, 4, DirtBlock__Variant.COARSE_DIRT.getId()),
+            "DG",
+            "GD",
+            'D',
+            new ItemStack(Blocks.DIRT, 1, DirtBlock__Variant.DIRT.getId()),
+            'G',
+            Blocks.GRAVEL
+        );
+        var1.registerShaped(
             new ItemStack(Blocks.STONE, 4, StoneBlock__Variant.DIORITE_SMOOTH.getId()),
             "SS",
             "SS",
@@ -76,6 +99,19 @@ public class BlockRecipes {
             'S',
             new ItemStack(Blocks.STONE, 1, StoneBlock__Variant.ANDESITE.getId())
         );
+        var1.registerShaped(new ItemStack(Blocks.PRISMARINE, 1, PrismarineBlock.ROUGH_VARIANT), "SS", "SS", 'S', Items.PRISMARINE_SHARD);
+        var1.registerShaped(new ItemStack(Blocks.PRISMARINE, 1, PrismarineBlock.BRICKS_VARIANT), "SSS", "SSS", "SSS", 'S', Items.PRISMARINE_SHARD);
+        var1.registerShaped(
+            new ItemStack(Blocks.PRISMARINE, 1, PrismarineBlock.DARK_VARIANT),
+            "SSS",
+            "SIS",
+            "SSS",
+            'S',
+            Items.PRISMARINE_SHARD,
+            'I',
+            new ItemStack(Items.DYE, 1, DyeColor.BLACK.getMetadata())
+        );
+        var1.registerShaped(new ItemStack(Blocks.SEA_LANTERN, 1, 0), "SCS", "CCC", "SCS", 'S', Items.PRISMARINE_SHARD, 'C', Items.PRISMARINE_CRYSTALS);
     }
 }
 

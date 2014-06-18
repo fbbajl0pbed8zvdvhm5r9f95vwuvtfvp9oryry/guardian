@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleManager;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.entity.Entity;
 import net.minecraft.item.DyeItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
@@ -47,7 +48,7 @@ public class FireworksParticles__Starter extends Particle {
     }
 
     @Override
-    public void render(Tesselator var1, float var2, float var3, float var4, float var5, float var6, float var7) {
+    public void render(Tesselator var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
     }
 
     @Override

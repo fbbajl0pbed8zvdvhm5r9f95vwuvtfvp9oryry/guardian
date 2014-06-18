@@ -1,8 +1,6 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -11,20 +9,16 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.EnumProperty;
-import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.render.texture.SpriteRegistry;
+import net.minecraft.block.state.property.Property;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldView;
 
 public abstract class WoodenSlabBlock extends SlabBlock {
-    private static final List SINGLE_MODEL_VARIANTS = Lists.newArrayList(
-        "oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "oak_upper", "spruce_upper", "birch_upper", "jungle_upper", "acacia_upper", "dark_oak_upper"
-    );
-    private static final List DOUBLE_MODEL_VARIANTS = Lists.newArrayList("oak", "spruce", "birch", "jungle", "acacia", "dark_oak");
+    private static final List SINGLE_MODEL_VARIANTS = Lists.newArrayList("lower", "upper");
+    private static final List DOUBLE_MODEL_VARIANTS = Lists.newArrayList("normal");
     private static final EnumProperty VARIANT = EnumProperty.of("variant", PlanksBlock__Variant.class);
 
     public WoodenSlabBlock() {
@@ -34,28 +28,43 @@ public abstract class WoodenSlabBlock extends SlabBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(Direction var1, int var2) {
-        return Blocks.PLANKS.getSprite(var1, var2 & 7);
-    }
-
-    @Override
     public List getModelVariants() {
         return this.isDouble() ? DOUBLE_MODEL_VARIANTS : SINGLE_MODEL_VARIANTS;
     }
 
     @Override
-    public Item getDropItem(int var1, Random var2, int var3) {
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
         return Item.byBlock(Blocks.WOODEN_SLAB);
     }
 
     @Override
-    protected ItemStack getSilkTouchDrop(int var1) {
-        return new ItemStack(Item.byBlock(Blocks.WOODEN_SLAB), 2, var1 & 7);
+    protected ItemStack getSilkTouchDrop(BlockState var1) {
+        return new ItemStack(Item.byBlock(Blocks.WOODEN_SLAB), 2, ((PlanksBlock__Variant)var1.get(VARIANT)).getId());
     }
 
     @Override
     public String getName(int var1) {
         return super.getTranslationKey() + "." + PlanksBlock__Variant.byId(var1).getName();
+    }
+
+    @Override
+    public Property getVariantProperty() {
+        return VARIANT;
+    }
+
+    @Override
+    public Object getVariant(ItemStack var1) {
+        return PlanksBlock__Variant.byId(var1.getMetadata() & 7);
+    }
+
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        BlockState var4 = this.defaultState().set(VARIANT, PlanksBlock__Variant.byId(var3 & 7));
+        if (!this.isDouble()) {
+            var4 = var4.set(HALF, (var3 & 8) == 0 ? SlabBlock__Half.BOTTOM : SlabBlock__Half.TOP);
+        }
+
+        return var4;
     }
 
     @Environment(EnvType.CLIENT)
@@ -68,24 +77,6 @@ public abstract class WoodenSlabBlock extends SlabBlock {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerSprites(SpriteRegistry var1) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        HashMap var4 = Maps.newHashMap();
-        var4.put(VARIANT, PlanksBlock__Variant.byId(var3 & 7));
-        if (!this.isDouble()) {
-            var4.put(HALF, (var3 & 8) == 0 ? SlabBlock__Half.BOTTOM : SlabBlock__Half.TOP);
-        }
-
-        return this.stateDefinition().get(var4);
-    }
-
-    @Environment(EnvType.CLIENT)
     @Override
     public int getMetadataFromState(BlockState var1) {
         int var2 = 0;
@@ -100,6 +91,11 @@ public abstract class WoodenSlabBlock extends SlabBlock {
     @Override
     protected StateDefinition createStateDefinition() {
         return this.isDouble() ? new StateDefinition(this, VARIANT) : new StateDefinition(this, HALF, VARIANT);
+    }
+
+    @Override
+    public int getDropItemMetadata(BlockState var1) {
+        return ((PlanksBlock__Variant)var1.get(VARIANT)).getId();
     }
 }
 

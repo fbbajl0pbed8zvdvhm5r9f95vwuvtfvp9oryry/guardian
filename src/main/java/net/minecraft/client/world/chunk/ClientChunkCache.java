@@ -93,6 +93,11 @@ public class ClientChunkCache implements ChunkSource {
     }
 
     @Override
+    public boolean populateChunkAfterTerrain(ChunkSource var1, WorldChunk var2, int var3, int var4) {
+        return false;
+    }
+
+    @Override
     public String getDebugInfo() {
         return "MultiplayerChunkCache: " + this.chunksByPos.size() + ", " + this.chunks.size();
     }
@@ -113,7 +118,7 @@ public class ClientChunkCache implements ChunkSource {
     }
 
     @Override
-    public void placeStructures(int var1, int var2) {
+    public void placeStructures(WorldChunk var1, int var2, int var3) {
     }
 
     @Override

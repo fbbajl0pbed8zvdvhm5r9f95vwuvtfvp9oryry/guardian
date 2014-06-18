@@ -12,6 +12,7 @@ import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.packet.c2s.play.SignUpdateC2SPacket;
+import net.minecraft.text.LiteralText;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
 
@@ -70,14 +71,16 @@ public class SignEditScreen extends Screen {
             this.row = this.row + 1 & 3;
         }
 
-        if (var2 == 14 && this.sign.lines[this.row].length() > 0) {
-            this.sign.lines[this.row] = this.sign.lines[this.row].substring(0, this.sign.lines[this.row].length() - 1);
+        String var3 = this.sign.lines[this.row].getString();
+        if (var2 == 14 && var3.length() > 0) {
+            var3 = var3.substring(0, var3.length() - 1);
         }
 
-        if (SharedConstants.isValidChatChar(var1) && this.sign.lines[this.row].length() < 15) {
-            this.sign.lines[this.row] = this.sign.lines[this.row] + var1;
+        if (SharedConstants.isValidChatChar(var1) && this.textRenderer.getWidth(var3 + var1) <= 90) {
+            var3 = var3 + var1;
         }
 
+        this.sign.lines[this.row] = new LiteralText(var3);
         if (var2 == 1) {
             this.buttonClicked(this.doneButton);
         }

@@ -8,7 +8,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.DirtBlock;
+import net.minecraft.block.DirtBlock__Variant;
+import net.minecraft.block.StoneBlock;
+import net.minecraft.block.StoneBlock__Variant;
 import net.minecraft.block.material.MapColor;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.network.packet.Packet;
@@ -95,70 +100,73 @@ public class FilledMapItem extends NetworkSyncedItem {
                                     int var29 = var20 + var21 * 231871;
                                     var29 = var29 * var29 * 31287121 + var29 * 11;
                                     if ((var29 >> 20 & 1) == 0) {
-                                        var22.add(Blocks.DIRT.getMapColor(0), 10);
+                                        var22.add(
+                                            Blocks.DIRT.getMapColor(Blocks.DIRT.stateDefinition().any().set(DirtBlock.VARIANT, DirtBlock__Variant.DIRT)), 10
+                                        );
                                     } else {
-                                        var22.add(Blocks.STONE.getMapColor(0), 100);
+                                        var22.add(
+                                            Blocks.STONE.getMapColor(Blocks.STONE.stateDefinition().any().set(StoneBlock.VARIANT, StoneBlock__Variant.STONE)),
+                                            100
+                                        );
                                     }
 
                                     var27 = 100.0;
                                 } else {
-                                    for (int var38 = 0; var38 < var4; var38++) {
+                                    for (int var37 = 0; var37 < var4; var37++) {
                                         for (int var30 = 0; var30 < var4; var30++) {
-                                            int var31 = var23.getHeight(var38 + var24, var30 + var25) + 1;
-                                            Block var32 = Blocks.AIR;
-                                            int var33 = 0;
+                                            int var31 = var23.getHeight(var37 + var24, var30 + var25) + 1;
+                                            BlockState var32 = Blocks.AIR.stateDefinition().any();
                                             if (var31 > 1) {
                                                 do {
-                                                    var32 = var23.getBlock(var38 + var24, --var31, var30 + var25);
-                                                    var33 = var23.getBlockMetadata(var38 + var24, var31, var30 + var25);
-                                                } while (var32.getMapColor(var33) == MapColor.AIR && var31 > 0);
+                                                    var32 = var23.getBlockState(new BlockPos(var37 + var24, --var31, var30 + var25));
+                                                } while (var32.getBlock().getMapColor(var32) == MapColor.AIR && var31 > 0);
 
-                                                if (var31 > 0 && var32.getMaterial().isLiquid()) {
-                                                    int var34 = var31 - 1;
+                                                if (var31 > 0 && var32.getBlock().getMaterial().isLiquid()) {
+                                                    int var33 = var31 - 1;
 
-                                                    Block var35;
+                                                    Block var34;
                                                     do {
-                                                        var35 = var23.getBlock(var38 + var24, var34--, var30 + var25);
+                                                        var34 = var23.getBlock(var37 + var24, var33--, var30 + var25);
                                                         var26++;
-                                                    } while (var34 > 0 && var35.getMaterial().isLiquid());
+                                                    } while (var33 > 0 && var34.getMaterial().isLiquid());
                                                 }
                                             }
 
                                             var27 += (double)var31 / (var4 * var4);
-                                            var22.add(var32.getMapColor(var33));
+                                            var22.add(var32.getBlock().getMapColor(var32));
                                         }
                                     }
                                 }
 
                                 var26 /= var4 * var4;
-                                double var39 = (var27 - var14) * 4.0 / (var4 + 4) + ((var11 + var16 & 1) - 0.5) * 0.4;
-                                byte var41 = 1;
-                                if (var39 > 0.6) {
-                                    var41 = 2;
+                                double var38 = (var27 - var14) * 4.0 / (var4 + 4) + ((var11 + var16 & 1) - 0.5) * 0.4;
+                                byte var40 = 1;
+                                if (var38 > 0.6) {
+                                    var40 = 2;
                                 }
 
-                                if (var39 < -0.6) {
-                                    var41 = 0;
+                                if (var38 < -0.6) {
+                                    var40 = 0;
                                 }
 
-                                MapColor var42 = Iterables.getFirst(Multisets.copyHighestCountFirst(var22), MapColor.AIR);
-                                if (var42 == MapColor.WATER) {
-                                    var39 = var26 * 0.1 + (var11 + var16 & 1) * 0.2;
-                                    var41 = 1;
-                                    if (var39 < 0.5) {
-                                        var41 = 2;
+                                MapColor var41 = Iterables.getFirst(Multisets.copyHighestCountFirst(var22), MapColor.AIR);
+                                if (var41 == MapColor.WATER) {
+                                    var38 = var26 * 0.1 + (var11 + var16 & 1) * 0.2;
+                                    var40 = 1;
+                                    if (var38 < 0.5) {
+                                        var40 = 2;
                                     }
 
-                                    if (var39 > 0.9) {
-                                        var41 = 0;
+                                    if (var38 > 0.9) {
+                                        var40 = 0;
                                     }
                                 }
 
                                 var14 = var27;
                                 if (var16 >= 0 && var17 * var17 + var18 * var18 < var9 * var9 && (!var19 || (var11 + var16 & 1) != 0)) {
-                                    byte var43 = var3.colors[var11 + var16 * 128];
-                                    byte var44 = (byte)(var42.id * 4 + var41);
-                                    if (var43 != var44) {
+                                    byte var42 = var3.colors[var11 + var16 * 128];
+                                    byte var43 = (byte)(var41.id * 4 + var40);
+                                    if (var42 != var43) {
                                         if (var12 > var16) {
                                             var12 = var16;
                                         }
@@ -167,7 +175,7 @@ public class FilledMapItem extends NetworkSyncedItem {
                                             var13 = var16;
                                         }
 
-                                        var3.colors[var11 + var16 * 128] = var44;
+                                        var3.colors[var11 + var16 * 128] = var43;
                                     }
                                 }
                             }

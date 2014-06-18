@@ -2,6 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.Entity;
@@ -17,6 +18,17 @@ public abstract class MobRenderer extends LivingEntityRenderer {
 
     protected boolean shouldRenderNameTag(MobEntity var1) {
         return super.shouldRenderNameTag(var1) && (var1.shouldShowNameTag() || var1.hasCustomName() && var1 == this.dispatcher.targetEntity);
+    }
+
+    public boolean shouldRender(MobEntity var1, Culler var2, double var3, double var5, double var7) {
+        if (super.shouldRender(var1, var2, var3, var5, var7)) {
+            return true;
+        } else if (var1.isLeashed() && var1.getLeashHolder() != null) {
+            Entity var9 = var1.getLeashHolder();
+            return var2.isVisible(var9.getShape());
+        } else {
+            return false;
+        }
     }
 
     public void render(MobEntity var1, double var2, double var4, double var6, float var8, float var9) {

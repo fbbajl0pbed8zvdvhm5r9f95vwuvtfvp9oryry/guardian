@@ -1,8 +1,6 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -11,8 +9,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.block.state.property.EnumProperty;
-import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.render.texture.SpriteRegistry;
+import net.minecraft.block.state.property.Property;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.vehicle.CommandBlockMinecartEntity;
@@ -42,8 +39,6 @@ public class DetectorRailBlock extends AbstractRailBlock {
     );
     protected static final EnumProperty SHAPE = EnumProperty.of("shape", AbstractRailBlock__Shape.class, new DetectorRailBlock__7959686());
     private static final BooleanProperty POWERED = BooleanProperty.of("powered");
-    @Environment(EnvType.CLIENT)
-    private Sprite[] sprites;
 
     public DetectorRailBlock() {
         super(true);
@@ -61,41 +56,43 @@ public class DetectorRailBlock extends AbstractRailBlock {
     }
 
     @Override
-    public void onEntityCollision(World var1, BlockPos var2, Entity var3) {
+    public void onEntityCollision(World var1, BlockPos var2, BlockState var3, Entity var4) {
         if (!var1.isClient) {
-            int var4 = var1.getBlockMetadata(var2);
-            if ((var4 & 8) == 0) {
-                this.updateOutputState(var1, var2, var4);
+            if (!(Boolean)var3.get(POWERED)) {
+                this.updateOutputState(var1, var2, var3);
             }
         }
     }
 
     @Override
-    public void tick(World var1, BlockPos var2, Random var3) {
+    public void randomTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+    }
+
+    @Override
+    public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
         if (!var1.isClient) {
-            int var4 = var1.getBlockMetadata(var2);
-            if ((var4 & 8) != 0) {
-                this.updateOutputState(var1, var2, var4);
+            if ((Boolean)var3.get(POWERED)) {
+                this.updateOutputState(var1, var2, var3);
             }
         }
     }
 
     @Override
-    public int getSignal(WorldView var1, BlockPos var2, Direction var3) {
-        return (var1.getBlockMetadata(var2) & 8) != 0 ? 15 : 0;
+    public int getSignal(WorldView var1, BlockPos var2, BlockState var3, Direction var4) {
+        return var3.get(POWERED) ? 15 : 0;
     }
 
     @Override
-    public int getDirectSignal(WorldView var1, BlockPos var2, Direction var3) {
-        if ((var1.getBlockMetadata(var2) & 8) == 0) {
+    public int getDirectSignal(WorldView var1, BlockPos var2, BlockState var3, Direction var4) {
+        if (!(Boolean)var3.get(POWERED)) {
             return 0;
         } else {
-            return var3 == Direction.UP ? 15 : 0;
+            return var4 == Direction.UP ? 15 : 0;
         }
     }
 
-    private void updateOutputState(World var1, BlockPos var2, int var3) {
-        boolean var4 = (var3 & 8) != 0;
+    private void updateOutputState(World var1, BlockPos var2, BlockState var3) {
+        boolean var4 = (Boolean)var3.get(POWERED);
         boolean var5 = false;
         float var6 = 0.125F;
         List var7 = var1.getEntitiesOfType(
@@ -107,14 +104,14 @@ public class DetectorRailBlock extends AbstractRailBlock {
         }
 
         if (var5 && !var4) {
-            var1.setBlockMetadata(var2, var3 | 8, 3);
+            var1.setBlockState(var2, var3.set(POWERED, true), 3);
             var1.updateNeighbors(var2, this);
             var1.updateNeighbors(var2.down(), this);
             var1.notifyRegionChanged(var2, var2);
         }
 
         if (!var5 && var4) {
-            var1.setBlockMetadata(var2, var3 & 7, 3);
+            var1.setBlockState(var2, var3.set(POWERED, false), 3);
             var1.updateNeighbors(var2, this);
             var1.updateNeighbors(var2.down(), this);
             var1.notifyRegionChanged(var2, var2);
@@ -128,9 +125,14 @@ public class DetectorRailBlock extends AbstractRailBlock {
     }
 
     @Override
-    public void onAdded(World var1, BlockPos var2) {
-        super.onAdded(var1, var2);
-        this.updateOutputState(var1, var2, var1.getBlockMetadata(var2));
+    public void onAdded(World var1, BlockPos var2, BlockState var3) {
+        super.onAdded(var1, var2, var3);
+        this.updateOutputState(var1, var2, var3);
+    }
+
+    @Override
+    public Property getShapeProperty() {
+        return SHAPE;
     }
 
     @Override
@@ -139,24 +141,24 @@ public class DetectorRailBlock extends AbstractRailBlock {
     }
 
     @Override
-    public int getAnalogSignal(World var1, BlockPos var2, int var3) {
+    public int getAnalogSignal(World var1, BlockPos var2) {
         if ((var1.getBlockMetadata(var2) & 8) > 0) {
-            float var4 = 0.125F;
-            List var5 = var1.getEntitiesOfType(
+            float var3 = 0.125F;
+            List var4 = var1.getEntitiesOfType(
                 CommandBlockMinecartEntity.class,
-                new Box(var2.getX() + var4, var2.getY(), var2.getZ() + var4, var2.getX() + 1 - var4, var2.getY() + 1 - var4, var2.getZ() + 1 - var4)
+                new Box(var2.getX() + var3, var2.getY(), var2.getZ() + var3, var2.getX() + 1 - var3, var2.getY() + 1 - var3, var2.getZ() + 1 - var3)
             );
-            if (var5.size() > 0) {
-                return ((CommandBlockMinecartEntity)var5.get(0)).getCommandExecutor().getSuccessCount();
+            if (var4.size() > 0) {
+                return ((CommandBlockMinecartEntity)var4.get(0)).getCommandExecutor().getSuccessCount();
             }
 
-            List var6 = var1.getEntitiesOfType(
+            List var5 = var1.getEntitiesOfType(
                 MinecartEntity.class,
-                new Box(var2.getX() + var4, var2.getY(), var2.getZ() + var4, var2.getX() + 1 - var4, var2.getY() + 1 - var4, var2.getZ() + 1 - var4),
+                new Box(var2.getX() + var3, var2.getY(), var2.getZ() + var3, var2.getX() + 1 - var3, var2.getY() + 1 - var3, var2.getZ() + 1 - var3),
                 EntityFilter.INVENTORY
             );
-            if (var6.size() > 0) {
-                return InventoryMenu.getAnalogSignal((Inventory)var6.get(0));
+            if (var5.size() > 0) {
+                return InventoryMenu.getAnalogSignal((Inventory)var5.get(0));
             }
         }
 
@@ -165,38 +167,15 @@ public class DetectorRailBlock extends AbstractRailBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void registerSprites(SpriteRegistry var1) {
-        this.sprites = new Sprite[2];
-        this.sprites[0] = var1.registerSprite(this.getSpriteName());
-        this.sprites[1] = var1.registerSprite(this.getSpriteName() + "_powered");
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Sprite getSprite(Direction var1, int var2) {
-        return (var2 & 8) != 0 ? this.sprites[1] : this.sprites[0];
-    }
-
-    @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
     }
 
     @Override
-    protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, SHAPE, POWERED);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
     public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        HashMap var4 = Maps.newHashMap();
-        var4.put(SHAPE, AbstractRailBlock__Shape.byId(var3 & 7));
-        var4.put(POWERED, (var3 & 8) > 0);
-        return this.stateDefinition().get(var4);
+        return this.defaultState().set(SHAPE, AbstractRailBlock__Shape.byId(var3 & 7)).set(POWERED, (var3 & 8) > 0);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getMetadataFromState(BlockState var1) {
         int var2 = 0;
@@ -206,6 +185,11 @@ public class DetectorRailBlock extends AbstractRailBlock {
         }
 
         return var2;
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, SHAPE, POWERED);
     }
 }
 

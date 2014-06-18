@@ -1,41 +1,24 @@
 package net.minecraft.block;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-
 public enum PlanksBlock__Variant {
-    OAK(0, "oak", "oak", "oak"),
-    SPRUCE(1, "spruce", "spruce", "spruce"),
-    BIRCH(2, "birch", "birch", "birch"),
-    JUNGLE(3, "jungle", "jungle", "jungle"),
-    ACACIA(4, "acacia", "acacia", "acacia"),
-    DARK_OAK(5, "big_oak", "roofed_oak", "big_oak");
+    OAK(0, "oak"),
+    SPRUCE(1, "spruce"),
+    BIRCH(2, "birch"),
+    JUNGLE(3, "jungle"),
+    ACACIA(4, "acacia"),
+    DARK_OAK(5, "big_oak");
 
     private static final PlanksBlock__Variant[] BY_ID = new PlanksBlock__Variant[values().length];
     private final int id;
-    private final String key;
-    private final String treeType;
     private final String name;
 
-    PlanksBlock__Variant(int var3, String var4, String var5, String var6) {
+    PlanksBlock__Variant(int var3, String var4) {
         this.id = var3;
-        this.key = var4;
-        this.treeType = var5;
-        this.name = var6;
+        this.name = var4;
     }
 
     public int getId() {
         return this.id;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public String getKey() {
-        return this.key;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public String getTreeType() {
-        return this.treeType;
     }
 
     public String getName() {

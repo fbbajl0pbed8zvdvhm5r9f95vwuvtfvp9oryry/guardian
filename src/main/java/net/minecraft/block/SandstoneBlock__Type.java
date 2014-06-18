@@ -1,31 +1,21 @@
 package net.minecraft.block;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-
 public enum SandstoneBlock__Type {
-    DEFAULT(0, "normal", "default"),
-    CHISELED(1, "carved", "chiseled"),
-    SMOOTH(2, "smooth", "smooth");
+    DEFAULT(0, "default"),
+    CHISELED(1, "chiseled"),
+    SMOOTH(2, "smooth");
 
     private static final SandstoneBlock__Type[] BY_ID = new SandstoneBlock__Type[values().length];
     private final int id;
-    private final String key;
     private final String name;
 
-    SandstoneBlock__Type(int var3, String var4, String var5) {
+    SandstoneBlock__Type(int var3, String var4) {
         this.id = var3;
-        this.key = var4;
-        this.name = var5;
+        this.name = var4;
     }
 
     public int getId() {
         return this.id;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public String getKey() {
-        return this.key;
     }
 
     public String getName() {

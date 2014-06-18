@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.StonebrickBlock;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.FishItem__Type;
 import net.minecraft.item.Item;
@@ -29,6 +30,9 @@ public class SmeltingManager {
         this.register(Items.BEEF, new ItemStack(Items.COOKED_BEEF), 0.35F);
         this.register(Items.CHICKEN, new ItemStack(Items.COOKED_CHICKEN), 0.35F);
         this.register(Blocks.COBBLESTONE, new ItemStack(Blocks.STONE), 0.1F);
+        this.register(
+            new ItemStack(Blocks.STONE_BRICKS, 1, StonebrickBlock.DEFAULT_ID), new ItemStack(Blocks.STONE_BRICKS, 1, StonebrickBlock.CRACKED_ID), 0.1F
+        );
         this.register(Items.CLAY_BALL, new ItemStack(Items.BRICK), 0.3F);
         this.register(Blocks.CLAY, new ItemStack(Blocks.HARDENED_CLAY), 0.35F);
         this.register(Blocks.CACTUS, new ItemStack(Items.DYE, 1, DyeColor.GREEN.getMetadata()), 0.2F);
@@ -37,6 +41,7 @@ public class SmeltingManager {
         this.register(Blocks.EMERALD_ORE, new ItemStack(Items.EMERALD), 1.0F);
         this.register(Items.POTATO, new ItemStack(Items.BAKED_POTATO), 0.35F);
         this.register(Blocks.NETHERRACK, new ItemStack(Items.NETHERBRICK), 0.1F);
+        this.register(new ItemStack(Blocks.SPONGE, 1, 1), new ItemStack(Blocks.SPONGE, 1, 0), 0.15F);
 
         for (FishItem__Type var4 : FishItem__Type.values()) {
             if (var4.canBeCooked()) {

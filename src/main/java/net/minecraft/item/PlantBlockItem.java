@@ -3,8 +3,6 @@ package net.minecraft.item;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.util.math.Direction;
 
 public class PlantBlockItem extends BlockItem {
     private final Block block;
@@ -23,12 +21,6 @@ public class PlantBlockItem extends BlockItem {
     @Override
     public int getDisplayColor(ItemStack var1, int var2) {
         return this.block.getColor(var1.getMetadata());
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Sprite getSprite(int var1) {
-        return this.block.getSprite(Direction.DOWN, var1);
     }
 
     @Override

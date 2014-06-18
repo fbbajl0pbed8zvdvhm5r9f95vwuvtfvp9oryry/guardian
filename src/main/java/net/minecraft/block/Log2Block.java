@@ -1,16 +1,13 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Iterables;
-import com.google.common.collect.Maps;
-import java.util.HashMap;
+import com.google.common.collect.Lists;
+import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.EnumProperty;
-import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -18,7 +15,27 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldView;
 
 public class Log2Block extends AbstractLogBlock {
+    private static final List MODEL_VARIANTS = Lists.newArrayList("upright", "side_n", "side_e", "all_bark");
+    private static final ArrayList MODEL_DEFINITIONS = Lists.newArrayList("acacia_log", "dark_oak_log");
     public static final EnumProperty VARIANT = EnumProperty.of("variant", PlanksBlock__Variant.class, new Log2Block__4675472());
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getItemModelDefinitions(String var1) {
+        return MODEL_DEFINITIONS;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelDefinitions() {
+        return MODEL_DEFINITIONS;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
+    }
 
     @Environment(EnvType.CLIENT)
     @Override
@@ -27,42 +44,26 @@ public class Log2Block extends AbstractLogBlock {
         var3.add(new ItemStack(var1, 1, PlanksBlock__Variant.DARK_OAK.getId() - 4));
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerSprites(SpriteRegistry var1) {
-        this.sideSprites = new Sprite[VARIANT.values().size()];
-        this.topSprites = new Sprite[this.sideSprites.length];
-
-        for (int var2 = 0; var2 < this.sideSprites.length; var2++) {
-            PlanksBlock__Variant var3 = Iterables.get(VARIANT.values(), var2);
-            this.sideSprites[var2] = var1.registerSprite(this.getSpriteName() + "_" + var3.getKey());
-            this.topSprites[var2] = var1.registerSprite(this.getSpriteName() + "_" + var3.getKey() + "_top");
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        HashMap var4 = Maps.newHashMap();
-        var4.put(VARIANT, PlanksBlock__Variant.byId((var3 & 3) + 4));
+        BlockState var4 = this.defaultState().set(VARIANT, PlanksBlock__Variant.byId((var3 & 3) + 4));
         switch (var3 & 12) {
             case 0:
-                var4.put(LOG_AXIS, AbstractLogBlock__LogAxis.Y);
+                var4 = var4.set(LOG_AXIS, AbstractLogBlock__LogAxis.Y);
                 break;
             case 4:
-                var4.put(LOG_AXIS, AbstractLogBlock__LogAxis.X);
+                var4 = var4.set(LOG_AXIS, AbstractLogBlock__LogAxis.X);
                 break;
             case 8:
-                var4.put(LOG_AXIS, AbstractLogBlock__LogAxis.Z);
+                var4 = var4.set(LOG_AXIS, AbstractLogBlock__LogAxis.Z);
                 break;
             default:
-                var4.put(LOG_AXIS, AbstractLogBlock__LogAxis.NONE);
+                var4 = var4.set(LOG_AXIS, AbstractLogBlock__LogAxis.NONE);
         }
 
-        return this.stateDefinition().get(var4);
+        return var4;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getMetadataFromState(BlockState var1) {
         int var2 = 0;
@@ -87,6 +88,16 @@ public class Log2Block extends AbstractLogBlock {
     @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, VARIANT, LOG_AXIS);
+    }
+
+    @Override
+    protected ItemStack getSilkTouchDrop(BlockState var1) {
+        return new ItemStack(Item.byBlock(this), 1, ((PlanksBlock__Variant)var1.get(VARIANT)).getId() + 4);
+    }
+
+    @Override
+    public int getDropItemMetadata(BlockState var1) {
+        return ((PlanksBlock__Variant)var1.get(VARIANT)).getId();
     }
 }
 

@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.living.mob.MobEntity;
 
 public class SwimGoal extends Goal {
@@ -8,7 +9,7 @@ public class SwimGoal extends Goal {
     public SwimGoal(MobEntity var1) {
         this.entity = var1;
         this.setControls(4);
-        var1.getNavigation().setCanSwim(true);
+        ((GroundPathNavigation)var1.getNavigation()).setCanFloat(true);
     }
 
     @Override

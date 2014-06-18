@@ -12,6 +12,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.enchantment.ProtectionEnchantment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.PrimedTntEntity;
@@ -83,11 +84,11 @@ public class Explosion {
 
                         while (var14 > 0.0F) {
                             BlockPos var22 = new BlockPos(var15, var17, var19);
-                            Block var23 = this.world.getBlock(var22);
-                            if (var23.getMaterial() != Material.AIR) {
+                            BlockState var23 = this.world.getBlockState(var22);
+                            if (var23.getBlock().getMaterial() != Material.AIR) {
                                 float var24 = this.source != null
                                     ? this.source.getBlastResistance(this, this.world, var22, var23)
-                                    : var23.getBlastResistance(null);
+                                    : var23.getBlock().getBlastResistance(null);
                                 var14 -= (var24 + 0.3F) * 0.3F;
                             }
 
@@ -186,10 +187,10 @@ public class Explosion {
 
                 if (var4.getMaterial() != Material.AIR) {
                     if (var4.shouldDropItemsOnExplosion(this)) {
-                        var4.dropItems(this.world, var3, this.world.getBlockMetadata(var3), 1.0F / this.power, 0);
+                        var4.dropItems(this.world, var3, this.world.getBlockState(var3), 1.0F / this.power, 0);
                     }
 
-                    this.world.setBlockWithMetadata(var3, Blocks.AIR, 0, 3);
+                    this.world.setBlockState(var3, Blocks.AIR.defaultState(), 3);
                     var4.onExploded(this.world, var3, this);
                 }
             }

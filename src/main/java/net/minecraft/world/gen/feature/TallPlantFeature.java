@@ -3,15 +3,18 @@ package net.minecraft.world.gen.feature;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.TallPlantBlock;
+import net.minecraft.block.TallPlantBlock__Type;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class TallPlantFeature extends Feature {
-    private int variant;
+    private final BlockState state;
 
-    public TallPlantFeature(int var1) {
-        this.variant = var1;
+    public TallPlantFeature(TallPlantBlock__Type var1) {
+        this.state = Blocks.TALLGRASS.defaultState().set(TallPlantBlock.TYPE, var1);
     }
 
     @Override
@@ -23,8 +26,8 @@ public class TallPlantFeature extends Feature {
 
         for (int var5 = 0; var5 < 128; var5++) {
             BlockPos var6 = var3.add(var2.nextInt(8) - var2.nextInt(8), var2.nextInt(4) - var2.nextInt(4), var2.nextInt(8) - var2.nextInt(8));
-            if (var1.isAir(var6) && Blocks.TALLGRASS.canSurvive(var1, var6)) {
-                var1.setBlockWithMetadata(var6, Blocks.TALLGRASS, this.variant, 2);
+            if (var1.isAir(var6) && Blocks.TALLGRASS.canSurvive(var1, var6, this.state)) {
+                var1.setBlockState(var6, this.state, 2);
             }
         }
 

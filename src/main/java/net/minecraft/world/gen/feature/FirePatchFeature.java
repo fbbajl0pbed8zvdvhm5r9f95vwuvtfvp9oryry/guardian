@@ -11,7 +11,7 @@ public class FirePatchFeature extends Feature {
         for (int var4 = 0; var4 < 64; var4++) {
             BlockPos var5 = var3.add(var2.nextInt(8) - var2.nextInt(8), var2.nextInt(4) - var2.nextInt(4), var2.nextInt(8) - var2.nextInt(8));
             if (var1.isAir(var5) && var1.getBlock(var5.down()) == Blocks.NETHERRACK) {
-                var1.setBlockWithMetadata(var5, Blocks.FIRE, 0, 2);
+                var1.setBlockState(var5, Blocks.FIRE.defaultState(), 2);
             }
         }
 

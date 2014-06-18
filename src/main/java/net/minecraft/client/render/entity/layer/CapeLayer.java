@@ -17,7 +17,7 @@ public class CapeLayer implements EntityRenderLayer {
     }
 
     public void render(ClientPlayerEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        if (var1.hasCapeTexture() && !var1.isInvisible() && var1.isModelPartVisible(PlayerModelPart.CAPE) && var1.getCapeTextureLocation() != null) {
+        if (var1.hasInfo() && !var1.isInvisible() && var1.isModelPartVisible(PlayerModelPart.CAPE) && var1.getCapeTextureLocation() != null) {
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.parent.bindTexture(var1.getCapeTextureLocation());
             GL11.glPushMatrix();

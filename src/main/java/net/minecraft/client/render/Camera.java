@@ -62,7 +62,7 @@ public class Camera {
         BlockPos var4 = new BlockPos(var3);
         Block var5 = var0.getBlock(var4);
         if (var5.getMaterial().isLiquid()) {
-            float var6 = LiquidBlock.getHeightLoss(var0.getBlockMetadata(var4)) + 0.11111111F;
+            float var6 = LiquidBlock.getHeightLoss(var0.getBlockMetadata(var4)) - 0.11111111F;
             float var7 = var4.getY() + 1 - var6;
             if (var3.y >= var7) {
                 var5 = var0.getBlock(var4.up());

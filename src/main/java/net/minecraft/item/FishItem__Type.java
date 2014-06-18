@@ -2,10 +2,6 @@ package net.minecraft.item;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.render.texture.SpriteRegistry;
 
 public enum FishItem__Type {
     COD(0, "cod", 2, 0.1F, 5, 0.6F),
@@ -16,10 +12,6 @@ public enum FishItem__Type {
     private static final Map BY_ID = Maps.newHashMap();
     private final int id;
     private final String key;
-    @Environment(EnvType.CLIENT)
-    private Sprite spriteForRaw;
-    @Environment(EnvType.CLIENT)
-    private Sprite spriteForCooked;
     private final int hungerPointsForRaw;
     private final float saturationForRaw;
     private final int hungerPointsForCooked;
@@ -68,24 +60,6 @@ public enum FishItem__Type {
 
     public float getSaturationForCooked() {
         return this.saturationForCooked;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void loadSprites(SpriteRegistry var1) {
-        this.spriteForRaw = var1.registerSprite("fish_" + this.key + "_raw");
-        if (this.canBeCooked) {
-            this.spriteForCooked = var1.registerSprite("fish_" + this.key + "_cooked");
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Sprite getSpriteForRaw() {
-        return this.spriteForRaw;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Sprite getSpriteForCooked() {
-        return this.spriteForCooked;
     }
 
     public boolean canBeCooked() {

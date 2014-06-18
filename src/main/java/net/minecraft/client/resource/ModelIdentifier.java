@@ -17,6 +17,10 @@ public class ModelIdentifier extends Identifier {
         this(0, splitModelIdentifier(var1));
     }
 
+    public ModelIdentifier(Identifier var1, String var2) {
+        this(var1.toString(), var2);
+    }
+
     public ModelIdentifier(String var1, String var2) {
         this(0, splitModelIdentifier(var1 + '#' + (var2 == null ? "normal" : var2)));
     }
@@ -34,6 +38,10 @@ public class ModelIdentifier extends Identifier {
 
         System.arraycopy(Identifier.splitIdentifier(var3), 0, var1, 0, 2);
         return var1;
+    }
+
+    public String getVariant() {
+        return this.variant;
     }
 
     @Override

@@ -1,10 +1,6 @@
 package net.minecraft.block;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-
 // $VF: synthetic class
-@Environment(EnvType.CLIENT)
 class Log2Block__7563323 {
     static {
         try {

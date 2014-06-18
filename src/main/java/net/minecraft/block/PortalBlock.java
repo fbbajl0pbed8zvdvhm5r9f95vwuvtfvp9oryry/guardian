@@ -1,8 +1,7 @@
 package net.minecraft.block;
 
+import com.google.common.base.Objects;
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -28,61 +27,50 @@ public class PortalBlock extends TransparentBlock {
     public static final EnumProperty AXIS = EnumProperty.of("axis", Direction__Axis.class, Direction__Axis.X, Direction__Axis.Z);
 
     public PortalBlock() {
-        super("portal", Material.PORTAL, false);
+        super(Material.PORTAL, false);
         this.setTicksRandomly(true);
     }
 
     @Override
-    public void tick(World var1, BlockPos var2, Random var3) {
-        super.tick(var1, var2, var3);
-        if (var1.dimension.isNatural() && var1.getGameRules().getBoolean("doMobSpawning") && var3.nextInt(2000) < var1.getDifficulty().getId()) {
-            int var4 = var2.getY();
-            BlockPos var5 = var2;
+    public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
+        super.tick(var1, var2, var3, var4);
+        if (var1.dimension.isNatural() && var1.getGameRules().getBoolean("doMobSpawning") && var4.nextInt(2000) < var1.getDifficulty().getId()) {
+            int var5 = var2.getY();
+            BlockPos var6 = var2;
 
-            while (!World.hasSolidTop(var1, var5) && var5.getY() > 0) {
-                var5 = var5.down();
+            while (!World.hasSolidTop(var1, var6) && var6.getY() > 0) {
+                var6 = var6.down();
             }
 
-            if (var4 > 0 && !var1.getBlock(var5.up()).isSolid()) {
-                Entity var6 = SpawnEggItem.spawnEntity(var1, 57, var5.getX() + 0.5, var5.getY() + 1.1, var5.getZ() + 0.5);
-                if (var6 != null) {
-                    var6.portalCooldown = var6.getPortalCooldown();
+            if (var5 > 0 && !var1.getBlock(var6.up()).isSolid()) {
+                Entity var7 = SpawnEggItem.spawnEntity(var1, 57, var6.getX() + 0.5, var6.getY() + 1.1, var6.getZ() + 0.5);
+                if (var7 != null) {
+                    var7.portalCooldown = var7.getPortalCooldown();
                 }
             }
         }
     }
 
     @Override
-    public Box getCollisionShape(World var1, BlockPos var2) {
+    public Box getCollisionShape(World var1, BlockPos var2, BlockState var3) {
         return null;
     }
 
     @Override
     public void updateShape(WorldView var1, BlockPos var2) {
-        Direction__Axis var3 = getAxis(var1.getBlockMetadata(var2));
-        if (var3 == null) {
-            if (var1.getBlock(var2.west()) != this && var1.getBlock(var2.east()) != this) {
-                var3 = Direction__Axis.Z;
-            } else {
-                var3 = Direction__Axis.X;
-            }
-
-            if (var1 instanceof World && !((World)var1).isClient) {
-                ((World)var1).setBlockMetadata(var2, getMetadata(var3), 2);
-            }
-        }
-
-        float var4 = 0.125F;
+        BlockState var3 = var1.getBlockState(var2);
+        Direction__Axis var4 = (Direction__Axis)var3.get(AXIS);
         float var5 = 0.125F;
-        if (var3 == Direction__Axis.X) {
-            var4 = 0.5F;
-        }
-
-        if (var3 == Direction__Axis.Z) {
+        float var6 = 0.125F;
+        if (var4 == Direction__Axis.X) {
             var5 = 0.5F;
         }
 
-        this.setShape(0.5F - var4, 0.0F, 0.5F - var5, 0.5F + var4, 1.0F, 0.5F + var5);
+        if (var4 == Direction__Axis.Z) {
+            var6 = 0.5F;
+        }
+
+        this.setShape(0.5F - var5, 0.0F, 0.5F - var6, 0.5F + var5, 1.0F, 0.5F + var6);
     }
 
     private static int getMetadata(Direction__Axis var0) {
@@ -113,22 +101,20 @@ public class PortalBlock extends TransparentBlock {
     }
 
     @Override
-    public void neighborChanged(World var1, BlockPos var2, Block var3) {
-        PortalBlock__PortalBuilder var4 = new PortalBlock__PortalBuilder(var1, var2, Direction__Axis.X);
-        PortalBlock__PortalBuilder var5 = new PortalBlock__PortalBuilder(var1, var2, Direction__Axis.Z);
-        Direction__Axis var6 = getAxis(var1.getBlockMetadata(var2));
-        if (var6 != Direction__Axis.X
-            || var4.isValid()
-                && PortalBlock__PortalBuilder.getFoundPortalBlocks(var4)
-                    >= PortalBlock__PortalBuilder.getWidth(var4) * PortalBlock__PortalBuilder.getHeight(var4)) {
-            if (var6 != Direction__Axis.Z
-                || var5.isValid()
-                    && PortalBlock__PortalBuilder.getFoundPortalBlocks(var5)
-                        >= PortalBlock__PortalBuilder.getWidth(var5) * PortalBlock__PortalBuilder.getHeight(var5)) {
-                if (var6 == null && !var4.isValid() && !var5.isValid()) {
-                    var1.setBlock(var2, Blocks.AIR);
-                }
-            } else {
+    public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
+        PortalBlock__PortalBuilder var5 = new PortalBlock__PortalBuilder(var1, var2, Direction__Axis.X);
+        PortalBlock__PortalBuilder var6 = new PortalBlock__PortalBuilder(var1, var2, Direction__Axis.Z);
+        Direction__Axis var7 = (Direction__Axis)var3.get(AXIS);
+        if (var7 != Direction__Axis.X
+            || var5.isValid()
+                && PortalBlock__PortalBuilder.getFoundPortalBlocks(var5)
+                    >= PortalBlock__PortalBuilder.getWidth(var5) * PortalBlock__PortalBuilder.getHeight(var5)) {
+            if (var7 == Direction__Axis.Z
+                && (
+                    !var6.isValid()
+                        || PortalBlock__PortalBuilder.getFoundPortalBlocks(var6)
+                            < PortalBlock__PortalBuilder.getWidth(var6) * PortalBlock__PortalBuilder.getHeight(var6)
+                )) {
                 var1.setBlock(var2, Blocks.AIR);
             }
         } else {
@@ -140,8 +126,9 @@ public class PortalBlock extends TransparentBlock {
     @Override
     public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
         Direction__Axis var4 = null;
+        BlockState var5 = var1.getBlockState(var2);
         if (var1.getBlock(var2) == this) {
-            var4 = getAxis(var1.getBlockMetadata(var2));
+            var4 = (Direction__Axis)var5.get(AXIS);
             if (var4 == null) {
                 return false;
             }
@@ -155,18 +142,18 @@ public class PortalBlock extends TransparentBlock {
             }
         }
 
-        boolean var5 = var1.getBlock(var2.west()) == this && var1.getBlock(var2.west(2)) != this;
-        boolean var6 = var1.getBlock(var2.east()) == this && var1.getBlock(var2.east(2)) != this;
-        boolean var7 = var1.getBlock(var2.north()) == this && var1.getBlock(var2.north(2)) != this;
-        boolean var8 = var1.getBlock(var2.south()) == this && var1.getBlock(var2.south(2)) != this;
-        boolean var9 = var5 || var6 || var4 == Direction__Axis.X;
-        boolean var10 = var7 || var8 || var4 == Direction__Axis.Z;
-        if (var9 && var3 == Direction.WEST) {
+        boolean var6 = var1.getBlock(var2.west()) == this && var1.getBlock(var2.west(2)) != this;
+        boolean var7 = var1.getBlock(var2.east()) == this && var1.getBlock(var2.east(2)) != this;
+        boolean var8 = var1.getBlock(var2.north()) == this && var1.getBlock(var2.north(2)) != this;
+        boolean var9 = var1.getBlock(var2.south()) == this && var1.getBlock(var2.south(2)) != this;
+        boolean var10 = var6 || var7 || var4 == Direction__Axis.X;
+        boolean var11 = var8 || var9 || var4 == Direction__Axis.Z;
+        if (var10 && var3 == Direction.WEST) {
             return true;
-        } else if (var9 && var3 == Direction.EAST) {
+        } else if (var10 && var3 == Direction.EAST) {
             return true;
         } else {
-            return var10 && var3 == Direction.NORTH ? true : var10 && var3 == Direction.SOUTH;
+            return var11 && var3 == Direction.NORTH ? true : var11 && var3 == Direction.SOUTH;
         }
     }
 
@@ -176,9 +163,9 @@ public class PortalBlock extends TransparentBlock {
     }
 
     @Override
-    public void onEntityCollision(World var1, BlockPos var2, Entity var3) {
-        if (var3.vehicle == null && var3.rider == null) {
-            var3.onPortalCollision();
+    public void onEntityCollision(World var1, BlockPos var2, BlockState var3, Entity var4) {
+        if (var4.vehicle == null && var4.rider == null) {
+            var4.onPortalCollision();
         }
     }
 
@@ -190,28 +177,28 @@ public class PortalBlock extends TransparentBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(World var1, BlockPos var2, Random var3) {
-        if (var3.nextInt(100) == 0) {
-            var1.playSound(var2.getX() + 0.5, var2.getY() + 0.5, var2.getZ() + 0.5, "portal.portal", 0.5F, var3.nextFloat() * 0.4F + 0.8F, false);
+    public void randomDisplayTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+        if (var4.nextInt(100) == 0) {
+            var1.playSound(var2.getX() + 0.5, var2.getY() + 0.5, var2.getZ() + 0.5, "portal.portal", 0.5F, var4.nextFloat() * 0.4F + 0.8F, false);
         }
 
-        for (int var4 = 0; var4 < 4; var4++) {
-            double var5 = var2.getX() + var3.nextFloat();
-            double var7 = var2.getY() + var3.nextFloat();
-            double var9 = var2.getZ() + var3.nextFloat();
-            int var11 = var3.nextInt(2) * 2 - 1;
-            double var12 = (var3.nextFloat() - 0.5) * 0.5;
-            double var14 = (var3.nextFloat() - 0.5) * 0.5;
-            double var16 = (var3.nextFloat() - 0.5) * 0.5;
+        for (int var5 = 0; var5 < 4; var5++) {
+            double var6 = var2.getX() + var4.nextFloat();
+            double var8 = var2.getY() + var4.nextFloat();
+            double var10 = var2.getZ() + var4.nextFloat();
+            int var12 = var4.nextInt(2) * 2 - 1;
+            double var13 = (var4.nextFloat() - 0.5) * 0.5;
+            double var15 = (var4.nextFloat() - 0.5) * 0.5;
+            double var17 = (var4.nextFloat() - 0.5) * 0.5;
             if (var1.getBlock(var2.west()) != this && var1.getBlock(var2.east()) != this) {
-                var5 = var2.getX() + 0.5 + 0.25 * var11;
-                var12 = var3.nextFloat() * 2.0F * var11;
+                var6 = var2.getX() + 0.5 + 0.25 * var12;
+                var13 = var4.nextFloat() * 2.0F * var12;
             } else {
-                var9 = var2.getZ() + 0.5 + 0.25 * var11;
-                var16 = var3.nextFloat() * 2.0F * var11;
+                var10 = var2.getZ() + 0.5 + 0.25 * var12;
+                var17 = var4.nextFloat() * 2.0F * var12;
             }
 
-            var1.addParticle(ParticleType.PORTAL, var5, var7, var9, var12, var14, var16);
+            var1.addParticle(ParticleType.PORTAL, var6, var8, var10, var13, var15, var17);
         }
     }
 
@@ -231,37 +218,24 @@ public class PortalBlock extends TransparentBlock {
     }
 
     @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        return this.defaultState().set(AXIS, (Comparable)Objects.firstNonNull(getAxis(var3), Direction__Axis.X));
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
     }
 
     @Override
-    public int getRenderType() {
-        return 3;
+    public int getMetadataFromState(BlockState var1) {
+        return getMetadata((Direction__Axis)var1.get(AXIS));
     }
 
     @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, AXIS);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        HashMap var4 = Maps.newHashMap();
-        Direction__Axis var5 = getAxis(var3);
-        if (var5 == null) {
-            var5 = Direction__Axis.X;
-        }
-
-        var4.put(AXIS, var5);
-        return this.stateDefinition().get(var4);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getMetadataFromState(BlockState var1) {
-        return getMetadata((Direction__Axis)var1.get(AXIS));
     }
 }
 

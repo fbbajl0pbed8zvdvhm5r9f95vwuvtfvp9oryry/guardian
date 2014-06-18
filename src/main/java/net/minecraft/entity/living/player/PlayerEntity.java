@@ -14,8 +14,8 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.HorizontalFacingBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.model.PlayerModelPart;
-import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entities__SpawnEggData;
@@ -647,7 +647,23 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         }
 
         if (this.hasStatusEffect(StatusEffect.MINING_FATIGUE)) {
-            var3 *= 1.0F - (this.getEffectInstance(StatusEffect.MINING_FATIGUE).getAmplifier() + 1) * 0.2F;
+            float var7 = 1.0F;
+            switch (this.getEffectInstance(StatusEffect.MINING_FATIGUE).getAmplifier()) {
+                case 0:
+                    var7 = 0.3F;
+                    break;
+                case 1:
+                    var7 = 0.09F;
+                    break;
+                case 2:
+                    var7 = 0.0027F;
+                    break;
+                case 3:
+                default:
+                    var7 = 8.1E-4F;
+            }
+
+            var3 *= var7;
         }
 
         if (this.isSubmergedIn(Material.WATER) && !EnchantmentHelper.getAquaAffinityLevel(this)) {
@@ -1132,10 +1148,10 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
     public void wakeUp(boolean var1, boolean var2, boolean var3) {
         this.setSize(0.6F, 1.8F);
         BlockPos var4 = this.sleepingPos;
-        BlockPos var5 = this.sleepingPos;
-        if (var4 != null && this.world.getBlock(var4) == Blocks.BED) {
-            BedBlock.updateState(this.world, var4, false);
-            var5 = BedBlock.getSpawnPoint(this.world, var4, 0);
+        BlockState var6 = this.world.getBlockState(var4);
+        if (var4 != null && var6.getBlock() == Blocks.BED) {
+            this.world.setBlockState(var4, var6.set(BedBlock.OCCUPIED, false), 4);
+            BlockPos var5 = BedBlock.getSpawnPoint(this.world, var4, 0);
             if (var5 == null) {
                 var5 = var4.up();
             }
@@ -1379,36 +1395,6 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         if (!this.abilities.flying) {
             super.onCobwebCollision();
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Sprite getItemSprite(ItemStack var1, int var2) {
-        Sprite var3 = super.getItemSprite(var1, var2);
-        if (var1.getItem() == Items.FISHING_ROD && this.fishingBobber != null) {
-            var3 = Items.FISHING_ROD.getFishingRodSprite();
-        } else {
-            if (var1.getItem().isLayered()) {
-                return var1.getItem().getSprite(var1.getMetadata(), var2);
-            }
-
-            if (this.itemInUse != null && var1.getItem() == Items.BOW) {
-                int var4 = var1.getUseDuration() - this.itemUseTimer;
-                if (var4 >= 18) {
-                    return Items.BOW.getBowSprite(2);
-                }
-
-                if (var4 > 13) {
-                    return Items.BOW.getBowSprite(1);
-                }
-
-                if (var4 > 0) {
-                    return Items.BOW.getBowSprite(0);
-                }
-            }
-        }
-
-        return var3;
     }
 
     @Override

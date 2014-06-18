@@ -1,11 +1,7 @@
 package net.minecraft.item;
 
 import com.google.common.base.Function;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.util.math.Direction;
 
 public class VariantBlockItem extends BlockItem {
     protected final Block spriteProvider;
@@ -21,12 +17,6 @@ public class VariantBlockItem extends BlockItem {
 
     public VariantBlockItem(Block var1, Block var2, String[] var3) {
         this(var1, var2, new VariantBlockItem__5022798(var3));
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Sprite getSprite(int var1) {
-        return this.spriteProvider.getSprite(Direction.NORTH, var1);
     }
 
     @Override

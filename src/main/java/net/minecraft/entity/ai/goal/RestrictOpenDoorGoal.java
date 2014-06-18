@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.village.Village;
@@ -11,6 +12,9 @@ public class RestrictOpenDoorGoal extends Goal {
 
     public RestrictOpenDoorGoal(PathFinderMobEntity var1) {
         this.entity = var1;
+        if (!(var1.getNavigation() instanceof GroundPathNavigation)) {
+            throw new IllegalArgumentException("Unsupported mob type for RestrictOpenDoorGoal");
+        }
     }
 
     @Override
@@ -36,14 +40,14 @@ public class RestrictOpenDoorGoal extends Goal {
 
     @Override
     public void start() {
-        this.entity.getNavigation().setCanOpenDoors(false);
-        this.entity.getNavigation().setCanWalkThroughDoors(false);
+        ((GroundPathNavigation)this.entity.getNavigation()).setCanOpenDoors(false);
+        ((GroundPathNavigation)this.entity.getNavigation()).setCanPassThroughDoors(false);
     }
 
     @Override
     public void stop() {
-        this.entity.getNavigation().setCanOpenDoors(true);
-        this.entity.getNavigation().setCanWalkThroughDoors(true);
+        ((GroundPathNavigation)this.entity.getNavigation()).setCanOpenDoors(true);
+        ((GroundPathNavigation)this.entity.getNavigation()).setCanPassThroughDoors(true);
         this.door = null;
     }
 

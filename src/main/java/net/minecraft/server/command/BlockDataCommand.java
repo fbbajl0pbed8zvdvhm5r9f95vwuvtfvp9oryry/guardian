@@ -2,7 +2,6 @@ package net.minecraft.server.command;
 
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.SnbtParser;
 import net.minecraft.server.command.exception.CommandException;
@@ -47,12 +46,7 @@ public class BlockDataCommand extends AbstractCommand {
 
             NbtCompound var8;
             try {
-                NbtElement var9 = SnbtParser.parse(parseText(var1, var2, 3).getString());
-                if (!(var9 instanceof NbtCompound)) {
-                    throw new CommandException("commands.blockdata.tagError", "Not a valid tag");
-                }
-
-                var8 = (NbtCompound)var9;
+                var8 = SnbtParser.parse(parseText(var1, var2, 3).getString());
             } catch (NbtException var10) {
                 throw new CommandException("commands.blockdata.tagError", var10.getMessage());
             }

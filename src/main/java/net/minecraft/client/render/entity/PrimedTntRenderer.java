@@ -33,7 +33,9 @@ public class PrimedTntRenderer extends EntityRenderer {
 
         float var16 = (1.0F - (var1.fuseTimer - var9 + 1.0F) / 100.0F) * 0.8F;
         this.bindTexture(var1);
+        GL11.glTranslatef(-0.5F, -0.5F, 0.5F);
         var10.renderAsItem(Blocks.TNT, 0, var1.getBrightness(var9));
+        GL11.glTranslatef(0.0F, 0.0F, 1.0F);
         if (var1.fuseTimer / 5 % 2 == 0) {
             GL11.glDisable(3553);
             GL11.glDisable(2896);

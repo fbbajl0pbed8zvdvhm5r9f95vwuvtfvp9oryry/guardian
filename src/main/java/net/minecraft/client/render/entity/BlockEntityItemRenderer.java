@@ -15,7 +15,7 @@ public class BlockEntityItemRenderer {
     private ChestBlockEntity trappedChest = new ChestBlockEntity(1);
     private EnderChestBlockEntity enderChest = new EnderChestBlockEntity();
 
-    public void render(Block var1, int var2, float var3) {
+    public void render(Block var1) {
         if (var1 == Blocks.ENDER_CHEST) {
             BlockEntityRenderDispatcher.INSTANCE.render(this.enderChest, 0.0, 0.0, 0.0, 0.0F);
         } else if (var1 == Blocks.TRAPPED_CHEST) {

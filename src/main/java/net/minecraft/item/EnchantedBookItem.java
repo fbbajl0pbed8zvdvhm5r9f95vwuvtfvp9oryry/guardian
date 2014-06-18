@@ -30,7 +30,8 @@ public class EnchantedBookItem extends Item {
     }
 
     public NbtList getStoredEnchantments(ItemStack var1) {
-        return var1.nbt != null && var1.nbt.contains("StoredEnchantments", 9) ? (NbtList)var1.nbt.get("StoredEnchantments") : new NbtList();
+        NbtCompound var2 = var1.getNbt();
+        return var2 != null && var2.contains("StoredEnchantments", 9) ? (NbtList)var2.get("StoredEnchantments") : new NbtList();
     }
 
     public void addEnchantment(ItemStack var1, EnchantmentEntry var2) {

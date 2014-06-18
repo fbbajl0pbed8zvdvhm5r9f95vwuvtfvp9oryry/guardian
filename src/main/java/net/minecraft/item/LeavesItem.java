@@ -3,8 +3,6 @@ package net.minecraft.item;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.AbstractLeavesBlock;
-import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.util.math.Direction;
 
 public class LeavesItem extends BlockItem {
     private final AbstractLeavesBlock block;
@@ -19,12 +17,6 @@ public class LeavesItem extends BlockItem {
     @Override
     public int getBlockMetadata(int var1) {
         return var1 | 4;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Sprite getSprite(int var1) {
-        return this.block.getSprite(Direction.DOWN, var1);
     }
 
     @Environment(EnvType.CLIENT)

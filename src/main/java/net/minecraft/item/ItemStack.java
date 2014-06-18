@@ -12,7 +12,6 @@ import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.UnbreakingEnchantment;
@@ -42,7 +41,7 @@ public final class ItemStack {
     public int size;
     public int popAnimationTime;
     private Item item;
-    public NbtCompound nbt;
+    private NbtCompound nbt;
     private int metadata;
     private ItemFrameEntity itemFrame;
     private Block cachedMineBlockOverride = null;
@@ -100,16 +99,6 @@ public final class ItemStack {
 
     public Item getItem() {
         return this.item;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Sprite getSprite() {
-        return this.getItem().getSprite(this);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getAtlasType() {
-        return this.getItem().getAtlasType();
     }
 
     public boolean useOn(PlayerEntity var1, World var2, BlockPos var3, Direction var4, float var5, float var6, float var7) {
@@ -426,10 +415,6 @@ public final class ItemStack {
         }
     }
 
-    public Rarity getRarity() {
-        return this.getItem().getRarity(this);
-    }
-
     @Environment(EnvType.CLIENT)
     public List getTooltip(PlayerEntity var1, boolean var2) {
         ArrayList var3 = Lists.newArrayList();
@@ -593,6 +578,10 @@ public final class ItemStack {
     @Environment(EnvType.CLIENT)
     public boolean hasEnchantmentGlint() {
         return this.getItem().hasEnchantmentGlint(this);
+    }
+
+    public Rarity getRarity() {
+        return this.getItem().getRarity(this);
     }
 
     public boolean isEnchantable() {

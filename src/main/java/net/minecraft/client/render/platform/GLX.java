@@ -6,7 +6,6 @@ import java.nio.IntBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.options.GameOptions__Option;
 import org.lwjgl.opengl.ARBFramebufferObject;
 import org.lwjgl.opengl.ARBMultitexture;
 import org.lwjgl.opengl.ARBShaderObjects;
@@ -41,8 +40,6 @@ public class GLX {
     public static int GL_COMPILE_STATUS;
     public static int GL_VERTEX_SHADER;
     public static int GL_FRAGMENT_SHADER;
-    public static boolean anisotropicFiltering;
-    public static int anisotropicFilteringMax;
     private static boolean useMultitextureArb;
     public static int GL_TEXTURE0;
     public static int GL_TEXTURE1;
@@ -184,16 +181,6 @@ public class GLX {
             glCapsInfo = glCapsInfo + "EXT_framebuffer_object is " + (var0.GL_EXT_framebuffer_object ? "" : "not ") + "supported.\n";
         }
 
-        anisotropicFiltering = var0.GL_EXT_texture_filter_anisotropic;
-        anisotropicFilteringMax = (int)(anisotropicFiltering ? GL11.glGetFloat(34047) : 0.0F);
-        glCapsInfo = glCapsInfo + "Anisotropic filtering is " + (anisotropicFiltering ? "" : "not ") + "supported";
-        if (anisotropicFiltering) {
-            glCapsInfo = glCapsInfo + " and maximum anisotropy is " + anisotropicFilteringMax + ".\n";
-        } else {
-            glCapsInfo = glCapsInfo + ".\n";
-        }
-
-        GameOptions__Option.ANISOTROPIC_FILTERING.setMax(anisotropicFilteringMax);
         openGl21 = var0.OpenGL21;
         hasShaders = openGl21 || var0.GL_ARB_vertex_shader && var0.GL_ARB_fragment_shader && var0.GL_ARB_shader_objects;
         glCapsInfo = glCapsInfo + "Shaders are " + (hasShaders ? "" : "not ") + "available because ";

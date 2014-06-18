@@ -21,6 +21,7 @@ import net.minecraft.entity.ai.goal.ProjectileAttackGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
@@ -56,7 +57,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob, Boss
         this.setHealth(this.getMaxHealth());
         this.setSize(0.9F, 3.5F);
         this.immuneToFire = true;
-        this.getNavigation().setCanSwim(true);
+        ((GroundPathNavigation)this.getNavigation()).setCanFloat(true);
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(2, new ProjectileAttackGoal(this, 1.0, 40, 20.0F));
         this.goalSelector.addGoal(5, new WanderAroundGoal(this, 1.0));
@@ -210,7 +211,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob, Boss
     }
 
     @Override
-    protected void serverTickAi() {
+    protected void mobAiTick() {
         if (this.getInvulnerabilityTimer() > 0) {
             int var13 = this.getInvulnerabilityTimer() - 1;
             if (var13 <= 0) {
@@ -223,7 +224,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob, Boss
                 this.heal(10.0F);
             }
         } else {
-            super.serverTickAi();
+            super.mobAiTick();
 
             for (int var1 = 1; var1 < 3; var1++) {
                 if (this.ticks >= this.skullCooldowns[var1 - 1]) {

@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
 import org.lwjgl.opengl.GL11;
@@ -129,7 +129,7 @@ public class GuiElement {
         var9.end();
     }
 
-    public void drawSprite(int var1, int var2, Sprite var3, int var4, int var5) {
+    public void drawSprite(int var1, int var2, TextureAtlasSprite var3, int var4, int var5) {
         Tesselator var6 = Tesselator.INSTANCE;
         var6.begin();
         var6.vertex(var1 + 0, var2 + var5, this.drawOffset, var3.getUMin(), var3.getVMax());

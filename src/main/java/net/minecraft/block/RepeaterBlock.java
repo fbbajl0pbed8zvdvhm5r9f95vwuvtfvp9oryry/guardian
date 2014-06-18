@@ -1,8 +1,6 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -55,7 +53,6 @@ public class RepeaterBlock extends DiodeBlock {
         "4tick_locked_south",
         "4tick_locked_west"
     );
-    public static final double[] RANDOM_DISPLAY = new double[]{-0.0625, 0.0625, 0.1875, 0.3125};
     private static final int[] DELAY_SETTINGS = new int[]{1, 2, 3, 4};
     private static final BooleanProperty LOCKED = BooleanProperty.of("locked");
     private static final IntegerProperty DELAY = IntegerProperty.of("delay", 1, 4);
@@ -64,27 +61,25 @@ public class RepeaterBlock extends DiodeBlock {
         super(var1);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
     }
 
     @Override
-    public boolean use(World var1, BlockPos var2, PlayerEntity var3, Direction var4, float var5, float var6, float var7) {
-        if (!var3.abilities.canModifyWorld) {
+    public boolean use(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
+        if (!var4.abilities.canModifyWorld) {
             return false;
         }
 
-        int var8 = var1.getBlockMetadata(var2);
-        int var9 = (var8 & 12) >> 2;
-        var9 = var9 + 1 << 2 & 12;
-        var1.setBlockMetadata(var2, var9 | var8 & 3, 3);
+        var1.setBlockState(var2, var3.next(DELAY), 3);
         return true;
     }
 
     @Override
-    protected int getDelay(int var1) {
-        return DELAY_SETTINGS[(var1 & 12) >> 2] * 2;
+    protected int getDelay(BlockState var1) {
+        return (Integer)var1.get(DELAY) * 2;
     }
 
     @Override
@@ -98,8 +93,13 @@ public class RepeaterBlock extends DiodeBlock {
     }
 
     @Override
-    public Item getDropItem(int var1, Random var2, int var3) {
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
         return Items.REPEATER;
+    }
+
+    @Override
+    public boolean isLocked(WorldView var1, BlockPos var2, BlockState var3) {
+        return this.getInputSignalFromSides(var1, var2, var3) > 0;
     }
 
     @Environment(EnvType.CLIENT)
@@ -109,83 +109,49 @@ public class RepeaterBlock extends DiodeBlock {
     }
 
     @Override
-    public int getRenderType() {
-        return 3;
-    }
-
-    @Override
-    public boolean isLocked(WorldView var1, BlockPos var2, int var3) {
-        return this.getInputSignalFromSides(var1, var2, var3) > 0;
-    }
-
-    @Override
     protected boolean isValidSideInput(Block var1) {
         return isDiode(var1);
     }
 
     @Override
-    public void onRemoved(World var1, BlockPos var2, Block var3, int var4) {
-        super.onRemoved(var1, var2, var3, var4);
-        this.updateNeighbors(var1, var2);
+    public void onRemoved(World var1, BlockPos var2, BlockState var3) {
+        super.onRemoved(var1, var2, var3);
+        this.updateNeighbors(var1, var2, var3);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(World var1, BlockPos var2, Random var3) {
+    public void randomDisplayTick(World var1, BlockPos var2, BlockState var3, Random var4) {
         if (this.powered) {
-            int var4 = var1.getBlockMetadata(var2);
-            Direction var5 = getFacing(var4);
-            double var6 = var2.getX() + 0.5F + (var3.nextFloat() - 0.5F) * 0.2;
-            double var8 = var2.getY() + 0.4F + (var3.nextFloat() - 0.5F) * 0.2;
-            double var10 = var2.getZ() + 0.5F + (var3.nextFloat() - 0.5F) * 0.2;
+            Direction var5 = (Direction)var3.get(FACING);
+            double var6 = var2.getX() + 0.5F + (var4.nextFloat() - 0.5F) * 0.2;
+            double var8 = var2.getY() + 0.4F + (var4.nextFloat() - 0.5F) * 0.2;
+            double var10 = var2.getZ() + 0.5F + (var4.nextFloat() - 0.5F) * 0.2;
             double var12 = 0.0;
             double var14 = 0.0;
-            if (var3.nextInt(2) == 0) {
-                switch (var5) {
-                    case SOUTH:
-                        var14 = -0.3125;
-                        break;
-                    case NORTH:
-                        var14 = 0.3125;
-                        break;
-                    case EAST:
-                        var12 = -0.3125;
-                        break;
-                    case WEST:
-                        var12 = 0.3125;
-                }
+            if (var4.nextInt(2) == 0) {
+                float var16 = -0.3125F;
+                var14 = var16 * var5.getOffsetZ();
+                var12 = var16 * var5.getOffsetX();
             } else {
-                int var16 = (var4 & 12) >> 2;
-                switch (var5) {
-                    case SOUTH:
-                        var14 = RANDOM_DISPLAY[var16];
-                        break;
-                    case NORTH:
-                        var14 = -RANDOM_DISPLAY[var16];
-                        break;
-                    case EAST:
-                        var12 = RANDOM_DISPLAY[var16];
-                        break;
-                    case WEST:
-                        var12 = -RANDOM_DISPLAY[var16];
-                }
+                int var20 = (Integer)var3.get(DELAY);
+                float var17 = (var20 * 2 - 1) / 16.0F;
+                var14 = var17 * var5.getOffsetZ();
+                var12 = var17 * var5.getOffsetX();
             }
 
             var1.addParticle(ParticleType.REDSTONE, var6 + var12, var8, var10 + var14, 0.0, 0.0, 0.0);
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        HashMap var4 = Maps.newHashMap();
-        var4.put(FACING, getFacing(var3));
-        var4.put(LOCKED, this.isLocked(var1, var2, var3));
-        var4.put(DELAY, DELAY_SETTINGS[(var3 & 12) >> 2]);
-        return this.stateDefinition().get(var4);
+        Direction var4 = getFacing(var3);
+        Direction var5 = var4.clockwiseY();
+        Direction var6 = var4.counterClockwiseY();
+        return this.defaultState().set(FACING, var4).set(LOCKED, false).set(DELAY, DELAY_SETTINGS[(var3 & 12) >> 2]);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getMetadataFromState(BlockState var1) {
         int var2 = 0;

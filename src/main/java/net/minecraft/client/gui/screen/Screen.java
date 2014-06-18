@@ -1,12 +1,19 @@
 package net.minecraft.client.gui.screen;
 
+import com.google.common.base.Splitter;
 import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
 import java.awt.Toolkit;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.StringSelection;
 import java.awt.datatransfer.Transferable;
+import java.io.File;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -17,16 +24,35 @@ import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.entity.Entities;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtException;
+import net.minecraft.nbt.SnbtParser;
+import net.minecraft.stat.Stat;
+import net.minecraft.stat.Stats;
+import net.minecraft.stat.achievement.AchievementStat;
+import net.minecraft.text.ClickEvent;
+import net.minecraft.text.ClickEvent__Action;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.HoverEvent;
+import net.minecraft.text.HoverEvent__Action;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
+import tv.twitch.chat.ChatUserInfo;
 
 @Environment(EnvType.CLIENT)
-public class Screen extends GuiElement {
-    protected static ItemRenderer itemRenderer = new ItemRenderer(null);
+public abstract class Screen extends GuiElement implements ConfirmationListener {
+    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Set HYPERTEXT_TRANSFER_PROTOCOLS = Sets.newHashSet("http", "https");
+    private static final Splitter LINE_SPLITTER = Splitter.on('\n');
     protected Minecraft minecraft;
+    protected ItemRenderer itemRenderer;
     public int width;
     public int height;
     protected List buttons = Lists.newArrayList();
@@ -37,6 +63,7 @@ public class Screen extends GuiElement {
     private int lastButton;
     private long lastUpdateTime;
     private int multiTouch;
+    private URI link;
 
     public void render(int var1, int var2, float var3) {
         for (int var4 = 0; var4 < this.buttons.size(); var4++) {
@@ -127,7 +154,7 @@ public class Screen extends GuiElement {
             }
 
             this.drawOffset = 300.0F;
-            itemRenderer.zOffset = 300.0F;
+            this.itemRenderer.zOffset = 300.0F;
             int var9 = -267386864;
             this.fillGradient(var14 - 3, var15 - 4, var14 + var16 + 3, var15 - 3, var9, var9);
             this.fillGradient(var14 - 3, var15 + var8 + 3, var14 + var16 + 3, var15 + var8 + 4, var9, var9);
@@ -152,12 +179,143 @@ public class Screen extends GuiElement {
             }
 
             this.drawOffset = 0.0F;
-            itemRenderer.zOffset = 0.0F;
+            this.itemRenderer.zOffset = 0.0F;
             GL11.glEnable(2896);
             GL11.glEnable(2929);
             Lighting.turnOn();
             GL11.glEnable(32826);
         }
+    }
+
+    protected void renderTextHoverEffect(Text var1, int var2, int var3) {
+        if (var1 != null && var1.getStyle().getHoverEvent() != null) {
+            HoverEvent var4 = var1.getStyle().getHoverEvent();
+            if (var4.getAction() == HoverEvent__Action.SHOW_ITEM) {
+                ItemStack var5 = null;
+
+                try {
+                    NbtCompound var6 = SnbtParser.parse(var4.getValue().getString());
+                    if (var6 != null && var6 instanceof NbtCompound) {
+                        var5 = ItemStack.fromNbt(var6);
+                    }
+                } catch (NbtException var10) {
+                }
+
+                if (var5 != null) {
+                    this.renderTooltip(var5, var2, var3);
+                } else {
+                    this.renderTooltip(Formatting.RED + "Invalid Item!", var2, var3);
+                }
+            } else if (var4.getAction() == HoverEvent__Action.SHOW_ENTITY) {
+                if (this.minecraft.options.advancedItemTooltips) {
+                    try {
+                        NbtCompound var12 = SnbtParser.parse(var4.getValue().getString());
+                        if (var12 != null && var12 instanceof NbtCompound) {
+                            ArrayList var14 = Lists.newArrayList();
+                            NbtCompound var7 = var12;
+                            var14.add(var7.getString("name"));
+                            if (var7.contains("type", 8)) {
+                                String var8 = var7.getString("type");
+                                var14.add("Type: " + var8 + " (" + Entities.getId(var8) + ")");
+                            }
+
+                            var14.add(var7.getString("id"));
+                            this.renderTooltip(var14, var2, var3);
+                        } else {
+                            this.renderTooltip(Formatting.RED + "Invalid Entity!", var2, var3);
+                        }
+                    } catch (NbtException var11) {
+                        this.renderTooltip(Formatting.RED + "Invalid Entity!", var2, var3);
+                    }
+                }
+            } else if (var4.getAction() == HoverEvent__Action.SHOW_TEXT) {
+                this.renderTooltip(LINE_SPLITTER.splitToList(var4.getValue().getFormattedString()), var2, var3);
+            } else if (var4.getAction() == HoverEvent__Action.SHOW_ACHIEVEMENT) {
+                Stat var13 = Stats.byKey(var4.getValue().getString());
+                if (var13 != null) {
+                    Text var15 = var13.getDecoratedName();
+                    TranslatableText var16 = new TranslatableText("stats.tooltip.type." + (var13.isAchievement() ? "achievement" : "statistic"));
+                    var16.getStyle().setItalic(true);
+                    String var17 = var13 instanceof AchievementStat ? ((AchievementStat)var13).getDescription() : null;
+                    ArrayList var9 = Lists.newArrayList(var15.getFormattedString(), var16.getFormattedString());
+                    if (var17 != null) {
+                        var9.addAll(this.textRenderer.split(var17, 150));
+                    }
+
+                    this.renderTooltip(var9, var2, var3);
+                } else {
+                    this.renderTooltip(Formatting.RED + "Invalid statistic/achievement!", var2, var3);
+                }
+            }
+
+            GL11.glDisable(2896);
+        }
+    }
+
+    protected void insertText(String var1, boolean var2) {
+    }
+
+    protected boolean handleClickEvent(Text var1) {
+        if (var1 == null) {
+            return false;
+        }
+
+        ClickEvent var2 = var1.getStyle().getClickEvent();
+        if (isShiftDown()) {
+            if (var1.getStyle().getInsertion() != null) {
+                this.insertText(var1.getStyle().getInsertion(), false);
+            }
+        } else if (var2 != null) {
+            if (var2.getAction() == ClickEvent__Action.OPEN_URL) {
+                try {
+                    URI var3 = new URI(var2.getValue());
+                    if (!HYPERTEXT_TRANSFER_PROTOCOLS.contains(var3.getScheme().toLowerCase())) {
+                        throw new URISyntaxException(var2.getValue(), "Unsupported protocol: " + var3.getScheme().toLowerCase());
+                    }
+
+                    if (this.minecraft.options.chatLinksPrompt) {
+                        this.link = var3;
+                        this.minecraft.openScreen(new ConfirmChatLinkScreen(this, var2.getValue(), 31102009, false));
+                    } else {
+                        this.openLink(var3);
+                    }
+                } catch (URISyntaxException var4) {
+                    LOGGER.error("Can't open url for " + var2, var4);
+                }
+            } else if (var2.getAction() == ClickEvent__Action.OPEN_FILE) {
+                URI var5 = new File(var2.getValue()).toURI();
+                this.openLink(var5);
+            } else if (var2.getAction() == ClickEvent__Action.SUGGEST_COMMAND) {
+                this.insertText(var2.getValue(), true);
+            } else if (var2.getAction() == ClickEvent__Action.RUN_COMMAND) {
+                this.sendChatMessage(var2.getValue(), false);
+            } else if (var2.getAction() == ClickEvent__Action.TWITCH_USER_INFO) {
+                ChatUserInfo var6 = this.minecraft.getTwitchStream().m_8560465(var2.getValue());
+                if (var6 != null) {
+                    this.minecraft.openScreen(new TwitchUserInfoScreen(this.minecraft.getTwitchStream(), var6));
+                } else {
+                    LOGGER.error("Tried to handle twitch user but couldn't find them!");
+                }
+            } else {
+                LOGGER.error("Don't know how to handle " + var2);
+            }
+
+            return true;
+        }
+
+        return false;
+    }
+
+    public void sendChatMessage(String var1) {
+        this.sendChatMessage(var1, true);
+    }
+
+    public void sendChatMessage(String var1, boolean var2) {
+        if (var2) {
+            this.minecraft.gui.getChat().addRecentMessage(var1);
+        }
+
+        this.minecraft.player.sendChat(var1);
     }
 
     protected void mouseClicked(int var1, int var2, int var3) {
@@ -188,6 +346,7 @@ public class Screen extends GuiElement {
 
     public void init(Minecraft var1, int var2, int var3) {
         this.minecraft = var1;
+        this.itemRenderer = var1.getItemRenderer();
         this.textRenderer = var1.textRenderer;
         this.width = var2;
         this.height = var3;
@@ -283,7 +442,26 @@ public class Screen extends GuiElement {
         return true;
     }
 
+    @Override
     public void confirmResult(boolean var1, int var2) {
+        if (var2 == 31102009) {
+            if (var1) {
+                this.openLink(this.link);
+            }
+
+            this.link = null;
+            this.minecraft.openScreen(this);
+        }
+    }
+
+    private void openLink(URI var1) {
+        try {
+            Class var2 = Class.forName("java.awt.Desktop");
+            Object var3 = var2.getMethod("getDesktop").invoke(null);
+            var2.getMethod("browse", URI.class).invoke(var3, var1);
+        } catch (Throwable var4) {
+            LOGGER.error("Couldn't open link", var4);
+        }
     }
 
     public static boolean isControlDown() {

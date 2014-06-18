@@ -13,9 +13,12 @@ import net.minecraft.client.resource.Resource;
 import net.minecraft.client.resource.SimpleResource;
 import net.minecraft.client.resource.metadata.ResourceMetadataSerializerRegistry;
 import net.minecraft.client.resource.pack.ResourcePack;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class FallbackResourceManager implements ResourceManager {
+    private static final Logger LOGGER = LogManager.getLogger();
     protected final List fallbacks = Lists.newArrayList();
     private final ResourceMetadataSerializerRegistry metadataSerializers;
 
@@ -46,14 +49,19 @@ public class FallbackResourceManager implements ResourceManager {
             if (var5.hasResource(var1)) {
                 InputStream var6 = null;
                 if (var2 != null) {
-                    var6 = var2.getResource(var3);
+                    var6 = this.wrapResource(var3, var2);
                 }
 
-                return new SimpleResource(var1, var5.getResource(var1), var6, this.metadataSerializers);
+                return new SimpleResource(var5.getName(), var1, this.wrapResource(var1, var5), var6, this.metadataSerializers);
             }
         }
 
         throw new FileNotFoundException(var1.toString());
+    }
+
+    protected InputStream wrapResource(Identifier var1, ResourcePack var2) {
+        InputStream var3 = var2.getResource(var1);
+        return LOGGER.isDebugEnabled() ? new FallbackResourceManager__WrappedResource(var3, var1, var2.getName()) : var3;
     }
 
     @Override
@@ -63,8 +71,8 @@ public class FallbackResourceManager implements ResourceManager {
 
         for (ResourcePack var5 : this.fallbacks) {
             if (var5.hasResource(var1)) {
-                InputStream var6 = var5.hasResource(var3) ? var5.getResource(var3) : null;
-                var2.add(new SimpleResource(var1, var5.getResource(var1), var6, this.metadataSerializers));
+                InputStream var6 = var5.hasResource(var3) ? this.wrapResource(var3, var5) : null;
+                var2.add(new SimpleResource(var5.getName(), var1, this.wrapResource(var1, var5), var6, this.metadataSerializers));
             }
         }
 

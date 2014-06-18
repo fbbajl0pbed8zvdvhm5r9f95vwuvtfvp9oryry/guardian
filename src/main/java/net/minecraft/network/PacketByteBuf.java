@@ -152,7 +152,7 @@ public class PacketByteBuf extends ByteBuf {
             this.writeShort(var1.getMetadata());
             NbtCompound var2 = null;
             if (var1.getItem().isDamageable() || var1.getItem().shouldSyncNbt()) {
-                var2 = var1.nbt;
+                var2 = var1.getNbt();
             }
 
             this.writeNbtCompound(var2);
@@ -166,7 +166,7 @@ public class PacketByteBuf extends ByteBuf {
             byte var3 = this.readByte();
             short var4 = this.readShort();
             var1 = new ItemStack(Item.byId(var2), var3, var4);
-            var1.nbt = this.readNbtCompound();
+            var1.setNbt(this.readNbtCompound());
         }
 
         return var1;

@@ -1,7 +1,8 @@
 package net.minecraft.item;
 
 import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
+import net.minecraft.block.SnowLayerBlock;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -24,21 +25,23 @@ public class SnowLayerItem extends BlockItem {
             return false;
         }
 
-        Block var9 = var3.getBlock(var4);
-        if (var9 == Blocks.SNOW_LAYER) {
-            int var10 = var3.getBlockMetadata(var4);
-            int var11 = var10 & 7;
-            if (var11 <= 6 && var3.isUnobstructed(this.block.getCollisionShape(var3, var4)) && var3.setBlockMetadata(var4, var11 + 1 | var10 & -8, 2)) {
-                var3.playSound(
-                    var4.getX() + 0.5F,
-                    var4.getY() + 0.5F,
-                    var4.getZ() + 0.5F,
-                    this.block.sounds.getPlacing(),
-                    (this.block.sounds.getVolume() + 1.0F) / 2.0F,
-                    this.block.sounds.getPitch() * 0.8F
-                );
-                var1.size--;
-                return true;
+        BlockState var9 = var3.getBlockState(var4);
+        if (var9.getBlock() == this.block) {
+            int var10 = (Integer)var9.get(SnowLayerBlock.LAYERS);
+            if (var10 <= 7) {
+                BlockState var11 = var9.set(SnowLayerBlock.LAYERS, var10 + 1);
+                if (var3.isUnobstructed(this.block.getCollisionShape(var3, var4, var11)) && var3.setBlockState(var4, var11, 2)) {
+                    var3.playSound(
+                        var4.getX() + 0.5F,
+                        var4.getY() + 0.5F,
+                        var4.getZ() + 0.5F,
+                        this.block.sounds.getPlacing(),
+                        (this.block.sounds.getVolume() + 1.0F) / 2.0F,
+                        this.block.sounds.getPitch() * 0.8F
+                    );
+                    var1.size--;
+                    return true;
+                }
             }
         }
 

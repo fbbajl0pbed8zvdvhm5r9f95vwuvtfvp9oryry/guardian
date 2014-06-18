@@ -4,7 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.PistonBaseBlock;
 import net.minecraft.block.entity.MovingBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
@@ -47,23 +46,21 @@ public class MovingBlockRenderer extends BlockEntityRenderer {
             var10.color(1.0F, 1.0F, 1.0F);
             if (var9 == Blocks.PISTON_HEAD && var1.getProgress(var8) < 0.5F) {
                 BlockModelRenderer var15 = (BlockModelRenderer)this.blockRenderDispatcher
-                    .getRenderer(Blocks.PISTON_HEAD, this.getWorld().getBlockMetadata(var11), null, null);
+                    .getRenderer(var9, this.getWorld().getBlockMetadata(var11), null, null);
                 var15.setWorld(this.getWorld());
                 var15.tesselateBlock(var9, var11);
             } else if (var1.isSource() && !var1.isExtending()) {
-                Blocks.PISTON_HEAD.setForcedSprite(((PistonBaseBlock)var9).getTopSprite());
                 BlockModelRenderer var14 = (BlockModelRenderer)this.blockRenderDispatcher
                     .getRenderer(Blocks.PISTON_HEAD, this.getWorld().getBlockMetadata(var11), null, null);
                 var14.setWorld(this.getWorld());
                 var14.tesselateBlock(Blocks.PISTON_HEAD, var11);
-                Blocks.PISTON_HEAD.clearForcedSprite();
                 var10.offset((float)var2 - var11.getX(), (float)var4 - var11.getY(), (float)var6 - var11.getZ());
                 BlockModelRenderer var13 = (BlockModelRenderer)this.blockRenderDispatcher
-                    .getRenderer(Blocks.PISTON, this.getWorld().getBlockMetadata(var11) | 8, null, null);
+                    .getRenderer(var9, this.getWorld().getBlockMetadata(var11) | 8, null, null);
                 var13.tesselateBlock(var9, var11);
             } else {
                 BlockModelRenderer var12 = (BlockModelRenderer)this.blockRenderDispatcher
-                    .getRenderer(Blocks.PISTON, this.getWorld().getBlockMetadata(var11), null, null);
+                    .getRenderer(var9, this.getWorld().getBlockMetadata(var11), null, null);
                 var12.setWorld(this.getWorld());
                 var12.setRenderFaceAlways(true);
                 var12.tesselateBlock(var9, var11);

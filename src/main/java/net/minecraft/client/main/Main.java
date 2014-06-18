@@ -26,6 +26,7 @@ public class Main {
         var1.allowsUnrecognizedOptions();
         var1.accepts("demo");
         var1.accepts("fullscreen");
+        var1.accepts("checkGlErrors");
         ArgumentAcceptingOptionSpec var2 = var1.accepts("server").withRequiredArg();
         ArgumentAcceptingOptionSpec var3 = var1.accepts("port").withRequiredArg().ofType(Integer.class).defaultsTo(25565);
         ArgumentAcceptingOptionSpec var4 = var1.accepts("gameDir").withRequiredArg().ofType(File.class).defaultsTo(new File("."));
@@ -47,12 +48,16 @@ public class Main {
         NonOptionArgumentSpec var20 = var1.nonOptions();
         OptionSet var21 = var1.parse(var0);
         List var22 = var21.valuesOf(var20);
+        if (!var22.isEmpty()) {
+            System.out.println("Completely ignored arguments: " + var22);
+        }
+
         String var23 = var21.valueOf(var7);
         Proxy var24 = Proxy.NO_PROXY;
         if (var23 != null) {
             try {
                 var24 = new Proxy(Type.SOCKS, new InetSocketAddress(var23, var21.valueOf(var8)));
-            } catch (Exception var41) {
+            } catch (Exception var43) {
             }
         }
 
@@ -65,31 +70,31 @@ public class Main {
         int var27 = var21.valueOf(var15);
         int var28 = var21.valueOf(var16);
         boolean var29 = var21.has("fullscreen");
-        boolean var30 = var21.has("demo");
-        String var31 = var21.valueOf(var14);
-        PropertyMap var32 = new GsonBuilder()
+        boolean var30 = var21.has("checkGlErrors");
+        boolean var31 = var21.has("demo");
+        String var32 = var21.valueOf(var14);
+        PropertyMap var33 = new GsonBuilder()
             .registerTypeAdapter(PropertyMap.class, new Serializer())
             .create()
             .fromJson(var21.valueOf(var17), PropertyMap.class);
-        File var33 = var21.valueOf(var4);
-        File var34 = var21.has(var5) ? var21.valueOf(var5) : new File(var33, "assets/");
-        File var35 = var21.has(var6) ? var21.valueOf(var6) : new File(var33, "resourcepacks/");
-        String var36 = var21.has(var12) ? (String)var12.value(var21) : (String)var11.value(var21);
-        String var37 = var21.has(var18) ? (String)var18.value(var21) : null;
-        Session var38 = new Session((String)var11.value(var21), var36, (String)var13.value(var21), (String)var19.value(var21));
-        Minecraft var39 = new Minecraft(var38, var27, var28, var29, var30, var33, var34, var35, var24, var31, var32, var37);
-        String var40 = var21.valueOf(var2);
-        if (var40 != null) {
-            var39.setStartupServer(var40, var21.valueOf(var3));
-        }
-
+        File var34 = var21.valueOf(var4);
+        File var35 = var21.has(var5) ? var21.valueOf(var5) : new File(var34, "assets/");
+        File var36 = var21.has(var6) ? var21.valueOf(var6) : new File(var34, "resourcepacks/");
+        String var37 = var21.has(var12) ? (String)var12.value(var21) : (String)var11.value(var21);
+        String var38 = var21.has(var18) ? (String)var18.value(var21) : null;
+        String var39 = var21.valueOf(var2);
+        Integer var40 = var21.valueOf(var3);
+        Session var41 = new Session((String)var11.value(var21), var37, (String)var13.value(var21), (String)var19.value(var21));
+        RunArgs var42 = new RunArgs(
+            new RunArgs__User(var41, var33, var24),
+            new RunArgs__Display(var27, var28, var29, var30),
+            new RunArgs__Directories(var34, var36, var35, var38),
+            new RunArgs__Game(var31, var32),
+            new RunArgs__Server(var39, var40)
+        );
         Runtime.getRuntime().addShutdownHook(new Main__7711981("Client Shutdown Thread"));
-        if (!var22.isEmpty()) {
-            System.out.println("Completely ignored arguments: " + var22);
-        }
-
         Thread.currentThread().setName("Client thread");
-        var39.run();
+        new Minecraft(var42).run();
     }
 
     private static boolean isNotNullOrEmpty(String var0) {

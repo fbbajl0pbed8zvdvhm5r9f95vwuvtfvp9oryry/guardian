@@ -1,8 +1,6 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
-import java.util.HashMap;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -10,8 +8,6 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.EnumProperty;
-import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.Item;
@@ -24,7 +20,22 @@ import net.minecraft.world.WorldView;
 
 public class CarpetBlock extends Block {
     private static final List MODEL_VARIANTS = Lists.newArrayList(
-        "black", "red", "green", "brown", "blue", "purple", "cyan", "silver", "gray", "pink", "lime", "yellow", "light_blue", "magenta", "orange", "white"
+        "black_carpet",
+        "red_carpet",
+        "green_carpet",
+        "brown_carpet",
+        "blue_carpet",
+        "purple_carpet",
+        "cyan_carpet",
+        "silver_carpet",
+        "gray_carpet",
+        "pink_carpet",
+        "lime_carpet",
+        "yellow_carpet",
+        "light_blue_carpet",
+        "magenta_carpet",
+        "orange_carpet",
+        "white_carpet"
     );
     private static final EnumProperty COLOR = EnumProperty.of("color", DyeColor.class);
 
@@ -38,30 +49,26 @@ public class CarpetBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(Direction var1, int var2) {
-        return Blocks.WOOL.getSprite(var1, var2);
+    public List getItemModelDefinitions(String var1) {
+        return MODEL_VARIANTS;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getRenderType() {
-        return 3;
-    }
-
-    @Override
-    public List getModelVariants() {
+    public List getModelDefinitions() {
         return MODEL_VARIANTS;
     }
 
     @Override
-    public Box getCollisionShape(World var1, BlockPos var2) {
-        byte var3 = 0;
-        float var4 = 0.0625F;
+    public Box getCollisionShape(World var1, BlockPos var2, BlockState var3) {
+        byte var4 = 0;
+        float var5 = 0.0625F;
         return new Box(
             var2.getX() + this.minX,
             var2.getY() + this.minY,
             var2.getZ() + this.minZ,
             var2.getX() + this.maxX,
-            var2.getY() + var3 * var4,
+            var2.getY() + var4 * var5,
             var2.getZ() + this.maxZ
         );
     }
@@ -98,13 +105,13 @@ public class CarpetBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(World var1, BlockPos var2, Block var3) {
-        this.canSurviveOrBreak(var1, var2);
+    public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
+        this.canSurviveOrBreak(var1, var2, var3);
     }
 
-    private boolean canSurviveOrBreak(World var1, BlockPos var2) {
+    private boolean canSurviveOrBreak(World var1, BlockPos var2, BlockState var3) {
         if (!this.canSurvive(var1, var2)) {
-            this.dropItems(var1, var2, var1.getBlockMetadata(var2), 0);
+            this.dropItems(var1, var2, var3, 0);
             var1.removeBlock(var2);
             return false;
         } else {
@@ -123,13 +130,13 @@ public class CarpetBlock extends Block {
     }
 
     @Override
-    public int getDropItemMetadata(int var1) {
-        return var1;
+    public int getDropItemMetadata(BlockState var1) {
+        return ((DyeColor)var1.get(COLOR)).getId();
     }
 
     @Override
-    protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, COLOR);
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        return this.defaultState().set(COLOR, DyeColor.byId(var3));
     }
 
     @Environment(EnvType.CLIENT)
@@ -140,23 +147,14 @@ public class CarpetBlock extends Block {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerSprites(SpriteRegistry var1) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        HashMap var4 = Maps.newHashMap();
-        var4.put(COLOR, DyeColor.byId(var3));
-        return this.stateDefinition().get(var4);
-    }
-
-    @Environment(EnvType.CLIENT)
     @Override
     public int getMetadataFromState(BlockState var1) {
         return ((DyeColor)var1.get(COLOR)).getId();
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, COLOR);
     }
 }
 

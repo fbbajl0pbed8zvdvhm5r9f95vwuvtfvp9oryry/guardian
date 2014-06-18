@@ -57,12 +57,7 @@ public class TestForBlockCommand extends AbstractCommand {
                 String var9 = parseText(var1, var2, 5).getString();
 
                 try {
-                    NbtElement var10 = SnbtParser.parse(var9);
-                    if (!(var10 instanceof NbtCompound)) {
-                        throw new CommandException("commands.setblock.tagError", "Not a valid tag");
-                    }
-
-                    var7 = (NbtCompound)var10;
+                    var7 = SnbtParser.parse(var9);
                     var8 = true;
                 } catch (NbtException var12) {
                     throw new CommandException("commands.setblock.tagError", var12.getMessage());
@@ -75,20 +70,20 @@ public class TestForBlockCommand extends AbstractCommand {
             }
 
             if (var5 > -1) {
-                int var14 = var6.getBlockMetadata(var3);
-                if (var14 != var5) {
-                    throw new CommandException("commands.testforblock.failed.data", var3.getX(), var3.getY(), var3.getZ(), var14, var5);
+                int var10 = var6.getBlockMetadata(var3);
+                if (var10 != var5) {
+                    throw new CommandException("commands.testforblock.failed.data", var3.getX(), var3.getY(), var3.getZ(), var10, var5);
                 }
             }
 
             if (var8) {
-                BlockEntity var15 = var6.getBlockEntity(var3);
-                if (var15 == null) {
+                BlockEntity var14 = var6.getBlockEntity(var3);
+                if (var14 == null) {
                     throw new CommandException("commands.testforblock.failed.tileEntity", var3.getX(), var3.getY(), var3.getZ());
                 }
 
                 NbtCompound var11 = new NbtCompound();
-                var15.writeNbt(var11);
+                var14.writeNbt(var11);
                 if (!matchesNbt(var7, var11, true)) {
                     throw new CommandException("commands.testforblock.failed.nbt", var3.getX(), var3.getY(), var3.getZ());
                 }

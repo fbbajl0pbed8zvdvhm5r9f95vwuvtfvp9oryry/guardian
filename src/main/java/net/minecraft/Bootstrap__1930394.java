@@ -19,7 +19,7 @@ final class Bootstrap__1930394 extends DispenseItemBehavior {
         PumpkinBlock var5 = (PumpkinBlock)Blocks.PUMPKIN;
         if (var3.isAir(var4) && var5.canSpawnGolem(var3, var4)) {
             if (!var3.isClient) {
-                var3.setBlockWithMetadata(var4, var5, 0, 3);
+                var3.setBlockState(var4, var5.defaultState(), 3);
             }
 
             var2.size--;

@@ -38,6 +38,7 @@ import net.minecraft.client.gui.screen.DisconnectedScreen;
 import net.minecraft.client.gui.screen.DownloadingTerrainScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.TitleScreen;
+import net.minecraft.client.gui.screen.inventory.BookEditScreen;
 import net.minecraft.client.gui.screen.inventory.menu.CreativeInventoryScreen;
 import net.minecraft.client.gui.screen.inventory.menu.VillagerScreen;
 import net.minecraft.client.gui.screen.menu.ServerDisconnectedScreen;
@@ -47,6 +48,7 @@ import net.minecraft.client.network.PlayerInfo;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.ServerListEntry__ResourcePackStatus;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.client.sound.instance.GuardianAttackSoundInstance;
 import net.minecraft.client.twitch.AchievementMetadata;
 import net.minecraft.client.twitch.PlayerCombatMetadata;
 import net.minecraft.client.twitch.PlayerDeathMetadata;
@@ -73,6 +75,7 @@ import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.RangedEntityAttribute;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.entity.living.mob.monster.GuardianEntity;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
@@ -98,6 +101,7 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.network.Connection;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.PacketUtils;
@@ -762,7 +766,11 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         Entity var2 = var1.getEntity(this.world);
         if (var2 != null) {
-            var2.doEvent(var1.getEvent());
+            if (var1.getEvent() == 21) {
+                this.minecraft.getSoundManager().play(new GuardianAttackSoundInstance((GuardianEntity)var2));
+            } else {
+                var2.doEvent(var1.getEvent());
+            }
         }
     }
 
@@ -914,10 +922,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             if (var3 instanceof SignBlockEntity) {
                 SignBlockEntity var4 = (SignBlockEntity)var3;
                 if (var4.isEditable()) {
-                    for (int var5 = 0; var5 < 4; var5++) {
-                        var4.lines[var5] = var1.getLines()[var5];
-                    }
-
+                    System.arraycopy(var1.getLines(), 0, var4.lines, 0, 4);
                     var4.markDirty();
                 }
 
@@ -1056,6 +1061,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             this.world.setRain(var4);
         } else if (var3 == 8) {
             this.world.setThunder(var4);
+        } else if (var3 == 10) {
+            this.world.addParticle(ParticleType.MOB_APPEARANCE, var2.x, var2.y, var2.z, 0.0, 0.0, 0.0);
+            this.world.playSound(var2.x, var2.y, var2.z, "mob.guardian.curse", 1.0F, 1.0F, false);
         }
     }
 
@@ -1281,14 +1289,19 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             }
         } else if ("MC|Brand".equals(var1.getChannel())) {
             this.minecraft.player.setServerBrand(new String(var1.getData(), Charsets.UTF_8));
+        } else if ("MC|BOpen".equals(var1.getChannel())) {
+            ItemStack var12 = this.minecraft.player.getItemInHand();
+            if (var12 != null && var12.getItem() == Items.WRITTEN_BOOK) {
+                this.minecraft.openScreen(new BookEditScreen(this.minecraft.player, var12, false));
+            }
         } else if ("MC|RPack".equals(var1.getChannel())) {
-            String var12 = new String(var1.getData(), Charsets.UTF_8);
-            if (var12.startsWith("level://")) {
-                String var13 = var12.substring("level://".length());
-                File var14 = new File(this.minecraft.gameDir, "saves");
-                File var15 = new File(var14, var13);
-                if (var15.isFile()) {
-                    this.minecraft.getResourcePacks().applyServerPack(var15, false);
+            String var13 = new String(var1.getData(), Charsets.UTF_8);
+            if (var13.startsWith("level://")) {
+                String var14 = var13.substring("level://".length());
+                File var15 = new File(this.minecraft.gameDir, "saves");
+                File var16 = new File(var15, var14);
+                if (var16.isFile()) {
+                    this.minecraft.getResourcePacks().applyServerPack(var16, false);
                 }
 
                 return;
@@ -1296,13 +1309,13 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
             if (this.minecraft.getCurrentServerEntry() != null
                 && this.minecraft.getCurrentServerEntry().getResourcePackStatus() == ServerListEntry__ResourcePackStatus.ENABLED) {
-                this.minecraft.getResourcePacks().downloadServerPack(var12);
+                this.minecraft.getResourcePacks().downloadServerPack(var13);
             } else if (this.minecraft.getCurrentServerEntry() == null
                 || this.minecraft.getCurrentServerEntry().getResourcePackStatus() == ServerListEntry__ResourcePackStatus.PROMPT) {
                 this.minecraft
                     .openScreen(
                         new ConfirmScreen(
-                            new ClientPlayNetworkHandler__7484650(this, var12),
+                            new ClientPlayNetworkHandler__7484650(this, var13),
                             I18n.translate("multiplayer.texturePrompt.line1"),
                             I18n.translate("multiplayer.texturePrompt.line2"),
                             0

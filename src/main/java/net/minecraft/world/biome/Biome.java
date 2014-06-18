@@ -320,7 +320,7 @@ public abstract class Biome {
     }
 
     public Feature pickPlant(Random var1) {
-        return new TallPlantFeature(TallPlantBlock__Type.GRASS.getId());
+        return new TallPlantFeature(TallPlantBlock__Type.GRASS);
     }
 
     public FlowerBlock__Type getRandomFlower(Random var1, BlockPos var2) {

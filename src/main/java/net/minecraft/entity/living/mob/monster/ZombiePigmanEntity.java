@@ -56,7 +56,7 @@ public class ZombiePigmanEntity extends ZombieEntity {
     }
 
     @Override
-    protected void serverTickAi() {
+    protected void mobAiTick() {
         EntityAttributeInstance var1 = this.getAttribute(EntityAttributes.MOVEMENT_SPEED);
         if (this.isAngry() && !this.isBaby()) {
             if (!var1.hasModifier(ATTACKING_SPEED_BOOST)) {
@@ -79,7 +79,7 @@ public class ZombiePigmanEntity extends ZombieEntity {
             this.playerHitTimer = this.getLastAttackedTime();
         }
 
-        super.serverTickAi();
+        super.mobAiTick();
     }
 
     @Override

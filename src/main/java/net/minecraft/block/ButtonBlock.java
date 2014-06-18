@@ -1,8 +1,6 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -12,8 +10,8 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.block.state.property.DirectionProperty;
-import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.item.CreativeModeTab;
@@ -25,19 +23,7 @@ import net.minecraft.world.WorldView;
 
 public abstract class ButtonBlock extends Block {
     private static final List MODEL_VARIANTS = Lists.newArrayList(
-        "inventory",
-        "up",
-        "down",
-        "east",
-        "west",
-        "south",
-        "north",
-        "pressed_up",
-        "pressed_down",
-        "pressed_east",
-        "pressed_west",
-        "pressed_south",
-        "pressed_north"
+        "up", "down", "east", "west", "south", "north", "pressed_up", "pressed_down", "pressed_east", "pressed_west", "pressed_south", "pressed_north"
     );
     public static final DirectionProperty FACING = DirectionProperty.of("facing");
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
@@ -51,7 +37,7 @@ public abstract class ButtonBlock extends Block {
     }
 
     @Override
-    public Box getCollisionShape(World var1, BlockPos var2) {
+    public Box getCollisionShape(World var1, BlockPos var2, BlockState var3) {
         return null;
     }
 
@@ -77,18 +63,14 @@ public abstract class ButtonBlock extends Block {
     }
 
     @Override
-    public int getRenderType() {
-        return 3;
+    public boolean canBePlaced(World var1, BlockPos var2, Direction var3) {
+        return var1.getBlock(var2.offset(var3.getOpposite())).isSolid();
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
-    }
-
-    @Override
-    public boolean canBePlaced(World var1, BlockPos var2, Direction var3) {
-        return var1.getBlock(var2.offset(var3.getOpposite())).isSolid();
     }
 
     @Override
@@ -103,32 +85,26 @@ public abstract class ButtonBlock extends Block {
     }
 
     @Override
-    public int getPlacementMetadata(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7) {
-        int var8 = var1.getBlockMetadata(var2);
-        int var9 = var8 & 8;
-        if (var1.getBlock(var2.offset(var3.getOpposite())).isSolid()) {
-            var8 = getMetadataFromFacing(var3);
-        } else {
-            var8 = getMetadataFromFacing(Direction.DOWN);
-        }
-
-        return var8 | var9;
+    public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
+        return var1.getBlock(var2.offset(var3.getOpposite())).isSolid()
+            ? this.defaultState().set(FACING, var3)
+            : this.defaultState().set(FACING, Direction.DOWN);
     }
 
     @Override
-    public void neighborChanged(World var1, BlockPos var2, Block var3) {
-        if (this.canSurviveOrBreak(var1, var2)) {
-            Direction var4 = getFacingFromMetadata(var1.getBlockMetadata(var2));
-            if (!var1.getBlock(var2.offset(var4.getOpposite())).isSolid()) {
-                this.dropItems(var1, var2, var1.getBlockMetadata(var2), 0);
+    public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
+        if (this.canSurviveOrBreak(var1, var2, var3)) {
+            Direction var5 = (Direction)var3.get(FACING);
+            if (!var1.getBlock(var2.offset(var5.getOpposite())).isSolid()) {
+                this.dropItems(var1, var2, var3, 0);
                 var1.removeBlock(var2);
             }
         }
     }
 
-    private boolean canSurviveOrBreak(World var1, BlockPos var2) {
+    private boolean canSurviveOrBreak(World var1, BlockPos var2, BlockState var3) {
         if (!this.canBePlaced(var1, var2)) {
-            this.dropItems(var1, var2, var1.getBlockMetadata(var2), 0);
+            this.dropItems(var1, var2, var3, 0);
             var1.removeBlock(var2);
             return false;
         } else {
@@ -138,13 +114,12 @@ public abstract class ButtonBlock extends Block {
 
     @Override
     public void updateShape(WorldView var1, BlockPos var2) {
-        int var3 = var1.getBlockMetadata(var2);
-        this.updateShape(var3);
+        this.updateShape(this.getStateFromMetadata(var1, var2, var1.getBlockMetadata(var2)));
     }
 
-    private void updateShape(int var1) {
-        Direction var2 = getFacingFromMetadata(var1);
-        boolean var3 = (var1 & 8) > 0;
+    private void updateShape(BlockState var1) {
+        Direction var2 = (Direction)var1.get(FACING);
+        boolean var3 = (Boolean)var1.get(POWERED);
         float var4 = 0.25F;
         float var5 = 0.375F;
         float var6 = (var3 ? 1 : 2) / 16.0F;
@@ -172,48 +147,39 @@ public abstract class ButtonBlock extends Block {
     }
 
     @Override
-    public void startMining(World var1, BlockPos var2, PlayerEntity var3) {
-    }
-
-    @Override
-    public boolean use(World var1, BlockPos var2, PlayerEntity var3, Direction var4, float var5, float var6, float var7) {
-        int var8 = var1.getBlockMetadata(var2);
-        int var9 = var8 & 7;
-        int var10 = 8 - (var8 & 8);
-        if (var10 == 0) {
+    public boolean use(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
+        if ((Boolean)var3.get(POWERED)) {
             return true;
         }
 
-        var1.setBlockMetadata(var2, var9 + var10, 3);
+        var1.setBlockState(var2, var3.set(POWERED, true), 3);
         var1.notifyRegionChanged(var2, var2);
         var1.playSound(var2.getX() + 0.5, var2.getY() + 0.5, var2.getZ() + 0.5, "random.click", 0.3F, 0.6F);
-        this.updateNeighbors(var1, var2, var9);
+        this.updateNeighbors(var1, var2, (Direction)var3.get(FACING));
         var1.scheduleTick(var2, this, this.getTickRate(var1));
         return true;
     }
 
     @Override
-    public void onRemoved(World var1, BlockPos var2, Block var3, int var4) {
-        if ((var4 & 8) > 0) {
-            int var5 = var4 & 7;
-            this.updateNeighbors(var1, var2, var5);
+    public void onRemoved(World var1, BlockPos var2, BlockState var3) {
+        if ((Boolean)var3.get(POWERED)) {
+            this.updateNeighbors(var1, var2, (Direction)var3.get(FACING));
         }
 
-        super.onRemoved(var1, var2, var3, var4);
+        super.onRemoved(var1, var2, var3);
     }
 
     @Override
-    public int getSignal(WorldView var1, BlockPos var2, Direction var3) {
-        return (var1.getBlockMetadata(var2) & 8) > 0 ? 15 : 0;
+    public int getSignal(WorldView var1, BlockPos var2, BlockState var3, Direction var4) {
+        return var3.get(POWERED) ? 15 : 0;
     }
 
     @Override
-    public int getDirectSignal(WorldView var1, BlockPos var2, Direction var3) {
-        int var4 = var1.getBlockMetadata(var2);
-        if ((var4 & 8) == 0) {
+    public int getDirectSignal(WorldView var1, BlockPos var2, BlockState var3, Direction var4) {
+        if (!(Boolean)var3.get(POWERED)) {
             return 0;
         } else {
-            return getFacingFromMetadata(var4) == var3 ? 15 : 0;
+            return var3.get(FACING) == var4 ? 15 : 0;
         }
     }
 
@@ -223,16 +189,18 @@ public abstract class ButtonBlock extends Block {
     }
 
     @Override
-    public void tick(World var1, BlockPos var2, Random var3) {
+    public void randomTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+    }
+
+    @Override
+    public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
         if (!var1.isClient) {
-            int var4 = var1.getBlockMetadata(var2);
-            if ((var4 & 8) != 0) {
+            if ((Boolean)var3.get(POWERED)) {
                 if (this.wooden) {
-                    this.updatePressed(var1, var2);
+                    this.updatePressed(var1, var2, var3);
                 } else {
-                    var1.setBlockMetadata(var2, var4 & 7, 3);
-                    int var5 = var4 & 7;
-                    this.updateNeighbors(var1, var2, var5);
+                    var1.setBlockState(var2, var3.set(POWERED, false));
+                    this.updateNeighbors(var1, var2, (Direction)var3.get(FACING));
                     var1.playSound(var2.getX() + 0.5, var2.getY() + 0.5, var2.getZ() + 0.5, "random.click", 0.3F, 0.5F);
                     var1.notifyRegionChanged(var2, var2);
                 }
@@ -249,22 +217,20 @@ public abstract class ButtonBlock extends Block {
     }
 
     @Override
-    public void onEntityCollision(World var1, BlockPos var2, Entity var3) {
+    public void onEntityCollision(World var1, BlockPos var2, BlockState var3, Entity var4) {
         if (!var1.isClient) {
             if (this.wooden) {
-                if ((var1.getBlockMetadata(var2) & 8) == 0) {
-                    this.updatePressed(var1, var2);
+                if (!(Boolean)var3.get(POWERED)) {
+                    this.updatePressed(var1, var2, var3);
                 }
             }
         }
     }
 
-    private void updatePressed(World var1, BlockPos var2) {
-        int var3 = var1.getBlockMetadata(var2);
-        int var4 = var3 & 7;
-        boolean var5 = (var3 & 8) != 0;
+    private void updatePressed(World var1, BlockPos var2, BlockState var3) {
+        boolean var4 = (Boolean)var3.get(POWERED);
         this.updateShape(var3);
-        List var7 = var1.getEntitiesOfType(
+        List var6 = var1.getEntitiesOfType(
             ArrowEntity.class,
             new Box(
                 var2.getX() + this.minX,
@@ -275,29 +241,45 @@ public abstract class ButtonBlock extends Block {
                 var2.getZ() + this.maxZ
             )
         );
-        boolean var6 = !var7.isEmpty();
-        if (var6 && !var5) {
-            var1.setBlockMetadata(var2, var4 | 8, 3);
-            this.updateNeighbors(var1, var2, var4);
+        boolean var5 = !var6.isEmpty();
+        if (var5 && !var4) {
+            var1.setBlockState(var2, var3.set(POWERED, true));
+            this.updateNeighbors(var1, var2, (Direction)var3.get(FACING));
             var1.notifyRegionChanged(var2, var2);
             var1.playSound(var2.getX() + 0.5, var2.getY() + 0.5, var2.getZ() + 0.5, "random.click", 0.3F, 0.6F);
         }
 
-        if (!var6 && var5) {
-            var1.setBlockMetadata(var2, var4, 3);
-            this.updateNeighbors(var1, var2, var4);
+        if (!var5 && var4) {
+            var1.setBlockState(var2, var3.set(POWERED, false));
+            this.updateNeighbors(var1, var2, (Direction)var3.get(FACING));
             var1.notifyRegionChanged(var2, var2);
             var1.playSound(var2.getX() + 0.5, var2.getY() + 0.5, var2.getZ() + 0.5, "random.click", 0.3F, 0.5F);
         }
 
-        if (var6) {
+        if (var5) {
             var1.scheduleTick(var2, this, this.getTickRate(var1));
         }
     }
 
-    private void updateNeighbors(World var1, BlockPos var2, int var3) {
+    private void updateNeighbors(World var1, BlockPos var2, Direction var3) {
         var1.updateNeighbors(var2, this);
-        var1.updateNeighbors(var2.offset(getFacingFromMetadata(var3).getOpposite()), this);
+        var1.updateNeighbors(var2.offset(var3.getOpposite()), this);
+    }
+
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        return this.defaultState().set(FACING, getFacingFromMetadata(var3)).set(POWERED, (var3 & 8) > 0);
+    }
+
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        int var2 = 0;
+        var2 |= getMetadataFromFacing((Direction)var1.get(FACING));
+        if ((Boolean)var1.get(POWERED)) {
+            var2 |= 8;
+        }
+
+        return var2;
     }
 
     public static Direction getFacingFromMetadata(int var0) {
@@ -318,32 +300,6 @@ public abstract class ButtonBlock extends Block {
             default:
                 return Direction.UP;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerSprites(SpriteRegistry var1) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        HashMap var4 = Maps.newHashMap();
-        var4.put(FACING, getFacingFromMetadata(var3));
-        var4.put(POWERED, (var3 & 8) > 0);
-        return this.stateDefinition().get(var4);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getMetadataFromState(BlockState var1) {
-        int var2 = 0;
-        var2 |= getMetadataFromFacing((Direction)var1.get(FACING));
-        if ((Boolean)var1.get(POWERED)) {
-            var2 |= 8;
-        }
-
-        return var2;
     }
 
     public static int getMetadataFromFacing(Direction var0) {

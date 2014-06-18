@@ -1,20 +1,15 @@
 package net.minecraft.client.render.block;
 
-import com.google.common.collect.Lists;
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.PaneBlock;
 import net.minecraft.client.resource.ModelIdentifier;
-import net.minecraft.client.resource.model.BlockModelProvider;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldView;
 
 @Environment(EnvType.CLIENT)
-class BlockRenderDispatcher__PaneModelProvider implements BlockModelProvider {
-    private final List models = Lists.newArrayList();
-
+class BlockRenderDispatcher__PaneModelProvider extends BlockRenderDispatcher__BuiltInBlockModelProvider {
     public BlockRenderDispatcher__PaneModelProvider(Block var1) {
         String var2 = Block.REGISTRY.getKey(var1);
         this.models.add(new ModelIdentifier(var2, "none"));
@@ -41,11 +36,10 @@ class BlockRenderDispatcher__PaneModelProvider implements BlockModelProvider {
         int var4 = 0;
         if (var3 instanceof PaneBlock) {
             PaneBlock var5 = (PaneBlock)var3;
-            int var6 = var5.shouldConnectTo(var1.getBlock(var2.north())) ? 8 : 0;
-            int var7 = var5.shouldConnectTo(var1.getBlock(var2.south())) ? 4 : 0;
-            int var8 = var5.shouldConnectTo(var1.getBlock(var2.east())) ? 2 : 0;
-            int var9 = var5.shouldConnectTo(var1.getBlock(var2.west())) ? 1 : 0;
-            var4 = var6 | var7 | var8 | var9;
+            var4 |= var5.shouldConnectTo(var1.getBlock(var2.north())) ? 8 : 0;
+            var4 |= var5.shouldConnectTo(var1.getBlock(var2.south())) ? 4 : 0;
+            var4 |= var5.shouldConnectTo(var1.getBlock(var2.east())) ? 2 : 0;
+            var4 |= var5.shouldConnectTo(var1.getBlock(var2.west())) ? 1 : 0;
         }
 
         return (ModelIdentifier)this.models.get(var4);

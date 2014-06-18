@@ -49,7 +49,7 @@ public class Program {
         if (var3 == null) {
             Identifier var4 = new Identifier("shaders/program/" + var2 + var1.getExtension());
             BufferedInputStream var5 = new BufferedInputStream(var0.getResource(var4).asStream());
-            byte[] var6 = IOUtils.toByteArray(var5);
+            byte[] var6 = toByteArray(var5);
             ByteBuffer var7 = BufferUtils.createByteBuffer(var6.length);
             var7.put(var6);
             ((Buffer)var7).position(0);
@@ -68,6 +68,14 @@ public class Program {
         }
 
         return var3;
+    }
+
+    protected static byte[] toByteArray(BufferedInputStream var0) {
+        try {
+            return IOUtils.toByteArray(var0);
+        } finally {
+            var0.close();
+        }
     }
 }
 

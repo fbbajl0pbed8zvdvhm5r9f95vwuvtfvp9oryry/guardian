@@ -1,6 +1,9 @@
 package net.minecraft.block.entity;
 
+import java.util.Arrays;
 import java.util.List;
+import net.minecraft.block.BrewingStandBlock;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.effect.PotionHelper;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
@@ -20,7 +23,7 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Sid
     private static final int[] POTION_SLOTS = new int[]{0, 1, 2};
     private ItemStack[] inventory = new ItemStack[4];
     private int timer;
-    private int hasPotion;
+    private boolean[] hasPotion;
     private Item ingredient;
     private String customName;
 
@@ -62,10 +65,16 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Sid
             this.ingredient = this.inventory[3].getItem();
         }
 
-        int var1 = this.findHasPotion();
-        if (var1 != this.hasPotion) {
+        boolean[] var1 = this.findHasPotion();
+        if (!Arrays.equals(var1, this.hasPotion)) {
             this.hasPotion = var1;
-            this.world.setBlockMetadata(this.pos, var1, 2);
+            BlockState var2 = this.world.getBlockState(this.getPos());
+
+            for (int var3 = 0; var3 < BrewingStandBlock.HAS_BOTTLE.length; var3++) {
+                var2 = var2.set(BrewingStandBlock.HAS_BOTTLE[var3], var1[var3]);
+            }
+
+            this.world.setBlockState(this.pos, var2, 2);
         }
 
         super.tick();
@@ -243,12 +252,12 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Sid
         return var1 == 3 ? var2.getItem().isPotionIngredient(var2) : var2.getItem() == Items.POTION || var2.getItem() == Items.GLASS_BOTTLE;
     }
 
-    public int findHasPotion() {
-        int var1 = 0;
+    public boolean[] findHasPotion() {
+        boolean[] var1 = new boolean[3];
 
         for (int var2 = 0; var2 < 3; var2++) {
             if (this.inventory[var2] != null) {
-                var1 |= 1 << var2;
+                var1[var2] = true;
             }
         }
 

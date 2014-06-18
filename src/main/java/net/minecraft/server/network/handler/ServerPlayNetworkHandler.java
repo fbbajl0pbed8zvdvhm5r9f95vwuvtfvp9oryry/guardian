@@ -833,37 +833,19 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         BlockPos var3 = var1.getPos();
         if (var2.isChunkLoaded(var3)) {
             BlockEntity var4 = var2.getBlockEntity(var3);
-            if (var4 instanceof SignBlockEntity) {
-                SignBlockEntity var5 = (SignBlockEntity)var4;
-                if (!var5.isEditable() || var5.getPlayer() != this.player) {
-                    this.server.warn("Player " + this.player.getName() + " just tried to change non-editable sign");
-                    return;
-                }
+            if (!(var4 instanceof SignBlockEntity)) {
+                return;
             }
 
-            for (int var8 = 0; var8 < 4; var8++) {
-                boolean var6 = true;
-                if (var1.getLines()[var8].length() > 15) {
-                    var6 = false;
-                } else {
-                    for (int var7 = 0; var7 < var1.getLines()[var8].length(); var7++) {
-                        if (!SharedConstants.isValidChatChar(var1.getLines()[var8].charAt(var7))) {
-                            var6 = false;
-                        }
-                    }
-                }
-
-                if (!var6) {
-                    var1.getLines()[var8] = "!?";
-                }
+            SignBlockEntity var5 = (SignBlockEntity)var4;
+            if (!var5.isEditable() || var5.getPlayer() != this.player) {
+                this.server.warn("Player " + this.player.getName() + " just tried to change non-editable sign");
+                return;
             }
 
-            if (var4 instanceof SignBlockEntity) {
-                SignBlockEntity var9 = (SignBlockEntity)var4;
-                System.arraycopy(var1.getLines(), 0, var9.lines, 0, 4);
-                var9.markDirty();
-                var2.notifyBlockChanged(var3);
-            }
+            System.arraycopy(var1.getLines(), 0, var5.lines, 0, 4);
+            var5.markDirty();
+            var2.notifyBlockChanged(var3);
         }
     }
 

@@ -141,7 +141,7 @@ public class MesaBiome extends Biome {
                             if (this.hasTrees && var21 > 86 + var16 * 2) {
                                 if (var31) {
                                     var3[var22] = Blocks.DIRT;
-                                    var4[var22] = (byte)(DirtBlock__Variant.DOARSE_DIRT.getId() & 0xFF);
+                                    var4[var22] = (byte)(DirtBlock__Variant.COARSE_DIRT.getId() & 0xFF);
                                 } else {
                                     var3[var22] = Blocks.GRASS;
                                 }

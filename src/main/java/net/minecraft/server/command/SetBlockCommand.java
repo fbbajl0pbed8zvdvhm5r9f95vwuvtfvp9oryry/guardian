@@ -6,7 +6,6 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.SnbtParser;
 import net.minecraft.server.command.exception.CommandException;
@@ -52,12 +51,7 @@ public class SetBlockCommand extends AbstractCommand {
                 String var9 = parseText(var1, var2, 6).getString();
 
                 try {
-                    NbtElement var10 = SnbtParser.parse(var9);
-                    if (!(var10 instanceof NbtCompound)) {
-                        throw new CommandException("commands.setblock.tagError", "Not a valid tag");
-                    }
-
-                    var7 = (NbtCompound)var10;
+                    var7 = SnbtParser.parse(var9);
                     var8 = true;
                 } catch (NbtException var11) {
                     throw new CommandException("commands.setblock.tagError", var11.getMessage());
@@ -82,7 +76,7 @@ public class SetBlockCommand extends AbstractCommand {
                     ((Inventory)var12).clear();
                 }
 
-                var6.setBlockWithMetadata(var3, Blocks.AIR, 0, var4 == Blocks.AIR ? 2 : 4);
+                var6.setBlockState(var3, Blocks.AIR.defaultState(), var4 == Blocks.AIR ? 2 : 4);
             }
 
             if (!var6.setBlockWithMetadata(var3, var4, var5, 3)) {
@@ -90,12 +84,12 @@ public class SetBlockCommand extends AbstractCommand {
             }
 
             if (var8) {
-                BlockEntity var13 = var6.getBlockEntity(var3);
-                if (var13 != null) {
+                BlockEntity var10 = var6.getBlockEntity(var3);
+                if (var10 != null) {
                     var7.putInt("x", var3.getX());
                     var7.putInt("y", var3.getY());
                     var7.putInt("z", var3.getZ());
-                    var13.readNbt(var7);
+                    var10.readNbt(var7);
                 }
             }
 

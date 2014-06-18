@@ -56,7 +56,7 @@ public enum Direction {
         switch (var1) {
             case X:
                 if (this != WEST && this != EAST) {
-                    return this.counterClockwiseX();
+                    return this.clockwiseX();
                 }
 
                 return this;
@@ -69,32 +69,6 @@ public enum Direction {
             case Z:
                 if (this != NORTH && this != SOUTH) {
                     return this.clockwiseZ();
-                }
-
-                return this;
-            default:
-                throw new IllegalStateException("Unable to get CW facing for axis " + var1);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Direction counterClockwise(Direction__Axis var1) {
-        switch (var1) {
-            case X:
-                if (this != WEST && this != EAST) {
-                    return this.clockwiseX();
-                }
-
-                return this;
-            case Y:
-                if (this != UP && this != DOWN) {
-                    return this.counterClockwiseY();
-                }
-
-                return this;
-            case Z:
-                if (this != NORTH && this != SOUTH) {
-                    return this.counterClockwiseZ();
                 }
 
                 return this;
@@ -134,24 +108,6 @@ public enum Direction {
     }
 
     @Environment(EnvType.CLIENT)
-    private Direction counterClockwiseX() {
-        switch (this) {
-            case NORTH:
-                return UP;
-            case EAST:
-            case WEST:
-            default:
-                throw new IllegalStateException("Unable to get X-rotated facing of " + this);
-            case SOUTH:
-                return DOWN;
-            case UP:
-                return SOUTH;
-            case DOWN:
-                return NORTH;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
     private Direction clockwiseX() {
         switch (this) {
             case NORTH:
@@ -183,23 +139,6 @@ public enum Direction {
                 return EAST;
             case DOWN:
                 return WEST;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    private Direction counterClockwiseZ() {
-        switch (this) {
-            case EAST:
-                return UP;
-            case SOUTH:
-            default:
-                throw new IllegalStateException("Unable to get Z-rotated facing of " + this);
-            case WEST:
-                return DOWN;
-            case UP:
-                return WEST;
-            case DOWN:
-                return EAST;
         }
     }
 

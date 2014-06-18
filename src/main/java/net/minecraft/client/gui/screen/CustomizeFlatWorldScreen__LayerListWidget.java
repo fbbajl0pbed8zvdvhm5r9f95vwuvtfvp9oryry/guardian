@@ -28,7 +28,7 @@ class CustomizeFlatWorldScreen__LayerListWidget extends ListWidget {
         GL11.glEnable(32826);
         if (var3 != null && var3.getItem() != null) {
             Lighting.turnOnGui();
-            CustomizeFlatWorldScreen.getItemRenderer().renderGuiItem(this.parent.textRenderer, this.minecraft.getTextureManager(), var3, var1 + 2, var2 + 2);
+            this.parent.itemRenderer.renderGuiItemModel(var3, var1 + 2, var2 + 2);
             Lighting.turnOff();
         }
 

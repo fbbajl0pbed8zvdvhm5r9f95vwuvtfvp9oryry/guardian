@@ -3,8 +3,6 @@ package net.minecraft.item;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
@@ -12,15 +10,6 @@ import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtIntArray;
 
 public class FireworksChargeItem extends Item {
-    @Environment(EnvType.CLIENT)
-    private Sprite sprite;
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Sprite getSprite(int var1, int var2) {
-        return var2 > 0 ? this.sprite : super.getSprite(var1, var2);
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public int getDisplayColor(ItemStack var1, int var2) {
@@ -53,12 +42,6 @@ public class FireworksChargeItem extends Item {
         } else {
             return 9079434;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean isLayered() {
-        return true;
     }
 
     @Environment(EnvType.CLIENT)
@@ -160,13 +143,6 @@ public class FireworksChargeItem extends Item {
         if (var17) {
             var1.add(I18n.translate("item.fireworksCharge.flicker"));
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerSprites(SpriteRegistry var1) {
-        super.registerSprites(var1);
-        this.sprite = var1.registerSprite(this.getSpriteName() + "_overlay");
     }
 }
 

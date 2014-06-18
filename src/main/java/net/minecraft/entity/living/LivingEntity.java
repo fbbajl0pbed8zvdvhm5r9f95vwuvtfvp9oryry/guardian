@@ -13,7 +13,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Block__Sounds;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ExperienceOrbEntity;
@@ -1084,8 +1083,9 @@ public abstract class LivingEntity extends Entity {
     }
 
     @Environment(EnvType.CLIENT)
-    public Sprite getItemSprite(ItemStack var1, int var2) {
-        return var1.getItem().isLayered() ? var1.getItem().getSprite(var1.getMetadata(), var2) : var1.getSprite();
+    @Override
+    public boolean shouldShowNameTag() {
+        return false;
     }
 
     protected void jumpInWater() {
@@ -1097,100 +1097,122 @@ public abstract class LivingEntity extends Entity {
     }
 
     public void moveRelative(float var1, float var2) {
-        if (!this.isInWater() || this instanceof PlayerEntity && ((PlayerEntity)this).abilities.flying) {
-            if (!this.isInLava() || this instanceof PlayerEntity && ((PlayerEntity)this).abilities.flying) {
-                float var9 = 0.91F;
-                if (this.onGround) {
-                    var9 = this.world.getBlock(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.getShape().minY) - 1, MathHelper.floor(this.z))).slipperiness
-                        * 0.91F;
-                }
-
-                float var4 = 0.16277136F / (var9 * var9 * var9);
-                float var5;
-                if (this.onGround) {
-                    var5 = this.getSpeed() * var4;
-                } else {
-                    var5 = this.flyingSpeed;
-                }
-
-                this.updateVelocity(var1, var2, var5);
-                var9 = 0.91F;
-                if (this.onGround) {
-                    var9 = this.world.getBlock(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.getShape().minY) - 1, MathHelper.floor(this.z))).slipperiness
-                        * 0.91F;
-                }
-
-                if (this.isClimbing()) {
-                    float var6 = 0.15F;
-                    this.velocityX = MathHelper.clamp(this.velocityX, -var6, var6);
-                    this.velocityZ = MathHelper.clamp(this.velocityZ, -var6, var6);
-                    this.fallDistance = 0.0F;
-                    if (this.velocityY < -0.15) {
-                        this.velocityY = -0.15;
+        if (this.isLocallyControlled()) {
+            if (!this.isInWater() || this instanceof PlayerEntity && ((PlayerEntity)this).abilities.flying) {
+                if (!this.isInLava() || this instanceof PlayerEntity && ((PlayerEntity)this).abilities.flying) {
+                    float var9 = 0.91F;
+                    if (this.onGround) {
+                        var9 = this.world
+                                .getBlock(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.getShape().minY) - 1, MathHelper.floor(this.z)))
+                                .slipperiness
+                            * 0.91F;
                     }
 
-                    boolean var7 = this.isSneaking() && this instanceof PlayerEntity;
-                    if (var7 && this.velocityY < 0.0) {
-                        this.velocityY = 0.0;
-                    }
-                }
-
-                this.move(this.velocityX, this.velocityY, this.velocityZ);
-                if (this.collidingHorizontally && this.isClimbing()) {
-                    this.velocityY = 0.2;
-                }
-
-                if (this.world.isClient
-                    && (
-                        !this.world.isChunkLoaded(new BlockPos((int)this.x, 0, (int)this.z))
-                            || !this.world.getChunk(new BlockPos((int)this.x, 0, (int)this.z)).isLoaded()
-                    )) {
-                    if (this.y > 0.0) {
-                        this.velocityY = -0.1;
+                    float var4 = 0.16277136F / (var9 * var9 * var9);
+                    float var12;
+                    if (this.onGround) {
+                        var12 = this.getSpeed() * var4;
                     } else {
-                        this.velocityY = 0.0;
+                        var12 = this.flyingSpeed;
                     }
+
+                    this.updateVelocity(var1, var2, var12);
+                    var9 = 0.91F;
+                    if (this.onGround) {
+                        var9 = this.world
+                                .getBlock(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.getShape().minY) - 1, MathHelper.floor(this.z)))
+                                .slipperiness
+                            * 0.91F;
+                    }
+
+                    if (this.isClimbing()) {
+                        float var14 = 0.15F;
+                        this.velocityX = MathHelper.clamp(this.velocityX, -var14, var14);
+                        this.velocityZ = MathHelper.clamp(this.velocityZ, -var14, var14);
+                        this.fallDistance = 0.0F;
+                        if (this.velocityY < -0.15) {
+                            this.velocityY = -0.15;
+                        }
+
+                        boolean var15 = this.isSneaking() && this instanceof PlayerEntity;
+                        if (var15 && this.velocityY < 0.0) {
+                            this.velocityY = 0.0;
+                        }
+                    }
+
+                    this.move(this.velocityX, this.velocityY, this.velocityZ);
+                    if (this.collidingHorizontally && this.isClimbing()) {
+                        this.velocityY = 0.2;
+                    }
+
+                    if (this.world.isClient
+                        && (
+                            !this.world.isChunkLoaded(new BlockPos((int)this.x, 0, (int)this.z))
+                                || !this.world.getChunk(new BlockPos((int)this.x, 0, (int)this.z)).isLoaded()
+                        )) {
+                        if (this.y > 0.0) {
+                            this.velocityY = -0.1;
+                        } else {
+                            this.velocityY = 0.0;
+                        }
+                    } else {
+                        this.velocityY -= 0.08;
+                    }
+
+                    this.velocityY *= 0.98F;
+                    this.velocityX *= var9;
+                    this.velocityZ *= var9;
                 } else {
-                    this.velocityY -= 0.08;
+                    double var8 = this.y;
+                    this.updateVelocity(var1, var2, 0.02F);
+                    this.move(this.velocityX, this.velocityY, this.velocityZ);
+                    this.velocityX *= 0.5;
+                    this.velocityY *= 0.5;
+                    this.velocityZ *= 0.5;
+                    this.velocityY -= 0.02;
+                    if (this.collidingHorizontally && this.canMove(this.velocityX, this.velocityY + 0.6F - this.y + var8, this.velocityZ)) {
+                        this.velocityY = 0.3F;
+                    }
+                }
+            } else {
+                double var3 = this.y;
+                float var5 = 0.8F;
+                float var6 = 0.02F;
+                float var7 = EnchantmentHelper.getDepthStriderLevel(this);
+                if (var7 > 3.0F) {
+                    var7 = 3.0F;
                 }
 
-                this.velocityY *= 0.98F;
-                this.velocityX *= var9;
-                this.velocityZ *= var9;
-            } else {
-                double var8 = this.y;
-                this.updateVelocity(var1, var2, 0.02F);
+                if (!this.onGround) {
+                    var7 *= 0.5F;
+                }
+
+                if (var7 > 0.0F) {
+                    var5 += (0.54600006F - var5) * var7 / 3.0F;
+                    var6 += (this.getSpeed() * 1.0F - var6) * var7 / 3.0F;
+                }
+
+                this.updateVelocity(var1, var2, var6);
                 this.move(this.velocityX, this.velocityY, this.velocityZ);
-                this.velocityX *= 0.5;
-                this.velocityY *= 0.5;
-                this.velocityZ *= 0.5;
+                this.velocityX *= var5;
+                this.velocityY *= 0.8F;
+                this.velocityZ *= var5;
                 this.velocityY -= 0.02;
-                if (this.collidingHorizontally && this.canMove(this.velocityX, this.velocityY + 0.6F - this.y + var8, this.velocityZ)) {
+                if (this.collidingHorizontally && this.canMove(this.velocityX, this.velocityY + 0.6F - this.y + var3, this.velocityZ)) {
                     this.velocityY = 0.3F;
                 }
-            }
-        } else {
-            double var3 = this.y;
-            this.updateVelocity(var1, var2, 0.02F);
-            this.move(this.velocityX, this.velocityY, this.velocityZ);
-            this.velocityX *= 0.8F;
-            this.velocityY *= 0.8F;
-            this.velocityZ *= 0.8F;
-            this.velocityY -= 0.02;
-            if (this.collidingHorizontally && this.canMove(this.velocityX, this.velocityY + 0.6F - this.y + var3, this.velocityZ)) {
-                this.velocityY = 0.3F;
             }
         }
 
         this.lastWalkAnimationSpeed = this.walkAnimationSpeed;
         double var11 = this.x - this.lastX;
-        double var12 = this.z - this.lastZ;
-        float var13 = MathHelper.sqrt(var11 * var11 + var12 * var12) * 4.0F;
-        if (var13 > 1.0F) {
-            var13 = 1.0F;
+        double var13 = this.z - this.lastZ;
+        float var16 = MathHelper.sqrt(var11 * var11 + var13 * var13) * 4.0F;
+        if (var16 > 1.0F) {
+            var16 = 1.0F;
         }
 
-        this.walkAnimationSpeed = this.walkAnimationSpeed + (var13 - this.walkAnimationSpeed) * 0.4F;
+        this.walkAnimationSpeed = this.walkAnimationSpeed + (var16 - this.walkAnimationSpeed) * 0.4F;
         this.walkAnimationProgress = this.walkAnimationProgress + this.walkAnimationSpeed;
     }
 
@@ -1457,7 +1479,8 @@ public abstract class LivingEntity extends Entity {
         this.fallDistance = 0.0F;
     }
 
-    protected void mobAiTick() {
+    public void setJumping(boolean var1) {
+        this.jumping = var1;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1469,10 +1492,6 @@ public abstract class LivingEntity extends Entity {
         this.lerpYaw = var7;
         this.lerpPitch = var8;
         this.lerpSteps = var9;
-    }
-
-    public void setJumping(boolean var1) {
-        this.jumping = var1;
     }
 
     public void sendPickup(Entity var1, int var2) {
@@ -1499,6 +1518,17 @@ public abstract class LivingEntity extends Entity {
     @Override
     public Vec3d getLookVector() {
         return this.getRotationVec(1.0F);
+    }
+
+    @Override
+    public Vec3d getRotationVec(float var1) {
+        if (var1 == 1.0F) {
+            return this.getRotationVector(this.pitch, this.headYaw);
+        }
+
+        float var2 = this.lastPitch + (this.pitch - this.lastPitch) * var1;
+        float var3 = this.lastHeadYaw + (this.headYaw - this.lastHeadYaw) * var1;
+        return this.getRotationVector(var2, var3);
     }
 
     @Environment(EnvType.CLIENT)

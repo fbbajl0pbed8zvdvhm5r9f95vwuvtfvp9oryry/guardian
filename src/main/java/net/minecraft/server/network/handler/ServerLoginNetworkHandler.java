@@ -65,13 +65,12 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler, Tick
 
     public void acceptLogin() {
         if (!this.profile.isComplete()) {
-            UUID var1 = UUID.nameUUIDFromBytes(("OfflinePlayer:" + this.profile.getName()).getBytes(Charsets.UTF_8));
-            this.profile = new GameProfile(var1, this.profile.getName());
+            this.profile = this.createFakeProfile(this.profile);
         }
 
-        String var2 = this.server.getPlayerManager().canLogin(this.connection.getAddress(), this.profile);
-        if (var2 != null) {
-            this.disconnect(var2);
+        String var1 = this.server.getPlayerManager().canLogin(this.connection.getAddress(), this.profile);
+        if (var1 != null) {
+            this.disconnect(var1);
         } else {
             this.stage = ServerLoginNetworkHandler__Stage.ACCEPTED;
             this.connection.send(new LoginSuccessS2CPacket(this.profile));
@@ -114,6 +113,11 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler, Tick
         this.stage = ServerLoginNetworkHandler__Stage.AUTHENTICATING;
         this.connection.setupEncryption(this.secretKey);
         new ServerLoginNetworkHandler__5158551(this, "User Authenticator #" + authenticatorThreadId.incrementAndGet()).start();
+    }
+
+    protected GameProfile createFakeProfile(GameProfile var1) {
+        UUID var2 = UUID.nameUUIDFromBytes(("OfflinePlayer:" + var1.getName()).getBytes(Charsets.UTF_8));
+        return new GameProfile(var2, var1.getName());
     }
 }
 

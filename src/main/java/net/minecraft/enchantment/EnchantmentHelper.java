@@ -178,6 +178,10 @@ public class EnchantmentHelper {
         return getHighestEnchantmentLevel(Enchantment.RESPIRATION.id, var0.getEquipment());
     }
 
+    public static int getDepthStriderLevel(Entity var0) {
+        return getHighestEnchantmentLevel(Enchantment.DEPTH_STRIDER.id, var0.getEquipment());
+    }
+
     public static int getEfficiencyLevel(LivingEntity var0) {
         return getLevel(Enchantment.EFFICIENCY.id, var0.getDisplayItemInHand());
     }

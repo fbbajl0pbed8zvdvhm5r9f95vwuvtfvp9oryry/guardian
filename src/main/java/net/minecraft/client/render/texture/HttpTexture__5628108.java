@@ -32,7 +32,7 @@ class HttpTexture__5628108 extends Thread {
                     FileUtils.copyInputStreamToFile(var1.getInputStream(), HttpTexture.m_2511538(this.f_7124740));
                     var2 = ImageIO.read(HttpTexture.m_2511538(this.f_7124740));
                 } else {
-                    var2 = ImageIO.read(var1.getInputStream());
+                    var2 = TextureUtil.readImage(var1.getInputStream());
                 }
 
                 if (HttpTexture.getSkinProvider(this.f_7124740) != null) {

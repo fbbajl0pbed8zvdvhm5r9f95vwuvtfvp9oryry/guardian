@@ -5,9 +5,13 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.EnumProperty;
+import net.minecraft.block.state.property.Property;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -52,9 +56,9 @@ public abstract class SlabBlock extends Block {
     }
 
     @Override
-    public void addCollisions(World var1, BlockPos var2, Box var3, List var4, Entity var5) {
+    public void addCollisions(World var1, BlockPos var2, BlockState var3, Box var4, List var5, Entity var6) {
         this.updateShape(var1, var2);
-        super.addCollisions(var1, var2, var3, var4, var5);
+        super.addCollisions(var1, var2, var3, var4, var5, var6);
     }
 
     @Override
@@ -63,27 +67,18 @@ public abstract class SlabBlock extends Block {
     }
 
     @Override
-    public int getRenderType() {
-        return 3;
-    }
-
-    @Override
-    public int getPlacementMetadata(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7) {
+    public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
+        BlockState var9 = super.getPlacementState(var1, var2, var3, var4, var5, var6, var7, var8);
         if (this.isDouble()) {
-            return var7;
+            return var9;
         } else {
-            return var3 != Direction.DOWN && (var3 == Direction.UP || !(var5 > 0.5)) ? var7 : var7 | 8;
+            return var3 != Direction.DOWN && (var3 == Direction.UP || !(var5 > 0.5)) ? var9 : var9.set(HALF, SlabBlock__Half.TOP);
         }
     }
 
     @Override
     public int getBaseDropCount(Random var1) {
         return this.isDouble() ? 2 : 1;
-    }
-
-    @Override
-    public int getDropItemMetadata(int var1) {
-        return var1 & 7;
     }
 
     @Override
@@ -146,5 +141,9 @@ public abstract class SlabBlock extends Block {
     }
 
     public abstract boolean isDouble();
+
+    public abstract Property getVariantProperty();
+
+    public abstract Object getVariant(ItemStack itemStack);
 }
 

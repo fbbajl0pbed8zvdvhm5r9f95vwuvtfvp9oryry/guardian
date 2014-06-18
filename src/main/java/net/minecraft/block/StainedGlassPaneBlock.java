@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Maps;
-import java.util.HashMap;
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -10,51 +9,69 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.client.render.block.BlockLayer;
-import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldView;
 
 public class StainedGlassPaneBlock extends PaneBlock {
-    public static final Sprite[] SIDE_SPRITES = new Sprite[16];
-    private static final Sprite[] TOP_SPRITES = new Sprite[16];
+    protected static final List MODEL_VARIANTS = Lists.newArrayList(
+        "none", "n", "e", "s", "w", "ne", "es", "sw", "nw", "ns", "ew", "nse", "sew", "swn", "new", "nsew"
+    );
+    private static final List MODEL_DEFINITIONS = Lists.newArrayList(
+        "black_stained_glass_pane",
+        "red_stained_glass_pane",
+        "green_stained_glass_pane",
+        "brown_stained_glass_pane",
+        "blue_stained_glass_pane",
+        "purple_stained_glass_pane",
+        "cyan_stained_glass_pane",
+        "silver_stained_glass_pane",
+        "gray_stained_glass_pane",
+        "pink_stained_glass_pane",
+        "lime_stained_glass_pane",
+        "yellow_stained_glass_pane",
+        "light_blue_stained_glass_pane",
+        "magenta_stained_glass_pane",
+        "orange_stained_glass_pane",
+        "white_stained_glass_pane"
+    );
     private static final EnumProperty COLOR = EnumProperty.of("color", DyeColor.class);
 
-    public StainedGlassPaneBlock() {
-        super("glass", "glass_pane_top", Material.GLASS, false);
-        this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
-    }
-
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getRenderType() {
-        return 3;
+    public List getItemModelDefinitions(String var1) {
+        return MODEL_DEFINITIONS;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(Direction var1, int var2) {
-        return var1 == Direction.DOWN ? TOP_SPRITES[~var2 & 15] : SIDE_SPRITES[~var2 & 15];
+    public List getModelDefinitions() {
+        return MODEL_DEFINITIONS;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelVariants() {
+        return MODEL_VARIANTS;
+    }
+
+    public StainedGlassPaneBlock() {
+        super(Material.GLASS, false);
+        this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
     @Override
-    public int getDropItemMetadata(int var1) {
-        return var1;
-    }
-
-    @Override
-    protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, NORTH, EAST, WEST, SOUTH, COLOR);
+    public int getDropItemMetadata(BlockState var1) {
+        return ((DyeColor)var1.get(COLOR)).getId();
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
-        for (int var4 = 0; var4 < SIDE_SPRITES.length; var4++) {
+        for (int var4 = 0; var4 < DyeColor.values().length; var4++) {
             var3.add(new ItemStack(var1, 1, var4));
         }
     }
@@ -65,34 +82,24 @@ public class StainedGlassPaneBlock extends PaneBlock {
         return BlockLayer.TRANSLUCENT;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerSprites(SpriteRegistry var1) {
-        super.registerSprites(var1);
-
-        for (int var2 = 0; var2 < SIDE_SPRITES.length; var2++) {
-            String var3 = DyeColor.byMetadata(var2).getKey();
-            SIDE_SPRITES[var2] = var1.registerSprite(this.getSpriteName() + "_" + var3);
-            TOP_SPRITES[var2] = var1.registerSprite(this.getSpriteName() + "_pane_top_" + var3);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        HashMap var4 = Maps.newHashMap();
-        var4.put(NORTH, this.shouldConnectTo(var1.getBlock(var2.north())));
-        var4.put(EAST, this.shouldConnectTo(var1.getBlock(var2.east())));
-        var4.put(SOUTH, this.shouldConnectTo(var1.getBlock(var2.south())));
-        var4.put(WEST, this.shouldConnectTo(var1.getBlock(var2.west())));
-        var4.put(COLOR, DyeColor.byId(var3));
-        return this.stateDefinition().get(var4);
+        return this.defaultState()
+            .set(NORTH, this.shouldConnectTo(var1.getBlock(var2.north())))
+            .set(EAST, this.shouldConnectTo(var1.getBlock(var2.east())))
+            .set(SOUTH, this.shouldConnectTo(var1.getBlock(var2.south())))
+            .set(WEST, this.shouldConnectTo(var1.getBlock(var2.west())))
+            .set(COLOR, DyeColor.byId(var3));
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getMetadataFromState(BlockState var1) {
         return ((DyeColor)var1.get(COLOR)).getId();
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, NORTH, EAST, WEST, SOUTH, COLOR);
     }
 }
 

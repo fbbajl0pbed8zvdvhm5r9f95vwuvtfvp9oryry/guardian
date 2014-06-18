@@ -1,8 +1,6 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
-import java.util.HashMap;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -10,24 +8,19 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.EnumProperty;
-import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldView;
 
 public class StonebrickBlock extends Block {
-    private static final List MODEL_VARIANTS = Lists.newArrayList("normal", "mossy", "cracked", "chiseled");
-    private static final EnumProperty VARIANT = EnumProperty.of("variant", StonebrickBlock__Variant.class);
+    private static final List MODEL_VARIANTS = Lists.newArrayList("stonebrick", "mossy_stonebrick", "cracked_stonebrick", "chiseled_stonebrick");
+    public static final EnumProperty VARIANT = EnumProperty.of("variant", StonebrickBlock__Variant.class);
     public static final int DEFAULT_ID = StonebrickBlock__Variant.DEFAULT.getId();
     public static final int MOSSY_ID = StonebrickBlock__Variant.MOSSY.getId();
     public static final int CRACKED_ID = StonebrickBlock__Variant.CRACKED.getId();
     public static final int CHISELED_ID = StonebrickBlock__Variant.CHISELED.getId();
-    @Environment(EnvType.CLIENT)
-    private Sprite[] sprites;
 
     public StonebrickBlock() {
         super(Material.STONE);
@@ -36,22 +29,24 @@ public class StonebrickBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(Direction var1, int var2) {
-        if (var2 < 0 || var2 >= this.sprites.length) {
-            var2 = 0;
-        }
-
-        return this.sprites[var2];
+    public List getItemModelDefinitions(String var1) {
+        return MODEL_VARIANTS;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelDefinitions() {
         return MODEL_VARIANTS;
     }
 
     @Override
-    public int getDropItemMetadata(int var1) {
-        return var1;
+    public int getDropItemMetadata(BlockState var1) {
+        return ((StonebrickBlock__Variant)var1.get(VARIANT)).getId();
+    }
+
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        return this.defaultState().set(VARIANT, StonebrickBlock__Variant.byId(var3));
     }
 
     @Environment(EnvType.CLIENT)
@@ -62,44 +57,14 @@ public class StonebrickBlock extends Block {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public void registerSprites(SpriteRegistry var1) {
-        this.sprites = new Sprite[StonebrickBlock__Variant.values().length];
-
-        for (int var2 = 0; var2 < this.sprites.length; var2++) {
-            String var3 = this.getSpriteName();
-            String var4 = StonebrickBlock__Variant.byId(var2).getKey();
-            if (var4 != null) {
-                var3 = var3 + "_" + var4;
-            }
-
-            this.sprites[var2] = var1.registerSprite(var3);
-        }
-    }
-
-    @Override
-    public int getRenderType() {
-        return 3;
+    public int getMetadataFromState(BlockState var1) {
+        return ((StonebrickBlock__Variant)var1.get(VARIANT)).getId();
     }
 
     @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, VARIANT);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        HashMap var4 = Maps.newHashMap();
-        var4.put(VARIANT, StonebrickBlock__Variant.byId(var3));
-        return this.stateDefinition().get(var4);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getMetadataFromState(BlockState var1) {
-        return ((StonebrickBlock__Variant)var1.get(VARIANT)).getId();
     }
 }
 

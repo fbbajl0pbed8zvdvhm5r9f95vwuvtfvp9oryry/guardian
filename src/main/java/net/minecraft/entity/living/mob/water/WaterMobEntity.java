@@ -3,6 +3,7 @@ package net.minecraft.entity.living.mob.water;
 import net.minecraft.entity.SpawnableEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.entity.living.mob.MobEntity__SpawnEnvironment;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.world.World;
 
@@ -54,6 +55,11 @@ public abstract class WaterMobEntity extends MobEntity implements SpawnableEntit
     @Override
     public boolean hasLiquidCollision() {
         return false;
+    }
+
+    @Override
+    public MobEntity__SpawnEnvironment getSpawnEnvironment() {
+        return MobEntity__SpawnEnvironment.IN_WATER;
     }
 }
 

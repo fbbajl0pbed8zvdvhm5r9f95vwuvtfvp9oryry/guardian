@@ -1,7 +1,7 @@
 package net.minecraft.client.render.model.block;
 
 import com.google.common.collect.Lists;
-import com.google.gson.JsonArray;
+import com.google.common.collect.Maps;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
@@ -9,32 +9,67 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.util.JsonUtils;
+import org.apache.commons.lang3.StringUtils;
 
 @Environment(EnvType.CLIENT)
 public class BlockModel__Serializer implements JsonDeserializer {
     public BlockModel deserialize(JsonElement var1, Type var2, JsonDeserializationContext var3) {
         JsonObject var4 = var1.getAsJsonObject();
-        if (!var4.has("elements")) {
-            throw new JsonParseException("Invalid model: Could not find a list of elements.");
+        List var5 = this.deserializeElements(var3, var4);
+        String var6 = this.getParentName(var4);
+        boolean var7 = StringUtils.isEmpty(var6);
+        boolean var8 = var5.isEmpty();
+        if (var8 && var7) {
+            throw new JsonParseException("BlockModel requires either elements or parent, found neither");
         }
 
-        boolean var5 = JsonUtils.getBooleanOrDefault(var4, "useAmbientOcclusion", true);
-        boolean var6 = JsonUtils.getBooleanOrDefault(var4, "randomOffsetX", false);
-        boolean var7 = JsonUtils.getBooleanOrDefault(var4, "randomOffsetY", false);
-        boolean var8 = JsonUtils.getBooleanOrDefault(var4, "randomOffsetZ", false);
-        boolean var9 = JsonUtils.getBooleanOrDefault(var4, "inventoryRender3D", true);
-        boolean var10 = JsonUtils.getBooleanOrDefault(var4, "rotateVariantTextures", true);
-        JsonArray var11 = JsonUtils.getJsonArray(var4, "elements");
-        ArrayList var12 = Lists.newArrayList();
-
-        for (JsonElement var14 : var11) {
-            var12.add((BlockElement)var3.deserialize(var14, BlockElement.class));
+        if (!var7 && !var8) {
+            throw new JsonParseException("BlockModel requires either elements or parent, found both");
         }
 
-        return new BlockModel(var5, var6, var7, var8, var9, var10, var12);
+        Map var9 = this.deserializeTextures(var4);
+        boolean var10 = this.getAmbientOcclusion(var4);
+        return var8 ? new BlockModel(new Identifier(var6), var9, var10, true) : new BlockModel(var5, var9, var10, true);
+    }
+
+    private Map deserializeTextures(JsonObject var1) {
+        HashMap var2 = Maps.newHashMap();
+        if (var1.has("textures")) {
+            JsonObject var3 = var1.getAsJsonObject("textures");
+
+            for (Entry var5 : var3.entrySet()) {
+                var2.put(var5.getKey(), ((JsonElement)var5.getValue()).getAsString());
+            }
+        }
+
+        return var2;
+    }
+
+    private String getParentName(JsonObject var1) {
+        return JsonUtils.getStringOrDefault(var1, "parent", "");
+    }
+
+    protected boolean getAmbientOcclusion(JsonObject var1) {
+        return JsonUtils.getBooleanOrDefault(var1, "ambientocclusion", true);
+    }
+
+    protected List deserializeElements(JsonDeserializationContext var1, JsonObject var2) {
+        ArrayList var3 = Lists.newArrayList();
+        if (var2.has("elements")) {
+            for (JsonElement var5 : JsonUtils.getJsonArray(var2, "elements")) {
+                var3.add((BlockElement)var1.deserialize(var5, BlockElement.class));
+            }
+        }
+
+        return var3;
     }
 }
 

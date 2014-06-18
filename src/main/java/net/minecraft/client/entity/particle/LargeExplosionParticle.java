@@ -6,6 +6,7 @@ import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
+import net.minecraft.entity.Entity;
 import net.minecraft.world.World;
 import org.lwjgl.opengl.GL11;
 
@@ -26,18 +27,18 @@ public class LargeExplosionParticle extends Particle {
     }
 
     @Override
-    public void render(Tesselator var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        int var8 = (int)((this.age + var2) * 15.0F / this.maxAge);
-        if (var8 <= 15) {
+    public void render(Tesselator var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
+        int var9 = (int)((this.age + var3) * 15.0F / this.maxAge);
+        if (var9 <= 15) {
             this.textureManager.bind(EXPLOSION_LOCATION);
-            float var9 = var8 % 4 / 4.0F;
-            float var10 = var9 + 0.24975F;
-            float var11 = var8 / 4 / 4.0F;
-            float var12 = var11 + 0.24975F;
-            float var13 = 2.0F * this.scaleFactor;
-            float var14 = (float)(this.lastX + (this.x - this.lastX) * var2 - lerpCameraX);
-            float var15 = (float)(this.lastY + (this.y - this.lastY) * var2 - lerpCameraY);
-            float var16 = (float)(this.lastZ + (this.z - this.lastZ) * var2 - lerpCameraZ);
+            float var10 = var9 % 4 / 4.0F;
+            float var11 = var10 + 0.24975F;
+            float var12 = var9 / 4 / 4.0F;
+            float var13 = var12 + 0.24975F;
+            float var14 = 2.0F * this.scaleFactor;
+            float var15 = (float)(this.lastX + (this.x - this.lastX) * var3 - lerpCameraX);
+            float var16 = (float)(this.lastY + (this.y - this.lastY) * var3 - lerpCameraY);
+            float var17 = (float)(this.lastZ + (this.z - this.lastZ) * var3 - lerpCameraZ);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             GL11.glDisable(2896);
             Lighting.turnOff();
@@ -45,10 +46,10 @@ public class LargeExplosionParticle extends Particle {
             var1.color(this.red, this.green, this.blue, 1.0F);
             var1.normal(0.0F, 1.0F, 0.0F);
             var1.brightness(240);
-            var1.vertex(var14 - var3 * var13 - var6 * var13, var15 - var4 * var13, var16 - var5 * var13 - var7 * var13, var10, var12);
-            var1.vertex(var14 - var3 * var13 + var6 * var13, var15 + var4 * var13, var16 - var5 * var13 + var7 * var13, var10, var11);
-            var1.vertex(var14 + var3 * var13 + var6 * var13, var15 + var4 * var13, var16 + var5 * var13 + var7 * var13, var9, var11);
-            var1.vertex(var14 + var3 * var13 - var6 * var13, var15 - var4 * var13, var16 + var5 * var13 - var7 * var13, var9, var12);
+            var1.vertex(var15 - var4 * var14 - var7 * var14, var16 - var5 * var14, var17 - var6 * var14 - var8 * var14, var11, var13);
+            var1.vertex(var15 - var4 * var14 + var7 * var14, var16 + var5 * var14, var17 - var6 * var14 + var8 * var14, var11, var12);
+            var1.vertex(var15 + var4 * var14 + var7 * var14, var16 + var5 * var14, var17 + var6 * var14 + var8 * var14, var10, var12);
+            var1.vertex(var15 + var4 * var14 - var7 * var14, var16 - var5 * var14, var17 + var6 * var14 - var8 * var14, var10, var13);
             var1.end();
             GL11.glPolygonOffset(0.0F, 0.0F);
             GL11.glEnable(2896);

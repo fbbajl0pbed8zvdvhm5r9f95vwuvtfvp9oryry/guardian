@@ -132,7 +132,7 @@ public class PotionHelper {
             COLOR_CACHE.put(var0, var2);
             return var2;
         } else {
-            return getColor(getStatusEffects(var0, var1));
+            return getColor(getStatusEffects(var0, true));
         }
     }
 

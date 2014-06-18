@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -26,6 +27,9 @@ public class TemptGoal extends Goal {
         this.temptItem = var4;
         this.scaredByMovement = var5;
         this.setControls(3);
+        if (!(var1.getNavigation() instanceof GroundPathNavigation)) {
+            throw new IllegalArgumentException("Unsupported mob type for TemptGoal");
+        }
     }
 
     @Override
@@ -74,8 +78,8 @@ public class TemptGoal extends Goal {
         this.targetY = this.player.y;
         this.targetZ = this.player.z;
         this.active = true;
-        this.inWater = this.mob.getNavigation().canFloat();
-        this.mob.getNavigation().setCanFloat(false);
+        this.inWater = ((GroundPathNavigation)this.mob.getNavigation()).canSwim();
+        ((GroundPathNavigation)this.mob.getNavigation()).setCanSwim(false);
     }
 
     @Override
@@ -84,7 +88,7 @@ public class TemptGoal extends Goal {
         this.mob.getNavigation().stop();
         this.delay = 100;
         this.active = false;
-        this.mob.getNavigation().setCanFloat(this.inWater);
+        ((GroundPathNavigation)this.mob.getNavigation()).setCanSwim(this.inWater);
     }
 
     @Override

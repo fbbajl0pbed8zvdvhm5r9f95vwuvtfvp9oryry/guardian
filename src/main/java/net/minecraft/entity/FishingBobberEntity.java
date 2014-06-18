@@ -81,6 +81,10 @@ public class FishingBobberEntity extends Entity {
     @Environment(EnvType.CLIENT)
     private double lerpVelocityZ;
 
+    public static List getFishLoot() {
+        return FISH_LOOT;
+    }
+
     public FishingBobberEntity(World var1) {
         super(var1);
         this.setSize(0.25F, 0.25F);

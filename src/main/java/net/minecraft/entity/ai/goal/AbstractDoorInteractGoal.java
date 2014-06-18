@@ -3,8 +3,8 @@ package net.minecraft.entity.ai.goal;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
+import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.ai.pathing.Path;
-import net.minecraft.entity.ai.pathing.PathNavigation;
 import net.minecraft.entity.ai.pathing.PathNode;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.BlockPos;
@@ -19,6 +19,9 @@ public abstract class AbstractDoorInteractGoal extends Goal {
 
     public AbstractDoorInteractGoal(MobEntity var1) {
         this.mob = var1;
+        if (!(var1.getNavigation() instanceof GroundPathNavigation)) {
+            throw new IllegalArgumentException("Unsupported mob type for DoorInteractGoal");
+        }
     }
 
     @Override
@@ -27,9 +30,9 @@ public abstract class AbstractDoorInteractGoal extends Goal {
             return false;
         }
 
-        PathNavigation var1 = this.mob.getNavigation();
+        GroundPathNavigation var1 = (GroundPathNavigation)this.mob.getNavigation();
         Path var2 = var1.getPath();
-        if (var2 != null && !var2.isDone() && var1.canOpenDoors()) {
+        if (var2 != null && !var2.isDone() && var1.canPassThroughDoors()) {
             for (int var3 = 0; var3 < Math.min(var2.getCurrentIndex() + 2, var2.length()); var3++) {
                 PathNode var4 = var2.getNode(var3);
                 this.doorPos = new BlockPos(var4.x, var4.y + 1, var4.z);

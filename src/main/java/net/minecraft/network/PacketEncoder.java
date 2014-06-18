@@ -1,6 +1,5 @@
 package net.minecraft.network;
 
-import com.google.common.collect.BiMap;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.MessageToByteEncoder;
@@ -15,9 +14,14 @@ import org.apache.logging.log4j.MarkerManager;
 public class PacketEncoder extends MessageToByteEncoder {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Marker MARKER = MarkerManager.getMarker("PACKET_SENT", Connection.MARKER_NETWORK_PACKETS);
+    private final PacketFlow flow;
+
+    public PacketEncoder(PacketFlow var1) {
+        this.flow = var1;
+    }
 
     protected void encode(ChannelHandlerContext var1, Packet var2, ByteBuf var3) {
-        Integer var4 = (Integer)var1.channel().<BiMap>attr(Connection.SENDABLE_PACKETS).get().inverse().get(var2.getClass());
+        Integer var4 = var1.channel().<NetworkProtocol>attr(Connection.PROTOCOL).get().getPacketId(this.flow, var2);
         if (LOGGER.isDebugEnabled()) {
             LOGGER.debug(MARKER, "OUT: [{}:{}] {}", var1.channel().attr(Connection.PROTOCOL).get(), var4, var2.getClass().getName());
         }

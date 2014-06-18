@@ -4,6 +4,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.CreativeModeTab;
@@ -20,8 +21,8 @@ public class CobwebBlock extends Block {
     }
 
     @Override
-    public void onEntityCollision(World var1, BlockPos var2, Entity var3) {
-        var3.onCobwebCollision();
+    public void onEntityCollision(World var1, BlockPos var2, BlockState var3, Entity var4) {
+        var4.onCobwebCollision();
     }
 
     @Override
@@ -30,13 +31,8 @@ public class CobwebBlock extends Block {
     }
 
     @Override
-    public Box getCollisionShape(World var1, BlockPos var2) {
+    public Box getCollisionShape(World var1, BlockPos var2, BlockState var3) {
         return null;
-    }
-
-    @Override
-    public int getRenderType() {
-        return 3;
     }
 
     @Override
@@ -45,7 +41,7 @@ public class CobwebBlock extends Block {
     }
 
     @Override
-    public Item getDropItem(int var1, Random var2, int var3) {
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
         return Items.STRING;
     }
 

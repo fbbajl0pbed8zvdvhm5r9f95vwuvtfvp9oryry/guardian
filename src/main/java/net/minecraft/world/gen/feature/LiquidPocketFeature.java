@@ -69,7 +69,7 @@ public class LiquidPocketFeature extends Feature {
         }
 
         if (!this.canBeExposedToAir && var4 == 4 && var5 == 1 || var4 == 5) {
-            var1.setBlockWithMetadata(var3, this.liquid, 0, 2);
+            var1.setBlockState(var3, this.liquid.defaultState(), 2);
             var1.tickBlockNow(this.liquid, var3, var2);
         }
 

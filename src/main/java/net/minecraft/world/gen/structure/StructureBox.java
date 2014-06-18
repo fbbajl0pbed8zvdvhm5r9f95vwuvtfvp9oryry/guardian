@@ -47,6 +47,12 @@ public class StructureBox {
         }
     }
 
+    public static StructureBox of(int var0, int var1, int var2, int var3, int var4, int var5) {
+        return new StructureBox(
+            Math.min(var0, var3), Math.min(var1, var4), Math.min(var2, var5), Math.max(var0, var3), Math.max(var1, var4), Math.max(var2, var5)
+        );
+    }
+
     public StructureBox(StructureBox var1) {
         this.minX = var1.minX;
         this.minY = var1.minY;

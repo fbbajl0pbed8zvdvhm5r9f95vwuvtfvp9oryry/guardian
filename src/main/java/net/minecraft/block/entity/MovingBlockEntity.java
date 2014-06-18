@@ -69,7 +69,8 @@ public class MovingBlockEntity extends BlockEntity {
             var1--;
         }
 
-        Box var3 = Blocks.MOVING_BLOCK.getCollisionShape(this.world, this.pos, this.movedBlock, var1, this.facing);
+        Box var3 = Blocks.MOVING_BLOCK
+            .getCollisionShape(this.world, this.pos, this.movedBlock.getStateFromMetadata(this.world, this.pos, this.movedMetadata), var1, this.facing);
         if (var3 != null) {
             List var4 = this.world.getEntities(null, var3);
             if (!var4.isEmpty()) {

@@ -125,12 +125,18 @@ public class FallingBlockEntity extends Entity {
                                 }
                             }
                         } else if (this.dropping && !this.brokeAnvil) {
-                            this.dropItem(new ItemStack(this.block, 1, this.block.getDropItemMetadata(this.metadata)), 0.0F);
+                            this.dropItem(
+                                new ItemStack(this.block, 1, this.block.getDropItemMetadata(this.block.getStateFromMetadata(this.world, var7, this.metadata))),
+                                0.0F
+                            );
                         }
                     }
                 } else if (this.fallingTicks > 100 && !this.world.isClient && (var7.getY() < 1 || var7.getY() > 256) || this.fallingTicks > 600) {
                     if (this.dropping) {
-                        this.dropItem(new ItemStack(this.block, 1, this.block.getDropItemMetadata(this.metadata)), 0.0F);
+                        this.dropItem(
+                            new ItemStack(this.block, 1, this.block.getDropItemMetadata(this.block.getStateFromMetadata(this.world, var7, this.metadata))),
+                            0.0F
+                        );
                     }
 
                     this.remove();

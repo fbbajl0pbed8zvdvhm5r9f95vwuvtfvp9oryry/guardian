@@ -1,10 +1,33 @@
 package net.minecraft.block.state;
 
+import java.util.Collection;
+import java.util.Iterator;
 import java.util.Map.Entry;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.property.Property;
 
 public abstract class AbstractBlockState implements BlockState {
+    @Override
+    public BlockState next(Property var1) {
+        return this.set(var1, (Comparable)findNext(var1.values(), this.get(var1)));
+    }
+
+    protected static Object findNext(Collection var0, Object var1) {
+        Iterator var2 = var0.iterator();
+
+        while (var2.hasNext()) {
+            if (var2.next().equals(var1)) {
+                if (var2.hasNext()) {
+                    return var2.next();
+                }
+
+                return var0.iterator().next();
+            }
+        }
+
+        return var2.next();
+    }
+
     @Override
     public String toString() {
         StringBuilder var1 = new StringBuilder();

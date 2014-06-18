@@ -1,5 +1,7 @@
 package net.minecraft.util.math;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.world.HitResult;
 
 public class Box {
@@ -74,6 +76,17 @@ public class Box {
         double var10 = Math.max(this.maxY, var1.maxY);
         double var12 = Math.max(this.maxZ, var1.maxZ);
         return new Box(var2, var4, var6, var8, var10, var12);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static Box of(double var0, double var2, double var4, double var6, double var8, double var10) {
+        double var12 = Math.min(var0, var6);
+        double var14 = Math.min(var2, var8);
+        double var16 = Math.min(var4, var10);
+        double var18 = Math.max(var0, var6);
+        double var20 = Math.max(var2, var8);
+        double var22 = Math.max(var4, var10);
+        return new Box(var12, var14, var16, var18, var20, var22);
     }
 
     public Box moved(double var1, double var3, double var5) {

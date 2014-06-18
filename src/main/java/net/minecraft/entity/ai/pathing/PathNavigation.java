@@ -1,70 +1,36 @@
 package net.minecraft.entity.ai.pathing;
 
-import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.MobEntity;
-import net.minecraft.entity.living.mob.monster.ZombieEntity;
-import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
-public class PathNavigation {
+public abstract class PathNavigation {
     protected MobEntity mob;
-    private World world;
-    private Path path;
+    protected World world;
+    protected Path path;
     protected double speed;
     private EntityAttributeInstance followRange;
-    private boolean avoidSunlight;
     private int ticks;
     private int lastStuckCheckTime;
     private Vec3d lastStuckCheckPos = new Vec3d(0.0, 0.0, 0.0);
-    private boolean canWalkThroughDoors = true;
-    private boolean canOpenDoors;
-    private boolean canFloat;
-    private boolean canSwim;
+    private PathFinder pathFinder;
 
     public PathNavigation(MobEntity var1, World var2) {
         this.mob = var1;
         this.world = var2;
         this.followRange = var1.getAttribute(EntityAttributes.FOLLOW_RANGE);
+        this.pathFinder = this.createPathFinder();
     }
 
-    public void setCanFloat(boolean var1) {
-        this.canFloat = var1;
-    }
-
-    public boolean canFloat() {
-        return this.canFloat;
-    }
-
-    public void setCanOpenDoors(boolean var1) {
-        this.canOpenDoors = var1;
-    }
-
-    public void setCanWalkThroughDoors(boolean var1) {
-        this.canWalkThroughDoors = var1;
-    }
-
-    public boolean canOpenDoors() {
-        return this.canOpenDoors;
-    }
-
-    public void setAvoidSunlight(boolean var1) {
-        this.avoidSunlight = var1;
-    }
+    protected abstract PathFinder createPathFinder();
 
     public void setSpeed(double var1) {
         this.speed = var1;
-    }
-
-    public void setCanSwim(boolean var1) {
-        this.canSwim = var1;
     }
 
     public float getFollowRange() {
@@ -76,9 +42,7 @@ public class PathNavigation {
     }
 
     public Path findPath(BlockPos var1) {
-        return !this.canUpdatePath()
-            ? null
-            : this.world.findPath(this.mob, var1, this.getFollowRange(), this.canWalkThroughDoors, this.canOpenDoors, this.canFloat, this.canSwim);
+        return !this.canUpdatePath() ? null : this.world.findPath(this.mob, var1, this.getFollowRange(), this.pathFinder);
     }
 
     public boolean moveTo(double var1, double var3, double var5, double var7) {
@@ -87,9 +51,7 @@ public class PathNavigation {
     }
 
     public Path findPath(Entity var1) {
-        return !this.canUpdatePath()
-            ? null
-            : this.world.findPath(this.mob, var1, this.getFollowRange(), this.canWalkThroughDoors, this.canOpenDoors, this.canFloat, this.canSwim);
+        return !this.canUpdatePath() ? null : this.world.findPath(this.mob, var1, this.getFollowRange(), this.pathFinder);
     }
 
     public boolean moveTo(Entity var1, double var2) {
@@ -107,10 +69,7 @@ public class PathNavigation {
             this.path = var1;
         }
 
-        if (this.avoidSunlight) {
-            this.trimPath();
-        }
-
+        this.trimPath();
         if (this.path.length() == 0) {
             return false;
         }
@@ -142,7 +101,7 @@ public class PathNavigation {
         }
     }
 
-    private void updatePath() {
+    protected void updatePath() {
         Vec3d var1 = this.getTempPos();
         int var2 = this.path.length();
 
@@ -172,6 +131,10 @@ public class PathNavigation {
             }
         }
 
+        this.doStuckCheck(var1);
+    }
+
+    protected void doStuckCheck(Vec3d var1) {
         if (this.ticks - this.lastStuckCheckTime > 100) {
             if (var1.squaredDistanceTo(this.lastStuckCheckPos) < 2.25) {
                 this.stop();
@@ -190,157 +153,17 @@ public class PathNavigation {
         this.path = null;
     }
 
-    private Vec3d getTempPos() {
-        return new Vec3d(this.mob.x, this.getSurfaceY(), this.mob.z);
-    }
+    protected abstract Vec3d getTempPos();
 
-    private int getSurfaceY() {
-        if (this.mob.isInWater() && this.canSwim) {
-            int var1 = (int)this.mob.getShape().minY;
-            Block var2 = this.world.getBlock(new BlockPos(MathHelper.floor(this.mob.x), var1, MathHelper.floor(this.mob.z)));
-            int var3 = 0;
+    protected abstract boolean canUpdatePath();
 
-            while (var2 == Blocks.FLOWING_WATER || var2 == Blocks.WATER) {
-                var2 = this.world.getBlock(new BlockPos(MathHelper.floor(this.mob.x), ++var1, MathHelper.floor(this.mob.z)));
-                if (++var3 > 16) {
-                    return (int)this.mob.getShape().minY;
-                }
-            }
-
-            return var1;
-        } else {
-            return (int)(this.mob.getShape().minY + 0.5);
-        }
-    }
-
-    private boolean canUpdatePath() {
-        return this.mob.onGround
-            || this.canSwim && this.isInLiquid()
-            || this.mob.isRiding() && this.mob instanceof ZombieEntity && this.mob.vehicle instanceof ChickenEntity;
-    }
-
-    private boolean isInLiquid() {
+    protected boolean isInLiquid() {
         return this.mob.isInWater() || this.mob.isInLava();
     }
 
-    private void trimPath() {
-        if (!this.world.hasSkyAccess(new BlockPos(MathHelper.floor(this.mob.x), (int)(this.mob.getShape().minY + 0.5), MathHelper.floor(this.mob.z)))) {
-            for (int var1 = 0; var1 < this.path.length(); var1++) {
-                PathNode var2 = this.path.getNode(var1);
-                if (this.world.hasSkyAccess(new BlockPos(var2.x, var2.y, var2.z))) {
-                    this.path.truncate(var1 - 1);
-                    return;
-                }
-            }
-        }
+    protected void trimPath() {
     }
 
-    private boolean canMoveDirectly(Vec3d var1, Vec3d var2, int var3, int var4, int var5) {
-        int var6 = MathHelper.floor(var1.x);
-        int var7 = MathHelper.floor(var1.z);
-        double var8 = var2.x - var1.x;
-        double var10 = var2.z - var1.z;
-        double var12 = var8 * var8 + var10 * var10;
-        if (var12 < 1.0E-8) {
-            return false;
-        }
-
-        double var14 = 1.0 / Math.sqrt(var12);
-        var8 *= var14;
-        var10 *= var14;
-        var3 += 2;
-        var5 += 2;
-        if (!this.canWalkOn(var6, (int)var1.y, var7, var3, var4, var5, var1, var8, var10)) {
-            return false;
-        }
-
-        var3 -= 2;
-        var5 -= 2;
-        double var16 = 1.0 / Math.abs(var8);
-        double var18 = 1.0 / Math.abs(var10);
-        double var20 = var6 * 1 - var1.x;
-        double var22 = var7 * 1 - var1.z;
-        if (var8 >= 0.0) {
-            var20++;
-        }
-
-        if (var10 >= 0.0) {
-            var22++;
-        }
-
-        var20 /= var8;
-        var22 /= var10;
-        int var24 = var8 < 0.0 ? -1 : 1;
-        int var25 = var10 < 0.0 ? -1 : 1;
-        int var26 = MathHelper.floor(var2.x);
-        int var27 = MathHelper.floor(var2.z);
-        int var28 = var26 - var6;
-        int var29 = var27 - var7;
-
-        while (var28 * var24 > 0 || var29 * var25 > 0) {
-            if (var20 < var22) {
-                var20 += var16;
-                var6 += var24;
-                var28 = var26 - var6;
-            } else {
-                var22 += var18;
-                var7 += var25;
-                var29 = var27 - var7;
-            }
-
-            if (!this.canWalkOn(var6, (int)var1.y, var7, var3, var4, var5, var1, var8, var10)) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    private boolean canWalkOn(int var1, int var2, int var3, int var4, int var5, int var6, Vec3d var7, double var8, double var10) {
-        int var12 = var1 - var4 / 2;
-        int var13 = var3 - var6 / 2;
-        if (!this.canWalkAbove(var12, var2, var13, var4, var5, var6, var7, var8, var10)) {
-            return false;
-        }
-
-        for (int var14 = var12; var14 < var12 + var4; var14++) {
-            for (int var15 = var13; var15 < var13 + var6; var15++) {
-                double var16 = var14 + 0.5 - var7.x;
-                double var18 = var15 + 0.5 - var7.z;
-                if (!(var16 * var8 + var18 * var10 < 0.0)) {
-                    Block var20 = this.world.getBlock(new BlockPos(var14, var2 - 1, var15));
-                    Material var21 = var20.getMaterial();
-                    if (var21 == Material.AIR) {
-                        return false;
-                    }
-
-                    if (var21 == Material.WATER && !this.mob.isInWater()) {
-                        return false;
-                    }
-
-                    if (var21 == Material.LAVA) {
-                        return false;
-                    }
-                }
-            }
-        }
-
-        return true;
-    }
-
-    private boolean canWalkAbove(int var1, int var2, int var3, int var4, int var5, int var6, Vec3d var7, double var8, double var10) {
-        for (BlockPos var13 : BlockPos.iterateRegion(new BlockPos(var1, var2, var3), new BlockPos(var1 + var4 - 1, var2 + var5 - 1, var3 + var6 - 1))) {
-            double var14 = var13.getX() + 0.5 - var7.x;
-            double var16 = var13.getZ() + 0.5 - var7.z;
-            if (!(var14 * var8 + var16 * var10 < 0.0)) {
-                Block var18 = this.world.getBlock(var13);
-                if (!var18.canWalkThrough(this.world, var13)) {
-                    return false;
-                }
-            }
-        }
-
-        return true;
-    }
+    protected abstract boolean canMoveDirectly(Vec3d vec3d, Vec3d vec3d2, int i, int j, int k);
 }
 

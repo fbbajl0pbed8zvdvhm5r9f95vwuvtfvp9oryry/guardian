@@ -1,6 +1,6 @@
 package net.minecraft.block;
 
-enum PistonHeadBlock__Type {
+public enum PistonHeadBlock__Type {
     DEFAULT("default"),
     STICKY("sticky");
 

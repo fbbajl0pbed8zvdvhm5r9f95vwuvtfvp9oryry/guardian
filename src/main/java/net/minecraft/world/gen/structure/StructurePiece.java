@@ -557,7 +557,7 @@ public abstract class StructurePiece {
         BlockPos var6 = new BlockPos(this.transformX(var2, var4), this.transformY(var3), this.transformZ(var2, var4));
         if (var5.contains(var6)) {
             while (!var1.isAir(var6) && var6.getY() < 255) {
-                var1.setBlockWithMetadata(var6, Blocks.AIR, 0, 2);
+                var1.setBlockState(var6, Blocks.AIR.defaultState(), 2);
                 var6 = var6.up();
             }
         }
@@ -578,7 +578,7 @@ public abstract class StructurePiece {
     protected boolean placeChestWithLoot(World var1, StructureBox var2, Random var3, int var4, int var5, int var6, LootEntry[] var7, int var8) {
         BlockPos var9 = new BlockPos(this.transformX(var4, var6), this.transformY(var5), this.transformZ(var4, var6));
         if (var2.contains(var9) && var1.getBlock(var9) != Blocks.CHEST) {
-            var1.setBlockWithMetadata(var9, Blocks.CHEST, 0, 2);
+            var1.setBlockState(var9, Blocks.CHEST.defaultState(), 2);
             ChestBlockEntity var10 = (ChestBlockEntity)var1.getBlockEntity(var9);
             if (var10 != null) {
                 LootEntry.addLoot(var3, var7, var10, var8);

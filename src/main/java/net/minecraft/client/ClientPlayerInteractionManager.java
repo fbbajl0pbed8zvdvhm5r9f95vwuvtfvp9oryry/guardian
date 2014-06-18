@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.client.resource.Identifier;
@@ -110,7 +111,7 @@ public class ClientPlayerInteractionManager {
         }
 
         var8.doEvent(2001, var1, Block.getId(var9) + (var8.getBlockMetadata(var1) << 12));
-        int var10 = var8.getBlockMetadata(var1);
+        BlockState var10 = var8.getBlockState(var1);
         boolean var6 = var8.removeBlock(var1);
         if (var6) {
             var9.onBroken(var8, var1, var10);
@@ -295,8 +296,8 @@ public class ClientPlayerInteractionManager {
         }
 
         if (this.gameMode != WorldSettings__GameMode.SPECTATOR) {
-            Block var11 = var2.getBlock(var4);
-            if ((!var1.isSneaking() || var1.getDisplayItemInHand() == null) && var11.use(var2, var4, var1, var5, var7, var8, var9)) {
+            BlockState var11 = var2.getBlockState(var4);
+            if ((!var1.isSneaking() || var1.getDisplayItemInHand() == null) && var11.getBlock().use(var2, var4, var11, var1, var5, var7, var8, var9)) {
                 var10 = true;
             }
 
@@ -347,7 +348,7 @@ public class ClientPlayerInteractionManager {
     }
 
     public LocalClientPlayerEntity createPlayer(World var1, PlayerStats var2) {
-        return new LocalClientPlayerEntity(this.minecraft, var1, this.minecraft.getSession(), this.networkHandler, var2);
+        return new LocalClientPlayerEntity(this.minecraft, var1, this.networkHandler, var2);
     }
 
     public void attackEntity(PlayerEntity var1, Entity var2) {

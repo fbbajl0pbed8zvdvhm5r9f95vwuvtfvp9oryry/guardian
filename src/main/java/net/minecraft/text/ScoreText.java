@@ -30,15 +30,15 @@ public class ScoreText extends BaseText {
     @Override
     public String getContent() {
         MinecraftServer var1 = MinecraftServer.getInstance();
-        if (var1 != null) {
+        if (var1 != null && StringUtils.isStringEmpty(this.value)) {
             Scoreboard var2 = var1.getWorld(0).getScoreboard();
             ScoreboardObjective var3 = var2.getObjective(this.objective);
             if (var2.hasScore(this.owner, var3)) {
                 ScoreboardScore var4 = var2.getScore(this.owner, var3);
-                return String.format("%d", var4.get());
+                this.setValue(String.format("%d", var4.get()));
+            } else {
+                this.value = "";
             }
-
-            this.value = "";
         }
 
         return this.value;

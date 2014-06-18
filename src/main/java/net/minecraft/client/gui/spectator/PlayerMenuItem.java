@@ -38,6 +38,7 @@ public class PlayerMenuItem implements SpectatorMenuItem {
         Minecraft.getInstance().getTextureManager().bind(this.texture);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, var2 / 255.0F);
         GuiElement.drawTexture(2, 2, 8.0F, 8.0F, 8, 8, 12, 12, 64.0F, 64.0F);
+        GuiElement.drawTexture(2, 2, 40.0F, 8.0F, 8, 8, 12, 12, 64.0F, 64.0F);
     }
 
     @Override

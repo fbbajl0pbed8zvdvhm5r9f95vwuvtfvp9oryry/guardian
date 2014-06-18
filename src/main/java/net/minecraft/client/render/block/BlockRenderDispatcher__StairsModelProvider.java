@@ -1,19 +1,15 @@
 package net.minecraft.client.render.block;
 
-import com.google.common.collect.Lists;
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.StairsBlock;
 import net.minecraft.client.resource.ModelIdentifier;
-import net.minecraft.client.resource.model.BlockModelProvider;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldView;
 
 @Environment(EnvType.CLIENT)
-class BlockRenderDispatcher__StairsModelProvider implements BlockModelProvider {
-    private final List models = Lists.newArrayList();
+class BlockRenderDispatcher__StairsModelProvider extends BlockRenderDispatcher__BuiltInBlockModelProvider {
     private final StairsBlock block;
 
     public BlockRenderDispatcher__StairsModelProvider(Block var1) {

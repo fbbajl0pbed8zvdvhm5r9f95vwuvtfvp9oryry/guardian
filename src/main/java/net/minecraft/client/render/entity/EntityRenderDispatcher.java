@@ -7,7 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.options.GameOptions;
-import net.minecraft.client.render.ItemInHandRenderer;
+import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.model.entity.ChickenModel;
 import net.minecraft.client.render.model.entity.CowModel;
@@ -20,8 +20,8 @@ import net.minecraft.client.render.model.entity.SquidModel;
 import net.minecraft.client.render.model.entity.WolfModel;
 import net.minecraft.client.render.model.entity.ZombieModel;
 import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.client.render.texture.TextureManager;
+import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.EnderEyeEntity;
@@ -47,6 +47,7 @@ import net.minecraft.entity.living.mob.monster.EndermanEntity;
 import net.minecraft.entity.living.mob.monster.EndermiteEntity;
 import net.minecraft.entity.living.mob.monster.GhastEntity;
 import net.minecraft.entity.living.mob.monster.GiantEntity;
+import net.minecraft.entity.living.mob.monster.GuardianEntity;
 import net.minecraft.entity.living.mob.monster.MagmaCubeEntity;
 import net.minecraft.entity.living.mob.monster.SilverfishEntity;
 import net.minecraft.entity.living.mob.monster.SkeletonEntity;
@@ -87,19 +88,18 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class EntityRenderDispatcher {
     private Map renderers = Maps.newHashMap();
-    public static EntityRenderDispatcher INSTANCE = new EntityRenderDispatcher();
     private TextRenderer textRenderer;
-    public static double offsetX;
-    public static double offsetY;
-    public static double offsetZ;
+    private double offsetX;
+    private double offsetY;
+    private double offsetZ;
     public TextureManager textureManager;
-    public ItemInHandRenderer itemInHandRenderer;
     public World world;
     public Entity camera;
     public Entity targetEntity;
@@ -110,10 +110,11 @@ public class EntityRenderDispatcher {
     public double cameraY;
     public double cameraZ;
     private boolean solidRender = false;
-    public static boolean renderShadow = true;
-    public static boolean renderHitboxes;
+    private boolean renderShadow = true;
+    private boolean renderHitboxes = false;
 
-    private EntityRenderDispatcher() {
+    public EntityRenderDispatcher(TextureManager var1, ItemRenderer var2) {
+        this.textureManager = var1;
         this.renderers.put(CaveSpiderEntity.class, new CaveSpiderRenderer(this));
         this.renderers.put(SpiderEntity.class, new SpiderRenderer(this));
         this.renderers.put(PigEntity.class, new PigRenderer(this, new PigModel(), 0.7F));
@@ -142,12 +143,13 @@ public class EntityRenderDispatcher {
         this.renderers.put(VillagerEntity.class, new VillagerRenderer(this));
         this.renderers.put(IronGolemEntity.class, new IronGolemRenderer(this));
         this.renderers.put(BatEntity.class, new BatRenderer(this));
+        this.renderers.put(GuardianEntity.class, new GuardianRenderer(this));
         this.renderers.put(EnderDragonEntity.class, new EnderDragonRenderer(this));
         this.renderers.put(EnderCrystalEntity.class, new EnderCrystalRenderer(this));
         this.renderers.put(WitherEntity.class, new WitherRenderer(this));
         this.renderers.put(Entity.class, new DefaultRenderer(this));
         this.renderers.put(PaintingEntity.class, new PaintingRenderer(this));
-        this.renderers.put(ItemFrameEntity.class, new ItemFrameRenderer(this));
+        this.renderers.put(ItemFrameEntity.class, new ItemFrameRenderer(this, var2));
         this.renderers.put(LeadKnotEntity.class, new LeadKnotRenderer(this));
         this.renderers.put(ArrowEntity.class, new ArrowRenderer(this));
         this.renderers.put(SnowballEntity.class, new ItemSpriteRenderer(this, Items.SNOWBALL));
@@ -160,7 +162,7 @@ public class EntityRenderDispatcher {
         this.renderers.put(FireballEntity.class, new ProjectileRenderer(this, 2.0F));
         this.renderers.put(SmallFireballEntity.class, new ProjectileRenderer(this, 0.5F));
         this.renderers.put(WitherSkullEntity.class, new WitherSkullRenderer(this));
-        this.renderers.put(ItemEntity.class, new ItemRenderer(this));
+        this.renderers.put(ItemEntity.class, new ItemEntityRenderer(this, var2));
         this.renderers.put(ExperienceOrbEntity.class, new ExperienceOrbRenderer(this));
         this.renderers.put(PrimedTntEntity.class, new PrimedTntRenderer(this));
         this.renderers.put(FallingBlockEntity.class, new FallingBlockRenderer(this));
@@ -171,6 +173,12 @@ public class EntityRenderDispatcher {
         this.renderers.put(FishingBobberEntity.class, new FishingBobberRenderer(this));
         this.renderers.put(HorseBaseEntity.class, new HorseRenderer(this, new HorseModel(), 0.75F));
         this.renderers.put(LightningBoltEntity.class, new LightningBoltRenderer(this));
+    }
+
+    public void setCameraPos(double var1, double var3, double var5) {
+        this.offsetX = var1;
+        this.offsetY = var3;
+        this.offsetZ = var5;
     }
 
     public EntityRenderer getRenderer(Class var1) {
@@ -187,37 +195,61 @@ public class EntityRenderDispatcher {
         return this.getRenderer(var1.getClass());
     }
 
-    public void prepare(World var1, TextureManager var2, TextRenderer var3, Entity var4, Entity var5, GameOptions var6, float var7) {
+    public void prepare(World var1, TextRenderer var2, Entity var3, Entity var4, GameOptions var5, float var6) {
         this.world = var1;
-        this.textureManager = var2;
-        this.options = var6;
-        this.camera = var4;
-        this.targetEntity = var5;
-        this.textRenderer = var3;
-        if (var4 instanceof LivingEntity && ((LivingEntity)var4).isSleeping()) {
-            Block var8 = var1.getBlock(new BlockPos(var4));
-            if (var8 == Blocks.BED) {
-                int var9 = var1.getBlockMetadata(new BlockPos(var4));
-                int var10 = var9 & 3;
-                this.cameraYaw = var10 * 90 + 180;
+        this.options = var5;
+        this.camera = var3;
+        this.targetEntity = var4;
+        this.textRenderer = var2;
+        if (var3 instanceof LivingEntity && ((LivingEntity)var3).isSleeping()) {
+            Block var7 = var1.getBlock(new BlockPos(var3));
+            if (var7 == Blocks.BED) {
+                int var8 = var1.getBlockMetadata(new BlockPos(var3));
+                int var9 = var8 & 3;
+                this.cameraYaw = var9 * 90 + 180;
                 this.cameraPitch = 0.0F;
             }
         } else {
-            this.cameraYaw = var4.lastYaw + (var4.yaw - var4.lastYaw) * var7;
-            this.cameraPitch = var4.lastPitch + (var4.pitch - var4.lastPitch) * var7;
+            this.cameraYaw = var3.lastYaw + (var3.yaw - var3.lastYaw) * var6;
+            this.cameraPitch = var3.lastPitch + (var3.pitch - var3.lastPitch) * var6;
         }
 
-        if (var6.perspective == 2) {
+        if (var5.perspective == 2) {
             this.cameraYaw += 180.0F;
         }
 
-        this.cameraX = var4.prevX + (var4.x - var4.prevX) * var7;
-        this.cameraY = var4.prevY + (var4.y - var4.prevY) * var7;
-        this.cameraZ = var4.prevZ + (var4.z - var4.prevZ) * var7;
+        this.cameraX = var3.prevX + (var3.x - var3.prevX) * var6;
+        this.cameraY = var3.prevY + (var3.y - var3.prevY) * var6;
+        this.cameraZ = var3.prevZ + (var3.z - var3.prevZ) * var6;
+    }
+
+    public void setCameraYaw(float var1) {
+        this.cameraYaw = var1;
+    }
+
+    public boolean shouldRenderShadow() {
+        return this.renderShadow;
+    }
+
+    public void setRenderShadow(boolean var1) {
+        this.renderShadow = var1;
+    }
+
+    public void setRenderHitboxes(boolean var1) {
+        this.renderHitboxes = var1;
+    }
+
+    public boolean shouldRenderHitboxes() {
+        return this.renderHitboxes;
     }
 
     public boolean render(Entity var1, float var2) {
         return this.render(var1, var2, false);
+    }
+
+    public boolean shouldRender(Entity var1, Culler var2, double var3, double var5, double var7) {
+        EntityRenderer var9 = this.getRenderer(var1);
+        return var9 != null && var9.shouldRender(var1, var2, var3, var5, var7);
     }
 
     public boolean render(Entity var1, float var2, boolean var3) {
@@ -240,7 +272,7 @@ public class EntityRenderDispatcher {
         int var13 = var11 / 65536;
         GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var12 / 1.0F, var13 / 1.0F);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        return this.render(var1, var4 - offsetX, var6 - offsetY, var8 - offsetZ, var10, var2, var3);
+        return this.render(var1, var4 - this.offsetX, var6 - this.offsetY, var8 - this.offsetZ, var10, var2, var3);
     }
 
     public void renderNameTag(Entity var1, float var2) {
@@ -254,7 +286,7 @@ public class EntityRenderDispatcher {
             int var12 = var10 / 65536;
             GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var11 / 1.0F, var12 / 1.0F);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            var9.renderNameTag(var1, var3 - offsetX, var5 - offsetY, var7 - offsetZ);
+            var9.renderNameTag(var1, var3 - this.offsetX, var5 - this.offsetY, var7 - this.offsetZ);
         }
     }
 
@@ -268,31 +300,29 @@ public class EntityRenderDispatcher {
         try {
             var11 = this.getRenderer(var1);
             if (var11 != null && this.textureManager != null) {
-                if (!var11.isStatic() || var10) {
-                    try {
-                        if (var11 instanceof LivingEntityRenderer) {
-                            ((LivingEntityRenderer)var11).setSolidRender(this.solidRender);
-                        }
-
-                        var11.render(var1, var2, var4, var6, var8, var9);
-                    } catch (Throwable var18) {
-                        throw new CrashException(CrashReport.of(var18, "Rendering entity in world"));
+                try {
+                    if (var11 instanceof LivingEntityRenderer) {
+                        ((LivingEntityRenderer)var11).setSolidRender(this.solidRender);
                     }
 
-                    try {
-                        if (!this.solidRender) {
-                            var11.postRender(var1, var2, var4, var6, var8, var9);
-                        }
-                    } catch (Throwable var17) {
-                        throw new CrashException(CrashReport.of(var17, "Post-rendering entity in world"));
-                    }
+                    var11.render(var1, var2, var4, var6, var8, var9);
+                } catch (Throwable var18) {
+                    throw new CrashException(CrashReport.of(var18, "Rendering entity in world"));
+                }
 
-                    if (renderHitboxes && !var1.isInvisible() && !var10) {
-                        try {
-                            this.renderHitbox(var1, var2, var4, var6, var8, var9);
-                        } catch (Throwable var16) {
-                            throw new CrashException(CrashReport.of(var16, "Rendering entity hitbox in world"));
-                        }
+                try {
+                    if (!this.solidRender) {
+                        var11.postRender(var1, var2, var4, var6, var8, var9);
+                    }
+                } catch (Throwable var17) {
+                    throw new CrashException(CrashReport.of(var17, "Post-rendering entity in world"));
+                }
+
+                if (this.renderHitboxes && !var1.isInvisible() && !var10) {
+                    try {
+                        this.renderHitbox(var1, var2, var4, var6, var8, var9);
+                    } catch (Throwable var16) {
+                        throw new CrashException(CrashReport.of(var16, "Rendering entity hitbox in world"));
                     }
                 }
             } else if (this.textureManager != null) {
@@ -338,6 +368,13 @@ public class EntityRenderDispatcher {
             );
         }
 
+        Tesselator var15 = Tesselator.INSTANCE;
+        Vec3d var14 = var1.getRotationVec(var9);
+        var15.begin(3);
+        var15.color(255);
+        var15.vertex(var2, var4 + var1.getEyeHeight(), var6);
+        var15.vertex(var2 + var14.x * 2.0, var4 + var1.getEyeHeight() + var14.y * 2.0, var6 + var14.z * 2.0);
+        var15.end();
         GL11.glEnable(3553);
         GL11.glEnable(2896);
         GL11.glEnable(2884);
@@ -358,12 +395,6 @@ public class EntityRenderDispatcher {
 
     public TextRenderer getTextRenderer() {
         return this.textRenderer;
-    }
-
-    public void registerSprites(SpriteRegistry var1) {
-        for (EntityRenderer var3 : this.renderers.values()) {
-            var3.registerSprites(var1);
-        }
     }
 
     public void setSolidRender(boolean var1) {

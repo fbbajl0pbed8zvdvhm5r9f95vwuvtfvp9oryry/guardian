@@ -6,7 +6,6 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.SnbtParser;
 import net.minecraft.server.command.exception.CommandException;
@@ -69,12 +68,7 @@ public class FillCommand extends AbstractCommand {
                 String var13 = parseText(var1, var2, 9).getString();
 
                 try {
-                    NbtElement var14 = SnbtParser.parse(var13);
-                    if (!(var14 instanceof NbtCompound)) {
-                        throw new CommandException("commands.fill.tagError", "Not a valid tag");
-                    }
-
-                    var21 = (NbtCompound)var14;
+                    var21 = SnbtParser.parse(var13);
                     var22 = true;
                 } catch (NbtException var19) {
                     throw new CommandException("commands.fill.tagError", var19.getMessage());
@@ -84,9 +78,9 @@ public class FillCommand extends AbstractCommand {
             var9 = 0;
 
             for (int var23 = var7.getZ(); var23 <= var8.getZ(); var23++) {
-                for (int var25 = var7.getY(); var25 <= var8.getY(); var25++) {
+                for (int var14 = var7.getY(); var14 <= var8.getY(); var14++) {
                     for (int var15 = var7.getX(); var15 <= var8.getX(); var15++) {
-                        BlockPos var16 = new BlockPos(var15, var25, var23);
+                        BlockPos var16 = new BlockPos(var15, var14, var23);
                         if (var2.length >= 9) {
                             if (!var2[8].equals("outline") && !var2[8].equals("hollow")) {
                                 if (var2[8].equals("destroy")) {
@@ -104,32 +98,32 @@ public class FillCommand extends AbstractCommand {
                                     }
 
                                     if (var2.length > 10) {
-                                        int var29 = AbstractCommand.parseInt(var2[10]);
-                                        if (var10.getBlockMetadata(var16) != var29) {
+                                        int var28 = AbstractCommand.parseInt(var2[10]);
+                                        if (var10.getBlockMetadata(var16) != var28) {
                                             continue;
                                         }
                                     }
                                 }
                             } else if (var15 != var7.getX()
                                 && var15 != var8.getX()
-                                && var25 != var7.getY()
-                                && var25 != var8.getY()
+                                && var14 != var7.getY()
+                                && var14 != var8.getY()
                                 && var23 != var7.getZ()
                                 && var23 != var8.getZ()) {
                                 if (var2[8].equals("hollow")) {
-                                    var10.setBlockWithMetadata(var16, Blocks.AIR, 0, 2);
+                                    var10.setBlockState(var16, Blocks.AIR.defaultState(), 2);
                                 }
                                 continue;
                             }
                         }
 
-                        BlockEntity var30 = var10.getBlockEntity(var16);
-                        if (var30 != null) {
-                            if (var30 instanceof Inventory) {
-                                ((Inventory)var30).clear();
+                        BlockEntity var29 = var10.getBlockEntity(var16);
+                        if (var29 != null) {
+                            if (var29 instanceof Inventory) {
+                                ((Inventory)var29).clear();
                             }
 
-                            var10.setBlockWithMetadata(var16, Blocks.BARRIER, 0, var5 == Blocks.BARRIER ? 2 : 4);
+                            var10.setBlockState(var16, Blocks.BARRIER.defaultState(), var5 == Blocks.BARRIER ? 2 : 4);
                         }
 
                         if (var10.setBlockWithMetadata(var16, var5, var6, 2)) {
@@ -149,17 +143,17 @@ public class FillCommand extends AbstractCommand {
             }
 
             for (int var24 = var7.getZ(); var24 <= var8.getZ(); var24++) {
-                for (int var26 = var7.getY(); var26 <= var8.getY(); var26++) {
-                    for (int var27 = var7.getX(); var27 <= var8.getX(); var27++) {
-                        if (var27 == var7.getX()
-                            || var27 == var8.getX()
-                            || var26 == var7.getY()
-                            || var26 == var8.getY()
+                for (int var25 = var7.getY(); var25 <= var8.getY(); var25++) {
+                    for (int var26 = var7.getX(); var26 <= var8.getX(); var26++) {
+                        if (var26 == var7.getX()
+                            || var26 == var8.getX()
+                            || var25 == var7.getY()
+                            || var25 == var8.getY()
                             || var24 == var7.getZ()
                             || var24 == var8.getZ()) {
-                            BlockPos var28 = new BlockPos(var27, var26, var24);
-                            Block var31 = var10.getBlock(var28);
-                            var10.onBlockChanged(var28, var31);
+                            BlockPos var27 = new BlockPos(var26, var25, var24);
+                            Block var30 = var10.getBlock(var27);
+                            var10.onBlockChanged(var27, var30);
                         }
                     }
                 }

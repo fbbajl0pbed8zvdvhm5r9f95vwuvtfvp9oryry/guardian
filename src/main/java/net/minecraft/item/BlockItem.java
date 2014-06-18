@@ -6,8 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.render.texture.SpriteRegistry;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
@@ -21,21 +20,15 @@ public class BlockItem extends Item {
         this.block = var1;
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelDefinitions() {
+        return this.block.getItemModelDefinitions(REGISTRY.getKey(this));
+    }
+
     public BlockItem setKey(String var1) {
         super.setKey(var1);
         return this;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getAtlasType() {
-        return 0;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Sprite getSprite(int var1) {
-        return this.block.getSprite(Direction.UP);
     }
 
     @Override
@@ -61,12 +54,12 @@ public class BlockItem extends Item {
 
         if (var3.canPlace(this.block, var4, false, var5, null, var1)) {
             int var10 = this.getBlockMetadata(var1.getMetadata());
-            int var11 = this.block.getPlacementMetadata(var3, var4, var5, var6, var7, var8, var10);
-            if (var3.setBlockWithMetadata(var4, this.block, var11, 3)) {
-                if (var3.getBlock(var4) == this.block) {
+            BlockState var11 = this.block.getPlacementState(var3, var4, var5, var6, var7, var8, var10, var2);
+            if (var3.setBlockState(var4, var11, 3)) {
+                var11 = var3.getBlockState(var4);
+                if (var11.getBlock() == this.block) {
                     setBlockNbt(var3, var4, var1);
-                    this.block.onPlaced(var3, var4, var2, var1);
-                    this.block.onPlaced(var3, var4, var11);
+                    this.block.onPlaced(var3, var4, var11, var2, var1);
                 }
 
                 var3.playSound(
@@ -109,6 +102,11 @@ public class BlockItem extends Item {
         return false;
     }
 
+    @Override
+    public String getTranslationKey(ItemStack var1) {
+        return this.block.getTranslationKey();
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean onPlace(World var1, BlockPos var2, Direction var3, PlayerEntity var4, ItemStack var5) {
         Block var6 = var1.getBlock(var2);
@@ -121,19 +119,13 @@ public class BlockItem extends Item {
         return var1.canPlace(this.block, var2, false, var3, null, var5);
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerSprites(SpriteRegistry var1) {
-    }
-
-    @Override
-    public String getTranslationKey(ItemStack var1) {
-        return this.block.getTranslationKey();
-    }
-
     @Override
     public String getTranslationKey() {
         return this.block.getTranslationKey();
+    }
+
+    public Block getBlock() {
+        return this.block;
     }
 
     @Environment(EnvType.CLIENT)

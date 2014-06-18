@@ -23,7 +23,7 @@ public class MinecartItem extends Item {
 
     @Override
     public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
-        if (AbstractRailBlock.isRail(var3.getBlock(var4))) {
+        if (AbstractRailBlock.isRail(var3.getBlockState(var4))) {
             if (!var3.isClient) {
                 int var9 = var3.getBlockMetadata(var4) & 7;
                 float var10 = 0.0F;

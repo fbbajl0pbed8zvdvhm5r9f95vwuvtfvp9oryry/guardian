@@ -10,7 +10,6 @@ import java.awt.image.BufferedImage;
 import java.util.List;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.ThreadPoolExecutor;
-import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -19,6 +18,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.options.ServerListEntry;
 import net.minecraft.client.render.texture.DynamicTexture;
+import net.minecraft.client.render.texture.TextureUtil;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.text.Formatting;
@@ -61,8 +61,8 @@ public class ServerListEntryWidget implements EntryListWidget__Entry {
             EXECUTOR.submit(new ServerListEntryWidget__4934812(this));
         }
 
-        boolean var10 = this.entry.protocol > 20;
-        boolean var11 = this.entry.protocol < 20;
+        boolean var10 = this.entry.protocol > 21;
+        boolean var11 = this.entry.protocol < 21;
         boolean var12 = var10 || var11;
         this.minecraft.textRenderer.draw(this.entry.name, var2 + 32 + 3, var3 + 1, 16777215);
         List var13 = this.minecraft.textRenderer.split(this.entry.motd, var4 - 32 - 2);
@@ -190,7 +190,7 @@ public class ServerListEntryWidget implements EntryListWidget__Entry {
             BufferedImage var1;
             label62: {
                 try {
-                    var1 = ImageIO.read(new ByteBufInputStream(var3));
+                    var1 = TextureUtil.readImage(new ByteBufInputStream(var3));
                     Validate.validState(var1.getWidth() == 64, "Must be 64 pixels wide");
                     Validate.validState(var1.getHeight() == 64, "Must be 64 pixels high");
                     break label62;

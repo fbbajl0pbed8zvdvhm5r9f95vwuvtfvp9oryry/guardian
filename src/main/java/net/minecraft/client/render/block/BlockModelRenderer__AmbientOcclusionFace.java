@@ -23,7 +23,7 @@ class BlockModelRenderer__AmbientOcclusionFace {
 
     public void compute(Block var1, BlockPos var2, Direction var3) {
         BlockPos var4 = BlockModelRenderer.m_0277912(this.f_0470897).get(0) ? var2.offset(var3) : var2;
-        BlockRenderer__AdjacencyData var5 = BlockRenderer__AdjacencyData.byDirection(var3);
+        BlockModelRenderer__AdjacencyData var5 = BlockModelRenderer__AdjacencyData.byDirection(var3);
         BlockPos var6 = var4.offset(var5.corners[0]);
         BlockPos var7 = var4.offset(var5.corners[1]);
         BlockPos var8 = var4.offset(var5.corners[2]);

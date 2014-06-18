@@ -11,46 +11,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.World;
 
 public class ParticleCommand extends AbstractCommand {
-    private static final String[] BASIC_TYPES = new String[]{
-        "hugeexplosion",
-        "largeexplode",
-        "fireworksSpark",
-        "bubble",
-        "suspended",
-        "depthsuspend",
-        "townaura",
-        "crit",
-        "magicCrit",
-        "smoke",
-        "mobSpell",
-        "mobSpellAmbient",
-        "spell",
-        "instantSpell",
-        "witchMagic",
-        "note",
-        "portal",
-        "enchantmenttable",
-        "explode",
-        "flame",
-        "lava",
-        "footstep",
-        "splash",
-        "wake",
-        "largesmoke",
-        "cloud",
-        "reddust",
-        "snowballpoof",
-        "dripWater",
-        "dripLava",
-        "snowshovel",
-        "slime",
-        "heart",
-        "angryVillager",
-        "happyVillager",
-        "barrier"
-    };
-    private static final String[] COMPLEX_TYPES = new String[]{"iconcrack_", "blockcrack_", "blockdust_"};
-
     @Override
     public String getName() {
         return "particle";
@@ -149,7 +109,7 @@ public class ParticleCommand extends AbstractCommand {
         if (var2.length == 9) {
             return suggestMatching(var2, MinecraftServer.getInstance().getPlayerNames());
         } else {
-            return var2.length == 1 ? suggestMatching(var2, BASIC_TYPES) : null;
+            return var2.length == 1 ? suggestMatching(var2, ParticleType.getBasicTypes()) : null;
         }
     }
 

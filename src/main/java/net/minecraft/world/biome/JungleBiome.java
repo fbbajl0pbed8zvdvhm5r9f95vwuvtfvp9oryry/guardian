@@ -52,7 +52,7 @@ public class JungleBiome extends Biome {
 
     @Override
     public Feature pickPlant(Random var1) {
-        return var1.nextInt(4) == 0 ? new TallPlantFeature(TallPlantBlock__Type.FERN.getId()) : new TallPlantFeature(TallPlantBlock__Type.GRASS.getId());
+        return var1.nextInt(4) == 0 ? new TallPlantFeature(TallPlantBlock__Type.FERN) : new TallPlantFeature(TallPlantBlock__Type.GRASS);
     }
 
     @Override

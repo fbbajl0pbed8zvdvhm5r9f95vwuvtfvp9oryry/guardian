@@ -3,7 +3,6 @@ package net.minecraft.server.command;
 import java.util.List;
 import net.minecraft.item.Item;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.SnbtParser;
 import net.minecraft.server.MinecraftServer;
@@ -37,12 +36,7 @@ public class ClearCommand extends AbstractCommand {
         NbtCompound var7 = null;
         if (var2.length >= 5) {
             try {
-                NbtElement var8 = SnbtParser.parse(parseString(var2, 4));
-                if (!(var8 instanceof NbtCompound)) {
-                    throw new CommandException("commands.clear.tagError", "Not a valid tag");
-                }
-
-                var7 = (NbtCompound)var8;
+                var7 = SnbtParser.parse(parseString(var2, 4));
             } catch (NbtException var9) {
                 throw new CommandException("commands.clear.tagError", var9.getMessage());
             }
@@ -52,20 +46,20 @@ public class ClearCommand extends AbstractCommand {
             throw new CommandException("commands.clear.failure", var3.getName());
         }
 
-        int var10 = var3.inventory.removeAll(var4, var5, var6, var7);
+        int var8 = var3.inventory.removeAll(var4, var5, var6, var7);
         var3.playerMenu.updateListeners();
         if (!var3.abilities.creativeMode) {
             var3.use();
         }
 
-        if (var10 == 0) {
+        if (var8 == 0) {
             throw new CommandException("commands.clear.failure", var3.getName());
         }
 
         if (var6 == 0) {
-            var1.sendMessage(new TranslatableText("commands.clear.testing", var3.getName(), var10));
+            var1.sendMessage(new TranslatableText("commands.clear.testing", var3.getName(), var8));
         } else {
-            sendSuccess(var1, this, "commands.clear.success", var3.getName(), var10);
+            sendSuccess(var1, this, "commands.clear.success", var3.getName(), var8);
         }
     }
 

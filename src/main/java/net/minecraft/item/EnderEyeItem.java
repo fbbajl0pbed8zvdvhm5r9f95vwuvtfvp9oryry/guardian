@@ -1,8 +1,8 @@
 package net.minecraft.item;
 
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.EndPortalFrameBlock;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EnderEyeEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -21,9 +21,8 @@ public class EnderEyeItem extends Item {
 
     @Override
     public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
-        Block var9 = var3.getBlock(var4);
-        int var10 = var3.getBlockMetadata(var4);
-        if (!var2.canUseItemOn(var4, var5, var1) || var9 != Blocks.END_PORTAL_FRAME || EndPortalFrameBlock.hasEye(var10)) {
+        BlockState var9 = var3.getBlockState(var4);
+        if (!var2.canUseItemOn(var4, var5, var1) || var9.getBlock() != Blocks.END_PORTAL_FRAME || (Boolean)var9.get(EndPortalFrameBlock.EYE)) {
             return false;
         }
 
@@ -31,73 +30,76 @@ public class EnderEyeItem extends Item {
             return true;
         }
 
-        var3.setBlockMetadata(var4, var10 + 4, 2);
+        var3.setBlockState(var4, var9.set(EndPortalFrameBlock.EYE, true), 2);
         var3.updateNeighborComparators(var4, Blocks.END_PORTAL_FRAME);
         var1.size--;
 
-        for (int var11 = 0; var11 < 16; var11++) {
-            double var12 = var4.getX() + (5.0F + random.nextFloat() * 6.0F) / 16.0F;
-            double var14 = var4.getY() + 0.8125F;
-            double var16 = var4.getZ() + (5.0F + random.nextFloat() * 6.0F) / 16.0F;
-            double var18 = 0.0;
-            double var20 = 0.0;
-            double var22 = 0.0;
-            var3.addParticle(ParticleType.SMOKE_NORMAL, var12, var14, var16, var18, var20, var22);
+        for (int var10 = 0; var10 < 16; var10++) {
+            double var11 = var4.getX() + (5.0F + random.nextFloat() * 6.0F) / 16.0F;
+            double var13 = var4.getY() + 0.8125F;
+            double var15 = var4.getZ() + (5.0F + random.nextFloat() * 6.0F) / 16.0F;
+            double var17 = 0.0;
+            double var19 = 0.0;
+            double var21 = 0.0;
+            var3.addParticle(ParticleType.SMOKE_NORMAL, var11, var13, var15, var17, var19, var21);
         }
 
-        Direction var24 = Direction.byIdHorizontal(var10 & 3);
-        int var25 = 0;
-        int var13 = 0;
-        boolean var26 = false;
-        boolean var15 = true;
-        Direction var27 = var24.clockwiseY();
+        Direction var23 = (Direction)var9.get(EndPortalFrameBlock.FACING);
+        int var24 = 0;
+        int var12 = 0;
+        boolean var25 = false;
+        boolean var14 = true;
+        Direction var26 = var23.clockwiseY();
 
-        for (int var17 = -2; var17 <= 2; var17++) {
-            BlockPos var31 = var4.offset(var27, var17);
-            if (var3.getBlock(var31) == Blocks.END_PORTAL_FRAME) {
-                if (!EndPortalFrameBlock.hasEye(var3.getBlockMetadata(var31))) {
-                    var15 = false;
+        for (int var16 = -2; var16 <= 2; var16++) {
+            BlockPos var30 = var4.offset(var26, var16);
+            BlockState var18 = var3.getBlockState(var30);
+            if (var18.getBlock() == Blocks.END_PORTAL_FRAME) {
+                if (!(Boolean)var18.get(EndPortalFrameBlock.EYE)) {
+                    var14 = false;
                     break;
                 }
 
-                var13 = var17;
-                if (!var26) {
-                    var25 = var17;
-                    var26 = true;
+                var12 = var16;
+                if (!var25) {
+                    var24 = var16;
+                    var25 = true;
                 }
             }
         }
 
-        if (var15 && var13 == var25 + 2) {
-            BlockPos var28 = var4.offset(var24, 4);
+        if (var14 && var12 == var24 + 2) {
+            BlockPos var27 = var4.offset(var23, 4);
 
-            for (int var32 = var25; var32 <= var13; var32++) {
-                BlockPos var19 = var28.offset(var27, var32);
-                if (var3.getBlock(var19) != Blocks.END_PORTAL_FRAME || !EndPortalFrameBlock.hasEye(var3.getBlockMetadata(var19))) {
-                    var15 = false;
+            for (int var31 = var24; var31 <= var12; var31++) {
+                BlockPos var34 = var27.offset(var26, var31);
+                BlockState var37 = var3.getBlockState(var34);
+                if (var37.getBlock() != Blocks.END_PORTAL_FRAME || !(Boolean)var37.get(EndPortalFrameBlock.EYE)) {
+                    var14 = false;
                     break;
                 }
             }
 
-            for (int var33 = var25 - 1; var33 <= var13 + 1; var33 += 4) {
-                var28 = var4.offset(var27, var33);
+            for (int var32 = var24 - 1; var32 <= var12 + 1; var32 += 4) {
+                var27 = var4.offset(var26, var32);
 
                 for (int var35 = 1; var35 <= 3; var35++) {
-                    BlockPos var37 = var28.offset(var24, var35);
-                    if (var3.getBlock(var37) != Blocks.END_PORTAL_FRAME || !EndPortalFrameBlock.hasEye(var3.getBlockMetadata(var37))) {
-                        var15 = false;
+                    BlockPos var38 = var27.offset(var23, var35);
+                    BlockState var20 = var3.getBlockState(var38);
+                    if (var20.getBlock() != Blocks.END_PORTAL_FRAME || !(Boolean)var20.get(EndPortalFrameBlock.EYE)) {
+                        var14 = false;
                         break;
                     }
                 }
             }
 
-            if (var15) {
-                for (int var34 = var25; var34 <= var13; var34++) {
-                    var28 = var4.offset(var27, var34);
+            if (var14) {
+                for (int var33 = var24; var33 <= var12; var33++) {
+                    var27 = var4.offset(var26, var33);
 
                     for (int var36 = 1; var36 <= 3; var36++) {
-                        BlockPos var38 = var28.offset(var24, var36);
-                        var3.setBlockWithMetadata(var38, Blocks.END_PORTAL, 0, 2);
+                        BlockPos var39 = var27.offset(var23, var36);
+                        var3.setBlockState(var39, Blocks.END_PORTAL.defaultState(), 2);
                     }
                 }
             }

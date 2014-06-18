@@ -105,11 +105,12 @@ public class BlockPos extends Vec3i {
         return new BlockPos(this.getX() + var1.getOffsetX() * var2, this.getY() + var1.getOffsetY() * var2, this.getZ() + var1.getOffsetZ() * var2);
     }
 
-    public BlockPos offset(Direction__Axis var1, int var2) {
-        int var3 = var1 == Direction__Axis.X ? var2 : 0;
-        int var4 = var1 == Direction__Axis.Y ? var2 : 0;
-        int var5 = var1 == Direction__Axis.Z ? var2 : 0;
-        return new BlockPos(this.getX() + var3, this.getY() + var4, this.getZ() + var5);
+    public BlockPos cross(Vec3i var1) {
+        return new BlockPos(
+            this.getY() * var1.getZ() - this.getZ() * var1.getY(),
+            this.getZ() * var1.getX() - this.getX() * var1.getZ(),
+            this.getX() * var1.getY() - this.getY() * var1.getX()
+        );
     }
 
     public long toLong() {

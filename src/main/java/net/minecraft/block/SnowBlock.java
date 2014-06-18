@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import java.util.Random;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
@@ -17,7 +18,7 @@ public class SnowBlock extends Block {
     }
 
     @Override
-    public Item getDropItem(int var1, Random var2, int var3) {
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
         return Items.SNOWBALL;
     }
 
@@ -27,16 +28,11 @@ public class SnowBlock extends Block {
     }
 
     @Override
-    public void tick(World var1, BlockPos var2, Random var3) {
+    public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
         if (var1.getLight(LightType.BLOCK, var2) > 11) {
-            this.dropItems(var1, var2, var1.getBlockMetadata(var2), 0);
+            this.dropItems(var1, var2, var1.getBlockState(var2), 0);
             var1.removeBlock(var2);
         }
-    }
-
-    @Override
-    public int getRenderType() {
-        return 3;
     }
 }
 

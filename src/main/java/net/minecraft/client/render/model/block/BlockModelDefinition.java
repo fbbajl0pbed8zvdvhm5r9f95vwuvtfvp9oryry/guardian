@@ -1,37 +1,43 @@
 package net.minecraft.client.render.model.block;
 
 import com.google.common.collect.Maps;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import java.io.Reader;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import org.apache.commons.lang3.Validate;
 
 @Environment(EnvType.CLIENT)
 public class BlockModelDefinition {
+    static final Gson GSON = new GsonBuilder().registerTypeAdapter(BlockModelDefinition.class, new BlockModelDefinition__Serializer()).create();
     private final Map variants = Maps.newHashMap();
 
-    public BlockModelDefinition(Collection var1) {
-        Validate.notNull(var1);
-        Validate.isTrue(!var1.isEmpty());
+    public static BlockModelDefinition fromJson(Reader var0) {
+        return GSON.fromJson(var0, BlockModelDefinition.class);
+    }
 
+    public BlockModelDefinition(Collection var1) {
         for (BlockModelDefinition__Variant var3 : var1) {
             this.variants.put(BlockModelDefinition__Variant.m_9386794(var3), var3);
         }
     }
 
     public BlockModelDefinition(List var1) {
-        Validate.notNull(var1);
-        Validate.isTrue(!var1.isEmpty(), "BlockModel stack was empty");
-
         for (BlockModelDefinition var3 : var1) {
             this.variants.putAll(var3.variants);
         }
     }
 
     public BlockModelDefinition__Variant getVariant(String var1) {
-        return (BlockModelDefinition__Variant)this.variants.get(var1);
+        BlockModelDefinition__Variant var2 = (BlockModelDefinition__Variant)this.variants.get(var1);
+        if (var2 == null) {
+            throw new BlockModelDefinition__NoSuchVariantException(this);
+        } else {
+            return var2;
+        }
     }
 
     @Override

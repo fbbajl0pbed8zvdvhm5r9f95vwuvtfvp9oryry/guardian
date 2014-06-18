@@ -1,33 +1,20 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.render.texture.SpriteRegistry;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
-import net.minecraft.util.math.Direction;
 
 public class MelonBlock extends Block {
-    @Environment(EnvType.CLIENT)
-    private Sprite topSprite;
-
     protected MelonBlock() {
         super(Material.PUMPKIN);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(Direction var1, int var2) {
-        return var1 != Direction.UP && var1 != Direction.DOWN ? this.sprite : this.topSprite;
-    }
-
-    @Override
-    public Item getDropItem(int var1, Random var2, int var3) {
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
         return Items.MELON;
     }
 
@@ -44,18 +31,6 @@ public class MelonBlock extends Block {
         }
 
         return var3;
-    }
-
-    @Override
-    public int getRenderType() {
-        return 3;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerSprites(SpriteRegistry var1) {
-        this.sprite = var1.registerSprite(this.getSpriteName() + "_side");
-        this.topSprite = var1.registerSprite(this.getSpriteName() + "_top");
     }
 }
 

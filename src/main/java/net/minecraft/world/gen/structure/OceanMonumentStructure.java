@@ -1,0 +1,71 @@
+package net.minecraft.world.gen.structure;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Random;
+import net.minecraft.entity.living.mob.monster.GuardianEntity;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.Biome__SpawnEntry;
+
+public class OceanMonumentStructure extends StructureFeature {
+    private int spacing = 32;
+    private int separation = 5;
+    public static final List VALID_BIOMES = Arrays.asList(Biome.OCEAN, Biome.DEEP_OCEAN, Biome.RIVER, Biome.FROZEN_OCEAN, Biome.FROZEN_RIVER);
+    private static final List SPAWN_ENTRIES = new ArrayList();
+
+    @Override
+    public String getName() {
+        return "Monument";
+    }
+
+    @Override
+    protected boolean isFeatureChunk(int var1, int var2) {
+        int var3 = var1;
+        int var4 = var2;
+        if (var1 < 0) {
+            var1 -= this.spacing - 1;
+        }
+
+        if (var2 < 0) {
+            var2 -= this.spacing - 1;
+        }
+
+        int var5 = var1 / this.spacing;
+        int var6 = var2 / this.spacing;
+        Random var7 = this.world.setRandomSeed(var5, var6, 10387313);
+        var5 *= this.spacing;
+        var6 *= this.spacing;
+        var5 += (var7.nextInt(this.spacing - this.separation) + var7.nextInt(this.spacing - this.separation)) / 2;
+        var6 += (var7.nextInt(this.spacing - this.separation) + var7.nextInt(this.spacing - this.separation)) / 2;
+        var1 = var3;
+        var2 = var4;
+        if (var1 == var5 && var2 == var6) {
+            if (this.world.getBiomeSource().getBiome(new BlockPos(var1 * 16 + 8, 64, var2 * 16 + 8), null) != Biome.DEEP_OCEAN) {
+                return false;
+            }
+
+            boolean var8 = this.world.getBiomeSource().isBiomeWithin(var1 * 16 + 8, var2 * 16 + 8, 29, VALID_BIOMES);
+            if (var8) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    @Override
+    protected StructureStart createStructure(int var1, int var2) {
+        return new OceanMonumentStructure__Start(this.world, this.random, var1, var2);
+    }
+
+    public List getSpawnEntries() {
+        return SPAWN_ENTRIES;
+    }
+
+    static {
+        SPAWN_ENTRIES.add(new Biome__SpawnEntry(GuardianEntity.class, 1, 2, 4));
+    }
+}
+

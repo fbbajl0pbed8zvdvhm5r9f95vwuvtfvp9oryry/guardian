@@ -1,8 +1,6 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
-import java.util.HashMap;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -10,10 +8,8 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.block.state.property.EnumProperty;
-import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.render.texture.SpriteRegistry;
+import net.minecraft.block.state.property.Property;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -33,9 +29,7 @@ public class PoweredRailBlock extends AbstractRailBlock {
         "active_raised_s"
     );
     protected static final EnumProperty SHAPE = EnumProperty.of("shape", AbstractRailBlock__Shape.class, new PoweredRailBlock__0884517());
-    private static final BooleanProperty POWERED = BooleanProperty.of("powered");
-    @Environment(EnvType.CLIENT)
-    protected Sprite sprite;
+    public static final BooleanProperty POWERED = BooleanProperty.of("powered");
 
     protected PoweredRailBlock() {
         super(true);
@@ -43,116 +37,113 @@ public class PoweredRailBlock extends AbstractRailBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(Direction var1, int var2) {
-        return (var2 & 8) == 0 ? this.sprite : this.sprite;
-    }
-
-    @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
     }
 
-    protected boolean isPoweredByConnectedRails(World var1, BlockPos var2, int var3, boolean var4, int var5) {
+    protected boolean isPoweredByConnectedRails(World var1, BlockPos var2, BlockState var3, boolean var4, int var5) {
         if (var5 >= 8) {
             return false;
         }
 
-        int var6 = var3 & 7;
-        int var7 = var2.getX();
-        int var8 = var2.getY();
-        int var9 = var2.getZ();
-        boolean var10 = true;
-        switch (var6) {
-            case 0:
+        int var6 = var2.getX();
+        int var7 = var2.getY();
+        int var8 = var2.getZ();
+        boolean var9 = true;
+        AbstractRailBlock__Shape var10 = (AbstractRailBlock__Shape)var3.get(SHAPE);
+        switch (var10) {
+            case NORTH_SOUTH:
                 if (var4) {
-                    var9++;
+                    var8++;
                 } else {
-                    var9--;
+                    var8--;
                 }
                 break;
-            case 1:
+            case EAST_WEST:
                 if (var4) {
-                    var7--;
+                    var6--;
                 } else {
+                    var6++;
+                }
+                break;
+            case ASCENDING_EAST:
+                if (var4) {
+                    var6--;
+                } else {
+                    var6++;
                     var7++;
+                    var9 = false;
                 }
+
+                var10 = AbstractRailBlock__Shape.EAST_WEST;
                 break;
-            case 2:
+            case ASCENDING_WEST:
                 if (var4) {
-                    var7--;
-                } else {
+                    var6--;
                     var7++;
-                    var8++;
-                    var10 = false;
+                    var9 = false;
+                } else {
+                    var6++;
                 }
 
-                var6 = 1;
+                var10 = AbstractRailBlock__Shape.EAST_WEST;
                 break;
-            case 3:
+            case ASCENDING_NORTH:
                 if (var4) {
-                    var7--;
                     var8++;
-                    var10 = false;
                 } else {
+                    var8--;
                     var7++;
+                    var9 = false;
                 }
 
-                var6 = 1;
+                var10 = AbstractRailBlock__Shape.NORTH_SOUTH;
                 break;
-            case 4:
+            case ASCENDING_SOUTH:
                 if (var4) {
-                    var9++;
-                } else {
-                    var9--;
                     var8++;
-                    var10 = false;
+                    var7++;
+                    var9 = false;
+                } else {
+                    var8--;
                 }
 
-                var6 = 0;
-                break;
-            case 5:
-                if (var4) {
-                    var9++;
-                    var8++;
-                    var10 = false;
-                } else {
-                    var9--;
-                }
-
-                var6 = 0;
+                var10 = AbstractRailBlock__Shape.NORTH_SOUTH;
         }
 
-        return this.isPoweredByRail(var1, new BlockPos(var7, var8, var9), var4, var5, var6)
+        return this.isPoweredByRail(var1, new BlockPos(var6, var7, var8), var4, var5, var10)
             ? true
-            : var10 && this.isPoweredByRail(var1, new BlockPos(var7, var8 - 1, var9), var4, var5, var6);
+            : var9 && this.isPoweredByRail(var1, new BlockPos(var6, var7 - 1, var8), var4, var5, var10);
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerSprites(SpriteRegistry var1) {
-        super.registerSprites(var1);
-        this.sprite = var1.registerSprite(this.getSpriteName() + "_powered");
-    }
-
-    protected boolean isPoweredByRail(World var1, BlockPos var2, boolean var3, int var4, int var5) {
-        Block var6 = var1.getBlock(var2);
-        if (var6 == this) {
-            int var7 = var1.getBlockMetadata(var2);
-            int var8 = var7 & 7;
-            if (var5 == 1 && (var8 == 0 || var8 == 4 || var8 == 5)) {
+    protected boolean isPoweredByRail(World var1, BlockPos var2, boolean var3, int var4, AbstractRailBlock__Shape var5) {
+        BlockState var6 = var1.getBlockState(var2);
+        if (var6.getBlock() == this) {
+            AbstractRailBlock__Shape var7 = (AbstractRailBlock__Shape)var6.get(SHAPE);
+            if (var5 == AbstractRailBlock__Shape.EAST_WEST
+                && (
+                    var7 == AbstractRailBlock__Shape.NORTH_SOUTH
+                        || var7 == AbstractRailBlock__Shape.ASCENDING_NORTH
+                        || var7 == AbstractRailBlock__Shape.ASCENDING_SOUTH
+                )) {
                 return false;
             }
 
-            if (var5 == 0 && (var8 == 1 || var8 == 2 || var8 == 3)) {
+            if (var5 == AbstractRailBlock__Shape.NORTH_SOUTH
+                && (
+                    var7 == AbstractRailBlock__Shape.EAST_WEST
+                        || var7 == AbstractRailBlock__Shape.ASCENDING_EAST
+                        || var7 == AbstractRailBlock__Shape.ASCENDING_WEST
+                )) {
                 return false;
             }
 
-            if ((var7 & 8) != 0) {
+            if ((Boolean)var6.get(POWERED)) {
                 if (var1.hasNeighborSignal(var2)) {
                     return true;
                 }
 
-                return this.isPoweredByConnectedRails(var1, var2, var7, var3, var4 + 1);
+                return this.isPoweredByConnectedRails(var1, var2, var6, var3, var4 + 1);
             }
         }
 
@@ -160,36 +151,30 @@ public class PoweredRailBlock extends AbstractRailBlock {
     }
 
     @Override
-    protected void updateState(World var1, BlockPos var2, int var3, int var4, Block var5) {
-        boolean var6 = var1.hasNeighborSignal(var2);
-        var6 = var6 || this.isPoweredByConnectedRails(var1, var2, var3, true, 0) || this.isPoweredByConnectedRails(var1, var2, var3, false, 0);
-        boolean var7 = false;
-        if (var6 && (var3 & 8) == 0) {
-            var1.setBlockMetadata(var2, var4 | 8, 3);
-            var7 = true;
-        } else if (!var6 && (var3 & 8) != 0) {
-            var1.setBlockMetadata(var2, var4, 3);
-            var7 = true;
-        }
-
-        if (var7) {
+    protected void updateState(World var1, BlockPos var2, BlockState var3, Block var4) {
+        boolean var5 = (Boolean)var3.get(POWERED);
+        boolean var6 = var1.hasNeighborSignal(var2)
+            || this.isPoweredByConnectedRails(var1, var2, var3, true, 0)
+            || this.isPoweredByConnectedRails(var1, var2, var3, false, 0);
+        if (var6 != var5) {
+            var1.setBlockState(var2, var3.set(POWERED, var6), 3);
             var1.updateNeighbors(var2.down(), this);
-            if (var4 == 2 || var4 == 3 || var4 == 4 || var4 == 5) {
+            if (((AbstractRailBlock__Shape)var3.get(SHAPE)).isAscending()) {
                 var1.updateNeighbors(var2.up(), this);
             }
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        HashMap var4 = Maps.newHashMap();
-        var4.put(SHAPE, AbstractRailBlock__Shape.byId(var3 & 7));
-        var4.put(POWERED, (var3 & 8) > 0);
-        return this.stateDefinition().get(var4);
+    public Property getShapeProperty() {
+        return SHAPE;
     }
 
-    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        return this.defaultState().set(SHAPE, AbstractRailBlock__Shape.byId(var3 & 7)).set(POWERED, (var3 & 8) > 0);
+    }
+
     @Override
     public int getMetadataFromState(BlockState var1) {
         int var2 = 0;

@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import java.util.Random;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -16,47 +17,46 @@ public class LiquidSourceBlock extends LiquidBlock {
     }
 
     @Override
-    public void neighborChanged(World var1, BlockPos var2, Block var3) {
-        super.neighborChanged(var1, var2, var3);
-        if (var1.getBlock(var2) == this) {
-            this.convertToFlowing(var1, var2);
+    public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
+        if (!this.checkSpreadCollisions(var1, var2, var3)) {
+            this.convertToFlowing(var1, var2, var3);
         }
     }
 
-    private void convertToFlowing(World var1, BlockPos var2) {
-        int var3 = var1.getBlockMetadata(var2);
-        var1.setBlockWithMetadata(var2, Block.byId(Block.getId(this) - 1), var3, 2);
-        var1.scheduleTick(var2, Block.byId(Block.getId(this) - 1), this.getTickRate(var1));
+    private void convertToFlowing(World var1, BlockPos var2, BlockState var3) {
+        FlowingLiquidBlock var4 = getFlowing(this.material);
+        var1.setBlockState(var2, var4.defaultState().set(LEVEL, var3.get(LEVEL)), 2);
+        var1.scheduleTick(var2, var4, this.getTickRate(var1));
     }
 
     @Override
-    public void tick(World var1, BlockPos var2, Random var3) {
+    public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
         if (this.material == Material.LAVA) {
             if (!var1.getGameRules().getBoolean("doFireTick")) {
                 return;
             }
 
-            int var4 = var3.nextInt(3);
-            if (var4 > 0) {
-                BlockPos var5 = var2;
+            int var5 = var4.nextInt(3);
+            if (var5 > 0) {
+                BlockPos var6 = var2;
 
-                for (int var6 = 0; var6 < var4; var6++) {
-                    var5 = var5.add(var3.nextInt(3) - 1, 1, var3.nextInt(3) - 1);
-                    Block var7 = var1.getBlock(var5);
-                    if (var7.material == Material.AIR) {
-                        if (this.hasFlammableNeighbor(var1, var5)) {
-                            var1.setBlock(var5, Blocks.FIRE);
+                for (int var7 = 0; var7 < var5; var7++) {
+                    var6 = var6.add(var4.nextInt(3) - 1, 1, var4.nextInt(3) - 1);
+                    Block var8 = var1.getBlock(var6);
+                    if (var8.material == Material.AIR) {
+                        if (this.hasFlammableNeighbor(var1, var6)) {
+                            var1.setBlock(var6, Blocks.FIRE);
                             return;
                         }
-                    } else if (var7.material.blocksMovement()) {
+                    } else if (var8.material.blocksMovement()) {
                         return;
                     }
                 }
             } else {
-                for (int var8 = 0; var8 < 3; var8++) {
-                    BlockPos var9 = var2.add(var3.nextInt(3) - 1, 0, var3.nextInt(3) - 1);
-                    if (var1.isAir(var9.up()) && this.isFlammable(var1, var9)) {
-                        var1.setBlock(var9.up(), Blocks.FIRE);
+                for (int var9 = 0; var9 < 3; var9++) {
+                    BlockPos var10 = var2.add(var4.nextInt(3) - 1, 0, var4.nextInt(3) - 1);
+                    if (var1.isAir(var10.up()) && this.isFlammable(var1, var10)) {
+                        var1.setBlock(var10.up(), Blocks.FIRE);
                     }
                 }
             }

@@ -1,5 +1,6 @@
 package net.minecraft.item;
 
+import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -8,8 +9,6 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.SkullBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
-import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
@@ -21,14 +20,18 @@ import net.minecraft.world.World;
 
 public class SkullItem extends Item {
     private static final String[] SKULL_TYPES = new String[]{"skeleton", "wither", "zombie", "char", "creeper"};
-    public static final String[] PLAYER_SKULL_TYPES = new String[]{"skeleton", "wither", "zombie", "steve", "creeper"};
-    @Environment(EnvType.CLIENT)
-    private Sprite[] sprites;
 
     public SkullItem() {
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
         this.setMaxDamage(0);
         this.setHasCustomData(true);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List getModelDefinitions() {
+        String var1 = REGISTRY.getKey(this);
+        return Lists.newArrayList(var1 + "_skeleton", var1 + "_wither", var1 + "_zombie", var1 + "_char", var1 + "_creeper");
     }
 
     @Override
@@ -85,27 +88,17 @@ public class SkullItem extends Item {
         return true;
     }
 
+    @Override
+    public int getBlockMetadata(int var1) {
+        return var1;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
         for (int var4 = 0; var4 < SKULL_TYPES.length; var4++) {
             var3.add(new ItemStack(var1, 1, var4));
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Sprite getSprite(int var1) {
-        if (var1 < 0 || var1 >= SKULL_TYPES.length) {
-            var1 = 0;
-        }
-
-        return this.sprites[var1];
-    }
-
-    @Override
-    public int getBlockMetadata(int var1) {
-        return var1;
     }
 
     @Override
@@ -123,16 +116,6 @@ public class SkullItem extends Item {
         return var1.getMetadata() == 3 && var1.hasNbt() && var1.getNbt().contains("SkullOwner", 8)
             ? I18n.translate("item.skull.player.name", var1.getNbt().getString("SkullOwner"))
             : super.getName(var1);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerSprites(SpriteRegistry var1) {
-        this.sprites = new Sprite[PLAYER_SKULL_TYPES.length];
-
-        for (int var2 = 0; var2 < PLAYER_SKULL_TYPES.length; var2++) {
-            this.sprites[var2] = var1.registerSprite(this.getSpriteName() + "_" + PLAYER_SKULL_TYPES[var2]);
-        }
     }
 }
 

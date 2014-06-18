@@ -1,34 +1,24 @@
 package net.minecraft.block;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-
 public enum DoublePlantBlock__Variant {
-    SUNFLOWER(0, "sunflower", "sunflower"),
-    SYRINGA(1, "syringa", "syringa"),
-    GRASS(2, "grass", "grass"),
-    FERN(3, "fern", "fern"),
-    ROSE(4, "rose", "rose"),
-    PAEONIA(5, "paeonia", "paeonia");
+    SUNFLOWER(0, "sunflower"),
+    SYRINGA(1, "syringa"),
+    GRASS(2, "grass"),
+    FERN(3, "fern"),
+    ROSE(4, "rose"),
+    PAEONIA(5, "paeonia");
 
     private static final DoublePlantBlock__Variant[] BY_ID = new DoublePlantBlock__Variant[values().length];
     private final int id;
-    private final String key;
     private final String name;
 
-    DoublePlantBlock__Variant(int var3, String var4, String var5) {
+    DoublePlantBlock__Variant(int var3, String var4) {
         this.id = var3;
-        this.key = var4;
-        this.name = var5;
+        this.name = var4;
     }
 
     public int getId() {
         return this.id;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public String getKey() {
-        return this.key;
     }
 
     public String getName() {

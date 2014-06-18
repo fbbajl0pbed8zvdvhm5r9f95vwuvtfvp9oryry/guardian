@@ -1,8 +1,6 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -11,7 +9,6 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.IntegerProperty;
-import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
@@ -42,22 +39,16 @@ public class SnowLayerBlock extends Block {
         return var1.getBlockMetadata(var2) >= 5;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public void registerSprites(SpriteRegistry var1) {
-        this.sprite = var1.registerSprite("snow");
-    }
-
-    @Override
-    public Box getCollisionShape(World var1, BlockPos var2) {
-        int var3 = var1.getBlockMetadata(var2) & 7;
-        float var4 = 0.125F;
+    public Box getCollisionShape(World var1, BlockPos var2, BlockState var3) {
+        int var4 = (Integer)var3.get(LAYERS) & 7;
+        float var5 = 0.125F;
         return new Box(
             var2.getX() + this.minX,
             var2.getY() + this.minY,
             var2.getZ() + this.minZ,
             var2.getX() + this.maxX,
-            var2.getY() + var3 * var4,
+            var2.getY() + var4 * var5,
             var2.getZ() + this.maxZ
         );
     }
@@ -72,11 +63,7 @@ public class SnowLayerBlock extends Block {
         return false;
     }
 
-    @Override
-    public int getRenderType() {
-        return 3;
-    }
-
+    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
@@ -113,13 +100,13 @@ public class SnowLayerBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(World var1, BlockPos var2, Block var3) {
-        this.canSurviveOrBreak(var1, var2);
+    public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
+        this.canSurviveOrBreak(var1, var2, var3);
     }
 
-    private boolean canSurviveOrBreak(World var1, BlockPos var2) {
+    private boolean canSurviveOrBreak(World var1, BlockPos var2, BlockState var3) {
         if (!this.canBePlaced(var1, var2)) {
-            this.dropItems(var1, var2, var1.getBlockMetadata(var2), 0);
+            this.dropItems(var1, var2, var3, 0);
             var1.removeBlock(var2);
             return false;
         } else {
@@ -128,15 +115,15 @@ public class SnowLayerBlock extends Block {
     }
 
     @Override
-    public void afterMinedByPlayer(World var1, PlayerEntity var2, BlockPos var3, int var4) {
-        int var5 = var4 & 7;
+    public void afterMinedByPlayer(World var1, PlayerEntity var2, BlockPos var3, BlockState var4) {
+        int var5 = (Integer)var4.get(LAYERS);
         this.dropItem(var1, var3, new ItemStack(Items.SNOWBALL, var5 + 1, 0));
         var1.removeBlock(var3);
         var2.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)]);
     }
 
     @Override
-    public Item getDropItem(int var1, Random var2, int var3) {
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
         return Items.SNOWBALL;
     }
 
@@ -146,16 +133,11 @@ public class SnowLayerBlock extends Block {
     }
 
     @Override
-    public void tick(World var1, BlockPos var2, Random var3) {
+    public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
         if (var1.getLight(LightType.BLOCK, var2) > 11) {
-            this.dropItems(var1, var2, var1.getBlockMetadata(var2), 0);
+            this.dropItems(var1, var2, var1.getBlockState(var2), 0);
             var1.removeBlock(var2);
         }
-    }
-
-    @Override
-    protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, LAYERS);
     }
 
     @Environment(EnvType.CLIENT)
@@ -164,18 +146,19 @@ public class SnowLayerBlock extends Block {
         return var3 == Direction.UP ? true : super.shouldRenderFace(var1, var2, var3);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        HashMap var4 = Maps.newHashMap();
-        var4.put(LAYERS, (var3 & 7) + 1);
-        return this.stateDefinition().get(var4);
+        return this.defaultState().set(LAYERS, (var3 & 7) + 1);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getMetadataFromState(BlockState var1) {
         return (Integer)var1.get(LAYERS) - 1;
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, LAYERS);
     }
 }
 

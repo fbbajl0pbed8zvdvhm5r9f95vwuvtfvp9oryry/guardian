@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.ItemStack;
@@ -122,14 +123,14 @@ public class TntMinecartEntity extends MinecartEntity {
     }
 
     @Override
-    public float getBlastResistance(Explosion var1, World var2, BlockPos var3, Block var4) {
+    public float getBlastResistance(Explosion var1, World var2, BlockPos var3, BlockState var4) {
         return !this.isPrimed() || !AbstractRailBlock.isRail(var4) && !AbstractRailBlock.isRail(var2, var3.up())
             ? super.getBlastResistance(var1, var2, var3, var4)
             : 0.0F;
     }
 
     @Override
-    public boolean canExplodeBlock(Explosion var1, World var2, BlockPos var3, Block var4, float var5) {
+    public boolean canExplodeBlock(Explosion var1, World var2, BlockPos var3, BlockState var4, float var5) {
         return !this.isPrimed() || !AbstractRailBlock.isRail(var4) && !AbstractRailBlock.isRail(var2, var3.up())
             ? super.canExplodeBlock(var1, var2, var3, var4, var5)
             : false;

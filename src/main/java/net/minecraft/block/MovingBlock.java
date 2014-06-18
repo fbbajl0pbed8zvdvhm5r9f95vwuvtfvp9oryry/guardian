@@ -6,7 +6,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.MovingBlockEntity;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.render.texture.SpriteRegistry;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.util.math.BlockPos;
@@ -27,16 +28,12 @@ public class MovingBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void onAdded(World var1, BlockPos var2) {
-    }
-
-    @Override
-    public void onRemoved(World var1, BlockPos var2, Block var3, int var4) {
-        BlockEntity var5 = var1.getBlockEntity(var2);
-        if (var5 instanceof MovingBlockEntity) {
-            ((MovingBlockEntity)var5).finish();
+    public void onRemoved(World var1, BlockPos var2, BlockState var3) {
+        BlockEntity var4 = var1.getBlockEntity(var2);
+        if (var4 instanceof MovingBlockEntity) {
+            ((MovingBlockEntity)var4).finish();
         } else {
-            super.onRemoved(var1, var2, var3, var4);
+            super.onRemoved(var1, var2, var3);
         }
     }
 
@@ -61,7 +58,7 @@ public class MovingBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean use(World var1, BlockPos var2, PlayerEntity var3, Direction var4, float var5, float var6, float var7) {
+    public boolean use(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
         if (!var1.isClient && var1.getBlockEntity(var2) == null) {
             var1.removeBlock(var2);
             return true;
@@ -71,22 +68,22 @@ public class MovingBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public Item getDropItem(int var1, Random var2, int var3) {
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
         return null;
     }
 
     @Override
-    public void dropItems(World var1, BlockPos var2, int var3, float var4, int var5) {
+    public void dropItems(World var1, BlockPos var2, BlockState var3, float var4, int var5) {
         if (!var1.isClient) {
             MovingBlockEntity var6 = this.getMovingBlockEntity(var1, var2);
             if (var6 != null) {
-                var6.getMovedBlock().dropItems(var1, var2, var6.getBlockMetadata(), 0);
+                var6.getMovedBlock().dropItems(var1, var2, var6.getMovedBlock().getStateFromMetadata(var1, var2, var6.getBlockMetadata()), 0);
             }
         }
     }
 
     @Override
-    public void neighborChanged(World var1, BlockPos var2, Block var3) {
+    public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
         if (!var1.isClient) {
             var1.getBlockEntity(var2);
         }
@@ -97,18 +94,18 @@ public class MovingBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public Box getCollisionShape(World var1, BlockPos var2) {
-        MovingBlockEntity var3 = this.getMovingBlockEntity(var1, var2);
-        if (var3 == null) {
+    public Box getCollisionShape(World var1, BlockPos var2, BlockState var3) {
+        MovingBlockEntity var4 = this.getMovingBlockEntity(var1, var2);
+        if (var4 == null) {
             return null;
         }
 
-        float var4 = var3.getProgress(0.0F);
-        if (var3.isExtending()) {
-            var4 = 1.0F - var4;
+        float var5 = var4.getProgress(0.0F);
+        if (var4.isExtending()) {
+            var5 = 1.0F - var5;
         }
 
-        return this.getCollisionShape(var1, var2, var3.getMovedBlock(), var4, var3.getFacing());
+        return this.getCollisionShape(var1, var2, var4.getMovedBlock().getStateFromMetadata(var1, var2, var4.getBlockMetadata()), var5, var4.getFacing());
     }
 
     @Override
@@ -136,9 +133,9 @@ public class MovingBlock extends BlockWithBlockEntity {
         }
     }
 
-    public Box getCollisionShape(World var1, BlockPos var2, Block var3, float var4, Direction var5) {
-        if (var3 != this && var3.getMaterial() != Material.AIR) {
-            Box var6 = var3.getCollisionShape(var1, var2);
+    public Box getCollisionShape(World var1, BlockPos var2, BlockState var3, float var4, Direction var5) {
+        if (var3 != this && var3.getBlock().getMaterial() != Material.AIR) {
+            Box var6 = var3.getBlock().getCollisionShape(var1, var2, var3);
             if (var6 == null) {
                 return null;
             }
@@ -184,10 +181,27 @@ public class MovingBlock extends BlockWithBlockEntity {
         return Item.byId(0);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public void registerSprites(SpriteRegistry var1) {
-        this.sprite = var1.registerSprite("piston_top_normal");
+    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+        return this.defaultState()
+            .set(PistonHeadBlock.FACING, PistonHeadBlock.getFacing(var3))
+            .set(PistonHeadBlock.TYPE, (var3 & 8) > 0 ? PistonHeadBlock__Type.STICKY : PistonHeadBlock__Type.DEFAULT);
+    }
+
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        int var2 = 0;
+        var2 |= ((Direction)var1.get(PistonHeadBlock.FACING)).getId();
+        if (var1.get(PistonHeadBlock.TYPE) == PistonHeadBlock__Type.STICKY) {
+            var2 |= 8;
+        }
+
+        return var2;
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, PistonHeadBlock.FACING, PistonHeadBlock.TYPE);
     }
 }
 

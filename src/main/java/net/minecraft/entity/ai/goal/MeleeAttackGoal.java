@@ -104,7 +104,7 @@ public class MeleeAttackGoal extends Goal {
         }
 
         this.attackCooldown = Math.max(this.attackCooldown - 1, 0);
-        if (var2 <= var4 && this.attackCooldown <= 20) {
+        if (var2 <= var4 && this.attackCooldown <= 0) {
             this.attackCooldown = 20;
             if (this.entity.getDisplayItemInHand() != null) {
                 this.entity.swingArm();

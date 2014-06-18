@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.item.CreativeModeTab;
 
 public class NetherrackBlock extends Block {
@@ -11,13 +12,8 @@ public class NetherrackBlock extends Block {
     }
 
     @Override
-    public MapColor getMapColor(int var1) {
+    public MapColor getMapColor(BlockState var1) {
         return MapColor.NETHER;
-    }
-
-    @Override
-    public int getRenderType() {
-        return 3;
     }
 }
 

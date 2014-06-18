@@ -7,10 +7,14 @@ import net.minecraft.client.resource.metadata.ResourceMetadataSection;
 
 @Environment(EnvType.CLIENT)
 public interface Resource {
+    Identifier getLocation();
+
     InputStream asStream();
 
     boolean hasMetadata();
 
     ResourceMetadataSection getMetadata(String string);
+
+    String getSourceName();
 }
 

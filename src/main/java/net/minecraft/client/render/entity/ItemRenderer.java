@@ -1,466 +1,355 @@
 package net.minecraft.client.render.entity;
 
-import java.util.Random;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.DirtBlock__Variant;
+import net.minecraft.block.DoublePlantBlock__Variant;
+import net.minecraft.block.FlowerBlock__Type;
+import net.minecraft.block.InfestedBlock__Variant;
+import net.minecraft.block.MushroomBlock__Variant;
+import net.minecraft.block.PlanksBlock__Variant;
+import net.minecraft.block.PrismarineBlock__Variant;
+import net.minecraft.block.QuartzBlock__Variant;
+import net.minecraft.block.SandBlock__Variant;
+import net.minecraft.block.SandstoneBlock__Type;
+import net.minecraft.block.StoneBlock__Variant;
+import net.minecraft.block.StoneSlabBlock__Variant;
+import net.minecraft.block.StonebrickBlock__Variant;
+import net.minecraft.block.TallPlantBlock__Type;
+import net.minecraft.block.WallBlock__Variant;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.ItemInHandRenderer;
+import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.TextRenderer;
-import net.minecraft.client.render.block.BlockLayer;
-import net.minecraft.client.render.block.BlockRenderDispatcher;
-import net.minecraft.client.render.block.BlockRenderer;
+import net.minecraft.client.render.item.ItemModelShaper;
 import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.texture.TextureUtil;
+import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
-import net.minecraft.entity.ItemEntity;
-import net.minecraft.item.BlockItem;
+import net.minecraft.client.resource.ModelIdentifier;
+import net.minecraft.client.resource.manager.ResourceManager;
+import net.minecraft.client.resource.manager.ResourceReloadListener;
+import net.minecraft.client.resource.model.BakedModel;
+import net.minecraft.client.resource.model.BakedQuad;
+import net.minecraft.client.resource.model.ModelManager;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.DyeColor;
+import net.minecraft.item.FishItem__Type;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3i;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class ItemRenderer extends EntityRenderer {
+public class ItemRenderer implements ResourceReloadListener {
     private static final Identifier ENCHANTMENT_GLINT_LOCATION = new Identifier("textures/misc/enchanted_item_glint.png");
-    private Random random = new Random();
-    public boolean useCustomDisplayColor = true;
+    private boolean useCustomDisplayColor = true;
     public float zOffset;
-    public static boolean forceRotation;
+    private final ItemModelShaper modelShaper;
+    private final TextureManager textureManager;
 
-    public ItemRenderer(EntityRenderDispatcher var1) {
-        super(var1);
-        this.shadowSize = 0.15F;
-        this.shadowDarkness = 0.75F;
+    public ItemRenderer(TextureManager var1, ModelManager var2) {
+        this.textureManager = var1;
+        this.modelShaper = new ItemModelShaper(var2);
+        this.registerGuiModels();
     }
 
-    public void render(ItemEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        ItemStack var10 = var1.getItem();
-        Item var11 = var10.getItem();
-        if (var11 != null) {
-            this.bindTexture(var1);
-            TextureUtil.m_6045122(false, false, 1.0F);
-            this.random.setSeed(187L);
-            GL11.glPushMatrix();
-            float var12 = MathHelper.sin((var1.getAge() + var9) / 10.0F + var1.bobOffset) * 0.1F + 0.1F;
-            float var13 = ((var1.getAge() + var9) / 20.0F + var1.bobOffset) * (180.0F / (float)Math.PI);
-            byte var14 = 1;
-            if (!forceRotation) {
-                if (var10.size > 40) {
-                    var14 = 5;
-                } else if (var10.size > 20) {
-                    var14 = 4;
-                } else if (var10.size > 5) {
-                    var14 = 3;
-                } else if (var10.size > 1) {
-                    var14 = 2;
-                }
+    public void setUseCustomDisplayColor(boolean var1) {
+        this.useCustomDisplayColor = var1;
+    }
 
-                float var15 = 0.125F;
-                GL11.glTranslatef((float)var2, (float)var4 + var12 + 0.125F, (float)var6);
-            }
+    public ItemModelShaper getModelShaper() {
+        return this.modelShaper;
+    }
 
-            GL11.glEnable(32826);
-            Block var26 = Block.byItem(var11);
-            boolean var16 = var26.getRenderLayer() == BlockLayer.TRANSLUCENT;
-            if (var16) {
-                GL11.glAlphaFunc(516, 0.1F);
-                GL11.glEnable(3042);
-                GLX.blendFuncSeparate(770, 771, 1, 0);
-            }
+    protected void registerModel(Item var1, int var2, String var3) {
+        this.modelShaper.register(var1, var2, new ModelIdentifier(var3, "inventory"));
+    }
 
-            BlockRenderDispatcher var17 = Minecraft.getInstance().getBlockRenderDispatcher();
-            if (var10.getAtlasType() == 0 && var11 instanceof BlockItem && var17.isItem3d(var26, var10.getMetadata())) {
-                if (forceRotation) {
-                    GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
-                } else {
-                    GL11.glRotatef(var13, 0.0F, 1.0F, 0.0F);
-                }
+    protected void registerModel(Block var1, int var2, String var3) {
+        this.registerModel(Item.byBlock(var1), var2, var3);
+    }
 
-                float var27 = 0.25F;
-                GL11.glScalef(var27, var27, var27);
+    private void registerModel(Block var1, String var2) {
+        this.registerModel(var1, 0, var2);
+    }
 
-                for (int var28 = 0; var28 < var14; var28++) {
-                    GL11.glPushMatrix();
-                    if (var28 > 0) {
-                        float var29 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.2F / var27;
-                        float var30 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.2F / var27;
-                        float var31 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.2F / var27;
-                        GL11.glTranslatef(var29, var30, var31);
-                    }
+    private void registerModel(Item var1, String var2) {
+        this.registerModel(var1, 0, var2);
+    }
 
-                    var17.renderAsItem(var26, var10.getMetadata(), 1.0F);
-                    GL11.glPopMatrix();
-                }
-            } else {
-                if (this.dispatcher.options.fancyGraphics) {
-                    GL11.glRotatef(var13, 0.0F, 1.0F, 0.0F);
-                }
-
-                GL11.glScalef(0.5F, 0.5F, 0.5F);
-                if (forceRotation) {
-                    GL11.glTranslatef(-0.5F, -0.5F, 0.0F);
-                }
-
-                int var18 = var11.isLayered() ? 1 : 0;
-
-                for (int var19 = 0; var19 <= var18; var19++) {
-                    this.random.setSeed(187L);
-                    float var20 = 1.0F;
-                    float var21 = 1.0F;
-                    float var22 = 1.0F;
-                    if (this.useCustomDisplayColor) {
-                        int var23 = var11.getDisplayColor(var10, var19);
-                        var20 = (var23 >> 16 & 0xFF) / 255.0F;
-                        var21 = (var23 >> 8 & 0xFF) / 255.0F;
-                        var22 = (var23 & 0xFF) / 255.0F;
-                    }
-
-                    Sprite var32 = var11.getSprite(var10.getMetadata(), var19);
-                    if (var32 == null) {
-                        TextureManager var24 = Minecraft.getInstance().getTextureManager();
-                        Identifier var25 = var24.getAtlas(var1.getItem().getAtlasType());
-                        var32 = ((TextureAtlas)var24.get(var25)).getSprite("missingno");
-                    }
-
-                    if (this.dispatcher.options.fancyGraphics) {
-                        this.render(var32, var20, var21, var22, var1);
-                    } else {
-                        this.render(var32, var20, var21, var22, var14);
-                    }
-                }
-            }
-
-            if (var16) {
-                GL11.glDisable(3042);
-            }
-
-            GL11.glDisable(32826);
-            GL11.glPopMatrix();
-            this.bindTexture(var1);
-            TextureUtil.resetTextureFilter();
-            super.render(var1, var2, var4, var6, var8, var9);
+    private void render(BakedModel var1, ItemStack var2, float var3, float var4, float var5) {
+        for (Direction var9 : Direction.values()) {
+            this.renderQuads(var1.getQuads(var9), var2, var3, var4, var5);
         }
+
+        this.renderQuads(var1.getQuads(null), var2, var3, var4, var5);
     }
 
-    protected Identifier getTextureLocation(ItemEntity var1) {
-        return this.dispatcher.textureManager.getAtlas(var1.getItem().getAtlasType());
-    }
-
-    private void render(Sprite var1, float var2, float var3, float var4, int var5) {
-        Tesselator var6 = Tesselator.INSTANCE;
-        float var7 = forceRotation ? 0.0F : 0.5F;
-        float var8 = forceRotation ? 0.0F : 0.25F;
-        float var9 = var1.getUMin();
-        float var10 = var1.getUMax();
-        float var11 = var1.getVMin();
-        float var12 = var1.getVMax();
-
-        for (int var13 = 0; var13 < var5; var13++) {
-            GL11.glPushMatrix();
-            if (var13 > 0) {
-                float var14 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.3F;
-                float var15 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.3F;
-                float var16 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.3F;
-                GL11.glTranslatef(var14, var15, var16);
-            }
-
-            if (!forceRotation) {
-                GL11.glRotatef(-this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
-                GL11.glRotatef(this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
-            }
-
-            GL11.glColor4f(var2, var3, var4, 1.0F);
-            var6.begin();
-            var6.normal(0.0F, 0.0F, -1.0F);
-            var6.vertex(0.0F - var7, 1.0F - var8, 0.0, var10, var11);
-            var6.vertex(1.0F - var7, 1.0F - var8, 0.0, var9, var11);
-            var6.vertex(1.0F - var7, 0.0F - var8, 0.0, var9, var12);
-            var6.vertex(0.0F - var7, 0.0F - var8, 0.0, var10, var12);
-            var6.end();
-            GL11.glPopMatrix();
-        }
-    }
-
-    private void render(Sprite var1, float var2, float var3, float var4, ItemEntity var5) {
-        Tesselator var6 = Tesselator.INSTANCE;
-        float var7 = var1.getUMin();
-        float var8 = var1.getUMax();
-        float var9 = var1.getVMin();
-        float var10 = var1.getVMax();
-        float var11 = 0.0625F;
-        float var12 = 0.021875F;
-        ItemStack var13 = var5.getItem();
+    public void renderItem(ItemStack var1, BakedModel var2) {
         GL11.glPushMatrix();
-        byte var14 = 1;
-        if (!forceRotation) {
-            int var15 = var13.size;
-            if (var15 < 2) {
-                var14 = 1;
-            } else if (var15 < 16) {
-                var14 = 2;
-            } else if (var15 < 32) {
-                var14 = 3;
-            } else {
-                var14 = 4;
-            }
-
-            GL11.glTranslatef(-0.5F, -0.25F, -((var11 + var12) * var14 / 2.0F));
-        }
-
-        for (int var19 = 0; var19 < var14; var19++) {
-            GL11.glTranslatef(0.0F, 0.0F, var11 + var12);
-            if (var13.getAtlasType() == 0) {
-                this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
-            } else {
-                this.bindTexture(TextureAtlas.ITEMS_LOCATION);
-            }
-
-            GL11.glColor4f(var2, var3, var4, 1.0F);
-            ItemInHandRenderer.draw(var6, var8, var9, var7, var10, var1.getWidth(), var1.getHeight(), var11);
-            if (var13.hasEnchantmentGlint()) {
-                GL11.glDepthFunc(514);
-                GL11.glDisable(2896);
-                GL11.glEnable(3042);
-                GL11.glBlendFunc(768, 1);
-                this.dispatcher.textureManager.bind(ENCHANTMENT_GLINT_LOCATION);
-                float var16 = 0.76F;
-                GL11.glColor4f(0.5F * var16, 0.25F * var16, 0.8F * var16, 1.0F);
-                GL11.glMatrixMode(5890);
-                GL11.glPushMatrix();
-                float var17 = 0.125F;
-                GL11.glScalef(var17, var17, var17);
-                float var18 = (float)(Minecraft.getTime() % 3000L) / 3000.0F * 8.0F;
-                GL11.glTranslatef(var18, 0.0F, 0.0F);
-                GL11.glRotatef(-50.0F, 0.0F, 0.0F, 1.0F);
-                ItemInHandRenderer.draw(var6, 0.0F, 0.0F, 1.0F, 1.0F, 255, 255, var11);
-                GL11.glPopMatrix();
-                GL11.glPushMatrix();
-                GL11.glScalef(var17, var17, var17);
-                var18 = (float)(Minecraft.getTime() % 4873L) / 4873.0F * 8.0F;
-                GL11.glTranslatef(-var18, 0.0F, 0.0F);
-                GL11.glRotatef(10.0F, 0.0F, 0.0F, 1.0F);
-                ItemInHandRenderer.draw(var6, 0.0F, 0.0F, 1.0F, 1.0F, 255, 255, var11);
-                GL11.glPopMatrix();
-                GL11.glMatrixMode(5888);
-                GL11.glDisable(3042);
-                GL11.glEnable(2896);
-                GL11.glDepthFunc(515);
+        GL11.glScalef(0.5F, 0.5F, 0.5F);
+        Block var3 = Block.byItem(var1.getItem());
+        if (var3 != null && var3.getRenderType() == 2) {
+            GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
+            GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
+            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GL11.glEnable(32826);
+            BlockEntityItemRenderer.INSTANCE.render(var3);
+        } else {
+            GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
+            this.render(var2, var1, 1.0F, 1.0F, 1.0F);
+            if (var1.hasEnchantmentGlint()) {
+                this.renderEnchantmentGlint(var1, var2);
             }
         }
 
         GL11.glPopMatrix();
     }
 
-    public void renderGuiItem(TextRenderer var1, TextureManager var2, ItemStack var3, int var4, int var5) {
-        int var6 = var3.getMetadata();
-        BlockRenderDispatcher var7 = Minecraft.getInstance().getBlockRenderDispatcher();
-        if (var3.getAtlasType() == 0 && var7.isItem3d(Block.byItem(var3.getItem()), var6)) {
-            var2.bind(TextureAtlas.BLOCKS_LOCATION);
-            Block var16 = Block.byItem(var3.getItem());
-            GL11.glEnable(3008);
-            if (var16.getRenderLayer() == BlockLayer.TRANSLUCENT) {
-                GL11.glAlphaFunc(516, 0.1F);
-                GL11.glEnable(3042);
-                GLX.blendFuncSeparate(770, 771, 1, 0);
-            } else {
-                GL11.glAlphaFunc(516, 0.5F);
-                GL11.glDisable(3042);
-            }
-
-            GL11.glPushMatrix();
-            GL11.glTranslatef(var4 - 2, var5 + 3, -3.0F + this.zOffset);
-            GL11.glScalef(10.0F, 10.0F, 10.0F);
-            GL11.glTranslatef(1.0F, 0.5F, 1.0F);
-            GL11.glScalef(1.0F, 1.0F, -1.0F);
-            GL11.glRotatef(210.0F, 1.0F, 0.0F, 0.0F);
-            GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
-            int var18 = var3.getItem().getDisplayColor(var3, 0);
-            float var20 = (var18 >> 16 & 0xFF) / 255.0F;
-            float var22 = (var18 >> 8 & 0xFF) / 255.0F;
-            float var24 = (var18 & 0xFF) / 255.0F;
-            if (this.useCustomDisplayColor) {
-                GL11.glColor4f(var20, var22, var24, 1.0F);
-            }
-
-            GL11.glRotatef(-90.0F, 0.0F, 1.0F, 0.0F);
-            if (var16.getRenderType() != -1) {
-                int var26 = var16.getMetadataForRendering(var6);
-                BlockRenderer var27 = var7.getRenderer(var16, var26 >= 0 ? var26 : var6);
-                var27.updateColor = this.useCustomDisplayColor;
-                var27.tesselateAsItem(var16, var6, 1.0F);
-                var27.updateColor = true;
-            }
-
-            if (var16.getRenderLayer() != BlockLayer.TRANSLUCENT) {
-                GL11.glAlphaFunc(516, 0.1F);
-            }
-
-            GL11.glPopMatrix();
-        } else if (var3.getItem().isLayered()) {
-            GL11.glDisable(2896);
-            GL11.glEnable(3008);
-            var2.bind(TextureAtlas.ITEMS_LOCATION);
-            GL11.glDisable(3008);
-            GL11.glDisable(3553);
-            GL11.glEnable(3042);
-            GLX.blendFuncSeparate(0, 0, 0, 0);
-            GL11.glColorMask(false, false, false, true);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            Tesselator var8 = Tesselator.INSTANCE;
-            var8.begin();
-            var8.color(-1);
-            var8.vertex(var4 - 2, var5 + 18, this.zOffset);
-            var8.vertex(var4 + 18, var5 + 18, this.zOffset);
-            var8.vertex(var4 + 18, var5 - 2, this.zOffset);
-            var8.vertex(var4 - 2, var5 - 2, this.zOffset);
-            var8.end();
-            GL11.glColorMask(true, true, true, true);
-            GL11.glEnable(3553);
-            GL11.glEnable(3008);
-            GLX.blendFuncSeparate(770, 771, 1, 0);
-
-            for (int var9 = 0; var9 <= 1; var9++) {
-                Sprite var10 = var3.getItem().getSprite(var6, var9);
-                int var11 = var3.getItem().getDisplayColor(var3, var9);
-                float var12 = (var11 >> 16 & 0xFF) / 255.0F;
-                float var13 = (var11 >> 8 & 0xFF) / 255.0F;
-                float var14 = (var11 & 0xFF) / 255.0F;
-                if (this.useCustomDisplayColor) {
-                    GL11.glColor4f(var12, var13, var14, 1.0F);
-                }
-
-                this.drawTexture(var4, var5, var10, 16, 16);
-            }
-
-            GL11.glEnable(2896);
-        } else {
-            GL11.glDisable(2896);
-            GL11.glEnable(3042);
-            GLX.blendFuncSeparate(770, 771, 1, 0);
-            Identifier var15 = var2.getAtlas(var3.getAtlasType());
-            var2.bind(var15);
-            Sprite var17 = var3.getSprite();
-            if (var17 == null) {
-                var17 = ((TextureAtlas)Minecraft.getInstance().getTextureManager().get(var15)).getSprite("missingno");
-            }
-
-            int var19 = var3.getItem().getDisplayColor(var3, 0);
-            float var21 = (var19 >> 16 & 0xFF) / 255.0F;
-            float var23 = (var19 >> 8 & 0xFF) / 255.0F;
-            float var25 = (var19 & 0xFF) / 255.0F;
-            if (this.useCustomDisplayColor) {
-                GL11.glColor4f(var21, var23, var25, 1.0F);
-            }
-
-            this.drawTexture(var4, var5, var17, 16, 16);
-            GL11.glEnable(2896);
-            GL11.glDisable(3042);
-        }
-
-        GL11.glEnable(2884);
+    private void renderEnchantmentGlint(ItemStack var1, BakedModel var2) {
+        GL11.glDepthFunc(514);
+        GL11.glDisable(2896);
+        GL11.glBlendFunc(768, 1);
+        this.textureManager.bind(ENCHANTMENT_GLINT_LOCATION);
+        float var3 = 1.2F;
+        float var4 = 0.6F;
+        float var5 = 0.3F;
+        float var6 = 0.96000004F;
+        GL11.glMatrixMode(5890);
+        GL11.glPushMatrix();
+        float var7 = 8.0F;
+        GL11.glScalef(var7, var7, var7);
+        float var8 = (float)(Minecraft.getTime() % 3000L) / 3000.0F / 8.0F;
+        GL11.glTranslatef(var8, 0.0F, 0.0F);
+        GL11.glRotatef(-50.0F, 0.0F, 0.0F, 1.0F);
+        this.render(var2, var1, 0.6F, 0.3F, 0.96000004F);
+        GL11.glPopMatrix();
+        GL11.glPushMatrix();
+        GL11.glScalef(var7, var7, var7);
+        var8 = (float)(Minecraft.getTime() % 4873L) / 4873.0F / 8.0F;
+        GL11.glTranslatef(-var8, 0.0F, 0.0F);
+        GL11.glRotatef(10.0F, 0.0F, 0.0F, 1.0F);
+        this.render(var2, var1, 0.6F, 0.3F, 0.96000004F);
+        GL11.glPopMatrix();
+        GL11.glMatrixMode(5888);
+        GL11.glBlendFunc(770, 771);
+        GL11.glEnable(2896);
+        GL11.glDepthFunc(515);
     }
 
-    public void renderGuiItemWithEnchantmentGlint(TextRenderer var1, TextureManager var2, ItemStack var3, int var4, int var5) {
+    private void renderQuads(List var1, ItemStack var2, float var3, float var4, float var5) {
+        Tesselator var6 = Tesselator.INSTANCE;
+        if (this.useCustomDisplayColor) {
+            GL11.glColor4f(var3, var4, var5, 1.0F);
+        }
+
+        for (BakedQuad var8 : var1) {
+            var6.begin();
+            var6.format(DefaultVertexFormat.BLOCK_NORMALS);
+            var6.vertices(var8.getVertices());
+            float var9 = 1.0F;
+            float var10 = 1.0F;
+            float var11 = 1.0F;
+            if (var8.hasTint()) {
+                int var12 = var2.getItem().getDisplayColor(var2, var8.getTintIndex());
+                if (GameRenderer.anaglyphEnabled) {
+                    var12 = TextureUtil.getAnaglyphColor(var12);
+                }
+
+                var9 = (var12 >> 16 & 0xFF) / 255.0F;
+                var10 = (var12 >> 8 & 0xFF) / 255.0F;
+                var11 = (var12 & 0xFF) / 255.0F;
+            }
+
+            var9 *= var3;
+            var10 *= var4;
+            var11 *= var5;
+            var6.setColor(var9, var10, var11, 1.0F, 4);
+            var6.setColor(var9, var10, var11, 1.0F, 3);
+            var6.setColor(var9, var10, var11, 1.0F, 2);
+            var6.setColor(var9, var10, var11, 1.0F, 1);
+            Vec3i var16 = var8.getFace().getNormal();
+            var6.postNormal(var16.getX(), var16.getY(), var16.getZ());
+            var6.end();
+        }
+
+        if (this.useCustomDisplayColor) {
+            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        }
+    }
+
+    public boolean isGui3d(ItemStack var1) {
+        BakedModel var2 = this.modelShaper.getModel(var1);
+        return var2 == null ? false : var2.isGui3d();
+    }
+
+    private void prepareInHand(ItemStack var1) {
+        BakedModel var2 = this.modelShaper.getModel(var1);
+        Item var3 = var1.getItem();
         if (var3 != null) {
+            boolean var4 = var2.isGui3d();
+            if (!var4) {
+                GL11.glScalef(2.0F, 2.0F, 2.0F);
+            }
+
+            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        }
+    }
+
+    public void renderItemInHand(ItemStack var1) {
+        BakedModel var2 = this.modelShaper.getModel(var1);
+        this.renderItemInHand(var1, var2);
+    }
+
+    public void renderItemInHand(ItemStack var1, LivingEntity var2) {
+        BakedModel var3 = this.modelShaper.getModel(var1);
+        if (var2 instanceof PlayerEntity) {
+            PlayerEntity var4 = (PlayerEntity)var2;
+            Item var5 = var1.getItem();
+            ModelIdentifier var6 = null;
+            if (var5 == Items.FISHING_ROD && var4.fishingBobber != null) {
+                var6 = new ModelIdentifier("fishing_rod_cast", "inventory");
+            } else if (var5 == Items.BOW && var4.getItemInUse() != null) {
+                int var7 = var1.getUseDuration() - var4.getItemUseTimer();
+                if (var7 >= 18) {
+                    var6 = new ModelIdentifier("bow_pulling_2", "inventory");
+                } else if (var7 > 13) {
+                    var6 = new ModelIdentifier("bow_pulling_1", "inventory");
+                } else if (var7 > 0) {
+                    var6 = new ModelIdentifier("bow_pulling_0", "inventory");
+                }
+            }
+
+            if (var6 != null) {
+                var3 = this.modelShaper.getManager().getModel(var6);
+            }
+        }
+
+        this.renderItemInHand(var1, var3);
+    }
+
+    protected void renderItemInHand(ItemStack var1, BakedModel var2) {
+        this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
+        TextureUtil.updateTextureFilter(false, false);
+        this.prepareInHand(var1);
+        GL11.glEnable(32826);
+        GL11.glAlphaFunc(516, 0.1F);
+        GL11.glEnable(3042);
+        GLX.blendFuncSeparate(770, 771, 1, 0);
+        GL11.glPushMatrix();
+        this.renderItem(var1, var2);
+        GL11.glPopMatrix();
+        GL11.glDisable(32826);
+        GL11.glDisable(3042);
+        this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
+        TextureUtil.resetTextureFilter();
+    }
+
+    public void renderGuiItemModel(ItemStack var1, int var2, int var3) {
+        BakedModel var4 = this.modelShaper.getModel(var1);
+        GL11.glPushMatrix();
+        this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
+        TextureUtil.updateTextureFilter(false, false);
+        GL11.glEnable(32826);
+        GL11.glEnable(3008);
+        GL11.glAlphaFunc(516, 0.1F);
+        GL11.glEnable(3042);
+        GL11.glBlendFunc(770, 771);
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        this.prepareGuiItemRender(var2, var3, var4.isGui3d());
+        this.renderItem(var1, var4);
+        GL11.glDisable(3008);
+        GL11.glDisable(32826);
+        GL11.glDisable(2896);
+        this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
+        TextureUtil.resetTextureFilter();
+        GL11.glPopMatrix();
+    }
+
+    private void prepareGuiItemRender(int var1, int var2, boolean var3) {
+        GL11.glTranslatef(var1, var2, -3.0F + this.zOffset);
+        GL11.glTranslatef(8.0F, 8.0F, 0.0F);
+        GL11.glScalef(1.0F, 1.0F, -1.0F);
+        GL11.glScalef(0.5F, 0.5F, 0.5F);
+        if (var3) {
+            GL11.glScalef(40.0F, 40.0F, 40.0F);
+            GL11.glRotatef(210.0F, 1.0F, 0.0F, 0.0F);
+            GL11.glRotatef(-135.0F, 0.0F, 1.0F, 0.0F);
+            GL11.glEnable(2896);
+        } else {
+            GL11.glScalef(64.0F, 64.0F, 64.0F);
+            GL11.glRotatef(180.0F, 1.0F, 0.0F, 0.0F);
+            GL11.glDisable(2896);
+        }
+    }
+
+    public void renderGuiItem(ItemStack var1, int var2, int var3) {
+        if (var1 != null) {
             this.zOffset += 50.0F;
 
             try {
-                this.renderGuiItem(var1, var2, var3, var4, var5);
-            } catch (Throwable var9) {
-                CrashReport var7 = CrashReport.of(var9, "Rendering item");
-                CrashReportCategory var8 = var7.addCategory("Item being rendered");
-                var8.add("Item Type", new ItemRenderer__0393216(this, var3));
-                var8.add("Item Aux", new ItemRenderer__3565574(this, var3));
-                var8.add("Item NBT", new ItemRenderer__4848817(this, var3));
-                var8.add("Item Foil", new ItemRenderer__0898773(this, var3));
-                throw new CrashException(var7);
-            }
-
-            if (var3.hasEnchantmentGlint()) {
-                GL11.glDepthFunc(514);
-                GL11.glDisable(2896);
-                GL11.glDepthMask(false);
-                var2.bind(ENCHANTMENT_GLINT_LOCATION);
-                GL11.glEnable(3008);
-                GL11.glEnable(3042);
-                GL11.glColor4f(0.5F, 0.25F, 0.8F, 1.0F);
-                this.renderEnchantmentGlint(var4 * 431278612 + var5 * 32178161, var4 - 2, var5 - 2, 20, 20);
-                GLX.blendFuncSeparate(770, 771, 1, 0);
-                GL11.glDepthMask(true);
-                GL11.glEnable(2896);
-                GL11.glDepthFunc(515);
+                this.renderGuiItemModel(var1, var2, var3);
+            } catch (Throwable var7) {
+                CrashReport var5 = CrashReport.of(var7, "Rendering item");
+                CrashReportCategory var6 = var5.addCategory("Item being rendered");
+                var6.add("Item Type", new ItemRenderer__0393216(this, var1));
+                var6.add("Item Aux", new ItemRenderer__3565574(this, var1));
+                var6.add("Item NBT", new ItemRenderer__4848817(this, var1));
+                var6.add("Item Foil", new ItemRenderer__0898773(this, var1));
+                throw new CrashException(var5);
             }
 
             this.zOffset -= 50.0F;
         }
     }
 
-    private void renderEnchantmentGlint(int var1, int var2, int var3, int var4, int var5) {
-        for (int var6 = 0; var6 < 2; var6++) {
-            GLX.blendFuncSeparate(772, 1, 0, 0);
-            float var7 = 0.00390625F;
-            float var8 = 0.00390625F;
-            float var9 = (float)(Minecraft.getTime() % (3000 + var6 * 1873)) / (3000.0F + var6 * 1873) * 256.0F;
-            float var10 = 0.0F;
-            Tesselator var11 = Tesselator.INSTANCE;
-            float var12 = 4.0F;
-            if (var6 == 1) {
-                var12 = -1.0F;
-            }
-
-            var11.begin();
-            var11.vertex(var2 + 0, var3 + var5, this.zOffset, (var9 + var5 * var12) * var7, (var10 + var5) * var8);
-            var11.vertex(var2 + var4, var3 + var5, this.zOffset, (var9 + var4 + var5 * var12) * var7, (var10 + var5) * var8);
-            var11.vertex(var2 + var4, var3 + 0, this.zOffset, (var9 + var4) * var7, (var10 + 0.0F) * var8);
-            var11.vertex(var2 + 0, var3 + 0, this.zOffset, (var9 + 0.0F) * var7, (var10 + 0.0F) * var8);
-            var11.end();
-        }
+    public void renderGuiItemDecoration(TextRenderer var1, ItemStack var2, int var3, int var4) {
+        this.renderGuiItemDecorations(var1, var2, var3, var4, null);
     }
 
-    public void renderGuiItemDecoration(TextRenderer var1, TextureManager var2, ItemStack var3, int var4, int var5) {
-        this.renderGuiItemDecoration(var1, var2, var3, var4, var5, null);
-    }
-
-    public void renderGuiItemDecoration(TextRenderer var1, TextureManager var2, ItemStack var3, int var4, int var5, String var6) {
-        if (var3 != null) {
-            if (var3.size > 1 || var6 != null) {
-                String var7 = var6 == null ? String.valueOf(var3.size) : var6;
+    public void renderGuiItemDecorations(TextRenderer var1, ItemStack var2, int var3, int var4, String var5) {
+        if (var2 != null) {
+            if (var2.size > 1 || var5 != null) {
+                String var6 = var5 == null ? String.valueOf(var2.size) : var5;
                 GL11.glDisable(2896);
                 GL11.glDisable(2929);
                 GL11.glDisable(3042);
-                var1.drawWithShadow(var7, var4 + 19 - 2 - var1.getWidth(var7), var5 + 6 + 3, 16777215);
+                var1.drawWithShadow(var6, var3 + 19 - 2 - var1.getWidth(var6), var4 + 6 + 3, 16777215);
                 GL11.glEnable(2896);
                 GL11.glEnable(2929);
             }
 
-            if (var3.isDamaged()) {
-                int var12 = (int)Math.round(13.0 - var3.getDamage() * 13.0 / var3.getMaxDamage());
-                int var8 = (int)Math.round(255.0 - var3.getDamage() * 255.0 / var3.getMaxDamage());
+            if (var2.isDamaged()) {
+                int var11 = (int)Math.round(13.0 - var2.getDamage() * 13.0 / var2.getMaxDamage());
+                int var7 = (int)Math.round(255.0 - var2.getDamage() * 255.0 / var2.getMaxDamage());
                 GL11.glDisable(2896);
                 GL11.glDisable(2929);
                 GL11.glDisable(3553);
                 GL11.glDisable(3008);
                 GL11.glDisable(3042);
-                Tesselator var9 = Tesselator.INSTANCE;
-                int var10 = 255 - var8 << 16 | var8 << 8;
-                int var11 = (255 - var8) / 4 << 16 | 16128;
-                this.fillRect(var9, var4 + 2, var5 + 13, 13, 2, 0);
-                this.fillRect(var9, var4 + 2, var5 + 13, 12, 1, var11);
-                this.fillRect(var9, var4 + 2, var5 + 13, var12, 1, var10);
+                Tesselator var8 = Tesselator.INSTANCE;
+                int var9 = 255 - var7 << 16 | var7 << 8;
+                int var10 = (255 - var7) / 4 << 16 | 16128;
+                this.fillRect(var8, var3 + 2, var4 + 13, 13, 2, 0);
+                this.fillRect(var8, var3 + 2, var4 + 13, 12, 1, var10);
+                this.fillRect(var8, var3 + 2, var4 + 13, var11, 1, var9);
                 GL11.glEnable(3042);
                 GL11.glEnable(3008);
                 GL11.glEnable(3553);
                 GL11.glEnable(2896);
                 GL11.glEnable(2929);
-                GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             }
         }
     }
@@ -475,14 +364,492 @@ public class ItemRenderer extends EntityRenderer {
         var1.end();
     }
 
-    public void drawTexture(int var1, int var2, Sprite var3, int var4, int var5) {
-        Tesselator var6 = Tesselator.INSTANCE;
-        var6.begin();
-        var6.vertex(var1 + 0, var2 + var5, this.zOffset, var3.getUMin(), var3.getVMax());
-        var6.vertex(var1 + var4, var2 + var5, this.zOffset, var3.getUMax(), var3.getVMax());
-        var6.vertex(var1 + var4, var2 + 0, this.zOffset, var3.getUMax(), var3.getVMin());
-        var6.vertex(var1 + 0, var2 + 0, this.zOffset, var3.getUMin(), var3.getVMin());
-        var6.end();
+    private void registerGuiModels() {
+        this.registerModel(Blocks.STONE, StoneBlock__Variant.STONE.getId(), "stone");
+        this.registerModel(Blocks.STONE, StoneBlock__Variant.GRANITE.getId(), "granite");
+        this.registerModel(Blocks.STONE, StoneBlock__Variant.GRANITE_SMOOTH.getId(), "granite_smooth");
+        this.registerModel(Blocks.STONE, StoneBlock__Variant.DIORITE.getId(), "diorite");
+        this.registerModel(Blocks.STONE, StoneBlock__Variant.DIORITE_SMOOTH.getId(), "diorite_smooth");
+        this.registerModel(Blocks.STONE, StoneBlock__Variant.ANDESITE.getId(), "andesite");
+        this.registerModel(Blocks.STONE, StoneBlock__Variant.ANDESITE_SMOOTH.getId(), "andesite_smooth");
+        this.registerModel(Blocks.GRASS, "grass");
+        this.registerModel(Blocks.DIRT, DirtBlock__Variant.DIRT.getId(), "dirt");
+        this.registerModel(Blocks.DIRT, DirtBlock__Variant.COARSE_DIRT.getId(), "coarse_dirt");
+        this.registerModel(Blocks.DIRT, DirtBlock__Variant.PODZOL.getId(), "podzol");
+        this.registerModel(Blocks.COBBLESTONE, "cobblestone");
+        this.registerModel(Blocks.PLANKS, PlanksBlock__Variant.OAK.getId(), "oak_planks");
+        this.registerModel(Blocks.PLANKS, PlanksBlock__Variant.SPRUCE.getId(), "spruce_planks");
+        this.registerModel(Blocks.PLANKS, PlanksBlock__Variant.BIRCH.getId(), "birch_planks");
+        this.registerModel(Blocks.PLANKS, PlanksBlock__Variant.JUNGLE.getId(), "jungle_planks");
+        this.registerModel(Blocks.PLANKS, PlanksBlock__Variant.ACACIA.getId(), "acacia_planks");
+        this.registerModel(Blocks.PLANKS, PlanksBlock__Variant.DARK_OAK.getId(), "dark_oak_planks");
+        this.registerModel(Blocks.SAPLING, PlanksBlock__Variant.OAK.getId(), "oak_sapling");
+        this.registerModel(Blocks.SAPLING, PlanksBlock__Variant.SPRUCE.getId(), "spruce_sapling");
+        this.registerModel(Blocks.SAPLING, PlanksBlock__Variant.BIRCH.getId(), "birch_sapling");
+        this.registerModel(Blocks.SAPLING, PlanksBlock__Variant.JUNGLE.getId(), "jungle_sapling");
+        this.registerModel(Blocks.SAPLING, PlanksBlock__Variant.ACACIA.getId(), "acacia_sapling");
+        this.registerModel(Blocks.SAPLING, PlanksBlock__Variant.DARK_OAK.getId(), "dark_oak_sapling");
+        this.registerModel(Blocks.BEDROCK, "bedrock");
+        this.registerModel(Blocks.SAND, SandBlock__Variant.SAND.getId(), "sand");
+        this.registerModel(Blocks.SAND, SandBlock__Variant.RED_SAND.getId(), "red_sand");
+        this.registerModel(Blocks.GRAVEL, "gravel");
+        this.registerModel(Blocks.GOLD_ORE, "gold_ore");
+        this.registerModel(Blocks.IRON_ORE, "iron_ore");
+        this.registerModel(Blocks.COAL_ORE, "coal_ore");
+        this.registerModel(Blocks.LOG, PlanksBlock__Variant.OAK.getId(), "oak_log");
+        this.registerModel(Blocks.LOG, PlanksBlock__Variant.SPRUCE.getId(), "spruce_log");
+        this.registerModel(Blocks.LOG, PlanksBlock__Variant.BIRCH.getId(), "birch_log");
+        this.registerModel(Blocks.LOG, PlanksBlock__Variant.JUNGLE.getId(), "jungle_log");
+        this.registerModel(Blocks.LEAVES, PlanksBlock__Variant.OAK.getId(), "oak_leaves");
+        this.registerModel(Blocks.LEAVES, PlanksBlock__Variant.SPRUCE.getId(), "spruce_leaves");
+        this.registerModel(Blocks.LEAVES, PlanksBlock__Variant.BIRCH.getId(), "birch_leaves");
+        this.registerModel(Blocks.LEAVES, PlanksBlock__Variant.JUNGLE.getId(), "jungle_leaves");
+        this.registerModel(Blocks.SPONGE, 0, "sponge");
+        this.registerModel(Blocks.SPONGE, 1, "sponge_wet");
+        this.registerModel(Blocks.GLASS, "glass");
+        this.registerModel(Blocks.LAPIS_ORE, "lapis_ore");
+        this.registerModel(Blocks.LAPIS_BLOCK, "lapis_block");
+        this.registerModel(Blocks.DISPENSER, "dispenser");
+        this.registerModel(Blocks.SANDSTONE, SandstoneBlock__Type.DEFAULT.getId(), "sandstone");
+        this.registerModel(Blocks.SANDSTONE, SandstoneBlock__Type.CHISELED.getId(), "chiseled_sandstone");
+        this.registerModel(Blocks.SANDSTONE, SandstoneBlock__Type.SMOOTH.getId(), "smooth_sandstone");
+        this.registerModel(Blocks.NOTEBLOCK, "noteblock");
+        this.registerModel(Blocks.POWERED_RAIL, "golden_rail");
+        this.registerModel(Blocks.DETECTOR_RAIL, "detector_rail");
+        this.registerModel(Blocks.STICKY_PISTON, "sticky_piston");
+        this.registerModel(Blocks.WEB, "web");
+        this.registerModel(Blocks.TALLGRASS, TallPlantBlock__Type.DEAD_BUSH.getId(), "dead_bush");
+        this.registerModel(Blocks.TALLGRASS, TallPlantBlock__Type.GRASS.getId(), "tall_grass");
+        this.registerModel(Blocks.TALLGRASS, TallPlantBlock__Type.FERN.getId(), "fern");
+        this.registerModel(Blocks.DEADBUSH, "dead_bush");
+        this.registerModel(Blocks.PISTON, "piston");
+        this.registerModel(Blocks.WOOL, DyeColor.WHITE.getId(), "white_wool");
+        this.registerModel(Blocks.WOOL, DyeColor.ORANGE.getId(), "orange_wool");
+        this.registerModel(Blocks.WOOL, DyeColor.MAGENTA.getId(), "magenta_wool");
+        this.registerModel(Blocks.WOOL, DyeColor.LIGHT_BLUE.getId(), "light_blue_wool");
+        this.registerModel(Blocks.WOOL, DyeColor.YELLOW.getId(), "yellow_wool");
+        this.registerModel(Blocks.WOOL, DyeColor.LIME.getId(), "lime_wool");
+        this.registerModel(Blocks.WOOL, DyeColor.PINK.getId(), "pink_wool");
+        this.registerModel(Blocks.WOOL, DyeColor.GRAY.getId(), "gray_wool");
+        this.registerModel(Blocks.WOOL, DyeColor.SILVER.getId(), "silver_wool");
+        this.registerModel(Blocks.WOOL, DyeColor.CYAN.getId(), "cyan_wool");
+        this.registerModel(Blocks.WOOL, DyeColor.PURPLE.getId(), "purple_wool");
+        this.registerModel(Blocks.WOOL, DyeColor.BLUE.getId(), "blue_wool");
+        this.registerModel(Blocks.WOOL, DyeColor.BROWN.getId(), "brown_wool");
+        this.registerModel(Blocks.WOOL, DyeColor.GREEN.getId(), "green_wool");
+        this.registerModel(Blocks.WOOL, DyeColor.RED.getId(), "red_wool");
+        this.registerModel(Blocks.WOOL, DyeColor.BLACK.getId(), "black_wool");
+        this.registerModel(Blocks.YELLOW_FLOWER, FlowerBlock__Type.DANDELION.getId(), "dandelion");
+        this.registerModel(Blocks.RED_FLOWER, FlowerBlock__Type.POPPY.getId(), "poppy");
+        this.registerModel(Blocks.RED_FLOWER, FlowerBlock__Type.BLUE_ORCHID.getId(), "orchid");
+        this.registerModel(Blocks.RED_FLOWER, FlowerBlock__Type.ALLIUM.getId(), "allium");
+        this.registerModel(Blocks.RED_FLOWER, FlowerBlock__Type.HOUSTONIA.getId(), "houstonia");
+        this.registerModel(Blocks.RED_FLOWER, FlowerBlock__Type.RED_TULIP.getId(), "red_tulip");
+        this.registerModel(Blocks.RED_FLOWER, FlowerBlock__Type.ORANGE_TULIP.getId(), "orange_tulip");
+        this.registerModel(Blocks.RED_FLOWER, FlowerBlock__Type.WHITE_TULIP.getId(), "white_tulip");
+        this.registerModel(Blocks.RED_FLOWER, FlowerBlock__Type.PINK_TULIP.getId(), "pink_tulip");
+        this.registerModel(Blocks.RED_FLOWER, FlowerBlock__Type.OXEY_DAISY.getId(), "daisy");
+        this.registerModel(Blocks.RED_MUSHROOM, "red_mushroom");
+        this.registerModel(Blocks.BROWN_MUSHROOM, "brown_mushroom");
+        this.registerModel(Blocks.GOLD_BLOCK, "gold_block");
+        this.registerModel(Blocks.IRON_BLOCK, "iron_block");
+        this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock__Variant.STONE.getId(), "stone_slab");
+        this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock__Variant.SAND.getId(), "sandstone_slab");
+        this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock__Variant.COBBLESTONE.getId(), "cobble_slab");
+        this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock__Variant.BRICK.getId(), "brick_slab");
+        this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock__Variant.SMOOTHBRICK.getId(), "stone_brick_slab");
+        this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock__Variant.NETHERBRICK.getId(), "nether_brick_slab");
+        this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock__Variant.QUARTZ.getId(), "quartz_slab");
+        this.registerModel(Blocks.BRICKS, "brick_block");
+        this.registerModel(Blocks.TNT, "tnt");
+        this.registerModel(Blocks.BOOKSHELF, "bookshelf");
+        this.registerModel(Blocks.BRICKS, "brick_block");
+        this.registerModel(Blocks.MOSSY_COBBLESTONE, "mossy_cobblestone");
+        this.registerModel(Blocks.OBSIDIAN, "obsidian");
+        this.registerModel(Blocks.TORCH, "torch");
+        this.registerModel(Blocks.OAK_STAIRS, "oak_stairs");
+        this.registerModel(Blocks.ENCHANTING_TABLE, "enchanting_table");
+        this.registerModel(Blocks.DIAMOND_ORE, "diamond_ore");
+        this.registerModel(Blocks.DIAMOND_BLOCK, "diamond_block");
+        this.registerModel(Blocks.CRAFTING_TABLE, "crafting_table");
+        this.registerModel(Blocks.FURNACE, "furnace");
+        this.registerModel(Blocks.LADDER, "ladder");
+        this.registerModel(Blocks.RAIL, "rail");
+        this.registerModel(Blocks.STONE_STAIRS, "stone_stairs");
+        this.registerModel(Blocks.LEVER, "lever");
+        this.registerModel(Blocks.STONE_PRESSURE_PLATE, "stone_pressure_plate");
+        this.registerModel(Blocks.WOODEN_PRESSURE_PLATE, "wooden_pressure_plate");
+        this.registerModel(Blocks.REDSTONE_ORE, "redstone_ore");
+        this.registerModel(Blocks.REDSTONE_TORCH, "redstone_torch");
+        this.registerModel(Blocks.STONE_BUTTON, "stone_button");
+        this.registerModel(Blocks.SNOW_LAYER, "snow_layer");
+        this.registerModel(Blocks.ICE, "ice");
+        this.registerModel(Blocks.SNOW, "snow");
+        this.registerModel(Blocks.CACTUS, "cactus");
+        this.registerModel(Blocks.CLAY, "clay");
+        this.registerModel(Blocks.JUKEBOX, "jukebox");
+        this.registerModel(Blocks.FENCE, "fence");
+        this.registerModel(Blocks.PUMPKIN, "pumpkin");
+        this.registerModel(Blocks.NETHERRACK, "netherrack");
+        this.registerModel(Blocks.SOUL_SAND, "soul_sand");
+        this.registerModel(Blocks.GLOWSTONE, "glowstone");
+        this.registerModel(Blocks.LIT_PUMPKIN, "lit_pumpkin");
+        this.registerModel(Blocks.STAINED_GLASS, DyeColor.WHITE.getId(), "white_stained_glass");
+        this.registerModel(Blocks.STAINED_GLASS, DyeColor.ORANGE.getId(), "orange_stained_glass");
+        this.registerModel(Blocks.STAINED_GLASS, DyeColor.MAGENTA.getId(), "magenta_stained_glass");
+        this.registerModel(Blocks.STAINED_GLASS, DyeColor.LIGHT_BLUE.getId(), "light_blue_stained_glass");
+        this.registerModel(Blocks.STAINED_GLASS, DyeColor.YELLOW.getId(), "yellow_stained_glass");
+        this.registerModel(Blocks.STAINED_GLASS, DyeColor.LIME.getId(), "lime_stained_glass");
+        this.registerModel(Blocks.STAINED_GLASS, DyeColor.PINK.getId(), "pink_stained_glass");
+        this.registerModel(Blocks.STAINED_GLASS, DyeColor.GRAY.getId(), "gray_stained_glass");
+        this.registerModel(Blocks.STAINED_GLASS, DyeColor.SILVER.getId(), "silver_stained_glass");
+        this.registerModel(Blocks.STAINED_GLASS, DyeColor.CYAN.getId(), "cyan_stained_glass");
+        this.registerModel(Blocks.STAINED_GLASS, DyeColor.PURPLE.getId(), "purple_stained_glass");
+        this.registerModel(Blocks.STAINED_GLASS, DyeColor.BLUE.getId(), "blue_stained_glass");
+        this.registerModel(Blocks.STAINED_GLASS, DyeColor.BROWN.getId(), "brown_stained_glass");
+        this.registerModel(Blocks.STAINED_GLASS, DyeColor.GREEN.getId(), "green_stained_glass");
+        this.registerModel(Blocks.STAINED_GLASS, DyeColor.RED.getId(), "red_stained_glass");
+        this.registerModel(Blocks.STAINED_GLASS, DyeColor.BLACK.getId(), "black_stained_glass");
+        this.registerModel(Blocks.TRAPDOOR, "trapdoor");
+        this.registerModel(Blocks.MONSTER_EGG, InfestedBlock__Variant.STONE.getId(), "stone_monster_egg");
+        this.registerModel(Blocks.MONSTER_EGG, InfestedBlock__Variant.COBBLESTONE.getId(), "cobblestone_monster_egg");
+        this.registerModel(Blocks.MONSTER_EGG, InfestedBlock__Variant.STONEBRICK.getId(), "stone_brick_monster_egg");
+        this.registerModel(Blocks.MONSTER_EGG, InfestedBlock__Variant.MOSSY_STONEBRICK.getId(), "mossy_brick_monster_egg");
+        this.registerModel(Blocks.MONSTER_EGG, InfestedBlock__Variant.CRACKED_STONEBRICK.getId(), "cracked_monster_egg");
+        this.registerModel(Blocks.MONSTER_EGG, InfestedBlock__Variant.CHISELED_STONEBRICK.getId(), "chiseled_monster_egg");
+        this.registerModel(Blocks.STONE_BRICKS, StonebrickBlock__Variant.DEFAULT.getId(), "stonebrick");
+        this.registerModel(Blocks.STONE_BRICKS, StonebrickBlock__Variant.MOSSY.getId(), "mossy_stonebrick");
+        this.registerModel(Blocks.STONE_BRICKS, StonebrickBlock__Variant.CRACKED.getId(), "cracked_stonebrick");
+        this.registerModel(Blocks.STONE_BRICKS, StonebrickBlock__Variant.CHISELED.getId(), "chiseled_stonebrick");
+        this.registerModel(Blocks.IRON_BARS, "iron_bars");
+        this.registerModel(Blocks.GLASS_PANE, "glass_pane");
+        this.registerModel(Blocks.MELON_BLOCK, "melon_block");
+        this.registerModel(Blocks.VINE, "vine");
+        this.registerModel(Blocks.FENCE_GATE, "fence_gate");
+        this.registerModel(Blocks.BRICK_STAIRS, "brick_stairs");
+        this.registerModel(Blocks.STONE_BRICK_STAIRS, "stone_brick_stairs");
+        this.registerModel(Blocks.MYCELIUM, "mycelium");
+        this.registerModel(Blocks.LILY_PAD, "waterlily");
+        this.registerModel(Blocks.NETHER_BRICKS, "nether_brick");
+        this.registerModel(Blocks.NETHER_BRICK_FENCE, "nether_brick_fence");
+        this.registerModel(Blocks.NETHER_BRICK_STAIRS, "nether_brick_stairs");
+        this.registerModel(Blocks.END_PORTAL_FRAME, "end_portal_frame");
+        this.registerModel(Blocks.END_STONE, "end_stone");
+        this.registerModel(Blocks.REDSTONE_LAMP, "redstone_lamp");
+        this.registerModel(Blocks.WOODEN_SLAB, PlanksBlock__Variant.OAK.getId(), "oak_slab");
+        this.registerModel(Blocks.WOODEN_SLAB, PlanksBlock__Variant.SPRUCE.getId(), "spruce_slab");
+        this.registerModel(Blocks.WOODEN_SLAB, PlanksBlock__Variant.BIRCH.getId(), "birch_slab");
+        this.registerModel(Blocks.WOODEN_SLAB, PlanksBlock__Variant.JUNGLE.getId(), "jungle_slab");
+        this.registerModel(Blocks.WOODEN_SLAB, PlanksBlock__Variant.ACACIA.getId(), "acacia_slab");
+        this.registerModel(Blocks.WOODEN_SLAB, PlanksBlock__Variant.DARK_OAK.getId(), "dark_oak_slab");
+        this.registerModel(Blocks.SANDSTONE_STAIRS, "sandstone_stairs");
+        this.registerModel(Blocks.EMERALD_ORE, "emerald_ore");
+        this.registerModel(Blocks.TRIPWIRE_HOOK, "tripwire_hook");
+        this.registerModel(Blocks.EMERALD_BLOCK, "emerald_block");
+        this.registerModel(Blocks.SPRUCE_STAIRS, "spruce_stairs");
+        this.registerModel(Blocks.BIRCH_STAIRS, "birch_stairs");
+        this.registerModel(Blocks.JUNGLE_STAIRS, "jungle_stairs");
+        this.registerModel(Blocks.BEACON, "beacon");
+        this.registerModel(Blocks.COBBLESTONE_WALL, WallBlock__Variant.NORMAL.getId(), "cobblestone_wall");
+        this.registerModel(Blocks.COBBLESTONE_WALL, WallBlock__Variant.MOSSY.getId(), "cobblestone_wall_mossy");
+        this.registerModel(Blocks.WOODEN_BUTTON, "wooden_button");
+        this.registerModel(Blocks.ANVIL, "anvil_intact");
+        this.registerModel(Blocks.ANVIL, 1, "anvil_slightly_damaged");
+        this.registerModel(Blocks.ANVIL, 2, "anvil_very_damaged");
+        this.registerModel(Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE, "light_weighted_pressure_plate");
+        this.registerModel(Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE, "heavy_weighted_pressure_plate");
+        this.registerModel(Blocks.DAYLIGHT_DETECTOR, "daylight_detector");
+        this.registerModel(Blocks.REDSTONE_BLOCK, "redstone_block");
+        this.registerModel(Blocks.QUARTZ_ORE, "quartz_ore");
+        this.registerModel(Blocks.HOPPER, "hopper");
+        this.registerModel(Blocks.QUARTZ_BLOCK, QuartzBlock__Variant.DEFAULT.getId(), "quartz_block");
+        this.registerModel(Blocks.QUARTZ_BLOCK, QuartzBlock__Variant.CHISELED.getId(), "quartz_block_chiseled");
+        this.registerModel(Blocks.QUARTZ_BLOCK, QuartzBlock__Variant.LINES_Y.getId(), "quartz_block_column");
+        this.registerModel(Blocks.QUARTZ_STAIRS, "quartz_stairs");
+        this.registerModel(Blocks.ACTIVATOR_RAIL, "activator_rail");
+        this.registerModel(Blocks.DROPPER, "dropper");
+        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.WHITE.getId(), "white_stained_hardened_clay");
+        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.ORANGE.getId(), "orange_stained_hardened_clay");
+        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.MAGENTA.getId(), "magenta_stained_hardened_clay");
+        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.LIGHT_BLUE.getId(), "light_blue_stained_hardened_clay");
+        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.YELLOW.getId(), "yellow_stained_hardened_clay");
+        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.LIME.getId(), "lime_stained_hardened_clay");
+        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.PINK.getId(), "pink_stained_hardened_clay");
+        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.GRAY.getId(), "gray_stained_hardened_clay");
+        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.SILVER.getId(), "silver_stained_hardened_clay");
+        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.CYAN.getId(), "cyan_stained_hardened_clay");
+        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.PURPLE.getId(), "purple_stained_hardened_clay");
+        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.BLUE.getId(), "blue_stained_hardened_clay");
+        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.BROWN.getId(), "brown_stained_hardened_clay");
+        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.GREEN.getId(), "green_stained_hardened_clay");
+        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.RED.getId(), "red_stained_hardened_clay");
+        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.BLACK.getId(), "black_stained_hardened_clay");
+        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.WHITE.getId(), "white_stained_glass_pane");
+        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.ORANGE.getId(), "orange_stained_glass_pane");
+        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.MAGENTA.getId(), "magenta_stained_glass_pane");
+        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.LIGHT_BLUE.getId(), "light_blue_stained_glass_pane");
+        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.YELLOW.getId(), "yellow_stained_glass_pane");
+        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.LIME.getId(), "lime_stained_glass_pane");
+        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.PINK.getId(), "pink_stained_glass_pane");
+        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.GRAY.getId(), "gray_stained_glass_pane");
+        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.SILVER.getId(), "silver_stained_glass_pane");
+        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.CYAN.getId(), "cyan_stained_glass_pane");
+        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.PURPLE.getId(), "purple_stained_glass_pane");
+        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.BLUE.getId(), "blue_stained_glass_pane");
+        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.BROWN.getId(), "brown_stained_glass_pane");
+        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.GREEN.getId(), "green_stained_glass_pane");
+        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.RED.getId(), "red_stained_glass_pane");
+        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.BLACK.getId(), "black_stained_glass_pane");
+        this.registerModel(Blocks.LOG2, PlanksBlock__Variant.ACACIA.getId() - 4, "acacia_log");
+        this.registerModel(Blocks.LOG2, PlanksBlock__Variant.DARK_OAK.getId() - 4, "dark_oak_log");
+        this.registerModel(Blocks.LEAVES2, PlanksBlock__Variant.ACACIA.getId() - 4, "acacia_leaves");
+        this.registerModel(Blocks.LEAVES2, PlanksBlock__Variant.DARK_OAK.getId() - 4, "dark_oak_leaves");
+        this.registerModel(Blocks.ACACIA_STAIRS, "acacia_stairs");
+        this.registerModel(Blocks.DARK_OAK_STAIRS, "dark_oak_stairs");
+        this.registerModel(Blocks.SLIME, "slime");
+        this.registerModel(Blocks.IRON_TRAPDOOR, "iron_trapdoor");
+        this.registerModel(Blocks.HAY, "hay_block");
+        this.registerModel(Blocks.CARPET, DyeColor.WHITE.getId(), "white_carpet");
+        this.registerModel(Blocks.CARPET, DyeColor.ORANGE.getId(), "orange_carpet");
+        this.registerModel(Blocks.CARPET, DyeColor.MAGENTA.getId(), "magenta_carpet");
+        this.registerModel(Blocks.CARPET, DyeColor.LIGHT_BLUE.getId(), "light_blue_carpet");
+        this.registerModel(Blocks.CARPET, DyeColor.YELLOW.getId(), "yellow_carpet");
+        this.registerModel(Blocks.CARPET, DyeColor.LIME.getId(), "lime_carpet");
+        this.registerModel(Blocks.CARPET, DyeColor.PINK.getId(), "pink_carpet");
+        this.registerModel(Blocks.CARPET, DyeColor.GRAY.getId(), "gray_carpet");
+        this.registerModel(Blocks.CARPET, DyeColor.SILVER.getId(), "silver_carpet");
+        this.registerModel(Blocks.CARPET, DyeColor.CYAN.getId(), "cyan_carpet");
+        this.registerModel(Blocks.CARPET, DyeColor.PURPLE.getId(), "purple_carpet");
+        this.registerModel(Blocks.CARPET, DyeColor.BLUE.getId(), "blue_carpet");
+        this.registerModel(Blocks.CARPET, DyeColor.BROWN.getId(), "brown_carpet");
+        this.registerModel(Blocks.CARPET, DyeColor.GREEN.getId(), "green_carpet");
+        this.registerModel(Blocks.CARPET, DyeColor.RED.getId(), "red_carpet");
+        this.registerModel(Blocks.CARPET, DyeColor.BLACK.getId(), "black_carpet");
+        this.registerModel(Blocks.HARDENED_CLAY, "hardened_clay");
+        this.registerModel(Blocks.COAL_BLOCK, "coal_block");
+        this.registerModel(Blocks.PACKED_ICE, "packed_ice");
+        this.registerModel(Blocks.DOUBLE_PLANT, DoublePlantBlock__Variant.SUNFLOWER.getId(), "sunflower");
+        this.registerModel(Blocks.DOUBLE_PLANT, DoublePlantBlock__Variant.SYRINGA.getId(), "syringa");
+        this.registerModel(Blocks.DOUBLE_PLANT, DoublePlantBlock__Variant.GRASS.getId(), "double_grass");
+        this.registerModel(Blocks.DOUBLE_PLANT, DoublePlantBlock__Variant.FERN.getId(), "double_fern");
+        this.registerModel(Blocks.DOUBLE_PLANT, DoublePlantBlock__Variant.ROSE.getId(), "double_rose");
+        this.registerModel(Blocks.DOUBLE_PLANT, DoublePlantBlock__Variant.PAEONIA.getId(), "paeonia");
+        this.registerModel(Blocks.PRISMARINE, PrismarineBlock__Variant.ROUGH.getId(), "prismarine_rough");
+        this.registerModel(Blocks.PRISMARINE, PrismarineBlock__Variant.BRICKS.getId(), "prismarine_bricks");
+        this.registerModel(Blocks.PRISMARINE, PrismarineBlock__Variant.DARK.getId(), "prismarine_dark");
+        this.registerModel(Blocks.SEA_LANTERN, "sea_lantern");
+        this.registerModel(Items.IRON_SHOVEL, "iron_shovel");
+        this.registerModel(Items.IRON_PICKAXE, "iron_pickaxe");
+        this.registerModel(Items.IRON_AXE, "iron_axe");
+        this.registerModel(Items.FLINT_AND_STEEL, "flint_and_steel");
+        this.registerModel(Items.APPLE, "apple");
+        this.registerModel(Items.BOW, 0, "bow");
+        this.registerModel(Items.BOW, 1, "bow_pulling_0");
+        this.registerModel(Items.BOW, 2, "bow_pulling_1");
+        this.registerModel(Items.BOW, 3, "bow_pulling_2");
+        this.registerModel(Items.ARROW, "arrow");
+        this.registerModel(Items.COAL, 0, "coal");
+        this.registerModel(Items.COAL, 1, "charcoal");
+        this.registerModel(Items.DIAMOND, "diamond");
+        this.registerModel(Items.IRON_INGOT, "iron_ingot");
+        this.registerModel(Items.GOLD_INGOT, "gold_ingot");
+        this.registerModel(Items.IRON_SWORD, "iron_sword");
+        this.registerModel(Items.WOODEN_SWORD, "wooden_sword");
+        this.registerModel(Items.WOODEN_SHOVEL, "wooden_shovel");
+        this.registerModel(Items.WOODEN_PICKAXE, "wooden_pickaxe");
+        this.registerModel(Items.WOODEN_AXE, "wooden_axe");
+        this.registerModel(Items.STONE_SWORD, "stone_sword");
+        this.registerModel(Items.STONE_SHOVEL, "stone_shovel");
+        this.registerModel(Items.STONE_PICKAXE, "stone_pickaxe");
+        this.registerModel(Items.STONE_AXE, "stone_axe");
+        this.registerModel(Items.DIAMOND_SWORD, "diamond_sword");
+        this.registerModel(Items.DIAMOND_SHOVEL, "diamond_shovel");
+        this.registerModel(Items.DIAMOND_PICKAXE, "diamond_pickaxe");
+        this.registerModel(Items.DIAMOND_AXE, "diamond_axe");
+        this.registerModel(Items.STICK, "stick");
+        this.registerModel(Items.BOWL, "bowl");
+        this.registerModel(Items.MUSHROOM_STEW, "mushroom_stew");
+        this.registerModel(Items.GOLDEN_SWORD, "golden_sword");
+        this.registerModel(Items.GOLDEN_SHOVEL, "golden_shovel");
+        this.registerModel(Items.GOLDEN_PICKAXE, "golden_pickaxe");
+        this.registerModel(Items.GOLDEN_AXE, "golden_axe");
+        this.registerModel(Items.STRING, "string");
+        this.registerModel(Items.FEATHER, "feather");
+        this.registerModel(Items.GUNPOWDER, "gunpowder");
+        this.registerModel(Items.WOODEN_HOE, "wooden_hoe");
+        this.registerModel(Items.STONE_HOE, "stone_hoe");
+        this.registerModel(Items.IRON_HOE, "iron_hoe");
+        this.registerModel(Items.DIAMOND_HOE, "diamond_hoe");
+        this.registerModel(Items.GOLDEN_HOE, "golden_hoe");
+        this.registerModel(Items.WHEAT_SEEDS, "wheat_seeds");
+        this.registerModel(Items.WHEAT, "wheat");
+        this.registerModel(Items.BREAD, "bread");
+        this.registerModel(Items.LEATHER_HELMET, "leather_helmet");
+        this.registerModel(Items.LEATHER_CHESTPLATE, "leather_chestplate");
+        this.registerModel(Items.LEATHER_LEGGINGS, "leather_leggings");
+        this.registerModel(Items.LEATHER_BOOTS, "leather_boots");
+        this.registerModel(Items.CHAINMAIL_HELMET, "chainmail_helmet");
+        this.registerModel(Items.CHAINMAIL_CHESTPLATE, "chainmail_chestplate");
+        this.registerModel(Items.CHAINMAIL_LEGGINGS, "chainmail_leggings");
+        this.registerModel(Items.CHAINMAIL_BOOTS, "chainmail_boots");
+        this.registerModel(Items.IRON_HELMET, "iron_helmet");
+        this.registerModel(Items.IRON_CHESTPLATE, "iron_chestplate");
+        this.registerModel(Items.IRON_LEGGINGS, "iron_leggings");
+        this.registerModel(Items.IRON_BOOTS, "iron_boots");
+        this.registerModel(Items.DIAMOND_HELMET, "diamond_helmet");
+        this.registerModel(Items.DIAMOND_CHESTPLATE, "diamond_chestplate");
+        this.registerModel(Items.DIAMOND_LEGGINGS, "diamond_leggings");
+        this.registerModel(Items.DIAMOND_BOOTS, "diamond_boots");
+        this.registerModel(Items.GOLDEN_HELMET, "golden_helmet");
+        this.registerModel(Items.GOLDEN_CHESTPLATE, "golden_chestplate");
+        this.registerModel(Items.GOLDEN_LEGGINGS, "golden_leggings");
+        this.registerModel(Items.GOLDEN_BOOTS, "golden_boots");
+        this.registerModel(Items.FLINT, "flint");
+        this.registerModel(Items.PORKCHOP, "porkchop");
+        this.registerModel(Items.COOKED_PORKCHOP, "cooked_porkchop");
+        this.registerModel(Items.PAINTING, "painting");
+        this.registerModel(Items.GOLDEN_APPLE, "golden_apple");
+        this.registerModel(Items.GOLDEN_APPLE, 1, "golden_apple");
+        this.registerModel(Items.SIGN, "sign");
+        this.registerModel(Items.WOODEN_DOOR, "wooden_door");
+        this.registerModel(Items.BUCKET, "bucket");
+        this.registerModel(Items.WATER_BUCKET, "water_bucket");
+        this.registerModel(Items.LAVA_BUCKET, "lava_bucket");
+        this.registerModel(Items.MINECART, "minecart");
+        this.registerModel(Items.SADDLE, "saddle");
+        this.registerModel(Items.IRON_DOOR, "iron_door");
+        this.registerModel(Items.REDSTONE, "redstone");
+        this.registerModel(Items.SNOWBALL, "snowball");
+        this.registerModel(Items.BOAT, "boat");
+        this.registerModel(Items.LEATHER, "leather");
+        this.registerModel(Items.MILK_BUCKET, "milk_bucket");
+        this.registerModel(Items.BRICK, "brick");
+        this.registerModel(Items.CLAY_BALL, "clay_ball");
+        this.registerModel(Items.REEDS, "reeds");
+        this.registerModel(Items.PAPER, "paper");
+        this.registerModel(Items.BOOK, "book");
+        this.registerModel(Items.SLIME_BALL, "slime_ball");
+        this.registerModel(Items.CHEST_MINECART, "chest_minecart");
+        this.registerModel(Items.FURNACE_MINECART, "furnace_minecart");
+        this.registerModel(Items.EGG, "egg");
+        this.registerModel(Items.COMPASS, "compass");
+        this.registerModel(Items.FISHING_ROD, "fishing_rod");
+        this.registerModel(Items.FISHING_ROD, 1, "fishing_rod_cast");
+        this.registerModel(Items.CLOCK, "clock");
+        this.registerModel(Items.GLOWSTONE_DUST, "glowstone_dust");
+        this.registerModel(Items.FISH, FishItem__Type.COD.getId(), "cod");
+        this.registerModel(Items.FISH, FishItem__Type.SALMON.getId(), "salmon");
+        this.registerModel(Items.FISH, FishItem__Type.CLOWNFISH.getId(), "clownfish");
+        this.registerModel(Items.FISH, FishItem__Type.PUFFERFISH.getId(), "pufferfish");
+        this.registerModel(Items.COOKED_FISH, FishItem__Type.COD.getId(), "cooked_cod");
+        this.registerModel(Items.COOKED_FISH, FishItem__Type.SALMON.getId(), "cooked_salmon");
+        this.registerModel(Items.DYE, DyeColor.BLACK.getMetadata(), "dye_black");
+        this.registerModel(Items.DYE, DyeColor.RED.getMetadata(), "dye_red");
+        this.registerModel(Items.DYE, DyeColor.GREEN.getMetadata(), "dye_green");
+        this.registerModel(Items.DYE, DyeColor.BROWN.getMetadata(), "dye_brown");
+        this.registerModel(Items.DYE, DyeColor.BLUE.getMetadata(), "dye_blue");
+        this.registerModel(Items.DYE, DyeColor.PURPLE.getMetadata(), "dye_purple");
+        this.registerModel(Items.DYE, DyeColor.CYAN.getMetadata(), "dye_cyan");
+        this.registerModel(Items.DYE, DyeColor.SILVER.getMetadata(), "dye_silver");
+        this.registerModel(Items.DYE, DyeColor.GRAY.getMetadata(), "dye_gray");
+        this.registerModel(Items.DYE, DyeColor.PINK.getMetadata(), "dye_pink");
+        this.registerModel(Items.DYE, DyeColor.LIME.getMetadata(), "dye_lime");
+        this.registerModel(Items.DYE, DyeColor.YELLOW.getMetadata(), "dye_yellow");
+        this.registerModel(Items.DYE, DyeColor.LIGHT_BLUE.getMetadata(), "dye_light_blue");
+        this.registerModel(Items.DYE, DyeColor.MAGENTA.getMetadata(), "dye_magenta");
+        this.registerModel(Items.DYE, DyeColor.ORANGE.getMetadata(), "dye_orange");
+        this.registerModel(Items.DYE, DyeColor.WHITE.getMetadata(), "dye_white");
+        this.registerModel(Items.BONE, "bone");
+        this.registerModel(Items.SUGAR, "sugar");
+        this.registerModel(Items.CAKE, "cake");
+        this.registerModel(Items.BED, "bed");
+        this.registerModel(Items.REPEATER, "repeater");
+        this.registerModel(Items.COOKIE, "cookie");
+        this.registerModel(Items.SHEARS, "shears");
+        this.registerModel(Items.MELON, "melon");
+        this.registerModel(Items.PUMPKIN_SEEDS, "pumpkin_seeds");
+        this.registerModel(Items.MELON_SEEDS, "melon_seeds");
+        this.registerModel(Items.BEEF, "beef");
+        this.registerModel(Items.COOKED_BEEF, "cooked_beef");
+        this.registerModel(Items.CHICKEN, "chicken");
+        this.registerModel(Items.COOKED_CHICKEN, "cooked_chicken");
+        this.registerModel(Items.ROTTEN_FLESH, "rotten_flesh");
+        this.registerModel(Items.ENDER_PEARL, "ender_pearl");
+        this.registerModel(Items.BLAZE_ROD, "blaze_rod");
+        this.registerModel(Items.GHAST_TEAR, "ghast_tear");
+        this.registerModel(Items.GOLD_NUGGET, "gold_nugget");
+        this.registerModel(Items.NETHER_WART, "nether_wart");
+        this.modelShaper.register(Items.POTION, new ItemRenderer__8092435(this));
+        this.registerModel(Items.GLASS_BOTTLE, "glass_bottle");
+        this.registerModel(Items.SPIDER_EYE, "spider_eye");
+        this.registerModel(Items.FERMENTED_SPIDER_EYE, "fermented_spider_eye");
+        this.registerModel(Items.BLAZE_POWDER, "blaze_powder");
+        this.registerModel(Items.MAGMA_CREAM, "magma_cream");
+        this.registerModel(Items.BREWING_STAND, "brewing_stand");
+        this.registerModel(Items.CAULDRON, "cauldron");
+        this.registerModel(Items.ENDER_EYE, "ender_eye");
+        this.registerModel(Items.SPECKLED_MELON, "speckled_melon");
+        this.modelShaper.register(Items.SPAWN_EGG, new ItemRenderer__7500451(this));
+        this.registerModel(Items.EXPERIENCE_BOTTLE, "experience_bottle");
+        this.registerModel(Items.FIRE_CHARGE, "fire_charge");
+        this.registerModel(Items.WRITABLE_BOOK, "writable_book");
+        this.registerModel(Items.EMERALD, "emerald");
+        this.registerModel(Items.ITEM_FRAME, "item_frame");
+        this.registerModel(Items.FLOWER_POT, "flower_pot");
+        this.registerModel(Items.CARROT, "carrot");
+        this.registerModel(Items.POTATO, "potato");
+        this.registerModel(Items.BAKED_POTATO, "baked_potato");
+        this.registerModel(Items.POISONOUS_POTATO, "poisonous_potato");
+        this.registerModel(Items.EMPTY_MAP, "map");
+        this.registerModel(Items.GOLDEN_CARROT, "golden_carrot");
+        this.registerModel(Items.SKULL, "skull_skeleton");
+        this.registerModel(Items.SKULL, 1, "skull_wither");
+        this.registerModel(Items.SKULL, 2, "skull_zombie");
+        this.registerModel(Items.SKULL, 3, "skull_char");
+        this.registerModel(Items.SKULL, 4, "skull_creeper");
+        this.registerModel(Items.CARROT_ON_A_STICK, "carrot_on_a_stick");
+        this.registerModel(Items.NETHER_STAR, "nether_star");
+        this.registerModel(Items.PUMPKIN_PIE, "pumpkin_pie");
+        this.registerModel(Items.FIREWORKS_CHARGE, "firework_charge");
+        this.registerModel(Items.COMPARATOR, "comparator");
+        this.registerModel(Items.NETHERBRICK, "netherbrick");
+        this.registerModel(Items.QUARTZ, "quartz");
+        this.registerModel(Items.TNT_MINECART, "tnt_minecart");
+        this.registerModel(Items.HOPPER_MINECART, "hopper_minecart");
+        this.registerModel(Items.IRON_HORSE_ARMOR, "iron_horse_armor");
+        this.registerModel(Items.GOLDEN_HORSE_ARMOR, "golden_horse_armor");
+        this.registerModel(Items.DIAMOND_HORSE_ARMOR, "diamond_horse_armor");
+        this.registerModel(Items.LEAD, "lead");
+        this.registerModel(Items.NAME_TAG, "name_tag");
+        this.registerModel(Items.RECORD_13, "record_13");
+        this.registerModel(Items.RECORD_CAT, "record_cat");
+        this.registerModel(Items.RECORD_BLOCKS, "record_blocks");
+        this.registerModel(Items.RECORD_CHIRP, "record_chirp");
+        this.registerModel(Items.RECORD_FAR, "record_far");
+        this.registerModel(Items.RECORD_MALL, "record_mall");
+        this.registerModel(Items.RECORD_MELLOHI, "record_mellohi");
+        this.registerModel(Items.RECORD_STAL, "record_stal");
+        this.registerModel(Items.RECORD_STRAD, "record_strad");
+        this.registerModel(Items.RECORD_WARD, "record_ward");
+        this.registerModel(Items.RECORD_11, "record_11");
+        this.registerModel(Items.RECORD_WAIT, "record_wait");
+        this.registerModel(Items.PRISMARINE_SHARD, "prismarine_shard");
+        this.registerModel(Items.PRISMARINE_CRYSTALS, "prismarine_crystals");
+        this.modelShaper.register(Items.ENCHANTED_BOOK, new ItemRenderer__7501962(this));
+        this.registerModel(Items.FILLED_MAP, "filled_map");
+        this.registerModel(Blocks.COMMAND_BLOCK, "command_block");
+        this.registerModel(Items.FIREWORKS, "fireworks");
+        this.registerModel(Items.COMMAND_BLOCK_MINECART, "command_block_minecart");
+        this.registerModel(Blocks.BARRIER, "barrier");
+        this.registerModel(Blocks.MOB_SPAWNER, "mob_spawner");
+        this.registerModel(Items.WRITTEN_BOOK, "written_book");
+        this.registerModel(Blocks.BROWN_MUSHROOM_BLOCK, MushroomBlock__Variant.ALL_INSIDE.getId(), "brown_mushroom_block");
+        this.registerModel(Blocks.RED_MUSHROOM_BLOCK, MushroomBlock__Variant.ALL_INSIDE.getId(), "red_mushroom_block");
+    }
+
+    @Override
+    public void reload(ResourceManager var1) {
+        this.modelShaper.rebuildCache();
     }
 }
 

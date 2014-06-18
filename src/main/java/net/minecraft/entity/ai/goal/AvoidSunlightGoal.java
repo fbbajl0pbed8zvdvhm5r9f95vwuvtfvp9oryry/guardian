@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 
 public class AvoidSunlightGoal extends Goal {
@@ -16,12 +17,12 @@ public class AvoidSunlightGoal extends Goal {
 
     @Override
     public void start() {
-        this.entity.getNavigation().setAvoidSunlight(true);
+        ((GroundPathNavigation)this.entity.getNavigation()).setAvoidSunLight(true);
     }
 
     @Override
     public void stop() {
-        this.entity.getNavigation().setAvoidSunlight(false);
+        ((GroundPathNavigation)this.entity.getNavigation()).setAvoidSunLight(false);
     }
 }
 

@@ -81,7 +81,7 @@ public class MinecartRenderer extends EntityRenderer {
             this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
             float var30 = 0.75F;
             GL11.glScalef(var30, var30, var30);
-            GL11.glTranslatef(0.0F, var35 / 16.0F, 0.0F);
+            GL11.glTranslatef(-0.5F, (var35 - 8) / 16.0F, 0.5F);
             this.renderBlockInMinecart(var1, var9, var28, var29);
             GL11.glPopMatrix();
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);

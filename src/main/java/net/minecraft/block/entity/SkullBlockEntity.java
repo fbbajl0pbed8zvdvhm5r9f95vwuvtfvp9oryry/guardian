@@ -70,19 +70,29 @@ public class SkullBlockEntity extends BlockEntity {
     }
 
     private void updateProfile() {
-        if (this.profile != null && !StringUtils.isStringEmpty(this.profile.getName())) {
-            if (!this.profile.isComplete() || !this.profile.getProperties().containsKey("textures")) {
-                GameProfile var1 = MinecraftServer.getInstance().getGameProfileCache().get(this.profile.getName());
-                if (var1 != null) {
-                    Property var2 = Iterables.getFirst(var1.getProperties().get("textures"), null);
-                    if (var2 == null) {
-                        var1 = MinecraftServer.getInstance().getSessionService().fillProfileProperties(var1, true);
-                    }
+        this.profile = updateProfile(this.profile);
+        this.markDirty();
+    }
 
-                    this.profile = var1;
-                    this.markDirty();
-                }
+    public static GameProfile updateProfile(GameProfile var0) {
+        if (var0 != null && !StringUtils.isStringEmpty(var0.getName())) {
+            if (var0.isComplete() && var0.getProperties().containsKey("textures")) {
+                return var0;
             }
+
+            GameProfile var1 = MinecraftServer.getInstance().getGameProfileCache().get(var0.getName());
+            if (var1 == null) {
+                return var0;
+            }
+
+            Property var2 = Iterables.getFirst(var1.getProperties().get("textures"), null);
+            if (var2 == null) {
+                var1 = MinecraftServer.getInstance().getSessionService().fillProfileProperties(var1, true);
+            }
+
+            return var1;
+        } else {
+            return var0;
         }
     }
 

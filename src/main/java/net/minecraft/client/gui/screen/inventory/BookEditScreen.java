@@ -1,12 +1,15 @@
 package net.minecraft.client.gui.screen.inventory;
 
+import com.google.gson.JsonParseException;
 import io.netty.buffer.Unpooled;
 import java.io.Serializable;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.render.TextRenderUtils;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -17,7 +20,12 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
+import net.minecraft.text.ClickEvent;
+import net.minecraft.text.ClickEvent__Action;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
+import net.minecraft.text.Text__Serializer;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.input.Keyboard;
@@ -39,6 +47,8 @@ public class BookEditScreen extends Screen {
     private int currentPage;
     private NbtList pagesNbt;
     private String title = "";
+    private List lines;
+    private int loadedPage = -1;
     private BookEditScreen__BookButton nextPageButton;
     private BookEditScreen__BookButton previousPageButton;
     private ButtonWidget doneButton;
@@ -126,29 +136,37 @@ public class BookEditScreen extends Screen {
                 }
 
                 if (this.book.hasNbt()) {
-                    NbtCompound var10 = this.book.getNbt();
-                    var10.put("pages", this.pagesNbt);
+                    NbtCompound var11 = this.book.getNbt();
+                    var11.put("pages", this.pagesNbt);
                 } else {
                     this.book.addToNbt("pages", this.pagesNbt);
                 }
 
-                String var11 = "MC|BEdit";
+                String var12 = "MC|BEdit";
                 if (var1) {
-                    var11 = "MC|BSign";
+                    var12 = "MC|BSign";
                     this.book.addToNbt("author", new NbtString(this.reader.getName()));
                     this.book.addToNbt("title", new NbtString(this.title.trim()));
+
+                    for (int var3 = 0; var3 < this.pagesNbt.size(); var3++) {
+                        String var4 = this.pagesNbt.getString(var3);
+                        LiteralText var5 = new LiteralText(var4);
+                        var4 = Text__Serializer.toJson(var5);
+                        this.pagesNbt.setElement(var3, new NbtString(var4));
+                    }
+
                     this.book.setItem(Items.WRITTEN_BOOK);
                 }
 
-                PacketByteBuf var3 = new PacketByteBuf(Unpooled.buffer());
+                PacketByteBuf var13 = new PacketByteBuf(Unpooled.buffer());
 
                 try {
-                    new PacketByteBuf(var3).writeItem(this.book);
-                    this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket(var11, var3));
-                } catch (Exception var8) {
-                    LOGGER.error("Couldn't send book info", var8);
+                    new PacketByteBuf(var13).writeItem(this.book);
+                    this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket(var12, var13));
+                } catch (Exception var9) {
+                    LOGGER.error("Couldn't send book info", var9);
                 } finally {
-                    var3.release();
+                    var13.release();
                 }
             }
         }
@@ -273,7 +291,7 @@ public class BookEditScreen extends Screen {
         String var2 = this.getCurrentPageContent();
         String var3 = var2 + var1;
         int var4 = this.textRenderer.splitAndGetHeight(var3 + "" + Formatting.BLACK + "_", 118);
-        if (var4 <= 118 && var3.length() < 256) {
+        if (var4 <= 128 && var3.length() < 256) {
             this.setPageContent(var3);
         }
     }
@@ -306,28 +324,112 @@ public class BookEditScreen extends Screen {
             String var12 = I18n.translate("book.finalizeWarning");
             this.textRenderer.splitAndDraw(var12, var4 + 36, var5 + 80, 116, 0);
         } else {
-            String var13 = I18n.translate("book.pageIndicator", this.currentPage + 1, this.verticalMargin);
-            String var14 = "";
+            String var14 = I18n.translate("book.pageIndicator", this.currentPage + 1, this.verticalMargin);
+            String var15 = "";
             if (this.pagesNbt != null && this.currentPage >= 0 && this.currentPage < this.pagesNbt.size()) {
-                var14 = this.pagesNbt.getString(this.currentPage);
+                var15 = this.pagesNbt.getString(this.currentPage);
             }
 
             if (this.unsigned) {
                 if (this.textRenderer.isBidirectional()) {
-                    var14 = var14 + "_";
+                    var15 = var15 + "_";
                 } else if (this.tickCounter / 6 % 2 == 0) {
-                    var14 = var14 + "" + Formatting.BLACK + "_";
+                    var15 = var15 + "" + Formatting.BLACK + "_";
                 } else {
-                    var14 = var14 + "" + Formatting.GRAY + "_";
+                    var15 = var15 + "" + Formatting.GRAY + "_";
                 }
+            } else if (this.loadedPage != this.currentPage) {
+                try {
+                    Text var16 = Text__Serializer.fromJson(var15);
+                    this.lines = var16 != null ? TextRenderUtils.wrapText(var16, 116, this.textRenderer, true) : null;
+                } catch (JsonParseException var13) {
+                    this.lines = null;
+                }
+
+                this.loadedPage = this.currentPage;
             }
 
-            int var15 = this.textRenderer.getWidth(var13);
-            this.textRenderer.draw(var13, var4 - var15 + this.widthOffset - 44, var5 + 16, 0);
-            this.textRenderer.splitAndDraw(var14, var4 + 36, var5 + 16 + 16, 116, 0);
+            int var17 = this.textRenderer.getWidth(var14);
+            this.textRenderer.draw(var14, var4 - var17 + this.widthOffset - 44, var5 + 16, 0);
+            if (this.lines == null) {
+                this.textRenderer.splitAndDraw(var15, var4 + 36, var5 + 16 + 16, 116, 0);
+            } else {
+                int var18 = Math.min(128 / this.textRenderer.fontHeight, this.lines.size());
+
+                for (int var19 = 0; var19 < var18; var19++) {
+                    Text var21 = (Text)this.lines.get(var19);
+                    this.textRenderer.draw(var21.getString(), var4 + 36, var5 + 16 + 16 + var19 * this.textRenderer.fontHeight, 0);
+                }
+
+                Text var20 = this.getHoveredText(var1, var2);
+                if (var20 != null) {
+                    this.renderTextHoverEffect(var20, var1, var2);
+                }
+            }
         }
 
         super.render(var1, var2, var3);
+    }
+
+    @Override
+    protected void mouseClicked(int var1, int var2, int var3) {
+        if (var3 == 0 && this.minecraft.options.chatLinks) {
+            Text var4 = this.getHoveredText(var1, var2);
+            if (this.handleClickEvent(var4)) {
+                return;
+            }
+        }
+
+        super.mouseClicked(var1, var2, var3);
+    }
+
+    @Override
+    protected boolean handleClickEvent(Text var1) {
+        ClickEvent var2 = var1 == null ? null : var1.getStyle().getClickEvent();
+        if (var2 == null) {
+            return false;
+        }
+
+        boolean var3 = super.handleClickEvent(var1);
+        if (var3 && var2.getAction() == ClickEvent__Action.RUN_COMMAND) {
+            this.minecraft.openScreen(null);
+        }
+
+        return var3;
+    }
+
+    public Text getHoveredText(int var1, int var2) {
+        if (this.lines == null) {
+            return null;
+        }
+
+        int var3 = var1 - (this.width - this.widthOffset) / 2 - 36;
+        int var4 = var2 - 2 - 16 - 16;
+        if (var3 >= 0 && var4 >= 0) {
+            int var5 = Math.min(128 / this.textRenderer.fontHeight, this.lines.size());
+            if (var3 <= 116 && var4 < this.minecraft.textRenderer.fontHeight * var5 + var5) {
+                int var6 = var4 / this.minecraft.textRenderer.fontHeight;
+                if (var6 >= 0 && var6 < this.lines.size()) {
+                    Text var7 = (Text)this.lines.get(var6);
+                    int var8 = 0;
+
+                    for (Text var10 : var7) {
+                        if (var10 instanceof LiteralText) {
+                            var8 += this.minecraft.textRenderer.getWidth(((LiteralText)var10).getRawString());
+                            if (var8 > var3) {
+                                return var10;
+                            }
+                        }
+                    }
+                }
+
+                return null;
+            } else {
+                return null;
+            }
+        } else {
+            return null;
+        }
     }
 }
 

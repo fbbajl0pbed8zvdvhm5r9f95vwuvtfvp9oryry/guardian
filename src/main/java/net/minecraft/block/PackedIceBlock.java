@@ -15,10 +15,5 @@ public class PackedIceBlock extends Block {
     public int getBaseDropCount(Random var1) {
         return 0;
     }
-
-    @Override
-    public int getRenderType() {
-        return 3;
-    }
 }
 

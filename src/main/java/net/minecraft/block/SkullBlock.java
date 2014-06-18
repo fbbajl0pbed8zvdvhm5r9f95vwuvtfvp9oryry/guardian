@@ -1,19 +1,21 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Maps;
-import java.util.HashMap;
+import com.google.common.base.Predicate;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.pattern.BlockPattern;
+import net.minecraft.block.pattern.BlockPatternBuilder;
+import net.minecraft.block.pattern.BlockPattern__Match;
+import net.minecraft.block.pattern.BlockPointer;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.predicate.BlockStatePredicate;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.block.state.property.DirectionProperty;
-import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.boss.WitherEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -28,15 +30,16 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Direction__Axis;
-import net.minecraft.util.math.Direction__Plane;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class SkullBlock extends BlockWithBlockEntity {
+    private BlockPattern basePattern;
+    private BlockPattern pattern;
     public static final DirectionProperty FACING = DirectionProperty.of("facing");
     public static final BooleanProperty NODROP = BooleanProperty.of("nodrop");
+    private static final Predicate WITHER_SKULL_PREDICATE = new SkullBlock__2563415();
 
     protected SkullBlock() {
         super(Material.DECORATION);
@@ -77,15 +80,14 @@ public class SkullBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public Box getCollisionShape(World var1, BlockPos var2) {
+    public Box getCollisionShape(World var1, BlockPos var2, BlockState var3) {
         this.updateShape(var1, var2);
-        return super.getCollisionShape(var1, var2);
+        return super.getCollisionShape(var1, var2, var3);
     }
 
     @Override
-    public void onPlaced(World var1, BlockPos var2, LivingEntity var3, ItemStack var4) {
-        int var5 = MathHelper.floor(var3.yaw * 4.0F / 360.0F + 2.5) & 3;
-        var1.setBlockMetadata(var2, var5, 2);
+    public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
+        return this.defaultState().set(FACING, var8.getHorizontalFacing());
     }
 
     @Override
@@ -106,175 +108,111 @@ public class SkullBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public int getDropItemMetadata(int var1) {
-        return var1;
+    public void dropItems(World var1, BlockPos var2, BlockState var3, float var4, int var5) {
     }
 
     @Override
-    public void dropItems(World var1, BlockPos var2, int var3, float var4, int var5) {
-    }
-
-    @Override
-    public void beforeMinedByPlayer(World var1, BlockPos var2, int var3, PlayerEntity var4) {
+    public void beforeMinedByPlayer(World var1, BlockPos var2, BlockState var3, PlayerEntity var4) {
         if (var4.abilities.creativeMode) {
-            var3 |= 8;
-            var1.setBlockMetadata(var2, var3, 4);
+            var3 = var3.set(NODROP, true);
+            var1.setBlockState(var2, var3, 4);
         }
 
         super.beforeMinedByPlayer(var1, var2, var3, var4);
     }
 
     @Override
-    public void onRemoved(World var1, BlockPos var2, Block var3, int var4) {
+    public void onRemoved(World var1, BlockPos var2, BlockState var3) {
         if (!var1.isClient) {
-            if ((var4 & 8) == 0) {
-                SkullBlockEntity var5 = (SkullBlockEntity)var1.getBlockEntity(var2);
-                if (var5 != null) {
-                    ItemStack var6 = new ItemStack(Items.SKULL, 1, this.getPickItemMetadata(var1, var2));
-                    if (var5.getType() == 3 && var5.getProfile() != null) {
-                        var6.setNbt(new NbtCompound());
-                        NbtCompound var7 = new NbtCompound();
-                        NbtUtils.writeProfile(var7, var5.getProfile());
-                        var6.getNbt().put("SkullOwner", var7);
+            if (!(Boolean)var3.get(NODROP)) {
+                SkullBlockEntity var4 = (SkullBlockEntity)var1.getBlockEntity(var2);
+                if (var4 != null) {
+                    ItemStack var5 = new ItemStack(Items.SKULL, 1, this.getPickItemMetadata(var1, var2));
+                    if (var4.getType() == 3 && var4.getProfile() != null) {
+                        var5.setNbt(new NbtCompound());
+                        NbtCompound var6 = new NbtCompound();
+                        NbtUtils.writeProfile(var6, var4.getProfile());
+                        var5.getNbt().put("SkullOwner", var6);
                     }
 
-                    this.dropItem(var1, var2, var6);
+                    this.dropItem(var1, var2, var5);
                 }
             }
 
-            super.onRemoved(var1, var2, var3, var4);
+            super.onRemoved(var1, var2, var3);
         }
     }
 
     @Override
-    public Item getDropItem(int var1, Random var2, int var3) {
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
         return Items.SKULL;
     }
 
     public boolean canSpawn(World var1, BlockPos var2, ItemStack var3) {
-        if (var3.getMetadata() == 1 && var2.getY() >= 2 && var1.getDifficulty() != Difficulty.PEACEFUL && !var1.isClient) {
-            for (Direction__Axis var7 : Direction__Plane.HORIZONTAL.getAxes()) {
-                for (int var8 = -1; var8 < 2; var8++) {
-                    BlockPos var9 = var2.offset(var7, var8);
-                    BlockPos var10 = var9.offset(var7, 1);
-                    BlockPos var11 = var9.offset(var7, -1);
-                    BlockPos var12 = var10.down();
-                    BlockPos var13 = var9.down();
-                    BlockPos var14 = var11.down();
-                    BlockPos var15 = var13.down();
-                    if (var1.getBlock(var12) == Blocks.SOUL_SAND
-                        && var1.getBlock(var13) == Blocks.SOUL_SAND
-                        && var1.getBlock(var15) == Blocks.SOUL_SAND
-                        && var1.getBlock(var14) == Blocks.SOUL_SAND) {
-                        return true;
-                    }
-                }
-            }
-        }
-
-        return false;
+        return var3.getMetadata() == 1 && var2.getY() >= 2 && var1.getDifficulty() != Difficulty.PEACEFUL && !var1.isClient
+            ? this.getBasePattern().find(var1, var2) != null
+            : false;
     }
 
     public void trySpawn(World var1, BlockPos var2, SkullBlockEntity var3) {
         if (var3.getType() == 1 && var2.getY() >= 2 && var1.getDifficulty() != Difficulty.PEACEFUL && !var1.isClient) {
-            for (Direction__Axis var7 : Direction__Plane.HORIZONTAL.getAxes()) {
-                for (int var8 = -1; var8 < 2; var8++) {
-                    BlockPos var9 = var2.offset(var7, var8);
-                    BlockPos var10 = var9.offset(var7, 1);
-                    BlockPos var11 = var9.offset(var7, -1);
-                    BlockPos var12 = var10.down();
-                    BlockPos var13 = var9.down();
-                    BlockPos var14 = var11.down();
-                    BlockPos var15 = var13.down();
-                    if (var1.getBlock(var12) == Blocks.SOUL_SAND
-                        && var1.getBlock(var13) == Blocks.SOUL_SAND
-                        && var1.getBlock(var15) == Blocks.SOUL_SAND
-                        && var1.getBlock(var14) == Blocks.SOUL_SAND
-                        && this.isSkull(var1, var10, 1)
-                        && this.isSkull(var1, var9, 1)
-                        && this.isSkull(var1, var11, 1)) {
-                        var1.setBlockMetadata(var10, 8, 2);
-                        var1.setBlockMetadata(var9, 8, 2);
-                        var1.setBlockMetadata(var11, 8, 2);
-                        var1.setBlockWithMetadata(var10, Blocks.AIR, 0, 2);
-                        var1.setBlockWithMetadata(var9, Blocks.AIR, 0, 2);
-                        var1.setBlockWithMetadata(var11, Blocks.AIR, 0, 2);
-                        var1.setBlockWithMetadata(var12, Blocks.AIR, 0, 2);
-                        var1.setBlockWithMetadata(var13, Blocks.AIR, 0, 2);
-                        var1.setBlockWithMetadata(var14, Blocks.AIR, 0, 2);
-                        var1.setBlockWithMetadata(var15, Blocks.AIR, 0, 2);
-                        WitherEntity var16 = new WitherEntity(var1);
-                        var16.setPositionAndAngles(var9.getX() + 0.5, var9.getY() - 1.45, var9.getZ() + 0.5, var7 == Direction__Axis.X ? 0.0F : 90.0F, 0.0F);
-                        var16.bodyYaw = var7 == Direction__Axis.X ? 0.0F : 90.0F;
-                        var16.onSummoned();
+            BlockPattern var4 = this.getPattern();
+            BlockPattern__Match var5 = var4.find(var1, var2);
+            if (var5 != null) {
+                for (int var6 = 0; var6 < 3; var6++) {
+                    BlockPointer var7 = var5.getBlock(var6, 0, 0);
+                    var1.setBlockState(var7.getPos(), var7.getState().set(NODROP, true), 2);
+                }
 
-                        for (PlayerEntity var18 : var1.getEntitiesOfType(PlayerEntity.class, var16.getShape().grown(50.0, 50.0, 50.0))) {
-                            var18.incrementStat(Achievements.SUMMON_WITHER);
-                        }
+                for (int var12 = 0; var12 < var4.getHeight(); var12++) {
+                    for (int var14 = 0; var14 < var4.getWidth(); var14++) {
+                        BlockPointer var8 = var5.getBlock(var12, var14, 0);
+                        var1.setBlockState(var8.getPos(), Blocks.AIR.defaultState(), 2);
+                    }
+                }
 
-                        var1.addEntity(var16);
+                BlockPos var13 = var5.getBlock(1, 0, 0).getPos();
+                WitherEntity var15 = new WitherEntity(var1);
+                BlockPos var16 = var5.getBlock(1, 2, 0).getPos();
+                var15.setPositionAndAngles(
+                    var16.getX() + 0.5, var16.getY() + 0.55, var16.getZ() + 0.5, var5.getForward().getAxis() == Direction__Axis.X ? 0.0F : 90.0F, 0.0F
+                );
+                var15.bodyYaw = var5.getForward().getAxis() == Direction__Axis.X ? 0.0F : 90.0F;
+                var15.onSummoned();
 
-                        for (int var19 = 0; var19 < 120; var19++) {
-                            var1.addParticle(
-                                ParticleType.SNOWBALL,
-                                var9.getX() + var1.random.nextDouble(),
-                                var9.getY() - 2 + var1.random.nextDouble() * 3.9,
-                                var9.getZ() + var1.random.nextDouble(),
-                                0.0,
-                                0.0,
-                                0.0
-                            );
-                        }
+                for (PlayerEntity var10 : var1.getEntitiesOfType(PlayerEntity.class, var15.getShape().grown(50.0, 50.0, 50.0))) {
+                    var10.incrementStat(Achievements.SUMMON_WITHER);
+                }
 
-                        var1.onBlockChanged(var10, Blocks.AIR);
-                        var1.onBlockChanged(var9, Blocks.AIR);
-                        var1.onBlockChanged(var11, Blocks.AIR);
-                        var1.onBlockChanged(var12, Blocks.AIR);
-                        var1.onBlockChanged(var13, Blocks.AIR);
-                        var1.onBlockChanged(var14, Blocks.AIR);
-                        var1.onBlockChanged(var15, Blocks.AIR);
-                        return;
+                var1.addEntity(var15);
+
+                for (int var17 = 0; var17 < 120; var17++) {
+                    var1.addParticle(
+                        ParticleType.SNOWBALL,
+                        var13.getX() + var1.random.nextDouble(),
+                        var13.getY() - 2 + var1.random.nextDouble() * 3.9,
+                        var13.getZ() + var1.random.nextDouble(),
+                        0.0,
+                        0.0,
+                        0.0
+                    );
+                }
+
+                for (int var18 = 0; var18 < var4.getHeight(); var18++) {
+                    for (int var19 = 0; var19 < var4.getWidth(); var19++) {
+                        BlockPointer var11 = var5.getBlock(var18, var19, 0);
+                        var1.onBlockChanged(var11.getPos(), Blocks.AIR);
                     }
                 }
             }
         }
     }
 
-    private boolean isSkull(World var1, BlockPos var2, int var3) {
-        if (var1.getBlock(var2) != this) {
-            return false;
-        }
-
-        BlockEntity var4 = var1.getBlockEntity(var2);
-        return var4 != null && var4 instanceof SkullBlockEntity ? ((SkullBlockEntity)var4).getType() == var3 : false;
-    }
-
-    @Override
-    protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, FACING, NODROP);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerSprites(SpriteRegistry var1) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Sprite getSprite(Direction var1, int var2) {
-        return Blocks.SOUL_SAND.getSprite(var1);
-    }
-
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        HashMap var4 = Maps.newHashMap();
-        var4.put(FACING, Direction.byId(var3 & 7));
-        var4.put(NODROP, (var3 & 8) > 0);
-        return this.stateDefinition().get(var4);
+        return this.defaultState().set(FACING, Direction.byId(var3 & 7)).set(NODROP, (var3 & 8) > 0);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getMetadataFromState(BlockState var1) {
         int var2 = 0;
@@ -284,6 +222,36 @@ public class SkullBlock extends BlockWithBlockEntity {
         }
 
         return var2;
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, FACING, NODROP);
+    }
+
+    protected BlockPattern getBasePattern() {
+        if (this.basePattern == null) {
+            this.basePattern = BlockPatternBuilder.start()
+                .aisle("   ", "###", "~#~")
+                .with('#', BlockPointer.hasState(BlockStatePredicate.of(Blocks.SOUL_SAND)))
+                .with('~', BlockPointer.hasState(BlockStatePredicate.of(Blocks.AIR)))
+                .build();
+        }
+
+        return this.basePattern;
+    }
+
+    protected BlockPattern getPattern() {
+        if (this.pattern == null) {
+            this.pattern = BlockPatternBuilder.start()
+                .aisle("^^^", "###", "~#~")
+                .with('#', BlockPointer.hasState(BlockStatePredicate.of(Blocks.SOUL_SAND)))
+                .with('^', WITHER_SKULL_PREDICATE)
+                .with('~', BlockPointer.hasState(BlockStatePredicate.of(Blocks.AIR)))
+                .build();
+        }
+
+        return this.pattern;
     }
 }
 

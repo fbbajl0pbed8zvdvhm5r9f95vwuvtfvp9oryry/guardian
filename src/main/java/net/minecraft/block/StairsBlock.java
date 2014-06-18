@@ -1,8 +1,6 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -13,17 +11,14 @@ import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.client.render.block.BlockLayer;
-import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
-import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
@@ -32,7 +27,6 @@ import net.minecraft.world.explosion.Explosion;
 
 public class StairsBlock extends Block {
     private static final List MODEL_VARIANTS = Lists.newArrayList(
-        "inventory",
         "east",
         "west",
         "south",
@@ -75,21 +69,21 @@ public class StairsBlock extends Block {
         "inner_corner_alt_upper_north"
     );
     private static final int[][] ROTATIONS = new int[][]{{2, 6}, {3, 7}, {2, 3}, {6, 7}, {0, 4}, {1, 5}, {0, 1}, {4, 5}};
-    public static final DirectionProperty FACING = DirectionProperty.of("facing", new StairsBlock__5887726());
+    public static final DirectionProperty FACING = DirectionProperty.of("facing", Direction__Plane.HORIZONTAL);
     public static final EnumProperty HALF = EnumProperty.of("half", StairsBlock__Half.class);
     public static final EnumProperty SHAPE = EnumProperty.of("shape", StairsBlock__Shape.class);
     private final Block baseBlock;
-    private final int type;
+    private final BlockState baseState;
     private boolean isCorner;
     private int stairType;
 
-    protected StairsBlock(Block var1, int var2) {
-        super(var1.material);
-        this.baseBlock = var1;
-        this.type = var2;
-        this.setStrength(var1.miningTime);
-        this.setBlastResistance(var1.blastResistance / 3.0F);
-        this.setSounds(var1.sounds);
+    protected StairsBlock(BlockState var1) {
+        super(var1.getBlock().material);
+        this.baseBlock = var1.getBlock();
+        this.baseState = var1;
+        this.setStrength(this.baseBlock.miningTime);
+        this.setBlastResistance(this.baseBlock.blastResistance / 3.0F);
+        this.setSounds(this.baseBlock.sounds);
         this.setOpacity(255);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
@@ -120,11 +114,7 @@ public class StairsBlock extends Block {
         return false;
     }
 
-    @Override
-    public int getRenderType() {
-        return 3;
-    }
-
+    @Environment(EnvType.CLIENT)
     @Override
     public List getModelVariants() {
         return MODEL_VARIANTS;
@@ -148,7 +138,6 @@ public class StairsBlock extends Block {
         return isStair(var3) && var0.getBlockMetadata(var1) == var2;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getMetadataForOuterStair(WorldView var1, BlockPos var2) {
         int var3 = var1.getBlockMetadata(var2);
         int var4 = var3 & 3;
@@ -209,7 +198,6 @@ public class StairsBlock extends Block {
         return 0;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getMetadataForInnerStair(WorldView var1, BlockPos var2) {
         int var3 = var1.getBlockMetadata(var2);
         int var4 = var3 & 3;
@@ -434,16 +422,22 @@ public class StairsBlock extends Block {
     }
 
     @Override
-    public void addCollisions(World var1, BlockPos var2, Box var3, List var4, Entity var5) {
+    public void addCollisions(World var1, BlockPos var2, BlockState var3, Box var4, List var5, Entity var6) {
         this.setBaseShapeForCollisions(var1, var2);
-        super.addCollisions(var1, var2, var3, var4, var5);
-        boolean var6 = this.isInnerStair(var1, var2);
-        super.addCollisions(var1, var2, var3, var4, var5);
-        if (var6 && this.setStepShapeForCollisions(var1, var2)) {
-            super.addCollisions(var1, var2, var3, var4, var5);
+        super.addCollisions(var1, var2, var3, var4, var5, var6);
+        boolean var7 = this.isInnerStair(var1, var2);
+        super.addCollisions(var1, var2, var3, var4, var5, var6);
+        if (var7 && this.setStepShapeForCollisions(var1, var2)) {
+            super.addCollisions(var1, var2, var3, var4, var5, var6);
         }
 
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void randomDisplayTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+        this.baseBlock.randomDisplayTick(var1, var2, var3, var4);
     }
 
     @Override
@@ -451,15 +445,15 @@ public class StairsBlock extends Block {
         this.baseBlock.startMining(var1, var2, var3);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(World var1, BlockPos var2, Random var3) {
-        this.baseBlock.randomDisplayTick(var1, var2, var3);
+    public void onBroken(World var1, BlockPos var2, BlockState var3) {
+        this.baseBlock.onBroken(var1, var2, var3);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public void onBroken(World var1, BlockPos var2, int var3) {
-        this.baseBlock.onBroken(var1, var2, var3);
+    public int getLightColor(WorldView var1, BlockPos var2) {
+        return this.baseBlock.getLightColor(var1, var2);
     }
 
     @Override
@@ -467,10 +461,9 @@ public class StairsBlock extends Block {
         return this.baseBlock.getBlastResistance(var1);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public int getLightColor(WorldView var1, BlockPos var2) {
-        return this.baseBlock.getLightColor(var1, var2);
+    public int getTickRate(World var1) {
+        return this.baseBlock.getTickRate(var1);
     }
 
     @Environment(EnvType.CLIENT)
@@ -481,24 +474,13 @@ public class StairsBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(Direction var1, int var2) {
-        return this.baseBlock.getSprite(var1, this.type);
-    }
-
-    @Override
-    public int getTickRate(World var1) {
-        return this.baseBlock.getTickRate(var1);
+    public Box getOutlineShape(World var1, BlockPos var2) {
+        return this.baseBlock.getOutlineShape(var1, var2);
     }
 
     @Override
     public Vec3d applyMaterialDrag(World var1, BlockPos var2, Entity var3, Vec3d var4) {
         return this.baseBlock.applyMaterialDrag(var1, var2, var3, var4);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Box getOutlineShape(World var1, BlockPos var2) {
-        return this.baseBlock.getOutlineShape(var1, var2);
     }
 
     @Override
@@ -507,7 +489,7 @@ public class StairsBlock extends Block {
     }
 
     @Override
-    public boolean canRayTrace(int var1, boolean var2) {
+    public boolean canRayTrace(BlockState var1, boolean var2) {
         return this.baseBlock.canRayTrace(var1, var2);
     }
 
@@ -517,14 +499,14 @@ public class StairsBlock extends Block {
     }
 
     @Override
-    public void onAdded(World var1, BlockPos var2) {
-        this.neighborChanged(var1, var2, Blocks.AIR);
-        this.baseBlock.onAdded(var1, var2);
+    public void onAdded(World var1, BlockPos var2, BlockState var3) {
+        this.neighborChanged(var1, var2, this.baseState, Blocks.AIR);
+        this.baseBlock.onAdded(var1, var2, this.baseState);
     }
 
     @Override
-    public void onRemoved(World var1, BlockPos var2, Block var3, int var4) {
-        this.baseBlock.onRemoved(var1, var2, var3, var4);
+    public void onRemoved(World var1, BlockPos var2, BlockState var3) {
+        this.baseBlock.onRemoved(var1, var2, this.baseState);
     }
 
     @Override
@@ -533,13 +515,13 @@ public class StairsBlock extends Block {
     }
 
     @Override
-    public void tick(World var1, BlockPos var2, Random var3) {
-        this.baseBlock.tick(var1, var2, var3);
+    public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
+        this.baseBlock.tick(var1, var2, var3, var4);
     }
 
     @Override
-    public boolean use(World var1, BlockPos var2, PlayerEntity var3, Direction var4, float var5, float var6, float var7) {
-        return this.baseBlock.use(var1, var2, var3, Direction.DOWN, 0.0F, 0.0F, 0.0F);
+    public boolean use(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
+        return this.baseBlock.use(var1, var2, this.baseState, var4, Direction.DOWN, 0.0F, 0.0F, 0.0F);
     }
 
     @Override
@@ -548,34 +530,16 @@ public class StairsBlock extends Block {
     }
 
     @Override
-    public MapColor getMapColor(int var1) {
-        return this.baseBlock.getMapColor(this.type);
+    public MapColor getMapColor(BlockState var1) {
+        return this.baseBlock.getMapColor(this.baseState);
     }
 
     @Override
-    public void onPlaced(World var1, BlockPos var2, LivingEntity var3, ItemStack var4) {
-        int var5 = MathHelper.floor(var3.yaw * 4.0F / 360.0F + 0.5) & 3;
-        int var6 = var1.getBlockMetadata(var2) & 4;
-        if (var5 == 0) {
-            var1.setBlockMetadata(var2, 2 | var6, 2);
-        }
-
-        if (var5 == 1) {
-            var1.setBlockMetadata(var2, 1 | var6, 2);
-        }
-
-        if (var5 == 2) {
-            var1.setBlockMetadata(var2, 3 | var6, 2);
-        }
-
-        if (var5 == 3) {
-            var1.setBlockMetadata(var2, 0 | var6, 2);
-        }
-    }
-
-    @Override
-    public int getPlacementMetadata(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7) {
-        return var3 != Direction.DOWN && (var3 == Direction.UP || !(var5 > 0.5)) ? var7 : var7 | 4;
+    public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
+        BlockState var9 = super.getPlacementState(var1, var2, var3, var4, var5, var6, var7, var8);
+        return var3 != Direction.DOWN && (var3 == Direction.UP || !(var5 > 0.5))
+            ? var9.set(HALF, StairsBlock__Half.BOTTOM)
+            : var9.set(HALF, StairsBlock__Half.TOP);
     }
 
     @Override
@@ -619,63 +583,50 @@ public class StairsBlock extends Block {
     }
 
     @Override
-    protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, FACING, HALF, SHAPE);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerSprites(SpriteRegistry var1) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
     public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        HashMap var4 = Maps.newHashMap();
-        var4.put(HALF, (var3 & 4) > 0 ? StairsBlock__Half.TOP : StairsBlock__Half.BOTTOM);
+        BlockState var4 = this.defaultState().set(HALF, (var3 & 4) > 0 ? StairsBlock__Half.TOP : StairsBlock__Half.BOTTOM);
         switch (var3 & 3) {
             case 0:
-                var4.put(FACING, Direction.EAST);
+                var4 = var4.set(FACING, Direction.EAST);
                 break;
             case 1:
-                var4.put(FACING, Direction.WEST);
+                var4 = var4.set(FACING, Direction.WEST);
                 break;
             case 2:
-                var4.put(FACING, Direction.SOUTH);
+                var4 = var4.set(FACING, Direction.SOUTH);
                 break;
             case 3:
-                var4.put(FACING, Direction.NORTH);
+                var4 = var4.set(FACING, Direction.NORTH);
         }
 
         boolean var5 = this.isInnerStair(var1, var2);
         if (var5) {
             switch (this.getMetadataForInnerStair(var1, var2)) {
                 case 0:
-                    var4.put(SHAPE, StairsBlock__Shape.STRAIGHT);
+                    var4 = var4.set(SHAPE, StairsBlock__Shape.STRAIGHT);
                     break;
                 case 1:
-                    var4.put(SHAPE, StairsBlock__Shape.INNER_RIGHT);
+                    var4 = var4.set(SHAPE, StairsBlock__Shape.INNER_RIGHT);
                     break;
                 case 2:
-                    var4.put(SHAPE, StairsBlock__Shape.INNER_LEFT);
+                    var4 = var4.set(SHAPE, StairsBlock__Shape.INNER_LEFT);
             }
         } else {
             switch (this.getMetadataForOuterStair(var1, var2)) {
                 case 0:
-                    var4.put(SHAPE, StairsBlock__Shape.STRAIGHT);
+                    var4 = var4.set(SHAPE, StairsBlock__Shape.STRAIGHT);
                     break;
                 case 1:
-                    var4.put(SHAPE, StairsBlock__Shape.OUTER_RIGHT);
+                    var4 = var4.set(SHAPE, StairsBlock__Shape.OUTER_RIGHT);
                     break;
                 case 2:
-                    var4.put(SHAPE, StairsBlock__Shape.OUTER_LEFT);
+                    var4 = var4.set(SHAPE, StairsBlock__Shape.OUTER_LEFT);
             }
         }
 
-        return this.stateDefinition().get(var4);
+        return var4;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getMetadataFromState(BlockState var1) {
         byte var2 = 0;
@@ -698,6 +649,11 @@ public class StairsBlock extends Block {
         }
 
         return var2;
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, FACING, HALF, SHAPE);
     }
 }
 
