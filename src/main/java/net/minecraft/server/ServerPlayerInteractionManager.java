@@ -49,6 +49,10 @@ public class ServerPlayerInteractionManager {
         return this.gameMode;
     }
 
+    public boolean isSurvival() {
+        return this.gameMode.isSurvival();
+    }
+
     public boolean isCreative() {
         return this.gameMode.isCreative();
     }

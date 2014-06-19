@@ -421,6 +421,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.blockRenderer = new BlockRenderDispatcher(this.modelManager);
         this.resourceManager.addListener(this.blockRenderer);
         this.worldRenderer = new WorldRenderer(this);
+        this.resourceManager.addListener(this.worldRenderer);
         this.toast = new ToastGui(this);
         GL11.glViewport(0, 0, this.width, this.height);
         this.particleManager = new ParticleManager(this.world, this.textureManager);
@@ -468,7 +469,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 14w25a");
+        Display.setTitle("Minecraft 14w25b");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -1647,7 +1648,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress var11 = this.server.getConnection().bindLocal();
         Connection var12 = Connection.connectLocal(var11);
         var12.setListener(new ClientLoginNetworkHandler(var12, this, null));
-        var12.send(new HandshakeC2SPacket(21, var11.toString(), 0, NetworkProtocol.LOGIN));
+        var12.send(new HandshakeC2SPacket(22, var11.toString(), 0, NetworkProtocol.LOGIN));
         var12.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = var12;
     }

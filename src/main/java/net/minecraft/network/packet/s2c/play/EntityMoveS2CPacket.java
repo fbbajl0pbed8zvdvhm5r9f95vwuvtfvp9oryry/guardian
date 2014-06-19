@@ -15,6 +15,7 @@ public class EntityMoveS2CPacket implements Packet {
     protected byte dz;
     protected byte yaw;
     protected byte pitch;
+    protected boolean onGround;
     protected boolean hasAngles;
 
     public EntityMoveS2CPacket() {
@@ -76,6 +77,11 @@ public class EntityMoveS2CPacket implements Packet {
     @Environment(EnvType.CLIENT)
     public boolean hasAngles() {
         return this.hasAngles;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean getOnGround() {
+        return this.onGround;
     }
 }
 

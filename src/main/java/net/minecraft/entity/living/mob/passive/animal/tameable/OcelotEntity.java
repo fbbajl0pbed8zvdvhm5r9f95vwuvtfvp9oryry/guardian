@@ -239,10 +239,11 @@ public class OcelotEntity extends TameableEntity {
 
     @Override
     public boolean canSpawn() {
-        if (this.world.random.nextInt(3) == 0) {
-            return false;
-        }
+        return this.world.random.nextInt(3) != 0;
+    }
 
+    @Override
+    public boolean isUnobstructed() {
         if (this.world.isUnobstructed(this.getShape(), this)
             && this.world.getCollisions(this, this.getShape()).isEmpty()
             && !this.world.containsLiquid(this.getShape())) {

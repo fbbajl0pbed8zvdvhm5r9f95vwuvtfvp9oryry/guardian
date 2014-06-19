@@ -945,14 +945,16 @@ public abstract class World implements WorldView {
         List var18 = this.getEntities(var1, var2.grown(var17, var17, var17));
 
         for (int var19 = 0; var19 < var18.size(); var19++) {
-            Box var20 = ((Entity)var18.get(var19)).getCollisionShape();
-            if (var20 != null && var20.intersects(var2)) {
-                var3.add(var20);
-            }
+            if (var1.rider != var18 && var1.vehicle != var18) {
+                Box var20 = ((Entity)var18.get(var19)).getCollisionShape();
+                if (var20 != null && var20.intersects(var2)) {
+                    var3.add(var20);
+                }
 
-            var20 = var1.getCollisionAgainstShape((Entity)var18.get(var19));
-            if (var20 != null && var20.intersects(var2)) {
-                var3.add(var20);
+                var20 = var1.getCollisionAgainstShape((Entity)var18.get(var19));
+                if (var20 != null && var20.intersects(var2)) {
+                    var3.add(var20);
+                }
             }
         }
 
@@ -1409,7 +1411,7 @@ public abstract class World implements WorldView {
 
         for (int var4 = 0; var4 < var3.size(); var4++) {
             Entity var5 = (Entity)var3.get(var4);
-            if (!var5.removed && var5.blocksBuilding && var5 != var2) {
+            if (!var5.removed && var5.blocksBuilding && var5 != var2 && (var2 == null || var2.vehicle != var5 && var2.rider != var5)) {
                 return false;
             }
         }

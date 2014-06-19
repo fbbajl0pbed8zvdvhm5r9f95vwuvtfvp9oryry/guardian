@@ -48,6 +48,8 @@ public class QuartzBlock extends Block {
                 case DOWN:
                     return this.defaultState().set(VARIANT, QuartzBlock__Variant.LINES_Y);
             }
+        } else if (var7 == QuartzBlock__Variant.CHISELED.getId()) {
+            return this.defaultState().set(VARIANT, QuartzBlock__Variant.CHISELED);
         }
 
         return this.defaultState();

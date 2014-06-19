@@ -456,6 +456,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             float var9 = var1.getYaw() * 360 / 256.0F;
             float var10 = var1.getPitch() * 360 / 256.0F;
             var2.lerpPositionAndAngles(var3, var5, var7, var9, var10, 3);
+            var2.onGround = var1.getOnGround();
         }
     }
 
@@ -481,6 +482,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             float var9 = var1.hasAngles() ? var1.getYaw() * 360 / 256.0F : var2.yaw;
             float var10 = var1.hasAngles() ? var1.getPitch() * 360 / 256.0F : var2.pitch;
             var2.lerpPositionAndAngles(var3, var5, var7, var9, var10, 3);
+            var2.onGround = var1.getOnGround();
         }
     }
 

@@ -5,6 +5,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Block__OffsetType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.texture.TextureUtil;
@@ -106,65 +107,60 @@ public class BlockModelRenderer extends BlockRenderer {
         double var5 = var2.getX();
         double var7 = var2.getY();
         double var9 = var2.getZ();
-        if (this.model.isOffset()) {
-            int var11 = var2.getX();
-            int var12 = var2.getZ();
-            long var13 = var11 * 3129871 ^ var12 * 116129781L;
-            var13 = var13 * var13 * 42317861L + var13 * 11L;
-            if (this.model.isOffsetX()) {
-                var5 += ((float)(var13 >> 16 & 15L) / 15.0F - 0.5) * 0.5;
-            }
-
-            if (this.model.isOffsetY()) {
-                var7 += ((float)(var13 >> 20 & 15L) / 15.0F - 1.0) * 0.2;
-            }
-
-            if (this.model.isOffsetZ()) {
-                var9 += ((float)(var13 >> 24 & 15L) / 15.0F - 0.5) * 0.5;
+        Block__OffsetType var11 = var1.getOffsetType();
+        if (var11 != Block__OffsetType.NONE) {
+            int var12 = var2.getX();
+            int var13 = var2.getZ();
+            long var14 = var12 * 3129871 ^ var13 * 116129781L;
+            var14 = var14 * var14 * 42317861L + var14 * 11L;
+            var5 += ((float)(var14 >> 16 & 15L) / 15.0F - 0.5) * 0.5;
+            var9 += ((float)(var14 >> 24 & 15L) / 15.0F - 0.5) * 0.5;
+            if (var11 == Block__OffsetType.XYZ) {
+                var7 += ((float)(var14 >> 20 & 15L) / 15.0F - 1.0) * 0.2;
             }
         }
 
-        for (BakedQuad var21 : this.model.getQuads(var3)) {
-            this.computeFaceShape(var1, var21.getVertices(), var21.getFace());
-            this.ambientOcclusionFace.compute(var1, var2, var21.getFace());
-            var4.vertices(var21.getVertices());
+        for (BakedQuad var22 : this.model.getQuads(var3)) {
+            this.computeFaceShape(var1, var22.getVertices(), var22.getFace());
+            this.ambientOcclusionFace.compute(var1, var2, var22.getFace());
+            var4.vertices(var22.getVertices());
             var4.position(
                 BlockModelRenderer__AmbientOcclusionFace.m_94429572(this.ambientOcclusionFace)[0],
                 BlockModelRenderer__AmbientOcclusionFace.m_94429572(this.ambientOcclusionFace)[1],
                 BlockModelRenderer__AmbientOcclusionFace.m_94429572(this.ambientOcclusionFace)[2],
                 BlockModelRenderer__AmbientOcclusionFace.m_94429572(this.ambientOcclusionFace)[3]
             );
-            if (var21.hasTint()) {
-                int var14 = var1.getColor(this.world, var2, var21.getTintIndex());
+            if (var22.hasTint()) {
+                int var15 = var1.getColor(this.world, var2, var22.getTintIndex());
                 if (GameRenderer.anaglyphEnabled) {
-                    var14 = TextureUtil.getAnaglyphColor(var14);
+                    var15 = TextureUtil.getAnaglyphColor(var15);
                 }
 
-                float var15 = (var14 >> 16 & 0xFF) / 255.0F;
-                float var16 = (var14 >> 8 & 0xFF) / 255.0F;
-                float var17 = (var14 & 0xFF) / 255.0F;
+                float var16 = (var15 >> 16 & 0xFF) / 255.0F;
+                float var17 = (var15 >> 8 & 0xFF) / 255.0F;
+                float var18 = (var15 & 0xFF) / 255.0F;
                 var4.multiplyColor(
-                    BlockModelRenderer__AmbientOcclusionFace.m_34117213(this.ambientOcclusionFace)[0] * var15,
-                    BlockModelRenderer__AmbientOcclusionFace.m_35158049(this.ambientOcclusionFace)[0] * var16,
-                    BlockModelRenderer__AmbientOcclusionFace.m_46870125(this.ambientOcclusionFace)[0] * var17,
+                    BlockModelRenderer__AmbientOcclusionFace.m_34117213(this.ambientOcclusionFace)[0] * var16,
+                    BlockModelRenderer__AmbientOcclusionFace.m_35158049(this.ambientOcclusionFace)[0] * var17,
+                    BlockModelRenderer__AmbientOcclusionFace.m_46870125(this.ambientOcclusionFace)[0] * var18,
                     4
                 );
                 var4.multiplyColor(
-                    BlockModelRenderer__AmbientOcclusionFace.m_34117213(this.ambientOcclusionFace)[1] * var15,
-                    BlockModelRenderer__AmbientOcclusionFace.m_35158049(this.ambientOcclusionFace)[1] * var16,
-                    BlockModelRenderer__AmbientOcclusionFace.m_46870125(this.ambientOcclusionFace)[1] * var17,
+                    BlockModelRenderer__AmbientOcclusionFace.m_34117213(this.ambientOcclusionFace)[1] * var16,
+                    BlockModelRenderer__AmbientOcclusionFace.m_35158049(this.ambientOcclusionFace)[1] * var17,
+                    BlockModelRenderer__AmbientOcclusionFace.m_46870125(this.ambientOcclusionFace)[1] * var18,
                     3
                 );
                 var4.multiplyColor(
-                    BlockModelRenderer__AmbientOcclusionFace.m_34117213(this.ambientOcclusionFace)[2] * var15,
-                    BlockModelRenderer__AmbientOcclusionFace.m_35158049(this.ambientOcclusionFace)[2] * var16,
-                    BlockModelRenderer__AmbientOcclusionFace.m_46870125(this.ambientOcclusionFace)[2] * var17,
+                    BlockModelRenderer__AmbientOcclusionFace.m_34117213(this.ambientOcclusionFace)[2] * var16,
+                    BlockModelRenderer__AmbientOcclusionFace.m_35158049(this.ambientOcclusionFace)[2] * var17,
+                    BlockModelRenderer__AmbientOcclusionFace.m_46870125(this.ambientOcclusionFace)[2] * var18,
                     2
                 );
                 var4.multiplyColor(
-                    BlockModelRenderer__AmbientOcclusionFace.m_34117213(this.ambientOcclusionFace)[3] * var15,
-                    BlockModelRenderer__AmbientOcclusionFace.m_35158049(this.ambientOcclusionFace)[3] * var16,
-                    BlockModelRenderer__AmbientOcclusionFace.m_46870125(this.ambientOcclusionFace)[3] * var17,
+                    BlockModelRenderer__AmbientOcclusionFace.m_34117213(this.ambientOcclusionFace)[3] * var16,
+                    BlockModelRenderer__AmbientOcclusionFace.m_35158049(this.ambientOcclusionFace)[3] * var17,
+                    BlockModelRenderer__AmbientOcclusionFace.m_46870125(this.ambientOcclusionFace)[3] * var18,
                     1
                 );
             } else {
@@ -264,45 +260,40 @@ public class BlockModelRenderer extends BlockRenderer {
         double var7 = var2.getX();
         double var9 = var2.getY();
         double var11 = var2.getZ();
-        if (this.model.isOffset()) {
-            int var13 = var2.getX();
-            int var14 = var2.getZ();
-            long var15 = var13 * 3129871 ^ var14 * 116129781L;
-            var15 = var15 * var15 * 42317861L + var15 * 11L;
-            if (this.model.isOffsetX()) {
-                var7 += ((float)(var15 >> 16 & 15L) / 15.0F - 0.5) * 0.5;
-            }
-
-            if (this.model.isOffsetY()) {
-                var9 += ((float)(var15 >> 20 & 15L) / 15.0F - 1.0) * 0.2;
-            }
-
-            if (this.model.isOffsetZ()) {
-                var11 += ((float)(var15 >> 24 & 15L) / 15.0F - 0.5) * 0.5;
+        Block__OffsetType var13 = var1.getOffsetType();
+        if (var13 != Block__OffsetType.NONE) {
+            int var14 = var2.getX();
+            int var15 = var2.getZ();
+            long var16 = var14 * 3129871 ^ var15 * 116129781L;
+            var16 = var16 * var16 * 42317861L + var16 * 11L;
+            var7 += ((float)(var16 >> 16 & 15L) / 15.0F - 0.5) * 0.5;
+            var11 += ((float)(var16 >> 24 & 15L) / 15.0F - 0.5) * 0.5;
+            if (var13 == Block__OffsetType.XYZ) {
+                var9 += ((float)(var16 >> 20 & 15L) / 15.0F - 1.0) * 0.2;
             }
         }
 
-        for (BakedQuad var23 : this.model.getQuads(var3)) {
+        for (BakedQuad var24 : this.model.getQuads(var3)) {
             if (var5) {
-                this.computeFaceShape(var1, var23.getVertices(), var23.getFace());
-                var4 = this.shapeState.get(0) ? var1.getLightColor(this.world, var2.offset(var23.getFace())) : var1.getLightColor(this.world, var2);
+                this.computeFaceShape(var1, var24.getVertices(), var24.getFace());
+                var4 = this.shapeState.get(0) ? var1.getLightColor(this.world, var2.offset(var24.getFace())) : var1.getLightColor(this.world, var2);
             }
 
-            var6.vertices(var23.getVertices());
+            var6.vertices(var24.getVertices());
             var6.position(var4, var4, var4, var4);
-            if (var23.hasTint()) {
-                int var16 = var1.getColor(this.world, var2, var23.getTintIndex());
+            if (var24.hasTint()) {
+                int var17 = var1.getColor(this.world, var2, var24.getTintIndex());
                 if (GameRenderer.anaglyphEnabled) {
-                    var16 = TextureUtil.getAnaglyphColor(var16);
+                    var17 = TextureUtil.getAnaglyphColor(var17);
                 }
 
-                float var17 = (var16 >> 16 & 0xFF) / 255.0F;
-                float var18 = (var16 >> 8 & 0xFF) / 255.0F;
-                float var19 = (var16 & 0xFF) / 255.0F;
-                var6.multiplyColor(var17, var18, var19, 4);
-                var6.multiplyColor(var17, var18, var19, 3);
-                var6.multiplyColor(var17, var18, var19, 2);
-                var6.multiplyColor(var17, var18, var19, 1);
+                float var18 = (var17 >> 16 & 0xFF) / 255.0F;
+                float var19 = (var17 >> 8 & 0xFF) / 255.0F;
+                float var20 = (var17 & 0xFF) / 255.0F;
+                var6.multiplyColor(var18, var19, var20, 4);
+                var6.multiplyColor(var18, var19, var20, 3);
+                var6.multiplyColor(var18, var19, var20, 2);
+                var6.multiplyColor(var18, var19, var20, 1);
             }
 
             var6.postPosition(var7, var9, var11);

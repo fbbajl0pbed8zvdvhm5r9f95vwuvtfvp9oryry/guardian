@@ -51,7 +51,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         DedicatedServer__97965498 var1 = new DedicatedServer__97965498(this, "Server console handler");
         var1.setDaemon(true);
         var1.start();
-        LOGGER.info("Starting minecraft server version 14w25a");
+        LOGGER.info("Starting minecraft server version 14w25b");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }

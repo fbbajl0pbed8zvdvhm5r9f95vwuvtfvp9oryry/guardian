@@ -35,9 +35,9 @@ public class ItemEntityRenderer extends EntityRenderer {
 
         boolean var12 = var9.isGui3d();
         int var13 = this.scaledStackSize(var10);
-        float var14 = 0.375F;
+        float var14 = 0.1875F;
         float var15 = MathHelper.sin((var1.getAge() + var8) / 10.0F + var1.bobOffset) * 0.1F + 0.1F;
-        GL11.glTranslatef((float)var2, (float)var4 + var15 + 0.375F, (float)var6);
+        GL11.glTranslatef((float)var2, (float)var4 + var15 + 0.1875F, (float)var6);
         if (var12 || this.dispatcher.options.fancyGraphics) {
             float var16 = ((var1.getAge() + var8) / 20.0F + var1.bobOffset) * (180.0F / (float)Math.PI);
             GL11.glRotatef(var16, 0.0F, 1.0F, 0.0F);

@@ -89,5 +89,11 @@ public abstract class FlowerBlock extends PlantBlock {
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, this.getTypeProperty());
     }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Block__OffsetType getOffsetType() {
+        return Block__OffsetType.XZ;
+    }
 }
 

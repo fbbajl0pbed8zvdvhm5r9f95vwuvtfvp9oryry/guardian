@@ -15,6 +15,7 @@ public class EntityTeleportS2CPacket implements Packet {
     private int z;
     private byte yaw;
     private byte pitch;
+    private boolean onGround;
 
     public EntityTeleportS2CPacket() {
     }
@@ -26,15 +27,17 @@ public class EntityTeleportS2CPacket implements Packet {
         this.z = MathHelper.floor(var1.z * 32.0);
         this.yaw = (byte)(var1.yaw * 256.0F / 360.0F);
         this.pitch = (byte)(var1.pitch * 256.0F / 360.0F);
+        this.onGround = var1.onGround;
     }
 
-    public EntityTeleportS2CPacket(int var1, int var2, int var3, int var4, byte var5, byte var6) {
+    public EntityTeleportS2CPacket(int var1, int var2, int var3, int var4, byte var5, byte var6, boolean var7) {
         this.id = var1;
         this.x = var2;
         this.y = var3;
         this.z = var4;
         this.yaw = var5;
         this.pitch = var6;
+        this.onGround = var7;
     }
 
     @Override
@@ -45,6 +48,7 @@ public class EntityTeleportS2CPacket implements Packet {
         this.z = var1.readInt();
         this.yaw = var1.readByte();
         this.pitch = var1.readByte();
+        this.onGround = var1.readBoolean();
     }
 
     @Override
@@ -55,6 +59,7 @@ public class EntityTeleportS2CPacket implements Packet {
         var1.writeInt(this.z);
         var1.writeByte(this.yaw);
         var1.writeByte(this.pitch);
+        var1.writeBoolean(this.onGround);
     }
 
     public void handle(ClientPlayPacketHandler var1) {
@@ -89,6 +94,11 @@ public class EntityTeleportS2CPacket implements Packet {
     @Environment(EnvType.CLIENT)
     public byte getPitch() {
         return this.pitch;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean getOnGround() {
+        return this.onGround;
     }
 }
 

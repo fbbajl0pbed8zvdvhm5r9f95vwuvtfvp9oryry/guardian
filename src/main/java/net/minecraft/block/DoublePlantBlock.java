@@ -274,5 +274,11 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, HALF, FACING, VARIANT);
     }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Block__OffsetType getOffsetType() {
+        return Block__OffsetType.XZ;
+    }
 }
 

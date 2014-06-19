@@ -19,6 +19,7 @@ import net.minecraft.world.gen.Generator;
 import net.minecraft.world.gen.feature.DungeonFeature;
 import net.minecraft.world.gen.feature.LakeFeature;
 import net.minecraft.world.gen.structure.MineshaftStructure;
+import net.minecraft.world.gen.structure.OceanMonumentStructure;
 import net.minecraft.world.gen.structure.StrongholdStructure;
 import net.minecraft.world.gen.structure.StructureFeature;
 import net.minecraft.world.gen.structure.TempleStructure;
@@ -61,6 +62,10 @@ public class FlatChunkGenerator implements ChunkSource {
 
             if (var6.containsKey("stronghold")) {
                 this.structures.add(new StrongholdStructure((Map)var6.get("stronghold")));
+            }
+
+            if (var6.containsKey("oceanmonument")) {
+                this.structures.add(new OceanMonumentStructure((Map)var6.get("oceanmonument")));
             }
         }
 

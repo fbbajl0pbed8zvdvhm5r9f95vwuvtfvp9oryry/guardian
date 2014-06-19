@@ -3,9 +3,12 @@ package net.minecraft.world.gen.structure;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
+import java.util.Map.Entry;
 import net.minecraft.entity.living.mob.monster.GuardianEntity;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biome__SpawnEntry;
 
@@ -14,6 +17,21 @@ public class OceanMonumentStructure extends StructureFeature {
     private int separation = 5;
     public static final List VALID_BIOMES = Arrays.asList(Biome.OCEAN, Biome.DEEP_OCEAN, Biome.RIVER, Biome.FROZEN_OCEAN, Biome.FROZEN_RIVER);
     private static final List SPAWN_ENTRIES = new ArrayList();
+
+    public OceanMonumentStructure() {
+    }
+
+    public OceanMonumentStructure(Map var1) {
+        this();
+
+        for (Entry var3 : var1.entrySet()) {
+            if (((String)var3.getKey()).equals("spacing")) {
+                this.spacing = MathHelper.parseInt((String)var3.getValue(), this.spacing, 1);
+            } else if (((String)var3.getKey()).equals("separation")) {
+                this.separation = MathHelper.parseInt((String)var3.getValue(), this.separation, 1);
+            }
+        }
+    }
 
     @Override
     public String getName() {

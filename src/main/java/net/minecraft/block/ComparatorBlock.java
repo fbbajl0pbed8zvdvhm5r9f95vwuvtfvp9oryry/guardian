@@ -155,7 +155,7 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
             return false;
         }
 
-        var3 = var3.set(POWERED, true).next(MODE);
+        var3 = var3.next(MODE);
         var1.playSound(
             var2.getX() + 0.5, var2.getY() + 0.5, var2.getZ() + 0.5, "random.click", 0.3F, var3.get(MODE) == ComparatorBlock__Mode.SUBTRACT ? 0.55F : 0.5F
         );

@@ -12,6 +12,7 @@ import net.minecraft.client.resource.model.ItemModelProvider;
 import net.minecraft.client.resource.model.ModelManager;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 
 @Environment(EnvType.CLIENT)
 public class ItemModelShaper {
@@ -27,6 +28,10 @@ public class ItemModelShaper {
     public TextureAtlasSprite getParticleIcon(Item var1, int var2) {
         BakedModel var3 = this.getModel(var1, var2);
         if (var3 == null) {
+            if (var1 == Items.POTION) {
+                return this.manager.getBlocksAtlas().getSprite("minecraft:items/potion_bottle_splash");
+            }
+
             var3 = this.manager.getMissingModel();
         }
 

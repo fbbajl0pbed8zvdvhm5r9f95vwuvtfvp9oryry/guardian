@@ -34,22 +34,6 @@ public class BakedModel {
         return this.gui3d;
     }
 
-    public boolean isOffset() {
-        return false;
-    }
-
-    public boolean isOffsetX() {
-        return false;
-    }
-
-    public boolean isOffsetY() {
-        return false;
-    }
-
-    public boolean isOffsetZ() {
-        return false;
-    }
-
     public TextureAtlasSprite getParticleIcon() {
         return this.particleIcon;
     }

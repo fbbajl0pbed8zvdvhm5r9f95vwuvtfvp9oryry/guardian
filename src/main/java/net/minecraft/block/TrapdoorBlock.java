@@ -123,18 +123,18 @@ public class TrapdoorBlock extends Block {
     @Override
     public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
         if (!var1.isClient) {
-            BlockPos var5 = var2.offset((Direction)var3.get(FACING));
+            BlockPos var5 = var2.offset(((Direction)var3.get(FACING)).getOpposite());
             if (!canBePlacedOn(var1.getBlock(var5))) {
                 var1.removeBlock(var2);
                 this.dropItems(var1, var2, var3, 0);
-            }
-
-            boolean var6 = var1.hasNeighborSignal(var2);
-            if (var6 || var4.isSignalSource()) {
-                boolean var7 = (Boolean)var3.get(OPEN);
-                if (var7 != var6) {
-                    var1.setBlockState(var2, var3.set(OPEN, var6), 2);
-                    var1.doEvent(null, 1003, var2, 0);
+            } else {
+                boolean var6 = var1.hasNeighborSignal(var2);
+                if (var6 || var4.isSignalSource()) {
+                    boolean var7 = (Boolean)var3.get(OPEN);
+                    if (var7 != var6) {
+                        var1.setBlockState(var2, var3.set(OPEN, var6), 2);
+                        var1.doEvent(null, 1003, var2, 0);
+                    }
                 }
             }
         }

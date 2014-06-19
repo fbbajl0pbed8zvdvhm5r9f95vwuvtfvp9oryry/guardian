@@ -501,18 +501,22 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     public boolean canSpawn() {
+        return true;
+    }
+
+    public boolean isUnobstructed() {
         return this.world.isUnobstructed(this.getShape(), this)
             && this.world.getCollisions(this, this.getShape()).isEmpty()
             && (this.getSpawnEnvironment() == MobEntity__SpawnEnvironment.IN_WATER || !this.world.containsLiquid(this.getShape()));
     }
 
+    public int getLimitPerChunk() {
+        return 4;
+    }
+
     @Environment(EnvType.CLIENT)
     public float getShadowScale() {
         return 1.0F;
-    }
-
-    public int getLimitPerChunk() {
-        return 4;
     }
 
     @Override

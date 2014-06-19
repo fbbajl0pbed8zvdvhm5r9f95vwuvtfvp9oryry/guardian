@@ -156,6 +156,7 @@ public class DispenserBlock extends BlockWithBlockEntity {
 
     @Override
     public void onPlaced(World var1, BlockPos var2, BlockState var3, LivingEntity var4, ItemStack var5) {
+        var1.setBlockState(var2, var3.set(FACING, PistonBaseBlock.getFacingForPlacement(var1, var2, var4)), 2);
         if (var5.hasCustomHoverName()) {
             ((DispenserBlockEntity)var1.getBlockEntity(var2)).setCustomName(var5.getHoverName());
         }

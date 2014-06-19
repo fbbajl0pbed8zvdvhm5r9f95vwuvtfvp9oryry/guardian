@@ -31,62 +31,77 @@ public class PlayerTabOverlay extends GuiElement {
         ClientPlayNetworkHandler var4 = this.minecraft.player.networkHandler;
         List var5 = PLAYER_ORDERING.sortedCopy(var4.getOnlinePlayers());
         int var6 = 0;
+        int var7 = 0;
 
-        for (PlayerInfo var8 : var5) {
-            String var9 = var8.getProfile().getName();
-            Team var10 = var8.getTeam();
-            int var11 = this.minecraft.textRenderer.getWidth(Team.getMemberDisplayName(var10, var9));
-            var6 = Math.max(var6, var11);
+        for (PlayerInfo var9 : var5) {
+            String var10 = var9.getProfile().getName();
+            Team var11 = var9.getTeam();
+            int var12 = this.minecraft.textRenderer.getWidth(Team.getMemberDisplayName(var11, var10));
+            var6 = Math.max(var6, var12);
+            if (var3 != null && var3.getRenderType() != ScoreboardCriterion__RenderType.HEARTS) {
+                var12 = this.minecraft.textRenderer.getWidth(" " + var2.getScore(var10, var3).get());
+                var7 = Math.max(var7, var12);
+            }
         }
 
-        int var24 = var5.size();
-        int var25 = var24;
+        int var25 = var5.size();
+        int var26 = var25;
 
-        int var26;
-        for (var26 = 1; var25 > 20; var25 = (var24 + var26 - 1) / var26) {
-            var26++;
+        int var27;
+        for (var27 = 1; var26 > 20; var26 = (var25 + var27 - 1) / var27) {
+            var27++;
         }
 
-        int var27 = var3 != null && var3.getRenderType() == ScoreboardCriterion__RenderType.HEARTS ? 90 : 0;
-        int var28 = Math.min(var26 * (9 + var6 + var27 + 13), var1 - 50) / var26;
-        int var12 = var1 / 2 - (var28 * var26 + (var26 - 1) * 5) / 2;
-        byte var13 = 10;
-        fill(var12 - 1, var13 - 1, var12 + var28 * var26 + (var26 - 1) * 5, var13 + 9 * var25, Integer.MIN_VALUE);
+        int var28;
+        if (var3 != null) {
+            if (var3.getRenderType() == ScoreboardCriterion__RenderType.HEARTS) {
+                var28 = 90;
+            } else {
+                var28 = var7;
+            }
+        } else {
+            var28 = 0;
+        }
 
-        for (int var14 = 0; var14 < var24; var14++) {
-            int var15 = var14 / var25;
-            int var16 = var14 % var25;
-            int var17 = var12 + var15 * var28 + var15 * 5;
-            int var18 = var13 + var16 * 9;
-            fill(var17, var18, var17 + var28 - 1, var18 + 8, 553648127);
+        int var30 = Math.min(var27 * (9 + var6 + var28 + 13), var1 - 50) / var27;
+        int var13 = var1 / 2 - (var30 * var27 + (var27 - 1) * 5) / 2;
+        byte var14 = 10;
+        fill(var13 - 1, var14 - 1, var13 + var30 * var27 + (var27 - 1) * 5, var14 + 9 * var26, Integer.MIN_VALUE);
+
+        for (int var15 = 0; var15 < var25; var15++) {
+            int var16 = var15 / var26;
+            int var17 = var15 % var26;
+            int var18 = var13 + var16 * var30 + var16 * 5;
+            int var19 = var14 + var17 * 9;
+            fill(var18, var19, var18 + var30 - 1, var19 + 8, 553648127);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             GL11.glEnable(3008);
             GL11.glEnable(3042);
             GLX.blendFuncSeparate(770, 771, 1, 0);
-            if (var14 < var5.size()) {
-                PlayerInfo var19 = (PlayerInfo)var5.get(var14);
-                Team var20 = var19.getTeam();
-                String var21 = var19.getProfile().getName();
-                this.minecraft.getTextureManager().bind(var19.getSkinTexture());
-                GuiElement.drawTexture(var17, var18, 8.0F, 8.0F, 8, 8, 8, 8, 64.0F, 64.0F);
-                GuiElement.drawTexture(var17, var18, 40.0F, 8.0F, 8, 8, 8, 8, 64.0F, 64.0F);
-                if (var19.getGameMode() == WorldSettings__GameMode.SPECTATOR) {
-                    var21 = Formatting.ITALIC + var21;
-                    this.minecraft.textRenderer.drawWithShadow(var21, var17 + 9, var18, -1862270977);
+            if (var15 < var5.size()) {
+                PlayerInfo var20 = (PlayerInfo)var5.get(var15);
+                Team var21 = var20.getTeam();
+                String var22 = var20.getProfile().getName();
+                this.minecraft.getTextureManager().bind(var20.getSkinTexture());
+                GuiElement.drawTexture(var18, var19, 8.0F, 8.0F, 8, 8, 8, 8, 64.0F, 64.0F);
+                GuiElement.drawTexture(var18, var19, 40.0F, 8.0F, 8, 8, 8, 8, 64.0F, 64.0F);
+                if (var20.getGameMode() == WorldSettings__GameMode.SPECTATOR) {
+                    var22 = Formatting.ITALIC + var22;
+                    this.minecraft.textRenderer.drawWithShadow(var22, var18 + 9, var19, -1862270977);
                 } else {
-                    var21 = Team.getMemberDisplayName(var20, var21);
-                    this.minecraft.textRenderer.drawWithShadow(var21, var17 + 9, var18, -1);
+                    var22 = Team.getMemberDisplayName(var21, var22);
+                    this.minecraft.textRenderer.drawWithShadow(var22, var18 + 9, var19, -1);
                 }
 
-                if (var3 != null && var19.getGameMode() != WorldSettings__GameMode.SPECTATOR) {
-                    int var22 = 9 + var17 + var6 + 1;
-                    int var23 = var17 + var28 - 12 - 1;
-                    if (var23 - var22 > 5) {
-                        this.renderDisplayScore(var3, var18, var19.getProfile().getName(), var22, var23);
+                if (var3 != null && var20.getGameMode() != WorldSettings__GameMode.SPECTATOR) {
+                    int var23 = 9 + var18 + var6 + 1;
+                    int var24 = var18 + var30 - 12 - 1;
+                    if (var24 - var23 > 5) {
+                        this.renderDisplayScore(var3, var19, var20.getProfile().getName(), var23, var24);
                     }
                 }
 
-                this.renderPing(var28, var17, var18, var19);
+                this.renderPing(var30, var18, var19, var20);
             }
         }
     }

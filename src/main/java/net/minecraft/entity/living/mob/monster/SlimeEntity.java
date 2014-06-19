@@ -23,6 +23,7 @@ public class SlimeEntity extends MobEntity implements Monster {
     public float targetStretch;
     public float stretch;
     public float lastStretch;
+    private boolean wasOnGround;
 
     public SlimeEntity(World var1) {
         super(var1);
@@ -58,6 +59,7 @@ public class SlimeEntity extends MobEntity implements Monster {
     public void writeCustomNbt(NbtCompound var1) {
         super.writeCustomNbt(var1);
         var1.putInt("Size", this.getSize() - 1);
+        var1.putBoolean("wasOnGround", this.wasOnGround);
     }
 
     @Override
@@ -69,6 +71,7 @@ public class SlimeEntity extends MobEntity implements Monster {
         }
 
         this.setSize(var2 + 1);
+        this.wasOnGround = var1.getBoolean("wasOnGround");
     }
 
     protected ParticleType getParticleType() {
@@ -87,20 +90,19 @@ public class SlimeEntity extends MobEntity implements Monster {
 
         this.stretch = this.stretch + (this.targetStretch - this.stretch) * 0.5F;
         this.lastStretch = this.stretch;
-        boolean var1 = this.onGround;
         super.tick();
-        if (this.onGround && !var1) {
-            int var2 = this.getSize();
+        if (this.onGround && !this.wasOnGround) {
+            int var1 = this.getSize();
 
-            for (int var3 = 0; var3 < var2 * 8; var3++) {
-                float var4 = this.random.nextFloat() * (float) Math.PI * 2.0F;
-                float var5 = this.random.nextFloat() * 0.5F + 0.5F;
-                float var6 = MathHelper.sin(var4) * var2 * 0.5F * var5;
-                float var7 = MathHelper.cos(var4) * var2 * 0.5F * var5;
+            for (int var2 = 0; var2 < var1 * 8; var2++) {
+                float var3 = this.random.nextFloat() * (float) Math.PI * 2.0F;
+                float var4 = this.random.nextFloat() * 0.5F + 0.5F;
+                float var5 = MathHelper.sin(var3) * var1 * 0.5F * var4;
+                float var6 = MathHelper.cos(var3) * var1 * 0.5F * var4;
                 World var10000 = this.world;
                 ParticleType var10001 = this.getParticleType();
-                double var10002 = this.x + var6;
-                double var10004 = this.z + var7;
+                double var10002 = this.x + var5;
+                double var10004 = this.z + var6;
                 var10000.addParticle(var10001, var10002, this.getShape().minY, var10004, 0.0, 0.0, 0.0);
             }
 
@@ -109,10 +111,11 @@ public class SlimeEntity extends MobEntity implements Monster {
             }
 
             this.targetStretch = -0.5F;
-        } else if (!this.onGround && var1) {
+        } else if (!this.onGround && this.wasOnGround) {
             this.targetStretch = 1.0F;
         }
 
+        this.wasOnGround = this.onGround;
         this.updateStretch();
     }
 

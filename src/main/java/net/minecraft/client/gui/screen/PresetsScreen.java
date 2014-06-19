@@ -161,8 +161,8 @@ public class PresetsScreen extends Screen {
         addFlatWorldPreset(
             "Water World",
             Items.WATER_BUCKET,
-            Biome.PLAINS,
-            Arrays.asList("village", "biome_1"),
+            Biome.DEEP_OCEAN,
+            Arrays.asList("biome_1", "oceanmonument"),
             new FlatWorldLayer(90, Blocks.WATER),
             new FlatWorldLayer(5, Blocks.SAND),
             new FlatWorldLayer(5, Blocks.DIRT),

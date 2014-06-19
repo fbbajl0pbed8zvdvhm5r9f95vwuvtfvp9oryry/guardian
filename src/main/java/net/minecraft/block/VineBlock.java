@@ -341,7 +341,7 @@ public class VineBlock extends Block {
 
     @Override
     public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        return var3.getAxis().isHorizontal() ? this.defaultState().set(getPropertyForDirection(var3), true) : this.defaultState();
+        return var3.getAxis().isHorizontal() ? this.defaultState().set(getPropertyForDirection(var3.getOpposite()), true) : this.defaultState();
     }
 
     @Override

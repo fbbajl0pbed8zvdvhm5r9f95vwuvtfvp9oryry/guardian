@@ -23,6 +23,7 @@ import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.client.render.model.block.BlockElement;
 import net.minecraft.client.render.model.block.BlockElementFace;
 import net.minecraft.client.render.model.block.BlockModel;
@@ -246,7 +247,7 @@ public class ModelBakery {
     private void loadItemModels() {
         for (Item var2 : Item.REGISTRY) {
             Block var3 = Block.byItem(var2);
-            if (var3 != null && var3.getRenderType() != 3) {
+            if (var3 != null && var3.getRenderType() != 3 && var3 != Blocks.BARRIER) {
                 LOGGER.debug("Skipping: " + Block.REGISTRY.getKey(var3) + " because it is special");
             } else {
                 for (String var6 : var2.getModelDefinitions()) {

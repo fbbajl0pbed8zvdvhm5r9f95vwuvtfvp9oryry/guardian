@@ -63,9 +63,14 @@ public class BlockModelShaper {
     public BakedModel getModel(Block var1, int var2, WorldView var3, BlockPos var4) {
         BakedModel var5 = (BakedModel)this.modelCache.get(this.getReference(var1, var2));
         if (var5 == null && var3 != null && var4 != null) {
+            BlockModelProvider var7 = (BlockModelProvider)this.providers.get(var1);
+            if (var7 != null) {
+                var5 = this.manager.getModel(var7.provide(var3, var4));
+            }
+        } else if (var3 == null || var4 == null) {
             BlockModelProvider var6 = (BlockModelProvider)this.providers.get(var1);
             if (var6 != null) {
-                var5 = this.manager.getModel(var6.provide(var3, var4));
+                var5 = this.manager.getModel(var6.provide());
             }
         }
 

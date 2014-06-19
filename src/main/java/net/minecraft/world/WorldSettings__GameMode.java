@@ -55,7 +55,6 @@ public enum WorldSettings__GameMode {
         return this == CREATIVE;
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean isSurvival() {
         return this == SURVIVAL || this == ADVENTURE;
     }

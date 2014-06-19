@@ -85,12 +85,11 @@ public class ItemInHandLayer implements EntityRenderLayer {
                 GL11.glRotatef(-100.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
             } else {
-                GL11.glTranslatef(0.25F, 0.1875F, -0.1875F);
+                GL11.glTranslatef(0.0F, 0.1875F, -0.375F);
                 float var18 = 0.375F;
                 GL11.glScalef(var18, var18, var18);
-                GL11.glRotatef(60.0F, 0.0F, 0.0F, 1.0F);
-                GL11.glRotatef(-90.0F, 1.0F, 0.0F, 0.0F);
-                GL11.glRotatef(20.0F, 0.0F, 0.0F, 1.0F);
+                GL11.glRotatef(190.0F, 1.0F, 0.0F, 0.0F);
+                GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
             }
 
             var13.getItemInHandRenderer().render(var1, var9);
