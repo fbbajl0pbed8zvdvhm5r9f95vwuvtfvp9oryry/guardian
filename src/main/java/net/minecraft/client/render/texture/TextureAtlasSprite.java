@@ -223,7 +223,6 @@ public class TextureAtlasSprite {
                 throw new RuntimeException("broken aspect ratio and not an animation");
             }
 
-            this.interpolateColor(var5);
             this.frames.add(var5);
         } else {
             int var11 = var4 / var3;
@@ -273,35 +272,6 @@ public class TextureAtlasSprite {
         }
 
         this.setFrames(var2);
-    }
-
-    private void interpolateColor(int[][] var1) {
-        int[] var2 = var1[0];
-        int var3 = 0;
-        int var4 = 0;
-        int var5 = 0;
-        int var6 = 0;
-
-        for (int var7 = 0; var7 < var2.length; var7++) {
-            if ((var2[var7] & 0xFF000000) != 0) {
-                var4 += var2[var7] >> 16 & 0xFF;
-                var5 += var2[var7] >> 8 & 0xFF;
-                var6 += var2[var7] >> 0 & 0xFF;
-                var3++;
-            }
-        }
-
-        if (var3 != 0) {
-            var4 /= var3;
-            var5 /= var3;
-            var6 /= var3;
-
-            for (int var11 = 0; var11 < var2.length; var11++) {
-                if ((var2[var11] & 0xFF000000) == 0) {
-                    var2[var11] = var4 << 16 | var5 << 8 | var6;
-                }
-            }
-        }
     }
 
     private void expandFrames(int var1) {

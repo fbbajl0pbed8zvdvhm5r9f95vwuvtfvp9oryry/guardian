@@ -537,6 +537,7 @@ public class StairsBlock extends Block {
     @Override
     public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
         BlockState var9 = super.getPlacementState(var1, var2, var3, var4, var5, var6, var7, var8);
+        var9 = var9.set(FACING, var8.getHorizontalFacing());
         return var3 != Direction.DOWN && (var3 == Direction.UP || !(var5 > 0.5))
             ? var9.set(HALF, StairsBlock__Half.BOTTOM)
             : var9.set(HALF, StairsBlock__Half.TOP);

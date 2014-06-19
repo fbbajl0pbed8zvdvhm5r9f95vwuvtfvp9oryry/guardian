@@ -9,7 +9,7 @@ class GuardianEntity__3263810 implements Predicate {
     }
 
     public boolean apply(ServerPlayerEntity var1) {
-        return this.f_8610776.squaredDistanceTo(var1) < 2500.0;
+        return this.f_8610776.squaredDistanceTo(var1) < 2500.0 && var1.interactionManager.isSurvival();
     }
 }
 

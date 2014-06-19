@@ -119,6 +119,7 @@ public class ItemRenderer implements ResourceReloadListener {
     }
 
     private void renderEnchantmentGlint(ItemStack var1, BakedModel var2) {
+        GL11.glDepthMask(false);
         GL11.glDepthFunc(514);
         GL11.glDisable(2896);
         GL11.glBlendFunc(768, 1);
@@ -147,6 +148,8 @@ public class ItemRenderer implements ResourceReloadListener {
         GL11.glBlendFunc(770, 771);
         GL11.glEnable(2896);
         GL11.glDepthFunc(515);
+        GL11.glDepthMask(true);
+        this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
     }
 
     private void renderQuads(List var1, ItemStack var2, float var3, float var4, float var5) {
@@ -261,7 +264,6 @@ public class ItemRenderer implements ResourceReloadListener {
         BakedModel var4 = this.modelShaper.getModel(var1);
         GL11.glPushMatrix();
         this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
-        TextureUtil.updateTextureFilter(false, false);
         GL11.glEnable(32826);
         GL11.glEnable(3008);
         GL11.glAlphaFunc(516, 0.1F);
@@ -273,8 +275,6 @@ public class ItemRenderer implements ResourceReloadListener {
         GL11.glDisable(3008);
         GL11.glDisable(32826);
         GL11.glDisable(2896);
-        this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
-        TextureUtil.resetTextureFilter();
         GL11.glPopMatrix();
     }
 
@@ -836,7 +836,7 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Items.PRISMARINE_SHARD, "prismarine_shard");
         this.registerModel(Items.PRISMARINE_CRYSTALS, "prismarine_crystals");
         this.modelShaper.register(Items.ENCHANTED_BOOK, new ItemRenderer__7501962(this));
-        this.registerModel(Items.FILLED_MAP, "filled_map");
+        this.modelShaper.register(Items.FILLED_MAP, new ItemRenderer__9680141(this));
         this.registerModel(Blocks.COMMAND_BLOCK, "command_block");
         this.registerModel(Items.FIREWORKS, "fireworks");
         this.registerModel(Items.COMMAND_BLOCK_MINECART, "command_block_minecart");
@@ -845,6 +845,7 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Items.WRITTEN_BOOK, "written_book");
         this.registerModel(Blocks.BROWN_MUSHROOM_BLOCK, MushroomBlock__Variant.ALL_INSIDE.getId(), "brown_mushroom_block");
         this.registerModel(Blocks.RED_MUSHROOM_BLOCK, MushroomBlock__Variant.ALL_INSIDE.getId(), "red_mushroom_block");
+        this.registerModel(Blocks.DRAGON_EGG, "dragon_egg");
     }
 
     @Override

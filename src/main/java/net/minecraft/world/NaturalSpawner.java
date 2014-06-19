@@ -10,7 +10,6 @@ import net.minecraft.entity.EntityData;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.MobEntity__SpawnEnvironment;
-import net.minecraft.entity.living.mob.monster.SlimeEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.WeightedPicker;
@@ -62,7 +61,7 @@ public final class NaturalSpawner {
                 int var42 = var1.getEntityCount(var41.getType());
                 int var43 = var41.getCap() * var5 / MOB_CAPACITY_CHUNK_AREA;
                 if (var42 <= var43) {
-                    label128:
+                    label126:
                     for (ChunkPos var15 : this.mobSpawningChunks) {
                         BlockPos var16 = getRandomPosInChunk(var1, var15.x, var15.z);
                         int var17 = var16.getX();
@@ -105,17 +104,15 @@ public final class NaturalSpawner {
 
                                         if (isValidSpawnPos(var33.getSpawnEnvironment(), var1, var30)) {
                                             var33.setPositionAndAngles(var31, var24, var32, var1.random.nextFloat() * 360.0F, 0.0F);
-                                            if (var33.canSpawn()) {
-                                                var21++;
-                                                var1.addEntity(var33);
+                                            if (var33.canSpawn() && var33.isUnobstructed()) {
                                                 var28 = var33.initialize(var1.getLocalDifficulty(new BlockPos(var33)), var28);
-                                                if (var33 instanceof SlimeEntity && !var33.canSpawn()) {
-                                                    var1.removeEntity(var33);
-                                                    continue label128;
+                                                if (var33.isUnobstructed()) {
+                                                    var21++;
+                                                    var1.addEntity(var33);
                                                 }
 
                                                 if (var21 >= var33.getLimitPerChunk()) {
-                                                    continue label128;
+                                                    continue label126;
                                                 }
                                             }
 

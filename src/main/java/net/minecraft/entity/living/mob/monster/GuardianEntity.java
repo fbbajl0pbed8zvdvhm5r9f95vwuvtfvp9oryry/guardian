@@ -415,7 +415,7 @@ public class GuardianEntity extends MonsterEntity {
 
     @Override
     public boolean takeDamage(DamageSource var1, float var2) {
-        if (!this.isMoving() && var1.getSource() instanceof LivingEntity) {
+        if (!this.isMoving() && !var1.getMagic() && var1.getSource() instanceof LivingEntity) {
             LivingEntity var3 = (LivingEntity)var1.getSource();
             var3.takeDamage(DamageSource.thorns(this), 2.0F);
             var3.playSound("damage.thorns", 0.5F, 1.0F);

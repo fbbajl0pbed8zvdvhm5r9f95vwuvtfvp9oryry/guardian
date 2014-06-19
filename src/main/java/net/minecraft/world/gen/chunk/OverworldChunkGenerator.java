@@ -452,11 +452,17 @@ public class OverworldChunkGenerator implements ChunkSource {
     @Override
     public List getSpawnEntries(MobCategory var1, BlockPos var2) {
         Biome var3 = this.world.getBiome(var2);
-        if (var1 == MobCategory.MONSTER && this.witchHut.isWitchHut(var2)) {
-            return this.witchHut.getSpawnEntries();
-        } else {
-            return var1 == MobCategory.MONSTER && this.oceanMonument.isInsideBounds(var2) ? this.oceanMonument.getSpawnEntries() : var3.getSpawnEntries(var1);
+        if (this.placeStructures) {
+            if (var1 == MobCategory.MONSTER && this.witchHut.isWitchHut(var2)) {
+                return this.witchHut.getSpawnEntries();
+            }
+
+            if (var1 == MobCategory.MONSTER && this.options.useMonuments && this.oceanMonument.isInsideBounds(var2)) {
+                return this.oceanMonument.getSpawnEntries();
+            }
         }
+
+        return var3.getSpawnEntries(var1);
     }
 
     @Override

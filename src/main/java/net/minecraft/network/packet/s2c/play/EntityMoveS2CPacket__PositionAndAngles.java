@@ -7,13 +7,14 @@ public class EntityMoveS2CPacket__PositionAndAngles extends EntityMoveS2CPacket 
         this.hasAngles = true;
     }
 
-    public EntityMoveS2CPacket__PositionAndAngles(int var1, byte var2, byte var3, byte var4, byte var5, byte var6) {
+    public EntityMoveS2CPacket__PositionAndAngles(int var1, byte var2, byte var3, byte var4, byte var5, byte var6, boolean var7) {
         super(var1);
         this.dx = var2;
         this.dy = var3;
         this.dz = var4;
         this.yaw = var5;
         this.pitch = var6;
+        this.onGround = var7;
         this.hasAngles = true;
     }
 
@@ -25,6 +26,7 @@ public class EntityMoveS2CPacket__PositionAndAngles extends EntityMoveS2CPacket 
         this.dz = var1.readByte();
         this.yaw = var1.readByte();
         this.pitch = var1.readByte();
+        this.onGround = var1.readBoolean();
     }
 
     @Override
@@ -35,6 +37,7 @@ public class EntityMoveS2CPacket__PositionAndAngles extends EntityMoveS2CPacket 
         var1.writeByte(this.dz);
         var1.writeByte(this.yaw);
         var1.writeByte(this.pitch);
+        var1.writeBoolean(this.onGround);
     }
 }
 

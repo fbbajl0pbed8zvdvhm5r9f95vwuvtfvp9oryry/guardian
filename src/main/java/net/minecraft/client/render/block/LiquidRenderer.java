@@ -18,6 +18,10 @@ public class LiquidRenderer extends BlockRenderer {
     private TextureAtlasSprite[] waterSprites = new TextureAtlasSprite[2];
 
     public LiquidRenderer() {
+        this.reload();
+    }
+
+    protected void reload() {
         TextureAtlas var1 = this.minecraft.getBlocksAtlas();
         this.lavaSprites[0] = var1.getSprite("minecraft:blocks/lava_still");
         this.lavaSprites[1] = var1.getSprite("minecraft:blocks/lava_flow");

@@ -125,7 +125,9 @@ public class FurnaceBlock extends BlockWithBlockEntity {
         ignoreBlockRemoval = true;
         if (var0) {
             var1.setBlockState(var2, Blocks.LIT_FURNACE.defaultState().set(FACING, var3.get(FACING)), 3);
+            var1.setBlockState(var2, Blocks.LIT_FURNACE.defaultState().set(FACING, var3.get(FACING)), 3);
         } else {
+            var1.setBlockState(var2, Blocks.FURNACE.defaultState().set(FACING, var3.get(FACING)), 3);
             var1.setBlockState(var2, Blocks.FURNACE.defaultState().set(FACING, var3.get(FACING)), 3);
         }
 

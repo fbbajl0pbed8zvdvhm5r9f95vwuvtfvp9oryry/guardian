@@ -3,8 +3,10 @@ package net.minecraft.block;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.EnumProperty;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public abstract class AbstractLogBlock extends AxisBlock {
@@ -38,6 +40,11 @@ public abstract class AbstractLogBlock extends AxisBlock {
                 }
             }
         }
+    }
+
+    @Override
+    public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
+        return super.getPlacementState(var1, var2, var3, var4, var5, var6, var7, var8).set(LOG_AXIS, AbstractLogBlock__LogAxis.byAxis(var3.getAxis()));
     }
 }
 

@@ -35,7 +35,7 @@ class ConnectScreen__8187103 extends Thread {
                 .setListener(
                     new ClientLoginNetworkHandler(ConnectScreen.m_5694642(this.f_1948672), this.f_1948672.minecraft, ConnectScreen.m_1715090(this.f_1948672))
                 );
-            ConnectScreen.m_5694642(this.f_1948672).send(new HandshakeC2SPacket(21, this.f_8502802, this.f_4514367, NetworkProtocol.LOGIN));
+            ConnectScreen.m_5694642(this.f_1948672).send(new HandshakeC2SPacket(22, this.f_8502802, this.f_4514367, NetworkProtocol.LOGIN));
             ConnectScreen.m_5694642(this.f_1948672).send(new HelloC2SPacket(this.f_1948672.minecraft.getSession().getProfile()));
         } catch (UnknownHostException var5) {
             if (ConnectScreen.m_1002123(this.f_1948672)) {

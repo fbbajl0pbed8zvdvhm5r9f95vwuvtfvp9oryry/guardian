@@ -69,7 +69,7 @@ public class EndPortalFrameBlock extends Block {
 
     @Override
     public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        return this.defaultState().set(FACING, var8.getHorizontalFacing());
+        return this.defaultState().set(FACING, var8.getHorizontalFacing().getOpposite());
     }
 
     @Override

@@ -413,7 +413,7 @@ public class ItemInHandRenderer {
 
         for (int var4 = 0; var4 < 2; var4++) {
             GL11.glPushMatrix();
-            TextureAtlasSprite var5 = this.minecraft.getBlocksAtlas().getSprite("minecraft:fire_layer_1");
+            TextureAtlasSprite var5 = this.minecraft.getBlocksAtlas().getSprite("minecraft:blocks/fire_layer_1");
             this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
             float var6 = var5.getUMin();
             float var7 = var5.getUMax();

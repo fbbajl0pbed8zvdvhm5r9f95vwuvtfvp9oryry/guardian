@@ -20,10 +20,6 @@ public class BakedModel__Builder {
 
     public BakedModel__Builder(BlockModel var1) {
         this(var1.usesAmbientOcclusion(), var1.isGui3d());
-
-        for (Direction var5 : Direction.values()) {
-            this.culledFaces.add(Lists.newArrayList());
-        }
     }
 
     public BakedModel__Builder(BakedModel var1, TextureAtlasSprite var2) {

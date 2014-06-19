@@ -35,9 +35,11 @@ class StateDefinition__BlockStateImpl extends AbstractBlockState {
     @Override
     public BlockState set(Property var1, Comparable var2) {
         if (!this.values.containsKey(var1)) {
-            throw new IllegalArgumentException("Cannot set property " + var1 + " as it does not exist!");
+            throw new IllegalArgumentException("Cannot set property " + var1 + " on block " + Block.REGISTRY.getKey(this.block) + " as it does not exist!");
         } else if (!var1.values().contains(var2)) {
-            throw new IllegalArgumentException("Cannot set property " + var1 + " to " + var2 + ", it is not an allowed value");
+            throw new IllegalArgumentException(
+                "Cannot set property " + var1 + " to " + var2 + " on block " + Block.REGISTRY.getKey(this.block) + ", it is not an allowed value"
+            );
         } else {
             return this.get(var1) == var2 ? this : (BlockState)this.neighbors.get(var1, var2);
         }

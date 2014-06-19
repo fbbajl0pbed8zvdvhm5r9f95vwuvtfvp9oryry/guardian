@@ -97,7 +97,7 @@ public class Log2Block extends AbstractLogBlock {
 
     @Override
     public int getDropItemMetadata(BlockState var1) {
-        return ((PlanksBlock__Variant)var1.get(VARIANT)).getId();
+        return ((PlanksBlock__Variant)var1.get(VARIANT)).getId() - 4;
     }
 }
 

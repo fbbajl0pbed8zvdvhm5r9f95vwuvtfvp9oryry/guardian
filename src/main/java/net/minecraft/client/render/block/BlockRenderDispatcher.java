@@ -23,14 +23,15 @@ import net.minecraft.world.WorldView;
 
 @Environment(EnvType.CLIENT)
 public class BlockRenderDispatcher implements ResourceReloadListener {
-    private List renderers = Lists.newArrayList();
-    private BlockModelRenderer modelRenderer = new BlockModelRenderer();
+    private final List renderers = Lists.newArrayList();
+    private final LiquidRenderer liquidRenderer = new LiquidRenderer();
+    private final BlockModelRenderer modelRenderer = new BlockModelRenderer();
     private BlockModelShaper modelShaper;
 
     public BlockRenderDispatcher(ModelManager var1) {
         this.modelShaper = new BlockModelShaper(var1);
         this.register(2, new AnimatedBlockEntityRenderer());
-        this.register(1, new LiquidRenderer());
+        this.register(1, this.liquidRenderer);
         this.registerModels();
     }
 
@@ -936,6 +937,7 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
     public void reload(ResourceManager var1) {
         this.registerModels();
         this.modelShaper.rebuildCache();
+        this.liquidRenderer.reload();
     }
 }
 

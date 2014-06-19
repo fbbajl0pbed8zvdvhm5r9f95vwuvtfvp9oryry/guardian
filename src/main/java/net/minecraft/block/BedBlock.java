@@ -180,7 +180,7 @@ public class BedBlock extends HorizontalFacingBlock {
 
     @Override
     public void dropItems(World var1, BlockPos var2, BlockState var3, float var4, int var5) {
-        if (var3.get(PART) == BedBlock__Part.HEAD) {
+        if (var3.get(PART) == BedBlock__Part.FOOT) {
             super.dropItems(var1, var2, var3, var4, 0);
         }
     }

@@ -1166,5 +1166,10 @@ public class Block {
     public BlockState defaultState() {
         return this.stateDefinition().any();
     }
+
+    @Environment(EnvType.CLIENT)
+    public Block__OffsetType getOffsetType() {
+        return Block__OffsetType.NONE;
+    }
 }
 

@@ -61,6 +61,7 @@ public class ItemFrameRenderer extends EntityRenderer {
         GL11.glTranslatef(0.0F, 0.0F, 0.4375F);
         this.renderDisplayItem(var1);
         GL11.glPopMatrix();
+        this.renderNameTag(var1, var2 + var1.dir.getOffsetX() * 0.3F, var4 - 0.25, var6 + var1.dir.getOffsetZ() * 0.3F);
     }
 
     protected Identifier getTextureLocation(ItemFrameEntity var1) {
@@ -114,6 +115,10 @@ public class ItemFrameRenderer extends EntityRenderer {
                 }
 
                 GL11.glScalef(0.5F, 0.5F, 0.5F);
+                if (!this.itemRenderer.isGui3d(var3.getItem())) {
+                    GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
+                }
+
                 this.itemRenderer.renderItemInHand(var3.getItem());
                 if (var12 != null && var12.getFrameCount() > 0) {
                     var12.tick();

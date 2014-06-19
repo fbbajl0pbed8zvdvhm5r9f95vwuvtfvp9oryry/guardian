@@ -6,6 +6,7 @@ import java.util.UUID;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AbstractEntityAttributeContainer;
@@ -125,19 +126,19 @@ public class StatusEffect {
         }
     }
 
-    public void affectHealth(LivingEntity var1, LivingEntity var2, int var3, double var4) {
-        if ((this.id != INSTANT_HEALTH.id || var2.isAffectedBySmite()) && (this.id != INSTANT_DAMAGE.id || !var2.isAffectedBySmite())) {
-            if (this.id == INSTANT_DAMAGE.id && !var2.isAffectedBySmite() || this.id == INSTANT_HEALTH.id && var2.isAffectedBySmite()) {
-                int var7 = (int)(var4 * (6 << var3) + 0.5);
+    public void affectHealth(Entity var1, Entity var2, LivingEntity var3, int var4, double var5) {
+        if ((this.id != INSTANT_HEALTH.id || var3.isAffectedBySmite()) && (this.id != INSTANT_DAMAGE.id || !var3.isAffectedBySmite())) {
+            if (this.id == INSTANT_DAMAGE.id && !var3.isAffectedBySmite() || this.id == INSTANT_HEALTH.id && var3.isAffectedBySmite()) {
+                int var8 = (int)(var5 * (6 << var4) + 0.5);
                 if (var1 == null) {
-                    var2.takeDamage(DamageSource.MAGIC, var7);
+                    var3.takeDamage(DamageSource.MAGIC, var8);
                 } else {
-                    var2.takeDamage(DamageSource.magic(var2, var1), var7);
+                    var3.takeDamage(DamageSource.magic(var1, var2), var8);
                 }
             }
         } else {
-            int var6 = (int)(var4 * (4 << var3) + 0.5);
-            var2.heal(var6);
+            int var7 = (int)(var5 * (4 << var4) + 0.5);
+            var3.heal(var7);
         }
     }
 

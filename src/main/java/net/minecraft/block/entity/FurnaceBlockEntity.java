@@ -247,6 +247,13 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInv
                 this.inventory[2].size++;
             }
 
+            if (this.inventory[0].getItem() == Item.byBlock(Blocks.SPONGE)
+                && this.inventory[0].getMetadata() == 1
+                && this.inventory[1] != null
+                && this.inventory[1].getItem() == Items.BUCKET) {
+                this.inventory[1] = new ItemStack(Items.WATER_BUCKET);
+            }
+
             this.inventory[0].size--;
             if (this.inventory[0].size <= 0) {
                 this.inventory[0] = null;

@@ -84,8 +84,12 @@ public class ZombiePigmanEntity extends ZombieEntity {
 
     @Override
     public boolean canSpawn() {
-        return this.world.getDifficulty() != Difficulty.PEACEFUL
-            && this.world.isUnobstructed(this.getShape(), this)
+        return this.world.getDifficulty() != Difficulty.PEACEFUL;
+    }
+
+    @Override
+    public boolean isUnobstructed() {
+        return this.world.isUnobstructed(this.getShape(), this)
             && this.world.getCollisions(this, this.getShape()).isEmpty()
             && !this.world.containsLiquid(this.getShape());
     }
