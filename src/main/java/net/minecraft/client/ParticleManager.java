@@ -54,6 +54,7 @@ import net.minecraft.client.entity.particle.WakeParticle__Factory;
 import net.minecraft.client.entity.particle.WaterBubbleParticle__Factory;
 import net.minecraft.client.entity.particle.WaterSplashParticle__Factory;
 import net.minecraft.client.render.Camera;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
@@ -227,19 +228,19 @@ public class ParticleManager {
         Particle.lerpCameraX = var1.prevX + (var1.x - var1.prevX) * var2;
         Particle.lerpCameraY = var1.prevY + (var1.y - var1.prevY) * var2;
         Particle.lerpCameraZ = var1.prevZ + (var1.z - var1.prevZ) * var2;
-        GL11.glEnable(3042);
-        GL11.glBlendFunc(770, 771);
-        GL11.glAlphaFunc(516, 0.003921569F);
+        GlStateManager.enableBlend();
+        GlStateManager.blendFunc(770, 771);
+        GlStateManager.alphaFunc(516, 0.003921569F);
 
         for (int var8 = 0; var8 < 3; var8++) {
             for (int var9 = 0; var9 < 2; var9++) {
                 if (!this.particles[var8][var9].isEmpty()) {
                     switch (var9) {
                         case 0:
-                            GL11.glDepthMask(false);
+                            GlStateManager.depthMask(false);
                             break;
                         case 1:
-                            GL11.glDepthMask(true);
+                            GlStateManager.depthMask(true);
                     }
 
                     switch (var8) {
@@ -276,9 +277,9 @@ public class ParticleManager {
             }
         }
 
-        GL11.glDepthMask(true);
-        GL11.glDisable(3042);
-        GL11.glAlphaFunc(516, 0.1F);
+        GlStateManager.depthMask(true);
+        GlStateManager.disableBlend();
+        GlStateManager.alphaFunc(516, 0.1F);
     }
 
     public void renderLit(Entity var1, float var2) {

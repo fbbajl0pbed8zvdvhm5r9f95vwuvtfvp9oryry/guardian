@@ -12,7 +12,6 @@ import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.exception.InvalidNumberException;
 import net.minecraft.server.command.source.CommandSource;
-import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
@@ -34,65 +33,65 @@ public class TestForBlockCommand extends AbstractCommand {
 
     @Override
     public void run(CommandSource var1, String[] var2) {
-        if (var2.length >= 4) {
-            BlockPos var3 = parseBlockPos(var1, var2, 0, false);
-            Block var4 = Block.byKey(var2[3]);
-            if (var4 == null) {
-                throw new InvalidNumberException("commands.setblock.notFound", var2[3]);
-            }
-
-            int var5 = -1;
-            if (var2.length >= 5) {
-                var5 = parseInt(var2[4], -1, 15);
-            }
-
-            World var6 = var1.getCommandSourceWorld();
-            if (!var6.isChunkLoaded(var3)) {
-                throw new CommandException("commands.testforblock.outOfWorld");
-            }
-
-            NbtCompound var7 = new NbtCompound();
-            boolean var8 = false;
-            if (var2.length >= 6 && var4.hasBlockEntity()) {
-                String var9 = parseText(var1, var2, 5).getString();
-
-                try {
-                    var7 = SnbtParser.parse(var9);
-                    var8 = true;
-                } catch (NbtException var12) {
-                    throw new CommandException("commands.setblock.tagError", var12.getMessage());
-                }
-            }
-
-            Block var13 = var6.getBlock(var3);
-            if (var13 != var4) {
-                throw new CommandException("commands.testforblock.failed.tile", var3.getX(), var3.getY(), var3.getZ(), var13.getName(), var4.getName());
-            }
-
-            if (var5 > -1) {
-                int var10 = var6.getBlockMetadata(var3);
-                if (var10 != var5) {
-                    throw new CommandException("commands.testforblock.failed.data", var3.getX(), var3.getY(), var3.getZ(), var10, var5);
-                }
-            }
-
-            if (var8) {
-                BlockEntity var14 = var6.getBlockEntity(var3);
-                if (var14 == null) {
-                    throw new CommandException("commands.testforblock.failed.tileEntity", var3.getX(), var3.getY(), var3.getZ());
-                }
-
-                NbtCompound var11 = new NbtCompound();
-                var14.writeNbt(var11);
-                if (!matchesNbt(var7, var11, true)) {
-                    throw new CommandException("commands.testforblock.failed.nbt", var3.getX(), var3.getY(), var3.getZ());
-                }
-            }
-
-            var1.sendMessage(new TranslatableText("commands.testforblock.success", var3.getX(), var3.getY(), var3.getZ()));
-        } else {
+        if (var2.length < 4) {
             throw new IncorrectUsageException("commands.testforblock.usage");
         }
+
+        BlockPos var3 = parseBlockPos(var1, var2, 0, false);
+        Block var4 = Block.byKey(var2[3]);
+        if (var4 == null) {
+            throw new InvalidNumberException("commands.setblock.notFound", var2[3]);
+        }
+
+        int var5 = -1;
+        if (var2.length >= 5) {
+            var5 = parseInt(var2[4], -1, 15);
+        }
+
+        World var6 = var1.getCommandSourceWorld();
+        if (!var6.isChunkLoaded(var3)) {
+            throw new CommandException("commands.testforblock.outOfWorld");
+        }
+
+        NbtCompound var7 = new NbtCompound();
+        boolean var8 = false;
+        if (var2.length >= 6 && var4.hasBlockEntity()) {
+            String var9 = parseText(var1, var2, 5).getString();
+
+            try {
+                var7 = SnbtParser.parse(var9);
+                var8 = true;
+            } catch (NbtException var12) {
+                throw new CommandException("commands.setblock.tagError", var12.getMessage());
+            }
+        }
+
+        Block var13 = var6.getBlock(var3);
+        if (var13 != var4) {
+            throw new CommandException("commands.testforblock.failed.tile", var3.getX(), var3.getY(), var3.getZ(), var13.getName(), var4.getName());
+        }
+
+        if (var5 > -1) {
+            int var10 = var6.getBlockMetadata(var3);
+            if (var10 != var5) {
+                throw new CommandException("commands.testforblock.failed.data", var3.getX(), var3.getY(), var3.getZ(), var10, var5);
+            }
+        }
+
+        if (var8) {
+            BlockEntity var14 = var6.getBlockEntity(var3);
+            if (var14 == null) {
+                throw new CommandException("commands.testforblock.failed.tileEntity", var3.getX(), var3.getY(), var3.getZ());
+            }
+
+            NbtCompound var11 = new NbtCompound();
+            var14.writeNbt(var11);
+            if (!matchesNbt(var7, var11, true)) {
+                throw new CommandException("commands.testforblock.failed.nbt", var3.getX(), var3.getY(), var3.getZ());
+            }
+        }
+
+        sendSuccess(var1, this, "commands.testforblock.success", var3.getX(), var3.getY(), var3.getZ());
     }
 
     public static boolean matchesNbt(NbtElement var0, NbtElement var1, boolean var2) {

@@ -51,9 +51,13 @@ public class BlockModelShaper {
                     return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/soul_sand");
                 }
 
+                if (var1 == Blocks.BARRIER) {
+                    return this.manager.getBlocksAtlas().getSprite("minecraft:items/barrier");
+                }
+
                 var3 = this.manager.getMissingModel();
             } else {
-                var3 = this.manager.getModel(var4.provide());
+                var3 = this.manager.getModel(var4.provide(var2));
             }
         }
 
@@ -70,7 +74,7 @@ public class BlockModelShaper {
         } else if (var3 == null || var4 == null) {
             BlockModelProvider var6 = (BlockModelProvider)this.providers.get(var1);
             if (var6 != null) {
-                var5 = this.manager.getModel(var6.provide());
+                var5 = this.manager.getModel(var6.provide(var2));
             }
         }
 

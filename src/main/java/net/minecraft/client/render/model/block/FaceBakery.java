@@ -1,5 +1,8 @@
 package net.minecraft.client.render.model.block;
 
+import javax.vecmath.AxisAngle4d;
+import javax.vecmath.Matrix4d;
+import javax.vecmath.Vector3d;
 import javax.vecmath.Vector3f;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -11,24 +14,47 @@ import net.minecraft.client.resource.model.BakedQuad;
 import net.minecraft.client.resource.model.ModelRotation;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3i;
 
 @Environment(EnvType.CLIENT)
 public class FaceBakery {
-    public BakedQuad bakeQuad(Vector3f var1, Vector3f var2, BlockElementFace var3, TextureAtlasSprite var4, Direction var5, ModelRotation var6) {
-        int[] var7 = this.bakeVertices(var3, var4, var5, this.getShape(var1, var2), var6);
-        return new BakedQuad(var7, var3.tintIndex, var4);
-    }
+    private static final double SCALE_22_5_DEGREES = 1.0 / Math.cos(Math.PI / 8) - 1.0;
+    private static final double SCALE_45_DEGREES = 1.0 / Math.cos(Math.PI / 4) - 1.0;
 
-    private int[] bakeVertices(BlockElementFace var1, TextureAtlasSprite var2, Direction var3, float[] var4, ModelRotation var5) {
-        int var6 = this.getShadeValue(var5.clockwise(var3));
-        BlockFace var7 = BlockFace.byDirection(var3);
-        int[] var8 = new int[28];
-
-        for (int var9 = 0; var9 < 4; var9++) {
-            this.bakeVertex(var8, var9, var7.getVertex(var9), var1, var4, var6, var2);
+    public BakedQuad bakeQuad(
+        Vector3f var1,
+        Vector3f var2,
+        BlockElementFace var3,
+        TextureAtlasSprite var4,
+        Direction var5,
+        ModelRotation var6,
+        BlockElementRotation var7,
+        boolean var8,
+        boolean var9
+    ) {
+        int[] var10 = this.bakeVertices(var3, var4, var5, this.getShape(var1, var2), var6, var7, var8, var9);
+        Direction var11 = getFacing(var10);
+        if (var8) {
+            this.calculateTextureCoords(var10, var11, var3.textureCoords, var4);
         }
 
-        return var8;
+        if (var7 == null) {
+            this.calculateWinding(var10, var11);
+        }
+
+        return new BakedQuad(var10, var3.tintIndex, var11);
+    }
+
+    private int[] bakeVertices(
+        BlockElementFace var1, TextureAtlasSprite var2, Direction var3, float[] var4, ModelRotation var5, BlockElementRotation var6, boolean var7, boolean var8
+    ) {
+        int[] var9 = new int[28];
+
+        for (int var10 = 0; var10 < 4; var10++) {
+            this.bakeVertex(var9, var10, var3, var1, var4, var2, var5, var6, var7, var8);
+        }
+
+        return var9;
     }
 
     private int getShadeValue(Direction var1) {
@@ -65,14 +91,236 @@ public class FaceBakery {
         return var3;
     }
 
-    private void bakeVertex(int[] var1, int var2, BlockFace__Vertex var3, BlockElementFace var4, float[] var5, int var6, TextureAtlasSprite var7) {
+    private void bakeVertex(
+        int[] var1,
+        int var2,
+        Direction var3,
+        BlockElementFace var4,
+        float[] var5,
+        TextureAtlasSprite var6,
+        ModelRotation var7,
+        BlockElementRotation var8,
+        boolean var9,
+        boolean var10
+    ) {
+        Direction var11 = var7.clockwise(var3);
+        int var12 = var10 ? this.getShadeValue(var11) : -1;
+        BlockFace__Vertex var13 = BlockFace.byDirection(var3).getVertex(var2);
+        Vector3d var14 = new Vector3d(var5[var13.x], var5[var13.y], var5[var13.z]);
+        this.applyElementRotation(var14, var8);
+        int var15 = this.applyModelRotation(var14, var3, var2, var7, var9);
+        this.fillVertex(var1, var15, var2, var14, var12, var6, var4.textureCoords);
+    }
+
+    private void fillVertex(int[] var1, int var2, int var3, Vector3d var4, int var5, TextureAtlasSprite var6, BlockElementTexture var7) {
         int var8 = var2 * 7;
-        var1[var8] = Float.floatToRawIntBits(var5[var3.x]);
-        var1[var8 + 1] = Float.floatToRawIntBits(var5[var3.y]);
-        var1[var8 + 2] = Float.floatToRawIntBits(var5[var3.z]);
-        var1[var8 + 3] = var6;
-        var1[var8 + 4] = Float.floatToRawIntBits(var7.getU(var4.getU(var2)));
-        var1[var8 + 4 + 1] = Float.floatToRawIntBits(var7.getV(var4.getV(var2)));
+        var1[var8] = Float.floatToRawIntBits((float)var4.x);
+        var1[var8 + 1] = Float.floatToRawIntBits((float)var4.y);
+        var1[var8 + 2] = Float.floatToRawIntBits((float)var4.z);
+        var1[var8 + 3] = var5;
+        var1[var8 + 4] = Float.floatToRawIntBits(var6.getU(var7.getU(var3)));
+        var1[var8 + 4 + 1] = Float.floatToRawIntBits(var6.getV(var7.getV(var3)));
+    }
+
+    private void applyElementRotation(Vector3d var1, BlockElementRotation var2) {
+        if (var2 != null) {
+            Matrix4d var3 = this.identityMatrix();
+            Vector3d var4 = new Vector3d(0.0, 0.0, 0.0);
+            switch (var2.axis) {
+                case X:
+                    var3.mul(this.getRotationMatrix(new AxisAngle4d(1.0, 0.0, 0.0, var2.angle * (Math.PI / 180.0))));
+                    var4.set(0.0, 1.0, 1.0);
+                    break;
+                case Y:
+                    var3.mul(this.getRotationMatrix(new AxisAngle4d(0.0, 1.0, 0.0, var2.angle * (Math.PI / 180.0))));
+                    var4.set(1.0, 0.0, 1.0);
+                    break;
+                case Z:
+                    var3.mul(this.getRotationMatrix(new AxisAngle4d(0.0, 0.0, 1.0, var2.angle * (Math.PI / 180.0))));
+                    var4.set(1.0, 1.0, 0.0);
+            }
+
+            if (var2.rescale) {
+                if (Math.abs(var2.angle) == 22.5F) {
+                    var4.scale(SCALE_22_5_DEGREES);
+                } else {
+                    var4.scale(SCALE_45_DEGREES);
+                }
+
+                var4.add(new Vector3d(1.0, 1.0, 1.0));
+            } else {
+                var4.set(new Vector3d(1.0, 1.0, 1.0));
+            }
+
+            this.rotateVertex(var1, new Vector3d(var2.origin), var3, var4);
+        }
+    }
+
+    public int applyModelRotation(Vector3d var1, Direction var2, int var3, ModelRotation var4, boolean var5) {
+        if (var4 == ModelRotation.X0_Y0) {
+            return var3;
+        }
+
+        this.rotateVertex(var1, new Vector3d(0.5, 0.5, 0.5), var4.getRotationVector(), new Vector3d(1.0, 1.0, 1.0));
+        return var4.apply(var2, var3);
+    }
+
+    private void rotateVertex(Vector3d var1, Vector3d var2, Matrix4d var3, Vector3d var4) {
+        var1.sub(var2);
+        var3.transform(var1);
+        var1.x = var1.x * var4.x;
+        var1.y = var1.y * var4.y;
+        var1.z = var1.z * var4.z;
+        var1.add(var2);
+    }
+
+    private Matrix4d getRotationMatrix(AxisAngle4d var1) {
+        Matrix4d var2 = this.identityMatrix();
+        var2.setRotation(var1);
+        return var2;
+    }
+
+    private Matrix4d identityMatrix() {
+        Matrix4d var1 = new Matrix4d();
+        var1.setIdentity();
+        return var1;
+    }
+
+    public static Direction getFacing(int[] var0) {
+        Vector3f var1 = new Vector3f(Float.intBitsToFloat(var0[0]), Float.intBitsToFloat(var0[1]), Float.intBitsToFloat(var0[2]));
+        Vector3f var2 = new Vector3f(Float.intBitsToFloat(var0[7]), Float.intBitsToFloat(var0[8]), Float.intBitsToFloat(var0[9]));
+        Vector3f var3 = new Vector3f(Float.intBitsToFloat(var0[14]), Float.intBitsToFloat(var0[15]), Float.intBitsToFloat(var0[16]));
+        Vector3f var4 = new Vector3f();
+        Vector3f var5 = new Vector3f();
+        Vector3f var6 = new Vector3f();
+        var4.sub(var1, var2);
+        var5.sub(var3, var2);
+        var6.cross(var5, var4);
+        var6.normalize();
+        Direction var7 = null;
+        float var8 = 0.0F;
+
+        for (Direction var12 : Direction.values()) {
+            Vec3i var13 = var12.getNormal();
+            Vector3f var14 = new Vector3f(var13.getX(), var13.getY(), var13.getZ());
+            float var15 = var6.dot(var14);
+            if (var15 >= 0.0F && var15 > var8) {
+                var8 = var15;
+                var7 = var12;
+            }
+        }
+
+        return var7 == null ? Direction.UP : var7;
+    }
+
+    public void calculateTextureCoords(int[] var1, Direction var2, BlockElementTexture var3, TextureAtlasSprite var4) {
+        for (int var5 = 0; var5 < 4; var5++) {
+            this.calculateTextureCoords(var5, var1, var2, var3, var4);
+        }
+    }
+
+    private void calculateWinding(int[] var1, Direction var2) {
+        int[] var3 = new int[var1.length];
+        System.arraycopy(var1, 0, var3, 0, var1.length);
+        float[] var4 = new float[Direction.values().length];
+        var4[SharedConstants.WEST] = 999.0F;
+        var4[SharedConstants.DOWN] = 999.0F;
+        var4[SharedConstants.NORTH] = 999.0F;
+        var4[SharedConstants.EAST] = -999.0F;
+        var4[SharedConstants.UP] = -999.0F;
+        var4[SharedConstants.SOUTH] = -999.0F;
+
+        for (int var5 = 0; var5 < 4; var5++) {
+            int var6 = 7 * var5;
+            float var7 = Float.intBitsToFloat(var3[var6]);
+            float var8 = Float.intBitsToFloat(var3[var6 + 1]);
+            float var9 = Float.intBitsToFloat(var3[var6 + 2]);
+            if (var7 < var4[SharedConstants.WEST]) {
+                var4[SharedConstants.WEST] = var7;
+            }
+
+            if (var8 < var4[SharedConstants.DOWN]) {
+                var4[SharedConstants.DOWN] = var8;
+            }
+
+            if (var9 < var4[SharedConstants.NORTH]) {
+                var4[SharedConstants.NORTH] = var9;
+            }
+
+            if (var7 > var4[SharedConstants.EAST]) {
+                var4[SharedConstants.EAST] = var7;
+            }
+
+            if (var8 > var4[SharedConstants.UP]) {
+                var4[SharedConstants.UP] = var8;
+            }
+
+            if (var9 > var4[SharedConstants.SOUTH]) {
+                var4[SharedConstants.SOUTH] = var9;
+            }
+        }
+
+        BlockFace var17 = BlockFace.byDirection(var2);
+
+        for (int var18 = 0; var18 < 4; var18++) {
+            int var19 = 7 * var18;
+            BlockFace__Vertex var20 = var17.getVertex(var18);
+            float var21 = var4[var20.x];
+            float var10 = var4[var20.y];
+            float var11 = var4[var20.z];
+            var1[var19] = Float.floatToRawIntBits(var21);
+            var1[var19 + 1] = Float.floatToRawIntBits(var10);
+            var1[var19 + 2] = Float.floatToRawIntBits(var11);
+
+            for (int var12 = 0; var12 < 4; var12++) {
+                int var13 = 7 * var12;
+                float var14 = Float.intBitsToFloat(var3[var13]);
+                float var15 = Float.intBitsToFloat(var3[var13 + 1]);
+                float var16 = Float.intBitsToFloat(var3[var13 + 2]);
+                if (MathHelper.equalsApproximate(var21, var14) && MathHelper.equalsApproximate(var10, var15) && MathHelper.equalsApproximate(var11, var16)) {
+                    var1[var19 + 4] = var3[var13 + 4];
+                    var1[var19 + 4 + 1] = var3[var13 + 4 + 1];
+                }
+            }
+        }
+    }
+
+    private void calculateTextureCoords(int var1, int[] var2, Direction var3, BlockElementTexture var4, TextureAtlasSprite var5) {
+        int var6 = 7 * var1;
+        float var7 = Float.intBitsToFloat(var2[var6]);
+        float var8 = Float.intBitsToFloat(var2[var6 + 1]);
+        float var9 = Float.intBitsToFloat(var2[var6 + 2]);
+        float var10 = 0.0F;
+        float var11 = 0.0F;
+        switch (var3) {
+            case DOWN:
+                var10 = var7 * 16.0F;
+                var11 = (1.0F - var9) * 16.0F;
+                break;
+            case UP:
+                var10 = var7 * 16.0F;
+                var11 = var9 * 16.0F;
+                break;
+            case NORTH:
+                var10 = (1.0F - var7) * 16.0F;
+                var11 = (1.0F - var8) * 16.0F;
+                break;
+            case SOUTH:
+                var10 = var7 * 16.0F;
+                var11 = (1.0F - var8) * 16.0F;
+                break;
+            case WEST:
+                var10 = var9 * 16.0F;
+                var11 = (1.0F - var8) * 16.0F;
+                break;
+            case EAST:
+                var10 = (1.0F - var9) * 16.0F;
+                var11 = (1.0F - var8) * 16.0F;
+        }
+
+        int var12 = var4.reverseIndex(var1) * 7;
+        var2[var12 + 4] = Float.floatToRawIntBits(var5.getU(var10));
+        var2[var12 + 4 + 1] = Float.floatToRawIntBits(var5.getV(var11));
     }
 }
 

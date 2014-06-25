@@ -27,19 +27,19 @@ public class GameModeCommand extends AbstractCommand {
 
     @Override
     public void run(CommandSource var1, String[] var2) {
-        if (var2.length > 0) {
-            WorldSettings__GameMode var3 = this.parseGameMode(var1, var2[0]);
-            ServerPlayerEntity var4 = var2.length >= 2 ? parsePlayer(var1, var2[1]) : asPlayer(var1);
-            var4.setGameMode(var3);
-            var4.fallDistance = 0.0F;
-            TranslatableText var5 = new TranslatableText("gameMode." + var3.getKey());
-            if (var4 != var1) {
-                sendSuccess(var1, this, 1, "commands.gamemode.success.other", var4.getName(), var5);
-            } else {
-                sendSuccess(var1, this, 1, "commands.gamemode.success.self", var5);
-            }
-        } else {
+        if (var2.length <= 0) {
             throw new IncorrectUsageException("commands.gamemode.usage");
+        }
+
+        WorldSettings__GameMode var3 = this.parseGameMode(var1, var2[0]);
+        ServerPlayerEntity var4 = var2.length >= 2 ? parsePlayer(var1, var2[1]) : asPlayer(var1);
+        var4.setGameMode(var3);
+        var4.fallDistance = 0.0F;
+        TranslatableText var5 = new TranslatableText("gameMode." + var3.getKey());
+        if (var4 != var1) {
+            sendSuccess(var1, this, 1, "commands.gamemode.success.other", var4.getName(), var5);
+        } else {
+            sendSuccess(var1, this, 1, "commands.gamemode.success.self", var5);
         }
     }
 

@@ -7,6 +7,7 @@ import net.minecraft.crafting.SmeltingManager;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.slot.FurnaceFuelSlot;
 import net.minecraft.inventory.slot.FurnaceResultSlot;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
@@ -21,7 +22,7 @@ public class FurnaceMenu extends InventoryMenu {
     public FurnaceMenu(PlayerInventory var1, Inventory var2) {
         this.inventory = var2;
         this.addSlot(new InventorySlot(var2, 0, 56, 17));
-        this.addSlot(new InventorySlot(var2, 1, 56, 53));
+        this.addSlot(new FurnaceFuelSlot(var2, 1, 56, 53));
         this.addSlot(new FurnaceResultSlot(var1.player, var2, 2, 116, 35));
 
         for (int var3 = 0; var3 < 3; var3++) {

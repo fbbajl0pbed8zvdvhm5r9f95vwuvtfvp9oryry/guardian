@@ -89,7 +89,7 @@ public class FenceGateBlock extends HorizontalFacingBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return MODEL_VARIANTS;
     }
 
@@ -145,8 +145,8 @@ public class FenceGateBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(FACING, getFacing(var3)).set(OPEN, (var3 & 4) != 0).set(POWERED, (var3 & 8) != 0);
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(FACING, getFacing(var1)).set(OPEN, (var1 & 4) != 0).set(POWERED, (var1 & 8) != 0);
     }
 
     @Override

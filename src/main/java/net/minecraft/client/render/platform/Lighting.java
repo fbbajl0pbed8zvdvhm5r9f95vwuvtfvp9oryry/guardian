@@ -14,18 +14,18 @@ public class Lighting {
     private static final Vec3d LIGHT_1 = new Vec3d(-0.2F, 1.0, 0.7F).normalize();
 
     public static void turnOff() {
-        GL11.glDisable(2896);
-        GL11.glDisable(16384);
-        GL11.glDisable(16385);
-        GL11.glDisable(2903);
+        GlStateManager.disableLighting();
+        GlStateManager.disableLight(0);
+        GlStateManager.disableLight(1);
+        GlStateManager.disableColorMaterial();
     }
 
     public static void turnOn() {
-        GL11.glEnable(2896);
-        GL11.glEnable(16384);
-        GL11.glEnable(16385);
-        GL11.glEnable(2903);
-        GL11.glColorMaterial(1032, 5634);
+        GlStateManager.enableLighting();
+        GlStateManager.enableLight(0);
+        GlStateManager.enableLight(1);
+        GlStateManager.enableColorMaterial();
+        GlStateManager.colorMaterial(1032, 5634);
         float var0 = 0.4F;
         float var1 = 0.6F;
         float var2 = 0.0F;
@@ -37,7 +37,7 @@ public class Lighting {
         GL11.glLight(16385, 4609, getBuffer(var1, var1, var1, 1.0F));
         GL11.glLight(16385, 4608, getBuffer(0.0F, 0.0F, 0.0F, 1.0F));
         GL11.glLight(16385, 4610, getBuffer(var2, var2, var2, 1.0F));
-        GL11.glShadeModel(7424);
+        GlStateManager.shadeModel(7424);
         GL11.glLightModel(2899, getBuffer(var0, var0, var0, 1.0F));
     }
 

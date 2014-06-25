@@ -1,8 +1,9 @@
 package net.minecraft.block;
 
+import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.Direction__Axis;
 
-public enum AbstractLogBlock__LogAxis {
+public enum AbstractLogBlock__LogAxis implements StringSerializable {
     X("x"),
     Y("y"),
     Z("z"),
@@ -32,6 +33,11 @@ public enum AbstractLogBlock__LogAxis {
             default:
                 return NONE;
         }
+    }
+
+    @Override
+    public String serializeToString() {
+        return this.key;
     }
 }
 

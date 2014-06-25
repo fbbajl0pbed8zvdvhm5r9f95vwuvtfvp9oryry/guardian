@@ -12,6 +12,7 @@ import net.minecraft.world.WorldView;
 @Environment(EnvType.CLIENT)
 class BlockRenderDispatcher__FenceGateModelProvider extends BlockRenderDispatcher__BuiltInBlockModelProvider {
     public BlockRenderDispatcher__FenceGateModelProvider() {
+        super(null);
         this.models.add(new ModelIdentifier("fence_gate", "closed_south"));
         this.models.add(new ModelIdentifier("fence_gate", "closed_west"));
         this.models.add(new ModelIdentifier("fence_gate", "closed_north"));

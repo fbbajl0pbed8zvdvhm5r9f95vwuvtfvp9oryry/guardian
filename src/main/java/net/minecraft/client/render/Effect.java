@@ -14,6 +14,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.pipeline.RenderTarget;
 import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.shaders.BlendMode;
 import net.minecraft.client.render.shaders.DummyUniform;
 import net.minecraft.client.render.shaders.Program;
@@ -28,7 +29,6 @@ import net.minecraft.util.JsonUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class Effect {
@@ -156,8 +156,8 @@ public class Effect {
 
         for (int var1 = 0; var1 < this.samplerLocations.size(); var1++) {
             if (this.samplerMap.get(this.samplerNames.get(var1)) != null) {
-                GLX.activeTexture(GLX.GL_TEXTURE0 + var1);
-                GL11.glBindTexture(3553, 0);
+                GlStateManager.activeTexture(GLX.GL_TEXTURE0 + var1);
+                GlStateManager.bindTexture(0);
             }
         }
     }
@@ -171,19 +171,16 @@ public class Effect {
             lastProgramId = this.programId;
         }
 
-        if (cullEnabled != this.cull) {
-            cullEnabled = this.cull;
-            if (this.cull) {
-                GL11.glEnable(2884);
-            } else {
-                GL11.glDisable(2884);
-            }
+        if (this.cull) {
+            GlStateManager.enableCull();
+        } else {
+            GlStateManager.disableCull();
         }
 
         for (int var1 = 0; var1 < this.samplerLocations.size(); var1++) {
             if (this.samplerMap.get(this.samplerNames.get(var1)) != null) {
-                GLX.activeTexture(GLX.GL_TEXTURE0 + var1);
-                GL11.glEnable(3553);
+                GlStateManager.activeTexture(GLX.GL_TEXTURE0 + var1);
+                GlStateManager.enableTexture();
                 Object var2 = this.samplerMap.get(this.samplerNames.get(var1));
                 int var3 = -1;
                 if (var2 instanceof RenderTarget) {
@@ -195,7 +192,7 @@ public class Effect {
                 }
 
                 if (var3 != -1) {
-                    GL11.glBindTexture(3553, var3);
+                    GlStateManager.bindTexture(var3);
                     GLX.uniform1i(GLX.getUniformLocation(this.programId, (CharSequence)this.samplerNames.get(var1)), var1);
                 }
             }

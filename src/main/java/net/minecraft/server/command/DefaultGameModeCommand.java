@@ -20,13 +20,13 @@ public class DefaultGameModeCommand extends GameModeCommand {
 
     @Override
     public void run(CommandSource var1, String[] var2) {
-        if (var2.length > 0) {
-            WorldSettings__GameMode var3 = this.parseGameMode(var1, var2[0]);
-            this.setDefault(var3);
-            sendSuccess(var1, this, "commands.defaultgamemode.success", new TranslatableText("gameMode." + var3.getKey()));
-        } else {
+        if (var2.length <= 0) {
             throw new IncorrectUsageException("commands.defaultgamemode.usage");
         }
+
+        WorldSettings__GameMode var3 = this.parseGameMode(var1, var2[0]);
+        this.setDefault(var3);
+        sendSuccess(var1, this, "commands.defaultgamemode.success", new TranslatableText("gameMode." + var3.getKey()));
     }
 
     protected void setDefault(WorldSettings__GameMode var1) {

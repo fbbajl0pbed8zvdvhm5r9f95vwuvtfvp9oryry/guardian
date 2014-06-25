@@ -1746,5 +1746,9 @@ public abstract class Entity {
     public void setOutsideWorldBorder(boolean var1) {
         this.outsideWorldBorder = var1;
     }
+
+    public boolean replaceItem(int var1, ItemStack var2) {
+        return false;
+    }
 }
 

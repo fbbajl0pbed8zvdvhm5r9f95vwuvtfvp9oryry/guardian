@@ -24,7 +24,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.item.ItemModelShaper;
-import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.texture.TextureUtil;
@@ -105,7 +105,7 @@ public class ItemRenderer implements ResourceReloadListener {
             GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
             GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            GL11.glEnable(32826);
+            GlStateManager.enableRescaleNormal();
             BlockEntityItemRenderer.INSTANCE.render(var3);
         } else {
             GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
@@ -119,10 +119,10 @@ public class ItemRenderer implements ResourceReloadListener {
     }
 
     private void renderEnchantmentGlint(ItemStack var1, BakedModel var2) {
-        GL11.glDepthMask(false);
-        GL11.glDepthFunc(514);
-        GL11.glDisable(2896);
-        GL11.glBlendFunc(768, 1);
+        GlStateManager.depthMask(false);
+        GlStateManager.depthFunc(514);
+        GlStateManager.disableLighting();
+        GlStateManager.blendFunc(768, 1);
         this.textureManager.bind(ENCHANTMENT_GLINT_LOCATION);
         float var3 = 1.2F;
         float var4 = 0.6F;
@@ -145,10 +145,10 @@ public class ItemRenderer implements ResourceReloadListener {
         this.render(var2, var1, 0.6F, 0.3F, 0.96000004F);
         GL11.glPopMatrix();
         GL11.glMatrixMode(5888);
-        GL11.glBlendFunc(770, 771);
-        GL11.glEnable(2896);
-        GL11.glDepthFunc(515);
-        GL11.glDepthMask(true);
+        GlStateManager.blendFunc(770, 771);
+        GlStateManager.enableLighting();
+        GlStateManager.depthFunc(515);
+        GlStateManager.depthMask(true);
         this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
     }
 
@@ -247,15 +247,15 @@ public class ItemRenderer implements ResourceReloadListener {
         this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
         TextureUtil.updateTextureFilter(false, false);
         this.prepareInHand(var1);
-        GL11.glEnable(32826);
-        GL11.glAlphaFunc(516, 0.1F);
-        GL11.glEnable(3042);
-        GLX.blendFuncSeparate(770, 771, 1, 0);
+        GlStateManager.enableRescaleNormal();
+        GlStateManager.alphaFunc(516, 0.1F);
+        GlStateManager.enableBlend();
+        GlStateManager.blendFuncSeparate(770, 771, 1, 0);
         GL11.glPushMatrix();
         this.renderItem(var1, var2);
         GL11.glPopMatrix();
-        GL11.glDisable(32826);
-        GL11.glDisable(3042);
+        GlStateManager.disableRescaleNormal();
+        GlStateManager.disableBlend();
         this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
         TextureUtil.resetTextureFilter();
     }
@@ -264,22 +264,22 @@ public class ItemRenderer implements ResourceReloadListener {
         BakedModel var4 = this.modelShaper.getModel(var1);
         GL11.glPushMatrix();
         this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
-        GL11.glEnable(32826);
-        GL11.glEnable(3008);
-        GL11.glAlphaFunc(516, 0.1F);
-        GL11.glEnable(3042);
-        GL11.glBlendFunc(770, 771);
+        GlStateManager.enableRescaleNormal();
+        GlStateManager.enableAlphaTest();
+        GlStateManager.alphaFunc(516, 0.1F);
+        GlStateManager.enableBlend();
+        GlStateManager.blendFunc(770, 771);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.prepareGuiItemRender(var2, var3, var4.isGui3d());
         this.renderItem(var1, var4);
-        GL11.glDisable(3008);
-        GL11.glDisable(32826);
-        GL11.glDisable(2896);
+        GlStateManager.disableAlphaTest();
+        GlStateManager.disableRescaleNormal();
+        GlStateManager.disableLighting();
         GL11.glPopMatrix();
     }
 
     private void prepareGuiItemRender(int var1, int var2, boolean var3) {
-        GL11.glTranslatef(var1, var2, -3.0F + this.zOffset);
+        GL11.glTranslatef(var1, var2, 100.0F + this.zOffset);
         GL11.glTranslatef(8.0F, 8.0F, 0.0F);
         GL11.glScalef(1.0F, 1.0F, -1.0F);
         GL11.glScalef(0.5F, 0.5F, 0.5F);
@@ -287,11 +287,11 @@ public class ItemRenderer implements ResourceReloadListener {
             GL11.glScalef(40.0F, 40.0F, 40.0F);
             GL11.glRotatef(210.0F, 1.0F, 0.0F, 0.0F);
             GL11.glRotatef(-135.0F, 0.0F, 1.0F, 0.0F);
-            GL11.glEnable(2896);
+            GlStateManager.enableLighting();
         } else {
             GL11.glScalef(64.0F, 64.0F, 64.0F);
             GL11.glRotatef(180.0F, 1.0F, 0.0F, 0.0F);
-            GL11.glDisable(2896);
+            GlStateManager.disableLighting();
         }
     }
 
@@ -323,33 +323,33 @@ public class ItemRenderer implements ResourceReloadListener {
         if (var2 != null) {
             if (var2.size > 1 || var5 != null) {
                 String var6 = var5 == null ? String.valueOf(var2.size) : var5;
-                GL11.glDisable(2896);
-                GL11.glDisable(2929);
-                GL11.glDisable(3042);
+                GlStateManager.disableLighting();
+                GlStateManager.disableDepthTest();
+                GlStateManager.disableBlend();
                 var1.drawWithShadow(var6, var3 + 19 - 2 - var1.getWidth(var6), var4 + 6 + 3, 16777215);
-                GL11.glEnable(2896);
-                GL11.glEnable(2929);
+                GlStateManager.enableLighting();
+                GlStateManager.enableDepthTest();
             }
 
             if (var2.isDamaged()) {
                 int var11 = (int)Math.round(13.0 - var2.getDamage() * 13.0 / var2.getMaxDamage());
                 int var7 = (int)Math.round(255.0 - var2.getDamage() * 255.0 / var2.getMaxDamage());
-                GL11.glDisable(2896);
-                GL11.glDisable(2929);
-                GL11.glDisable(3553);
-                GL11.glDisable(3008);
-                GL11.glDisable(3042);
+                GlStateManager.disableLighting();
+                GlStateManager.disableDepthTest();
+                GlStateManager.disableTexture();
+                GlStateManager.disableAlphaTest();
+                GlStateManager.disableBlend();
                 Tesselator var8 = Tesselator.INSTANCE;
                 int var9 = 255 - var7 << 16 | var7 << 8;
                 int var10 = (255 - var7) / 4 << 16 | 16128;
                 this.fillRect(var8, var3 + 2, var4 + 13, 13, 2, 0);
                 this.fillRect(var8, var3 + 2, var4 + 13, 12, 1, var10);
                 this.fillRect(var8, var3 + 2, var4 + 13, var11, 1, var9);
-                GL11.glEnable(3042);
-                GL11.glEnable(3008);
-                GL11.glEnable(3553);
-                GL11.glEnable(2896);
-                GL11.glEnable(2929);
+                GlStateManager.enableBlend();
+                GlStateManager.enableAlphaTest();
+                GlStateManager.enableTexture();
+                GlStateManager.enableLighting();
+                GlStateManager.enableDepthTest();
             }
         }
     }

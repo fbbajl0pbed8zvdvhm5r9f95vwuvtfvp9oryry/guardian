@@ -479,8 +479,7 @@ public abstract class LivingEntity extends Entity {
 
     protected void updateVisibility() {
         if (this.statusEffects.isEmpty()) {
-            this.syncedData.update(8, (byte)0);
-            this.syncedData.update(7, 0);
+            this.clearEffectParticles();
             this.setInvisible(false);
         } else {
             int var1 = PotionHelper.getColor(this.statusEffects.values());
@@ -488,6 +487,11 @@ public abstract class LivingEntity extends Entity {
             this.syncedData.update(7, var1);
             this.setInvisible(this.hasStatusEffect(StatusEffect.INVISIBILITY.id));
         }
+    }
+
+    protected void clearEffectParticles() {
+        this.syncedData.update(8, (byte)0);
+        this.syncedData.update(7, 0);
     }
 
     public void clearStatusEffects() {
@@ -1599,6 +1603,10 @@ public abstract class LivingEntity extends Entity {
     }
 
     public void endCombat() {
+    }
+
+    protected void markEffects() {
+        this.effectsChanged = true;
     }
 }
 

@@ -77,7 +77,7 @@ public class MovingBlock extends BlockWithBlockEntity {
         if (!var1.isClient) {
             MovingBlockEntity var6 = this.getMovingBlockEntity(var1, var2);
             if (var6 != null) {
-                var6.getMovedBlock().dropItems(var1, var2, var6.getMovedBlock().getStateFromMetadata(var1, var2, var6.getBlockMetadata()), 0);
+                var6.getMovedBlock().dropItems(var1, var2, var6.getMovedBlock().getStateFromMetadata(var6.getBlockMetadata()), 0);
             }
         }
     }
@@ -105,7 +105,7 @@ public class MovingBlock extends BlockWithBlockEntity {
             var5 = 1.0F - var5;
         }
 
-        return this.getCollisionShape(var1, var2, var4.getMovedBlock().getStateFromMetadata(var1, var2, var4.getBlockMetadata()), var5, var4.getFacing());
+        return this.getCollisionShape(var1, var2, var4.getMovedBlock().getStateFromMetadata(var4.getBlockMetadata()), var5, var4.getFacing());
     }
 
     @Override
@@ -182,10 +182,10 @@ public class MovingBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+    public BlockState getStateFromMetadata(int var1) {
         return this.defaultState()
-            .set(PistonHeadBlock.FACING, PistonHeadBlock.getFacing(var3))
-            .set(PistonHeadBlock.TYPE, (var3 & 8) > 0 ? PistonHeadBlock__Type.STICKY : PistonHeadBlock__Type.DEFAULT);
+            .set(PistonHeadBlock.FACING, PistonHeadBlock.getFacing(var1))
+            .set(PistonHeadBlock.TYPE, (var1 & 8) > 0 ? PistonHeadBlock__Type.STICKY : PistonHeadBlock__Type.DEFAULT);
     }
 
     @Override

@@ -3,6 +3,7 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.ExperienceOrbEntity;
@@ -55,8 +56,8 @@ public class ExperienceOrbRenderer extends EntityRenderer {
         var25.vertex(var15 - var16, 1.0F - var17, 0.0, var12, var13);
         var25.vertex(0.0F - var16, 1.0F - var17, 0.0, var11, var13);
         var25.end();
-        GL11.glDisable(3042);
-        GL11.glDisable(32826);
+        GlStateManager.disableBlend();
+        GlStateManager.disableRescaleNormal();
         GL11.glPopMatrix();
         super.render(var1, var2, var4, var6, var8, var9);
     }

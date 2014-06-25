@@ -3,6 +3,7 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.entity.LeashModel;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.decoration.LeadKnotEntity;
 import org.lwjgl.opengl.GL11;
@@ -18,12 +19,12 @@ public class LeadKnotRenderer extends EntityRenderer {
 
     public void render(LeadKnotEntity var1, double var2, double var4, double var6, float var8, float var9) {
         GL11.glPushMatrix();
-        GL11.glDisable(2884);
+        GlStateManager.disableCull();
         GL11.glTranslatef((float)var2, (float)var4, (float)var6);
         float var10 = 0.0625F;
-        GL11.glEnable(32826);
+        GlStateManager.enableRescaleNormal();
         GL11.glScalef(-1.0F, -1.0F, 1.0F);
-        GL11.glEnable(3008);
+        GlStateManager.enableAlphaTest();
         this.bindTexture(var1);
         this.model.render(var1, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, var10);
         GL11.glPopMatrix();

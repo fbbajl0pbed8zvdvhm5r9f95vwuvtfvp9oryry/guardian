@@ -11,7 +11,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Direction__Axis;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class HayBlock extends AxisBlock {
     public HayBlock() {
@@ -20,8 +19,8 @@ public class HayBlock extends AxisBlock {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(AXIS, getAxis(var3));
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(AXIS, getAxis(var1));
     }
 
     @Override

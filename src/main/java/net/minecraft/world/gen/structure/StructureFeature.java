@@ -4,7 +4,6 @@ import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.util.crash.CrashException;
@@ -13,6 +12,7 @@ import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.BlockStateStorage;
 import net.minecraft.world.gen.Generator;
 import net.minecraft.world.gen.feature.SavedFeatureData;
 
@@ -23,7 +23,7 @@ public abstract class StructureFeature extends Generator {
     public abstract String getName();
 
     @Override
-    protected final void place(World var1, int var2, int var3, int var4, int var5, Block[] var6) {
+    protected final void place(World var1, int var2, int var3, int var4, int var5, BlockStateStorage var6) {
         this.loadSavedData(var1);
         if (!this.structures.containsKey(ChunkPos.toLong(var2, var3))) {
             this.random.nextInt();
@@ -83,11 +83,11 @@ public abstract class StructureFeature extends Generator {
         return null;
     }
 
-    public boolean isInsideBounds(BlockPos var1) {
-        this.loadSavedData(this.world);
+    public boolean isInsideBounds(World var1, BlockPos var2) {
+        this.loadSavedData(var1);
 
-        for (StructureStart var3 : this.structures.values()) {
-            if (var3.isValid() && var3.getBounds().contains(var1)) {
+        for (StructureStart var4 : this.structures.values()) {
+            if (var4.isValid() && var4.getBounds().contains(var2)) {
                 return true;
             }
         }

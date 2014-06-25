@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.Window;
 import net.minecraft.client.render.entity.ItemRenderer;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.language.I18n;
@@ -78,8 +79,8 @@ public class ToastGui extends GuiElement {
             }
 
             this.setupToastsState();
-            GL11.glDisable(2929);
-            GL11.glDepthMask(false);
+            GlStateManager.disableDepthTest();
+            GlStateManager.depthMask(false);
             double var3 = var1 * 2.0;
             if (var3 > 1.0) {
                 var3 = 2.0 - var3;
@@ -96,9 +97,9 @@ public class ToastGui extends GuiElement {
             int var5 = this.width - 160;
             int var6 = 0 - (int)(var3 * 36.0);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            GL11.glEnable(3553);
+            GlStateManager.enableTexture();
             this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);
-            GL11.glDisable(2896);
+            GlStateManager.disableLighting();
             this.drawTexture(var5, var6, 96, 202, 160, 32);
             if (this.tutorial) {
                 this.minecraft.textRenderer.splitAndDraw(this.description, var5 + 30, var6 + 7, 120, -1);
@@ -108,14 +109,14 @@ public class ToastGui extends GuiElement {
             }
 
             Lighting.turnOnGui();
-            GL11.glDisable(2896);
-            GL11.glEnable(32826);
-            GL11.glEnable(2903);
-            GL11.glEnable(2896);
+            GlStateManager.disableLighting();
+            GlStateManager.enableRescaleNormal();
+            GlStateManager.enableColorMaterial();
+            GlStateManager.enableLighting();
             this.itemRenderer.renderGuiItem(this.achievement.icon, var5 + 8, var6 + 8);
-            GL11.glDisable(2896);
-            GL11.glDepthMask(true);
-            GL11.glEnable(2929);
+            GlStateManager.disableLighting();
+            GlStateManager.depthMask(true);
+            GlStateManager.enableDepthTest();
         }
     }
 

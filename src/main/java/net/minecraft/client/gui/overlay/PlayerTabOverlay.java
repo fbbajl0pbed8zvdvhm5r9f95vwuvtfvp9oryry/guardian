@@ -8,7 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.network.PlayerInfo;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
-import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion__RenderType;
@@ -75,9 +75,9 @@ public class PlayerTabOverlay extends GuiElement {
             int var19 = var14 + var17 * 9;
             fill(var18, var19, var18 + var30 - 1, var19 + 8, 553648127);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            GL11.glEnable(3008);
-            GL11.glEnable(3042);
-            GLX.blendFuncSeparate(770, 771, 1, 0);
+            GlStateManager.enableAlphaTest();
+            GlStateManager.enableBlend();
+            GlStateManager.blendFuncSeparate(770, 771, 1, 0);
             if (var15 < var5.size()) {
                 PlayerInfo var20 = (PlayerInfo)var5.get(var15);
                 Team var21 = var20.getTeam();

@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.widget.ListWidget;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.item.Item;
@@ -22,11 +23,11 @@ class PresetsScreen__PresetsListWidget extends ListWidget {
 
     private void renderEntry(int var1, int var2, Item var3, int var4) {
         this.render(var1 + 1, var2 + 1);
-        GL11.glEnable(32826);
+        GlStateManager.enableRescaleNormal();
         Lighting.turnOnGui();
         this.screen.itemRenderer.renderGuiItemModel(new ItemStack(var3, 1, var4), var1 + 2, var2 + 2);
         Lighting.turnOff();
-        GL11.glDisable(32826);
+        GlStateManager.disableRescaleNormal();
     }
 
     private void render(int var1, int var2) {

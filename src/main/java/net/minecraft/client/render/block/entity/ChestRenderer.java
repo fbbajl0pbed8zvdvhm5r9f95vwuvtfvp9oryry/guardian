@@ -8,6 +8,7 @@ import net.minecraft.block.ChestBlock;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.client.render.model.block.entity.ChestModel;
 import net.minecraft.client.render.model.block.entity.LargeChestModel;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.resource.Identifier;
 import org.lwjgl.opengl.GL11;
 
@@ -68,7 +69,7 @@ public class ChestRenderer extends BlockEntityRenderer {
             }
 
             GL11.glPushMatrix();
-            GL11.glEnable(32826);
+            GlStateManager.enableRescaleNormal();
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             GL11.glTranslatef((float)var2, (float)var4 + 1.0F, (float)var6 + 1.0F);
             GL11.glScalef(1.0F, -1.0F, -1.0F);
@@ -120,7 +121,7 @@ public class ChestRenderer extends BlockEntityRenderer {
             var12 = 1.0F - var12 * var12 * var12;
             var14.lid.rotationX = -(var12 * (float) Math.PI / 2.0F);
             var14.renderParts();
-            GL11.glDisable(32826);
+            GlStateManager.disableRescaleNormal();
             GL11.glPopMatrix();
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         }

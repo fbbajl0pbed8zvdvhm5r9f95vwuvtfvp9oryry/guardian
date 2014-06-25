@@ -11,6 +11,7 @@ import net.minecraft.world.WorldView;
 @Environment(EnvType.CLIENT)
 class BlockRenderDispatcher__RedstoneWireModelProvider extends BlockRenderDispatcher__BuiltInBlockModelProvider {
     public BlockRenderDispatcher__RedstoneWireModelProvider() {
+        super(null);
         this.models.add(new ModelIdentifier("redstone_wire", "none"));
         this.models.add(new ModelIdentifier("redstone_wire", "n"));
         this.models.add(new ModelIdentifier("redstone_wire", "un"));

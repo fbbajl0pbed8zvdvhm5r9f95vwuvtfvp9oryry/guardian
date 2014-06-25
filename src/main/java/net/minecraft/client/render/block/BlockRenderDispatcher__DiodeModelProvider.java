@@ -12,9 +12,10 @@ import net.minecraft.world.WorldView;
 @Environment(EnvType.CLIENT)
 class BlockRenderDispatcher__DiodeModelProvider extends BlockRenderDispatcher__BuiltInBlockModelProvider {
     public BlockRenderDispatcher__DiodeModelProvider(Block var1) {
+        super(null);
         String var2 = Block.REGISTRY.getKey(var1);
 
-        for (String var4 : var1.getModelVariants()) {
+        for (String var4 : var1.getModelVariants(null)) {
             this.models.add(new ModelIdentifier(var2, var4));
         }
     }

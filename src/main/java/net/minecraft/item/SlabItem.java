@@ -57,7 +57,7 @@ public class SlabItem extends BlockItem {
             Comparable var12 = var10.get(var11);
             SlabBlock__Half var13 = (SlabBlock__Half)var10.get(SlabBlock.HALF);
             if ((var5 == Direction.UP && var13 == SlabBlock__Half.BOTTOM || var5 == Direction.DOWN && var13 == SlabBlock__Half.TOP) && var12 == var9) {
-                BlockState var14 = this.doubleSlab.stateDefinition().any().set(var11, var12);
+                BlockState var14 = this.doubleSlab.defaultState().set(var11, var12);
                 if (var3.isUnobstructed(this.doubleSlab.getCollisionShape(var3, var4, var14)) && var3.setBlockState(var4, var14, 3)) {
                     var3.playSound(
                         var4.getX() + 0.5F,
@@ -101,7 +101,7 @@ public class SlabItem extends BlockItem {
         if (var5.getBlock() == this.singleSlab) {
             Comparable var6 = var5.get(this.singleSlab.getVariantProperty());
             if (var6 == var4) {
-                BlockState var7 = this.doubleSlab.stateDefinition().any().set(this.singleSlab.getVariantProperty(), var6);
+                BlockState var7 = this.doubleSlab.defaultState().set(this.singleSlab.getVariantProperty(), var6);
                 if (var2.isUnobstructed(this.doubleSlab.getCollisionShape(var2, var3, var7)) && var2.setBlockState(var3, var7, 3)) {
                     var2.playSound(
                         var3.getX() + 0.5F,

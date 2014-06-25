@@ -16,7 +16,6 @@ import net.minecraft.item.Item;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class FarmlandBlock extends Block {
     private static final List MODEL_VARIANTS = Lists.newArrayList(
@@ -48,7 +47,7 @@ public class FarmlandBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return MODEL_VARIANTS;
     }
 
@@ -111,7 +110,7 @@ public class FarmlandBlock extends Block {
 
     @Override
     public Item getDropItem(BlockState var1, Random var2, int var3) {
-        return Blocks.DIRT.getDropItem(Blocks.DIRT.stateDefinition().any().set(DirtBlock.VARIANT, DirtBlock__Variant.DIRT), var2, var3);
+        return Blocks.DIRT.getDropItem(Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock__Variant.DIRT), var2, var3);
     }
 
     @Environment(EnvType.CLIENT)
@@ -121,8 +120,8 @@ public class FarmlandBlock extends Block {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(MOISTURE, var3 & 7);
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(MOISTURE, var1 & 7);
     }
 
     @Override

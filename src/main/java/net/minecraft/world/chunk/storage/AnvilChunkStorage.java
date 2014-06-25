@@ -192,12 +192,33 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             if (var10 != null) {
                 NbtCompound var11 = new NbtCompound();
                 var11.putByte("Y", (byte)(var10.getOffsetY() >> 4 & 0xFF));
-                var11.putByteArray("Blocks", var10.getBlockIdsLower());
-                if (var10.getBlockIdsUpperStorage() != null) {
-                    var11.putByteArray("Add", var10.getBlockIdsUpperStorage().getData());
+                byte[] var12 = new byte[var10.getBlockStates().length];
+                ChunkNibbleStorage var13 = new ChunkNibbleStorage(var10.getBlockStates().length, 4);
+                ChunkNibbleStorage var14 = null;
+
+                for (int var15 = 0; var15 < var10.getBlockStates().length; var15++) {
+                    char var16 = var10.getBlockStates()[var15];
+                    int var17 = var15 & 15;
+                    int var18 = var15 >> 8 & 15;
+                    int var19 = var15 >> 4 & 15;
+                    if (var16 >> '\b' != 0) {
+                        if (var14 == null) {
+                            var14 = new ChunkNibbleStorage(var10.getBlockStates().length, 4);
+                        }
+
+                        var14.set(var17, var18, var19, var16 >> '\b');
+                    }
+
+                    var12[var15] = (byte)(var16 >> 4 & 0xFF);
+                    var13.set(var17, var18, var19, var16 & 15);
                 }
 
-                var11.putByteArray("Data", var10.getBlockMetadataStorage().getData());
+                var11.putByteArray("Blocks", var12);
+                var11.putByteArray("Data", var13.getData());
+                if (var14 != null) {
+                    var11.putByteArray("Add", var14.getData());
+                }
+
                 var11.putByteArray("BlockLight", var10.getBlockLightStorage().getData());
                 if (var6) {
                     var11.putByteArray("SkyLight", var10.getSkyLightStorage().getData());
@@ -212,46 +233,46 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         var3.put("Sections", var5);
         var3.putByteArray("Biomes", var1.getBiomes());
         var1.setHasEntities(false);
-        NbtList var17 = new NbtList();
+        NbtList var20 = new NbtList();
 
-        for (int var18 = 0; var18 < var1.getEntities().length; var18++) {
-            for (Entity var23 : var1.getEntities()[var18]) {
-                NbtCompound var26 = new NbtCompound();
-                if (var23.writeNbtIfNotMount(var26)) {
+        for (int var21 = 0; var21 < var1.getEntities().length; var21++) {
+            for (Entity var26 : var1.getEntities()[var21]) {
+                NbtCompound var29 = new NbtCompound();
+                if (var26.writeNbtIfNotMount(var29)) {
                     var1.setHasEntities(true);
-                    var17.addElement(var26);
+                    var20.addElement(var29);
                 }
             }
         }
 
-        var3.put("Entities", var17);
-        NbtList var19 = new NbtList();
+        var3.put("Entities", var20);
+        NbtList var22 = new NbtList();
 
-        for (BlockEntity var24 : var1.getBlockEntities().values()) {
-            NbtCompound var27 = new NbtCompound();
-            var24.writeNbt(var27);
-            var19.addElement(var27);
+        for (BlockEntity var27 : var1.getBlockEntities().values()) {
+            NbtCompound var30 = new NbtCompound();
+            var27.writeNbt(var30);
+            var22.addElement(var30);
         }
 
-        var3.put("TileEntities", var19);
-        List var22 = var2.getScheduledTicks(var1, false);
-        if (var22 != null) {
-            long var25 = var2.getTime();
-            NbtList var12 = new NbtList();
+        var3.put("TileEntities", var22);
+        List var25 = var2.getScheduledTicks(var1, false);
+        if (var25 != null) {
+            long var28 = var2.getTime();
+            NbtList var31 = new NbtList();
 
-            for (ScheduledTick var14 : var22) {
-                NbtCompound var15 = new NbtCompound();
-                String var16 = Block.REGISTRY.getKey(var14.getBlock());
-                var15.putString("i", var16 == null ? "" : var16);
-                var15.putInt("x", var14.pos.getX());
-                var15.putInt("y", var14.pos.getY());
-                var15.putInt("z", var14.pos.getZ());
-                var15.putInt("t", (int)(var14.time - var25));
-                var15.putInt("p", var14.priority);
-                var12.addElement(var15);
+            for (ScheduledTick var33 : var25) {
+                NbtCompound var34 = new NbtCompound();
+                String var35 = Block.REGISTRY.getKey(var33.getBlock());
+                var34.putString("i", var35 == null ? "" : var35);
+                var34.putInt("x", var33.pos.getX());
+                var34.putInt("y", var33.pos.getY());
+                var34.putInt("z", var33.pos.getZ());
+                var34.putInt("t", (int)(var33.time - var28));
+                var34.putInt("p", var33.priority);
+                var31.addElement(var34);
             }
 
-            var3.put("TileTicks", var12);
+            var3.put("TileTicks", var31);
         }
     }
 
@@ -272,12 +293,20 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             NbtCompound var11 = var6.getCompound(var10);
             byte var12 = var11.getByte("Y");
             WorldChunkSection var13 = new WorldChunkSection(var12 << 4, var9);
-            var13.setBlockIdsLower(var11.getByteArray("Blocks"));
-            if (var11.contains("Add", 7)) {
-                var13.setBlockIdsUpperStorage(new ChunkNibbleStorage(var11.getByteArray("Add"), 4));
+            byte[] var14 = var11.getByteArray("Blocks");
+            ChunkNibbleStorage var15 = new ChunkNibbleStorage(var11.getByteArray("Data"), 4);
+            ChunkNibbleStorage var16 = var11.contains("Add", 7) ? new ChunkNibbleStorage(var11.getByteArray("Add"), 4) : null;
+            char[] var17 = new char[var14.length];
+
+            for (int var18 = 0; var18 < var17.length; var18++) {
+                int var19 = var18 & 15;
+                int var20 = var18 >> 8 & 15;
+                int var21 = var18 >> 4 & 15;
+                int var22 = var16 != null ? var16.get(var19, var20, var21) : 0;
+                var17[var18] = (char)(var22 << 8 | (var14[var18] & 255) << 4 | var15.get(var19, var20, var21));
             }
 
-            var13.setBlockMetadataStorage(new ChunkNibbleStorage(var11.getByteArray("Data"), 4));
+            var13.setBlockStates(var17);
             var13.setBlockLightStorage(new ChunkNibbleStorage(var11.getByteArray("BlockLight"), 4));
             if (var9) {
                 var13.setSkyLightStorage(new ChunkNibbleStorage(var11.getByteArray("SkyLight"), 4));
@@ -292,53 +321,53 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             var5.setBiomes(var2.getByteArray("Biomes"));
         }
 
-        NbtList var17 = var2.getList("Entities", 10);
-        if (var17 != null) {
-            for (int var18 = 0; var18 < var17.size(); var18++) {
-                NbtCompound var20 = var17.getCompound(var18);
-                Entity var23 = Entities.create(var20, var1);
+        NbtList var23 = var2.getList("Entities", 10);
+        if (var23 != null) {
+            for (int var24 = 0; var24 < var23.size(); var24++) {
+                NbtCompound var26 = var23.getCompound(var24);
+                Entity var29 = Entities.create(var26, var1);
                 var5.setHasEntities(true);
-                if (var23 != null) {
-                    var5.addEntity(var23);
-                    Entity var14 = var23;
+                if (var29 != null) {
+                    var5.addEntity(var29);
+                    Entity var32 = var29;
 
-                    for (NbtCompound var15 = var20; var15.contains("Riding", 10); var15 = var15.getCompound("Riding")) {
-                        Entity var16 = Entities.create(var15.getCompound("Riding"), var1);
-                        if (var16 != null) {
-                            var5.addEntity(var16);
-                            var14.startRiding(var16);
+                    for (NbtCompound var35 = var26; var35.contains("Riding", 10); var35 = var35.getCompound("Riding")) {
+                        Entity var37 = Entities.create(var35.getCompound("Riding"), var1);
+                        if (var37 != null) {
+                            var5.addEntity(var37);
+                            var32.startRiding(var37);
                         }
 
-                        var14 = var16;
+                        var32 = var37;
                     }
                 }
             }
         }
 
-        NbtList var19 = var2.getList("TileEntities", 10);
-        if (var19 != null) {
-            for (int var21 = 0; var21 < var19.size(); var21++) {
-                NbtCompound var24 = var19.getCompound(var21);
-                BlockEntity var26 = BlockEntity.fromNbt(var24);
-                if (var26 != null) {
-                    var5.addBlockEntity(var26);
+        NbtList var25 = var2.getList("TileEntities", 10);
+        if (var25 != null) {
+            for (int var27 = 0; var27 < var25.size(); var27++) {
+                NbtCompound var30 = var25.getCompound(var27);
+                BlockEntity var33 = BlockEntity.fromNbt(var30);
+                if (var33 != null) {
+                    var5.addBlockEntity(var33);
                 }
             }
         }
 
         if (var2.contains("TileTicks", 9)) {
-            NbtList var22 = var2.getList("TileTicks", 10);
-            if (var22 != null) {
-                for (int var25 = 0; var25 < var22.size(); var25++) {
-                    NbtCompound var27 = var22.getCompound(var25);
-                    Block var28;
-                    if (var27.contains("i", 8)) {
-                        var28 = Block.byKey(var27.getString("i"));
+            NbtList var28 = var2.getList("TileTicks", 10);
+            if (var28 != null) {
+                for (int var31 = 0; var31 < var28.size(); var31++) {
+                    NbtCompound var34 = var28.getCompound(var31);
+                    Block var36;
+                    if (var34.contains("i", 8)) {
+                        var36 = Block.byKey(var34.getString("i"));
                     } else {
-                        var28 = Block.byId(var27.getInt("i"));
+                        var36 = Block.byId(var34.getInt("i"));
                     }
 
-                    var1.loadScheduledTick(new BlockPos(var27.getInt("x"), var27.getInt("y"), var27.getInt("z")), var28, var27.getInt("t"), var27.getInt("p"));
+                    var1.loadScheduledTick(new BlockPos(var34.getInt("x"), var34.getInt("y"), var34.getInt("z")), var36, var34.getInt("t"), var34.getInt("p"));
                 }
             }
         }

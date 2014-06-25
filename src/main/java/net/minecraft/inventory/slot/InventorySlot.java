@@ -66,6 +66,10 @@ public class InventorySlot {
         return this.inventory.getMaxStackSize();
     }
 
+    public int getMaxStackSize(ItemStack var1) {
+        return this.getMaxStackSize();
+    }
+
     @Environment(EnvType.CLIENT)
     public String getTexture() {
         return null;

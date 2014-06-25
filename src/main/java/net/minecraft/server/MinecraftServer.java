@@ -347,6 +347,11 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         this.running = false;
     }
 
+    @Environment(EnvType.CLIENT)
+    protected void setInstance() {
+        instance = null;
+    }
+
     @Override
     public void run() {
         try {
@@ -354,7 +359,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                 long var1 = getTimeMillis();
                 long var51 = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus__Version("14w25b", 22));
+                this.status.setVersion(new ServerStatus__Version("14w26a", 23));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -687,7 +692,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     }
 
     public String getGameVersion() {
-        return "14w25b";
+        return "14w26a";
     }
 
     @Environment(EnvType.SERVER)
@@ -1165,7 +1170,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
 
     @Override
     public boolean sendCommandSuccessToOps() {
-        return true;
+        return getInstance().worlds[0].getGameRules().getBoolean("sendCommandFeedback");
     }
 
     public int getMaxWorldSize() {

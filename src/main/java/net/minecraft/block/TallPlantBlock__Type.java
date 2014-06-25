@@ -1,6 +1,8 @@
 package net.minecraft.block;
 
-public enum TallPlantBlock__Type {
+import net.minecraft.util.StringSerializable;
+
+public enum TallPlantBlock__Type implements StringSerializable {
     DEAD_BUSH(0, "deadbush"),
     GRASS(1, "tallgrass"),
     FERN(2, "fern");
@@ -29,6 +31,11 @@ public enum TallPlantBlock__Type {
         }
 
         return BY_ID[var0];
+    }
+
+    @Override
+    public String serializeToString() {
+        return this.key;
     }
 
     static {

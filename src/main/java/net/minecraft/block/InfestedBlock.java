@@ -15,7 +15,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 import org.apache.commons.lang3.tuple.ImmutablePair;
 
 public class InfestedBlock extends Block {
@@ -112,7 +111,7 @@ public class InfestedBlock extends Block {
 
     @Override
     public void dropItems(World var1, BlockPos var2, BlockState var3, float var4, int var5) {
-        if (!var1.isClient) {
+        if (!var1.isClient && var1.getGameRules().getBoolean("doTileDrops")) {
             SilverfishEntity var6 = new SilverfishEntity(var1);
             var6.setPositionAndAngles(var2.getX() + 0.5, var2.getY(), var2.getZ() + 0.5, 0.0F, 0.0F);
             var1.addEntity(var6);
@@ -126,8 +125,8 @@ public class InfestedBlock extends Block {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(VARIANT, InfestedBlock__Variant.byId(var3));
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(VARIANT, InfestedBlock__Variant.byId(var1));
     }
 
     @Environment(EnvType.CLIENT)

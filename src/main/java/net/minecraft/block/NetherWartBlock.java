@@ -13,7 +13,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class NetherWartBlock extends PlantBlock {
     private static final List MODEL_VARIANTS = Lists.newArrayList("growth_stage0", "growth_stage1", "growth_stage2", "grown");
@@ -49,7 +48,7 @@ public class NetherWartBlock extends PlantBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return MODEL_VARIANTS;
     }
 
@@ -81,8 +80,8 @@ public class NetherWartBlock extends PlantBlock {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(AGE, var3);
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(AGE, var1);
     }
 
     @Environment(EnvType.CLIENT)

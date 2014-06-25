@@ -73,6 +73,7 @@ import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.pipeline.RenderTarget;
 import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.texture.TextureAtlas;
@@ -395,14 +396,14 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         Achievements.OPEN_INVENTORY.setFormatter(new Minecraft__59268710(this));
         this.mouse = new Mouse();
         this.logGlError("Pre startup");
-        GL11.glEnable(3553);
-        GL11.glShadeModel(7425);
+        GlStateManager.enableTexture();
+        GlStateManager.shadeModel(7425);
         GL11.glClearDepth(1.0);
-        GL11.glEnable(2929);
-        GL11.glDepthFunc(515);
-        GL11.glEnable(3008);
-        GL11.glAlphaFunc(516, 0.1F);
-        GL11.glCullFace(1029);
+        GlStateManager.enableDepthTest();
+        GlStateManager.depthFunc(515);
+        GlStateManager.enableAlphaTest();
+        GlStateManager.alphaFunc(516, 0.1F);
+        GlStateManager.cullFace(1029);
         GL11.glMatrixMode(5889);
         GL11.glLoadIdentity();
         GL11.glMatrixMode(5888);
@@ -469,7 +470,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 14w25b");
+        Display.setTitle("Minecraft 14w26a");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -653,10 +654,10 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         GL11.glMatrixMode(5888);
         GL11.glLoadIdentity();
         GL11.glTranslatef(0.0F, 0.0F, -2000.0F);
-        GL11.glDisable(2896);
-        GL11.glDisable(2912);
-        GL11.glDisable(2929);
-        GL11.glEnable(3553);
+        GlStateManager.disableLighting();
+        GlStateManager.disableFog();
+        GlStateManager.disableDepthTest();
+        GlStateManager.enableTexture();
         InputStream var5 = null;
 
         try {
@@ -682,12 +683,12 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         short var7 = 256;
         short var8 = 256;
         this.draw((var2.getWidth() - var7) / 2, (var2.getHeight() - var8) / 2, 0, 0, var7, var8);
-        GL11.glDisable(2896);
-        GL11.glDisable(2912);
+        GlStateManager.disableLighting();
+        GlStateManager.disableFog();
         var4.unbindWrite();
         var4.draw(var2.getWidth() * var3, var2.getHeight() * var3);
-        GL11.glEnable(3008);
-        GL11.glAlphaFunc(516, 0.1F);
+        GlStateManager.enableAlphaTest();
+        GlStateManager.alphaFunc(516, 0.1F);
         this.updateDisplay();
     }
 
@@ -812,7 +813,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         GL11.glClear(16640);
         this.renderTarget.bindWrite(true);
         this.profiler.push("display");
-        GL11.glEnable(3553);
+        GlStateManager.enableTexture();
         if (this.player != null && this.player.isInWall()) {
             this.options.perspective = 0;
         }
@@ -958,19 +959,19 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             Profiler__Result var4 = (Profiler__Result)var3.remove(0);
             GL11.glClear(256);
             GL11.glMatrixMode(5889);
-            GL11.glEnable(2903);
+            GlStateManager.enableColorMaterial();
             GL11.glLoadIdentity();
             GL11.glOrtho(0.0, this.width, this.height, 0.0, 1000.0, 3000.0);
             GL11.glMatrixMode(5888);
             GL11.glLoadIdentity();
             GL11.glTranslatef(0.0F, 0.0F, -2000.0F);
             GL11.glLineWidth(1.0F);
-            GL11.glDisable(3553);
+            GlStateManager.disableTexture();
             Tesselator var5 = Tesselator.INSTANCE;
             short var6 = 160;
             int var7 = this.width - var6 - 10;
             int var8 = this.height - var6 * 2;
-            GL11.glEnable(3042);
+            GlStateManager.enableBlend();
             var5.begin();
             var5.color(0, 200);
             var5.vertex(var7 - var6 * 1.1F, var8 - var6 * 0.6F - 16.0F, 0.0);
@@ -978,7 +979,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             var5.vertex(var7 + var6 * 1.1F, var8 + var6 * 2, 0.0);
             var5.vertex(var7 + var6 * 1.1F, var8 - var6 * 0.6F - 16.0F, 0.0);
             var5.end();
-            GL11.glDisable(3042);
+            GlStateManager.disableBlend();
             double var9 = 0.0;
 
             for (int var11 = 0; var11 < var3.size(); var11++) {
@@ -1012,7 +1013,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             }
 
             DecimalFormat var18 = new DecimalFormat("##0.00");
-            GL11.glEnable(3553);
+            GlStateManager.enableTexture();
             String var19 = "";
             if (!var4.location.equals("unspecified")) {
                 var19 = var19 + "[0] ";
@@ -1648,7 +1649,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress var11 = this.server.getConnection().bindLocal();
         Connection var12 = Connection.connectLocal(var11);
         var12.setListener(new ClientLoginNetworkHandler(var12, this, null));
-        var12.send(new HandshakeC2SPacket(22, var11.toString(), 0, NetworkProtocol.LOGIN));
+        var12.send(new HandshakeC2SPacket(23, var11.toString(), 0, NetworkProtocol.LOGIN));
         var12.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = var12;
     }
@@ -1666,6 +1667,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
             if (this.server != null) {
                 this.server.stop();
+                this.server.resetInstance();
             }
 
             this.server = null;

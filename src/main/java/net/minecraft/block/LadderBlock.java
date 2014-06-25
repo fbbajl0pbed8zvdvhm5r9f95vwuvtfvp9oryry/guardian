@@ -77,7 +77,7 @@ public class LadderBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return MODEL_VARIANTS;
     }
 
@@ -118,8 +118,8 @@ public class LadderBlock extends Block {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(FACING, Direction.byId(var3));
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(FACING, Direction.byId(var1));
     }
 
     @Environment(EnvType.CLIENT)

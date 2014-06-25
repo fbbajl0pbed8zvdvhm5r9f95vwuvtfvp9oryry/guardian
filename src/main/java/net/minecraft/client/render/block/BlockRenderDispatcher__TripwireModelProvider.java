@@ -11,6 +11,7 @@ import net.minecraft.world.WorldView;
 @Environment(EnvType.CLIENT)
 class BlockRenderDispatcher__TripwireModelProvider extends BlockRenderDispatcher__BuiltInBlockModelProvider {
     public BlockRenderDispatcher__TripwireModelProvider() {
+        super(null);
         this.models.add(new ModelIdentifier("tripwire", "none"));
         this.models.add(new ModelIdentifier("tripwire", "n"));
         this.models.add(new ModelIdentifier("tripwire", "s"));

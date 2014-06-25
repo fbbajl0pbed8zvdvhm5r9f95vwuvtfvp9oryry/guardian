@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
@@ -70,16 +71,16 @@ public abstract class InventoryMenuScreen extends Screen {
         int var4 = this.x;
         int var5 = this.y;
         this.renderMenuBackground(var3, var1, var2);
-        GL11.glDisable(32826);
+        GlStateManager.disableRescaleNormal();
         Lighting.turnOff();
-        GL11.glDisable(2896);
-        GL11.glDisable(2929);
+        GlStateManager.disableLighting();
+        GlStateManager.disableDepthTest();
         super.render(var1, var2, var3);
         Lighting.turnOnGui();
         GL11.glPushMatrix();
         GL11.glTranslatef(var4, var5, 0.0F);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glEnable(32826);
+        GlStateManager.enableRescaleNormal();
         this.hoveredSlot = null;
         short var6 = 240;
         short var7 = 240;
@@ -91,15 +92,15 @@ public abstract class InventoryMenuScreen extends Screen {
             this.renderSlot(var9);
             if (this.isMouseOverSlot(var9, var1, var2) && var9.isActive()) {
                 this.hoveredSlot = var9;
-                GL11.glDisable(2896);
-                GL11.glDisable(2929);
+                GlStateManager.disableLighting();
+                GlStateManager.disableDepthTest();
                 int var10 = var9.x;
                 int var11 = var9.y;
                 GL11.glColorMask(true, true, true, false);
                 this.fillGradient(var10, var11, var10 + 16, var11 + 16, -2130706433, -2130706433);
                 GL11.glColorMask(true, true, true, true);
-                GL11.glEnable(2896);
-                GL11.glEnable(2929);
+                GlStateManager.enableLighting();
+                GlStateManager.enableDepthTest();
             }
         }
 
@@ -144,8 +145,8 @@ public abstract class InventoryMenuScreen extends Screen {
             this.renderTooltip(var19, var1, var2);
         }
 
-        GL11.glEnable(2896);
-        GL11.glEnable(2929);
+        GlStateManager.enableLighting();
+        GlStateManager.enableDepthTest();
         Lighting.turnOn();
     }
 
@@ -189,9 +190,9 @@ public abstract class InventoryMenuScreen extends Screen {
                     var4.size = var4.getMaxSize();
                 }
 
-                if (var4.size > var1.getMaxStackSize()) {
-                    var8 = Formatting.YELLOW + "" + var1.getMaxStackSize();
-                    var4.size = var1.getMaxStackSize();
+                if (var4.size > var1.getMaxStackSize(var4)) {
+                    var8 = Formatting.YELLOW + "" + var1.getMaxStackSize(var4);
+                    var4.size = var1.getMaxStackSize(var4);
                 }
             } else {
                 this.draggedInvSlots.remove(var1);
@@ -205,10 +206,10 @@ public abstract class InventoryMenuScreen extends Screen {
             String var9 = var1.getTexture();
             if (var9 != null) {
                 TextureAtlasSprite var10 = this.minecraft.getBlocksAtlas().getSprite(var9);
-                GL11.glDisable(2896);
+                GlStateManager.disableLighting();
                 this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
                 this.drawSprite(var2, var3, var10, 16, 16);
-                GL11.glEnable(2896);
+                GlStateManager.enableLighting();
                 var6 = true;
             }
         }
@@ -218,7 +219,7 @@ public abstract class InventoryMenuScreen extends Screen {
                 fill(var2, var3, var2 + 16, var3 + 16, -2130706433);
             }
 
-            GL11.glEnable(2929);
+            GlStateManager.enableDepthTest();
             this.itemRenderer.renderGuiItem(var4, var2, var3);
             this.itemRenderer.renderGuiItemDecorations(this.textRenderer, var4, var2, var3, var8);
         }
@@ -240,8 +241,8 @@ public abstract class InventoryMenuScreen extends Screen {
                     var4.size = var4.getMaxSize();
                 }
 
-                if (var4.size > var3.getMaxStackSize()) {
-                    var4.size = var3.getMaxStackSize();
+                if (var4.size > var3.getMaxStackSize(var4)) {
+                    var4.size = var3.getMaxStackSize(var4);
                 }
 
                 this.draggedItemRemainder = this.draggedItemRemainder - (var4.size - var5);

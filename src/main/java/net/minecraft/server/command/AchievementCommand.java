@@ -31,50 +31,42 @@ public class AchievementCommand extends AbstractCommand {
 
     @Override
     public void run(CommandSource var1, String[] var2) {
-        if (var2.length >= 2) {
-            Stat var3 = Stats.byKey(var2[1]);
-            if (var3 == null && !var2[1].equals("*")) {
-                throw new CommandException("commands.achievement.unknownAchievement", var2[1]);
-            }
-
-            ServerPlayerEntity var4;
-            if (var2.length >= 3) {
-                var4 = parsePlayer(var1, var2[2]);
-            } else {
-                var4 = asPlayer(var1);
-            }
-
-            if (var2[0].equalsIgnoreCase("give")) {
-                if (var3 == null) {
-                    for (AchievementStat var6 : Achievements.ALL) {
-                        var4.incrementStat(var6);
-                    }
-
-                    sendSuccess(var1, this, "commands.achievement.give.success.all", var4.getName());
-                } else {
-                    if (var3 instanceof AchievementStat) {
-                        AchievementStat var9 = (AchievementStat)var3;
-                        ArrayList var10 = Lists.newArrayList();
-
-                        while (var9.parent != null && !var4.getStats().hasAchievement(var9.parent)) {
-                            var10.add(var9.parent);
-                            var9 = var9.parent;
-                        }
-
-                        for (AchievementStat var8 : Lists.reverse(var10)) {
-                            var4.incrementStat(var8);
-                        }
-                    }
-
-                    var4.incrementStat(var3);
-                    sendSuccess(var1, this, "commands.achievement.give.success.one", var4.getName(), var3.getNameForChat());
-                }
-
-                return;
-            }
+        if (var2.length < 2) {
+            throw new IncorrectUsageException("commands.achievement.usage");
         }
 
-        throw new IncorrectUsageException("commands.achievement.usage");
+        Stat var3 = Stats.byKey(var2[1]);
+        if (var3 == null && !var2[1].equals("*")) {
+            throw new CommandException("commands.achievement.unknownAchievement", var2[1]);
+        }
+
+        ServerPlayerEntity var4 = var2.length >= 3 ? parsePlayer(var1, var2[2]) : asPlayer(var1);
+        if (var2[0].equalsIgnoreCase("give")) {
+            if (var3 == null) {
+                for (AchievementStat var10 : Achievements.ALL) {
+                    var4.incrementStat(var10);
+                }
+
+                sendSuccess(var1, this, "commands.achievement.give.success.all", var4.getName());
+            } else {
+                if (var3 instanceof AchievementStat) {
+                    AchievementStat var5 = (AchievementStat)var3;
+                    ArrayList var6 = Lists.newArrayList();
+
+                    while (var5.parent != null && !var4.getStats().hasAchievement(var5.parent)) {
+                        var6.add(var5.parent);
+                        var5 = var5.parent;
+                    }
+
+                    for (AchievementStat var8 : Lists.reverse(var6)) {
+                        var4.incrementStat(var8);
+                    }
+                }
+
+                var4.incrementStat(var3);
+                sendSuccess(var1, this, "commands.achievement.give.success.one", var4.getName(), var3.getNameForChat());
+            }
+        }
     }
 
     @Override

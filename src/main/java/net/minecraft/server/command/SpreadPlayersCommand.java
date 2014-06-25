@@ -19,6 +19,7 @@ import net.minecraft.server.command.exception.PlayerNotFoundException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -45,38 +46,39 @@ public class SpreadPlayersCommand extends AbstractCommand {
         }
 
         int var3 = 0;
-        double var4 = parseCoordinate(Double.NaN, var2[var3++], true);
-        double var6 = parseCoordinate(Double.NaN, var2[var3++], true);
-        double var8 = parseDouble(var2[var3++], 0.0);
-        double var10 = parseDouble(var2[var3++], var8 + 1.0);
-        boolean var12 = parseBoolean(var2[var3++]);
-        ArrayList var13 = Lists.newArrayList();
+        BlockPos var4 = var1.getCommandSourceBlockPos();
+        double var5 = parseCoordinate(var4.getX(), var2[var3++], true);
+        double var7 = parseCoordinate(var4.getZ(), var2[var3++], true);
+        double var9 = parseDouble(var2[var3++], 0.0);
+        double var11 = parseDouble(var2[var3++], var9 + 1.0);
+        boolean var13 = parseBoolean(var2[var3++]);
+        ArrayList var14 = Lists.newArrayList();
 
         while (var3 < var2.length) {
-            String var14 = var2[var3++];
-            if (TargetSelector.isValid(var14)) {
-                List var15 = TargetSelector.select(var1, var14, LivingEntity.class);
-                if (var15.size() == 0) {
+            String var15 = var2[var3++];
+            if (TargetSelector.isValid(var15)) {
+                List var16 = TargetSelector.select(var1, var15, LivingEntity.class);
+                if (var16.size() == 0) {
                     throw new EntityNotFoundException();
                 }
 
-                var13.addAll(var15);
+                var14.addAll(var16);
             } else {
-                ServerPlayerEntity var21 = MinecraftServer.getInstance().getPlayerManager().get(var14);
-                if (var21 == null) {
+                ServerPlayerEntity var22 = MinecraftServer.getInstance().getPlayerManager().get(var15);
+                if (var22 == null) {
                     throw new PlayerNotFoundException();
                 }
 
-                var13.add(var21);
+                var14.add(var22);
             }
         }
 
-        if (var13.isEmpty()) {
+        if (var14.isEmpty()) {
             throw new EntityNotFoundException();
         }
 
-        var1.sendMessage(new TranslatableText("commands.spreadplayers.spreading." + (var12 ? "teams" : "players"), var13.size(), var10, var4, var6, var8));
-        this.spreadPlayers(var1, var13, new SpreadPlayersCommand__Pile(var4, var6), var8, var10, ((LivingEntity)var13.get(0)).world, var12);
+        var1.sendMessage(new TranslatableText("commands.spreadplayers.spreading." + (var13 ? "teams" : "players"), var14.size(), var11, var5, var7, var9));
+        this.spreadPlayers(var1, var14, new SpreadPlayersCommand__Pile(var5, var7), var9, var11, ((LivingEntity)var14.get(0)).world, var13);
     }
 
     private void spreadPlayers(CommandSource var1, List var2, SpreadPlayersCommand__Pile var3, double var4, double var6, World var8, boolean var9) {

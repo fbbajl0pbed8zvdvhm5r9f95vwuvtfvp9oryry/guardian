@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandNotFoundException;
@@ -41,7 +42,7 @@ public class HelpCommand extends AbstractCommand {
     public void run(CommandSource var1, String[] var2) {
         List var3 = this.getAvailableCommands(var1);
         byte var4 = 7;
-        int var5 = (var3.size() - 1) / var4;
+        int var5 = (var3.size() - 1) / 7;
         int var6 = 0;
 
         try {
@@ -60,12 +61,12 @@ public class HelpCommand extends AbstractCommand {
             throw new CommandNotFoundException();
         }
 
-        int var7 = Math.min((var6 + 1) * var4, var3.size());
+        int var7 = Math.min((var6 + 1) * 7, var3.size());
         TranslatableText var14 = new TranslatableText("commands.help.header", var6 + 1, var5 + 1);
         var14.getStyle().setColor(Formatting.DARK_GREEN);
         var1.sendMessage(var14);
 
-        for (int var15 = var6 * var4; var15 < var7; var15++) {
+        for (int var15 = var6 * 7; var15 < var7; var15++) {
             Command var10 = (Command)var3.get(var15);
             TranslatableText var11 = new TranslatableText(var10.getUsage(var1));
             var11.getStyle().setClickEvent(new ClickEvent(ClickEvent__Action.SUGGEST_COMMAND, "/" + var10.getName() + " "));
@@ -91,7 +92,12 @@ public class HelpCommand extends AbstractCommand {
 
     @Override
     public List getSuggestions(CommandSource var1, String[] var2) {
-        return var2.length == 1 ? suggestMatching(var2, this.getCommands().keySet().toArray(new String[0])) : null;
+        if (var2.length == 1) {
+            Set var3 = this.getCommands().keySet();
+            return suggestMatching(var2, var3.toArray(new String[var3.size()]));
+        } else {
+            return null;
+        }
     }
 }
 

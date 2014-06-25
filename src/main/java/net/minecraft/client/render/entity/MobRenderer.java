@@ -4,11 +4,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.model.Model;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.decoration.DecorationEntity;
 import net.minecraft.entity.living.mob.MobEntity;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public abstract class MobRenderer extends LivingEntityRenderer {
@@ -71,9 +71,9 @@ public abstract class MobRenderer extends LivingEntityRenderer {
             double var38 = (float)(var24 - var32);
             double var40 = (float)(var26 - var34);
             double var42 = (float)(var28 - var36);
-            GL11.glDisable(3553);
-            GL11.glDisable(2896);
-            GL11.glDisable(2884);
+            GlStateManager.disableTexture();
+            GlStateManager.disableLighting();
+            GlStateManager.disableCull();
             byte var44 = 24;
             double var45 = 0.025;
             var11.begin(5);
@@ -118,9 +118,9 @@ public abstract class MobRenderer extends LivingEntityRenderer {
             }
 
             var11.end();
-            GL11.glEnable(2896);
-            GL11.glEnable(3553);
-            GL11.glEnable(2884);
+            GlStateManager.enableLighting();
+            GlStateManager.enableTexture();
+            GlStateManager.enableCull();
         }
     }
 }

@@ -46,7 +46,6 @@ public class GuardianEntity extends MonsterEntity {
 
     public GuardianEntity(World var1) {
         super(var1);
-        this.immuneToFire = true;
         this.xpDrop = 10;
         this.setSize(0.85F, 0.85F);
         this.goalSelector.addGoal(4, new GuardianEntity__GuardianAttackEntityGoal(this));

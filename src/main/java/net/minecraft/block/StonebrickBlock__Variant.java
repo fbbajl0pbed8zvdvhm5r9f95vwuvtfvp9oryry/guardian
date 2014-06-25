@@ -1,6 +1,8 @@
 package net.minecraft.block;
 
-public enum StonebrickBlock__Variant {
+import net.minecraft.util.StringSerializable;
+
+public enum StonebrickBlock__Variant implements StringSerializable {
     DEFAULT(0, "default"),
     MOSSY(1, "mossy"),
     CRACKED(2, "cracked"),
@@ -34,6 +36,11 @@ public enum StonebrickBlock__Variant {
         }
 
         return BY_ID[var0];
+    }
+
+    @Override
+    public String serializeToString() {
+        return this.name;
     }
 
     static {

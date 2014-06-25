@@ -36,7 +36,7 @@ class CreativeInventoryScreen__CreativePlayerMenu extends InventoryMenu {
     }
 
     public void scrollItems(float var1) {
-        int var2 = this.items.size() / 9 - 5 + 1;
+        int var2 = (this.items.size() + 8) / 9 - 5;
         int var3 = (int)(var1 * var2 + 0.5);
         if (var3 < 0) {
             var3 = 0;

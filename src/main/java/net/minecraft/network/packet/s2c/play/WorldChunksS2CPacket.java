@@ -16,7 +16,6 @@ public class WorldChunksS2CPacket implements Packet {
     private int[] chunkX;
     private int[] chunkZ;
     private int[] sections;
-    private int[] sectionsWithBlockIdsUpper;
     private byte[] compressedData;
     private byte[][] data;
     private int size;
@@ -31,7 +30,6 @@ public class WorldChunksS2CPacket implements Packet {
         this.chunkX = new int[var2];
         this.chunkZ = new int[var2];
         this.sections = new int[var2];
-        this.sectionsWithBlockIdsUpper = new int[var2];
         this.data = new byte[var2][];
         this.light = !var1.isEmpty() && !((WorldChunk)var1.get(0)).getWorld().dimension.hasNoSky();
         int var3 = 0;
@@ -50,7 +48,6 @@ public class WorldChunksS2CPacket implements Packet {
             this.chunkX[var4] = var5.chunkX;
             this.chunkZ[var4] = var5.chunkZ;
             this.sections[var4] = var6.sections;
-            this.sectionsWithBlockIdsUpper[var4] = var6.sectionsWithBlockIdsUpper;
             this.data[var4] = var6.bytes;
         }
 
@@ -78,7 +75,6 @@ public class WorldChunksS2CPacket implements Packet {
         this.chunkX = new int[var2];
         this.chunkZ = new int[var2];
         this.sections = new int[var2];
-        this.sectionsWithBlockIdsUpper = new int[var2];
         this.data = new byte[var2][];
         if (buffer.length < this.size) {
             buffer = new byte[this.size];
@@ -103,13 +99,11 @@ public class WorldChunksS2CPacket implements Packet {
             this.chunkX[var6] = var1.readInt();
             this.chunkZ[var6] = var1.readInt();
             this.sections[var6] = var1.readShort();
-            this.sectionsWithBlockIdsUpper[var6] = var1.readShort();
             int var7 = 0;
-            int var8 = 0;
+            byte var8 = 0;
 
             for (int var9 = 0; var9 < 16; var9++) {
                 var7 += this.sections[var6] >> var9 & 1;
-                var8 += this.sectionsWithBlockIdsUpper[var6] >> var9 & 1;
             }
 
             int var14 = 2048 * 4 * var7 + 256;
@@ -135,7 +129,6 @@ public class WorldChunksS2CPacket implements Packet {
             var1.writeInt(this.chunkX[var2]);
             var1.writeInt(this.chunkZ[var2]);
             var1.writeShort((short)(this.sections[var2] & 65535));
-            var1.writeShort((short)(this.sectionsWithBlockIdsUpper[var2] & 65535));
         }
     }
 
@@ -166,11 +159,6 @@ public class WorldChunksS2CPacket implements Packet {
     @Environment(EnvType.CLIENT)
     public int[] getSections() {
         return this.sections;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int[] getSectionsWithBlockIdsUpper() {
-        return this.sectionsWithBlockIdsUpper;
     }
 }
 

@@ -29,11 +29,11 @@ public class StateDefinition {
 
     protected void build() {
         int[] var1 = new int[this.properties.size()];
-        Object[][] var2 = new Object[this.properties.size()][];
+        Comparable[][] var2 = new Comparable[this.properties.size()][];
 
         for (int var3 = 0; var3 < this.properties.size(); var3++) {
             Collection var4 = ((Property)this.properties.get(var3)).values();
-            var2[var3] = var4.toArray(new Object[var4.size()]);
+            var2[var3] = var4.toArray(new Comparable[var4.size()]);
         }
 
         if (var1.length > 0) {
@@ -51,15 +51,17 @@ public class StateDefinition {
                 for (Object var8 : var6.values()) {
                     if (var8 != var13.get(var6)) {
                         HashMap var9 = Maps.newHashMap(var13.values());
-                        var9.put(var6, var8);
-                        StateDefinition__BlockStateImpl.m_34553002((StateDefinition__BlockStateImpl)var13, var6, var8, (BlockState)this.states.get(var9));
+                        var9.put(var6, (Comparable)var8);
+                        StateDefinition__BlockStateImpl.m_34553002(
+                            (StateDefinition__BlockStateImpl)var13, var6, (Comparable)var8, (BlockState)this.states.get(var9)
+                        );
                     }
                 }
             }
         }
     }
 
-    protected StateDefinition__BlockStateImpl buildState(int[] var1, Object[][] var2) {
+    protected StateDefinition__BlockStateImpl buildState(int[] var1, Comparable[][] var2) {
         LinkedHashMap var3 = Maps.newLinkedHashMap();
 
         for (int var4 = 0; var4 < this.properties.size(); var4++) {

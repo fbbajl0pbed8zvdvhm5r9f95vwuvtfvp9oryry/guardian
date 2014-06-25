@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.pipeline.RenderTarget;
 import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.util.ProgressListener;
 import org.lwjgl.opengl.GL11;
@@ -123,7 +124,7 @@ public class ProgressRenderer implements ProgressListener {
                     byte var11 = 2;
                     int var12 = var6 / 2 - var10 / 2;
                     int var13 = var7 / 2 + 16;
-                    GL11.glDisable(3553);
+                    GlStateManager.disableTexture();
                     var8.begin();
                     var8.color(8421504);
                     var8.vertex(var12, var13, 0.0);
@@ -136,11 +137,11 @@ public class ProgressRenderer implements ProgressListener {
                     var8.vertex(var12 + var1, var13 + var11, 0.0);
                     var8.vertex(var12 + var1, var13, 0.0);
                     var8.end();
-                    GL11.glEnable(3553);
+                    GlStateManager.enableTexture();
                 }
 
-                GL11.glEnable(3042);
-                GLX.blendFuncSeparate(770, 771, 1, 0);
+                GlStateManager.enableBlend();
+                GlStateManager.blendFuncSeparate(770, 771, 1, 0);
                 this.minecraft
                     .textRenderer
                     .drawWithShadow(this.title, (var6 - this.minecraft.textRenderer.getWidth(this.title)) / 2, var7 / 2 - 4 - 16, 16777215);

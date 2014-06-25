@@ -339,6 +339,11 @@ public final class ItemStack {
         this.item.onResult(this, var1, var2);
     }
 
+    @Environment(EnvType.CLIENT)
+    public boolean isEqualForHoldAnimation(ItemStack var1) {
+        return this.item == var1.item && this.size == var1.size && this.metadata == var1.metadata;
+    }
+
     public int getUseDuration() {
         return this.getItem().getUseDuration(this);
     }
@@ -413,6 +418,10 @@ public final class ItemStack {
         } else {
             return !this.nbt.contains("display", 10) ? false : this.nbt.getCompound("display").contains("Name", 8);
         }
+    }
+
+    public Rarity getRarity() {
+        return this.getItem().getRarity(this);
     }
 
     @Environment(EnvType.CLIENT)
@@ -578,10 +587,6 @@ public final class ItemStack {
     @Environment(EnvType.CLIENT)
     public boolean hasEnchantmentGlint() {
         return this.getItem().hasEnchantmentGlint(this);
-    }
-
-    public Rarity getRarity() {
-        return this.getItem().getRarity(this);
     }
 
     public boolean isEnchantable() {

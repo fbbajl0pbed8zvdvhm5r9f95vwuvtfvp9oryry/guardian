@@ -7,6 +7,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.pipeline.RenderTarget;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.manager.ResourceManager;
 import org.lwjgl.opengl.GL11;
@@ -41,14 +42,14 @@ public class PostPass {
 
     private void prepareState() {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glDisable(3042);
-        GL11.glDisable(2929);
-        GL11.glDisable(3008);
-        GL11.glDisable(2912);
-        GL11.glDisable(2896);
-        GL11.glDisable(2903);
-        GL11.glEnable(3553);
-        GL11.glBindTexture(3553, 0);
+        GlStateManager.disableBlend();
+        GlStateManager.disableDepthTest();
+        GlStateManager.disableAlphaTest();
+        GlStateManager.disableFog();
+        GlStateManager.disableLighting();
+        GlStateManager.disableColorMaterial();
+        GlStateManager.enableTexture();
+        GlStateManager.bindTexture(0);
     }
 
     public void setOrthoMatrix(Matrix4f var1) {
@@ -77,7 +78,7 @@ public class PostPass {
         this.effect.apply();
         this.outTarget.clear();
         this.outTarget.bindWrite(false);
-        GL11.glDepthMask(false);
+        GlStateManager.depthMask(false);
         GL11.glColorMask(true, true, true, true);
         Tesselator var5 = Tesselator.INSTANCE;
         var5.begin();
@@ -87,7 +88,7 @@ public class PostPass {
         var5.vertex(var2, 0.0, 500.0);
         var5.vertex(0.0, 0.0, 500.0);
         var5.end();
-        GL11.glDepthMask(true);
+        GlStateManager.depthMask(true);
         GL11.glColorMask(true, true, true, true);
         this.effect.clear();
         this.outTarget.unbindWrite();

@@ -61,7 +61,7 @@ public abstract class AbstractPressurePlateBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return MODEL_VARIANTS;
     }
 

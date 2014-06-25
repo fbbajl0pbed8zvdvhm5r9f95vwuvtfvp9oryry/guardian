@@ -3,6 +3,7 @@ package net.minecraft.client.gui.screen.inventory.menu;
 import java.util.Collection;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
@@ -41,7 +42,7 @@ public abstract class PlayerInventoryScreen extends InventoryMenuScreen {
         Collection var4 = this.minecraft.player.getStatusEffects();
         if (!var4.isEmpty()) {
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            GL11.glDisable(2896);
+            GlStateManager.disableLighting();
             int var5 = 33;
             if (var4.size() > 5) {
                 var5 = 132 / (var4.size() - 1);

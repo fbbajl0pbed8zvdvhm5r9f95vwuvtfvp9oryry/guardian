@@ -1,6 +1,8 @@
 package net.minecraft.block;
 
-enum BedBlock__Part {
+import net.minecraft.util.StringSerializable;
+
+enum BedBlock__Part implements StringSerializable {
     HEAD("head"),
     FOOT("foot");
 
@@ -12,6 +14,11 @@ enum BedBlock__Part {
 
     @Override
     public String toString() {
+        return this.key;
+    }
+
+    @Override
+    public String serializeToString() {
         return this.key;
     }
 }

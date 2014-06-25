@@ -13,6 +13,7 @@ import net.minecraft.world.WorldView;
 @Environment(EnvType.CLIENT)
 class BlockRenderDispatcher__WallModelProvider extends BlockRenderDispatcher__BuiltInBlockModelProvider {
     public BlockRenderDispatcher__WallModelProvider() {
+        super(null);
         String var1 = Block.REGISTRY.getKey(Blocks.COBBLESTONE_WALL);
         this.models.add(new ModelIdentifier(var1, "none"));
         this.models.add(new ModelIdentifier(var1, "w"));

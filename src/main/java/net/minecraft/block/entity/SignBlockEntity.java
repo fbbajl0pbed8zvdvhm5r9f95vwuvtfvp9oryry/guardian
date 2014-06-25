@@ -84,25 +84,19 @@ public class SignBlockEntity extends BlockEntity {
     }
 
     public boolean onUse(PlayerEntity var1) {
-        if (var1.inventory.getSelectedItem() != null) {
-            return false;
-        }
-
         SignBlockEntity__24254726 var2 = new SignBlockEntity__24254726(this, var1);
-        boolean var3 = false;
 
-        for (int var4 = 0; var4 < this.lines.length; var4++) {
-            Style var5 = this.lines[var4] == null ? null : this.lines[var4].getStyle();
-            if (var5 != null && var5.getClickEvent() != null) {
-                ClickEvent var6 = var5.getClickEvent();
-                if (var6.getAction() == ClickEvent__Action.RUN_COMMAND) {
-                    MinecraftServer.getInstance().getCommandHandler().run(var2, var6.getValue());
-                    var3 = true;
+        for (int var3 = 0; var3 < this.lines.length; var3++) {
+            Style var4 = this.lines[var3] == null ? null : this.lines[var3].getStyle();
+            if (var4 != null && var4.getClickEvent() != null) {
+                ClickEvent var5 = var4.getClickEvent();
+                if (var5.getAction() == ClickEvent__Action.RUN_COMMAND) {
+                    MinecraftServer.getInstance().getCommandHandler().run(var2, var5.getValue());
                 }
             }
         }
 
-        return var3;
+        return true;
     }
 }
 

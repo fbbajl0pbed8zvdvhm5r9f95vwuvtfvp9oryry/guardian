@@ -6,6 +6,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.widget.ListWidget;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.language.I18n;
@@ -27,14 +28,14 @@ class CustomizeFlatWorldScreen__LayerListWidget extends ListWidget {
 
     private void renderIcon(int var1, int var2, ItemStack var3) {
         this.renderIcon(var1 + 1, var2 + 1);
-        GL11.glEnable(32826);
+        GlStateManager.enableRescaleNormal();
         if (var3 != null && var3.getItem() != null) {
             Lighting.turnOnGui();
             this.parent.itemRenderer.renderGuiItemModel(var3, var1 + 2, var2 + 2);
             Lighting.turnOff();
         }
 
-        GL11.glDisable(32826);
+        GlStateManager.disableRescaleNormal();
     }
 
     private void renderIcon(int var1, int var2) {

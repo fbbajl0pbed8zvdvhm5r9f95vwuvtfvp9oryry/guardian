@@ -42,9 +42,11 @@ public abstract class AbstractBlockState implements BlockState {
                 }
 
                 var2 = false;
-                var1.append(((Property)var4.getKey()).getName());
+                Property var5 = (Property)var4.getKey();
+                Comparable var6 = (Comparable)var4.getValue();
+                var1.append(var5.getName());
                 var1.append("=");
-                var1.append(var4.getValue());
+                var1.append(var5.getName(var6));
             }
 
             var1.append("]");

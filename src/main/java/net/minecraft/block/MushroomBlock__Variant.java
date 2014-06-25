@@ -1,6 +1,8 @@
 package net.minecraft.block;
 
-public enum MushroomBlock__Variant {
+import net.minecraft.util.StringSerializable;
+
+public enum MushroomBlock__Variant implements StringSerializable {
     NORTH_WEST(1, "north_west"),
     NORTH(2, "north"),
     NORTH_EAST(3, "north_east"),
@@ -40,6 +42,11 @@ public enum MushroomBlock__Variant {
 
         MushroomBlock__Variant var1 = BY_ID[var0];
         return var1 == null ? BY_ID[0] : var1;
+    }
+
+    @Override
+    public String serializeToString() {
+        return this.key;
     }
 
     static {

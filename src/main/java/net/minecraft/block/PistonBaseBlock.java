@@ -42,7 +42,7 @@ public class PistonBaseBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return MODEL_VARIANTS;
     }
 
@@ -144,8 +144,7 @@ public class PistonBaseBlock extends Block {
             var1.setBlockState(
                 var2,
                 Blocks.MOVING_BLOCK
-                    .stateDefinition()
-                    .any()
+                    .defaultState()
                     .set(PistonHeadBlock.FACING, var6)
                     .set(PistonHeadBlock.TYPE, this.sticky ? PistonHeadBlock__Type.STICKY : PistonHeadBlock__Type.DEFAULT),
                 3
@@ -357,8 +356,8 @@ public class PistonBaseBlock extends Block {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(FACING, getFacing(var3)).set(EXTENDED, (var3 & 8) > 0);
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(FACING, getFacing(var1)).set(EXTENDED, (var1 & 8) > 0);
     }
 
     @Override

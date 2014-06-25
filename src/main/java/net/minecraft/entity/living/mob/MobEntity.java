@@ -840,5 +840,25 @@ public abstract class MobEntity extends LivingEntity {
     public MobEntity__SpawnEnvironment getSpawnEnvironment() {
         return MobEntity__SpawnEnvironment.ON_GROUND;
     }
+
+    @Override
+    public boolean replaceItem(int var1, ItemStack var2) {
+        int var3;
+        if (var1 == 99) {
+            var3 = 0;
+        } else {
+            var3 = var1 - 100 + 1;
+            if (var3 < 0 || var3 >= this.equipment.length) {
+                return false;
+            }
+        }
+
+        if (var2 != null && getEquipmentSlot(var2) != var3) {
+            return false;
+        }
+
+        this.setEquipment(var3, var2);
+        return true;
+    }
 }
 

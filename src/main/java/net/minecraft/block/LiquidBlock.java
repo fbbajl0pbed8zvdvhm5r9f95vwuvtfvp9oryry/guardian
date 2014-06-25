@@ -336,8 +336,8 @@ public abstract class LiquidBlock extends Block {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(LEVEL, var3);
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(LEVEL, var1);
     }
 
     @Override

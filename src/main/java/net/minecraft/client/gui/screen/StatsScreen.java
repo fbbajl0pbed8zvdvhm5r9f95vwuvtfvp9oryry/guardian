@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.menu.StatsListener;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ListWidget;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.language.I18n;
@@ -131,11 +132,11 @@ public class StatsScreen extends Screen implements StatsListener {
 
     private void renderStatIcon(int var1, int var2, Item var3) {
         this.renderSlot(var1 + 1, var2 + 1);
-        GL11.glEnable(32826);
+        GlStateManager.enableRescaleNormal();
         Lighting.turnOnGui();
         this.itemRenderer.renderGuiItemModel(new ItemStack(var3, 1, 0), var1 + 2, var2 + 2);
         Lighting.turnOff();
-        GL11.glDisable(32826);
+        GlStateManager.disableRescaleNormal();
     }
 
     private void renderSlot(int var1, int var2) {

@@ -1,0 +1,28 @@
+package net.minecraft.client.render.block;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.material.Material;
+import net.minecraft.client.resource.ModelIdentifier;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.WorldView;
+
+@Environment(EnvType.CLIENT)
+class BlockRenderDispatcher__28180132 extends BlockRenderDispatcher__BuiltInBlockModelProvider {
+    BlockRenderDispatcher__28180132(BlockRenderDispatcher var1) {
+        super(null);
+        this.f_94608225 = var1;
+    }
+
+    @Override
+    public ModelIdentifier provide(WorldView var1, BlockPos var2) {
+        Material var3 = var1.getBlock(var2.up()).getMaterial();
+        return var3 != Material.SNOW_LAYER && var3 != Material.SNOW ? this.provide(var1.getBlockMetadata(var2)) : new ModelIdentifier("podzol", "snowed");
+    }
+
+    @Override
+    public ModelIdentifier provide(int var1) {
+        return new ModelIdentifier("podzol", "normal");
+    }
+}
+

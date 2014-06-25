@@ -1,6 +1,8 @@
 package net.minecraft.block;
 
-public enum DirtBlock__Variant {
+import net.minecraft.util.StringSerializable;
+
+public enum DirtBlock__Variant implements StringSerializable {
     DIRT(0, "default"),
     COARSE_DIRT(1, "coarse"),
     PODZOL(2, "podzol");
@@ -33,6 +35,11 @@ public enum DirtBlock__Variant {
         }
 
         return BY_ID[var0];
+    }
+
+    @Override
+    public String serializeToString() {
+        return this.name;
     }
 
     static {

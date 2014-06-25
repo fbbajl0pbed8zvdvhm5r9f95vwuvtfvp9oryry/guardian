@@ -3,13 +3,13 @@ package net.minecraft.world.biome;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FlowerBlock__Type;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.living.mob.monster.SlimeEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.BlockStateStorage;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
 
 public class SwampBiome extends Biome {
@@ -53,20 +53,18 @@ public class SwampBiome extends Biome {
     }
 
     @Override
-    public void prepareAndBuildSurfaces(World var1, Random var2, Block[] var3, byte[] var4, int var5, int var6, double var7) {
-        double var9 = FOLIAGE_NOISE.getValue(var5 * 0.25, var6 * 0.25);
-        if (var9 > 0.0) {
+    public void prepareAndBuildSurfaces(World var1, Random var2, BlockStateStorage var3, int var4, int var5, double var6) {
+        double var8 = FOLIAGE_NOISE.getValue(var4 * 0.25, var5 * 0.25);
+        if (var8 > 0.0) {
+            int var10 = var4 & 15;
             int var11 = var5 & 15;
-            int var12 = var6 & 15;
-            int var13 = var3.length / 256;
 
-            for (int var14 = 255; var14 >= 0; var14--) {
-                int var15 = (var12 * 16 + var11) * var13 + var14;
-                if (var3[var15] == null || var3[var15].getMaterial() != Material.AIR) {
-                    if (var14 == 62 && var3[var15] != Blocks.WATER) {
-                        var3[var15] = Blocks.WATER;
-                        if (var9 < 0.12) {
-                            var3[var15 + 1] = Blocks.LILY_PAD;
+            for (int var12 = 255; var12 >= 0; var12--) {
+                if (var3.get(var11, var12, var10).getBlock().getMaterial() != Material.AIR) {
+                    if (var12 == 62 && var3.get(var11, var12, var10).getBlock() != Blocks.WATER) {
+                        var3.set(var11, var12, var10, Blocks.WATER.defaultState());
+                        if (var8 < 0.12) {
+                            var3.set(var11, var12 + 1, var10, Blocks.LILY_PAD.defaultState());
                         }
                     }
                     break;
@@ -74,7 +72,7 @@ public class SwampBiome extends Biome {
             }
         }
 
-        this.buildSurfaces(var1, var2, var3, var4, var5, var6, var7);
+        this.buildSurfaces(var1, var2, var3, var4, var5, var6);
     }
 }
 

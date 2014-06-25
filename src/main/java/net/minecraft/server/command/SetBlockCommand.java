@@ -32,71 +32,71 @@ public class SetBlockCommand extends AbstractCommand {
 
     @Override
     public void run(CommandSource var1, String[] var2) {
-        if (var2.length >= 4) {
-            BlockPos var3 = parseBlockPos(var1, var2, 0, false);
-            Block var4 = AbstractCommand.parseBlock(var1, var2[3]);
-            int var5 = 0;
-            if (var2.length >= 5) {
-                var5 = parseInt(var2[4], 0, 15);
-            }
-
-            World var6 = var1.getCommandSourceWorld();
-            if (!var6.isChunkLoaded(var3)) {
-                throw new CommandException("commands.setblock.outOfWorld");
-            }
-
-            NbtCompound var7 = new NbtCompound();
-            boolean var8 = false;
-            if (var2.length >= 7 && var4.hasBlockEntity()) {
-                String var9 = parseText(var1, var2, 6).getString();
-
-                try {
-                    var7 = SnbtParser.parse(var9);
-                    var8 = true;
-                } catch (NbtException var11) {
-                    throw new CommandException("commands.setblock.tagError", var11.getMessage());
-                }
-            }
-
-            if (var2.length >= 6) {
-                if (var2[5].equals("destroy")) {
-                    var6.breakBlock(var3, true);
-                    if (var4 == Blocks.AIR) {
-                        sendSuccess(var1, this, "commands.setblock.success");
-                        return;
-                    }
-                } else if (var2[5].equals("keep") && !var6.isAir(var3)) {
-                    throw new CommandException("commands.setblock.noChange");
-                }
-            }
-
-            BlockEntity var12 = var6.getBlockEntity(var3);
-            if (var12 != null) {
-                if (var12 instanceof Inventory) {
-                    ((Inventory)var12).clear();
-                }
-
-                var6.setBlockState(var3, Blocks.AIR.defaultState(), var4 == Blocks.AIR ? 2 : 4);
-            }
-
-            if (!var6.setBlockWithMetadata(var3, var4, var5, 3)) {
-                throw new CommandException("commands.setblock.noChange");
-            }
-
-            if (var8) {
-                BlockEntity var10 = var6.getBlockEntity(var3);
-                if (var10 != null) {
-                    var7.putInt("x", var3.getX());
-                    var7.putInt("y", var3.getY());
-                    var7.putInt("z", var3.getZ());
-                    var10.readNbt(var7);
-                }
-            }
-
-            sendSuccess(var1, this, "commands.setblock.success");
-        } else {
+        if (var2.length < 4) {
             throw new IncorrectUsageException("commands.setblock.usage");
         }
+
+        BlockPos var3 = parseBlockPos(var1, var2, 0, false);
+        Block var4 = AbstractCommand.parseBlock(var1, var2[3]);
+        int var5 = 0;
+        if (var2.length >= 5) {
+            var5 = parseInt(var2[4], 0, 15);
+        }
+
+        World var6 = var1.getCommandSourceWorld();
+        if (!var6.isChunkLoaded(var3)) {
+            throw new CommandException("commands.setblock.outOfWorld");
+        }
+
+        NbtCompound var7 = new NbtCompound();
+        boolean var8 = false;
+        if (var2.length >= 7 && var4.hasBlockEntity()) {
+            String var9 = parseText(var1, var2, 6).getString();
+
+            try {
+                var7 = SnbtParser.parse(var9);
+                var8 = true;
+            } catch (NbtException var11) {
+                throw new CommandException("commands.setblock.tagError", var11.getMessage());
+            }
+        }
+
+        if (var2.length >= 6) {
+            if (var2[5].equals("destroy")) {
+                var6.breakBlock(var3, true);
+                if (var4 == Blocks.AIR) {
+                    sendSuccess(var1, this, "commands.setblock.success");
+                    return;
+                }
+            } else if (var2[5].equals("keep") && !var6.isAir(var3)) {
+                throw new CommandException("commands.setblock.noChange");
+            }
+        }
+
+        BlockEntity var12 = var6.getBlockEntity(var3);
+        if (var12 != null) {
+            if (var12 instanceof Inventory) {
+                ((Inventory)var12).clear();
+            }
+
+            var6.setBlockState(var3, Blocks.AIR.defaultState(), var4 == Blocks.AIR ? 2 : 4);
+        }
+
+        if (!var6.setBlockWithMetadata(var3, var4, var5, 3)) {
+            throw new CommandException("commands.setblock.noChange");
+        }
+
+        if (var8) {
+            BlockEntity var10 = var6.getBlockEntity(var3);
+            if (var10 != null) {
+                var7.putInt("x", var3.getX());
+                var7.putInt("y", var3.getY());
+                var7.putInt("z", var3.getZ());
+                var10.readNbt(var7);
+            }
+        }
+
+        sendSuccess(var1, this, "commands.setblock.success");
     }
 
     @Override

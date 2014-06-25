@@ -125,7 +125,7 @@ public class TripwireBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return MODEL_VARIANTS;
     }
 
@@ -261,6 +261,12 @@ public class TripwireBlock extends Block {
         }
     }
 
+    @Override
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(POWERED, (var1 & 1) > 0).set(SUSPENDED, (var1 & 2) > 0).set(ATTACHED, (var1 & 4) > 0).set(DISARMED, (var1 & 8) > 0);
+    }
+
+    @Environment(EnvType.CLIENT)
     public static boolean shouldConnectTo(WorldView var0, BlockPos var1, int var2, Direction var3) {
         BlockPos var4 = var1.offset(var3);
         Block var5 = var0.getBlock(var4);
@@ -274,19 +280,6 @@ public class TripwireBlock extends Block {
         } else {
             return false;
         }
-    }
-
-    @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState()
-            .set(POWERED, (var3 & 1) > 0)
-            .set(SUSPENDED, (var3 & 2) > 0)
-            .set(ATTACHED, (var3 & 4) > 0)
-            .set(DISARMED, (var3 & 8) > 0)
-            .set(NORTH, shouldConnectTo(var1, var2, var3, Direction.NORTH))
-            .set(EAST, shouldConnectTo(var1, var2, var3, Direction.EAST))
-            .set(SOUTH, shouldConnectTo(var1, var2, var3, Direction.SOUTH))
-            .set(WEST, shouldConnectTo(var1, var2, var3, Direction.WEST));
     }
 
     @Override

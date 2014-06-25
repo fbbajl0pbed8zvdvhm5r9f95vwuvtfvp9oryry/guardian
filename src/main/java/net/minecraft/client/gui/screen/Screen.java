@@ -22,6 +22,7 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.LabelWidget;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.entity.ItemRenderer;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.Entities;
@@ -124,10 +125,10 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
 
     protected void renderTooltip(List var1, int var2, int var3) {
         if (!var1.isEmpty()) {
-            GL11.glDisable(32826);
+            GlStateManager.disableRescaleNormal();
             Lighting.turnOff();
-            GL11.glDisable(2896);
-            GL11.glDisable(2929);
+            GlStateManager.disableLighting();
+            GlStateManager.disableDepthTest();
             int var4 = 0;
 
             for (String var6 : var1) {
@@ -180,10 +181,10 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
 
             this.drawOffset = 0.0F;
             this.itemRenderer.zOffset = 0.0F;
-            GL11.glEnable(2896);
-            GL11.glEnable(2929);
+            GlStateManager.enableLighting();
+            GlStateManager.enableDepthTest();
             Lighting.turnOn();
-            GL11.glEnable(32826);
+            GlStateManager.enableRescaleNormal();
         }
     }
 
@@ -248,7 +249,7 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
                 }
             }
 
-            GL11.glDisable(2896);
+            GlStateManager.disableLighting();
         }
     }
 
@@ -423,8 +424,8 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
     }
 
     public void drawBackgroundTexture(int var1) {
-        GL11.glDisable(2896);
-        GL11.glDisable(2912);
+        GlStateManager.disableLighting();
+        GlStateManager.disableFog();
         Tesselator var2 = Tesselator.INSTANCE;
         this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);

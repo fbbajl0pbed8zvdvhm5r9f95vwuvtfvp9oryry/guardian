@@ -14,7 +14,6 @@ import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 import net.minecraft.world.explosion.Explosion;
 
 public class TntBlock extends Block {
@@ -95,8 +94,8 @@ public class TntBlock extends Block {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(EXPLODE, (var3 & 1) > 0);
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(EXPLODE, (var1 & 1) > 0);
     }
 
     @Override

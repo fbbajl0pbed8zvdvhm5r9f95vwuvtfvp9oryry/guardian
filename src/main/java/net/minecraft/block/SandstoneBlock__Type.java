@@ -1,6 +1,8 @@
 package net.minecraft.block;
 
-public enum SandstoneBlock__Type {
+import net.minecraft.util.StringSerializable;
+
+public enum SandstoneBlock__Type implements StringSerializable {
     DEFAULT(0, "default"),
     CHISELED(1, "chiseled"),
     SMOOTH(2, "smooth");
@@ -33,6 +35,11 @@ public enum SandstoneBlock__Type {
         }
 
         return BY_ID[var0];
+    }
+
+    @Override
+    public String serializeToString() {
+        return this.name;
     }
 
     static {

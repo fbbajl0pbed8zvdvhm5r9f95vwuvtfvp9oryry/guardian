@@ -11,6 +11,7 @@ import net.minecraft.world.WorldView;
 @Environment(EnvType.CLIENT)
 class BlockRenderDispatcher__StemModelProvider extends BlockRenderDispatcher__BuiltInBlockModelProvider {
     public BlockRenderDispatcher__StemModelProvider(Block var1) {
+        super(null);
         String var2 = Block.REGISTRY.getKey(var1);
         this.models.add(new ModelIdentifier(var2, "growth0"));
         this.models.add(new ModelIdentifier(var2, "growth1"));

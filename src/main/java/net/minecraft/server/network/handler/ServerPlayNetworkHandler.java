@@ -982,8 +982,14 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                     }
 
                     String var55 = var40.readString(var40.readableBytes());
+                    boolean var6 = var40.readBoolean();
                     if (var50 != null) {
                         var50.setCommand(var55);
+                        var50.setTrackOutput(var6);
+                        if (!var6) {
+                            var50.setLastOutput(null);
+                        }
+
                         var50.markDirty();
                         this.player.sendMessage(new TranslatableText("advMode.setCommand.success", var55));
                     }
@@ -1002,9 +1008,9 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                     int var46 = var41.readInt();
                     int var51 = var41.readInt();
                     BeaconMenu var56 = (BeaconMenu)this.player.menu;
-                    InventorySlot var6 = var56.getSlot(0);
-                    if (var6.hasItem()) {
-                        var6.removeItem(1);
+                    InventorySlot var57 = var56.getSlot(0);
+                    if (var57.hasItem()) {
+                        var57.removeItem(1);
                         Inventory var7 = var56.getBeacon();
                         var7.setData(1, var46);
                         var7.setData(2, var51);

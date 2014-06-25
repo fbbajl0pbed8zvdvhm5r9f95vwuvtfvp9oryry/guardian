@@ -6,7 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.Window;
-import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
@@ -47,7 +47,7 @@ public class SpectatorGui extends GuiElement implements SpectatorMenuListener {
                 int var4 = var1.getWidth() / 2;
                 float var5 = this.drawOffset;
                 this.drawOffset = -90.0F;
-                int var6 = var1.getHeight() - 22;
+                float var6 = var1.getHeight() - 22.0F * var3;
                 SpectatorMenuPage var7 = this.menu.getSelectedPage();
                 this.renderMenu(var1, var3, var4, var6, var7);
                 this.drawOffset = var5;
@@ -55,29 +55,29 @@ public class SpectatorGui extends GuiElement implements SpectatorMenuListener {
         }
     }
 
-    protected void renderMenu(Window var1, float var2, int var3, int var4, SpectatorMenuPage var5) {
-        GL11.glEnable(32826);
-        GL11.glEnable(3042);
-        GLX.blendFuncSeparate(770, 771, 1, 0);
+    protected void renderMenu(Window var1, float var2, int var3, float var4, SpectatorMenuPage var5) {
+        GlStateManager.enableRescaleNormal();
+        GlStateManager.enableBlend();
+        GlStateManager.blendFuncSeparate(770, 771, 1, 0);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, var2);
         this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
         this.drawTexture(var3 - 91, var4, 0, 0, 182, 22);
         if (var5.getSelectedSlot() >= 0) {
-            this.drawTexture(var3 - 91 - 1 + var5.getSelectedSlot() * 20, var4 - 1, 0, 22, 24, 22);
+            this.drawTexture(var3 - 91 - 1 + var5.getSelectedSlot() * 20, var4 - 1.0F, 0, 22, 24, 22);
         }
 
         Lighting.turnOnGui();
 
         for (int var6 = 0; var6 < 9; var6++) {
-            this.renderSlot(var6, var1.getWidth() / 2 - 90 + var6 * 20 + 2, var4 + 3, var2, var5.getItem(var6));
+            this.renderSlot(var6, var1.getWidth() / 2 - 90 + var6 * 20 + 2, var4 + 3.0F, var2, var5.getItem(var6));
         }
 
         Lighting.turnOff();
-        GL11.glDisable(32826);
-        GL11.glDisable(3042);
+        GlStateManager.disableRescaleNormal();
+        GlStateManager.disableBlend();
     }
 
-    private void renderSlot(int var1, int var2, int var3, float var4, SpectatorMenuItem var5) {
+    private void renderSlot(int var1, int var2, float var3, float var4, SpectatorMenuItem var5) {
         this.minecraft.getTextureManager().bind(SPECTATOR_WIDGETS_LOCATION);
         if (var5 != SpectatorMenu.EMPTY_SLOT) {
             int var6 = (int)(var4 * 255.0F);
@@ -91,7 +91,7 @@ public class SpectatorGui extends GuiElement implements SpectatorMenuListener {
             if (var6 > 3 && var5.isEnabled()) {
                 this.minecraft
                     .textRenderer
-                    .drawWithShadow(var8, var2 + 19 - 2 - this.minecraft.textRenderer.getWidth(var8), var3 + 6 + 3, 16777215 + (var6 << 24));
+                    .drawWithShadow(var8, var2 + 19 - 2 - this.minecraft.textRenderer.getWidth(var8), var3 + 6.0F + 3.0F, 16777215 + (var6 << 24));
             }
         }
     }
@@ -107,10 +107,10 @@ public class SpectatorGui extends GuiElement implements SpectatorMenuListener {
                 int var5 = (var1.getWidth() - this.minecraft.textRenderer.getWidth(var4)) / 2;
                 int var6 = var1.getHeight() - 35;
                 GL11.glPushMatrix();
-                GL11.glEnable(3042);
-                GLX.blendFuncSeparate(770, 771, 1, 0);
+                GlStateManager.enableBlend();
+                GlStateManager.blendFuncSeparate(770, 771, 1, 0);
                 this.minecraft.textRenderer.drawWithShadow(var4, var5, var6, 16777215 + (var2 << 24));
-                GL11.glDisable(3042);
+                GlStateManager.disableBlend();
                 GL11.glPopMatrix();
             }
         }

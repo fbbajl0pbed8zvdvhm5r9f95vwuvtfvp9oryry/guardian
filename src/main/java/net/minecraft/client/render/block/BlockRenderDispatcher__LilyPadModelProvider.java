@@ -9,6 +9,7 @@ import net.minecraft.world.WorldView;
 @Environment(EnvType.CLIENT)
 class BlockRenderDispatcher__LilyPadModelProvider extends BlockRenderDispatcher__BuiltInBlockModelProvider {
     public BlockRenderDispatcher__LilyPadModelProvider() {
+        super(null);
         this.models.add(new ModelIdentifier("waterlily", "rot0"));
         this.models.add(new ModelIdentifier("waterlily", "rot1"));
         this.models.add(new ModelIdentifier("waterlily", "rot2"));

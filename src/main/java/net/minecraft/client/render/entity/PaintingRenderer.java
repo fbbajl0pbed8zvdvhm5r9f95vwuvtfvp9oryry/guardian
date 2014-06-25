@@ -3,6 +3,7 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.decoration.PaintingEntity;
@@ -24,13 +25,13 @@ public class PaintingRenderer extends EntityRenderer {
         GL11.glPushMatrix();
         GL11.glTranslated(var2, var4, var6);
         GL11.glRotatef(180.0F - var8, 0.0F, 1.0F, 0.0F);
-        GL11.glEnable(32826);
+        GlStateManager.enableRescaleNormal();
         this.bindTexture(var1);
         PaintingEntity__Motive var10 = var1.motive;
         float var11 = 0.0625F;
         GL11.glScalef(var11, var11, var11);
         this.renderPainting(var1, var10.width, var10.height, var10.u, var10.v);
-        GL11.glDisable(32826);
+        GlStateManager.disableRescaleNormal();
         GL11.glPopMatrix();
         super.render(var1, var2, var4, var6, var8, var9);
     }

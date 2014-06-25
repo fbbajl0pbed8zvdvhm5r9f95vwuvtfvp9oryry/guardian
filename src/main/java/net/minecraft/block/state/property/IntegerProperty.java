@@ -55,5 +55,9 @@ public class IntegerProperty extends AbstractProperty {
     public static IntegerProperty of(String var0, int var1, int var2) {
         return new IntegerProperty(var0, var1, var2);
     }
+
+    public String getName(Integer var1) {
+        return var1.toString();
+    }
 }
 

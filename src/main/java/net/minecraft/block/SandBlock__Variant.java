@@ -1,8 +1,9 @@
 package net.minecraft.block;
 
 import net.minecraft.block.material.MapColor;
+import net.minecraft.util.StringSerializable;
 
-public enum SandBlock__Variant {
+public enum SandBlock__Variant implements StringSerializable {
     SAND(0, "default", MapColor.SAND),
     RED_SAND(1, "red", MapColor.DIRT);
 
@@ -40,6 +41,11 @@ public enum SandBlock__Variant {
         }
 
         return BY_ID[var0];
+    }
+
+    @Override
+    public String serializeToString() {
+        return this.name;
     }
 
     static {

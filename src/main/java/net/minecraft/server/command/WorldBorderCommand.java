@@ -26,120 +26,135 @@ public class WorldBorderCommand extends AbstractCommand {
 
     @Override
     public void run(CommandSource var1, String[] var2) {
+        if (var2.length < 1) {
+            throw new IncorrectUsageException("commands.worldborder.usage");
+        }
+
         WorldBorder var3 = this.getWorldBorder();
-        if (var2.length >= 1) {
-            if (var2[0].equals("set")) {
-                if (var2.length != 2 && var2.length != 3) {
-                    throw new IncorrectUsageException("commands.worldborder.set.usage");
-                }
-
-                double var13 = var3.getLerpSize();
-                double var17 = parseDouble(var2[1], 1.0, 6.0E7);
-                int var8 = var2.length > 2 ? parseInt(var2[2], 0) * 1000 : 0;
-                if (var8 > 0) {
-                    var3.setSize(var13, var17, var8);
-                    if (var13 > var17) {
-                        sendSuccess(
-                            var1,
-                            this,
-                            "commands.worldborder.setSlowly.shrink.success",
-                            String.format("%.1f", var17),
-                            String.format("%.1f", var13),
-                            MathHelper.floor(var8 / 1000)
-                        );
-                    } else {
-                        sendSuccess(
-                            var1,
-                            this,
-                            "commands.worldborder.setSlowly.grow.success",
-                            String.format("%.1f", var17),
-                            String.format("%.1f", var13),
-                            MathHelper.floor(var8 / 1000)
-                        );
-                    }
-                } else {
-                    var3.setSize(var17);
-                    sendSuccess(var1, this, "commands.worldborder.set.success", String.format("%.1f", var17), String.format("%.1f", var13));
-                }
-
-                return;
+        if (var2[0].equals("set")) {
+            if (var2.length != 2 && var2.length != 3) {
+                throw new IncorrectUsageException("commands.worldborder.set.usage");
             }
 
-            if (var2[0].equals("center")) {
-                if (var2.length == 3) {
-                    BlockPos var12 = var1.getCommandSourceBlockPos();
-                    double var15 = parseCoordinate(var12.getX() + 0.5, var2[1], true);
-                    double var7 = parseCoordinate(var12.getZ() + 0.5, var2[2], true);
-                    var3.setCenter(var15, var7);
-                    sendSuccess(var1, this, "commands.worldborder.center.success", var15, var7);
-                    return;
+            double var4 = var3.getSizeLerpTarget();
+            double var6 = parseDouble(var2[1], 1.0, 6.0E7);
+            int var8 = var2.length > 2 ? parseInt(var2[2], 0) * 1000 : 0;
+            if (var8 > 0) {
+                var3.setSize(var4, var6, var8);
+                if (var4 > var6) {
+                    sendSuccess(
+                        var1,
+                        this,
+                        "commands.worldborder.setSlowly.shrink.success",
+                        String.format("%.1f", var6),
+                        String.format("%.1f", var4),
+                        MathHelper.floor(var8 / 1000)
+                    );
+                } else {
+                    sendSuccess(
+                        var1,
+                        this,
+                        "commands.worldborder.setSlowly.grow.success",
+                        String.format("%.1f", var6),
+                        String.format("%.1f", var4),
+                        MathHelper.floor(var8 / 1000)
+                    );
                 }
+            } else {
+                var3.setSize(var6);
+                sendSuccess(var1, this, "commands.worldborder.set.success", String.format("%.1f", var6), String.format("%.1f", var4));
+            }
+        } else if (var2[0].equals("add")) {
+            if (var2.length != 2 && var2.length != 3) {
+                throw new IncorrectUsageException("commands.worldborder.add.usage");
+            }
 
+            double var9 = var3.getLerpSize();
+            double var16 = var9 + parseDouble(var2[1], -var9, 6.0E7);
+            int var19 = var3.getLerpTime() + (var2.length > 2 ? parseInt(var2[2], 0) * 1000 : 0);
+            if (var19 > 0) {
+                var3.setSize(var9, var16, var19);
+                if (var9 > var16) {
+                    sendSuccess(
+                        var1,
+                        this,
+                        "commands.worldborder.setSlowly.shrink.success",
+                        String.format("%.1f", var16),
+                        String.format("%.1f", var9),
+                        MathHelper.floor(var19 / 1000)
+                    );
+                } else {
+                    sendSuccess(
+                        var1,
+                        this,
+                        "commands.worldborder.setSlowly.grow.success",
+                        String.format("%.1f", var16),
+                        String.format("%.1f", var9),
+                        MathHelper.floor(var19 / 1000)
+                    );
+                }
+            } else {
+                var3.setSize(var16);
+                sendSuccess(var1, this, "commands.worldborder.set.success", String.format("%.1f", var16), String.format("%.1f", var9));
+            }
+        } else if (var2[0].equals("center")) {
+            if (var2.length != 3) {
                 throw new IncorrectUsageException("commands.worldborder.center.usage");
             }
 
-            if (var2[0].equals("damage")) {
-                if (var2.length >= 2) {
-                    if (var2[1].equals("buffer")) {
-                        if (var2.length == 3) {
-                            double var11 = parseDouble(var2[2], 0.0);
-                            double var16 = var3.getSafeZone();
-                            var3.setSafeZone(var11);
-                            sendSuccess(var1, this, "commands.worldborder.damage.buffer.success", String.format("%.1f", var11), String.format("%.1f", var16));
-                            return;
-                        }
-
-                        throw new IncorrectUsageException("commands.worldborder.damage.buffer.usage");
-                    }
-
-                    if (var2[1].equals("amount")) {
-                        if (var2.length == 3) {
-                            double var10 = parseDouble(var2[2], 0.0);
-                            double var6 = var3.getDamagePerBlock();
-                            var3.setDamagePerBlock(var10);
-                            sendSuccess(var1, this, "commands.worldborder.damage.amount.success", String.format("%.2f", var10), String.format("%.2f", var6));
-                            return;
-                        }
-
-                        throw new IncorrectUsageException("commands.worldborder.damage.amount.usage");
-                    }
-                }
-
+            BlockPos var10 = var1.getCommandSourceBlockPos();
+            double var5 = parseCoordinate(var10.getX() + 0.5, var2[1], true);
+            double var7 = parseCoordinate(var10.getZ() + 0.5, var2[2], true);
+            var3.setCenter(var5, var7);
+            sendSuccess(var1, this, "commands.worldborder.center.success", var5, var7);
+        } else if (var2[0].equals("damage")) {
+            if (var2.length < 2) {
                 throw new IncorrectUsageException("commands.worldborder.damage.usage");
             }
 
-            if (var2[0].equals("warning")) {
-                if (var2.length >= 2) {
-                    if (var2[1].equals("time")) {
-                        if (var2.length == 3) {
-                            int var9 = parseInt(var2[2], 0);
-                            int var14 = var3.getWarningTime();
-                            var3.setWarningTime(var9);
-                            sendSuccess(var1, this, "commands.worldborder.warning.time.success", var9, var14);
-                            return;
-                        }
-
-                        throw new IncorrectUsageException("commands.worldborder.warning.time.usage");
-                    }
-
-                    if (var2[1].equals("distance")) {
-                        if (var2.length == 3) {
-                            int var4 = parseInt(var2[2], 0);
-                            int var5 = var3.getWarningDistance();
-                            var3.setWarningDistance(var4);
-                            sendSuccess(var1, this, "commands.worldborder.warning.distance.success", var4, var5);
-                            return;
-                        }
-
-                        throw new IncorrectUsageException("commands.worldborder.warning.distance.usage");
-                    }
+            if (var2[1].equals("buffer")) {
+                if (var2.length != 3) {
+                    throw new IncorrectUsageException("commands.worldborder.damage.buffer.usage");
                 }
 
+                double var11 = parseDouble(var2[2], 0.0);
+                double var17 = var3.getSafeZone();
+                var3.setSafeZone(var11);
+                sendSuccess(var1, this, "commands.worldborder.damage.buffer.success", String.format("%.1f", var11), String.format("%.1f", var17));
+            } else if (var2[1].equals("amount")) {
+                if (var2.length != 3) {
+                    throw new IncorrectUsageException("commands.worldborder.damage.amount.usage");
+                }
+
+                double var12 = parseDouble(var2[2], 0.0);
+                double var18 = var3.getDamagePerBlock();
+                var3.setDamagePerBlock(var12);
+                sendSuccess(var1, this, "commands.worldborder.damage.amount.success", String.format("%.2f", var12), String.format("%.2f", var18));
+            }
+        } else if (var2[0].equals("warning")) {
+            if (var2.length < 2) {
                 throw new IncorrectUsageException("commands.worldborder.warning.usage");
             }
-        }
 
-        throw new IncorrectUsageException("commands.worldborder.usage");
+            int var13 = parseInt(var2[2], 0);
+            if (var2[1].equals("time")) {
+                if (var2.length != 3) {
+                    throw new IncorrectUsageException("commands.worldborder.warning.time.usage");
+                }
+
+                int var14 = var3.getWarningTime();
+                var3.setWarningTime(var13);
+                sendSuccess(var1, this, "commands.worldborder.warning.time.success", var13, var14);
+            } else if (var2[1].equals("distance")) {
+                if (var2.length != 3) {
+                    throw new IncorrectUsageException("commands.worldborder.warning.distance.usage");
+                }
+
+                int var15 = var3.getWarningDistance();
+                var3.setWarningDistance(var13);
+                sendSuccess(var1, this, "commands.worldborder.warning.distance.success", var13, var15);
+            }
+        }
     }
 
     protected WorldBorder getWorldBorder() {
@@ -149,20 +164,12 @@ public class WorldBorderCommand extends AbstractCommand {
     @Override
     public List getSuggestions(CommandSource var1, String[] var2) {
         if (var2.length == 1) {
-            return suggestMatching(var2, "set", "center", "damage", "warning");
+            return suggestMatching(var2, "set", "center", "damage", "warning", "add");
+        } else if (var2.length == 2 && var2[0].equals("damage")) {
+            return suggestMatching(var2, "buffer", "amount");
+        } else {
+            return var2.length == 2 && var2[0].equals("warning") ? suggestMatching(var2, "time", "distance") : null;
         }
-
-        if (var2.length > 1) {
-            if (var2[0].equals("damage") && var2.length == 2) {
-                return suggestMatching(var2, "buffer", "amount");
-            }
-
-            if (var2[0].equals("warning") && var2.length == 2) {
-                return suggestMatching(var2, "time", "distance");
-            }
-        }
-
-        return null;
     }
 }
 

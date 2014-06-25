@@ -7,6 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.entity.MooshroomRenderer;
 import net.minecraft.client.render.model.entity.QuadrupedModel;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.entity.living.mob.passive.animal.MooshroomEntity;
 import org.lwjgl.opengl.GL11;
@@ -23,7 +24,7 @@ public class MushroomLayer implements EntityRenderLayer {
         if (!var1.isBaby() && !var1.isInvisible()) {
             BlockRenderDispatcher var9 = Minecraft.getInstance().getBlockRenderDispatcher();
             this.parent.bindTexture(TextureAtlas.BLOCKS_LOCATION);
-            GL11.glEnable(2884);
+            GlStateManager.enableCull();
             GL11.glPushMatrix();
             GL11.glScalef(1.0F, -1.0F, 1.0F);
             GL11.glTranslatef(0.2F, 0.35F, 0.5F);
@@ -47,7 +48,7 @@ public class MushroomLayer implements EntityRenderLayer {
             GL11.glTranslatef(-0.5F, -0.5F, 0.5F);
             var9.renderAsItem(Blocks.RED_MUSHROOM, 0, 1.0F);
             GL11.glPopMatrix();
-            GL11.glDisable(2884);
+            GlStateManager.disableCull();
         }
     }
 

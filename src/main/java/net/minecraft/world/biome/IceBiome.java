@@ -18,7 +18,7 @@ public class IceBiome extends Biome {
         super(var1);
         this.spikes = var2;
         if (var2) {
-            this.surfaceBlock = Blocks.SNOW;
+            this.surfaceBlock = Blocks.SNOW.defaultState();
         }
 
         this.passiveEntries.clear();

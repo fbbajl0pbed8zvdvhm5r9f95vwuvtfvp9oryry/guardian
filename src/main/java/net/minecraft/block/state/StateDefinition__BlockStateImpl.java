@@ -1,6 +1,7 @@
 package net.minecraft.block.state;
 
 import com.google.common.collect.HashBasedTable;
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Table;
 import java.util.Collection;
 import java.util.Collections;
@@ -10,12 +11,12 @@ import net.minecraft.block.state.property.Property;
 
 class StateDefinition__BlockStateImpl extends AbstractBlockState {
     private final Block block;
-    private final Map values;
+    private final ImmutableMap values;
     private final Table neighbors = HashBasedTable.create();
 
     private StateDefinition__BlockStateImpl(Block var1, Map var2) {
         this.block = var1;
-        this.values = var2;
+        this.values = ImmutableMap.copyOf(var2);
     }
 
     @Override
@@ -46,7 +47,7 @@ class StateDefinition__BlockStateImpl extends AbstractBlockState {
     }
 
     @Override
-    public Map values() {
+    public ImmutableMap values() {
         return this.values;
     }
 
@@ -55,7 +56,7 @@ class StateDefinition__BlockStateImpl extends AbstractBlockState {
         return this.block;
     }
 
-    private void addNeighbor(Property var1, Object var2, BlockState var3) {
+    private void addNeighbor(Property var1, Comparable var2, BlockState var3) {
         this.neighbors.put(var1, var2, var3);
     }
 

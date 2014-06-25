@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screen.inventory;
 
+import com.google.common.collect.Lists;
 import com.google.gson.JsonParseException;
 import io.netty.buffer.Unpooled;
 import java.io.Serializable;
@@ -15,6 +16,7 @@ import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.item.WrittenBookItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;
@@ -339,31 +341,36 @@ public class BookEditScreen extends Screen {
                     var15 = var15 + "" + Formatting.GRAY + "_";
                 }
             } else if (this.loadedPage != this.currentPage) {
-                try {
-                    Text var16 = Text__Serializer.fromJson(var15);
-                    this.lines = var16 != null ? TextRenderUtils.wrapText(var16, 116, this.textRenderer, true) : null;
-                } catch (JsonParseException var13) {
-                    this.lines = null;
+                if (WrittenBookItem.isValid(this.book.getNbt())) {
+                    try {
+                        Text var16 = Text__Serializer.fromJson(var15);
+                        this.lines = var16 != null ? TextRenderUtils.wrapText(var16, 116, this.textRenderer, true, true) : null;
+                    } catch (JsonParseException var13) {
+                        this.lines = null;
+                    }
+                } else {
+                    LiteralText var17 = new LiteralText(Formatting.DARK_RED.toString() + "* Invalid book tag *");
+                    this.lines = Lists.newArrayList(var17);
                 }
 
                 this.loadedPage = this.currentPage;
             }
 
-            int var17 = this.textRenderer.getWidth(var14);
-            this.textRenderer.draw(var14, var4 - var17 + this.widthOffset - 44, var5 + 16, 0);
+            int var18 = this.textRenderer.getWidth(var14);
+            this.textRenderer.draw(var14, var4 - var18 + this.widthOffset - 44, var5 + 16, 0);
             if (this.lines == null) {
                 this.textRenderer.splitAndDraw(var15, var4 + 36, var5 + 16 + 16, 116, 0);
             } else {
-                int var18 = Math.min(128 / this.textRenderer.fontHeight, this.lines.size());
+                int var19 = Math.min(128 / this.textRenderer.fontHeight, this.lines.size());
 
-                for (int var19 = 0; var19 < var18; var19++) {
-                    Text var21 = (Text)this.lines.get(var19);
-                    this.textRenderer.draw(var21.getString(), var4 + 36, var5 + 16 + 16 + var19 * this.textRenderer.fontHeight, 0);
+                for (int var20 = 0; var20 < var19; var20++) {
+                    Text var22 = (Text)this.lines.get(var20);
+                    this.textRenderer.draw(var22.getString(), var4 + 36, var5 + 16 + 16 + var20 * this.textRenderer.fontHeight, 0);
                 }
 
-                Text var20 = this.getHoveredText(var1, var2);
-                if (var20 != null) {
-                    this.renderTextHoverEffect(var20, var1, var2);
+                Text var21 = this.getHoveredText(var1, var2);
+                if (var21 != null) {
+                    this.renderTextHoverEffect(var21, var1, var2);
                 }
             }
         }
@@ -373,7 +380,7 @@ public class BookEditScreen extends Screen {
 
     @Override
     protected void mouseClicked(int var1, int var2, int var3) {
-        if (var3 == 0 && this.minecraft.options.chatLinks) {
+        if (var3 == 0) {
             Text var4 = this.getHoveredText(var1, var2);
             if (this.handleClickEvent(var4)) {
                 return;

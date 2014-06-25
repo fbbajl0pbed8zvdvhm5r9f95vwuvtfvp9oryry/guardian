@@ -3,7 +3,7 @@ package net.minecraft.client.render.block.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BeaconBlockEntity;
-import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
@@ -15,17 +15,17 @@ public class BeaconRenderer extends BlockEntityRenderer {
 
     public void render(BeaconBlockEntity var1, double var2, double var4, double var6, float var8) {
         float var9 = var1.getBeamAngle();
-        GL11.glAlphaFunc(516, 0.1F);
+        GlStateManager.alphaFunc(516, 0.1F);
         if (var9 > 0.0F) {
             Tesselator var10 = Tesselator.INSTANCE;
             this.bindTexture(BEACON_BEAM_LOCATION);
             GL11.glTexParameterf(3553, 10242, 10497.0F);
             GL11.glTexParameterf(3553, 10243, 10497.0F);
-            GL11.glDisable(2896);
-            GL11.glDisable(2884);
-            GL11.glDisable(3042);
-            GL11.glDepthMask(true);
-            GLX.blendFuncSeparate(770, 1, 1, 0);
+            GlStateManager.disableLighting();
+            GlStateManager.disableCull();
+            GlStateManager.disableBlend();
+            GlStateManager.depthMask(true);
+            GlStateManager.blendFuncSeparate(770, 1, 1, 0);
             float var11 = (float)var1.getWorld().getTime() + var8;
             float var12 = -var11 * 0.2F - MathHelper.floor(-var11 * 0.1F);
             byte var13 = 1;
@@ -63,9 +63,9 @@ public class BeaconRenderer extends BlockEntityRenderer {
             var10.vertex(var2 + var18, var4, var6 + var20, var36, var40);
             var10.vertex(var2 + var18, var4 + var34, var6 + var20, var36, var42);
             var10.end();
-            GL11.glEnable(3042);
-            GLX.blendFuncSeparate(770, 771, 1, 0);
-            GL11.glDepthMask(false);
+            GlStateManager.enableBlend();
+            GlStateManager.blendFuncSeparate(770, 771, 1, 0);
+            GlStateManager.depthMask(false);
             var10.begin();
             var10.color(255, 255, 255, 32);
             double var44 = 0.2;
@@ -98,9 +98,9 @@ public class BeaconRenderer extends BlockEntityRenderer {
             var10.vertex(var2 + var44, var4, var6 + var15, var31, var35);
             var10.vertex(var2 + var44, var4 + var29, var6 + var15, var31, var37);
             var10.end();
-            GL11.glEnable(2896);
-            GL11.glEnable(3553);
-            GL11.glDepthMask(true);
+            GlStateManager.enableLighting();
+            GlStateManager.enableTexture();
+            GlStateManager.depthMask(true);
         }
     }
 }

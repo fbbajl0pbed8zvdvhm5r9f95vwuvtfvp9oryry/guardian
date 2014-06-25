@@ -25,9 +25,10 @@ class BlockRenderDispatcher__FireModelProvider extends BlockRenderDispatcher__Bu
     private final int f_45020937 = 45;
 
     public BlockRenderDispatcher__FireModelProvider() {
+        super(null);
         String var1 = Block.REGISTRY.getKey(Blocks.FIRE);
 
-        for (String var3 : Blocks.FIRE.getModelVariants()) {
+        for (String var3 : Blocks.FIRE.getModelVariants(null)) {
             this.models.add(new ModelIdentifier(var1, var3));
         }
     }

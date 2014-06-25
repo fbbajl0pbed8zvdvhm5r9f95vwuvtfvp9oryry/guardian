@@ -1,6 +1,8 @@
 package net.minecraft.block;
 
-public enum DoublePlantBlock__Variant {
+import net.minecraft.util.StringSerializable;
+
+public enum DoublePlantBlock__Variant implements StringSerializable {
     SUNFLOWER(0, "sunflower"),
     SYRINGA(1, "syringa"),
     GRASS(2, "grass"),
@@ -36,6 +38,11 @@ public enum DoublePlantBlock__Variant {
         }
 
         return BY_ID[var0];
+    }
+
+    @Override
+    public String serializeToString() {
+        return this.name;
     }
 
     static {

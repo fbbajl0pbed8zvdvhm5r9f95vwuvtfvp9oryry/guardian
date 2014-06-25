@@ -64,7 +64,7 @@ public class SignBlock extends BlockWithBlockEntity {
     @Override
     public boolean use(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
         if (var1.isClient) {
-            return false;
+            return true;
         }
 
         BlockEntity var9 = var1.getBlockEntity(var2);

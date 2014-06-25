@@ -35,32 +35,28 @@ public class DebugCommand extends AbstractCommand {
 
     @Override
     public void run(CommandSource var1, String[] var2) {
-        if (var2.length == 1) {
-            if (var2[0].equals("start")) {
-                sendSuccess(var1, this, "commands.debug.start");
-                MinecraftServer.getInstance().enableProfiling();
-                this.startMillis = MinecraftServer.getTimeMillis();
-                this.startTicks = MinecraftServer.getInstance().getTicks();
-                return;
-            }
-
-            if (var2[0].equals("stop")) {
-                if (!MinecraftServer.getInstance().profiler.profiling) {
-                    throw new CommandException("commands.debug.notStarted");
-                }
-
-                long var3 = MinecraftServer.getTimeMillis();
-                int var5 = MinecraftServer.getInstance().getTicks();
-                long var6 = var3 - this.startMillis;
-                int var8 = var5 - this.startTicks;
-                this.stop(var6, var8);
-                MinecraftServer.getInstance().profiler.profiling = false;
-                sendSuccess(var1, this, "commands.debug.stop", (float)var6 / 1000.0F, var8);
-                return;
-            }
+        if (var2.length != 1) {
+            throw new IncorrectUsageException("commands.debug.usage");
         }
 
-        throw new IncorrectUsageException("commands.debug.usage");
+        if (var2[0].equals("start")) {
+            sendSuccess(var1, this, "commands.debug.start");
+            MinecraftServer.getInstance().enableProfiling();
+            this.startMillis = MinecraftServer.getTimeMillis();
+            this.startTicks = MinecraftServer.getInstance().getTicks();
+        } else if (var2[0].equals("stop")) {
+            if (!MinecraftServer.getInstance().profiler.profiling) {
+                throw new CommandException("commands.debug.notStarted");
+            }
+
+            long var3 = MinecraftServer.getTimeMillis();
+            int var5 = MinecraftServer.getInstance().getTicks();
+            long var6 = var3 - this.startMillis;
+            int var8 = var5 - this.startTicks;
+            this.stop(var6, var8);
+            MinecraftServer.getInstance().profiler.profiling = false;
+            sendSuccess(var1, this, "commands.debug.stop", (float)var6 / 1000.0F, var8);
+        }
     }
 
     private void stop(long var1, int var3) {
@@ -108,17 +104,17 @@ public class DebugCommand extends AbstractCommand {
                     var3.append(" ");
                 }
 
-                var3.append(var6.location);
-                var3.append(" - ");
-                var3.append(String.format("%.2f", var6.percentageOfParent));
-                var3.append("%/");
-                var3.append(String.format("%.2f", var6.percentageOfTotal));
-                var3.append("%\n");
+                var3.append(var6.location)
+                    .append(" - ")
+                    .append(String.format("%.2f", var6.percentageOfParent))
+                    .append("%/")
+                    .append(String.format("%.2f", var6.percentageOfTotal))
+                    .append("%\n");
                 if (!var6.location.equals("unspecified")) {
                     try {
                         this.addResults(var1 + 1, var2 + "." + var6.location, var3);
                     } catch (Exception var8) {
-                        var3.append("[[ EXCEPTION " + var8 + " ]]");
+                        var3.append("[[ EXCEPTION ").append(var8).append(" ]]");
                     }
                 }
             }

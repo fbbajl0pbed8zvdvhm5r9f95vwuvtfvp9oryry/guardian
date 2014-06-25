@@ -2,6 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.Entity;
@@ -30,12 +31,12 @@ public class ItemSpriteRenderer extends EntityRenderer {
     public void render(Entity var1, double var2, double var4, double var6, float var8, float var9) {
         GL11.glPushMatrix();
         GL11.glTranslatef((float)var2, (float)var4, (float)var6);
-        GL11.glEnable(32826);
+        GlStateManager.enableRescaleNormal();
         GL11.glScalef(0.5F, 0.5F, 0.5F);
         GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
         this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
         this.itemRenderer.renderItemInHand(new ItemStack(this.item, 1, this.sprite));
-        GL11.glDisable(32826);
+        GlStateManager.disableRescaleNormal();
         GL11.glPopMatrix();
         super.render(var1, var2, var4, var6, var8, var9);
     }

@@ -22,7 +22,7 @@ class FallbackResourceManager__WrappedResource extends InputStream {
 
     @Override
     public void close() {
-        super.close();
+        this.resource.close();
         this.closed = true;
     }
 

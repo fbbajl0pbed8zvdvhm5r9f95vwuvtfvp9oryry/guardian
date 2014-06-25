@@ -11,11 +11,11 @@ import java.util.Random;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FlowerBlock__Type;
 import net.minecraft.block.TallPlantBlock__Type;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.client.world.color.FoliageColors;
 import net.minecraft.client.world.color.GrassColors;
 import net.minecraft.entity.living.mob.MobCategory;
@@ -35,6 +35,7 @@ import net.minecraft.entity.living.mob.water.SquidEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.BlockStateStorage;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
 import net.minecraft.world.gen.feature.DoublePlantFeature;
 import net.minecraft.world.gen.feature.Feature;
@@ -237,9 +238,8 @@ public abstract class Biome {
     public String name;
     public int biomeColor;
     public int baseColor;
-    public Block surfaceBlock = Blocks.GRASS;
-    public int surfaceBlockMetadata = 0;
-    public Block subsurfaceBlock = Blocks.DIRT;
+    public BlockState surfaceBlock = Blocks.GRASS.defaultState();
+    public BlockState subsurfaceBlock = Blocks.DIRT.defaultState();
     public int mutatedColor = 5169201;
     public float baseHeight;
     public float heightVariation;
@@ -441,68 +441,60 @@ public abstract class Biome {
         return this.snowy;
     }
 
-    public void prepareAndBuildSurfaces(World var1, Random var2, Block[] var3, byte[] var4, int var5, int var6, double var7) {
-        this.buildSurfaces(var1, var2, var3, var4, var5, var6, var7);
+    public void prepareAndBuildSurfaces(World var1, Random var2, BlockStateStorage var3, int var4, int var5, double var6) {
+        this.buildSurfaces(var1, var2, var3, var4, var5, var6);
     }
 
-    public final void buildSurfaces(World var1, Random var2, Block[] var3, byte[] var4, int var5, int var6, double var7) {
-        byte var9 = 63;
-        Block var10 = this.surfaceBlock;
-        byte var11 = (byte)(this.surfaceBlockMetadata & 0xFF);
-        Block var12 = this.subsurfaceBlock;
-        int var13 = -1;
-        int var14 = (int)(var7 / 3.0 + 3.0 + var2.nextDouble() * 0.25);
-        int var15 = var5 & 15;
-        int var16 = var6 & 15;
-        int var17 = var3.length / 256;
+    public final void buildSurfaces(World var1, Random var2, BlockStateStorage var3, int var4, int var5, double var6) {
+        byte var8 = 63;
+        BlockState var9 = this.surfaceBlock;
+        BlockState var10 = this.subsurfaceBlock;
+        int var11 = -1;
+        int var12 = (int)(var6 / 3.0 + 3.0 + var2.nextDouble() * 0.25);
+        int var13 = var4 & 15;
+        int var14 = var5 & 15;
 
-        for (int var18 = 255; var18 >= 0; var18--) {
-            int var19 = (var16 * 16 + var15) * var17 + var18;
-            if (var18 <= 0 + var2.nextInt(5)) {
-                var3[var19] = Blocks.BEDROCK;
+        for (int var15 = 255; var15 >= 0; var15--) {
+            if (var15 <= var2.nextInt(5)) {
+                var3.set(var14, var15, var13, Blocks.BEDROCK.defaultState());
             } else {
-                Block var20 = var3[var19];
-                if (var20 == null || var20.getMaterial() == Material.AIR) {
-                    var13 = -1;
-                } else if (var20 == Blocks.STONE) {
-                    if (var13 == -1) {
-                        if (var14 <= 0) {
-                            var10 = null;
-                            var11 = 0;
-                            var12 = Blocks.STONE;
-                        } else if (var18 >= 59 && var18 <= 64) {
-                            var10 = this.surfaceBlock;
-                            var11 = (byte)(this.surfaceBlockMetadata & 0xFF);
-                            var12 = this.subsurfaceBlock;
+                BlockState var16 = var3.get(var14, var15, var13);
+                if (var16.getBlock().getMaterial() == Material.AIR) {
+                    var11 = -1;
+                } else if (var16.getBlock() == Blocks.STONE) {
+                    if (var11 == -1) {
+                        if (var12 <= 0) {
+                            var9 = null;
+                            var10 = Blocks.STONE.defaultState();
+                        } else if (var15 >= 59 && var15 <= 64) {
+                            var9 = this.surfaceBlock;
+                            var10 = this.subsurfaceBlock;
                         }
 
-                        if (var18 < 63 && (var10 == null || var10.getMaterial() == Material.AIR)) {
-                            if (this.getTemperature(new BlockPos(var5, var18, var6)) < 0.15F) {
-                                var10 = Blocks.ICE;
-                                var11 = 0;
+                        if (var15 < 63 && (var9 == null || var9.getBlock().getMaterial() == Material.AIR)) {
+                            if (this.getTemperature(new BlockPos(var4, var15, var5)) < 0.15F) {
+                                var9 = Blocks.ICE.defaultState();
                             } else {
-                                var10 = Blocks.WATER;
-                                var11 = 0;
+                                var9 = Blocks.WATER.defaultState();
                             }
                         }
 
-                        var13 = var14;
-                        if (var18 >= 62) {
-                            var3[var19] = var10;
-                            var4[var19] = var11;
-                        } else if (var18 < 56 - var14) {
-                            var10 = null;
-                            var12 = Blocks.STONE;
-                            var3[var19] = Blocks.GRAVEL;
+                        var11 = var12;
+                        if (var15 >= 62) {
+                            var3.set(var14, var15, var13, var9);
+                        } else if (var15 < 56 - var12) {
+                            var9 = null;
+                            var10 = Blocks.STONE.defaultState();
+                            var3.set(var14, var15, var13, Blocks.GRAVEL.defaultState());
                         } else {
-                            var3[var19] = var12;
+                            var3.set(var14, var15, var13, var10);
                         }
-                    } else if (var13 > 0) {
-                        var13--;
-                        var3[var19] = var12;
-                        if (var13 == 0 && var12 == Blocks.SAND) {
-                            var13 = var2.nextInt(4) + Math.max(0, var18 - 63);
-                            var12 = Blocks.SANDSTONE;
+                    } else if (var11 > 0) {
+                        var11--;
+                        var3.set(var14, var15, var13, var10);
+                        if (var11 == 0 && var10 == Blocks.SAND) {
+                            var11 = var2.nextInt(4) + Math.max(0, var15 - 63);
+                            var10 = Blocks.SANDSTONE.defaultState();
                         }
                     }
                 }

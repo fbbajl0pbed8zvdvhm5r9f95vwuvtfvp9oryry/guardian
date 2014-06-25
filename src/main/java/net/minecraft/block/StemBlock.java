@@ -148,7 +148,7 @@ public class StemBlock extends PlantBlock implements Fertilizable {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return MODEL_VARIANTS;
     }
 
@@ -224,17 +224,8 @@ public class StemBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        BlockState var4 = this.defaultState().set(AGE, var3).set(FACING, Direction.UP);
-
-        for (Direction var8 : Direction__Plane.HORIZONTAL.get()) {
-            if (var1.getBlock(var2.offset(var8)) == this.plant) {
-                var4 = var4.set(FACING, var8);
-                break;
-            }
-        }
-
-        return var4;
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(AGE, var1);
     }
 
     @Override

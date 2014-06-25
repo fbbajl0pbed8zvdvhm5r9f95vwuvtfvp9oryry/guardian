@@ -828,6 +828,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         }
 
         this.syncAbilities();
+        this.markEffects();
     }
 
     @Override
@@ -903,6 +904,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     protected void updateVisibility() {
         if (this.isSpectator()) {
+            this.clearEffectParticles();
             this.setInvisible(true);
         } else {
             super.updateVisibility();

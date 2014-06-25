@@ -474,7 +474,7 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         this.modelShaper.register(Blocks.PRISMARINE, 2, new ModelIdentifier("prismarine_dark"));
         this.modelShaper.register(Blocks.DIRT, 0, new ModelIdentifier("dirt"));
         this.modelShaper.register(Blocks.DIRT, 1, new ModelIdentifier("coarse_dirt"));
-        this.modelShaper.register(Blocks.DIRT, 2, new ModelIdentifier("podzol"));
+        this.modelShaper.register(Blocks.DIRT, new BlockRenderDispatcher__28180132(this));
         this.modelShaper.register(Blocks.SEA_LANTERN, 0, new ModelIdentifier("sea_lantern"));
         this.modelShaper.register(Blocks.STONE, 0, new ModelIdentifier("stone"));
         this.modelShaper.register(Blocks.STONE, 1, new ModelIdentifier("granite"));
@@ -530,7 +530,7 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         this.modelShaper.register(Blocks.REDSTONE_LAMP, 0, new ModelIdentifier("redstone_lamp"));
         this.modelShaper.register(Blocks.LIT_REDSTONE_LAMP, 0, new ModelIdentifier("lit_redstone_lamp"));
         this.modelShaper.register(Blocks.NETHER_BRICKS, 0, new ModelIdentifier("nether_brick"));
-        this.modelShaper.register(Blocks.MYCELIUM, 0, new ModelIdentifier("mycelium"));
+        this.modelShaper.register(Blocks.MYCELIUM, new BlockRenderDispatcher__22076142(this));
         this.modelShaper.register(Blocks.BOOKSHELF, 0, new ModelIdentifier("bookshelf"));
         this.modelShaper.register(Blocks.GLOWSTONE, 0, new ModelIdentifier("glowstone"));
         this.modelShaper.register(Blocks.SOUL_SAND, 0, new ModelIdentifier("soul_sand"));
@@ -691,7 +691,7 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         this.modelShaper.register(Blocks.FENCE_GATE, new BlockRenderDispatcher__FenceGateModelProvider());
         this.modelShaper.register(Blocks.FLOWER_POT, new BlockRenderDispatcher__FlowerPotModelProvider());
         this.modelShaper.register(Blocks.DOUBLE_PLANT, new BlockRenderDispatcher__DoublePlantModelProvider());
-        this.modelShaper.register(Blocks.GRASS, new BlockRenderDispatcher__GrassModelProvider());
+        this.modelShaper.register(Blocks.GRASS, new BlockRenderDispatcher__53648311(this));
         this.modelShaper.register(Blocks.OAK_STAIRS, new BlockRenderDispatcher__StairsModelProvider(Blocks.OAK_STAIRS));
         this.modelShaper.register(Blocks.STONE_STAIRS, new BlockRenderDispatcher__StairsModelProvider(Blocks.STONE_STAIRS));
         this.modelShaper.register(Blocks.BRICK_STAIRS, new BlockRenderDispatcher__StairsModelProvider(Blocks.BRICK_STAIRS));

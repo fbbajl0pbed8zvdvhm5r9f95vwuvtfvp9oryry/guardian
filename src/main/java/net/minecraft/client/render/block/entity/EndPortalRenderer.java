@@ -8,6 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.EndPortalBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.Camera;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
@@ -24,7 +25,7 @@ public class EndPortalRenderer extends BlockEntityRenderer {
         float var9 = (float)this.dispatcher.cameraX;
         float var10 = (float)this.dispatcher.cameraY;
         float var11 = (float)this.dispatcher.cameraZ;
-        GL11.glDisable(2896);
+        GlStateManager.disableLighting();
         RANDOM.setSeed(31100L);
         float var12 = 0.75F;
 
@@ -38,8 +39,8 @@ public class EndPortalRenderer extends BlockEntityRenderer {
                 var16 = 0.1F;
                 var14 = 65.0F;
                 var15 = 0.125F;
-                GL11.glEnable(3042);
-                GL11.glBlendFunc(770, 771);
+                GlStateManager.enableBlend();
+                GlStateManager.blendFunc(770, 771);
             }
 
             if (var13 >= 1) {
@@ -47,8 +48,8 @@ public class EndPortalRenderer extends BlockEntityRenderer {
             }
 
             if (var13 == 1) {
-                GL11.glEnable(3042);
-                GL11.glBlendFunc(1, 1);
+                GlStateManager.enableBlend();
+                GlStateManager.blendFunc(1, 1);
                 var15 = 0.5F;
             }
 
@@ -103,12 +104,12 @@ public class EndPortalRenderer extends BlockEntityRenderer {
             GL11.glMatrixMode(5888);
         }
 
-        GL11.glDisable(3042);
+        GlStateManager.disableBlend();
         GL11.glDisable(3168);
         GL11.glDisable(3169);
         GL11.glDisable(3170);
         GL11.glDisable(3171);
-        GL11.glEnable(2896);
+        GlStateManager.enableLighting();
     }
 
     private FloatBuffer getBuffer(float var1, float var2, float var3, float var4) {

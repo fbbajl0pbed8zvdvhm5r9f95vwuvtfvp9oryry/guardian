@@ -589,7 +589,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
         this.world.clearBlockResets(var1.getChunkX() << 4, 0, var1.getChunkZ() << 4, (var1.getChunkX() << 4) + 15, 256, (var1.getChunkZ() << 4) + 15);
         WorldChunk var2 = this.world.getChunkAt(var1.getChunkX(), var1.getChunkZ());
-        var2.update(var1.getChunkData(), var1.getSections(), var1.getSectionsWithBlockIdsUpper(), var1.isFull());
+        var2.update(var1.getChunkData(), var1.getSections(), var1.isFull());
         this.world.notifyRegionChanged(var1.getChunkX() << 4, 0, var1.getChunkZ() << 4, (var1.getChunkX() << 4) + 15, 256, (var1.getChunkZ() << 4) + 15);
         if (!var1.isFull() || !(this.world.dimension instanceof OverworldDimension)) {
             var2.resetBorderLightChecks();
@@ -1006,7 +1006,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             this.world.updateChunk(var3, var4, true);
             this.world.clearBlockResets(var3 << 4, 0, var4 << 4, (var3 << 4) + 15, 256, (var4 << 4) + 15);
             WorldChunk var5 = this.world.getChunkAt(var3, var4);
-            var5.update(var1.getData(var2), var1.getSections()[var2], var1.getSectionsWithBlockIdsUpper()[var2], true);
+            var5.update(var1.getData(var2), var1.getSections()[var2], true);
             this.world.notifyRegionChanged(var3 << 4, 0, var4 << 4, (var3 << 4) + 15, 256, (var4 << 4) + 15);
             if (!(this.world.dimension instanceof OverworldDimension)) {
                 var5.resetBorderLightChecks();

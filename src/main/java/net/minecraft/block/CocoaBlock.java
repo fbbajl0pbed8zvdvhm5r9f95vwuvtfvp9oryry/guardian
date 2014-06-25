@@ -35,7 +35,7 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return MODEL_VARIANTS;
     }
 
@@ -116,7 +116,7 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
             var3 = Direction.NORTH;
         }
 
-        return this.defaultState().set(FACING, var3);
+        return this.defaultState().set(FACING, var3.getOpposite());
     }
 
     @Override
@@ -181,8 +181,8 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(FACING, getFacing(var3)).set(AGE, getNextGrowthStage(var3));
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(FACING, getFacing(var1)).set(AGE, getNextGrowthStage(var1));
     }
 
     @Override

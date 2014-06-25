@@ -22,6 +22,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
 import net.minecraft.stat.Stats;
+import net.minecraft.util.CrudeIncrementalIntIdentityHashMap;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -35,6 +36,7 @@ import net.minecraft.world.explosion.Explosion;
 public class Block {
     private static final List DEFAULT_MODEL_VARIANTS = Lists.newArrayList("normal");
     public static final DefaultedIdRegistry REGISTRY = new DefaultedIdRegistry("air");
+    public static final CrudeIncrementalIntIdentityHashMap STATE_REGISTRY = new CrudeIncrementalIntIdentityHashMap();
     private CreativeModeTab creativeModeTab;
     public static final Block__Sounds DEFAULT_SOUNDS = new Block__Sounds("stone", 1.0F, 1.0F);
     public static final Block__Sounds WOOD_SOUNDS = new Block__Sounds("wood", 1.0F, 1.0F);
@@ -130,11 +132,11 @@ public class Block {
     }
 
     @Environment(EnvType.CLIENT)
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return DEFAULT_MODEL_VARIANTS;
     }
 
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+    public BlockState getStateFromMetadata(int var1) {
         return this.defaultState();
     }
 
@@ -149,396 +151,6 @@ public class Block {
     @Environment(EnvType.CLIENT)
     public List getModelDefinitions() {
         return Lists.newArrayList(REGISTRY.getKey(this));
-    }
-
-    public static void init() {
-        REGISTRY.register(0, "air", new AirBlock().setKey("air"));
-        REGISTRY.register(1, "stone", new StoneBlock().setStrength(1.5F).setBlastResistance(10.0F).setSounds(STONE_SOUNDS).setKey("stone"));
-        REGISTRY.register(2, "grass", new GrassBlock().setStrength(0.6F).setSounds(GRASS_SOUNDS).setKey("grass"));
-        REGISTRY.register(3, "dirt", new DirtBlock().setStrength(0.5F).setSounds(GRAVEL_SOUNDS).setKey("dirt"));
-        Block var0 = new Block(Material.STONE)
-            .setStrength(2.0F)
-            .setBlastResistance(10.0F)
-            .setSounds(STONE_SOUNDS)
-            .setKey("stonebrick")
-            .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
-        REGISTRY.register(4, "cobblestone", var0);
-        Block var1 = new PlanksBlock().setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("wood");
-        REGISTRY.register(5, "planks", var1);
-        REGISTRY.register(6, "sapling", new SaplingBlock().setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("sapling"));
-        REGISTRY.register(
-            7,
-            "bedrock",
-            new Block(Material.STONE)
-                .setUnbreakable()
-                .setBlastResistance(6000000.0F)
-                .setSounds(STONE_SOUNDS)
-                .setKey("bedrock")
-                .disableStats()
-                .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
-        );
-        REGISTRY.register(8, "flowing_water", new FlowingLiquidBlock(Material.WATER).setStrength(100.0F).setOpacity(3).setKey("water").disableStats());
-        REGISTRY.register(9, "water", new LiquidSourceBlock(Material.WATER).setStrength(100.0F).setOpacity(3).setKey("water").disableStats());
-        REGISTRY.register(10, "flowing_lava", new FlowingLiquidBlock(Material.LAVA).setStrength(100.0F).setLight(1.0F).setKey("lava").disableStats());
-        REGISTRY.register(11, "lava", new LiquidSourceBlock(Material.LAVA).setStrength(100.0F).setLight(1.0F).setKey("lava").disableStats());
-        REGISTRY.register(12, "sand", new SandBlock().setStrength(0.5F).setSounds(SAND_SOUNDS).setKey("sand"));
-        REGISTRY.register(13, "gravel", new GravelBlock().setStrength(0.6F).setSounds(GRAVEL_SOUNDS).setKey("gravel"));
-        REGISTRY.register(14, "gold_ore", new OreBlock().setStrength(3.0F).setBlastResistance(5.0F).setSounds(STONE_SOUNDS).setKey("oreGold"));
-        REGISTRY.register(15, "iron_ore", new OreBlock().setStrength(3.0F).setBlastResistance(5.0F).setSounds(STONE_SOUNDS).setKey("oreIron"));
-        REGISTRY.register(16, "coal_ore", new OreBlock().setStrength(3.0F).setBlastResistance(5.0F).setSounds(STONE_SOUNDS).setKey("oreCoal"));
-        REGISTRY.register(17, "log", new LogBlock().setKey("log"));
-        REGISTRY.register(18, "leaves", new LeavesBlock().setKey("leaves"));
-        REGISTRY.register(19, "sponge", new SpongeBlock().setStrength(0.6F).setSounds(GRASS_SOUNDS).setKey("sponge"));
-        REGISTRY.register(20, "glass", new GlassBlock(Material.GLASS, false).setStrength(0.3F).setSounds(GLASS_SOUNDS).setKey("glass"));
-        REGISTRY.register(21, "lapis_ore", new OreBlock().setStrength(3.0F).setBlastResistance(5.0F).setSounds(STONE_SOUNDS).setKey("oreLapis"));
-        REGISTRY.register(
-            22,
-            "lapis_block",
-            new MineralBlock(MapColor.LAPIS)
-                .setStrength(3.0F)
-                .setBlastResistance(5.0F)
-                .setSounds(STONE_SOUNDS)
-                .setKey("blockLapis")
-                .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
-        );
-        REGISTRY.register(23, "dispenser", new DispenserBlock().setStrength(3.5F).setSounds(STONE_SOUNDS).setKey("dispenser"));
-        Block var2 = new SandstoneBlock().setSounds(STONE_SOUNDS).setStrength(0.8F).setKey("sandStone");
-        REGISTRY.register(24, "sandstone", var2);
-        REGISTRY.register(25, "noteblock", new NoteBlock().setStrength(0.8F).setKey("musicBlock"));
-        REGISTRY.register(26, "bed", new BedBlock().setStrength(0.2F).setKey("bed").disableStats());
-        REGISTRY.register(27, "golden_rail", new PoweredRailBlock().setStrength(0.7F).setSounds(METAL_SOUNDS).setKey("goldenRail"));
-        REGISTRY.register(28, "detector_rail", new DetectorRailBlock().setStrength(0.7F).setSounds(METAL_SOUNDS).setKey("detectorRail"));
-        REGISTRY.register(29, "sticky_piston", new PistonBaseBlock(true).setKey("pistonStickyBase"));
-        REGISTRY.register(30, "web", new CobwebBlock().setOpacity(1).setStrength(4.0F).setKey("web"));
-        REGISTRY.register(31, "tallgrass", new TallPlantBlock().setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("tallgrass"));
-        REGISTRY.register(32, "deadbush", new DeadBushBlock().setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("deadbush"));
-        REGISTRY.register(33, "piston", new PistonBaseBlock(false).setKey("pistonBase"));
-        REGISTRY.register(34, "piston_head", new PistonHeadBlock());
-        REGISTRY.register(35, "wool", new ColoredBlock(Material.WOOL, "wool").setStrength(0.8F).setSounds(CLOTH_SOUNDS).setKey("cloth"));
-        REGISTRY.register(36, "piston_extension", new MovingBlock());
-        REGISTRY.register(37, "yellow_flower", new YellowFlowerBlock().setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("flower1"));
-        REGISTRY.register(38, "red_flower", new RedFlowerBlock().setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("flower2"));
-        REGISTRY.register(39, "brown_mushroom", new MushroomPlantBlock().setStrength(0.0F).setSounds(GRASS_SOUNDS).setLight(0.125F).setKey("mushroom"));
-        REGISTRY.register(40, "red_mushroom", new MushroomPlantBlock().setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("mushroom"));
-        REGISTRY.register(
-            41, "gold_block", new MineralBlock(MapColor.GOLD).setStrength(3.0F).setBlastResistance(10.0F).setSounds(METAL_SOUNDS).setKey("blockGold")
-        );
-        REGISTRY.register(
-            42, "iron_block", new MineralBlock(MapColor.IRON).setStrength(5.0F).setBlastResistance(10.0F).setSounds(METAL_SOUNDS).setKey("blockIron")
-        );
-        REGISTRY.register(
-            43, "double_stone_slab", new DoubleStoneSlabBlock().setStrength(2.0F).setBlastResistance(10.0F).setSounds(STONE_SOUNDS).setKey("stoneSlab")
-        );
-        REGISTRY.register(44, "stone_slab", new SingleStoneSlabBlock().setStrength(2.0F).setBlastResistance(10.0F).setSounds(STONE_SOUNDS).setKey("stoneSlab"));
-        Block var3 = new Block(Material.STONE)
-            .setStrength(2.0F)
-            .setBlastResistance(10.0F)
-            .setSounds(STONE_SOUNDS)
-            .setKey("brick")
-            .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
-        REGISTRY.register(45, "brick_block", var3);
-        REGISTRY.register(46, "tnt", new TntBlock().setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("tnt"));
-        REGISTRY.register(47, "bookshelf", new BookshelfBlock().setStrength(1.5F).setSounds(WOOD_SOUNDS).setKey("bookshelf"));
-        REGISTRY.register(
-            48,
-            "mossy_cobblestone",
-            new Block(Material.STONE)
-                .setStrength(2.0F)
-                .setBlastResistance(10.0F)
-                .setSounds(STONE_SOUNDS)
-                .setKey("stoneMoss")
-                .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
-        );
-        REGISTRY.register(49, "obsidian", new ObsidianBlock().setStrength(50.0F).setBlastResistance(2000.0F).setSounds(STONE_SOUNDS).setKey("obsidian"));
-        REGISTRY.register(50, "torch", new TorchBlock().setStrength(0.0F).setLight(0.9375F).setSounds(WOOD_SOUNDS).setKey("torch"));
-        REGISTRY.register(51, "fire", new FireBlock().setStrength(0.0F).setLight(1.0F).setSounds(WOOD_SOUNDS).setKey("fire").disableStats());
-        REGISTRY.register(52, "mob_spawner", new MobSpawnerBlock().setStrength(5.0F).setSounds(METAL_SOUNDS).setKey("mobSpawner").disableStats());
-        REGISTRY.register(
-            53, "oak_stairs", new StairsBlock(var1.stateDefinition().any().set(PlanksBlock.VARIANT, PlanksBlock__Variant.OAK)).setKey("stairsWood")
-        );
-        REGISTRY.register(54, "chest", new ChestBlock(0).setStrength(2.5F).setSounds(WOOD_SOUNDS).setKey("chest"));
-        REGISTRY.register(55, "redstone_wire", new RedstoneWireBlock().setStrength(0.0F).setSounds(DEFAULT_SOUNDS).setKey("redstoneDust").disableStats());
-        REGISTRY.register(56, "diamond_ore", new OreBlock().setStrength(3.0F).setBlastResistance(5.0F).setSounds(STONE_SOUNDS).setKey("oreDiamond"));
-        REGISTRY.register(
-            57, "diamond_block", new MineralBlock(MapColor.DIAMOND).setStrength(5.0F).setBlastResistance(10.0F).setSounds(METAL_SOUNDS).setKey("blockDiamond")
-        );
-        REGISTRY.register(58, "crafting_table", new CraftingTableBlock().setStrength(2.5F).setSounds(WOOD_SOUNDS).setKey("workbench"));
-        REGISTRY.register(59, "wheat", new WheatBlock().setKey("crops"));
-        Block var4 = new FarmlandBlock().setStrength(0.6F).setSounds(GRAVEL_SOUNDS).setKey("farmland");
-        REGISTRY.register(60, "farmland", var4);
-        REGISTRY.register(
-            61, "furnace", new FurnaceBlock(false).setStrength(3.5F).setSounds(STONE_SOUNDS).setKey("furnace").setCreativeModeTab(CreativeModeTab.DECORATIONS)
-        );
-        REGISTRY.register(62, "lit_furnace", new FurnaceBlock(true).setStrength(3.5F).setSounds(STONE_SOUNDS).setLight(0.875F).setKey("furnace"));
-        REGISTRY.register(63, "standing_sign", new StandingSignBlock().setStrength(1.0F).setSounds(WOOD_SOUNDS).setKey("sign").disableStats());
-        REGISTRY.register(64, "wooden_door", new DoorBlock(Material.WOOD).setStrength(3.0F).setSounds(WOOD_SOUNDS).setKey("doorWood").disableStats());
-        REGISTRY.register(65, "ladder", new LadderBlock().setStrength(0.4F).setSounds(LADDER_SOUNDS).setKey("ladder"));
-        REGISTRY.register(66, "rail", new RailBlock().setStrength(0.7F).setSounds(METAL_SOUNDS).setKey("rail"));
-        REGISTRY.register(67, "stone_stairs", new StairsBlock(var0.stateDefinition().any()).setKey("stairsStone"));
-        REGISTRY.register(68, "wall_sign", new WallSignBlock().setStrength(1.0F).setSounds(WOOD_SOUNDS).setKey("sign").disableStats());
-        REGISTRY.register(69, "lever", new LeverBlock().setStrength(0.5F).setSounds(WOOD_SOUNDS).setKey("lever"));
-        REGISTRY.register(
-            70,
-            "stone_pressure_plate",
-            new PressurePlateBlock(Material.STONE, PressurePlateBlock__ActivationRule.MOBS).setStrength(0.5F).setSounds(STONE_SOUNDS).setKey("pressurePlate")
-        );
-        REGISTRY.register(71, "iron_door", new DoorBlock(Material.IRON).setStrength(5.0F).setSounds(METAL_SOUNDS).setKey("doorIron").disableStats());
-        REGISTRY.register(
-            72,
-            "wooden_pressure_plate",
-            new PressurePlateBlock(Material.WOOD, PressurePlateBlock__ActivationRule.EVERYTHING)
-                .setStrength(0.5F)
-                .setSounds(WOOD_SOUNDS)
-                .setKey("pressurePlate")
-        );
-        REGISTRY.register(
-            73,
-            "redstone_ore",
-            new RedstoneOreBlock(false)
-                .setStrength(3.0F)
-                .setBlastResistance(5.0F)
-                .setSounds(STONE_SOUNDS)
-                .setKey("oreRedstone")
-                .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
-        );
-        REGISTRY.register(
-            74,
-            "lit_redstone_ore",
-            new RedstoneOreBlock(true).setLight(0.625F).setStrength(3.0F).setBlastResistance(5.0F).setSounds(STONE_SOUNDS).setKey("oreRedstone")
-        );
-        REGISTRY.register(75, "unlit_redstone_torch", new RedstoneTorchBlock(false).setStrength(0.0F).setSounds(WOOD_SOUNDS).setKey("notGate"));
-        REGISTRY.register(
-            76,
-            "redstone_torch",
-            new RedstoneTorchBlock(true).setStrength(0.0F).setLight(0.5F).setSounds(WOOD_SOUNDS).setKey("notGate").setCreativeModeTab(CreativeModeTab.REDSTONE)
-        );
-        REGISTRY.register(77, "stone_button", new StoneButtonBlock().setStrength(0.5F).setSounds(STONE_SOUNDS).setKey("button"));
-        REGISTRY.register(78, "snow_layer", new SnowLayerBlock().setStrength(0.1F).setSounds(SNOW_SOUNDS).setKey("snow").setOpacity(0));
-        REGISTRY.register(79, "ice", new IceBlock().setStrength(0.5F).setOpacity(3).setSounds(GLASS_SOUNDS).setKey("ice"));
-        REGISTRY.register(80, "snow", new SnowBlock().setStrength(0.2F).setSounds(SNOW_SOUNDS).setKey("snow"));
-        REGISTRY.register(81, "cactus", new CactusBlock().setStrength(0.4F).setSounds(CLOTH_SOUNDS).setKey("cactus"));
-        REGISTRY.register(82, "clay", new ClayBlock().setStrength(0.6F).setSounds(GRAVEL_SOUNDS).setKey("clay"));
-        REGISTRY.register(83, "reeds", new SugarCaneBlock().setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("reeds").disableStats());
-        REGISTRY.register(84, "jukebox", new JukeboxBlock().setStrength(2.0F).setBlastResistance(10.0F).setSounds(STONE_SOUNDS).setKey("jukebox"));
-        REGISTRY.register(85, "fence", new FenceBlock(Material.WOOD).setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("fence"));
-        Block var5 = new PumpkinBlock(false).setStrength(1.0F).setSounds(WOOD_SOUNDS).setKey("pumpkin");
-        REGISTRY.register(86, "pumpkin", var5);
-        REGISTRY.register(87, "netherrack", new NetherrackBlock().setStrength(0.4F).setSounds(STONE_SOUNDS).setKey("hellrock"));
-        REGISTRY.register(88, "soul_sand", new SoulSandBlock().setStrength(0.5F).setSounds(SAND_SOUNDS).setKey("hellsand"));
-        REGISTRY.register(89, "glowstone", new GlowstoneBlock(Material.GLASS).setStrength(0.3F).setSounds(GLASS_SOUNDS).setLight(1.0F).setKey("lightgem"));
-        REGISTRY.register(90, "portal", new PortalBlock().setStrength(-1.0F).setSounds(GLASS_SOUNDS).setLight(0.75F).setKey("portal"));
-        REGISTRY.register(91, "lit_pumpkin", new PumpkinBlock(true).setStrength(1.0F).setSounds(WOOD_SOUNDS).setLight(1.0F).setKey("litpumpkin"));
-        REGISTRY.register(92, "cake", new CakeBlock().setStrength(0.5F).setSounds(CLOTH_SOUNDS).setKey("cake").disableStats());
-        REGISTRY.register(93, "unpowered_repeater", new RepeaterBlock(false).setStrength(0.0F).setSounds(WOOD_SOUNDS).setKey("diode").disableStats());
-        REGISTRY.register(94, "powered_repeater", new RepeaterBlock(true).setStrength(0.0F).setSounds(WOOD_SOUNDS).setKey("diode").disableStats());
-        REGISTRY.register(95, "stained_glass", new StainedGlassBlock(Material.GLASS).setStrength(0.3F).setSounds(GLASS_SOUNDS).setKey("stainedGlass"));
-        REGISTRY.register(96, "trapdoor", new TrapdoorBlock(Material.WOOD).setStrength(3.0F).setSounds(WOOD_SOUNDS).setKey("trapdoor").disableStats());
-        REGISTRY.register(97, "monster_egg", new InfestedBlock().setStrength(0.75F).setKey("monsterStoneEgg"));
-        Block var6 = new StonebrickBlock().setStrength(1.5F).setBlastResistance(10.0F).setSounds(STONE_SOUNDS).setKey("stonebricksmooth");
-        REGISTRY.register(98, "stonebrick", var6);
-        REGISTRY.register(99, "brown_mushroom_block", new MushroomBlock(Material.WOOD, 0).setStrength(0.2F).setSounds(WOOD_SOUNDS).setKey("mushroom"));
-        REGISTRY.register(100, "red_mushroom_block", new MushroomBlock(Material.WOOD, 1).setStrength(0.2F).setSounds(WOOD_SOUNDS).setKey("mushroom"));
-        REGISTRY.register(
-            101, "iron_bars", new PaneBlock(Material.IRON, true).setStrength(5.0F).setBlastResistance(10.0F).setSounds(METAL_SOUNDS).setKey("fenceIron")
-        );
-        REGISTRY.register(102, "glass_pane", new PaneBlock(Material.GLASS, false).setStrength(0.3F).setSounds(GLASS_SOUNDS).setKey("thinGlass"));
-        Block var7 = new MelonBlock().setStrength(1.0F).setSounds(WOOD_SOUNDS).setKey("melon");
-        REGISTRY.register(103, "melon_block", var7);
-        REGISTRY.register(104, "pumpkin_stem", new StemBlock(var5).setStrength(0.0F).setSounds(WOOD_SOUNDS).setKey("pumpkinStem"));
-        REGISTRY.register(105, "melon_stem", new StemBlock(var7).setStrength(0.0F).setSounds(WOOD_SOUNDS).setKey("pumpkinStem"));
-        REGISTRY.register(106, "vine", new VineBlock().setStrength(0.2F).setSounds(GRASS_SOUNDS).setKey("vine"));
-        REGISTRY.register(107, "fence_gate", new FenceGateBlock().setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("fenceGate"));
-        REGISTRY.register(108, "brick_stairs", new StairsBlock(var3.stateDefinition().any()).setKey("stairsBrick"));
-        REGISTRY.register(
-            109,
-            "stone_brick_stairs",
-            new StairsBlock(var6.stateDefinition().any().set(StonebrickBlock.VARIANT, StonebrickBlock__Variant.DEFAULT)).setKey("stairsStoneBrickSmooth")
-        );
-        REGISTRY.register(110, "mycelium", new MyceliumBlock().setStrength(0.6F).setSounds(GRASS_SOUNDS).setKey("mycel"));
-        REGISTRY.register(111, "waterlily", new LilyPadBlock().setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("waterlily"));
-        Block var8 = new Block(Material.STONE)
-            .setStrength(2.0F)
-            .setBlastResistance(10.0F)
-            .setSounds(STONE_SOUNDS)
-            .setKey("netherBrick")
-            .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
-        REGISTRY.register(112, "nether_brick", var8);
-        REGISTRY.register(
-            113, "nether_brick_fence", new FenceBlock(Material.STONE).setStrength(2.0F).setBlastResistance(10.0F).setSounds(STONE_SOUNDS).setKey("netherFence")
-        );
-        REGISTRY.register(114, "nether_brick_stairs", new StairsBlock(var8.stateDefinition().any()).setKey("stairsNetherBrick"));
-        REGISTRY.register(115, "nether_wart", new NetherWartBlock().setKey("netherStalk"));
-        REGISTRY.register(116, "enchanting_table", new EnchantingTableBlock().setStrength(5.0F).setBlastResistance(2000.0F).setKey("enchantmentTable"));
-        REGISTRY.register(117, "brewing_stand", new BrewingStandBlock().setStrength(0.5F).setLight(0.125F).setKey("brewingStand"));
-        REGISTRY.register(118, "cauldron", new CauldronBlock().setStrength(2.0F).setKey("cauldron"));
-        REGISTRY.register(119, "end_portal", new EndPortalBlock(Material.PORTAL).setStrength(-1.0F).setBlastResistance(6000000.0F));
-        REGISTRY.register(
-            120,
-            "end_portal_frame",
-            new EndPortalFrameBlock()
-                .setSounds(GLASS_SOUNDS)
-                .setLight(0.125F)
-                .setStrength(-1.0F)
-                .setKey("endPortalFrame")
-                .setBlastResistance(6000000.0F)
-                .setCreativeModeTab(CreativeModeTab.DECORATIONS)
-        );
-        REGISTRY.register(
-            121,
-            "end_stone",
-            new Block(Material.STONE)
-                .setStrength(3.0F)
-                .setBlastResistance(15.0F)
-                .setSounds(STONE_SOUNDS)
-                .setKey("whiteStone")
-                .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
-        );
-        REGISTRY.register(
-            122, "dragon_egg", new DragonEggBlock().setStrength(3.0F).setBlastResistance(15.0F).setSounds(STONE_SOUNDS).setLight(0.125F).setKey("dragonEgg")
-        );
-        REGISTRY.register(
-            123,
-            "redstone_lamp",
-            new RedstoneLampBlock(false).setStrength(0.3F).setSounds(GLASS_SOUNDS).setKey("redstoneLight").setCreativeModeTab(CreativeModeTab.REDSTONE)
-        );
-        REGISTRY.register(124, "lit_redstone_lamp", new RedstoneLampBlock(true).setStrength(0.3F).setSounds(GLASS_SOUNDS).setKey("redstoneLight"));
-        REGISTRY.register(
-            125, "double_wooden_slab", new DoubleWoodenSlabBlock().setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("woodSlab")
-        );
-        REGISTRY.register(126, "wooden_slab", new SingleWoodenSlabBlock().setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("woodSlab"));
-        REGISTRY.register(127, "cocoa", new CocoaBlock().setStrength(0.2F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("cocoa"));
-        REGISTRY.register(
-            128,
-            "sandstone_stairs",
-            new StairsBlock(var2.stateDefinition().any().set(SandstoneBlock.TYPE, SandstoneBlock__Type.SMOOTH)).setKey("stairsSandStone")
-        );
-        REGISTRY.register(129, "emerald_ore", new OreBlock().setStrength(3.0F).setBlastResistance(5.0F).setSounds(STONE_SOUNDS).setKey("oreEmerald"));
-        REGISTRY.register(
-            130,
-            "ender_chest",
-            new EnderChestBlock().setStrength(22.5F).setBlastResistance(1000.0F).setSounds(STONE_SOUNDS).setKey("enderChest").setLight(0.5F)
-        );
-        REGISTRY.register(131, "tripwire_hook", new TripwireHookBlock().setKey("tripWireSource"));
-        REGISTRY.register(132, "tripwire", new TripwireBlock().setKey("tripWire"));
-        REGISTRY.register(
-            133, "emerald_block", new MineralBlock(MapColor.EMERALD).setStrength(5.0F).setBlastResistance(10.0F).setSounds(METAL_SOUNDS).setKey("blockEmerald")
-        );
-        REGISTRY.register(
-            134,
-            "spruce_stairs",
-            new StairsBlock(var1.stateDefinition().any().set(PlanksBlock.VARIANT, PlanksBlock__Variant.SPRUCE)).setKey("stairsWoodSpruce")
-        );
-        REGISTRY.register(
-            135, "birch_stairs", new StairsBlock(var1.stateDefinition().any().set(PlanksBlock.VARIANT, PlanksBlock__Variant.BIRCH)).setKey("stairsWoodBirch")
-        );
-        REGISTRY.register(
-            136,
-            "jungle_stairs",
-            new StairsBlock(var1.stateDefinition().any().set(PlanksBlock.VARIANT, PlanksBlock__Variant.JUNGLE)).setKey("stairsWoodJungle")
-        );
-        REGISTRY.register(137, "command_block", new CommandBlock().setUnbreakable().setBlastResistance(6000000.0F).setKey("commandBlock"));
-        REGISTRY.register(138, "beacon", new BeaconBlock().setKey("beacon").setLight(1.0F));
-        REGISTRY.register(139, "cobblestone_wall", new WallBlock(var0).setKey("cobbleWall"));
-        REGISTRY.register(140, "flower_pot", new FlowerPotBlock().setStrength(0.0F).setSounds(DEFAULT_SOUNDS).setKey("flowerPot"));
-        REGISTRY.register(141, "carrots", new CarrotsBlock().setKey("carrots"));
-        REGISTRY.register(142, "potatoes", new PotatoesBlock().setKey("potatoes"));
-        REGISTRY.register(143, "wooden_button", new WoodenButtonBlock().setStrength(0.5F).setSounds(WOOD_SOUNDS).setKey("button"));
-        REGISTRY.register(144, "skull", new SkullBlock().setStrength(1.0F).setSounds(STONE_SOUNDS).setKey("skull"));
-        REGISTRY.register(145, "anvil", new AnvilBlock().setStrength(5.0F).setSounds(ANVIL_SOUNDS).setBlastResistance(2000.0F).setKey("anvil"));
-        REGISTRY.register(146, "trapped_chest", new ChestBlock(1).setStrength(2.5F).setSounds(WOOD_SOUNDS).setKey("chestTrap"));
-        REGISTRY.register(
-            147,
-            "light_weighted_pressure_plate",
-            new WeightedPressurePlateBlock("gold_block", Material.IRON, 15).setStrength(0.5F).setSounds(WOOD_SOUNDS).setKey("weightedPlate_light")
-        );
-        REGISTRY.register(
-            148,
-            "heavy_weighted_pressure_plate",
-            new WeightedPressurePlateBlock("iron_block", Material.IRON, 150).setStrength(0.5F).setSounds(WOOD_SOUNDS).setKey("weightedPlate_heavy")
-        );
-        REGISTRY.register(149, "unpowered_comparator", new ComparatorBlock(false).setStrength(0.0F).setSounds(WOOD_SOUNDS).setKey("comparator").disableStats());
-        REGISTRY.register(
-            150, "powered_comparator", new ComparatorBlock(true).setStrength(0.0F).setLight(0.625F).setSounds(WOOD_SOUNDS).setKey("comparator").disableStats()
-        );
-        REGISTRY.register(151, "daylight_detector", new DaylightDetectorBlock().setStrength(0.2F).setSounds(WOOD_SOUNDS).setKey("daylightDetector"));
-        REGISTRY.register(
-            152, "redstone_block", new RedstoneBlock(MapColor.LAVA).setStrength(5.0F).setBlastResistance(10.0F).setSounds(METAL_SOUNDS).setKey("blockRedstone")
-        );
-        REGISTRY.register(153, "quartz_ore", new OreBlock().setStrength(3.0F).setBlastResistance(5.0F).setSounds(STONE_SOUNDS).setKey("netherquartz"));
-        REGISTRY.register(154, "hopper", new HopperBlock().setStrength(3.0F).setBlastResistance(8.0F).setSounds(WOOD_SOUNDS).setKey("hopper"));
-        Block var9 = new QuartzBlock().setSounds(STONE_SOUNDS).setStrength(0.8F).setKey("quartzBlock");
-        REGISTRY.register(155, "quartz_block", var9);
-        REGISTRY.register(
-            156, "quartz_stairs", new StairsBlock(var9.stateDefinition().any().set(QuartzBlock.VARIANT, QuartzBlock__Variant.DEFAULT)).setKey("stairsQuartz")
-        );
-        REGISTRY.register(157, "activator_rail", new PoweredRailBlock().setStrength(0.7F).setSounds(METAL_SOUNDS).setKey("activatorRail"));
-        REGISTRY.register(158, "dropper", new DropperBlock().setStrength(3.5F).setSounds(STONE_SOUNDS).setKey("dropper"));
-        REGISTRY.register(
-            159,
-            "stained_hardened_clay",
-            new ColoredBlock(Material.STONE, "stained_hardened_clay")
-                .setStrength(1.25F)
-                .setBlastResistance(7.0F)
-                .setSounds(STONE_SOUNDS)
-                .setKey("clayHardenedStained")
-        );
-        REGISTRY.register(160, "stained_glass_pane", new StainedGlassPaneBlock().setStrength(0.3F).setSounds(GLASS_SOUNDS).setKey("thinStainedGlass"));
-        REGISTRY.register(161, "leaves2", new Leaves2Block().setKey("leaves"));
-        REGISTRY.register(162, "log2", new Log2Block().setKey("log"));
-        REGISTRY.register(
-            163,
-            "acacia_stairs",
-            new StairsBlock(var1.stateDefinition().any().set(PlanksBlock.VARIANT, PlanksBlock__Variant.ACACIA)).setKey("stairsWoodAcacia")
-        );
-        REGISTRY.register(
-            164,
-            "dark_oak_stairs",
-            new StairsBlock(var1.stateDefinition().any().set(PlanksBlock.VARIANT, PlanksBlock__Variant.DARK_OAK)).setKey("stairsWoodDarkOak")
-        );
-        REGISTRY.register(165, "slime", new SlimeBlock().setKey("slime"));
-        REGISTRY.register(166, "barrier", new BarrierBlock().setKey("barrier"));
-        REGISTRY.register(
-            167, "iron_trapdoor", new TrapdoorBlock(Material.IRON).setStrength(5.0F).setSounds(METAL_SOUNDS).setKey("ironTrapdoor").disableStats()
-        );
-        REGISTRY.register(168, "prismarine", new PrismarineBlock().setStrength(1.5F).setBlastResistance(10.0F).setSounds(STONE_SOUNDS).setKey("prismarine"));
-        REGISTRY.register(169, "sea_lantern", new SeaLanternBlock(Material.GLASS).setStrength(0.3F).setSounds(GLASS_SOUNDS).setLight(1.0F).setKey("seaLantern"));
-        REGISTRY.register(
-            170, "hay_block", new HayBlock().setStrength(0.5F).setSounds(GRASS_SOUNDS).setKey("hayBlock").setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
-        );
-        REGISTRY.register(171, "carpet", new CarpetBlock().setStrength(0.1F).setSounds(CLOTH_SOUNDS).setKey("woolCarpet").setOpacity(0));
-        REGISTRY.register(
-            172, "hardened_clay", new HardenedClayBlock().setStrength(1.25F).setBlastResistance(7.0F).setSounds(STONE_SOUNDS).setKey("clayHardened")
-        );
-        REGISTRY.register(
-            173,
-            "coal_block",
-            new Block(Material.STONE)
-                .setStrength(5.0F)
-                .setBlastResistance(10.0F)
-                .setSounds(STONE_SOUNDS)
-                .setKey("blockCoal")
-                .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
-        );
-        REGISTRY.register(174, "packed_ice", new PackedIceBlock().setStrength(0.5F).setSounds(GLASS_SOUNDS).setKey("icePacked"));
-        REGISTRY.register(175, "double_plant", new DoublePlantBlock());
-
-        for (Block var11 : REGISTRY) {
-            if (var11.material == Material.AIR) {
-                var11.useNeighborLight = false;
-            } else {
-                boolean var12 = false;
-                boolean var13 = var11 instanceof StairsBlock;
-                boolean var14 = var11 instanceof SlabBlock;
-                boolean var15 = var11 == var4;
-                boolean var16 = var11.isTranslucent;
-                boolean var17 = var11.opacity == 0;
-                if (var13 || var14 || var15 || var16 || var17) {
-                    var12 = true;
-                }
-
-                var11.useNeighborLight = var12;
-            }
-        }
     }
 
     protected Block(Material var1) {
@@ -570,12 +182,13 @@ public class Block {
         return this;
     }
 
-    public boolean blocksAmbientLight() {
-        return this.material.blocksMovement() && this.isCube();
-    }
-
     public boolean isSolid() {
         return this.material.isSolidBlocking() && this.isCube() && !this.isSignalSource();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean blocksAmbientLight() {
+        return this.material.blocksMovement() && this.isCube();
     }
 
     public boolean isViewBlocking() {
@@ -934,7 +547,7 @@ public class Block {
     }
 
     public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        return this.getStateFromMetadata(var1, var2, var7);
+        return this.getStateFromMetadata(var7);
     }
 
     public void startMining(World var1, BlockPos var2, PlayerEntity var3) {
@@ -1167,9 +780,372 @@ public class Block {
         return this.stateDefinition().any();
     }
 
+    public static void init() {
+        register(0, "air", new AirBlock().setKey("air"));
+        register(1, "stone", new StoneBlock().setStrength(1.5F).setBlastResistance(10.0F).setSounds(STONE_SOUNDS).setKey("stone"));
+        register(2, "grass", new GrassBlock().setStrength(0.6F).setSounds(GRASS_SOUNDS).setKey("grass"));
+        register(3, "dirt", new DirtBlock().setStrength(0.5F).setSounds(GRAVEL_SOUNDS).setKey("dirt"));
+        Block var0 = new Block(Material.STONE)
+            .setStrength(2.0F)
+            .setBlastResistance(10.0F)
+            .setSounds(STONE_SOUNDS)
+            .setKey("stonebrick")
+            .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+        register(4, "cobblestone", var0);
+        Block var1 = new PlanksBlock().setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("wood");
+        register(5, "planks", var1);
+        register(6, "sapling", new SaplingBlock().setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("sapling"));
+        register(
+            7,
+            "bedrock",
+            new Block(Material.STONE)
+                .setUnbreakable()
+                .setBlastResistance(6000000.0F)
+                .setSounds(STONE_SOUNDS)
+                .setKey("bedrock")
+                .disableStats()
+                .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
+        );
+        register(8, "flowing_water", new FlowingLiquidBlock(Material.WATER).setStrength(100.0F).setOpacity(3).setKey("water").disableStats());
+        register(9, "water", new LiquidSourceBlock(Material.WATER).setStrength(100.0F).setOpacity(3).setKey("water").disableStats());
+        register(10, "flowing_lava", new FlowingLiquidBlock(Material.LAVA).setStrength(100.0F).setLight(1.0F).setKey("lava").disableStats());
+        register(11, "lava", new LiquidSourceBlock(Material.LAVA).setStrength(100.0F).setLight(1.0F).setKey("lava").disableStats());
+        register(12, "sand", new SandBlock().setStrength(0.5F).setSounds(SAND_SOUNDS).setKey("sand"));
+        register(13, "gravel", new GravelBlock().setStrength(0.6F).setSounds(GRAVEL_SOUNDS).setKey("gravel"));
+        register(14, "gold_ore", new OreBlock().setStrength(3.0F).setBlastResistance(5.0F).setSounds(STONE_SOUNDS).setKey("oreGold"));
+        register(15, "iron_ore", new OreBlock().setStrength(3.0F).setBlastResistance(5.0F).setSounds(STONE_SOUNDS).setKey("oreIron"));
+        register(16, "coal_ore", new OreBlock().setStrength(3.0F).setBlastResistance(5.0F).setSounds(STONE_SOUNDS).setKey("oreCoal"));
+        register(17, "log", new LogBlock().setKey("log"));
+        register(18, "leaves", new LeavesBlock().setKey("leaves"));
+        register(19, "sponge", new SpongeBlock().setStrength(0.6F).setSounds(GRASS_SOUNDS).setKey("sponge"));
+        register(20, "glass", new GlassBlock(Material.GLASS, false).setStrength(0.3F).setSounds(GLASS_SOUNDS).setKey("glass"));
+        register(21, "lapis_ore", new OreBlock().setStrength(3.0F).setBlastResistance(5.0F).setSounds(STONE_SOUNDS).setKey("oreLapis"));
+        register(
+            22,
+            "lapis_block",
+            new MineralBlock(MapColor.LAPIS)
+                .setStrength(3.0F)
+                .setBlastResistance(5.0F)
+                .setSounds(STONE_SOUNDS)
+                .setKey("blockLapis")
+                .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
+        );
+        register(23, "dispenser", new DispenserBlock().setStrength(3.5F).setSounds(STONE_SOUNDS).setKey("dispenser"));
+        Block var2 = new SandstoneBlock().setSounds(STONE_SOUNDS).setStrength(0.8F).setKey("sandStone");
+        register(24, "sandstone", var2);
+        register(25, "noteblock", new NoteBlock().setStrength(0.8F).setKey("musicBlock"));
+        register(26, "bed", new BedBlock().setStrength(0.2F).setKey("bed").disableStats());
+        register(27, "golden_rail", new PoweredRailBlock().setStrength(0.7F).setSounds(METAL_SOUNDS).setKey("goldenRail"));
+        register(28, "detector_rail", new DetectorRailBlock().setStrength(0.7F).setSounds(METAL_SOUNDS).setKey("detectorRail"));
+        register(29, "sticky_piston", new PistonBaseBlock(true).setKey("pistonStickyBase"));
+        register(30, "web", new CobwebBlock().setOpacity(1).setStrength(4.0F).setKey("web"));
+        register(31, "tallgrass", new TallPlantBlock().setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("tallgrass"));
+        register(32, "deadbush", new DeadBushBlock().setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("deadbush"));
+        register(33, "piston", new PistonBaseBlock(false).setKey("pistonBase"));
+        register(34, "piston_head", new PistonHeadBlock());
+        register(35, "wool", new ColoredBlock(Material.WOOL, "wool").setStrength(0.8F).setSounds(CLOTH_SOUNDS).setKey("cloth"));
+        register(36, "piston_extension", new MovingBlock());
+        register(37, "yellow_flower", new YellowFlowerBlock().setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("flower1"));
+        register(38, "red_flower", new RedFlowerBlock().setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("flower2"));
+        register(39, "brown_mushroom", new MushroomPlantBlock().setStrength(0.0F).setSounds(GRASS_SOUNDS).setLight(0.125F).setKey("mushroom"));
+        register(40, "red_mushroom", new MushroomPlantBlock().setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("mushroom"));
+        register(41, "gold_block", new MineralBlock(MapColor.GOLD).setStrength(3.0F).setBlastResistance(10.0F).setSounds(METAL_SOUNDS).setKey("blockGold"));
+        register(42, "iron_block", new MineralBlock(MapColor.IRON).setStrength(5.0F).setBlastResistance(10.0F).setSounds(METAL_SOUNDS).setKey("blockIron"));
+        register(43, "double_stone_slab", new DoubleStoneSlabBlock().setStrength(2.0F).setBlastResistance(10.0F).setSounds(STONE_SOUNDS).setKey("stoneSlab"));
+        register(44, "stone_slab", new SingleStoneSlabBlock().setStrength(2.0F).setBlastResistance(10.0F).setSounds(STONE_SOUNDS).setKey("stoneSlab"));
+        Block var3 = new Block(Material.STONE)
+            .setStrength(2.0F)
+            .setBlastResistance(10.0F)
+            .setSounds(STONE_SOUNDS)
+            .setKey("brick")
+            .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+        register(45, "brick_block", var3);
+        register(46, "tnt", new TntBlock().setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("tnt"));
+        register(47, "bookshelf", new BookshelfBlock().setStrength(1.5F).setSounds(WOOD_SOUNDS).setKey("bookshelf"));
+        register(
+            48,
+            "mossy_cobblestone",
+            new Block(Material.STONE)
+                .setStrength(2.0F)
+                .setBlastResistance(10.0F)
+                .setSounds(STONE_SOUNDS)
+                .setKey("stoneMoss")
+                .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
+        );
+        register(49, "obsidian", new ObsidianBlock().setStrength(50.0F).setBlastResistance(2000.0F).setSounds(STONE_SOUNDS).setKey("obsidian"));
+        register(50, "torch", new TorchBlock().setStrength(0.0F).setLight(0.9375F).setSounds(WOOD_SOUNDS).setKey("torch"));
+        register(51, "fire", new FireBlock().setStrength(0.0F).setLight(1.0F).setSounds(WOOD_SOUNDS).setKey("fire").disableStats());
+        register(52, "mob_spawner", new MobSpawnerBlock().setStrength(5.0F).setSounds(METAL_SOUNDS).setKey("mobSpawner").disableStats());
+        register(53, "oak_stairs", new StairsBlock(var1.defaultState().set(PlanksBlock.VARIANT, PlanksBlock__Variant.OAK)).setKey("stairsWood"));
+        register(54, "chest", new ChestBlock(0).setStrength(2.5F).setSounds(WOOD_SOUNDS).setKey("chest"));
+        register(55, "redstone_wire", new RedstoneWireBlock().setStrength(0.0F).setSounds(DEFAULT_SOUNDS).setKey("redstoneDust").disableStats());
+        register(56, "diamond_ore", new OreBlock().setStrength(3.0F).setBlastResistance(5.0F).setSounds(STONE_SOUNDS).setKey("oreDiamond"));
+        register(
+            57, "diamond_block", new MineralBlock(MapColor.DIAMOND).setStrength(5.0F).setBlastResistance(10.0F).setSounds(METAL_SOUNDS).setKey("blockDiamond")
+        );
+        register(58, "crafting_table", new CraftingTableBlock().setStrength(2.5F).setSounds(WOOD_SOUNDS).setKey("workbench"));
+        register(59, "wheat", new WheatBlock().setKey("crops"));
+        Block var4 = new FarmlandBlock().setStrength(0.6F).setSounds(GRAVEL_SOUNDS).setKey("farmland");
+        register(60, "farmland", var4);
+        register(
+            61, "furnace", new FurnaceBlock(false).setStrength(3.5F).setSounds(STONE_SOUNDS).setKey("furnace").setCreativeModeTab(CreativeModeTab.DECORATIONS)
+        );
+        register(62, "lit_furnace", new FurnaceBlock(true).setStrength(3.5F).setSounds(STONE_SOUNDS).setLight(0.875F).setKey("furnace"));
+        register(63, "standing_sign", new StandingSignBlock().setStrength(1.0F).setSounds(WOOD_SOUNDS).setKey("sign").disableStats());
+        register(64, "wooden_door", new DoorBlock(Material.WOOD).setStrength(3.0F).setSounds(WOOD_SOUNDS).setKey("doorWood").disableStats());
+        register(65, "ladder", new LadderBlock().setStrength(0.4F).setSounds(LADDER_SOUNDS).setKey("ladder"));
+        register(66, "rail", new RailBlock().setStrength(0.7F).setSounds(METAL_SOUNDS).setKey("rail"));
+        register(67, "stone_stairs", new StairsBlock(var0.defaultState()).setKey("stairsStone"));
+        register(68, "wall_sign", new WallSignBlock().setStrength(1.0F).setSounds(WOOD_SOUNDS).setKey("sign").disableStats());
+        register(69, "lever", new LeverBlock().setStrength(0.5F).setSounds(WOOD_SOUNDS).setKey("lever"));
+        register(
+            70,
+            "stone_pressure_plate",
+            new PressurePlateBlock(Material.STONE, PressurePlateBlock__ActivationRule.MOBS).setStrength(0.5F).setSounds(STONE_SOUNDS).setKey("pressurePlate")
+        );
+        register(71, "iron_door", new DoorBlock(Material.IRON).setStrength(5.0F).setSounds(METAL_SOUNDS).setKey("doorIron").disableStats());
+        register(
+            72,
+            "wooden_pressure_plate",
+            new PressurePlateBlock(Material.WOOD, PressurePlateBlock__ActivationRule.EVERYTHING)
+                .setStrength(0.5F)
+                .setSounds(WOOD_SOUNDS)
+                .setKey("pressurePlate")
+        );
+        register(
+            73,
+            "redstone_ore",
+            new RedstoneOreBlock(false)
+                .setStrength(3.0F)
+                .setBlastResistance(5.0F)
+                .setSounds(STONE_SOUNDS)
+                .setKey("oreRedstone")
+                .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
+        );
+        register(
+            74,
+            "lit_redstone_ore",
+            new RedstoneOreBlock(true).setLight(0.625F).setStrength(3.0F).setBlastResistance(5.0F).setSounds(STONE_SOUNDS).setKey("oreRedstone")
+        );
+        register(75, "unlit_redstone_torch", new RedstoneTorchBlock(false).setStrength(0.0F).setSounds(WOOD_SOUNDS).setKey("notGate"));
+        register(
+            76,
+            "redstone_torch",
+            new RedstoneTorchBlock(true).setStrength(0.0F).setLight(0.5F).setSounds(WOOD_SOUNDS).setKey("notGate").setCreativeModeTab(CreativeModeTab.REDSTONE)
+        );
+        register(77, "stone_button", new StoneButtonBlock().setStrength(0.5F).setSounds(STONE_SOUNDS).setKey("button"));
+        register(78, "snow_layer", new SnowLayerBlock().setStrength(0.1F).setSounds(SNOW_SOUNDS).setKey("snow").setOpacity(0));
+        register(79, "ice", new IceBlock().setStrength(0.5F).setOpacity(3).setSounds(GLASS_SOUNDS).setKey("ice"));
+        register(80, "snow", new SnowBlock().setStrength(0.2F).setSounds(SNOW_SOUNDS).setKey("snow"));
+        register(81, "cactus", new CactusBlock().setStrength(0.4F).setSounds(CLOTH_SOUNDS).setKey("cactus"));
+        register(82, "clay", new ClayBlock().setStrength(0.6F).setSounds(GRAVEL_SOUNDS).setKey("clay"));
+        register(83, "reeds", new SugarCaneBlock().setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("reeds").disableStats());
+        register(84, "jukebox", new JukeboxBlock().setStrength(2.0F).setBlastResistance(10.0F).setSounds(STONE_SOUNDS).setKey("jukebox"));
+        register(85, "fence", new FenceBlock(Material.WOOD).setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("fence"));
+        Block var5 = new PumpkinBlock(false).setStrength(1.0F).setSounds(WOOD_SOUNDS).setKey("pumpkin");
+        register(86, "pumpkin", var5);
+        register(87, "netherrack", new NetherrackBlock().setStrength(0.4F).setSounds(STONE_SOUNDS).setKey("hellrock"));
+        register(88, "soul_sand", new SoulSandBlock().setStrength(0.5F).setSounds(SAND_SOUNDS).setKey("hellsand"));
+        register(89, "glowstone", new GlowstoneBlock(Material.GLASS).setStrength(0.3F).setSounds(GLASS_SOUNDS).setLight(1.0F).setKey("lightgem"));
+        register(90, "portal", new PortalBlock().setStrength(-1.0F).setSounds(GLASS_SOUNDS).setLight(0.75F).setKey("portal"));
+        register(91, "lit_pumpkin", new PumpkinBlock(true).setStrength(1.0F).setSounds(WOOD_SOUNDS).setLight(1.0F).setKey("litpumpkin"));
+        register(92, "cake", new CakeBlock().setStrength(0.5F).setSounds(CLOTH_SOUNDS).setKey("cake").disableStats());
+        register(93, "unpowered_repeater", new RepeaterBlock(false).setStrength(0.0F).setSounds(WOOD_SOUNDS).setKey("diode").disableStats());
+        register(94, "powered_repeater", new RepeaterBlock(true).setStrength(0.0F).setSounds(WOOD_SOUNDS).setKey("diode").disableStats());
+        register(95, "stained_glass", new StainedGlassBlock(Material.GLASS).setStrength(0.3F).setSounds(GLASS_SOUNDS).setKey("stainedGlass"));
+        register(96, "trapdoor", new TrapdoorBlock(Material.WOOD).setStrength(3.0F).setSounds(WOOD_SOUNDS).setKey("trapdoor").disableStats());
+        register(97, "monster_egg", new InfestedBlock().setStrength(0.75F).setKey("monsterStoneEgg"));
+        Block var6 = new StonebrickBlock().setStrength(1.5F).setBlastResistance(10.0F).setSounds(STONE_SOUNDS).setKey("stonebricksmooth");
+        register(98, "stonebrick", var6);
+        register(99, "brown_mushroom_block", new MushroomBlock(Material.WOOD, 0).setStrength(0.2F).setSounds(WOOD_SOUNDS).setKey("mushroom"));
+        register(100, "red_mushroom_block", new MushroomBlock(Material.WOOD, 1).setStrength(0.2F).setSounds(WOOD_SOUNDS).setKey("mushroom"));
+        register(101, "iron_bars", new PaneBlock(Material.IRON, true).setStrength(5.0F).setBlastResistance(10.0F).setSounds(METAL_SOUNDS).setKey("fenceIron"));
+        register(102, "glass_pane", new PaneBlock(Material.GLASS, false).setStrength(0.3F).setSounds(GLASS_SOUNDS).setKey("thinGlass"));
+        Block var7 = new MelonBlock().setStrength(1.0F).setSounds(WOOD_SOUNDS).setKey("melon");
+        register(103, "melon_block", var7);
+        register(104, "pumpkin_stem", new StemBlock(var5).setStrength(0.0F).setSounds(WOOD_SOUNDS).setKey("pumpkinStem"));
+        register(105, "melon_stem", new StemBlock(var7).setStrength(0.0F).setSounds(WOOD_SOUNDS).setKey("pumpkinStem"));
+        register(106, "vine", new VineBlock().setStrength(0.2F).setSounds(GRASS_SOUNDS).setKey("vine"));
+        register(107, "fence_gate", new FenceGateBlock().setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("fenceGate"));
+        register(108, "brick_stairs", new StairsBlock(var3.defaultState()).setKey("stairsBrick"));
+        register(
+            109,
+            "stone_brick_stairs",
+            new StairsBlock(var6.defaultState().set(StonebrickBlock.VARIANT, StonebrickBlock__Variant.DEFAULT)).setKey("stairsStoneBrickSmooth")
+        );
+        register(110, "mycelium", new MyceliumBlock().setStrength(0.6F).setSounds(GRASS_SOUNDS).setKey("mycel"));
+        register(111, "waterlily", new LilyPadBlock().setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("waterlily"));
+        Block var8 = new Block(Material.STONE)
+            .setStrength(2.0F)
+            .setBlastResistance(10.0F)
+            .setSounds(STONE_SOUNDS)
+            .setKey("netherBrick")
+            .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+        register(112, "nether_brick", var8);
+        register(
+            113, "nether_brick_fence", new FenceBlock(Material.STONE).setStrength(2.0F).setBlastResistance(10.0F).setSounds(STONE_SOUNDS).setKey("netherFence")
+        );
+        register(114, "nether_brick_stairs", new StairsBlock(var8.defaultState()).setKey("stairsNetherBrick"));
+        register(115, "nether_wart", new NetherWartBlock().setKey("netherStalk"));
+        register(116, "enchanting_table", new EnchantingTableBlock().setStrength(5.0F).setBlastResistance(2000.0F).setKey("enchantmentTable"));
+        register(117, "brewing_stand", new BrewingStandBlock().setStrength(0.5F).setLight(0.125F).setKey("brewingStand"));
+        register(118, "cauldron", new CauldronBlock().setStrength(2.0F).setKey("cauldron"));
+        register(119, "end_portal", new EndPortalBlock(Material.PORTAL).setStrength(-1.0F).setBlastResistance(6000000.0F));
+        register(
+            120,
+            "end_portal_frame",
+            new EndPortalFrameBlock()
+                .setSounds(GLASS_SOUNDS)
+                .setLight(0.125F)
+                .setStrength(-1.0F)
+                .setKey("endPortalFrame")
+                .setBlastResistance(6000000.0F)
+                .setCreativeModeTab(CreativeModeTab.DECORATIONS)
+        );
+        register(
+            121,
+            "end_stone",
+            new Block(Material.STONE)
+                .setStrength(3.0F)
+                .setBlastResistance(15.0F)
+                .setSounds(STONE_SOUNDS)
+                .setKey("whiteStone")
+                .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
+        );
+        register(
+            122, "dragon_egg", new DragonEggBlock().setStrength(3.0F).setBlastResistance(15.0F).setSounds(STONE_SOUNDS).setLight(0.125F).setKey("dragonEgg")
+        );
+        register(
+            123,
+            "redstone_lamp",
+            new RedstoneLampBlock(false).setStrength(0.3F).setSounds(GLASS_SOUNDS).setKey("redstoneLight").setCreativeModeTab(CreativeModeTab.REDSTONE)
+        );
+        register(124, "lit_redstone_lamp", new RedstoneLampBlock(true).setStrength(0.3F).setSounds(GLASS_SOUNDS).setKey("redstoneLight"));
+        register(125, "double_wooden_slab", new DoubleWoodenSlabBlock().setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("woodSlab"));
+        register(126, "wooden_slab", new SingleWoodenSlabBlock().setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("woodSlab"));
+        register(127, "cocoa", new CocoaBlock().setStrength(0.2F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("cocoa"));
+        register(128, "sandstone_stairs", new StairsBlock(var2.defaultState().set(SandstoneBlock.TYPE, SandstoneBlock__Type.SMOOTH)).setKey("stairsSandStone"));
+        register(129, "emerald_ore", new OreBlock().setStrength(3.0F).setBlastResistance(5.0F).setSounds(STONE_SOUNDS).setKey("oreEmerald"));
+        register(
+            130,
+            "ender_chest",
+            new EnderChestBlock().setStrength(22.5F).setBlastResistance(1000.0F).setSounds(STONE_SOUNDS).setKey("enderChest").setLight(0.5F)
+        );
+        register(131, "tripwire_hook", new TripwireHookBlock().setKey("tripWireSource"));
+        register(132, "tripwire", new TripwireBlock().setKey("tripWire"));
+        register(
+            133, "emerald_block", new MineralBlock(MapColor.EMERALD).setStrength(5.0F).setBlastResistance(10.0F).setSounds(METAL_SOUNDS).setKey("blockEmerald")
+        );
+        register(134, "spruce_stairs", new StairsBlock(var1.defaultState().set(PlanksBlock.VARIANT, PlanksBlock__Variant.SPRUCE)).setKey("stairsWoodSpruce"));
+        register(135, "birch_stairs", new StairsBlock(var1.defaultState().set(PlanksBlock.VARIANT, PlanksBlock__Variant.BIRCH)).setKey("stairsWoodBirch"));
+        register(136, "jungle_stairs", new StairsBlock(var1.defaultState().set(PlanksBlock.VARIANT, PlanksBlock__Variant.JUNGLE)).setKey("stairsWoodJungle"));
+        register(137, "command_block", new CommandBlock().setUnbreakable().setBlastResistance(6000000.0F).setKey("commandBlock"));
+        register(138, "beacon", new BeaconBlock().setKey("beacon").setLight(1.0F));
+        register(139, "cobblestone_wall", new WallBlock(var0).setKey("cobbleWall"));
+        register(140, "flower_pot", new FlowerPotBlock().setStrength(0.0F).setSounds(DEFAULT_SOUNDS).setKey("flowerPot"));
+        register(141, "carrots", new CarrotsBlock().setKey("carrots"));
+        register(142, "potatoes", new PotatoesBlock().setKey("potatoes"));
+        register(143, "wooden_button", new WoodenButtonBlock().setStrength(0.5F).setSounds(WOOD_SOUNDS).setKey("button"));
+        register(144, "skull", new SkullBlock().setStrength(1.0F).setSounds(STONE_SOUNDS).setKey("skull"));
+        register(145, "anvil", new AnvilBlock().setStrength(5.0F).setSounds(ANVIL_SOUNDS).setBlastResistance(2000.0F).setKey("anvil"));
+        register(146, "trapped_chest", new ChestBlock(1).setStrength(2.5F).setSounds(WOOD_SOUNDS).setKey("chestTrap"));
+        register(
+            147,
+            "light_weighted_pressure_plate",
+            new WeightedPressurePlateBlock("gold_block", Material.IRON, 15).setStrength(0.5F).setSounds(WOOD_SOUNDS).setKey("weightedPlate_light")
+        );
+        register(
+            148,
+            "heavy_weighted_pressure_plate",
+            new WeightedPressurePlateBlock("iron_block", Material.IRON, 150).setStrength(0.5F).setSounds(WOOD_SOUNDS).setKey("weightedPlate_heavy")
+        );
+        register(149, "unpowered_comparator", new ComparatorBlock(false).setStrength(0.0F).setSounds(WOOD_SOUNDS).setKey("comparator").disableStats());
+        register(
+            150, "powered_comparator", new ComparatorBlock(true).setStrength(0.0F).setLight(0.625F).setSounds(WOOD_SOUNDS).setKey("comparator").disableStats()
+        );
+        register(151, "daylight_detector", new DaylightDetectorBlock().setStrength(0.2F).setSounds(WOOD_SOUNDS).setKey("daylightDetector"));
+        register(
+            152, "redstone_block", new RedstoneBlock(MapColor.LAVA).setStrength(5.0F).setBlastResistance(10.0F).setSounds(METAL_SOUNDS).setKey("blockRedstone")
+        );
+        register(153, "quartz_ore", new OreBlock().setStrength(3.0F).setBlastResistance(5.0F).setSounds(STONE_SOUNDS).setKey("netherquartz"));
+        register(154, "hopper", new HopperBlock().setStrength(3.0F).setBlastResistance(8.0F).setSounds(WOOD_SOUNDS).setKey("hopper"));
+        Block var9 = new QuartzBlock().setSounds(STONE_SOUNDS).setStrength(0.8F).setKey("quartzBlock");
+        register(155, "quartz_block", var9);
+        register(156, "quartz_stairs", new StairsBlock(var9.defaultState().set(QuartzBlock.VARIANT, QuartzBlock__Variant.DEFAULT)).setKey("stairsQuartz"));
+        register(157, "activator_rail", new PoweredRailBlock().setStrength(0.7F).setSounds(METAL_SOUNDS).setKey("activatorRail"));
+        register(158, "dropper", new DropperBlock().setStrength(3.5F).setSounds(STONE_SOUNDS).setKey("dropper"));
+        register(
+            159,
+            "stained_hardened_clay",
+            new ColoredBlock(Material.STONE, "stained_hardened_clay")
+                .setStrength(1.25F)
+                .setBlastResistance(7.0F)
+                .setSounds(STONE_SOUNDS)
+                .setKey("clayHardenedStained")
+        );
+        register(160, "stained_glass_pane", new StainedGlassPaneBlock().setStrength(0.3F).setSounds(GLASS_SOUNDS).setKey("thinStainedGlass"));
+        register(161, "leaves2", new Leaves2Block().setKey("leaves"));
+        register(162, "log2", new Log2Block().setKey("log"));
+        register(163, "acacia_stairs", new StairsBlock(var1.defaultState().set(PlanksBlock.VARIANT, PlanksBlock__Variant.ACACIA)).setKey("stairsWoodAcacia"));
+        register(
+            164, "dark_oak_stairs", new StairsBlock(var1.defaultState().set(PlanksBlock.VARIANT, PlanksBlock__Variant.DARK_OAK)).setKey("stairsWoodDarkOak")
+        );
+        register(165, "slime", new SlimeBlock().setKey("slime"));
+        register(166, "barrier", new BarrierBlock().setKey("barrier"));
+        register(167, "iron_trapdoor", new TrapdoorBlock(Material.IRON).setStrength(5.0F).setSounds(METAL_SOUNDS).setKey("ironTrapdoor").disableStats());
+        register(168, "prismarine", new PrismarineBlock().setStrength(1.5F).setBlastResistance(10.0F).setSounds(STONE_SOUNDS).setKey("prismarine"));
+        register(169, "sea_lantern", new SeaLanternBlock(Material.GLASS).setStrength(0.3F).setSounds(GLASS_SOUNDS).setLight(1.0F).setKey("seaLantern"));
+        register(
+            170, "hay_block", new HayBlock().setStrength(0.5F).setSounds(GRASS_SOUNDS).setKey("hayBlock").setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
+        );
+        register(171, "carpet", new CarpetBlock().setStrength(0.1F).setSounds(CLOTH_SOUNDS).setKey("woolCarpet").setOpacity(0));
+        register(172, "hardened_clay", new HardenedClayBlock().setStrength(1.25F).setBlastResistance(7.0F).setSounds(STONE_SOUNDS).setKey("clayHardened"));
+        register(
+            173,
+            "coal_block",
+            new Block(Material.STONE)
+                .setStrength(5.0F)
+                .setBlastResistance(10.0F)
+                .setSounds(STONE_SOUNDS)
+                .setKey("blockCoal")
+                .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
+        );
+        register(174, "packed_ice", new PackedIceBlock().setStrength(0.5F).setSounds(GLASS_SOUNDS).setKey("icePacked"));
+        register(175, "double_plant", new DoublePlantBlock());
+
+        for (Block var11 : REGISTRY) {
+            if (var11.material == Material.AIR) {
+                var11.useNeighborLight = false;
+            } else {
+                boolean var12 = false;
+                boolean var13 = var11 instanceof StairsBlock;
+                boolean var14 = var11 instanceof SlabBlock;
+                boolean var15 = var11 == var4;
+                boolean var16 = var11.isTranslucent;
+                boolean var17 = var11.opacity == 0;
+                if (var13 || var14 || var15 || var16 || var17) {
+                    var12 = true;
+                }
+
+                var11.useNeighborLight = var12;
+            }
+        }
+
+        for (Block var19 : REGISTRY) {
+            for (BlockState var21 : var19.stateDefinition().all().values()) {
+                int var22 = REGISTRY.getId(var19) << 4 | var19.getMetadataFromState(var21);
+                STATE_REGISTRY.put(var21, var22);
+            }
+        }
+    }
+
     @Environment(EnvType.CLIENT)
     public Block__OffsetType getOffsetType() {
         return Block__OffsetType.NONE;
+    }
+
+    private static void register(int var0, String var1, Block var2) {
+        REGISTRY.register(var0, var1, var2);
     }
 }
 

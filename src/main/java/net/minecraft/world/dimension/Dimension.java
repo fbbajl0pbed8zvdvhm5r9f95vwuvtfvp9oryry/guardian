@@ -13,6 +13,7 @@ import net.minecraft.world.biome.source.FixedBiomeSource;
 import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.gen.WorldGeneratorType;
+import net.minecraft.world.gen.chunk.DebugChunkGenerator;
 import net.minecraft.world.gen.chunk.FlatChunkGenerator;
 import net.minecraft.world.gen.chunk.FlatWorldGeneratorSettings;
 import net.minecraft.world.gen.chunk.OverworldChunkGenerator;
@@ -51,6 +52,8 @@ public abstract class Dimension {
         if (var1 == WorldGeneratorType.FLAT) {
             FlatWorldGeneratorSettings var2 = FlatWorldGeneratorSettings.of(this.world.getData().getGeneratorOptions());
             this.biomeSource = new FixedBiomeSource(Biome.byId(var2.getBiome(), Biome.DEFAULT), 0.5F);
+        } else if (var1 == WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
+            this.biomeSource = new FixedBiomeSource(Biome.PLAINS, 0.0F);
         } else {
             this.biomeSource = new BiomeSource(this.world);
         }
@@ -59,6 +62,8 @@ public abstract class Dimension {
     public ChunkSource createChunkGenerator() {
         if (this.generatorType == WorldGeneratorType.FLAT) {
             return new FlatChunkGenerator(this.world, this.world.getSeed(), this.world.getData().allowStructures(), this.generatorOptions);
+        } else if (this.generatorType == WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
+            return new DebugChunkGenerator(this.world);
         } else {
             return this.generatorType == WorldGeneratorType.CUSTOMIZED
                 ? new OverworldChunkGenerator(this.world, this.world.getSeed(), this.world.getData().allowStructures(), this.generatorOptions)

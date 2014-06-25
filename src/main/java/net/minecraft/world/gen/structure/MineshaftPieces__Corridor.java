@@ -229,8 +229,8 @@ public class MineshaftPieces__Corridor extends StructurePiece {
             this.setBlockWithThreshold(var1, var3, var2, 0.05F, 2, 2, var10 - 2, Blocks.WEB, 0);
             this.setBlockWithThreshold(var1, var3, var2, 0.05F, 0, 2, var10 + 2, Blocks.WEB, 0);
             this.setBlockWithThreshold(var1, var3, var2, 0.05F, 2, 2, var10 + 2, Blocks.WEB, 0);
-            this.setBlockWithThreshold(var1, var3, var2, 0.05F, 1, 2, var10 - 1, Blocks.TORCH, 0);
-            this.setBlockWithThreshold(var1, var3, var2, 0.05F, 1, 2, var10 + 1, Blocks.TORCH, 0);
+            this.setBlockWithThreshold(var1, var3, var2, 0.05F, 1, 2, var10 - 1, Blocks.TORCH, Direction.UP.getId());
+            this.setBlockWithThreshold(var1, var3, var2, 0.05F, 1, 2, var10 + 1, Blocks.TORCH, Direction.UP.getId());
             if (var2.nextInt(100) == 0) {
                 this.placeChestWithLoot(
                     var1,

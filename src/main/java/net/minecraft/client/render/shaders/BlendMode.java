@@ -3,8 +3,8 @@ package net.minecraft.client.render.shaders;
 import com.google.gson.JsonObject;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.util.JsonUtils;
-import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL14;
 
 @Environment(EnvType.CLIENT)
@@ -45,18 +45,18 @@ public class BlendMode {
             if (lastApplied == null || this.opaque != lastApplied.isOpaque()) {
                 lastApplied = this;
                 if (this.opaque) {
-                    GL11.glDisable(3042);
+                    GlStateManager.disableBlend();
                     return;
                 }
 
-                GL11.glEnable(3042);
+                GlStateManager.enableBlend();
             }
 
             GL14.glBlendEquation(this.blendFunc);
             if (this.separateBlend) {
-                GL14.glBlendFuncSeparate(this.srcColorFactor, this.dstColorFactor, this.srcAlphaFactor, this.dstAlphaFactor);
+                GlStateManager.blendFuncSeparate(this.srcColorFactor, this.dstColorFactor, this.srcAlphaFactor, this.dstAlphaFactor);
             } else {
-                GL11.glBlendFunc(this.srcColorFactor, this.dstColorFactor);
+                GlStateManager.blendFunc(this.srcColorFactor, this.dstColorFactor);
             }
         }
     }

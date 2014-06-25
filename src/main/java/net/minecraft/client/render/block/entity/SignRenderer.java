@@ -9,6 +9,7 @@ import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.client.render.TextRenderUtils;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.model.block.entity.SignModel;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.text.Text;
 import org.lwjgl.opengl.GL11;
@@ -58,13 +59,13 @@ public class SignRenderer extends BlockEntityRenderer {
         GL11.glTranslatef(0.0F, 0.5F * var10, 0.07F * var10);
         GL11.glScalef(var20, -var20, var20);
         GL11.glNormal3f(0.0F, 0.0F, -1.0F * var20);
-        GL11.glDepthMask(false);
+        GlStateManager.depthMask(false);
         byte var13 = 0;
 
         for (int var14 = 0; var14 < var1.lines.length; var14++) {
             if (var1.lines[var14] != null) {
                 Text var15 = var1.lines[var14];
-                List var16 = TextRenderUtils.wrapText(var15, 90, var19, false);
+                List var16 = TextRenderUtils.wrapText(var15, 90, var19, false, true);
                 String var17 = var16 != null && var16.size() > 0 ? ((Text)var16.get(0)).getFormattedString() : "";
                 if (var14 == var1.currentRow) {
                     var17 = "> " + var17 + " <";
@@ -75,7 +76,7 @@ public class SignRenderer extends BlockEntityRenderer {
             }
         }
 
-        GL11.glDepthMask(true);
+        GlStateManager.depthMask(true);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GL11.glPopMatrix();
     }

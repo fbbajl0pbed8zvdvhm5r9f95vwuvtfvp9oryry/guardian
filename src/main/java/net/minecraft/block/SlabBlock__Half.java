@@ -1,6 +1,8 @@
 package net.minecraft.block;
 
-public enum SlabBlock__Half {
+import net.minecraft.util.StringSerializable;
+
+public enum SlabBlock__Half implements StringSerializable {
     TOP("top"),
     BOTTOM("bottom");
 
@@ -12,6 +14,11 @@ public enum SlabBlock__Half {
 
     @Override
     public String toString() {
+        return this.key;
+    }
+
+    @Override
+    public String serializeToString() {
         return this.key;
     }
 }

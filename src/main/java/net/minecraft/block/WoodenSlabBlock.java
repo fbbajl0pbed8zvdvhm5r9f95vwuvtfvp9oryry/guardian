@@ -13,8 +13,6 @@ import net.minecraft.block.state.property.Property;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.WorldView;
 
 public abstract class WoodenSlabBlock extends SlabBlock {
     private static final List SINGLE_MODEL_VARIANTS = Lists.newArrayList("lower", "upper");
@@ -28,7 +26,7 @@ public abstract class WoodenSlabBlock extends SlabBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return this.isDouble() ? DOUBLE_MODEL_VARIANTS : SINGLE_MODEL_VARIANTS;
     }
 
@@ -58,13 +56,13 @@ public abstract class WoodenSlabBlock extends SlabBlock {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        BlockState var4 = this.defaultState().set(VARIANT, PlanksBlock__Variant.byId(var3 & 7));
+    public BlockState getStateFromMetadata(int var1) {
+        BlockState var2 = this.defaultState().set(VARIANT, PlanksBlock__Variant.byId(var1 & 7));
         if (!this.isDouble()) {
-            var4 = var4.set(HALF, (var3 & 8) == 0 ? SlabBlock__Half.BOTTOM : SlabBlock__Half.TOP);
+            var2 = var2.set(HALF, (var1 & 8) == 0 ? SlabBlock__Half.BOTTOM : SlabBlock__Half.TOP);
         }
 
-        return var4;
+        return var2;
     }
 
     @Environment(EnvType.CLIENT)

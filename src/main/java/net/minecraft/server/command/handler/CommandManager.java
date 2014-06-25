@@ -24,6 +24,7 @@ import net.minecraft.server.command.KillCommand;
 import net.minecraft.server.command.MeCommand;
 import net.minecraft.server.command.ParticleCommand;
 import net.minecraft.server.command.PlaySoundCommand;
+import net.minecraft.server.command.ReplaceItemCommand;
 import net.minecraft.server.command.SayCommand;
 import net.minecraft.server.command.ScoreboardCommand;
 import net.minecraft.server.command.SeedCommand;
@@ -44,6 +45,7 @@ import net.minecraft.server.command.TpCommand;
 import net.minecraft.server.command.TriggerCommand;
 import net.minecraft.server.command.WeatherCommand;
 import net.minecraft.server.command.WorldBorderCommand;
+import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.dedicated.command.BanCommand;
 import net.minecraft.server.dedicated.command.BanIpCommand;
@@ -76,6 +78,7 @@ public class CommandManager extends CommandRegistry implements CommandListener {
         this.register(new ExperienceCommand());
         this.register(new TpCommand());
         this.register(new GiveCommand());
+        this.register(new ReplaceItemCommand());
         this.register(new EffectCommand());
         this.register(new EnchantCommand());
         this.register(new ParticleCommand());
@@ -152,7 +155,12 @@ public class CommandManager extends CommandRegistry implements CommandListener {
             var7.sendMessage(var8);
         }
 
-        if ((var3 & 1) != 1) {
+        boolean var11 = var7.worlds[0].getGameRules().getBoolean("sendCommandFeedback");
+        if (var1 instanceof CommandExecutor) {
+            var11 = ((CommandExecutor)var1).trackOutput();
+        }
+
+        if ((var3 & 1) != 1 && var11) {
             var1.sendMessage(new TranslatableText(var4, var5));
         }
     }

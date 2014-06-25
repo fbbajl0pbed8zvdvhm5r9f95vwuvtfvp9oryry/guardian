@@ -1,6 +1,8 @@
 package net.minecraft.block;
 
-public enum InfestedBlock__Variant {
+import net.minecraft.util.StringSerializable;
+
+public enum InfestedBlock__Variant implements StringSerializable {
     STONE(0, "stone"),
     COBBLESTONE(1, "cobble"),
     STONEBRICK(2, "brick"),
@@ -36,6 +38,11 @@ public enum InfestedBlock__Variant {
         }
 
         return BY_ID[var0];
+    }
+
+    @Override
+    public String serializeToString() {
+        return this.name;
     }
 
     static {

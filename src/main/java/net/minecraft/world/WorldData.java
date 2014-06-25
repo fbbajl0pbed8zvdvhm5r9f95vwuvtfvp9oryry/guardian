@@ -515,18 +515,10 @@ public class WorldData {
     }
 
     public Difficulty getDifficulty() {
-        if (this.difficulty == null) {
-            System.out.println("Oh noooo");
-        }
-
         return this.difficulty;
     }
 
     public void setDifficulty(Difficulty var1) {
-        if (var1 == null) {
-            System.out.println("Oh noooo");
-        }
-
         this.difficulty = var1;
     }
 

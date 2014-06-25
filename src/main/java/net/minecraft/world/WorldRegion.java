@@ -102,7 +102,7 @@ public class WorldRegion implements WorldView {
             }
         }
 
-        return Blocks.AIR.getStateFromMetadata(this, var1, 0);
+        return Blocks.AIR.getStateFromMetadata(0);
     }
 
     @Override
@@ -166,15 +166,10 @@ public class WorldRegion implements WorldView {
         }
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public boolean isAir(BlockPos var1) {
         return this.getBlock(var1).getMaterial() == Material.AIR;
-    }
-
-    @Override
-    public int getDirectSignal(BlockPos var1, Direction var2) {
-        BlockState var3 = this.getBlockState(var1);
-        return var3.getBlock().getDirectSignal(this, var1, var3, var2);
     }
 
     @Environment(EnvType.CLIENT)
@@ -190,6 +185,12 @@ public class WorldRegion implements WorldView {
         } else {
             return var1.defaultValue;
         }
+    }
+
+    @Override
+    public int getDirectSignal(BlockPos var1, Direction var2) {
+        BlockState var3 = this.getBlockState(var1);
+        return var3.getBlock().getDirectSignal(this, var1, var3, var2);
     }
 }
 

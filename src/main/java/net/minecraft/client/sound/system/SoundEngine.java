@@ -289,7 +289,7 @@ public class SoundEngine {
     }
 
     private float getVolume(SoundInstance var1, Sound var2, SoundCategory var3) {
-        return (float)MathHelper.clamp(var1.getVolume() * var2.getPitch() * this.getVolume(var3), 0.0, 1.0);
+        return (float)MathHelper.clamp(var1.getVolume() * var2.getPitch(), 0.0, 1.0) * this.getVolume(var3);
     }
 
     public void pause() {

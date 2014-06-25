@@ -20,7 +20,6 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class PumpkinBlock extends HorizontalFacingBlock {
     private static final List MODEL_VARIANTS = Lists.newArrayList("north", "south", "west", "east");
@@ -39,7 +38,7 @@ public class PumpkinBlock extends HorizontalFacingBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return MODEL_VARIANTS;
     }
 
@@ -128,8 +127,8 @@ public class PumpkinBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(FACING, getFacing(var3));
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(FACING, getFacing(var1));
     }
 
     @Override
@@ -196,7 +195,7 @@ public class PumpkinBlock extends HorizontalFacingBlock {
     protected BlockPattern getIronGolemBodyPattern() {
         if (this.ironGolemBodyPattern == null) {
             this.ironGolemBodyPattern = BlockPatternBuilder.start()
-                .aisle("   ", "###", "~#~")
+                .aisle("~ ~", "###", "~#~")
                 .with('#', BlockPointer.hasState(BlockStatePredicate.of(Blocks.IRON_BLOCK)))
                 .with('~', BlockPointer.hasState(BlockStatePredicate.of(Blocks.AIR)))
                 .build();
@@ -208,7 +207,7 @@ public class PumpkinBlock extends HorizontalFacingBlock {
     protected BlockPattern getIronGolemPattern() {
         if (this.ironGolemPattern == null) {
             this.ironGolemPattern = BlockPatternBuilder.start()
-                .aisle(" ^ ", "###", "~#~")
+                .aisle("~^~", "###", "~#~")
                 .with('^', BlockPointer.hasState(BlockStatePredicate.of(Blocks.PUMPKIN)))
                 .with('#', BlockPointer.hasState(BlockStatePredicate.of(Blocks.IRON_BLOCK)))
                 .with('~', BlockPointer.hasState(BlockStatePredicate.of(Blocks.AIR)))

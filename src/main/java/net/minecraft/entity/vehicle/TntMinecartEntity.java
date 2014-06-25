@@ -6,8 +6,10 @@ import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
@@ -51,6 +53,19 @@ public class TntMinecartEntity extends MinecartEntity {
                 this.explode(var1);
             }
         }
+    }
+
+    @Override
+    public boolean takeDamage(DamageSource var1, float var2) {
+        Entity var3 = var1.getSource();
+        if (var3 instanceof ArrowEntity) {
+            ArrowEntity var4 = (ArrowEntity)var3;
+            if (var4.isOnFire()) {
+                this.explode(var4.velocityX * var4.velocityX + var4.velocityY * var4.velocityY + var4.velocityZ * var4.velocityZ);
+            }
+        }
+
+        return super.takeDamage(var1, var2);
     }
 
     @Override

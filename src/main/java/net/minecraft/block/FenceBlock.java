@@ -127,7 +127,7 @@ public class FenceBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return MODEL_VARIANTS;
     }
 
@@ -155,15 +155,6 @@ public class FenceBlock extends Block {
     @Override
     public boolean use(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
         return var1.isClient ? true : LeadItem.attachLead(var4, var1, var2);
-    }
-
-    @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState()
-            .set(NORTH, this.shouldConnectTo(var1, var2.north()))
-            .set(EAST, this.shouldConnectTo(var1, var2.east()))
-            .set(SOUTH, this.shouldConnectTo(var1, var2.south()))
-            .set(WEST, this.shouldConnectTo(var1, var2.west()));
     }
 
     @Override

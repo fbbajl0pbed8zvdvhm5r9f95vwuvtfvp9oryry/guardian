@@ -11,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.render.model.block.entity.HumanoidSkullModel;
 import net.minecraft.client.render.model.block.entity.SkullModel;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.util.math.Direction;
 import org.lwjgl.opengl.GL11;
@@ -75,7 +76,7 @@ public class SkullRenderer extends BlockEntityRenderer {
         }
 
         GL11.glPushMatrix();
-        GL11.glDisable(2884);
+        GlStateManager.disableCull();
         if (var4 != Direction.UP) {
             switch (var4) {
                 case NORTH:
@@ -99,9 +100,9 @@ public class SkullRenderer extends BlockEntityRenderer {
         }
 
         float var12 = 0.0625F;
-        GL11.glEnable(32826);
+        GlStateManager.enableRescaleNormal();
         GL11.glScalef(-1.0F, -1.0F, 1.0F);
-        GL11.glEnable(3008);
+        GlStateManager.enableAlphaTest();
         var8.render(null, 0.0F, 0.0F, 0.0F, var5, 0.0F, var12);
         GL11.glPopMatrix();
     }

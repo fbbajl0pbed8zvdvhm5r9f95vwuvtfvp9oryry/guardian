@@ -41,11 +41,7 @@ public class BanIpCommand extends AbstractCommand {
     public void run(CommandSource var1, String[] var2) {
         if (var2.length >= 1 && var2[0].length() > 1) {
             Matcher var3 = REGEX_PATTERN.matcher(var2[0]);
-            Text var4 = null;
-            if (var2.length >= 2) {
-                var4 = parseText(var1, var2, 1);
-            }
-
+            Text var4 = var2.length >= 2 ? parseText(var1, var2, 1) : null;
             if (var3.matches()) {
                 this.banIp(var1, var2[0], var4 == null ? null : var4.getString());
             } else {

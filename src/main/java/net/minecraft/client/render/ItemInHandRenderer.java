@@ -13,6 +13,7 @@ import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.entity.PlayerRenderer;
 import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
@@ -68,13 +69,13 @@ public class ItemInHandRenderer {
             } else {
                 GL11.glScalef(2.0F, 2.0F, 2.0F);
                 if (this.isTranslucent(var4)) {
-                    GL11.glDepthMask(false);
+                    GlStateManager.depthMask(false);
                 }
             }
 
             this.renderer.renderItemInHand(var2, var1);
             if (this.isTranslucent(var4)) {
-                GL11.glDepthMask(true);
+                GlStateManager.depthMask(true);
             }
 
             GL11.glPopMatrix();
@@ -278,7 +279,7 @@ public class ItemInHandRenderer {
         this.rotate(var5, var6);
         this.setHandLightColor(var3);
         this.applyHandSway(var3, var1);
-        GL11.glEnable(32826);
+        GlStateManager.enableRescaleNormal();
         GL11.glPushMatrix();
         if (this.itemInHand != null) {
             if (this.itemInHand.getItem() == Items.FILLED_MAP) {
@@ -313,12 +314,12 @@ public class ItemInHandRenderer {
         }
 
         GL11.glPopMatrix();
-        GL11.glDisable(32826);
+        GlStateManager.disableRescaleNormal();
         Lighting.turnOff();
     }
 
     public void renderScreenEffects(float var1) {
-        GL11.glDisable(3008);
+        GlStateManager.disableAlphaTest();
         if (this.minecraft.player.isOnFire()) {
             this.renderOnFireEffect(var1);
         }
@@ -349,7 +350,7 @@ public class ItemInHandRenderer {
             this.renderInWaterEffect(var1);
         }
 
-        GL11.glEnable(3008);
+        GlStateManager.enableAlphaTest();
     }
 
     private void renderInWallEffect(float var1, TextureAtlasSprite var2) {
@@ -382,8 +383,8 @@ public class ItemInHandRenderer {
         Tesselator var2 = Tesselator.INSTANCE;
         float var3 = this.minecraft.player.getBrightness(var1);
         GL11.glColor4f(var3, var3, var3, 0.5F);
-        GL11.glEnable(3042);
-        GLX.blendFuncSeparate(770, 771, 1, 0);
+        GlStateManager.enableBlend();
+        GlStateManager.blendFuncSeparate(770, 771, 1, 0);
         GL11.glPushMatrix();
         float var4 = 4.0F;
         float var5 = -1.0F;
@@ -401,14 +402,14 @@ public class ItemInHandRenderer {
         var2.end();
         GL11.glPopMatrix();
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glDisable(3042);
+        GlStateManager.disableBlend();
     }
 
     private void renderOnFireEffect(float var1) {
         Tesselator var2 = Tesselator.INSTANCE;
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 0.9F);
-        GL11.glEnable(3042);
-        GLX.blendFuncSeparate(770, 771, 1, 0);
+        GlStateManager.enableBlend();
+        GlStateManager.blendFuncSeparate(770, 771, 1, 0);
         float var3 = 1.0F;
 
         for (int var4 = 0; var4 < 2; var4++) {
@@ -436,16 +437,22 @@ public class ItemInHandRenderer {
         }
 
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glDisable(3042);
+        GlStateManager.disableBlend();
     }
 
     public void tick() {
         this.lastHandHeight = this.handHeight;
         LocalClientPlayerEntity var1 = this.minecraft.player;
         ItemStack var2 = var1.inventory.getSelectedItem();
-        boolean var3 = this.itemInHand != var2;
-        if (this.itemInHand == null && var2 == null) {
+        boolean var3 = false;
+        if (this.itemInHand != null && var2 != null) {
+            if (!this.itemInHand.isEqualForHoldAnimation(var2)) {
+                var3 = true;
+            }
+        } else if (this.itemInHand == null && var2 == null) {
             var3 = false;
+        } else {
+            var3 = true;
         }
 
         float var4 = 0.4F;

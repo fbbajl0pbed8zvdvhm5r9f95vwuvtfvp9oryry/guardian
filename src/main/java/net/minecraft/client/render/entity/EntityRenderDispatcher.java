@@ -20,6 +20,7 @@ import net.minecraft.client.render.model.entity.SquidModel;
 import net.minecraft.client.render.model.entity.WolfModel;
 import net.minecraft.client.render.model.entity.ZombieModel;
 import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.WorldRenderer;
@@ -344,11 +345,11 @@ public class EntityRenderDispatcher {
     }
 
     private void renderHitbox(Entity var1, double var2, double var4, double var6, float var8, float var9) {
-        GL11.glDepthMask(false);
-        GL11.glDisable(3553);
-        GL11.glDisable(2896);
-        GL11.glDisable(2884);
-        GL11.glDisable(3042);
+        GlStateManager.depthMask(false);
+        GlStateManager.disableTexture();
+        GlStateManager.disableLighting();
+        GlStateManager.disableCull();
+        GlStateManager.disableBlend();
         float var10 = var1.width / 2.0F;
         Box var11 = var1.getShape();
         Box var12 = new Box(
@@ -375,11 +376,11 @@ public class EntityRenderDispatcher {
         var15.vertex(var2, var4 + var1.getEyeHeight(), var6);
         var15.vertex(var2 + var14.x * 2.0, var4 + var1.getEyeHeight() + var14.y * 2.0, var6 + var14.z * 2.0);
         var15.end();
-        GL11.glEnable(3553);
-        GL11.glEnable(2896);
-        GL11.glEnable(2884);
-        GL11.glDisable(3042);
-        GL11.glDepthMask(true);
+        GlStateManager.enableTexture();
+        GlStateManager.enableLighting();
+        GlStateManager.enableCull();
+        GlStateManager.disableBlend();
+        GlStateManager.depthMask(true);
     }
 
     public void setWorld(World var1) {

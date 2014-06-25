@@ -1,6 +1,8 @@
 package net.minecraft.block;
 
-public enum ComparatorBlock__Mode {
+import net.minecraft.util.StringSerializable;
+
+public enum ComparatorBlock__Mode implements StringSerializable {
     COMPARE("compare"),
     SUBTRACT("subtract");
 
@@ -12,6 +14,11 @@ public enum ComparatorBlock__Mode {
 
     @Override
     public String toString() {
+        return this.key;
+    }
+
+    @Override
+    public String serializeToString() {
         return this.key;
     }
 }

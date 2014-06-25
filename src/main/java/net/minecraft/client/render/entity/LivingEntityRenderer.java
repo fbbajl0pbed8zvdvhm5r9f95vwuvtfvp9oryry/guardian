@@ -13,6 +13,7 @@ import net.minecraft.client.render.entity.layer.EntityRenderLayer;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.PlayerModelPart;
 import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.vertex.Tesselator;
@@ -73,7 +74,7 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
 
     public void render(LivingEntity var1, double var2, double var4, double var6, float var8, float var9) {
         GL11.glPushMatrix();
-        GL11.glDisable(2884);
+        GlStateManager.disableCull();
         this.model.attackAnimationProgress = this.getAttackAnimationProgress(var1, var9);
         this.model.riding = var1.isRiding();
         this.model.isBaby = var1.isBaby();
@@ -105,7 +106,7 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
             this.applyTranslation(var1, var2, var4, var6);
             float var22 = this.getBob(var1, var9);
             this.applyRotation(var1, var22, var10, var9);
-            GL11.glEnable(32826);
+            GlStateManager.enableRescaleNormal();
             GL11.glScalef(-1.0F, -1.0F, 1.0F);
             this.applyScale(var1, var9);
             float var15 = 0.0625F;
@@ -120,7 +121,7 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
                 var16 = 1.0F;
             }
 
-            GL11.glEnable(3008);
+            GlStateManager.enableAlphaTest();
             this.model.prepare(var1, var17, var16, var9);
             this.model.setupAnimation(var17, var16, var22, var12, var21, 0.0625F, var1);
             if (this.solidRender) {
@@ -136,21 +137,21 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
                     this.tearDownOverlayColor();
                 }
 
-                GL11.glDepthMask(true);
+                GlStateManager.depthMask(true);
                 if (!(var1 instanceof PlayerEntity) || !((PlayerEntity)var1).isSpectator()) {
                     this.renderLayers(var1, var17, var16, var9, var22, var12, var21, 0.0625F);
                 }
             }
 
-            GL11.glDisable(32826);
+            GlStateManager.disableRescaleNormal();
         } catch (Exception var19) {
             LOGGER.error("Couldn't render entity", var19);
         }
 
-        GLX.activeTexture(GLX.GL_TEXTURE1);
-        GL11.glEnable(3553);
-        GLX.activeTexture(GLX.GL_TEXTURE0);
-        GL11.glEnable(2884);
+        GlStateManager.activeTexture(GLX.GL_TEXTURE1);
+        GlStateManager.enableTexture();
+        GlStateManager.activeTexture(GLX.GL_TEXTURE0);
+        GlStateManager.enableCull();
         GL11.glPopMatrix();
         if (!this.solidRender) {
             super.render(var1, var2, var4, var6, var8, var9);
@@ -172,23 +173,23 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
         float var6 = (var2 >> 16 & 0xFF) / 255.0F;
         float var7 = (var2 >> 8 & 0xFF) / 255.0F;
         float var5 = (var2 & 0xFF) / 255.0F;
-        GL11.glDisable(2896);
-        GLX.activeTexture(GLX.GL_TEXTURE0);
+        GlStateManager.disableLighting();
+        GlStateManager.activeTexture(GLX.GL_TEXTURE0);
         GL11.glColor4f(var6, var7, var5, 1.0F);
-        GL11.glDisable(3553);
-        GLX.activeTexture(GLX.GL_TEXTURE1);
-        GL11.glDisable(3553);
-        GLX.activeTexture(GLX.GL_TEXTURE0);
+        GlStateManager.disableTexture();
+        GlStateManager.activeTexture(GLX.GL_TEXTURE1);
+        GlStateManager.disableTexture();
+        GlStateManager.activeTexture(GLX.GL_TEXTURE0);
         return true;
     }
 
     protected void tearDownSolidState() {
-        GL11.glEnable(2896);
-        GLX.activeTexture(GLX.GL_TEXTURE0);
-        GL11.glEnable(3553);
-        GLX.activeTexture(GLX.GL_TEXTURE1);
-        GL11.glEnable(3553);
-        GLX.activeTexture(GLX.GL_TEXTURE0);
+        GlStateManager.enableLighting();
+        GlStateManager.activeTexture(GLX.GL_TEXTURE0);
+        GlStateManager.enableTexture();
+        GlStateManager.activeTexture(GLX.GL_TEXTURE1);
+        GlStateManager.enableTexture();
+        GlStateManager.activeTexture(GLX.GL_TEXTURE0);
     }
 
     protected void renderModel(LivingEntity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
@@ -202,18 +203,18 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
             if (var9) {
                 GL11.glPushMatrix();
                 GL11.glColor4f(1.0F, 1.0F, 1.0F, 0.15F);
-                GL11.glDepthMask(false);
-                GL11.glEnable(3042);
-                GL11.glBlendFunc(770, 771);
-                GL11.glAlphaFunc(516, 0.003921569F);
+                GlStateManager.depthMask(false);
+                GlStateManager.enableBlend();
+                GlStateManager.blendFunc(770, 771);
+                GlStateManager.alphaFunc(516, 0.003921569F);
             }
 
             this.model.render(var1, var2, var3, var4, var5, var6, var7);
             if (var9) {
-                GL11.glDisable(3042);
-                GL11.glAlphaFunc(516, 0.1F);
+                GlStateManager.disableBlend();
+                GlStateManager.alphaFunc(516, 0.1F);
                 GL11.glPopMatrix();
-                GL11.glDepthMask(true);
+                GlStateManager.depthMask(true);
             }
         }
     }
@@ -235,8 +236,8 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
             return false;
         }
 
-        GLX.activeTexture(GLX.GL_TEXTURE0);
-        GL11.glEnable(3553);
+        GlStateManager.activeTexture(GLX.GL_TEXTURE0);
+        GlStateManager.enableTexture();
         GL11.glTexEnvi(8960, 8704, GLX.GL_COMBINE);
         GL11.glTexEnvi(8960, GLX.GL_COMBINE_RGB, 8448);
         GL11.glTexEnvi(8960, GLX.GL_SOURCE0_RGB, GLX.GL_TEXTURE0);
@@ -246,8 +247,8 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
         GL11.glTexEnvi(8960, GLX.GL_COMBINE_ALPHA, 7681);
         GL11.glTexEnvi(8960, GLX.GL_SOURCE0_ALPHA, GLX.GL_TEXTURE0);
         GL11.glTexEnvi(8960, GLX.GL_OPERAND0_ALPHA, 770);
-        GLX.activeTexture(GLX.GL_TEXTURE1);
-        GL11.glEnable(3553);
+        GlStateManager.activeTexture(GLX.GL_TEXTURE1);
+        GlStateManager.enableTexture();
         GL11.glTexEnvi(8960, 8704, GLX.GL_COMBINE);
         GL11.glTexEnvi(8960, GLX.GL_COMBINE_RGB, GLX.GL_INTERPOLATE);
         GL11.glTexEnvi(8960, GLX.GL_SOURCE0_RGB, GLX.GL_CONSTANT);
@@ -278,9 +279,9 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
 
         ((Buffer)this.tintBuffer).flip();
         GL11.glTexEnv(8960, 8705, this.tintBuffer);
-        GLX.activeTexture(GLX.GL_TEXTURE2);
-        GL11.glEnable(3553);
-        GL11.glBindTexture(3553, WHITE_TEXTURE.getGlId());
+        GlStateManager.activeTexture(GLX.GL_TEXTURE2);
+        GlStateManager.enableTexture();
+        GlStateManager.bindTexture(WHITE_TEXTURE.getGlId());
         GL11.glTexEnvi(8960, 8704, GLX.GL_COMBINE);
         GL11.glTexEnvi(8960, GLX.GL_COMBINE_RGB, 8448);
         GL11.glTexEnvi(8960, GLX.GL_SOURCE0_RGB, GLX.GL_PREVIOUS);
@@ -290,13 +291,13 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
         GL11.glTexEnvi(8960, GLX.GL_COMBINE_ALPHA, 7681);
         GL11.glTexEnvi(8960, GLX.GL_SOURCE0_ALPHA, GLX.GL_PREVIOUS);
         GL11.glTexEnvi(8960, GLX.GL_OPERAND0_ALPHA, 770);
-        GLX.activeTexture(GLX.GL_TEXTURE0);
+        GlStateManager.activeTexture(GLX.GL_TEXTURE0);
         return true;
     }
 
     protected void tearDownOverlayColor() {
-        GLX.activeTexture(GLX.GL_TEXTURE0);
-        GL11.glEnable(3553);
+        GlStateManager.activeTexture(GLX.GL_TEXTURE0);
+        GlStateManager.enableTexture();
         GL11.glTexEnvi(8960, 8704, GLX.GL_COMBINE);
         GL11.glTexEnvi(8960, GLX.GL_COMBINE_RGB, 8448);
         GL11.glTexEnvi(8960, GLX.GL_SOURCE0_RGB, GLX.GL_TEXTURE0);
@@ -308,7 +309,7 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
         GL11.glTexEnvi(8960, GLX.GL_SOURCE1_ALPHA, GLX.GL_PRIMARY_COLOR);
         GL11.glTexEnvi(8960, GLX.GL_OPERAND0_ALPHA, 770);
         GL11.glTexEnvi(8960, GLX.GL_OPERAND1_ALPHA, 770);
-        GLX.activeTexture(GLX.GL_TEXTURE1);
+        GlStateManager.activeTexture(GLX.GL_TEXTURE1);
         GL11.glTexEnvi(8960, 8704, GLX.GL_COMBINE);
         GL11.glTexEnvi(8960, GLX.GL_COMBINE_RGB, 8448);
         GL11.glTexEnvi(8960, GLX.GL_OPERAND0_RGB, 768);
@@ -319,9 +320,9 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
         GL11.glTexEnvi(8960, GLX.GL_OPERAND0_ALPHA, 770);
         GL11.glTexEnvi(8960, GLX.GL_SOURCE0_ALPHA, 5890);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GLX.activeTexture(GLX.GL_TEXTURE2);
-        GL11.glDisable(3553);
-        GL11.glBindTexture(3553, 0);
+        GlStateManager.activeTexture(GLX.GL_TEXTURE2);
+        GlStateManager.disableTexture();
+        GlStateManager.bindTexture(0);
         GL11.glTexEnvi(8960, 8704, GLX.GL_COMBINE);
         GL11.glTexEnvi(8960, GLX.GL_COMBINE_RGB, 8448);
         GL11.glTexEnvi(8960, GLX.GL_OPERAND0_RGB, 768);
@@ -331,7 +332,7 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
         GL11.glTexEnvi(8960, GLX.GL_COMBINE_ALPHA, 8448);
         GL11.glTexEnvi(8960, GLX.GL_OPERAND0_ALPHA, 770);
         GL11.glTexEnvi(8960, GLX.GL_SOURCE0_ALPHA, 5890);
-        GLX.activeTexture(GLX.GL_TEXTURE0);
+        GlStateManager.activeTexture(GLX.GL_TEXTURE0);
     }
 
     protected void applyTranslation(LivingEntity var1, double var2, double var4, double var6) {
@@ -395,7 +396,7 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
             if (!(var8 >= var10 * var10)) {
                 String var11 = var1.getDisplayName().getFormattedString();
                 float var12 = 0.02666667F;
-                GL11.glAlphaFunc(516, 0.1F);
+                GlStateManager.alphaFunc(516, 0.1F);
                 if (var1.isSneaking()) {
                     TextRenderer var13 = this.getTextRenderer();
                     GL11.glPushMatrix();
@@ -405,11 +406,11 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
                     GL11.glRotatef(this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
                     GL11.glScalef(-0.02666667F, -0.02666667F, 0.02666667F);
                     GL11.glTranslatef(0.0F, 9.374999F, 0.0F);
-                    GL11.glDisable(2896);
-                    GL11.glDepthMask(false);
-                    GL11.glEnable(3042);
-                    GL11.glDisable(3553);
-                    GLX.blendFuncSeparate(770, 771, 1, 0);
+                    GlStateManager.disableLighting();
+                    GlStateManager.depthMask(false);
+                    GlStateManager.enableBlend();
+                    GlStateManager.disableTexture();
+                    GlStateManager.blendFuncSeparate(770, 771, 1, 0);
                     Tesselator var14 = Tesselator.INSTANCE;
                     var14.begin();
                     int var15 = var13.getWidth(var11) / 2;
@@ -419,11 +420,11 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
                     var14.vertex(var15 + 1, 8.0, 0.0);
                     var14.vertex(var15 + 1, -1.0, 0.0);
                     var14.end();
-                    GL11.glEnable(3553);
-                    GL11.glDepthMask(true);
+                    GlStateManager.enableTexture();
+                    GlStateManager.depthMask(true);
                     var13.draw(var11, -var13.getWidth(var11) / 2, 0, 553648127);
-                    GL11.glEnable(2896);
-                    GL11.glDisable(3042);
+                    GlStateManager.enableLighting();
+                    GlStateManager.disableBlend();
                     GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
                     GL11.glPopMatrix();
                 } else {

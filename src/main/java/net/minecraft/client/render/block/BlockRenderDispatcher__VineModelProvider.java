@@ -11,9 +11,10 @@ import net.minecraft.world.WorldView;
 @Environment(EnvType.CLIENT)
 class BlockRenderDispatcher__VineModelProvider extends BlockRenderDispatcher__BuiltInBlockModelProvider {
     public BlockRenderDispatcher__VineModelProvider() {
+        super(null);
         String var1 = Block.REGISTRY.getKey(Blocks.VINE);
 
-        for (String var3 : Blocks.VINE.getModelVariants()) {
+        for (String var3 : Blocks.VINE.getModelVariants(null)) {
             this.models.add(new ModelIdentifier(var1, var3));
         }
     }

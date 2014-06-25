@@ -14,6 +14,7 @@ import net.minecraft.world.WorldView;
 @Environment(EnvType.CLIENT)
 class BlockRenderDispatcher__StainedGlassPaneModelProvider extends BlockRenderDispatcher__BuiltInBlockModelProvider {
     public BlockRenderDispatcher__StainedGlassPaneModelProvider(Block var1) {
+        super(null);
         ArrayList var2 = Lists.newArrayList();
         var2.add("none");
         var2.add("w");
@@ -52,6 +53,11 @@ class BlockRenderDispatcher__StainedGlassPaneModelProvider extends BlockRenderDi
         }
 
         return (ModelIdentifier)this.models.get(var4);
+    }
+
+    @Override
+    public ModelIdentifier provide(int var1) {
+        return (ModelIdentifier)this.models.get(var1 * 16);
     }
 }
 

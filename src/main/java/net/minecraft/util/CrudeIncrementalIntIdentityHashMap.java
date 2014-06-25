@@ -8,8 +8,8 @@ import java.util.Iterator;
 import java.util.List;
 
 public class CrudeIncrementalIntIdentityHashMap implements IdObjectIterable {
-    private IdentityHashMap ids = new IdentityHashMap(512);
-    private List values = Lists.newArrayList();
+    private final IdentityHashMap ids = new IdentityHashMap(512);
+    private final List values = Lists.newArrayList();
 
     public void put(Object var1, int var2) {
         this.ids.put(var1, var2);

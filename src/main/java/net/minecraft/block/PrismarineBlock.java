@@ -11,8 +11,6 @@ import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.WorldView;
 
 public class PrismarineBlock extends Block {
     private static final List MODEL_DEFINITIONS = Lists.newArrayList("prismarine_rough", "prismarine_bricks", "prismarine_dark");
@@ -55,8 +53,8 @@ public class PrismarineBlock extends Block {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(VARIANT, PrismarineBlock__Variant.byId(var3));
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(VARIANT, PrismarineBlock__Variant.byId(var1));
     }
 
     @Environment(EnvType.CLIENT)

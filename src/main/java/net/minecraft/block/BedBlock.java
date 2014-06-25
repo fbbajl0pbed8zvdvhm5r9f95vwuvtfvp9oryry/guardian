@@ -99,7 +99,7 @@ public class BedBlock extends HorizontalFacingBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return MODEL_VARIANTS;
     }
 
@@ -214,17 +214,10 @@ public class BedBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        Direction var4 = getFacing(var3);
-        BedBlock__Part var5 = (var3 & 8) > 0 ? BedBlock__Part.HEAD : BedBlock__Part.FOOT;
-        boolean var6;
-        if (var5 == BedBlock__Part.HEAD) {
-            var6 = (var3 & 4) > 0;
-        } else {
-            var6 = (var1.getBlockMetadata(var2.offset(var4)) & 4) > 0;
-        }
-
-        return this.defaultState().set(PART, var5).set(FACING, var4).set(OCCUPIED, var6);
+    public BlockState getStateFromMetadata(int var1) {
+        return (var1 & 8) > 0
+            ? this.defaultState().set(PART, BedBlock__Part.HEAD).set(FACING, getFacing(var1)).set(OCCUPIED, (var1 & 4) > 0)
+            : this.defaultState().set(PART, BedBlock__Part.FOOT).set(FACING, getFacing(var1));
     }
 
     @Override

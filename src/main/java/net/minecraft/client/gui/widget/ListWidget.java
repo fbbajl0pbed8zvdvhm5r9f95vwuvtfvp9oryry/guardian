@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
-import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.input.Mouse;
@@ -160,8 +160,8 @@ public abstract class ListWidget {
             int var4 = this.getScrollbarPosition();
             int var5 = var4 + 6;
             this.capScrolling();
-            GL11.glDisable(2896);
-            GL11.glDisable(2912);
+            GlStateManager.disableLighting();
+            GlStateManager.disableFog();
             Tesselator var6 = Tesselator.INSTANCE;
             this.minecraft.getTextureManager().bind(GuiElement.BACKGROUND_LOCATION);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
@@ -180,15 +180,15 @@ public abstract class ListWidget {
             }
 
             this.renderList(var8, var9, var1, var2);
-            GL11.glDisable(2929);
+            GlStateManager.disableDepthTest();
             byte var10 = 4;
             this.renderHoleBackground(0, this.minY, 255, 255);
             this.renderHoleBackground(this.maxY, this.height, 255, 255);
-            GL11.glEnable(3042);
-            GLX.blendFuncSeparate(770, 771, 0, 1);
-            GL11.glDisable(3008);
-            GL11.glShadeModel(7425);
-            GL11.glDisable(3553);
+            GlStateManager.enableBlend();
+            GlStateManager.blendFuncSeparate(770, 771, 0, 1);
+            GlStateManager.disableAlphaTest();
+            GlStateManager.shadeModel(7425);
+            GlStateManager.disableTexture();
             var6.begin();
             var6.color(0, 0);
             var6.vertex(this.minX, this.minY + var10, 0.0, 0.0, 1.0);
@@ -238,10 +238,10 @@ public abstract class ListWidget {
             }
 
             this.renderDecorations(var1, var2);
-            GL11.glEnable(3553);
-            GL11.glShadeModel(7424);
-            GL11.glEnable(3008);
-            GL11.glDisable(3042);
+            GlStateManager.enableTexture();
+            GlStateManager.shadeModel(7424);
+            GlStateManager.enableAlphaTest();
+            GlStateManager.disableBlend();
         }
     }
 
@@ -335,7 +335,7 @@ public abstract class ListWidget {
                 int var10 = this.minX + (this.width / 2 - this.getRowWidth() / 2);
                 int var11 = this.minX + this.width / 2 + this.getRowWidth() / 2;
                 GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-                GL11.glDisable(3553);
+                GlStateManager.disableTexture();
                 var6.begin();
                 var6.color(8421504);
                 var6.vertex(var10, var8 + var9 + 2, 0.0, 0.0, 1.0);
@@ -348,7 +348,7 @@ public abstract class ListWidget {
                 var6.vertex(var11 - 1, var8 - 1, 0.0, 1.0, 0.0);
                 var6.vertex(var10 + 1, var8 - 1, 0.0, 0.0, 0.0);
                 var6.end();
-                GL11.glEnable(3553);
+                GlStateManager.enableTexture();
             }
 
             this.renderEntry(var7, var1, var8, var9, var6, var3, var4);

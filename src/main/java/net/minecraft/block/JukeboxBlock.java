@@ -14,7 +14,6 @@ import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class JukeboxBlock extends BlockWithBlockEntity {
     public static final BooleanProperty HAS_RECORD = BooleanProperty.of("has_record");
@@ -110,8 +109,8 @@ public class JukeboxBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(HAS_RECORD, var3 > 0);
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(HAS_RECORD, var1 > 0);
     }
 
     @Override

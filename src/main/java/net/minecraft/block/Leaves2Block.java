@@ -15,7 +15,6 @@ import net.minecraft.item.Items;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class Leaves2Block extends AbstractLeavesBlock {
     private static final List MODEL_DEFINITIONS = Lists.newArrayList("acacia_leaves", "dark_oak_leaves");
@@ -63,8 +62,8 @@ public class Leaves2Block extends AbstractLeavesBlock {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(VARIANT, this.getVariant(var3)).set(DECAYABLE, (var3 & 4) == 0).set(CHECK_DECAY, (var3 & 8) > 0);
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(VARIANT, this.getVariant(var1)).set(DECAYABLE, (var1 & 4) == 0).set(CHECK_DECAY, (var1 & 8) > 0);
     }
 
     @Override

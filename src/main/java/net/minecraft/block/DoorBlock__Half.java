@@ -1,11 +1,18 @@
 package net.minecraft.block;
 
-enum DoorBlock__Half {
+import net.minecraft.util.StringSerializable;
+
+enum DoorBlock__Half implements StringSerializable {
     UPPER,
     LOWER;
 
     @Override
     public String toString() {
+        return this.serializeToString();
+    }
+
+    @Override
+    public String serializeToString() {
         return this == UPPER ? "upper" : "lower";
     }
 }

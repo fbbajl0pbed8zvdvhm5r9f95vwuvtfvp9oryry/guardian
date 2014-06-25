@@ -17,7 +17,6 @@ public class WorldChunkS2CPacket implements Packet {
     private int chunkX;
     private int chunkZ;
     private int sectionsWithData;
-    private int sectionsWithBlockIdsUpper;
     private byte[] compressedData;
     private byte[] data;
     private boolean full;
@@ -33,7 +32,6 @@ public class WorldChunkS2CPacket implements Packet {
         this.full = var2;
         WorldChunkS2CPacket__ChunkData var4 = writeChunkData(var1, var2, var3);
         Deflater var5 = new Deflater(-1);
-        this.sectionsWithBlockIdsUpper = var4.sectionsWithBlockIdsUpper;
         this.sectionsWithData = var4.sections;
 
         try {
@@ -57,7 +55,6 @@ public class WorldChunkS2CPacket implements Packet {
         this.chunkZ = var1.readInt();
         this.full = var1.readBoolean();
         this.sectionsWithData = var1.readShort();
-        this.sectionsWithBlockIdsUpper = var1.readShort();
         this.compressedSize = var1.readInt();
         if (buffer.length < this.compressedSize) {
             buffer = new byte[this.compressedSize];
@@ -94,7 +91,6 @@ public class WorldChunkS2CPacket implements Packet {
         var1.writeInt(this.chunkZ);
         var1.writeBoolean(this.full);
         var1.writeShort((short)(this.sectionsWithData & 65535));
-        var1.writeShort((short)(this.sectionsWithBlockIdsUpper & 65535));
         var1.writeInt(this.compressedSize);
         var1.writeBytes(this.compressedData, 0, this.compressedSize);
     }
@@ -111,73 +107,53 @@ public class WorldChunkS2CPacket implements Packet {
     public static WorldChunkS2CPacket__ChunkData writeChunkData(WorldChunk var0, boolean var1, int var2) {
         int var3 = 0;
         WorldChunkSection[] var4 = var0.getSections();
-        int var5 = 0;
-        WorldChunkS2CPacket__ChunkData var6 = new WorldChunkS2CPacket__ChunkData();
-        byte[] var7 = buffer;
+        WorldChunkS2CPacket__ChunkData var5 = new WorldChunkS2CPacket__ChunkData();
+        byte[] var6 = buffer;
 
-        for (int var8 = 0; var8 < var4.length; var8++) {
-            if (var4[var8] != null && (!var1 || !var4[var8].isEmpty()) && (var2 & 1 << var8) != 0) {
-                var6.sections |= 1 << var8;
-                if (var4[var8].getBlockIdsUpperStorage() != null) {
-                    var6.sectionsWithBlockIdsUpper |= 1 << var8;
-                    var5++;
+        for (int var7 = 0; var7 < var4.length; var7++) {
+            if (var4[var7] != null && (!var1 || !var4[var7].isEmpty()) && (var2 & 1 << var7) != 0) {
+                var5.sections |= 1 << var7;
+            }
+        }
+
+        for (int var14 = 0; var14 < var4.length; var14++) {
+            if (var4[var14] != null && (!var1 || !var4[var14].isEmpty()) && (var2 & 1 << var14) != 0) {
+                char[] var8 = var4[var14].getBlockStates();
+
+                for (char var12 : var8) {
+                    var6[var3++] = (byte)(var12 & 0xFF);
+                    var6[var3++] = (byte)(var12 >> '\b' & 0xFF);
                 }
             }
         }
 
-        for (int var10 = 0; var10 < var4.length; var10++) {
-            if (var4[var10] != null && (!var1 || !var4[var10].isEmpty()) && (var2 & 1 << var10) != 0) {
-                byte[] var9 = var4[var10].getBlockIdsLower();
-                System.arraycopy(var9, 0, var7, var3, var9.length);
-                var3 += var9.length;
-            }
-        }
-
-        for (int var11 = 0; var11 < var4.length; var11++) {
-            if (var4[var11] != null && (!var1 || !var4[var11].isEmpty()) && (var2 & 1 << var11) != 0) {
-                ChunkNibbleStorage var16 = var4[var11].getBlockMetadataStorage();
-                System.arraycopy(var16.getData(), 0, var7, var3, var16.getData().length);
-                var3 += var16.getData().length;
-            }
-        }
-
-        for (int var12 = 0; var12 < var4.length; var12++) {
-            if (var4[var12] != null && (!var1 || !var4[var12].isEmpty()) && (var2 & 1 << var12) != 0) {
-                ChunkNibbleStorage var17 = var4[var12].getBlockLightStorage();
-                System.arraycopy(var17.getData(), 0, var7, var3, var17.getData().length);
-                var3 += var17.getData().length;
+        for (int var15 = 0; var15 < var4.length; var15++) {
+            if (var4[var15] != null && (!var1 || !var4[var15].isEmpty()) && (var2 & 1 << var15) != 0) {
+                ChunkNibbleStorage var18 = var4[var15].getBlockLightStorage();
+                System.arraycopy(var18.getData(), 0, var6, var3, var18.getData().length);
+                var3 += var18.getData().length;
             }
         }
 
         if (!var0.getWorld().dimension.hasNoSky()) {
-            for (int var13 = 0; var13 < var4.length; var13++) {
-                if (var4[var13] != null && (!var1 || !var4[var13].isEmpty()) && (var2 & 1 << var13) != 0) {
-                    ChunkNibbleStorage var18 = var4[var13].getSkyLightStorage();
-                    System.arraycopy(var18.getData(), 0, var7, var3, var18.getData().length);
-                    var3 += var18.getData().length;
-                }
-            }
-        }
-
-        if (var5 > 0) {
-            for (int var14 = 0; var14 < var4.length; var14++) {
-                if (var4[var14] != null && (!var1 || !var4[var14].isEmpty()) && var4[var14].getBlockIdsUpperStorage() != null && (var2 & 1 << var14) != 0) {
-                    ChunkNibbleStorage var19 = var4[var14].getBlockIdsUpperStorage();
-                    System.arraycopy(var19.getData(), 0, var7, var3, var19.getData().length);
+            for (int var16 = 0; var16 < var4.length; var16++) {
+                if (var4[var16] != null && (!var1 || !var4[var16].isEmpty()) && (var2 & 1 << var16) != 0) {
+                    ChunkNibbleStorage var19 = var4[var16].getSkyLightStorage();
+                    System.arraycopy(var19.getData(), 0, var6, var3, var19.getData().length);
                     var3 += var19.getData().length;
                 }
             }
         }
 
         if (var1) {
-            byte[] var15 = var0.getBiomes();
-            System.arraycopy(var15, 0, var7, var3, var15.length);
-            var3 += var15.length;
+            byte[] var17 = var0.getBiomes();
+            System.arraycopy(var17, 0, var6, var3, var17.length);
+            var3 += var17.length;
         }
 
-        var6.bytes = new byte[var3];
-        System.arraycopy(var7, 0, var6.bytes, 0, var3);
-        return var6;
+        var5.bytes = new byte[var3];
+        System.arraycopy(var6, 0, var5.bytes, 0, var3);
+        return var5;
     }
 
     @Environment(EnvType.CLIENT)
@@ -193,11 +169,6 @@ public class WorldChunkS2CPacket implements Packet {
     @Environment(EnvType.CLIENT)
     public int getSections() {
         return this.sectionsWithData;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getSectionsWithBlockIdsUpper() {
-        return this.sectionsWithBlockIdsUpper;
     }
 
     @Environment(EnvType.CLIENT)

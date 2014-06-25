@@ -4,6 +4,7 @@ import java.nio.ByteBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureUtil;
 import net.minecraft.client.render.vertex.Tesselator;
 import org.lwjgl.opengl.GL11;
@@ -39,7 +40,7 @@ public class RenderTarget {
             this.viewWidth = var1;
             this.viewHeight = var2;
         } else {
-            GL11.glEnable(2929);
+            GlStateManager.enableDepthTest();
             if (this.frameBufferId >= 0) {
                 this.destroyBuffers();
             }
@@ -87,7 +88,7 @@ public class RenderTarget {
             }
 
             this.setFilterMode(9728);
-            GL11.glBindTexture(3553, this.colorTextureId);
+            GlStateManager.bindTexture(this.colorTextureId);
             GL11.glTexImage2D(3553, 0, 32856, this.width, this.height, 0, 6408, 5121, (ByteBuffer)null);
             GLX.bindFramebuffer(GLX.GL_FRAMEBUFFER, this.frameBufferId);
             GLX.framebufferTexture2D(GLX.GL_FRAMEBUFFER, GLX.GL_COLOR_ATTACHMENT0, 3553, this.colorTextureId, 0);
@@ -105,12 +106,12 @@ public class RenderTarget {
     public void setFilterMode(int var1) {
         if (GLX.useFbo()) {
             this.filterMode = var1;
-            GL11.glBindTexture(3553, this.colorTextureId);
+            GlStateManager.bindTexture(this.colorTextureId);
             GL11.glTexParameterf(3553, 10241, var1);
             GL11.glTexParameterf(3553, 10240, var1);
             GL11.glTexParameterf(3553, 10242, 10496.0F);
             GL11.glTexParameterf(3553, 10243, 10496.0F);
-            GL11.glBindTexture(3553, 0);
+            GlStateManager.bindTexture(0);
         }
     }
 
@@ -133,13 +134,13 @@ public class RenderTarget {
 
     public void bindRead() {
         if (GLX.useFbo()) {
-            GL11.glBindTexture(3553, this.colorTextureId);
+            GlStateManager.bindTexture(this.colorTextureId);
         }
     }
 
     public void unbindRead() {
         if (GLX.useFbo()) {
-            GL11.glBindTexture(3553, 0);
+            GlStateManager.bindTexture(0);
         }
     }
 
@@ -172,8 +173,8 @@ public class RenderTarget {
     public void draw(int var1, int var2, boolean var3) {
         if (GLX.useFbo()) {
             GL11.glColorMask(true, true, true, false);
-            GL11.glDisable(2929);
-            GL11.glDepthMask(false);
+            GlStateManager.disableDepthTest();
+            GlStateManager.depthMask(false);
             GL11.glMatrixMode(5889);
             GL11.glLoadIdentity();
             GL11.glOrtho(0.0, var1, var2, 0.0, 1000.0, 3000.0);
@@ -181,12 +182,12 @@ public class RenderTarget {
             GL11.glLoadIdentity();
             GL11.glTranslatef(0.0F, 0.0F, -2000.0F);
             GL11.glViewport(0, 0, var1, var2);
-            GL11.glEnable(3553);
-            GL11.glDisable(2896);
-            GL11.glDisable(3008);
+            GlStateManager.enableTexture();
+            GlStateManager.disableLighting();
+            GlStateManager.disableAlphaTest();
             if (var3) {
-                GL11.glDisable(3042);
-                GL11.glEnable(2903);
+                GlStateManager.disableBlend();
+                GlStateManager.enableColorMaterial();
             }
 
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
@@ -204,7 +205,7 @@ public class RenderTarget {
             var8.vertex(0.0, 0.0, 0.0, 0.0, var7);
             var8.end();
             this.unbindRead();
-            GL11.glDepthMask(true);
+            GlStateManager.depthMask(true);
             GL11.glColorMask(true, true, true, true);
         }
     }

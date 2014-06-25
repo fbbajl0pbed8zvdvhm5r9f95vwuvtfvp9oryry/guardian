@@ -23,7 +23,7 @@ public class SnowGolemHeadLayer implements EntityRenderLayer {
             this.parent.getModel().head.transform(0.0625F);
             float var9 = 0.625F;
             GL11.glTranslatef(0.0F, -0.34375F, 0.0F);
-            GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
+            GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
             GL11.glScalef(var9, -var9, -var9);
             Minecraft.getInstance().getItemInHandRenderer().render(var1, new ItemStack(Blocks.PUMPKIN, 1));
             GL11.glPopMatrix();

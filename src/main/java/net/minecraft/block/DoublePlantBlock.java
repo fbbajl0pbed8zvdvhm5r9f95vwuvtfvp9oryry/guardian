@@ -52,7 +52,7 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return MODEL_VARIANTS;
     }
 
@@ -151,9 +151,8 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
     }
 
     public void place(World var1, BlockPos var2, DoublePlantBlock__Variant var3, int var4) {
-        BlockState var5 = this.defaultState().set(VARIANT, var3);
-        var1.setBlockState(var2, var5.set(HALF, DoublePlantBlock__Half.LOWER), var4);
-        var1.setBlockState(var2.up(), var5.set(HALF, DoublePlantBlock__Half.UPPER), var4);
+        var1.setBlockState(var2, this.defaultState().set(HALF, DoublePlantBlock__Half.LOWER).set(VARIANT, var3), var4);
+        var1.setBlockState(var2.up(), this.defaultState().set(HALF, DoublePlantBlock__Half.UPPER), var4);
     }
 
     @Override
@@ -232,8 +231,9 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
 
     @Override
     public boolean canGrow(World var1, BlockPos var2, BlockState var3, boolean var4) {
-        DoublePlantBlock__Variant var5 = (DoublePlantBlock__Variant)var3.get(VARIANT);
-        return var5 != DoublePlantBlock__Variant.GRASS && var5 != DoublePlantBlock__Variant.FERN;
+        BlockState var5 = var3.get(HALF) == DoublePlantBlock__Half.UPPER ? var1.getBlockState(var2.down()) : var3;
+        DoublePlantBlock__Variant var6 = (DoublePlantBlock__Variant)var5.get(VARIANT);
+        return var6 != DoublePlantBlock__Variant.GRASS && var6 != DoublePlantBlock__Variant.FERN;
     }
 
     @Override
@@ -243,18 +243,15 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
 
     @Override
     public void grow(World var1, Random var2, BlockPos var3, BlockState var4) {
-        this.dropItem(var1, var3, new ItemStack(this, 1, ((DoublePlantBlock__Variant)var4.get(VARIANT)).getId()));
+        BlockState var5 = var4.get(HALF) == DoublePlantBlock__Half.UPPER ? var1.getBlockState(var3.down()) : var4;
+        this.dropItem(var1, var3, new ItemStack(this, 1, ((DoublePlantBlock__Variant)var5.get(VARIANT)).getId()));
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        boolean var4 = isBottomHalf(var3);
-        int var5 = var4 ? var3 : var1.getBlockMetadata(var2.up());
-        int var6 = var4 ? var1.getBlockMetadata(var2.down()) : var3;
-        return this.defaultState()
-            .set(HALF, var4 ? DoublePlantBlock__Half.UPPER : DoublePlantBlock__Half.LOWER)
-            .set(FACING, Direction.byIdHorizontal(var5 & 7))
-            .set(VARIANT, DoublePlantBlock__Variant.byId(getVariant(var6)));
+    public BlockState getStateFromMetadata(int var1) {
+        return (var1 & 8) > 0
+            ? this.defaultState().set(HALF, DoublePlantBlock__Half.UPPER).set(FACING, Direction.byIdHorizontal(var1 & 7))
+            : this.defaultState().set(HALF, DoublePlantBlock__Half.LOWER).set(VARIANT, DoublePlantBlock__Variant.byId(getVariant(var1)));
     }
 
     @Override

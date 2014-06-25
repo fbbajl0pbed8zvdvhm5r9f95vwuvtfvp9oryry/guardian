@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.model.Model;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.ArmorItem;
@@ -91,15 +92,15 @@ public abstract class AbstractArmorLayer implements EntityRenderLayer {
     private void renderEnchantmentGlint(LivingEntity var1, Model var2, float var3, float var4, float var5, float var6, float var7, float var8, float var9) {
         float var10 = var1.ticks + var5;
         this.parent.bindTexture(ENCHANTMENT_GLINT_TEXTURE);
-        GL11.glEnable(3042);
-        GL11.glDepthFunc(514);
-        GL11.glDepthMask(false);
+        GlStateManager.enableBlend();
+        GlStateManager.depthFunc(514);
+        GlStateManager.depthMask(false);
         float var11 = 0.5F;
         GL11.glColor4f(var11, var11, var11, 1.0F);
 
         for (int var12 = 0; var12 < 2; var12++) {
-            GL11.glDisable(2896);
-            GL11.glBlendFunc(768, 1);
+            GlStateManager.disableLighting();
+            GlStateManager.blendFunc(768, 1);
             float var13 = 0.76F;
             GL11.glColor4f(0.5F * var13, 0.25F * var13, 0.8F * var13, 1.0F);
             GL11.glMatrixMode(5890);
@@ -115,10 +116,10 @@ public abstract class AbstractArmorLayer implements EntityRenderLayer {
         GL11.glMatrixMode(5890);
         GL11.glLoadIdentity();
         GL11.glMatrixMode(5888);
-        GL11.glEnable(2896);
-        GL11.glDepthMask(true);
-        GL11.glDepthFunc(515);
-        GL11.glDisable(3042);
+        GlStateManager.enableLighting();
+        GlStateManager.depthMask(true);
+        GlStateManager.depthFunc(515);
+        GlStateManager.disableBlend();
     }
 
     private Identifier getArmorTexture(ArmorItem var1, boolean var2) {

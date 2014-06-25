@@ -14,7 +14,6 @@ import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class CommandBlock extends BlockWithBlockEntity {
     private static final BooleanProperty TRIGGERED = BooleanProperty.of("triggered");
@@ -86,8 +85,13 @@ public class CommandBlock extends BlockWithBlockEntity {
     @Override
     public void onPlaced(World var1, BlockPos var2, BlockState var3, LivingEntity var4, ItemStack var5) {
         CommandBlockBlockEntity var6 = (CommandBlockBlockEntity)var1.getBlockEntity(var2);
+        CommandExecutor var7 = var6.getCommandExecutor();
         if (var5.hasCustomHoverName()) {
-            var6.getCommandExecutor().setName(var5.getHoverName());
+            var7.setName(var5.getHoverName());
+        }
+
+        if (!var1.isClient) {
+            var7.setTrackOutput(var1.getGameRules().getBoolean("sendCommandFeedback"));
         }
     }
 
@@ -102,8 +106,8 @@ public class CommandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(TRIGGERED, (var3 & 1) > 0);
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(TRIGGERED, (var1 & 1) > 0);
     }
 
     @Override

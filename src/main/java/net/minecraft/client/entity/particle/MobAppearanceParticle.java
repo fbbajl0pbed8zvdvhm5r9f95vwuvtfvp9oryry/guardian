@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
@@ -46,10 +47,10 @@ public class MobAppearanceParticle extends Particle {
         var9.setCameraPos(Particle.lerpCameraX, Particle.lerpCameraY, Particle.lerpCameraZ);
         float var10 = 0.42553192F;
         float var11 = (this.age + var3) / this.lifetime;
-        GL11.glDepthMask(true);
-        GL11.glEnable(3042);
-        GL11.glEnable(2929);
-        GL11.glBlendFunc(770, 771);
+        GlStateManager.depthMask(true);
+        GlStateManager.enableBlend();
+        GlStateManager.enableDepthTest();
+        GlStateManager.blendFunc(770, 771);
         float var12 = 240.0F;
         GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var12, var12);
         GL11.glPushMatrix();
@@ -64,7 +65,7 @@ public class MobAppearanceParticle extends Particle {
         this.mob.headYaw = this.mob.lastHeadYaw = 0.0F;
         var9.render(this.mob, 0.0, 0.0, 0.0, 0.0F, var3);
         GL11.glPopMatrix();
-        GL11.glEnable(2929);
+        GlStateManager.enableDepthTest();
     }
 }
 

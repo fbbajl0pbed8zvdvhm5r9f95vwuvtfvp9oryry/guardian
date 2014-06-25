@@ -7,9 +7,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.TextRenderer;
-import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class LabelWidget extends GuiElement {
@@ -57,9 +56,9 @@ public class LabelWidget extends GuiElement {
 
     public void render(Minecraft var1, int var2, int var3) {
         if (this.visible) {
-            GL11.glEnable(3042);
-            GLX.blendFuncSeparate(770, 771, 1, 0);
-            GL11.glBlendFunc(770, 771);
+            GlStateManager.enableBlend();
+            GlStateManager.blendFuncSeparate(770, 771, 1, 0);
+            GlStateManager.blendFunc(770, 771);
             this.renderBorder(var1, var2, var3);
             int var4 = this.y + this.height / 2 + this.offset / 2;
             int var5 = var4 - this.text.size() * 10 / 2;

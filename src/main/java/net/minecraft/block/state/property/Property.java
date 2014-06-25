@@ -8,5 +8,7 @@ public interface Property {
     Collection values();
 
     Class getType();
+
+    String getName(Comparable comparable);
 }
 

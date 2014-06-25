@@ -262,7 +262,7 @@ public class TargetSelector {
 
     public static boolean matchesRawTarget(String var0, String var1) {
         Matcher var2 = TARGET_SELECTOR_PATTERN.matcher(var0);
-        return !var2.matches() ? false : var1 == null || var1.equals(var2.group(1));
+        return var2.matches() && (var1 == null || var1.equals(var2.group(1)));
     }
 
     public static boolean isValid(String var0) {

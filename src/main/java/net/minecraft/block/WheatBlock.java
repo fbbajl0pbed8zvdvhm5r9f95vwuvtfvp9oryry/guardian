@@ -14,7 +14,6 @@ import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class WheatBlock extends PlantBlock implements Fertilizable {
     private static final List MODEL_VARIANTS = Lists.newArrayList(
@@ -107,7 +106,7 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return MODEL_VARIANTS;
     }
 
@@ -163,8 +162,8 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(AGE, var3);
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(AGE, var1);
     }
 
     @Override

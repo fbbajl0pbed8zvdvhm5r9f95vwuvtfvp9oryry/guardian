@@ -1402,5 +1402,43 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     public float getEyeHeight() {
         return this.height;
     }
+
+    @Override
+    public boolean replaceItem(int var1, ItemStack var2) {
+        if (var1 == 499 && this.canHaveChest()) {
+            if (var2 == null && this.hasChest()) {
+                this.setHasChest(false);
+                this.updateInventory();
+                return true;
+            }
+
+            if (var2 != null && var2.getItem() == Item.byBlock(Blocks.CHEST) && !this.hasChest()) {
+                this.setHasChest(true);
+                this.updateInventory();
+                return true;
+            }
+        }
+
+        int var3 = var1 - 400;
+        if (var3 >= 0 && var3 < 2 && var3 < this.inventory.getSize()) {
+            if (var3 == 0 && var2 != null && var2.getItem() != Items.SADDLE) {
+                return false;
+            } else if (var3 != 1 || (var2 == null || isHorseArmor(var2.getItem())) && this.canHaveArmor()) {
+                this.inventory.setItem(var3, var2);
+                this.updateSaddle();
+                return true;
+            } else {
+                return false;
+            }
+        } else {
+            int var4 = var1 - 500 + 2;
+            if (var4 >= 2 && var4 < this.inventory.getSize()) {
+                this.inventory.setItem(var4, var2);
+                return true;
+            } else {
+                return false;
+            }
+        }
+    }
 }
 

@@ -2,7 +2,6 @@ package net.minecraft.server.command;
 
 import java.util.List;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.IncorrectUsageException;
@@ -53,27 +52,14 @@ public class ParticleCommand extends AbstractCommand {
             throw new IncorrectUsageException("commands.particle.notFound", var2[0]);
         }
 
-        double var35 = var1.getCommandSourceBlockPos().getX() + 0.5;
-        double var36 = var1.getCommandSourceBlockPos().getY() + 0.5;
-        double var9 = var1.getCommandSourceBlockPos().getZ() + 0.5;
-        Entity var11 = var1.asEntity();
-        if (var11 != null) {
-            var35 = var11.x;
-            var36 = var11.y;
-            var9 = var11.z;
-        }
-
-        if (var2.length > 9) {
-            LivingEntity var12 = (LivingEntity)parseEntity(var1, var2[9], LivingEntity.class);
-            var35 = var12.x;
-            var36 = var12.y;
-            var9 = var12.z;
-        }
-
-        String var37 = var2[0];
-        double var13 = (float)parseCoordinate(var35, var2[1], true);
-        double var15 = (float)parseCoordinate(var36, var2[2], true);
-        double var17 = (float)parseCoordinate(var9, var2[3], true);
+        Entity var35 = var2.length > 9 ? parseEntity(var1, var2[9], Entity.class) : var1.asEntity();
+        double var36 = var35 == null ? var1.getCommandSourceBlockPos().getX() + 0.5 : var35.x;
+        double var37 = var35 == null ? var1.getCommandSourceBlockPos().getY() + 0.5 : var35.y;
+        double var10 = var35 == null ? var1.getCommandSourceBlockPos().getZ() + 0.5 : var35.z;
+        String var12 = var2[0];
+        double var13 = (float)parseCoordinate(var36, var2[1], true);
+        double var15 = (float)parseCoordinate(var37, var2[2], true);
+        double var17 = (float)parseCoordinate(var10, var2[3], true);
         double var19 = (float)parseDouble(var2[4]);
         double var21 = (float)parseDouble(var2[5]);
         double var23 = (float)parseDouble(var2[6]);
@@ -100,7 +86,7 @@ public class ParticleCommand extends AbstractCommand {
             }
 
             var29.addParticle(var4, var13, var15, var17, var27, var19, var21, var23, var25, var30);
-            sendSuccess(var1, this, "commands.particle.success", var37, Math.max(var27, 1));
+            sendSuccess(var1, this, "commands.particle.success", var12, Math.max(var27, 1));
         }
     }
 

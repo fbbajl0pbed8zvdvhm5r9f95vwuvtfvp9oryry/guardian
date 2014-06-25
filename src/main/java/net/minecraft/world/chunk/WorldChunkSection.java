@@ -1,46 +1,35 @@
 package net.minecraft.world.chunk;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.state.BlockState;
 
 public class WorldChunkSection {
     private int offsetY;
     private int nonAirBlockCount;
     private int randomTickingBlockCount;
-    private byte[] blockIdsLower;
-    private ChunkNibbleStorage blockIdsUpper;
-    private ChunkNibbleStorage blockMetadata;
+    private char[] blockStates;
     private ChunkNibbleStorage blockLight;
     private ChunkNibbleStorage skyLight;
 
     public WorldChunkSection(int var1, boolean var2) {
         this.offsetY = var1;
-        this.blockIdsLower = new byte[4096];
-        this.blockMetadata = new ChunkNibbleStorage(this.blockIdsLower.length, 4);
-        this.blockLight = new ChunkNibbleStorage(this.blockIdsLower.length, 4);
+        this.blockStates = new char[4096];
+        this.blockLight = new ChunkNibbleStorage(this.blockStates.length, 4);
         if (var2) {
-            this.skyLight = new ChunkNibbleStorage(this.blockIdsLower.length, 4);
+            this.skyLight = new ChunkNibbleStorage(this.blockStates.length, 4);
         }
     }
 
-    public Block getBlock(int var1, int var2, int var3) {
-        int var4 = this.blockIdsLower[var2 << 8 | var3 << 4 | var1] & 255;
-        if (this.blockIdsUpper != null) {
-            var4 |= this.blockIdsUpper.get(var1, var2, var3) << 8;
-        }
-
-        return Block.byId(var4);
+    public BlockState getBlockState(int var1, int var2, int var3) {
+        BlockState var4 = (BlockState)Block.STATE_REGISTRY.get(this.blockStates[var2 << 8 | var3 << 4 | var1]);
+        return var4 != null ? var4 : Blocks.AIR.defaultState();
     }
 
-    public void setBlock(int var1, int var2, int var3, Block var4) {
-        int var5 = this.blockIdsLower[var2 << 8 | var3 << 4 | var1] & 255;
-        if (this.blockIdsUpper != null) {
-            var5 |= this.blockIdsUpper.get(var1, var2, var3) << 8;
-        }
-
-        Block var6 = Block.byId(var5);
+    public void setBlockState(int var1, int var2, int var3, BlockState var4) {
+        BlockState var5 = this.getBlockState(var1, var2, var3);
+        Block var6 = var5.getBlock();
+        Block var7 = var4.getBlock();
         if (var6 != Blocks.AIR) {
             this.nonAirBlockCount--;
             if (var6.ticksRandomly()) {
@@ -48,32 +37,27 @@ public class WorldChunkSection {
             }
         }
 
-        if (var4 != Blocks.AIR) {
+        if (var7 != Blocks.AIR) {
             this.nonAirBlockCount++;
-            if (var4.ticksRandomly()) {
+            if (var7.ticksRandomly()) {
                 this.randomTickingBlockCount++;
             }
         }
 
-        int var7 = Block.getId(var4);
-        this.blockIdsLower[var2 << 8 | var3 << 4 | var1] = (byte)(var7 & 0xFF);
-        if (var7 > 255) {
-            if (this.blockIdsUpper == null) {
-                this.blockIdsUpper = new ChunkNibbleStorage(this.blockIdsLower.length, 4);
-            }
+        this.blockStates[var2 << 8 | var3 << 4 | var1] = (char)Block.STATE_REGISTRY.getId(var4);
+    }
 
-            this.blockIdsUpper.set(var1, var2, var3, (var7 & 3840) >> 8);
-        } else if (this.blockIdsUpper != null) {
-            this.blockIdsUpper.set(var1, var2, var3, 0);
-        }
+    public Block getBlock(int var1, int var2, int var3) {
+        return this.getBlockState(var1, var2, var3).getBlock();
+    }
+
+    public void setBlock(int var1, int var2, int var3, Block var4) {
+        this.setBlockState(var1, var2, var3, var4.defaultState());
     }
 
     public int getBlockMetadata(int var1, int var2, int var3) {
-        return this.blockMetadata.get(var1, var2, var3);
-    }
-
-    public void setBlockMetadata(int var1, int var2, int var3, int var4) {
-        this.blockMetadata.set(var1, var2, var3, var4);
+        BlockState var4 = this.getBlockState(var1, var2, var3);
+        return var4.getBlock().getMetadataFromState(var4);
     }
 
     public boolean isEmpty() {
@@ -123,21 +107,12 @@ public class WorldChunkSection {
         }
     }
 
-    public byte[] getBlockIdsLower() {
-        return this.blockIdsLower;
+    public char[] getBlockStates() {
+        return this.blockStates;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void removeBlockIdsUpper() {
-        this.blockIdsUpper = null;
-    }
-
-    public ChunkNibbleStorage getBlockIdsUpperStorage() {
-        return this.blockIdsUpper;
-    }
-
-    public ChunkNibbleStorage getBlockMetadataStorage() {
-        return this.blockMetadata;
+    public void setBlockStates(char[] var1) {
+        this.blockStates = var1;
     }
 
     public ChunkNibbleStorage getBlockLightStorage() {
@@ -148,30 +123,12 @@ public class WorldChunkSection {
         return this.skyLight;
     }
 
-    public void setBlockIdsLower(byte[] var1) {
-        this.blockIdsLower = var1;
-    }
-
-    public void setBlockIdsUpperStorage(ChunkNibbleStorage var1) {
-        this.blockIdsUpper = var1;
-    }
-
-    public void setBlockMetadataStorage(ChunkNibbleStorage var1) {
-        this.blockMetadata = var1;
-    }
-
     public void setBlockLightStorage(ChunkNibbleStorage var1) {
         this.blockLight = var1;
     }
 
     public void setSkyLightStorage(ChunkNibbleStorage var1) {
         this.skyLight = var1;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public ChunkNibbleStorage clearBlockIdsUpper() {
-        this.blockIdsUpper = new ChunkNibbleStorage(this.blockIdsLower.length, 4);
-        return this.blockIdsUpper;
     }
 }
 

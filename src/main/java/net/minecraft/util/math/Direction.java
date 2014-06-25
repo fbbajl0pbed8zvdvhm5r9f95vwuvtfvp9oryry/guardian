@@ -5,8 +5,9 @@ import java.util.Map;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.StringSerializable;
 
-public enum Direction {
+public enum Direction implements StringSerializable {
     DOWN(0, 1, -1, "down", Direction__AxisDirection.NEGATIVE, Direction__Axis.Y, new Vec3i(0, -1, 0)),
     UP(1, 0, -1, "up", Direction__AxisDirection.POSITIVE, Direction__Axis.Y, new Vec3i(0, 1, 0)),
     NORTH(2, 3, 2, "north", Direction__AxisDirection.NEGATIVE, Direction__Axis.Z, new Vec3i(0, 0, -1)),
@@ -188,9 +189,9 @@ public enum Direction {
         return this.key;
     }
 
-    @Environment(EnvType.CLIENT)
-    public Vec3i getNormal() {
-        return this.normal;
+    @Override
+    public String serializeToString() {
+        return this.key;
     }
 
     static {
@@ -202,6 +203,11 @@ public enum Direction {
 
             BY_KEY.put(var3.getKey().toLowerCase(), var3);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Vec3i getNormal() {
+        return this.normal;
     }
 }
 

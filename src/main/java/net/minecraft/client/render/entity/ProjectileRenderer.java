@@ -3,6 +3,7 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.render.vertex.Tesselator;
@@ -24,7 +25,7 @@ public class ProjectileRenderer extends EntityRenderer {
         GL11.glPushMatrix();
         this.bindTexture(var1);
         GL11.glTranslatef((float)var2, (float)var4, (float)var6);
-        GL11.glEnable(32826);
+        GlStateManager.enableRescaleNormal();
         float var10 = this.speed;
         GL11.glScalef(var10 / 1.0F, var10 / 1.0F, var10 / 1.0F);
         TextureAtlasSprite var11 = Minecraft.getInstance().getItemRenderer().getModelShaper().getParticleIcon(Items.FIRE_CHARGE, 0);
@@ -45,7 +46,7 @@ public class ProjectileRenderer extends EntityRenderer {
         var12.vertex(var17 - var18, 1.0F - var19, 0.0, var14, var15);
         var12.vertex(0.0F - var18, 1.0F - var19, 0.0, var13, var15);
         var12.end();
-        GL11.glDisable(32826);
+        GlStateManager.disableRescaleNormal();
         GL11.glPopMatrix();
         super.render(var1, var2, var4, var6, var8, var9);
     }

@@ -13,8 +13,6 @@ import net.minecraft.block.state.property.Property;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.WorldView;
 
 public abstract class FlowerBlock extends PlantBlock {
     private static final List RED_MODEL_VARIANTS = Lists.newArrayList(
@@ -58,8 +56,8 @@ public abstract class FlowerBlock extends PlantBlock {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(this.getTypeProperty(), FlowerBlock__Type.byId(this.getFlowerGroup(), var3));
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(this.getTypeProperty(), FlowerBlock__Type.byId(this.getFlowerGroup(), var1));
     }
 
     @Environment(EnvType.CLIENT)

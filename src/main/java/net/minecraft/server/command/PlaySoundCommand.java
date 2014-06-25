@@ -31,17 +31,17 @@ public class PlaySoundCommand extends AbstractCommand {
         int var3 = 0;
         String var4 = var2[var3++];
         ServerPlayerEntity var5 = parsePlayer(var1, var2[var3++]);
-        double var6 = var5.getCommandSourceBlockPos().getX();
+        double var6 = var1.getCommandSourceBlockPos().getX();
         if (var2.length > var3) {
             var6 = parseCoordinate(var6, var2[var3++], true);
         }
 
-        double var8 = var5.getCommandSourceBlockPos().getY();
+        double var8 = var1.getCommandSourceBlockPos().getY();
         if (var2.length > var3) {
             var8 = parseCoordinate(var8, var2[var3++], 0, 0, false);
         }
 
-        double var10 = var5.getCommandSourceBlockPos().getZ();
+        double var10 = var1.getCommandSourceBlockPos().getZ();
         if (var2.length > var3) {
             var10 = parseCoordinate(var10, var2[var3++], true);
         }
@@ -58,7 +58,7 @@ public class PlaySoundCommand extends AbstractCommand {
 
         double var16 = 0.0;
         if (var2.length > var3) {
-            var16 = parseDouble(var2[var3++], 0.0, 1.0);
+            var16 = parseDouble(var2[var3], 0.0, 1.0);
         }
 
         double var18 = var12 > 1.0 ? var12 * 16.0 : 16.0;

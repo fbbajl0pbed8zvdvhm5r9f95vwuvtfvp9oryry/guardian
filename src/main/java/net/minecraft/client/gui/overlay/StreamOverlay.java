@@ -3,6 +3,7 @@ package net.minecraft.client.gui.overlay;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
 import org.lwjgl.opengl.GL11;
@@ -20,7 +21,7 @@ public class StreamOverlay {
 
     public void render(int var1, int var2) {
         if (this.minecraft.getTwitchStream().isBroadcasting()) {
-            GL11.glEnable(3042);
+            GlStateManager.enableBlend();
             int var3 = this.minecraft.getTwitchStream().getViewerCount();
             if (var3 > 0) {
                 String var4 = "" + var3;
@@ -30,7 +31,7 @@ public class StreamOverlay {
                 int var8 = var2 + 20 - 1;
                 int var9 = var1;
                 int var10 = var2 + 20 + this.minecraft.textRenderer.fontHeight - 1;
-                GL11.glDisable(3553);
+                GlStateManager.disableTexture();
                 Tesselator var11 = Tesselator.INSTANCE;
                 GL11.glColor4f(0.0F, 0.0F, 0.0F, (0.65F + 0.35000002F * this.f_38568307) / 2.0F);
                 var11.begin();
@@ -39,7 +40,7 @@ public class StreamOverlay {
                 var11.vertex(var9, var8, 0.0);
                 var11.vertex(var7, var8, 0.0);
                 var11.end();
-                GL11.glEnable(3553);
+                GlStateManager.enableTexture();
                 this.minecraft.textRenderer.draw(var4, var1 - var5, var2 + 20, 16777215);
             }
 

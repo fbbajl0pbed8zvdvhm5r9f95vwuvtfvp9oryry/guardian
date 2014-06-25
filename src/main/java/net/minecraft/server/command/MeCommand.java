@@ -26,12 +26,12 @@ public class MeCommand extends AbstractCommand {
 
     @Override
     public void run(CommandSource var1, String[] var2) {
-        if (var2.length > 0) {
-            Text var3 = parseText(var1, var2, 0, !(var1 instanceof PlayerEntity));
-            MinecraftServer.getInstance().getPlayerManager().sendSystemMessage(new TranslatableText("chat.type.emote", var1.getDisplayName(), var3));
-        } else {
+        if (var2.length <= 0) {
             throw new IncorrectUsageException("commands.me.usage");
         }
+
+        Text var3 = parseText(var1, var2, 0, !(var1 instanceof PlayerEntity));
+        MinecraftServer.getInstance().getPlayerManager().sendSystemMessage(new TranslatableText("chat.type.emote", var1.getDisplayName(), var3));
     }
 
     @Override

@@ -143,8 +143,8 @@ public abstract class InventoryMenu {
                                 var12.size = var12.getMaxSize();
                             }
 
-                            if (var12.size > var11.getMaxStackSize()) {
-                                var12.size = var11.getMaxStackSize();
+                            if (var12.size > var11.getMaxStackSize(var12)) {
+                                var12.size = var11.getMaxStackSize(var12);
                             }
 
                             var9 -= var12.size - var13;
@@ -213,8 +213,8 @@ public abstract class InventoryMenu {
                     if (var28 == null) {
                         if (var33 != null && var21.isItemAllowed(var33)) {
                             int var39 = var2 == 0 ? var33.size : 1;
-                            if (var39 > var21.getMaxStackSize()) {
-                                var39 = var21.getMaxStackSize();
+                            if (var39 > var21.getMaxStackSize(var33)) {
+                                var39 = var21.getMaxStackSize(var33);
                             }
 
                             if (var33.size >= var39) {
@@ -238,8 +238,8 @@ public abstract class InventoryMenu {
                         } else if (var21.isItemAllowed(var33)) {
                             if (var28.getItem() == var33.getItem() && var28.getMetadata() == var33.getMetadata() && ItemStack.matchesNbt(var28, var33)) {
                                 int var37 = var2 == 0 ? var33.size : 1;
-                                if (var37 > var21.getMaxStackSize() - var28.size) {
-                                    var37 = var21.getMaxStackSize() - var28.size;
+                                if (var37 > var21.getMaxStackSize(var33) - var28.size) {
+                                    var37 = var21.getMaxStackSize(var33) - var28.size;
                                 }
 
                                 if (var37 > var33.getMaxSize() - var28.size) {
@@ -252,7 +252,7 @@ public abstract class InventoryMenu {
                                 }
 
                                 var28.size += var37;
-                            } else if (var33.size <= var21.getMaxStackSize()) {
+                            } else if (var33.size <= var21.getMaxStackSize(var33)) {
                                 var21.setItem(var33);
                                 var6.setCursorItem(var28);
                             }

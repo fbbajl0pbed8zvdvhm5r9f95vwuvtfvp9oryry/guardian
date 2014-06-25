@@ -3,8 +3,9 @@ package net.minecraft.item;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.MapColor;
+import net.minecraft.util.StringSerializable;
 
-public enum DyeColor {
+public enum DyeColor implements StringSerializable {
     WHITE(0, 15, "white", "white", MapColor.WHITE),
     ORANGE(1, 14, "orange", "orange", MapColor.ORANGE),
     MAGENTA(2, 13, "magenta", "magenta", MapColor.MAGENTA),
@@ -77,6 +78,11 @@ public enum DyeColor {
 
     @Override
     public String toString() {
+        return this.name;
+    }
+
+    @Override
+    public String serializeToString() {
         return this.name;
     }
 

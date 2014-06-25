@@ -11,8 +11,6 @@ import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.WorldView;
 
 public class Log2Block extends AbstractLogBlock {
     private static final List MODEL_VARIANTS = Lists.newArrayList("upright", "side_n", "side_e", "all_bark");
@@ -33,7 +31,7 @@ public class Log2Block extends AbstractLogBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return MODEL_VARIANTS;
     }
 
@@ -45,23 +43,23 @@ public class Log2Block extends AbstractLogBlock {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        BlockState var4 = this.defaultState().set(VARIANT, PlanksBlock__Variant.byId((var3 & 3) + 4));
-        switch (var3 & 12) {
+    public BlockState getStateFromMetadata(int var1) {
+        BlockState var2 = this.defaultState().set(VARIANT, PlanksBlock__Variant.byId((var1 & 3) + 4));
+        switch (var1 & 12) {
             case 0:
-                var4 = var4.set(LOG_AXIS, AbstractLogBlock__LogAxis.Y);
+                var2 = var2.set(LOG_AXIS, AbstractLogBlock__LogAxis.Y);
                 break;
             case 4:
-                var4 = var4.set(LOG_AXIS, AbstractLogBlock__LogAxis.X);
+                var2 = var2.set(LOG_AXIS, AbstractLogBlock__LogAxis.X);
                 break;
             case 8:
-                var4 = var4.set(LOG_AXIS, AbstractLogBlock__LogAxis.Z);
+                var2 = var2.set(LOG_AXIS, AbstractLogBlock__LogAxis.Z);
                 break;
             default:
-                var4 = var4.set(LOG_AXIS, AbstractLogBlock__LogAxis.NONE);
+                var2 = var2.set(LOG_AXIS, AbstractLogBlock__LogAxis.NONE);
         }
 
-        return var4;
+        return var2;
     }
 
     @Override
@@ -92,7 +90,7 @@ public class Log2Block extends AbstractLogBlock {
 
     @Override
     protected ItemStack getSilkTouchDrop(BlockState var1) {
-        return new ItemStack(Item.byBlock(this), 1, ((PlanksBlock__Variant)var1.get(VARIANT)).getId() + 4);
+        return new ItemStack(Item.byBlock(this), 1, ((PlanksBlock__Variant)var1.get(VARIANT)).getId() - 4);
     }
 
     @Override

@@ -17,6 +17,7 @@ import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.options.ServerListEntry;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.texture.TextureUtil;
 import net.minecraft.client.render.vertex.Tesselator;
@@ -61,8 +62,8 @@ public class ServerListEntryWidget implements EntryListWidget__Entry {
             EXECUTOR.submit(new ServerListEntryWidget__23781818(this));
         }
 
-        boolean var10 = this.entry.protocol > 22;
-        boolean var11 = this.entry.protocol < 22;
+        boolean var10 = this.entry.protocol > 23;
+        boolean var11 = this.entry.protocol < 23;
         boolean var12 = var10 || var11;
         this.minecraft.textRenderer.draw(this.entry.name, var2 + 32 + 3, var3 + 1, 16777215);
         List var13 = this.minecraft.textRenderer.split(this.entry.motd, var4 - 32 - 2);
@@ -170,9 +171,9 @@ public class ServerListEntryWidget implements EntryListWidget__Entry {
 
     protected void drawIcon(int var1, int var2, Identifier var3) {
         this.minecraft.getTextureManager().bind(var3);
-        GL11.glEnable(3042);
+        GlStateManager.enableBlend();
         GuiElement.drawTexture(var1, var2, 0.0F, 0.0F, 32, 32, 32.0F, 32.0F);
-        GL11.glDisable(3042);
+        GlStateManager.disableBlend();
     }
 
     private boolean m_83024103() {

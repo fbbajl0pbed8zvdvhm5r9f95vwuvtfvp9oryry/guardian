@@ -9,6 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
@@ -156,11 +157,11 @@ public class AchievementsScreen extends Screen implements StatsListener {
 
             this.renderBackground();
             this.renderIcons(var1, var2, var3);
-            GL11.glDisable(2896);
-            GL11.glDisable(2929);
+            GlStateManager.disableLighting();
+            GlStateManager.disableDepthTest();
             this.setTitle();
-            GL11.glEnable(2896);
-            GL11.glEnable(2929);
+            GlStateManager.enableLighting();
+            GlStateManager.enableDepthTest();
         }
     }
 
@@ -218,14 +219,14 @@ public class AchievementsScreen extends Screen implements StatsListener {
         int var8 = var6 + 16;
         int var9 = var7 + 17;
         this.drawOffset = 0.0F;
-        GL11.glDepthFunc(518);
+        GlStateManager.depthFunc(518);
         GL11.glPushMatrix();
         GL11.glTranslatef(var8, var9, -200.0F);
         GL11.glScalef(1.0F / this.scale, 1.0F / this.scale, 0.0F);
-        GL11.glEnable(3553);
-        GL11.glDisable(2896);
-        GL11.glEnable(32826);
-        GL11.glEnable(2903);
+        GlStateManager.enableTexture();
+        GlStateManager.disableLighting();
+        GlStateManager.enableRescaleNormal();
+        GlStateManager.enableColorMaterial();
         int var10 = var4 + 288 >> 4;
         int var11 = var5 + 288 >> 4;
         int var12 = (var4 + 288) % 16;
@@ -271,8 +272,8 @@ public class AchievementsScreen extends Screen implements StatsListener {
             }
         }
 
-        GL11.glEnable(2929);
-        GL11.glDepthFunc(515);
+        GlStateManager.enableDepthTest();
+        GlStateManager.depthFunc(515);
         this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);
 
         for (int var33 = 0; var33 < Achievements.ALL.size(); var33++) {
@@ -312,9 +313,9 @@ public class AchievementsScreen extends Screen implements StatsListener {
         float var36 = (var1 - var8) * this.scale;
         float var38 = (var2 - var9) * this.scale;
         Lighting.turnOnGui();
-        GL11.glDisable(2896);
-        GL11.glEnable(32826);
-        GL11.glEnable(2903);
+        GlStateManager.disableLighting();
+        GlStateManager.enableRescaleNormal();
+        GlStateManager.enableColorMaterial();
 
         for (int var40 = 0; var40 < Achievements.ALL.size(); var40++) {
             AchievementStat var43 = (AchievementStat)Achievements.ALL.get(var40);
@@ -356,11 +357,11 @@ public class AchievementsScreen extends Screen implements StatsListener {
                     this.itemRenderer.setUseCustomDisplayColor(false);
                 }
 
-                GL11.glEnable(2896);
-                GL11.glEnable(2884);
+                GlStateManager.enableLighting();
+                GlStateManager.enableCull();
                 this.itemRenderer.renderGuiItem(var43.icon, var46 + 3, var48 + 3);
-                GL11.glBlendFunc(770, 771);
-                GL11.glDisable(2896);
+                GlStateManager.blendFunc(770, 771);
+                GlStateManager.disableLighting();
                 if (!this.stats.hasParentAchievement(var43)) {
                     this.itemRenderer.setUseCustomDisplayColor(true);
                 }
@@ -372,16 +373,16 @@ public class AchievementsScreen extends Screen implements StatsListener {
             }
         }
 
-        GL11.glDisable(2929);
-        GL11.glEnable(3042);
+        GlStateManager.disableDepthTest();
+        GlStateManager.enableBlend();
         GL11.glPopMatrix();
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);
         this.drawTexture(var6, var7, 0, 0, this.iconWidth, this.iconHeight);
         this.drawOffset = 0.0F;
-        GL11.glDepthFunc(515);
-        GL11.glDisable(2929);
-        GL11.glEnable(3553);
+        GlStateManager.depthFunc(515);
+        GlStateManager.disableDepthTest();
+        GlStateManager.enableTexture();
         super.render(var1, var2, var3);
         if (var34 != null) {
             String var41 = var34.getDecoratedName().getString();
@@ -431,8 +432,8 @@ public class AchievementsScreen extends Screen implements StatsListener {
             }
         }
 
-        GL11.glEnable(2929);
-        GL11.glEnable(2896);
+        GlStateManager.enableDepthTest();
+        GlStateManager.enableLighting();
         Lighting.turnOff();
     }
 

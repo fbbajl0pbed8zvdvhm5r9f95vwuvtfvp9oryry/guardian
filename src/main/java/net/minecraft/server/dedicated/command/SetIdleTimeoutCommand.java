@@ -23,13 +23,13 @@ public class SetIdleTimeoutCommand extends AbstractCommand {
 
     @Override
     public void run(CommandSource var1, String[] var2) {
-        if (var2.length == 1) {
-            int var3 = parseInt(var2[0], 0);
-            MinecraftServer.getInstance().setPlayerIdleTimeout(var3);
-            sendSuccess(var1, this, "commands.setidletimeout.success", var3);
-        } else {
+        if (var2.length != 1) {
             throw new IncorrectUsageException("commands.setidletimeout.usage");
         }
+
+        int var3 = parseInt(var2[0], 0);
+        MinecraftServer.getInstance().setPlayerIdleTimeout(var3);
+        sendSuccess(var1, this, "commands.setidletimeout.success", var3);
     }
 }
 

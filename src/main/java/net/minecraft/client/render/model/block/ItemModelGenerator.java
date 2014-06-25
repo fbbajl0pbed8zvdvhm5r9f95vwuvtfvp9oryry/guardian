@@ -43,10 +43,10 @@ public class ItemModelGenerator {
 
     private List processFrames(int var1, String var2, TextureAtlasSprite var3) {
         HashMap var4 = Maps.newHashMap();
-        var4.put(Direction.SOUTH, new BlockElementFace(null, var1, var2, new float[]{0.0F, 0.0F, 16.0F, 16.0F}, 0));
-        var4.put(Direction.NORTH, new BlockElementFace(null, var1, var2, new float[]{16.0F, 0.0F, 0.0F, 16.0F}, 0));
+        var4.put(Direction.SOUTH, new BlockElementFace(null, var1, var2, new BlockElementTexture(new float[]{0.0F, 0.0F, 16.0F, 16.0F}, 0)));
+        var4.put(Direction.NORTH, new BlockElementFace(null, var1, var2, new BlockElementTexture(new float[]{16.0F, 0.0F, 0.0F, 16.0F}, 0)));
         ArrayList var5 = Lists.newArrayList();
-        var5.add(new BlockElement(new Vector3f(0.0F, 0.0F, 7.5F), new Vector3f(16.0F, 16.0F, 8.5F), var4, null));
+        var5.add(new BlockElement(new Vector3f(0.0F, 0.0F, 7.5F), new Vector3f(16.0F, 16.0F, 8.5F), var4, null, true));
         var5.addAll(this.addSideElements(var3, var2, var1));
         return var5;
     }
@@ -130,19 +130,19 @@ public class ItemModelGenerator {
             var15 *= var18;
             var16 *= var18;
             HashMap var25 = Maps.newHashMap();
-            var25.put(var22.asDirection(), new BlockElementFace(null, var3, var2, new float[]{var13, var15, var14, var16}, 0));
+            var25.put(var22.asDirection(), new BlockElementFace(null, var3, var2, new BlockElementTexture(new float[]{var13, var15, var14, var16}, 0)));
             switch (var22) {
                 case UP:
-                    var6.add(new BlockElement(new Vector3f(var9, var10, 7.5F), new Vector3f(var11, var10, 8.5F), var25, null));
+                    var6.add(new BlockElement(new Vector3f(var9, var10, 7.5F), new Vector3f(var11, var10, 8.5F), var25, null, true));
                     break;
                 case DOWN:
-                    var6.add(new BlockElement(new Vector3f(var9, var12, 7.5F), new Vector3f(var11, var12, 8.5F), var25, null));
+                    var6.add(new BlockElement(new Vector3f(var9, var12, 7.5F), new Vector3f(var11, var12, 8.5F), var25, null, true));
                     break;
                 case LEFT:
-                    var6.add(new BlockElement(new Vector3f(var9, var10, 7.5F), new Vector3f(var9, var12, 8.5F), var25, null));
+                    var6.add(new BlockElement(new Vector3f(var9, var10, 7.5F), new Vector3f(var9, var12, 8.5F), var25, null, true));
                     break;
                 case RIGHT:
-                    var6.add(new BlockElement(new Vector3f(var11, var10, 7.5F), new Vector3f(var11, var12, 8.5F), var25, null));
+                    var6.add(new BlockElement(new Vector3f(var11, var10, 7.5F), new Vector3f(var11, var12, 8.5F), var25, null, true));
             }
         }
 

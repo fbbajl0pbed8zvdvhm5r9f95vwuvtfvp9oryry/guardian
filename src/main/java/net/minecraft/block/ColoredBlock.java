@@ -14,8 +14,6 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.WorldView;
 
 public class ColoredBlock extends Block {
     private static final List MODEL_VARIANTS = Lists.newArrayList(
@@ -73,8 +71,8 @@ public class ColoredBlock extends Block {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(COLOR, DyeColor.byId(var3));
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(COLOR, DyeColor.byId(var1));
     }
 
     @Override

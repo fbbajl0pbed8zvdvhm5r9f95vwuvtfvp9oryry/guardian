@@ -96,7 +96,7 @@ public class DebugOverlay extends GuiElement {
         }
 
         ArrayList var5 = Lists.newArrayList(
-            "Minecraft 14w25b (" + this.minecraft.fpsDebugInfo + ")",
+            "Minecraft 14w26a (" + this.minecraft.fpsDebugInfo + ")",
             this.minecraft.worldRenderer.getChunkDebugInfo(),
             this.minecraft.worldRenderer.getEntityDebugInfo(),
             "P: " + this.minecraft.particleManager.getDebugInfo() + ". T: " + this.minecraft.world.getDebugInfo(),
@@ -151,14 +151,14 @@ public class DebugOverlay extends GuiElement {
             BlockPos var10 = this.minecraft.crosshairTarget.getPos();
             Block var11 = this.minecraft.world.getBlock(var10);
             int var12 = this.minecraft.world.getBlockMetadata(var10);
-            BlockState var13 = var11.getStateFromMetadata(this.minecraft.world, var10, var12);
+            BlockState var13 = var11.getStateFromMetadata(var12);
             var9.add("");
             var9.add("Block: " + Block.REGISTRY.getKey(var11) + "/" + var12);
             if (var13 == null) {
                 var9.add("State: " + Formatting.RED + "null");
             } else {
                 for (Entry var15 : var13.values().entrySet()) {
-                    Serializable var16 = var15.getValue().toString();
+                    Serializable var16 = ((Comparable)var15.getValue()).toString();
                     if (var15.getValue() == Boolean.TRUE) {
                         var16 = Formatting.GREEN + var16;
                     } else if (var15.getValue() == Boolean.FALSE) {

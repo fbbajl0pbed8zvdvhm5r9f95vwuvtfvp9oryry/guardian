@@ -13,6 +13,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.options.GameOptions;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.texture.TextureUtil;
 import net.minecraft.client.render.vertex.Tesselator;
@@ -218,7 +219,7 @@ public class TextRenderer implements ResourceReloadListener {
         return (var7 - var6) / 2.0F + 1.0F;
     }
 
-    public int drawWithShadow(String var1, int var2, int var3, int var4) {
+    public int drawWithShadow(String var1, float var2, float var3, int var4) {
         return this.draw(var1, var2, var3, var4, true);
     }
 
@@ -226,12 +227,12 @@ public class TextRenderer implements ResourceReloadListener {
         return this.draw(var1, var2, var3, var4, false);
     }
 
-    public int draw(String var1, int var2, int var3, int var4, boolean var5) {
-        GL11.glEnable(3008);
+    public int draw(String var1, float var2, float var3, int var4, boolean var5) {
+        GlStateManager.enableAlphaTest();
         this.reset();
         int var7;
         if (var5) {
-            var7 = this.drawLayer(var1, var2 + 1, var3 + 1, var4, true);
+            var7 = this.drawLayer(var1, var2 + 1.0F, var3 + 1.0F, var4, true);
             var7 = Math.max(var7, this.drawLayer(var1, var2, var3, var4, false));
         } else {
             var7 = this.drawLayer(var1, var2, var3, var4, false);
@@ -344,19 +345,19 @@ public class TextRenderer implements ResourceReloadListener {
 
                 if (this.strikethrough) {
                     Tesselator var9 = Tesselator.INSTANCE;
-                    GL11.glDisable(3553);
+                    GlStateManager.disableTexture();
                     var9.begin();
                     var9.vertex(this.x, this.y + this.fontHeight / 2, 0.0);
                     var9.vertex(this.x + var8, this.y + this.fontHeight / 2, 0.0);
                     var9.vertex(this.x + var8, this.y + this.fontHeight / 2 - 1.0F, 0.0);
                     var9.vertex(this.x, this.y + this.fontHeight / 2 - 1.0F, 0.0);
                     var9.end();
-                    GL11.glEnable(3553);
+                    GlStateManager.enableTexture();
                 }
 
                 if (this.underlined) {
                     Tesselator var14 = Tesselator.INSTANCE;
-                    GL11.glDisable(3553);
+                    GlStateManager.disableTexture();
                     var14.begin();
                     int var10 = this.underlined ? -1 : 0;
                     var14.vertex(this.x + var10, this.y + this.fontHeight, 0.0);
@@ -364,7 +365,7 @@ public class TextRenderer implements ResourceReloadListener {
                     var14.vertex(this.x + var8, this.y + this.fontHeight - 1.0F, 0.0);
                     var14.vertex(this.x + var10, this.y + this.fontHeight - 1.0F, 0.0);
                     var14.end();
-                    GL11.glEnable(3553);
+                    GlStateManager.enableTexture();
                 }
 
                 this.x += (int)var8;
@@ -381,7 +382,7 @@ public class TextRenderer implements ResourceReloadListener {
         return this.drawLayer(var1, var2, var3, var5, var6);
     }
 
-    private int drawLayer(String var1, int var2, int var3, int var4, boolean var5) {
+    private int drawLayer(String var1, float var2, float var3, int var4, boolean var5) {
         if (var1 == null) {
             return 0;
         }

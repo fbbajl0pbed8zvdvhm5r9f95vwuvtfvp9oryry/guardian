@@ -18,7 +18,6 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class EndPortalFrameBlock extends Block {
     private static final List MODEL_VARIANTS = Lists.newArrayList("empty_s", "empty_w", "empty_n", "empty_e", "filled_s", "filled_w", "filled_n", "filled_e");
@@ -31,7 +30,7 @@ public class EndPortalFrameBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return MODEL_VARIANTS;
     }
 
@@ -84,8 +83,8 @@ public class EndPortalFrameBlock extends Block {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(EYE, hasEye(var3)).set(FACING, Direction.byIdHorizontal(var3 & 3));
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(EYE, hasEye(var1)).set(FACING, Direction.byIdHorizontal(var1 & 3));
     }
 
     @Override

@@ -37,7 +37,7 @@ public class AnvilBlock extends FallingBlock {
         "very_damaged_e"
     );
     protected static final DirectionProperty FACING = DirectionProperty.of("facing", Direction__Plane.HORIZONTAL);
-    public static final IntegerProperty DAMAGE = IntegerProperty.of("damage", 0, 3);
+    public static final IntegerProperty DAMAGE = IntegerProperty.of("damage", 0, 2);
     public static final String[] VARIANTS = new String[]{"intact", "slightlyDamaged", "veryDamaged"};
 
     protected AnvilBlock() {
@@ -64,13 +64,14 @@ public class AnvilBlock extends FallingBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return MODEL_VARIANTS;
     }
 
     @Override
     public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        return super.getPlacementState(var1, var2, var3, var4, var5, var6, var7, var8).set(FACING, var8.getHorizontalFacing());
+        Direction var9 = Direction.byIdHorizontal((var8.getHorizontalFacing().getIdHorizontal() + 1) % 4);
+        return super.getPlacementState(var1, var2, var3, var4, var5, var6, var7, var8).set(FACING, var9);
     }
 
     private static int getMetadata(int var0) {
@@ -129,8 +130,8 @@ public class AnvilBlock extends FallingBlock {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(FACING, getFacing(var3)).set(DAMAGE, getDamage(var3));
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(FACING, getFacing(var1)).set(DAMAGE, getDamage(var1));
     }
 
     @Environment(EnvType.CLIENT)

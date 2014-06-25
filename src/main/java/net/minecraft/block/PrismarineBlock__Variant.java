@@ -1,6 +1,8 @@
 package net.minecraft.block;
 
-public enum PrismarineBlock__Variant {
+import net.minecraft.util.StringSerializable;
+
+public enum PrismarineBlock__Variant implements StringSerializable {
     ROUGH(0, "rough"),
     BRICKS(1, "bricks"),
     DARK(2, "dark");
@@ -33,6 +35,11 @@ public enum PrismarineBlock__Variant {
         }
 
         return BY_ID[var0];
+    }
+
+    @Override
+    public String serializeToString() {
+        return this.name;
     }
 
     static {

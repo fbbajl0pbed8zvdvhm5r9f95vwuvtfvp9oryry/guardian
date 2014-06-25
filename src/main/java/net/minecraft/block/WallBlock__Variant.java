@@ -1,6 +1,8 @@
 package net.minecraft.block;
 
-public enum WallBlock__Variant {
+import net.minecraft.util.StringSerializable;
+
+public enum WallBlock__Variant implements StringSerializable {
     NORMAL(0, "normal"),
     MOSSY(1, "mossy");
 
@@ -32,6 +34,11 @@ public enum WallBlock__Variant {
         }
 
         return BY_ID[var0];
+    }
+
+    @Override
+    public String serializeToString() {
+        return this.name;
     }
 
     static {
