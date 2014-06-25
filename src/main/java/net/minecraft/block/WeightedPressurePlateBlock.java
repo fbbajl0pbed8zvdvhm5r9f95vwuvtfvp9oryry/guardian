@@ -8,7 +8,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class WeightedPressurePlateBlock extends AbstractPressurePlateBlock {
     public static final IntegerProperty POWER = IntegerProperty.of("power", 0, 15);
@@ -46,8 +45,8 @@ public class WeightedPressurePlateBlock extends AbstractPressurePlateBlock {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(POWER, var3);
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(POWER, var1);
     }
 
     @Override

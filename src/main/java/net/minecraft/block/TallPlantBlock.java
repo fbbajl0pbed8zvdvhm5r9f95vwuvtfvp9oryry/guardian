@@ -123,8 +123,8 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(TYPE, TallPlantBlock__Type.byId(var3));
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(TYPE, TallPlantBlock__Type.byId(var1));
     }
 
     @Override

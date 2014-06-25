@@ -22,14 +22,14 @@ public class KillCommand extends AbstractCommand {
 
     @Override
     public void run(CommandSource var1, String[] var2) {
-        if (var2.length == 1) {
-            Entity var3 = parseEntity(var1, var2[0]);
-            var3.discard();
-            sendSuccess(var1, this, "commands.kill.successful", var3.getDisplayName());
-        } else {
+        if (var2.length == 0) {
             ServerPlayerEntity var4 = asPlayer(var1);
             var4.discard();
             sendSuccess(var1, this, "commands.kill.successful", var4.getDisplayName());
+        } else {
+            Entity var3 = parseEntity(var1, var2[0]);
+            var3.discard();
+            sendSuccess(var1, this, "commands.kill.successful", var3.getDisplayName());
         }
     }
 

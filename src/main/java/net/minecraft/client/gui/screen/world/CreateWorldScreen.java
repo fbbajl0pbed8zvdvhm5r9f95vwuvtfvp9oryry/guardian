@@ -262,7 +262,7 @@ public class CreateWorldScreen extends Screen {
                     this.generatorType = 0;
                 }
 
-                while (WorldGeneratorType.BY_ID[this.generatorType] == null || !WorldGeneratorType.BY_ID[this.generatorType].isVisible()) {
+                while (!this.canShowCurrentWorldGenerator()) {
                     this.generatorType++;
                     if (this.generatorType >= WorldGeneratorType.BY_ID.length) {
                         this.generatorType = 0;
@@ -283,6 +283,15 @@ public class CreateWorldScreen extends Screen {
                     this.minecraft.openScreen(new CustomizeWorldScreen(this, this.generatorOptions));
                 }
             }
+        }
+    }
+
+    private boolean canShowCurrentWorldGenerator() {
+        WorldGeneratorType var1 = WorldGeneratorType.BY_ID[this.generatorType];
+        if (var1 == null || !var1.isVisible()) {
+            return false;
+        } else {
+            return var1 == WorldGeneratorType.DEBUG_ALL_BLOCK_STATES ? isShiftDown() : true;
         }
     }
 

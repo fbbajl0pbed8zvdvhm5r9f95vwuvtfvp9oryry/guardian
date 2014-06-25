@@ -179,7 +179,7 @@ public class HopperBlock extends BlockWithBlockEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return MODEL_VARIANTS;
     }
 
@@ -206,8 +206,8 @@ public class HopperBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(FACING, getFacing(var3)).set(ENABLED, isEnabled(var3));
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(FACING, getFacing(var1)).set(ENABLED, isEnabled(var1));
     }
 
     @Environment(EnvType.CLIENT)

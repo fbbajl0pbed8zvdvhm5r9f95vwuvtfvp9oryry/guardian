@@ -244,6 +244,10 @@ public abstract class World implements WorldView {
             return false;
         }
 
+        if (!this.isClient && this.data.getGeneratorType() == WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
+            return false;
+        }
+
         WorldChunk var5 = this.getChunk(var1);
         Block var6 = Blocks.AIR;
         if ((var4 & 1) != 0) {
@@ -275,6 +279,10 @@ public abstract class World implements WorldView {
 
     public boolean setBlockState(BlockPos var1, BlockState var2, int var3) {
         if (!this.contains(var1)) {
+            return false;
+        }
+
+        if (!this.isClient && this.data.getGeneratorType() == WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
             return false;
         }
 
@@ -327,7 +335,7 @@ public abstract class World implements WorldView {
         }
 
         int var4 = this.getBlockMetadata(var1);
-        BlockState var5 = var3.getStateFromMetadata(this, var1, var4);
+        BlockState var5 = var3.getStateFromMetadata(var4);
         this.doEvent(2001, var1, Block.getId(var3) + (var4 << 12));
         if (var2) {
             var3.dropItems(this, var1, var5, 0);
@@ -351,7 +359,9 @@ public abstract class World implements WorldView {
     }
 
     public void onBlockChanged(BlockPos var1, Block var2) {
-        this.updateNeighbors(var1, var2);
+        if (this.data.getGeneratorType() != WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
+            this.updateNeighbors(var1, var2);
+        }
     }
 
     public void onHeightMapChanged(int var1, int var2, int var3, int var4) {
@@ -647,7 +657,7 @@ public abstract class World implements WorldView {
     @Override
     public BlockState getBlockState(BlockPos var1) {
         if (!this.contains(var1)) {
-            return Blocks.AIR.getStateFromMetadata(this, var1, 0);
+            return Blocks.AIR.getStateFromMetadata(0);
         }
 
         WorldChunk var2 = this.getChunk(var1);
@@ -930,7 +940,7 @@ public abstract class World implements WorldView {
 
                         BlockState var16;
                         if (!this.getWorldBorder().contains(var13) && var15) {
-                            var16 = Blocks.STONE.stateDefinition().any();
+                            var16 = Blocks.STONE.defaultState();
                         } else {
                             var16 = this.getBlockState(var13);
                         }
@@ -999,7 +1009,7 @@ public abstract class World implements WorldView {
                         if (var9 >= -30000000 && var9 < 30000000 && var10 >= -30000000 && var10 < 30000000) {
                             var12 = this.getBlockState(var13);
                         } else {
-                            var12 = Blocks.BEDROCK.stateDefinition().any();
+                            var12 = Blocks.BEDROCK.defaultState();
                         }
 
                         var12.getBlock().addCollisions(this, var13, var12, var1, var2, null);
@@ -2276,7 +2286,7 @@ public abstract class World implements WorldView {
 
     public boolean canPlace(Block var1, BlockPos var2, boolean var3, Direction var4, Entity var5, ItemStack var6) {
         Block var7 = this.getBlock(var2);
-        Box var8 = var3 ? null : var1.getCollisionShape(this, var2, var1.stateDefinition().any());
+        Box var8 = var3 ? null : var1.getCollisionShape(this, var2, var1.defaultState());
         if (var8 != null && !this.isUnobstructed(var8, var5)) {
             return false;
         } else {
@@ -2507,10 +2517,6 @@ public abstract class World implements WorldView {
     }
 
     public WorldData getData() {
-        if (this.data == null) {
-            System.out.println("oh nooooo");
-        }
-
         return this.data;
     }
 

@@ -19,6 +19,7 @@ public class GameRules {
         this.add("logAdminCommands", "true");
         this.add("showDeathMessages", "true");
         this.add("randomTickSpeed", "3");
+        this.add("sendCommandFeedback", "true");
     }
 
     public void add(String var1, String var2) {

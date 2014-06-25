@@ -3,7 +3,7 @@ package net.minecraft.client.render.entity;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureUtil;
 import net.minecraft.client.resource.Identifier;
@@ -74,10 +74,10 @@ public class ItemEntityRenderer extends EntityRenderer {
         this.random.setSeed(187L);
         this.bindTexture(var1);
         TextureUtil.updateTextureFilter(false, false);
-        GL11.glEnable(32826);
-        GL11.glAlphaFunc(516, 0.1F);
-        GL11.glEnable(3042);
-        GLX.blendFuncSeparate(770, 771, 1, 0);
+        GlStateManager.enableRescaleNormal();
+        GlStateManager.alphaFunc(516, 0.1F);
+        GlStateManager.enableBlend();
+        GlStateManager.blendFuncSeparate(770, 771, 1, 0);
         GL11.glPushMatrix();
         BakedModel var11 = this.itemRenderer.getModelShaper().getModel(var10);
         int var12 = this.applyItemBobbing(var1, var2, var4, var6, var9, var11);
@@ -102,8 +102,8 @@ public class ItemEntityRenderer extends EntityRenderer {
         }
 
         GL11.glPopMatrix();
-        GL11.glDisable(32826);
-        GL11.glDisable(3042);
+        GlStateManager.disableRescaleNormal();
+        GlStateManager.disableBlend();
         this.bindTexture(var1);
         TextureUtil.resetTextureFilter();
     }

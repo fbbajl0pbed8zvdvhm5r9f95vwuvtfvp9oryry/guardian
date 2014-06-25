@@ -2,13 +2,13 @@ package net.minecraft.client.entity.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class FootstepParticle extends Particle {
@@ -34,15 +34,15 @@ public class FootstepParticle extends Particle {
         }
 
         var10 *= 0.2F;
-        GL11.glDisable(2896);
+        GlStateManager.disableLighting();
         float var11 = 0.125F;
         float var12 = (float)(this.x - lerpCameraX);
         float var13 = (float)(this.y - lerpCameraY);
         float var14 = (float)(this.z - lerpCameraZ);
         float var15 = this.world.getBrightness(new BlockPos(this));
         this.textureManager.bind(FOOTPRINT_LOCATION);
-        GL11.glEnable(3042);
-        GL11.glBlendFunc(770, 771);
+        GlStateManager.enableBlend();
+        GlStateManager.blendFunc(770, 771);
         var1.begin();
         var1.color(var15, var15, var15, var10);
         var1.vertex(var12 - var11, var13, var14 + var11, 0.0, 1.0);
@@ -50,8 +50,8 @@ public class FootstepParticle extends Particle {
         var1.vertex(var12 + var11, var13, var14 - var11, 1.0, 0.0);
         var1.vertex(var12 - var11, var13, var14 - var11, 0.0, 0.0);
         var1.end();
-        GL11.glDisable(3042);
-        GL11.glEnable(2896);
+        GlStateManager.disableBlend();
+        GlStateManager.enableLighting();
     }
 
     @Override

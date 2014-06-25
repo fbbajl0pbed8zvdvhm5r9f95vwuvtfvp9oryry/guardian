@@ -9,6 +9,7 @@ import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.world.OverworldGeneratorOptionsWidget__Controller;
 import net.minecraft.client.render.TextRenderer;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
@@ -411,7 +412,7 @@ public class TextFieldWidget extends GuiElement {
 
         Tesselator var7 = Tesselator.INSTANCE;
         GL11.glColor4f(0.0F, 0.0F, 255.0F, 255.0F);
-        GL11.glDisable(3553);
+        GlStateManager.disableTexture();
         GL11.glEnable(3058);
         GL11.glLogicOp(5387);
         var7.begin();
@@ -421,7 +422,7 @@ public class TextFieldWidget extends GuiElement {
         var7.vertex(var1, var2, 0.0);
         var7.end();
         GL11.glDisable(3058);
-        GL11.glEnable(3553);
+        GlStateManager.enableTexture();
     }
 
     public void setMaxLength(int var1) {

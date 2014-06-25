@@ -20,7 +20,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class EnderChestBlock extends BlockWithBlockEntity {
     public static final DirectionProperty FACING = DirectionProperty.of("facing", Direction__Plane.HORIZONTAL);
@@ -121,8 +120,8 @@ public class EnderChestBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(FACING, Direction.byId(var3));
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(FACING, Direction.byId(var1));
     }
 
     @Override

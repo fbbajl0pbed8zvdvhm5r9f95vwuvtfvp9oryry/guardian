@@ -21,14 +21,15 @@ public interface WorldView {
 
     int getBlockMetadata(BlockPos blockPos);
 
+    @Environment(EnvType.CLIENT)
     boolean isAir(BlockPos blockPos);
-
-    int getDirectSignal(BlockPos blockPos, Direction direction);
 
     @Environment(EnvType.CLIENT)
     Biome getBiome(BlockPos blockPos);
 
     @Environment(EnvType.CLIENT)
     boolean isEmpty();
+
+    int getDirectSignal(BlockPos blockPos, Direction direction);
 }
 

@@ -1,6 +1,8 @@
 package net.minecraft.block;
 
-public enum QuartzBlock__Variant {
+import net.minecraft.util.StringSerializable;
+
+public enum QuartzBlock__Variant implements StringSerializable {
     DEFAULT(0, "default", "default"),
     CHISELED(1, "chiseled", "chiseled"),
     LINES_Y(2, "lines_y", "lines"),
@@ -33,6 +35,11 @@ public enum QuartzBlock__Variant {
         }
 
         return BY_ID[var0];
+    }
+
+    @Override
+    public String serializeToString() {
+        return this.key;
     }
 
     static {

@@ -20,6 +20,11 @@ public class JsonUtils {
         return !var0.isJsonPrimitive() ? false : var0.getAsJsonPrimitive().isString();
     }
 
+    @Environment(EnvType.CLIENT)
+    public static boolean hasBoolean(JsonObject var0, String var1) {
+        return !hasJsonPrimitive(var0, var1) ? false : var0.getAsJsonPrimitive(var1).isBoolean();
+    }
+
     public static boolean hasJsonArray(JsonObject var0, String var1) {
         return !hasElement(var0, var1) ? false : var0.get(var1).isJsonArray();
     }

@@ -30,6 +30,7 @@ import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.pipeline.RenderTarget;
 import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.client.render.shaders.ProgramManager;
@@ -139,7 +140,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         this.textureManager.bind(WORLD_BORDER_LOCATION);
         GL11.glTexParameteri(3553, 10242, 10497);
         GL11.glTexParameteri(3553, 10243, 10497);
-        GL11.glBindTexture(3553, 0);
+        GlStateManager.bindTexture(0);
         this.reloadMiningProgressTextures();
         byte var2 = 34;
         byte var3 = 16;
@@ -242,10 +243,10 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
     public void renderEntityOutlines() {
         if (this.shouldRenderEntityOutlines()) {
-            GL11.glEnable(3042);
-            GLX.blendFuncSeparate(770, 771, 0, 1);
+            GlStateManager.enableBlend();
+            GlStateManager.blendFuncSeparate(770, 771, 0, 1);
             this.entityOutlineRenderTarget.draw(this.minecraft.width, this.minecraft.height, false);
-            GL11.glDisable(3042);
+            GlStateManager.disableBlend();
         }
     }
 
@@ -444,8 +445,8 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             }
 
             if (this.shouldRenderEntityOutlines()) {
-                GL11.glDepthFunc(519);
-                GL11.glDisable(2912);
+                GlStateManager.depthFunc(519);
+                GlStateManager.disableFog();
                 this.entityOutlineRenderTarget.clear();
                 this.entityOutlineRenderTarget.bindWrite(false);
                 this.world.profiler.swap("entityOutlines");
@@ -465,14 +466,14 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
                 this.entityRenderDispatcher.setSolidRender(false);
                 Lighting.turnOn();
-                GL11.glDepthMask(false);
+                GlStateManager.depthMask(false);
                 this.entityOutline.process(var3);
-                GL11.glDepthMask(true);
+                GlStateManager.depthMask(true);
                 this.minecraft.getRenderTarget().bindWrite(false);
-                GL11.glEnable(2912);
-                GL11.glDepthFunc(515);
-                GL11.glEnable(2929);
-                GL11.glEnable(3008);
+                GlStateManager.enableFog();
+                GlStateManager.depthFunc(515);
+                GlStateManager.enableDepthTest();
+                GlStateManager.enableAlphaTest();
             }
 
             this.world.profiler.swap("entities");
@@ -683,12 +684,12 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                     var26 = this.sortedChunks.length;
                 }
 
-                GL11.glDisable(3553);
-                GL11.glDisable(2896);
-                GL11.glDisable(3008);
-                GL11.glDisable(2912);
+                GlStateManager.disableTexture();
+                GlStateManager.disableLighting();
+                GlStateManager.disableAlphaTest();
+                GlStateManager.disableFog();
                 GL11.glColorMask(false, false, false, false);
-                GL11.glDepthMask(false);
+                GlStateManager.depthMask(false);
                 this.world.profiler.push("check");
                 this.checkOcclusionQueries(var25, var26);
                 this.world.profiler.pop();
@@ -736,10 +737,10 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
                 GL11.glPopMatrix();
                 GL11.glColorMask(true, true, true, true);
-                GL11.glDepthMask(true);
-                GL11.glEnable(3553);
-                GL11.glEnable(3008);
-                GL11.glEnable(2912);
+                GlStateManager.depthMask(true);
+                GlStateManager.enableTexture();
+                GlStateManager.enableAlphaTest();
+                GlStateManager.enableFog();
                 this.world.profiler.swap("render");
                 var41 += this.renderChunks(var25, var26, var2, var3);
             } while (var26 < this.sortedChunks.length);
@@ -867,12 +868,12 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
     }
 
     private void renderEndSky(float var1) {
-        GL11.glDisable(2912);
-        GL11.glDisable(3008);
-        GL11.glEnable(3042);
-        GLX.blendFuncSeparate(770, 771, 1, 0);
+        GlStateManager.disableFog();
+        GlStateManager.disableAlphaTest();
+        GlStateManager.enableBlend();
+        GlStateManager.blendFuncSeparate(770, 771, 1, 0);
         Lighting.turnOff();
-        GL11.glDepthMask(false);
+        GlStateManager.depthMask(false);
         this.textureManager.bind(END_SKY_LOCATION);
         Tesselator var2 = Tesselator.INSTANCE;
 
@@ -908,16 +909,16 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             GL11.glPopMatrix();
         }
 
-        GL11.glDepthMask(true);
-        GL11.glEnable(3553);
-        GL11.glEnable(3008);
+        GlStateManager.depthMask(true);
+        GlStateManager.enableTexture();
+        GlStateManager.enableAlphaTest();
     }
 
     public void renderSky(float var1, int var2) {
         if (this.minecraft.world.dimension.getId() == 1) {
             this.renderEndSky(var1);
         } else if (this.minecraft.world.dimension.isNatural()) {
-            GL11.glDisable(3553);
+            GlStateManager.disableTexture();
             Vec3d var3 = this.world.getSkyColor(this.minecraft.getCamera(), var1);
             float var4 = (float)var3.x;
             float var5 = (float)var3.y;
@@ -933,19 +934,19 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
             GL11.glColor3f(var4, var5, var6);
             Tesselator var22 = Tesselator.INSTANCE;
-            GL11.glDepthMask(false);
-            GL11.glEnable(2912);
+            GlStateManager.depthMask(false);
+            GlStateManager.enableFog();
             GL11.glColor3f(var4, var5, var6);
             GL11.glCallList(this.lightSkyGlList);
-            GL11.glDisable(2912);
-            GL11.glDisable(3008);
-            GL11.glEnable(3042);
-            GLX.blendFuncSeparate(770, 771, 1, 0);
+            GlStateManager.disableFog();
+            GlStateManager.disableAlphaTest();
+            GlStateManager.enableBlend();
+            GlStateManager.blendFuncSeparate(770, 771, 1, 0);
             Lighting.turnOff();
             float[] var23 = this.world.dimension.getSunriseColor(this.world.getTimeOfDay(var1), var1);
             if (var23 != null) {
-                GL11.glDisable(3553);
-                GL11.glShadeModel(7425);
+                GlStateManager.disableTexture();
+                GlStateManager.shadeModel(7425);
                 GL11.glPushMatrix();
                 GL11.glRotatef(90.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(MathHelper.sin(this.world.getSunAngle(var1)) < 0.0F ? 180.0F : 0.0F, 0.0F, 0.0F, 1.0F);
@@ -977,11 +978,11 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
                 var22.end();
                 GL11.glPopMatrix();
-                GL11.glShadeModel(7424);
+                GlStateManager.shadeModel(7424);
             }
 
-            GL11.glEnable(3553);
-            GLX.blendFuncSeparate(770, 1, 1, 0);
+            GlStateManager.enableTexture();
+            GlStateManager.blendFuncSeparate(770, 1, 1, 0);
             GL11.glPushMatrix();
             float var25 = 1.0F - this.world.getRain(var1);
             float var27 = 0.0F;
@@ -1014,7 +1015,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             var22.vertex(var34, -100.0, -var34, var17, var18);
             var22.vertex(-var34, -100.0, -var34, var19, var18);
             var22.end();
-            GL11.glDisable(3553);
+            GlStateManager.disableTexture();
             float var21 = this.world.getStarBrightness(var1) * var25;
             if (var21 > 0.0F) {
                 GL11.glColor4f(var21, var21, var21, var21);
@@ -1022,11 +1023,11 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             }
 
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            GL11.glDisable(3042);
-            GL11.glEnable(3008);
-            GL11.glEnable(2912);
+            GlStateManager.disableBlend();
+            GlStateManager.enableAlphaTest();
+            GlStateManager.enableFog();
             GL11.glPopMatrix();
-            GL11.glDisable(3553);
+            GlStateManager.disableTexture();
             GL11.glColor3f(0.0F, 0.0F, 0.0F);
             double var26 = this.minecraft.player.getEyePosition(var1).y - this.world.getHorizonHeight();
             if (var26 < 0.0) {
@@ -1073,8 +1074,8 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             GL11.glTranslatef(0.0F, -((float)(var26 - 16.0)), 0.0F);
             GL11.glCallList(this.darkSkyGlList);
             GL11.glPopMatrix();
-            GL11.glEnable(3553);
-            GL11.glDepthMask(true);
+            GlStateManager.enableTexture();
+            GlStateManager.depthMask(true);
         }
     }
 
@@ -1083,14 +1084,14 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             if (this.minecraft.options.fancyGraphics) {
                 this.renderFancyClouds(var1, var2);
             } else {
-                GL11.glDisable(2884);
+                GlStateManager.disableCull();
                 float var3 = (float)(this.minecraft.getCamera().prevY + (this.minecraft.getCamera().y - this.minecraft.getCamera().prevY) * var1);
                 byte var4 = 32;
                 int var5 = 256 / var4;
                 Tesselator var6 = Tesselator.INSTANCE;
                 this.textureManager.bind(CLOUDS_LOCATION);
-                GL11.glEnable(3042);
-                GLX.blendFuncSeparate(770, 771, 1, 0);
+                GlStateManager.enableBlend();
+                GlStateManager.blendFuncSeparate(770, 771, 1, 0);
                 Vec3d var7 = this.world.getCloudColor(var1);
                 float var8 = (float)var7.x;
                 float var9 = (float)var7.y;
@@ -1129,8 +1130,8 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
                 var6.end();
                 GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-                GL11.glDisable(3042);
-                GL11.glEnable(2884);
+                GlStateManager.disableBlend();
+                GlStateManager.enableCull();
             }
         }
     }
@@ -1140,7 +1141,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
     }
 
     private void renderFancyClouds(float var1, int var2) {
-        GL11.glDisable(2884);
+        GlStateManager.disableCull();
         float var3 = (float)(this.minecraft.getCamera().prevY + (this.minecraft.getCamera().y - this.minecraft.getCamera().prevY) * var1);
         Tesselator var4 = Tesselator.INSTANCE;
         float var5 = 12.0F;
@@ -1154,8 +1155,8 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         var9 -= var14 * 2048;
         var11 -= var15 * 2048;
         this.textureManager.bind(CLOUDS_LOCATION);
-        GL11.glEnable(3042);
-        GLX.blendFuncSeparate(770, 771, 1, 0);
+        GlStateManager.enableBlend();
+        GlStateManager.blendFuncSeparate(770, 771, 1, 0);
         Vec3d var16 = this.world.getCloudColor(var1);
         float var17 = (float)var16.x;
         float var18 = (float)var16.y;
@@ -1376,8 +1377,8 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         }
 
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glDisable(3042);
-        GL11.glEnable(2884);
+        GlStateManager.disableBlend();
+        GlStateManager.enableCull();
     }
 
     public void compileChunksUntil(long var1, Entity var3) {
@@ -1442,10 +1443,10 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             double var9 = var1.prevX + (var1.x - var1.prevX) * var2;
             double var11 = var1.prevY + (var1.y - var1.prevY) * var2;
             double var13 = var1.prevZ + (var1.z - var1.prevZ) * var2;
-            GL11.glEnable(3042);
-            GLX.blendFuncSeparate(770, 1, 1, 0);
+            GlStateManager.enableBlend();
+            GlStateManager.blendFuncSeparate(770, 1, 1, 0);
             this.textureManager.bind(WORLD_BORDER_LOCATION);
-            GL11.glDepthMask(false);
+            GlStateManager.depthMask(false);
             GL11.glPushMatrix();
             int var15 = var4.getStatus().getColor();
             float var16 = (var15 >> 16 & 0xFF) / 255.0F;
@@ -1454,9 +1455,9 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             GL11.glColor4f(var16, var17, var18, (float)var7);
             GL11.glPolygonOffset(-3.0F, -3.0F);
             GL11.glEnable(32823);
-            GL11.glAlphaFunc(516, 0.1F);
-            GL11.glEnable(3008);
-            GL11.glDisable(2884);
+            GlStateManager.alphaFunc(516, 0.1F);
+            GlStateManager.enableAlphaTest();
+            GlStateManager.disableCull();
             float var19 = (float)(Minecraft.getTime() % 3000L) / 3000.0F;
             float var20 = 0.0F;
             float var21 = 0.0F;
@@ -1526,14 +1527,14 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
             var3.end();
             var3.offset(0.0, 0.0, 0.0);
-            GL11.glEnable(2884);
-            GL11.glDisable(3008);
+            GlStateManager.enableCull();
+            GlStateManager.disableAlphaTest();
             GL11.glPolygonOffset(0.0F, 0.0F);
             GL11.glDisable(32823);
-            GL11.glEnable(3008);
-            GL11.glDisable(3042);
+            GlStateManager.enableAlphaTest();
+            GlStateManager.disableBlend();
             GL11.glPopMatrix();
-            GL11.glDepthMask(true);
+            GlStateManager.depthMask(true);
         }
     }
 
@@ -1542,14 +1543,14 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         double var6 = var2.prevY + (var2.y - var2.prevY) * var3;
         double var8 = var2.prevZ + (var2.z - var2.prevZ) * var3;
         if (!this.miningProgress.isEmpty()) {
-            GLX.blendFuncSeparate(774, 768, 1, 0);
+            GlStateManager.blendFuncSeparate(774, 768, 1, 0);
             this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 0.5F);
             GL11.glPushMatrix();
             GL11.glPolygonOffset(-3.0F, -3.0F);
             GL11.glEnable(32823);
-            GL11.glAlphaFunc(516, 0.1F);
-            GL11.glEnable(3008);
+            GlStateManager.alphaFunc(516, 0.1F);
+            GlStateManager.enableAlphaTest();
             var1.begin();
             var1.format(DefaultVertexFormat.BLOCK);
             var1.offset(-var4, -var6, -var8);
@@ -1577,23 +1578,23 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
             var1.end();
             var1.offset(0.0, 0.0, 0.0);
-            GL11.glDisable(3008);
+            GlStateManager.disableAlphaTest();
             GL11.glPolygonOffset(0.0F, 0.0F);
             GL11.glDisable(32823);
-            GL11.glEnable(3008);
-            GL11.glDepthMask(true);
+            GlStateManager.enableAlphaTest();
+            GlStateManager.depthMask(true);
             GL11.glPopMatrix();
         }
     }
 
     public void renderBlockOutline(PlayerEntity var1, HitResult var2, int var3, float var4) {
         if (var3 == 0 && var2.type == HitResult__Type.BLOCK) {
-            GL11.glEnable(3042);
-            GLX.blendFuncSeparate(770, 771, 1, 0);
+            GlStateManager.enableBlend();
+            GlStateManager.blendFuncSeparate(770, 771, 1, 0);
             GL11.glColor4f(0.0F, 0.0F, 0.0F, 0.4F);
             GL11.glLineWidth(2.0F);
-            GL11.glDisable(3553);
-            GL11.glDepthMask(false);
+            GlStateManager.disableTexture();
+            GlStateManager.depthMask(false);
             float var5 = 0.002F;
             BlockPos var6 = var2.getPos();
             Block var7 = this.world.getBlock(var6);
@@ -1605,9 +1606,9 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 renderOutline(var7.getOutlineShape(this.world, var6).grown(var5, var5, var5).moved(-var8, -var10, -var12), -1);
             }
 
-            GL11.glDepthMask(true);
-            GL11.glEnable(3553);
-            GL11.glDisable(3042);
+            GlStateManager.depthMask(true);
+            GlStateManager.enableTexture();
+            GlStateManager.disableBlend();
         }
     }
 

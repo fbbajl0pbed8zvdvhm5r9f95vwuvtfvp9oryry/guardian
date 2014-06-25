@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
@@ -159,7 +160,7 @@ public class EnderDragonModel extends Model {
         this.body.render(var7);
 
         for (int var32 = 0; var32 < 2; var32++) {
-            GL11.glEnable(2884);
+            GlStateManager.enableCull();
             float var34 = var9 * (float) Math.PI * 2.0F;
             this.wing.rotationX = 0.125F - (float)Math.cos(var34) * 0.2F;
             this.wing.rotationY = 0.25F;
@@ -176,13 +177,13 @@ public class EnderDragonModel extends Model {
             this.rearLeg.render(var7);
             GL11.glScalef(-1.0F, 1.0F, 1.0F);
             if (var32 == 0) {
-                GL11.glCullFace(1028);
+                GlStateManager.cullFace(1028);
             }
         }
 
         GL11.glPopMatrix();
-        GL11.glCullFace(1029);
-        GL11.glDisable(2884);
+        GlStateManager.cullFace(1029);
+        GlStateManager.disableCull();
         float var33 = -((float)Math.sin(var9 * (float) Math.PI * 2.0F)) * 0.0F;
         var18 = var9 * (float) Math.PI * 2.0F;
         var11 = 10.0F;

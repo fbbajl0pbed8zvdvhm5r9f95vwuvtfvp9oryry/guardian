@@ -10,7 +10,6 @@ import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.block.state.property.Property;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class RailBlock extends AbstractRailBlock {
     private static final List MODEL_VARIANTS = Lists.newArrayList(
@@ -24,7 +23,7 @@ public class RailBlock extends AbstractRailBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return MODEL_VARIANTS;
     }
 
@@ -41,8 +40,8 @@ public class RailBlock extends AbstractRailBlock {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(SHAPE, AbstractRailBlock__Shape.byId(var3));
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(SHAPE, AbstractRailBlock__Shape.byId(var1));
     }
 
     @Override

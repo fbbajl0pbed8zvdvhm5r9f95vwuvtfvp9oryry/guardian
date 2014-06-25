@@ -11,6 +11,7 @@ import net.minecraft.world.WorldView;
 @Environment(EnvType.CLIENT)
 class BlockRenderDispatcher__DoorModelProvider extends BlockRenderDispatcher__BuiltInBlockModelProvider {
     public BlockRenderDispatcher__DoorModelProvider(Block var1) {
+        super(null);
         String var2 = Block.REGISTRY.getKey(var1);
         this.models.add(new ModelIdentifier(var2, "bottom_lh_closed_east"));
         this.models.add(new ModelIdentifier(var2, "bottom_lh_closed_south"));

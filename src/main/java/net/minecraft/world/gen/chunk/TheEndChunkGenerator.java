@@ -6,12 +6,14 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FallingBlock;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.chunk.BlockStateStorage;
 import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.noise.PerlinNoise;
@@ -42,7 +44,7 @@ public class TheEndChunkGenerator implements ChunkSource {
         this.depthNoise = new PerlinNoise(this.random, 16);
     }
 
-    public void buildTerrain(int var1, int var2, Block[] var3) {
+    public void buildTerrain(int var1, int var2, BlockStateStorage var3) {
         byte var4 = 2;
         int var5 = var4 + 1;
         byte var6 = 33;
@@ -82,7 +84,7 @@ public class TheEndChunkGenerator implements ChunkSource {
                                     var50 = Blocks.END_STONE;
                                 }
 
-                                var3[var41] = var50;
+                                var3.set(var41, var50);
                                 var41 += var42;
                                 var45 += var47;
                             }
@@ -101,35 +103,34 @@ public class TheEndChunkGenerator implements ChunkSource {
         }
     }
 
-    public void buildSurfaces(Block[] var1) {
+    public void buildSurfaces(BlockStateStorage var1) {
         for (int var2 = 0; var2 < 16; var2++) {
             for (int var3 = 0; var3 < 16; var3++) {
                 byte var4 = 1;
                 int var5 = -1;
-                Block var6 = Blocks.END_STONE;
-                Block var7 = Blocks.END_STONE;
+                BlockState var6 = Blocks.END_STONE.defaultState();
+                BlockState var7 = Blocks.END_STONE.defaultState();
 
                 for (int var8 = 127; var8 >= 0; var8--) {
-                    int var9 = (var3 * 16 + var2) * 128 + var8;
-                    Block var10 = var1[var9];
-                    if (var10 == null || var10.getMaterial() == Material.AIR) {
+                    BlockState var9 = var1.get(var2, var8, var3);
+                    if (var9.getBlock().getMaterial() == Material.AIR) {
                         var5 = -1;
-                    } else if (var10 == Blocks.STONE) {
+                    } else if (var9.getBlock() == Blocks.STONE) {
                         if (var5 == -1) {
                             if (var4 <= 0) {
-                                var6 = null;
-                                var7 = Blocks.END_STONE;
+                                var6 = Blocks.AIR.defaultState();
+                                var7 = Blocks.END_STONE.defaultState();
                             }
 
                             var5 = var4;
                             if (var8 >= 0) {
-                                var1[var9] = var6;
+                                var1.set(var2, var8, var3, var6);
                             } else {
-                                var1[var9] = var7;
+                                var1.set(var2, var8, var3, var7);
                             }
                         } else if (var5 > 0) {
                             var5--;
-                            var1[var9] = var7;
+                            var1.set(var2, var8, var3, var7);
                         }
                     }
                 }
@@ -145,7 +146,7 @@ public class TheEndChunkGenerator implements ChunkSource {
     @Override
     public WorldChunk getChunk(int var1, int var2) {
         this.random.setSeed(var1 * 341873128712L + var2 * 132897987541L);
-        Block[] var3 = new Block[32768];
+        BlockStateStorage var3 = new BlockStateStorage();
         this.biomes = this.world.getBiomeSource().getBiomes(this.biomes, var1 * 16, var2 * 16, 16, 16);
         this.buildTerrain(var1, var2, var3);
         this.buildSurfaces(var3);

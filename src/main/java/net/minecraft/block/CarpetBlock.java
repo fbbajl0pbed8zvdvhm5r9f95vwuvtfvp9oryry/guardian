@@ -135,8 +135,8 @@ public class CarpetBlock extends Block {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(COLOR, DyeColor.byId(var3));
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(COLOR, DyeColor.byId(var1));
     }
 
     @Environment(EnvType.CLIENT)

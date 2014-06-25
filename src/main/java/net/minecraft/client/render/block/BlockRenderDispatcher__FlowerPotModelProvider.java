@@ -17,6 +17,7 @@ import net.minecraft.world.WorldView;
 @Environment(EnvType.CLIENT)
 class BlockRenderDispatcher__FlowerPotModelProvider extends BlockRenderDispatcher__BuiltInBlockModelProvider {
     public BlockRenderDispatcher__FlowerPotModelProvider() {
+        super(null);
         this.models.add(new ModelIdentifier("flower_pot", "empty"));
         this.models.add(new ModelIdentifier("flower_pot", "rose"));
         this.models.add(new ModelIdentifier("flower_pot", "orchid"));

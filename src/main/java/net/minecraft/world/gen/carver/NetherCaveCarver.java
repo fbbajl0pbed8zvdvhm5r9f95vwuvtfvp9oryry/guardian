@@ -1,14 +1,15 @@
 package net.minecraft.world.gen.carver;
 
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.BlockStateStorage;
 import net.minecraft.world.gen.Generator;
 
 public class NetherCaveCarver extends Generator {
-    protected void carveRoom(long var1, int var3, int var4, Block[] var5, double var6, double var8, double var10) {
+    protected void carveRoom(long var1, int var3, int var4, BlockStateStorage var5, double var6, double var8, double var10) {
         this.carveTunnel(var1, var3, var4, var5, var6, var8, var10, 1.0F + this.random.nextFloat() * 6.0F, 0.0F, 0.0F, -1, -1, 0.5);
     }
 
@@ -16,7 +17,7 @@ public class NetherCaveCarver extends Generator {
         long var1,
         int var3,
         int var4,
-        Block[] var5,
+        BlockStateStorage var5,
         double var6,
         double var8,
         double var10,
@@ -37,10 +38,10 @@ public class NetherCaveCarver extends Generator {
             var16 = var26 - var25.nextInt(var26 / 4);
         }
 
-        boolean var56 = false;
+        boolean var55 = false;
         if (var15 == -1) {
             var15 = var16 / 2;
-            var56 = true;
+            var55 = true;
         }
 
         int var27 = var25.nextInt(var16 / 2) + var16 / 4;
@@ -66,7 +67,7 @@ public class NetherCaveCarver extends Generator {
             var23 *= 0.75F;
             var24 += (var25.nextFloat() - var25.nextFloat()) * var25.nextFloat() * 2.0F;
             var23 += (var25.nextFloat() - var25.nextFloat()) * var25.nextFloat() * 4.0F;
-            if (!var56 && var15 == var27 && var12 > 1.0F) {
+            if (!var55 && var15 == var27 && var12 > 1.0F) {
                 this.carveTunnel(
                     var25.nextLong(),
                     var3,
@@ -100,7 +101,7 @@ public class NetherCaveCarver extends Generator {
                 return;
             }
 
-            if (var56 || var25.nextInt(4) != 0) {
+            if (var55 || var25.nextInt(4) != 0) {
                 double var35 = var6 - var19;
                 double var37 = var10 - var21;
                 double var39 = var16 - var15;
@@ -113,79 +114,75 @@ public class NetherCaveCarver extends Generator {
                     && !(var10 < var21 - 16.0 - var29 * 2.0)
                     && !(var6 > var19 + 16.0 + var29 * 2.0)
                     && !(var10 > var21 + 16.0 + var29 * 2.0)) {
-                    int var57 = MathHelper.floor(var6 - var29) - var3 * 16 - 1;
+                    int var56 = MathHelper.floor(var6 - var29) - var3 * 16 - 1;
                     int var36 = MathHelper.floor(var6 + var29) - var3 * 16 + 1;
-                    int var58 = MathHelper.floor(var8 - var31) - 1;
+                    int var57 = MathHelper.floor(var8 - var31) - 1;
                     int var38 = MathHelper.floor(var8 + var31) + 1;
-                    int var59 = MathHelper.floor(var10 - var29) - var4 * 16 - 1;
+                    int var58 = MathHelper.floor(var10 - var29) - var4 * 16 - 1;
                     int var40 = MathHelper.floor(var10 + var29) - var4 * 16 + 1;
-                    if (var57 < 0) {
-                        var57 = 0;
+                    if (var56 < 0) {
+                        var56 = 0;
                     }
 
                     if (var36 > 16) {
                         var36 = 16;
                     }
 
-                    if (var58 < 1) {
-                        var58 = 1;
+                    if (var57 < 1) {
+                        var57 = 1;
                     }
 
                     if (var38 > 120) {
                         var38 = 120;
                     }
 
-                    if (var59 < 0) {
-                        var59 = 0;
+                    if (var58 < 0) {
+                        var58 = 0;
                     }
 
                     if (var40 > 16) {
                         var40 = 16;
                     }
 
-                    boolean var60 = false;
+                    boolean var59 = false;
 
-                    for (int var42 = var57; !var60 && var42 < var36; var42++) {
-                        for (int var43 = var59; !var60 && var43 < var40; var43++) {
-                            for (int var44 = var38 + 1; !var60 && var44 >= var58 - 1; var44--) {
-                                int var45 = (var42 * 16 + var43) * 128 + var44;
+                    for (int var42 = var56; !var59 && var42 < var36; var42++) {
+                        for (int var43 = var58; !var59 && var43 < var40; var43++) {
+                            for (int var44 = var38 + 1; !var59 && var44 >= var57 - 1; var44--) {
                                 if (var44 >= 0 && var44 < 128) {
-                                    Block var46 = var5[var45];
-                                    if (var46 == Blocks.FLOWING_LAVA || var46 == Blocks.LAVA) {
-                                        var60 = true;
+                                    BlockState var45 = var5.get(var42, var44, var43);
+                                    if (var45.getBlock() == Blocks.FLOWING_LAVA || var45.getBlock() == Blocks.LAVA) {
+                                        var59 = true;
                                     }
 
-                                    if (var44 != var58 - 1 && var42 != var57 && var42 != var36 - 1 && var43 != var59 && var43 != var40 - 1) {
-                                        var44 = var58;
+                                    if (var44 != var57 - 1 && var42 != var56 && var42 != var36 - 1 && var43 != var58 && var43 != var40 - 1) {
+                                        var44 = var57;
                                     }
                                 }
                             }
                         }
                     }
 
-                    if (!var60) {
-                        for (int var61 = var57; var61 < var36; var61++) {
-                            double var62 = (var61 + var3 * 16 + 0.5 - var6) / var29;
+                    if (!var59) {
+                        for (int var60 = var56; var60 < var36; var60++) {
+                            double var61 = (var60 + var3 * 16 + 0.5 - var6) / var29;
 
-                            for (int var63 = var59; var63 < var40; var63++) {
-                                double var64 = (var63 + var4 * 16 + 0.5 - var10) / var29;
-                                int var48 = (var61 * 16 + var63) * 128 + var38;
+                            for (int var62 = var58; var62 < var40; var62++) {
+                                double var46 = (var62 + var4 * 16 + 0.5 - var10) / var29;
 
-                                for (int var49 = var38 - 1; var49 >= var58; var49--) {
-                                    double var50 = (var49 + 0.5 - var8) / var31;
-                                    if (var50 > -0.7 && var62 * var62 + var50 * var50 + var64 * var64 < 1.0) {
-                                        Block var52 = var5[var48];
-                                        if (var52 == Blocks.NETHERRACK || var52 == Blocks.DIRT || var52 == Blocks.GRASS) {
-                                            var5[var48] = null;
+                                for (int var48 = var38; var48 > var57; var48--) {
+                                    double var49 = (var48 - 1 + 0.5 - var8) / var31;
+                                    if (var49 > -0.7 && var61 * var61 + var49 * var49 + var46 * var46 < 1.0) {
+                                        BlockState var51 = var5.get(var60, var48, var62);
+                                        if (var51.getBlock() == Blocks.NETHERRACK || var51.getBlock() == Blocks.DIRT || var51.getBlock() == Blocks.GRASS) {
+                                            var5.set(var60, var48, var62, Blocks.AIR.defaultState());
                                         }
                                     }
-
-                                    var48--;
                                 }
                             }
                         }
 
-                        if (var56) {
+                        if (var55) {
                             break;
                         }
                     }
@@ -197,7 +194,7 @@ public class NetherCaveCarver extends Generator {
     }
 
     @Override
-    protected void place(World var1, int var2, int var3, int var4, int var5, Block[] var6) {
+    protected void place(World var1, int var2, int var3, int var4, int var5, BlockStateStorage var6) {
         int var7 = this.random.nextInt(this.random.nextInt(this.random.nextInt(10) + 1) + 1);
         if (this.random.nextInt(5) != 0) {
             var7 = 0;

@@ -96,7 +96,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean init() {
-        LOGGER.info("Starting integrated minecraft server version 14w25b");
+        LOGGER.info("Starting integrated minecraft server version 14w26a");
         this.setOnlineMode(true);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
@@ -256,6 +256,10 @@ public class IntegratedServer extends MinecraftServer {
         for (ServerPlayerEntity var3 : Lists.newArrayList(this.getPlayerManager().players)) {
             this.getPlayerManager().remove(var3);
         }
+    }
+
+    public void resetInstance() {
+        this.setInstance();
     }
 
     public boolean isPublished() {

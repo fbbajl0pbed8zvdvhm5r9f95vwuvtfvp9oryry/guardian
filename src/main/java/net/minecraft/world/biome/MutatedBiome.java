@@ -4,9 +4,9 @@ import com.google.common.collect.Lists;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.BlockStateStorage;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
 
 public class MutatedBiome extends Biome {
@@ -43,8 +43,8 @@ public class MutatedBiome extends Biome {
     }
 
     @Override
-    public void prepareAndBuildSurfaces(World var1, Random var2, Block[] var3, byte[] var4, int var5, int var6, double var7) {
-        this.original.prepareAndBuildSurfaces(var1, var2, var3, var4, var5, var6, var7);
+    public void prepareAndBuildSurfaces(World var1, Random var2, BlockStateStorage var3, int var4, int var5, double var6) {
+        this.original.prepareAndBuildSurfaces(var1, var2, var3, var4, var5, var6);
     }
 
     @Override

@@ -25,6 +25,7 @@ import net.minecraft.client.realms.RealmsException;
 import net.minecraft.client.realms.gui.screen.OutdatedVersionScreen;
 import net.minecraft.client.realms.gui.screen.RealmsMainScreen;
 import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
@@ -250,7 +251,7 @@ public class TitleScreen extends Screen implements ConfirmationListener {
 
     private void openRealmsScreen() {
         Session var1 = this.minecraft.getSession();
-        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "14w25b", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "14w26a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             if (var2.clientOutdated()) {
@@ -299,11 +300,11 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GL11.glRotatef(180.0F, 1.0F, 0.0F, 0.0F);
         GL11.glRotatef(90.0F, 0.0F, 0.0F, 1.0F);
-        GL11.glEnable(3042);
-        GL11.glDisable(3008);
-        GL11.glDisable(2884);
-        GL11.glDepthMask(false);
-        GLX.blendFuncSeparate(770, 771, 1, 0);
+        GlStateManager.enableBlend();
+        GlStateManager.disableAlphaTest();
+        GlStateManager.disableCull();
+        GlStateManager.depthMask(false);
+        GlStateManager.blendFuncSeparate(770, 771, 1, 0);
         byte var5 = 8;
 
         for (int var6 = 0; var6 < var5 * var5; var6++) {
@@ -359,9 +360,9 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         GL11.glPopMatrix();
         GL11.glMatrixMode(5888);
         GL11.glPopMatrix();
-        GL11.glDepthMask(true);
-        GL11.glEnable(2884);
-        GL11.glEnable(2929);
+        GlStateManager.depthMask(true);
+        GlStateManager.enableCull();
+        GlStateManager.enableDepthTest();
     }
 
     private void drawBackgroundImage(float var1) {
@@ -369,12 +370,12 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         GL11.glTexParameteri(3553, 10241, 9729);
         GL11.glTexParameteri(3553, 10240, 9729);
         GL11.glCopyTexSubImage2D(3553, 0, 0, 0, 0, 0, 256, 256);
-        GL11.glEnable(3042);
-        GLX.blendFuncSeparate(770, 771, 1, 0);
+        GlStateManager.enableBlend();
+        GlStateManager.blendFuncSeparate(770, 771, 1, 0);
         GL11.glColorMask(true, true, true, false);
         Tesselator var2 = Tesselator.INSTANCE;
         var2.begin();
-        GL11.glDisable(3008);
+        GlStateManager.disableAlphaTest();
         byte var3 = 3;
 
         for (int var4 = 0; var4 < var3; var4++) {
@@ -389,7 +390,7 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         }
 
         var2.end();
-        GL11.glEnable(3008);
+        GlStateManager.enableAlphaTest();
         GL11.glColorMask(true, true, true, true);
     }
 
@@ -423,9 +424,9 @@ public class TitleScreen extends Screen implements ConfirmationListener {
 
     @Override
     public void render(int var1, int var2, float var3) {
-        GL11.glDisable(3008);
+        GlStateManager.disableAlphaTest();
         this.drawBackground(var1, var2, var3);
-        GL11.glEnable(3008);
+        GlStateManager.enableAlphaTest();
         Tesselator var4 = Tesselator.INSTANCE;
         short var5 = 274;
         int var6 = this.width / 2 - var5 / 2;
@@ -454,7 +455,7 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         GL11.glScalef(var8, var8, var8);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GL11.glPopMatrix();
-        String var9 = "Minecraft 14w25b";
+        String var9 = "Minecraft 14w26a";
         if (this.minecraft.isDemo()) {
             var9 = var9 + " Demo";
         }

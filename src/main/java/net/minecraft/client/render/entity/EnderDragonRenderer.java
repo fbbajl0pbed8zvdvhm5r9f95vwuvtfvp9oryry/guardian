@@ -6,6 +6,7 @@ import net.minecraft.client.gui.BossBar;
 import net.minecraft.client.render.entity.layer.EnderDragonDeathLayer;
 import net.minecraft.client.render.entity.layer.EnderDragonEyesLayer;
 import net.minecraft.client.render.model.entity.EnderDragonModel;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
@@ -46,27 +47,27 @@ public class EnderDragonRenderer extends MobRenderer {
     protected void renderModel(EnderDragonEntity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
         if (var1.ticksSinceDeath > 0) {
             float var8 = var1.ticksSinceDeath / 200.0F;
-            GL11.glDepthFunc(515);
-            GL11.glEnable(3008);
-            GL11.glAlphaFunc(516, var8);
+            GlStateManager.depthFunc(515);
+            GlStateManager.enableAlphaTest();
+            GlStateManager.alphaFunc(516, var8);
             this.bindTexture(DRAGON_EXPLODING_LOCATION);
             this.model.render(var1, var2, var3, var4, var5, var6, var7);
-            GL11.glAlphaFunc(516, 0.1F);
-            GL11.glDepthFunc(514);
+            GlStateManager.alphaFunc(516, 0.1F);
+            GlStateManager.depthFunc(514);
         }
 
         this.bindTexture(var1);
         this.model.render(var1, var2, var3, var4, var5, var6, var7);
         if (var1.damagedTimer > 0) {
-            GL11.glDepthFunc(514);
-            GL11.glDisable(3553);
-            GL11.glEnable(3042);
-            GL11.glBlendFunc(770, 771);
+            GlStateManager.depthFunc(514);
+            GlStateManager.disableTexture();
+            GlStateManager.enableBlend();
+            GlStateManager.blendFunc(770, 771);
             GL11.glColor4f(1.0F, 0.0F, 0.0F, 0.5F);
             this.model.render(var1, var2, var3, var4, var5, var6, var7);
-            GL11.glEnable(3553);
-            GL11.glDisable(3042);
-            GL11.glDepthFunc(515);
+            GlStateManager.enableTexture();
+            GlStateManager.disableBlend();
+            GlStateManager.depthFunc(515);
         }
     }
 
@@ -93,9 +94,9 @@ public class EnderDragonRenderer extends MobRenderer {
         GL11.glRotatef((float)(-Math.atan2(var14, var12)) * 180.0F / (float) Math.PI - 90.0F, 1.0F, 0.0F, 0.0F);
         Tesselator var16 = Tesselator.INSTANCE;
         Lighting.turnOff();
-        GL11.glDisable(2884);
+        GlStateManager.disableCull();
         this.bindTexture(ENDER_CRYSTAL_BEAM_LOCATION);
-        GL11.glShadeModel(7425);
+        GlStateManager.shadeModel(7425);
         float var17 = 0.0F - (var1.ticks + var8) * 0.01F;
         float var18 = MathHelper.sqrt(var11 * var11 + var12 * var12 + var13 * var13) / 32.0F - (var1.ticks + var8) * 0.01F;
         var16.begin(5);
@@ -112,8 +113,8 @@ public class EnderDragonRenderer extends MobRenderer {
         }
 
         var16.end();
-        GL11.glEnable(2884);
-        GL11.glShadeModel(7424);
+        GlStateManager.enableCull();
+        GlStateManager.shadeModel(7424);
         Lighting.turnOn();
         GL11.glPopMatrix();
     }

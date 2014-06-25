@@ -10,8 +10,8 @@ public class DesertBiome extends Biome {
     public DesertBiome(int var1) {
         super(var1);
         this.passiveEntries.clear();
-        this.surfaceBlock = Blocks.SAND;
-        this.subsurfaceBlock = Blocks.SAND;
+        this.surfaceBlock = Blocks.SAND.defaultState();
+        this.subsurfaceBlock = Blocks.SAND.defaultState();
         this.decorator.treeAttempts = -999;
         this.decorator.deadBushAttempts = 2;
         this.decorator.sugarcaneAttempts = 50;

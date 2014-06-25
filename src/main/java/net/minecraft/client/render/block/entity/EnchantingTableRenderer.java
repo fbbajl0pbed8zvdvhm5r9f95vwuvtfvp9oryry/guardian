@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.EnchantingTableBlockEntity;
 import net.minecraft.client.render.model.block.entity.EnchantingTableBookModel;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
@@ -53,7 +54,7 @@ public class EnchantingTableRenderer extends BlockEntityRenderer {
         }
 
         float var14 = var1.lastPageTurningSpeed + (var1.pageTurningSpeed - var1.lastPageTurningSpeed) * var8;
-        GL11.glEnable(2884);
+        GlStateManager.enableCull();
         this.bookModel.render(null, var9, var12, var13, var14, 0.0F, 0.0625F);
         GL11.glPopMatrix();
     }

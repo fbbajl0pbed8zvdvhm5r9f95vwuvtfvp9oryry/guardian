@@ -6,7 +6,7 @@ import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.TextRenderer;
-import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.render.vertex.Tesselator;
@@ -69,7 +69,7 @@ public abstract class EntityRenderer {
     }
 
     private void renderOnFire(Entity var1, double var2, double var4, double var6, float var8) {
-        GL11.glDisable(2896);
+        GlStateManager.disableLighting();
         TextureAtlas var9 = Minecraft.getInstance().getBlocksAtlas();
         TextureAtlasSprite var10 = var9.getSprite("minecraft:blocks/fire_layer_0");
         TextureAtlasSprite var11 = var9.getSprite("minecraft:blocks/fire_layer_1");
@@ -115,15 +115,15 @@ public abstract class EntityRenderer {
 
         var13.end();
         GL11.glPopMatrix();
-        GL11.glEnable(2896);
+        GlStateManager.enableLighting();
     }
 
     private void renderShadow(Entity var1, double var2, double var4, double var6, float var8, float var9) {
-        GL11.glEnable(3042);
-        GL11.glBlendFunc(770, 771);
+        GlStateManager.enableBlend();
+        GlStateManager.blendFunc(770, 771);
         this.dispatcher.textureManager.bind(SHADOW_LOCATION);
         World var10 = this.getWorld();
-        GL11.glDepthMask(false);
+        GlStateManager.depthMask(false);
         float var11 = this.shadowSize;
         if (var1 instanceof MobEntity) {
             MobEntity var12 = (MobEntity)var1;
@@ -157,8 +157,8 @@ public abstract class EntityRenderer {
 
         var30.end();
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glDisable(3042);
-        GL11.glDepthMask(true);
+        GlStateManager.disableBlend();
+        GlStateManager.depthMask(true);
     }
 
     private World getWorld() {
@@ -195,7 +195,7 @@ public abstract class EntityRenderer {
     }
 
     public static void renderShape(Box var0, double var1, double var3, double var5) {
-        GL11.glDisable(3553);
+        GlStateManager.disableTexture();
         Tesselator var7 = Tesselator.INSTANCE;
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         var7.begin();
@@ -232,7 +232,7 @@ public abstract class EntityRenderer {
         var7.vertex(var0.maxX, var0.minY, var0.maxZ);
         var7.offset(0.0, 0.0, 0.0);
         var7.end();
-        GL11.glEnable(3553);
+        GlStateManager.enableTexture();
     }
 
     public static void renderShapeFlat(Box var0) {
@@ -295,18 +295,18 @@ public abstract class EntityRenderer {
             GL11.glRotatef(-this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
             GL11.glRotatef(this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
             GL11.glScalef(-var14, -var14, var14);
-            GL11.glDisable(2896);
-            GL11.glDepthMask(false);
-            GL11.glDisable(2929);
-            GL11.glEnable(3042);
-            GLX.blendFuncSeparate(770, 771, 1, 0);
+            GlStateManager.disableLighting();
+            GlStateManager.depthMask(false);
+            GlStateManager.disableDepthTest();
+            GlStateManager.enableBlend();
+            GlStateManager.blendFuncSeparate(770, 771, 1, 0);
             Tesselator var15 = Tesselator.INSTANCE;
             byte var16 = 0;
             if (var2.equals("deadmau5")) {
                 var16 = -10;
             }
 
-            GL11.glDisable(3553);
+            GlStateManager.disableTexture();
             var15.begin();
             int var17 = var12.getWidth(var2) / 2;
             var15.color(0.0F, 0.0F, 0.0F, 0.25F);
@@ -315,13 +315,13 @@ public abstract class EntityRenderer {
             var15.vertex(var17 + 1, 8 + var16, 0.0);
             var15.vertex(var17 + 1, -1 + var16, 0.0);
             var15.end();
-            GL11.glEnable(3553);
+            GlStateManager.enableTexture();
             var12.draw(var2, -var12.getWidth(var2) / 2, var16, 553648127);
-            GL11.glEnable(2929);
-            GL11.glDepthMask(true);
+            GlStateManager.enableDepthTest();
+            GlStateManager.depthMask(true);
             var12.draw(var2, -var12.getWidth(var2) / 2, var16, -1);
-            GL11.glEnable(2896);
-            GL11.glDisable(3042);
+            GlStateManager.enableLighting();
+            GlStateManager.disableBlend();
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             GL11.glPopMatrix();
         }

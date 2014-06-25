@@ -18,8 +18,8 @@ public class SingleWoodenSlabBlock extends WoodenSlabBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
-        return super.getModelVariants();
+    public List getModelVariants(String var1) {
+        return super.getModelVariants(var1);
     }
 
     @Environment(EnvType.CLIENT)

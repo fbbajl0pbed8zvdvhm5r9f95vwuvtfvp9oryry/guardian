@@ -6,6 +6,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FallingBlock;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.math.BlockPos;
@@ -13,6 +14,7 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.chunk.BlockStateStorage;
 import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.Generator;
@@ -69,7 +71,7 @@ public class NetherChunkGenerator implements ChunkSource {
         this.depthNoise = new PerlinNoise(this.random, 16);
     }
 
-    public void buildTerrain(int var1, int var2, Block[] var3) {
+    public void buildTerrain(int var1, int var2, BlockStateStorage var3) {
         byte var4 = 4;
         byte var5 = 32;
         int var6 = var4 + 1;
@@ -114,7 +116,7 @@ public class NetherChunkGenerator implements ChunkSource {
                                     var51 = Blocks.NETHERRACK;
                                 }
 
-                                var3[var42] = var51;
+                                var3.set(var42, var51);
                                 var42 += var43;
                                 var46 += var48;
                             }
@@ -133,7 +135,7 @@ public class NetherChunkGenerator implements ChunkSource {
         }
     }
 
-    public void buildSurfaces(int var1, int var2, Block[] var3) {
+    public void buildSurfaces(int var1, int var2, BlockStateStorage var3) {
         byte var4 = 64;
         double var5 = 0.03125;
         this.sandBuffer = this.perlinNoise2.getRegion(this.sandBuffer, var1 * 16, var2 * 16, 0, 16, 16, 1, var5, var5, 1.0);
@@ -146,51 +148,50 @@ public class NetherChunkGenerator implements ChunkSource {
                 boolean var10 = this.gravelBuffer[var7 + var8 * 16] + this.random.nextDouble() * 0.2 > 0.0;
                 int var11 = (int)(this.depthBuffer[var7 + var8 * 16] / 3.0 + 3.0 + this.random.nextDouble() * 0.25);
                 int var12 = -1;
-                Block var13 = Blocks.NETHERRACK;
-                Block var14 = Blocks.NETHERRACK;
+                BlockState var13 = Blocks.NETHERRACK.defaultState();
+                BlockState var14 = Blocks.NETHERRACK.defaultState();
 
                 for (int var15 = 127; var15 >= 0; var15--) {
-                    int var16 = (var8 * 16 + var7) * 128 + var15;
                     if (var15 < 127 - this.random.nextInt(5) && var15 > this.random.nextInt(5)) {
-                        Block var17 = var3[var16];
-                        if (var17 == null || var17.getMaterial() == Material.AIR) {
+                        BlockState var16 = var3.get(var8, var15, var7);
+                        if (var16.getBlock() == null || var16.getBlock().getMaterial() == Material.AIR) {
                             var12 = -1;
-                        } else if (var17 == Blocks.NETHERRACK) {
+                        } else if (var16.getBlock() == Blocks.NETHERRACK) {
                             if (var12 == -1) {
                                 if (var11 <= 0) {
                                     var13 = null;
-                                    var14 = Blocks.NETHERRACK;
+                                    var14 = Blocks.NETHERRACK.defaultState();
                                 } else if (var15 >= var4 - 4 && var15 <= var4 + 1) {
-                                    var13 = Blocks.NETHERRACK;
-                                    var14 = Blocks.NETHERRACK;
+                                    var13 = Blocks.NETHERRACK.defaultState();
+                                    var14 = Blocks.NETHERRACK.defaultState();
                                     if (var10) {
-                                        var13 = Blocks.GRAVEL;
-                                        var14 = Blocks.NETHERRACK;
+                                        var13 = Blocks.GRAVEL.defaultState();
+                                        var14 = Blocks.NETHERRACK.defaultState();
                                     }
 
                                     if (var9) {
-                                        var13 = Blocks.SOUL_SAND;
-                                        var14 = Blocks.SOUL_SAND;
+                                        var13 = Blocks.SOUL_SAND.defaultState();
+                                        var14 = Blocks.SOUL_SAND.defaultState();
                                     }
                                 }
 
-                                if (var15 < var4 && (var13 == null || var13.getMaterial() == Material.AIR)) {
-                                    var13 = Blocks.LAVA;
+                                if (var15 < var4 && (var13 == null || var13.getBlock().getMaterial() == Material.AIR)) {
+                                    var13 = Blocks.LAVA.defaultState();
                                 }
 
                                 var12 = var11;
                                 if (var15 >= var4 - 1) {
-                                    var3[var16] = var13;
+                                    var3.set(var8, var15, var7, var13);
                                 } else {
-                                    var3[var16] = var14;
+                                    var3.set(var8, var15, var7, var14);
                                 }
                             } else if (var12 > 0) {
                                 var12--;
-                                var3[var16] = var14;
+                                var3.set(var8, var15, var7, var14);
                             }
                         }
                     } else {
-                        var3[var16] = Blocks.BEDROCK;
+                        var3.set(var8, var15, var7, Blocks.BEDROCK.defaultState());
                     }
                 }
             }
@@ -205,7 +206,7 @@ public class NetherChunkGenerator implements ChunkSource {
     @Override
     public WorldChunk getChunk(int var1, int var2) {
         this.random.setSeed(var1 * 341873128712L + var2 * 132897987541L);
-        Block[] var3 = new Block[32768];
+        BlockStateStorage var3 = new BlockStateStorage();
         this.buildTerrain(var1, var2, var3);
         this.buildSurfaces(var1, var2, var3);
         this.cave.place(this, this.world, var1, var2, var3);
@@ -376,7 +377,7 @@ public class NetherChunkGenerator implements ChunkSource {
                 return this.fortress.getMonsterSpawnEntries();
             }
 
-            if (this.fortress.isInsideBounds(var2) && this.world.getBlock(var2.down()) == Blocks.NETHER_BRICKS) {
+            if (this.fortress.isInsideBounds(this.world, var2) && this.world.getBlockState(var2.down()).getBlock() == Blocks.NETHER_BRICKS) {
                 return this.fortress.getMonsterSpawnEntries();
             }
         }

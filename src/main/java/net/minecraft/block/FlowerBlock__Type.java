@@ -5,8 +5,9 @@ import com.google.common.collect.Lists;
 import java.util.Collection;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.StringSerializable;
 
-public enum FlowerBlock__Type {
+public enum FlowerBlock__Type implements StringSerializable {
     DANDELION(FlowerBlock__Group.YELLOW, 0, "dandelion"),
     POPPY(FlowerBlock__Group.RED, 0, "poppy"),
     BLUE_ORCHID(FlowerBlock__Group.RED, 1, "blueOrchid"),
@@ -57,6 +58,11 @@ public enum FlowerBlock__Type {
 
     @Override
     public String toString() {
+        return this.name;
+    }
+
+    @Override
+    public String serializeToString() {
         return this.name;
     }
 

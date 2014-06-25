@@ -209,8 +209,8 @@ public class SkullBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(FACING, Direction.byId(var3 & 7)).set(NODROP, (var3 & 8) > 0);
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(FACING, Direction.byId(var1 & 7)).set(NODROP, (var1 & 8) > 0);
     }
 
     @Override

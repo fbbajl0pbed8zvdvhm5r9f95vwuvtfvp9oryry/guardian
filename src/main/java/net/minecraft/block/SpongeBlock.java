@@ -19,7 +19,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Direction__Axis;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class SpongeBlock extends Block {
     private static final List MODEL_VARIANTS = Lists.newArrayList("dry", "wet");
@@ -43,7 +42,7 @@ public class SpongeBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return MODEL_VARIANTS;
     }
 
@@ -111,8 +110,8 @@ public class SpongeBlock extends Block {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(WET, (var3 & 1) == 1);
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(WET, (var1 & 1) == 1);
     }
 
     @Override

@@ -10,6 +10,7 @@ import net.minecraft.world.WorldView;
 @Environment(EnvType.CLIENT)
 class BlockRenderDispatcher__TripwireHookModelProvider extends BlockRenderDispatcher__BuiltInBlockModelProvider {
     public BlockRenderDispatcher__TripwireHookModelProvider() {
+        super(null);
         this.models.add(new ModelIdentifier("tripwire_hook", "south"));
         this.models.add(new ModelIdentifier("tripwire_hook", "west"));
         this.models.add(new ModelIdentifier("tripwire_hook", "north"));

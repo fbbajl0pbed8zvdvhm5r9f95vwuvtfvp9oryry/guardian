@@ -10,6 +10,7 @@ import net.minecraft.world.WorldView;
 @Environment(EnvType.CLIENT)
 class BlockRenderDispatcher__DoublePlantModelProvider extends BlockRenderDispatcher__BuiltInBlockModelProvider {
     public BlockRenderDispatcher__DoublePlantModelProvider() {
+        super(null);
         this.models.add(new ModelIdentifier("sunflower", "bottom"));
         this.models.add(new ModelIdentifier("syringa", "bottom"));
         this.models.add(new ModelIdentifier("double_grass", "bottom"));

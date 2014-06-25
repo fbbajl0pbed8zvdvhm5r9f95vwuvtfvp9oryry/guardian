@@ -8,6 +8,7 @@ import net.minecraft.client.gui.screen.menu.AchievementsScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.LivingEntity;
@@ -64,7 +65,7 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen {
     }
 
     public static void renderEntity(int var0, int var1, int var2, float var3, float var4, LivingEntity var5) {
-        GL11.glEnable(2903);
+        GlStateManager.enableColorMaterial();
         GL11.glPushMatrix();
         GL11.glTranslatef(var0, var1, 50.0F);
         GL11.glScalef(-var2, var2, var2);
@@ -96,10 +97,10 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen {
         var5.headYaw = var10;
         GL11.glPopMatrix();
         Lighting.turnOff();
-        GL11.glDisable(32826);
-        GLX.activeTexture(GLX.GL_TEXTURE1);
-        GL11.glDisable(3553);
-        GLX.activeTexture(GLX.GL_TEXTURE0);
+        GlStateManager.disableRescaleNormal();
+        GlStateManager.activeTexture(GLX.GL_TEXTURE1);
+        GlStateManager.disableTexture();
+        GlStateManager.activeTexture(GLX.GL_TEXTURE0);
     }
 
     @Override

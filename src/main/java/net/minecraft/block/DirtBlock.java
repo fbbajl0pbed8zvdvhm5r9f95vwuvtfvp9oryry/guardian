@@ -14,7 +14,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class DirtBlock extends Block {
     private static final List MODEL_VARIANTS = Lists.newArrayList("dirt", "coarse_dirt", "podzol");
@@ -40,6 +39,12 @@ public class DirtBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
+    public List getModelVariants(String var1) {
+        return var1.equals("podzol") ? Lists.newArrayList("normal", "snowed") : Lists.newArrayList("normal");
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
     public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
         var3.add(new ItemStack(this, 1, DirtBlock__Variant.DIRT.getId()));
         var3.add(new ItemStack(this, 1, DirtBlock__Variant.COARSE_DIRT.getId()));
@@ -57,9 +62,8 @@ public class DirtBlock extends Block {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        Material var4 = var1.getBlock(var2.up()).getMaterial();
-        return this.defaultState().set(VARIANT, DirtBlock__Variant.byId(var3)).set(SNOWY, var4 == Material.SNOW_LAYER || var4 == Material.SNOW);
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(VARIANT, DirtBlock__Variant.byId(var1));
     }
 
     @Override

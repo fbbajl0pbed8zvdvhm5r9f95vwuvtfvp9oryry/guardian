@@ -9,6 +9,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiElement;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
@@ -175,8 +176,8 @@ public class CreditsScreen extends Screen {
 
         GL11.glPopMatrix();
         this.minecraft.getTextureManager().bind(VIGNETTE_LOCATION);
-        GL11.glEnable(3042);
-        GL11.glBlendFunc(0, 769);
+        GlStateManager.enableBlend();
+        GlStateManager.blendFunc(0, 769);
         var4.begin();
         var4.color(1.0F, 1.0F, 1.0F, 1.0F);
         int var12 = this.width;
@@ -186,7 +187,7 @@ public class CreditsScreen extends Screen {
         var4.vertex(var12, 0.0, this.drawOffset, 1.0, 0.0);
         var4.vertex(0.0, 0.0, this.drawOffset, 0.0, 0.0);
         var4.end();
-        GL11.glDisable(3042);
+        GlStateManager.disableBlend();
         super.render(var1, var2, var3);
     }
 }

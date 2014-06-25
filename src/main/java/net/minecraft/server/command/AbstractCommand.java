@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
-import java.util.regex.Pattern;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.Item;
@@ -25,7 +24,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.border.WorldBorder;
 
 public abstract class AbstractCommand implements Command {
-    private static final Pattern UUID_PATTERN = Pattern.compile("[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}");
     private static CommandListener listener;
 
     public int getRequiredPermissionLevel() {
@@ -74,7 +72,7 @@ public abstract class AbstractCommand implements Command {
         BlockPos var4 = var0.getCommandSourceBlockPos();
         WorldBorder var5 = var0.getCommandSourceWorld().getWorldBorder();
         return new BlockPos(
-            parseCoordinate(var4.getX(), var1[var2 + 0], MathHelper.floor(var5.getMinX()), MathHelper.floor(var5.getMaxX()), var3),
+            parseCoordinate(var4.getX(), var1[var2], MathHelper.floor(var5.getMinX()), MathHelper.floor(var5.getMaxX()), var3),
             parseCoordinate(var4.getY(), var1[var2 + 1], 0, 256, false),
             parseCoordinate(var4.getZ(), var1[var2 + 2], MathHelper.floor(var5.getMinZ()), MathHelper.floor(var5.getMaxZ()), var3)
         );
@@ -174,6 +172,17 @@ public abstract class AbstractCommand implements Command {
         } else {
             throw new EntityNotFoundException();
         }
+    }
+
+    public static List parseEntities(CommandSource var0, String var1) {
+        List var2;
+        if (TargetSelector.isValid(var1)) {
+            var2 = TargetSelector.select(var0, var1, Entity.class);
+        } else {
+            var2 = Lists.newArrayList(parseEntity(var0, var1));
+        }
+
+        return var2;
     }
 
     public static String parsePlayerName(CommandSource var0, String var1) {

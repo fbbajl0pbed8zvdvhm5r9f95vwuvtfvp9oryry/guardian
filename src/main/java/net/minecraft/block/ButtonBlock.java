@@ -69,7 +69,7 @@ public abstract class ButtonBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return MODEL_VARIANTS;
     }
 
@@ -114,7 +114,7 @@ public abstract class ButtonBlock extends Block {
 
     @Override
     public void updateShape(WorldView var1, BlockPos var2) {
-        this.updateShape(this.getStateFromMetadata(var1, var2, var1.getBlockMetadata(var2)));
+        this.updateShape(this.getStateFromMetadata(var1.getBlockMetadata(var2)));
     }
 
     private void updateShape(BlockState var1) {
@@ -267,8 +267,8 @@ public abstract class ButtonBlock extends Block {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(FACING, getFacingFromMetadata(var3)).set(POWERED, (var3 & 8) > 0);
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(FACING, getFacingFromMetadata(var1)).set(POWERED, (var1 & 8) > 0);
     }
 
     @Override

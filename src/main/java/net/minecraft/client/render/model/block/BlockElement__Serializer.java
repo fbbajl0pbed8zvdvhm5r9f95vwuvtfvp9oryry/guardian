@@ -27,7 +27,12 @@ class BlockElement__Serializer implements JsonDeserializer {
         Vector3f var6 = this.deserializeTo(var4);
         BlockElementRotation var7 = this.deserializeRotation(var4);
         Map var8 = this.deserializeFaces(var3, var4);
-        return new BlockElement(var5, var6, var8, var7);
+        if (var4.has("shade") && !JsonUtils.hasBoolean(var4, "shade")) {
+            throw new JsonParseException("Expected shade to be a Boolean");
+        }
+
+        boolean var9 = JsonUtils.getBooleanOrDefault(var4, "shade", true);
+        return new BlockElement(var5, var6, var8, var7, var9);
     }
 
     private BlockElementRotation deserializeRotation(JsonObject var1) {

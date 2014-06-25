@@ -119,7 +119,7 @@ public class PortalBlock__PortalBuilder {
             BlockPos var2 = this.bottomLeft.offset(this.right, var1);
 
             for (int var3 = 0; var3 < this.height; var3++) {
-                this.world.setBlockWithMetadata(var2.up(var3), Blocks.NETHER_PORTAL, PortalBlock.m_3360843(this.axis), 2);
+                this.world.setBlockWithMetadata(var2.up(var3), Blocks.NETHER_PORTAL, PortalBlock.getMetadata(this.axis), 2);
             }
         }
     }

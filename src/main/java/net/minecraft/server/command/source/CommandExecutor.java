@@ -36,11 +36,10 @@ public abstract class CommandExecutor implements CommandSource {
         var1.putString("Command", this.command);
         var1.putInt("SuccessCount", this.successCount);
         var1.putString("CustomName", this.name);
-        if (this.lastOutput != null) {
+        var1.putBoolean("TrackOutput", this.trackOutput);
+        if (this.lastOutput != null && this.trackOutput) {
             var1.putString("LastOutput", Text__Serializer.toJson(this.lastOutput));
         }
-
-        var1.putBoolean("TrackOutput", this.trackOutput);
     }
 
     public void readNbt(NbtCompound var1) {
@@ -50,12 +49,12 @@ public abstract class CommandExecutor implements CommandSource {
             this.name = var1.getString("CustomName");
         }
 
-        if (var1.contains("LastOutput", 8)) {
-            this.lastOutput = Text__Serializer.fromJson(var1.getString("LastOutput"));
-        }
-
         if (var1.contains("TrackOutput", 1)) {
             this.trackOutput = var1.getBoolean("TrackOutput");
+        }
+
+        if (var1.contains("LastOutput", 8) && this.trackOutput) {
+            this.lastOutput = Text__Serializer.fromJson(var1.getString("LastOutput"));
         }
     }
 
@@ -135,6 +134,14 @@ public abstract class CommandExecutor implements CommandSource {
 
     public void setLastOutput(Text var1) {
         this.lastOutput = var1;
+    }
+
+    public void setTrackOutput(boolean var1) {
+        this.trackOutput = var1;
+    }
+
+    public boolean trackOutput() {
+        return this.trackOutput;
     }
 }
 

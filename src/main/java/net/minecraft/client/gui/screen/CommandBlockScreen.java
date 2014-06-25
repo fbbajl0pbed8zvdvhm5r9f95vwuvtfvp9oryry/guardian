@@ -21,6 +21,8 @@ public class CommandBlockScreen extends Screen {
     private final CommandExecutor executor;
     private ButtonWidget doneButton;
     private ButtonWidget cancelButton;
+    private ButtonWidget toggleOutputButton;
+    private boolean trackOutput;
 
     public CommandBlockScreen(CommandExecutor var1) {
         this.executor = var1;
@@ -37,18 +39,17 @@ public class CommandBlockScreen extends Screen {
         this.buttons.clear();
         this.buttons.add(this.doneButton = new ButtonWidget(0, this.width / 2 - 4 - 150, this.height / 4 + 120 + 12, 150, 20, I18n.translate("gui.done")));
         this.buttons.add(this.cancelButton = new ButtonWidget(1, this.width / 2 + 4, this.height / 4 + 120 + 12, 150, 20, I18n.translate("gui.cancel")));
+        this.buttons.add(this.toggleOutputButton = new ButtonWidget(4, this.width / 2 + 150 - 20, 150, 20, 20, "O"));
         this.input = new TextFieldWidget(2, this.textRenderer, this.width / 2 - 150, 50, 300, 20);
         this.input.setMaxLength(32767);
         this.input.setFocused(true);
         this.input.setText(this.executor.getCommand());
-        this.output = new TextFieldWidget(3, this.textRenderer, this.width / 2 - 150, 150, 300, 20);
+        this.output = new TextFieldWidget(3, this.textRenderer, this.width / 2 - 150, 150, 276, 20);
         this.output.setMaxLength(32767);
         this.output.setEditable(false);
-        this.output.setText(this.executor.getCommand());
-        if (this.executor.getLastOutput() != null) {
-            this.output.setText(this.executor.getLastOutput().getString());
-        }
-
+        this.output.setText("-");
+        this.trackOutput = this.executor.trackOutput();
+        this.updateToggleOutputButton();
         this.doneButton.active = this.input.getText().trim().length() > 0;
     }
 
@@ -61,6 +62,7 @@ public class CommandBlockScreen extends Screen {
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.active) {
             if (var1.id == 1) {
+                this.executor.setTrackOutput(this.trackOutput);
                 this.minecraft.openScreen(null);
             } else if (var1.id == 0) {
                 PacketByteBuf var2 = new PacketByteBuf(Unpooled.buffer());
@@ -69,6 +71,7 @@ public class CommandBlockScreen extends Screen {
                     var2.writeByte(this.executor.getType());
                     this.executor.writeInfo(var2);
                     var2.writeString(this.input.getText());
+                    var2.writeBoolean(this.executor.trackOutput());
                     this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket("MC|AdvCdm", var2));
                 } catch (Exception var7) {
                     LOGGER.error("Couldn't send command block info", var7);
@@ -76,7 +79,14 @@ public class CommandBlockScreen extends Screen {
                     var2.release();
                 }
 
+                if (!this.executor.trackOutput()) {
+                    this.executor.setLastOutput(null);
+                }
+
                 this.minecraft.openScreen(null);
+            } else if (var1.id == 4) {
+                this.executor.setTrackOutput(!this.executor.trackOutput());
+                this.updateToggleOutputButton();
             }
         }
     }
@@ -122,6 +132,18 @@ public class CommandBlockScreen extends Screen {
         }
 
         super.render(var1, var2, var3);
+    }
+
+    private void updateToggleOutputButton() {
+        if (this.executor.trackOutput()) {
+            this.toggleOutputButton.message = "O";
+            if (this.executor.getLastOutput() != null) {
+                this.output.setText(this.executor.getLastOutput().getString());
+            }
+        } else {
+            this.toggleOutputButton.message = "X";
+            this.output.setText("-");
+        }
     }
 }
 

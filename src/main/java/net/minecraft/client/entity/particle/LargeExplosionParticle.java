@@ -2,6 +2,7 @@ package net.minecraft.client.entity.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
@@ -40,7 +41,7 @@ public class LargeExplosionParticle extends Particle {
             float var16 = (float)(this.lastY + (this.y - this.lastY) * var3 - lerpCameraY);
             float var17 = (float)(this.lastZ + (this.z - this.lastZ) * var3 - lerpCameraZ);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            GL11.glDisable(2896);
+            GlStateManager.disableLighting();
             Lighting.turnOff();
             var1.begin();
             var1.color(this.red, this.green, this.blue, 1.0F);
@@ -52,7 +53,7 @@ public class LargeExplosionParticle extends Particle {
             var1.vertex(var15 + var4 * var14 - var7 * var14, var16 - var5 * var14, var17 + var6 * var14 - var8 * var14, var10, var13);
             var1.end();
             GL11.glPolygonOffset(0.0F, 0.0F);
-            GL11.glEnable(2896);
+            GlStateManager.enableLighting();
         }
     }
 

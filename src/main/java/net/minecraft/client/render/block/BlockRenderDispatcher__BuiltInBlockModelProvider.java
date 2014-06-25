@@ -15,7 +15,7 @@ abstract class BlockRenderDispatcher__BuiltInBlockModelProvider implements Block
     }
 
     @Override
-    public ModelIdentifier provide() {
+    public ModelIdentifier provide(int var1) {
         return (ModelIdentifier)this.models.get(0);
     }
 }

@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.player.PlayerInventory;
@@ -57,8 +58,8 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
 
     @Override
     protected void renderLabels(int var1, int var2) {
-        GL11.glDisable(2896);
-        GL11.glDisable(3042);
+        GlStateManager.disableLighting();
+        GlStateManager.disableBlend();
         this.textRenderer.draw(I18n.translate("container.repair"), 60, 6, 4210752);
         if (this.menu.repairCost > 0) {
             int var3 = 8453920;
@@ -90,7 +91,7 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
             }
         }
 
-        GL11.glEnable(2896);
+        GlStateManager.enableLighting();
     }
 
     @Override
@@ -122,8 +123,8 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
     @Override
     public void render(int var1, int var2, float var3) {
         super.render(var1, var2, var3);
-        GL11.glDisable(2896);
-        GL11.glDisable(3042);
+        GlStateManager.disableLighting();
+        GlStateManager.disableBlend();
         this.renameTextField.render();
     }
 

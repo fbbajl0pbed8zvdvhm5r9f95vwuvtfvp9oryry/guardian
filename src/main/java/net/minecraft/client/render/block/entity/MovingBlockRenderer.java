@@ -9,13 +9,13 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockModelRenderer;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class MovingBlockRenderer extends BlockEntityRenderer {
@@ -27,13 +27,13 @@ public class MovingBlockRenderer extends BlockEntityRenderer {
             Tesselator var10 = Tesselator.INSTANCE;
             this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
             Lighting.turnOff();
-            GL11.glBlendFunc(770, 771);
-            GL11.glEnable(3042);
-            GL11.glDisable(2884);
+            GlStateManager.blendFunc(770, 771);
+            GlStateManager.enableBlend();
+            GlStateManager.disableCull();
             if (Minecraft.isAmbientOcclusionEnabled()) {
-                GL11.glShadeModel(7425);
+                GlStateManager.shadeModel(7425);
             } else {
-                GL11.glShadeModel(7424);
+                GlStateManager.shadeModel(7424);
             }
 
             var10.begin();

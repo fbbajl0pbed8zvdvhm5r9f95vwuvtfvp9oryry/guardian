@@ -17,6 +17,7 @@ import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.gui.BossBar;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.client.render.shaders.ProgramManager;
@@ -642,13 +643,13 @@ public class GameRenderer implements ResourceReloadListener {
     }
 
     public void disableLightMap() {
-        GLX.activeTexture(GLX.GL_TEXTURE1);
-        GL11.glDisable(3553);
-        GLX.activeTexture(GLX.GL_TEXTURE0);
+        GlStateManager.activeTexture(GLX.GL_TEXTURE1);
+        GlStateManager.disableTexture();
+        GlStateManager.activeTexture(GLX.GL_TEXTURE0);
     }
 
     public void enableLightMap() {
-        GLX.activeTexture(GLX.GL_TEXTURE1);
+        GlStateManager.activeTexture(GLX.GL_TEXTURE1);
         GL11.glMatrixMode(5890);
         GL11.glLoadIdentity();
         float var1 = 0.00390625F;
@@ -663,8 +664,8 @@ public class GameRenderer implements ResourceReloadListener {
         GL11.glTexParameteri(3553, 10242, 10496);
         GL11.glTexParameteri(3553, 10243, 10496);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glEnable(3553);
-        GLX.activeTexture(GLX.GL_TEXTURE0);
+        GlStateManager.enableTexture();
+        GlStateManager.activeTexture(GLX.GL_TEXTURE0);
     }
 
     private void tickLightMap() {
@@ -864,7 +865,7 @@ public class GameRenderer implements ResourceReloadListener {
                 this.lastWorldRenderTime = System.nanoTime();
                 this.minecraft.profiler.swap("gui");
                 if (!this.minecraft.options.hideGui || this.minecraft.screen != null) {
-                    GL11.glAlphaFunc(516, 0.1F);
+                    GlStateManager.alphaFunc(516, 0.1F);
                     this.minecraft.gui.render(var1);
                 }
 
@@ -927,11 +928,11 @@ public class GameRenderer implements ResourceReloadListener {
     private void renderAxisIndicators(float var1) {
         if (this.minecraft.options.debugEnabled && !this.minecraft.options.hideGui) {
             Entity var2 = this.minecraft.getCamera();
-            GL11.glEnable(3042);
-            GLX.blendFuncSeparate(770, 771, 1, 0);
+            GlStateManager.enableBlend();
+            GlStateManager.blendFuncSeparate(770, 771, 1, 0);
             GL11.glLineWidth(1.0F);
-            GL11.glDisable(3553);
-            GL11.glDepthMask(false);
+            GlStateManager.disableTexture();
+            GlStateManager.depthMask(false);
             GL11.glPushMatrix();
             GL11.glMatrixMode(5888);
             GL11.glLoadIdentity();
@@ -941,9 +942,9 @@ public class GameRenderer implements ResourceReloadListener {
             WorldRenderer.renderOutline(new Box(0.0, 0.0, 0.0, 1.0E-4, 0.0033, 1.0E-4), -16711936);
             WorldRenderer.renderOutline(new Box(0.0, 0.0, 0.0, 1.0E-4, 1.0E-4, 0.005), -16776961);
             GL11.glPopMatrix();
-            GL11.glDepthMask(true);
-            GL11.glEnable(3553);
-            GL11.glDisable(3042);
+            GlStateManager.depthMask(true);
+            GlStateManager.enableTexture();
+            GlStateManager.disableBlend();
         }
     }
 
@@ -954,9 +955,9 @@ public class GameRenderer implements ResourceReloadListener {
         }
 
         this.pick(var1);
-        GL11.glEnable(2929);
-        GL11.glEnable(3008);
-        GL11.glAlphaFunc(516, 0.5F);
+        GlStateManager.enableDepthTest();
+        GlStateManager.enableAlphaTest();
+        GlStateManager.alphaFunc(516, 0.5F);
         this.minecraft.profiler.push("center");
         if (this.minecraft.options.anaglyph) {
             anaglyphFilter = 0;
@@ -981,7 +982,7 @@ public class GameRenderer implements ResourceReloadListener {
         double var10 = var5.prevY + (var5.y - var5.prevY) * var2;
         double var12 = var5.prevZ + (var5.z - var5.prevZ) * var2;
         boolean var14 = this.shouldRenderBlockOutline();
-        GL11.glEnable(2884);
+        GlStateManager.enableCull();
         this.minecraft.profiler.swap("clear");
         GL11.glViewport(0, 0, this.minecraft.width, this.minecraft.height);
         this.setupClearColor(var2);
@@ -998,7 +999,7 @@ public class GameRenderer implements ResourceReloadListener {
         }
 
         this.setupFog(0, var2);
-        GL11.glShadeModel(7425);
+        GlStateManager.shadeModel(7425);
         this.minecraft.profiler.swap("culling");
         FrustumCuller var15 = new FrustumCuller();
         var15.prepare(var8, var10, var12);
@@ -1014,13 +1015,13 @@ public class GameRenderer implements ResourceReloadListener {
         this.minecraft.profiler.swap("terrain");
         GL11.glMatrixMode(5888);
         GL11.glPushMatrix();
-        GL11.glDisable(3008);
+        GlStateManager.disableAlphaTest();
         var6.render(var5, BlockLayer.SOLID, var2, var1);
-        GL11.glEnable(3008);
+        GlStateManager.enableAlphaTest();
         var6.render(var5, BlockLayer.CUTOUT_MIPPED, var2, var1);
         var6.render(var5, BlockLayer.CUTOUT, var2, var1);
-        GL11.glShadeModel(7424);
-        GL11.glAlphaFunc(516, 0.1F);
+        GlStateManager.shadeModel(7424);
+        GlStateManager.alphaFunc(516, 0.1F);
         if (!this.debugCamera) {
             GL11.glMatrixMode(5888);
             GL11.glPopMatrix();
@@ -1035,10 +1036,10 @@ public class GameRenderer implements ResourceReloadListener {
             GL11.glPushMatrix();
             if (this.minecraft.crosshairTarget != null && var5.isSubmergedIn(Material.WATER) && var14) {
                 PlayerEntity var16 = (PlayerEntity)var5;
-                GL11.glDisable(3008);
+                GlStateManager.disableAlphaTest();
                 this.minecraft.profiler.swap("outline");
                 var6.renderBlockOutline(var16, this.minecraft.crosshairTarget, 0, var2);
-                GL11.glEnable(3008);
+                GlStateManager.enableAlphaTest();
             }
         }
 
@@ -1046,17 +1047,17 @@ public class GameRenderer implements ResourceReloadListener {
         GL11.glPopMatrix();
         if (var14 && this.minecraft.crosshairTarget != null && !var5.isSubmergedIn(Material.WATER)) {
             PlayerEntity var17 = (PlayerEntity)var5;
-            GL11.glDisable(3008);
+            GlStateManager.disableAlphaTest();
             this.minecraft.profiler.swap("outline");
             var6.renderBlockOutline(var17, this.minecraft.crosshairTarget, 0, var2);
-            GL11.glEnable(3008);
+            GlStateManager.enableAlphaTest();
         }
 
         this.minecraft.profiler.swap("destroyProgress");
-        GL11.glEnable(3042);
-        GLX.blendFuncSeparate(770, 1, 1, 0);
+        GlStateManager.enableBlend();
+        GlStateManager.blendFuncSeparate(770, 1, 1, 0);
         var6.renderMiningProgress(Tesselator.INSTANCE, var5, var2);
-        GL11.glDisable(3042);
+        GlStateManager.disableBlend();
         if (!this.debugCamera) {
             this.enableLightMap();
             this.minecraft.profiler.swap("litParticles");
@@ -1068,40 +1069,40 @@ public class GameRenderer implements ResourceReloadListener {
             this.disableLightMap();
         }
 
-        GL11.glDepthMask(false);
-        GL11.glEnable(2884);
+        GlStateManager.depthMask(false);
+        GlStateManager.enableCull();
         this.minecraft.profiler.swap("weather");
         this.renderSnowAndRain(var2);
-        GL11.glDepthMask(true);
+        GlStateManager.depthMask(true);
         var6.renderWorldBorder(var5, var2);
-        GL11.glDisable(3042);
-        GL11.glEnable(2884);
-        GLX.blendFuncSeparate(770, 771, 1, 0);
-        GL11.glAlphaFunc(516, 0.1F);
+        GlStateManager.disableBlend();
+        GlStateManager.enableCull();
+        GlStateManager.blendFuncSeparate(770, 771, 1, 0);
+        GlStateManager.alphaFunc(516, 0.1F);
         this.setupFog(0, var2);
-        GL11.glEnable(3042);
-        GL11.glDepthMask(false);
+        GlStateManager.enableBlend();
+        GlStateManager.depthMask(false);
         this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
         if (this.minecraft.options.fancyGraphics) {
             this.minecraft.profiler.swap("water");
             if (this.minecraft.options.ambientOcclusion != 0) {
-                GL11.glShadeModel(7425);
+                GlStateManager.shadeModel(7425);
             }
 
-            GL11.glEnable(3042);
-            GLX.blendFuncSeparate(770, 771, 1, 0);
+            GlStateManager.enableBlend();
+            GlStateManager.blendFuncSeparate(770, 771, 1, 0);
             var6.render(var5, BlockLayer.TRANSLUCENT, var2, var1);
-            GL11.glDisable(3042);
-            GL11.glShadeModel(7424);
+            GlStateManager.disableBlend();
+            GlStateManager.shadeModel(7424);
         } else {
             this.minecraft.profiler.swap("water");
             var6.render(var5, BlockLayer.TRANSLUCENT, var2, var1);
         }
 
-        GL11.glDepthMask(true);
-        GL11.glEnable(2884);
-        GL11.glDisable(3042);
-        GL11.glDisable(2912);
+        GlStateManager.depthMask(true);
+        GlStateManager.enableCull();
+        GlStateManager.disableBlend();
+        GlStateManager.disableFog();
         if (var5.y >= 128.0) {
             this.minecraft.profiler.swap("aboveClouds");
             this.renderClouds(var6, var2, var1);
@@ -1129,7 +1130,7 @@ public class GameRenderer implements ResourceReloadListener {
             GL11.glPushMatrix();
             this.setupFog(0, var2);
             var1.renderClouds(var2, var3);
-            GL11.glDisable(2912);
+            GlStateManager.disableFog();
             GL11.glPopMatrix();
         }
     }
@@ -1209,11 +1210,11 @@ public class GameRenderer implements ResourceReloadListener {
             int var6 = MathHelper.floor(var3.y);
             int var7 = MathHelper.floor(var3.z);
             Tesselator var8 = Tesselator.INSTANCE;
-            GL11.glDisable(2884);
+            GlStateManager.disableCull();
             GL11.glNormal3f(0.0F, 1.0F, 0.0F);
-            GL11.glEnable(3042);
-            GLX.blendFuncSeparate(770, 771, 1, 0);
-            GL11.glAlphaFunc(516, 0.1F);
+            GlStateManager.enableBlend();
+            GlStateManager.blendFuncSeparate(770, 771, 1, 0);
+            GlStateManager.alphaFunc(516, 0.1F);
             double var9 = var3.prevX + (var3.x - var3.prevX) * var1;
             double var11 = var3.prevY + (var3.y - var3.prevY) * var1;
             double var13 = var3.prevZ + (var3.z - var3.prevZ) * var1;
@@ -1321,9 +1322,9 @@ public class GameRenderer implements ResourceReloadListener {
                 var8.end();
             }
 
-            GL11.glEnable(2884);
-            GL11.glDisable(3042);
-            GL11.glAlphaFunc(516, 0.1F);
+            GlStateManager.enableCull();
+            GlStateManager.disableBlend();
+            GlStateManager.alphaFunc(516, 0.1F);
             this.disableLightMap();
         }
     }
@@ -1490,31 +1491,31 @@ public class GameRenderer implements ResourceReloadListener {
                 var10 = 5.0F + (this.renderDistance - 5.0F) * (1.0F - var12 / 20.0F);
             }
 
-            GL11.glFogi(2917, 9729);
+            GlStateManager.fogMode(9729);
             if (var1 == -1) {
-                GL11.glFogf(2915, 0.0F);
-                GL11.glFogf(2916, var10 * 0.8F);
+                GlStateManager.fogStart(0.0F);
+                GlStateManager.fogEnd(var10 * 0.8F);
             } else {
-                GL11.glFogf(2915, var10 * 0.25F);
-                GL11.glFogf(2916, var10);
+                GlStateManager.fogStart(var10 * 0.25F);
+                GlStateManager.fogEnd(var10);
             }
 
             if (GLContext.getCapabilities().GL_NV_fog_distance) {
                 GL11.glFogi(34138, 34139);
             }
         } else if (this.thiccFog) {
-            GL11.glFogi(2917, 2048);
-            GL11.glFogf(2914, 0.1F);
+            GlStateManager.fogMode(2048);
+            GlStateManager.fogDensity(0.1F);
         } else if (var5.getMaterial() == Material.WATER) {
-            GL11.glFogi(2917, 2048);
+            GlStateManager.fogMode(2048);
             if (var3 instanceof LivingEntity && ((LivingEntity)var3).hasStatusEffect(StatusEffect.WATER_BREATHING)) {
-                GL11.glFogf(2914, 0.01F);
+                GlStateManager.fogDensity(0.01F);
             } else {
-                GL11.glFogf(2914, 0.1F - EnchantmentHelper.getRespirationLevel(var3) * 0.03F);
+                GlStateManager.fogDensity(0.1F - EnchantmentHelper.getRespirationLevel(var3) * 0.03F);
             }
         } else if (var5.getMaterial() == Material.LAVA) {
-            GL11.glFogi(2917, 2048);
-            GL11.glFogf(2914, 2.0F);
+            GlStateManager.fogMode(2048);
+            GlStateManager.fogDensity(2.0F);
         } else {
             float var6 = this.renderDistance;
             if (this.minecraft.world.dimension.hasFog() && !var4) {
@@ -1536,13 +1537,13 @@ public class GameRenderer implements ResourceReloadListener {
                 }
             }
 
-            GL11.glFogi(2917, 9729);
+            GlStateManager.fogMode(9729);
             if (var1 == -1) {
-                GL11.glFogf(2915, 0.0F);
-                GL11.glFogf(2916, var6);
+                GlStateManager.fogStart(0.0F);
+                GlStateManager.fogEnd(var6);
             } else {
-                GL11.glFogf(2915, var6 * 0.75F);
-                GL11.glFogf(2916, var6);
+                GlStateManager.fogStart(var6 * 0.75F);
+                GlStateManager.fogEnd(var6);
             }
 
             if (GLContext.getCapabilities().GL_NV_fog_distance) {
@@ -1550,14 +1551,14 @@ public class GameRenderer implements ResourceReloadListener {
             }
 
             if (this.minecraft.world.dimension.isFogThick((int)var3.x, (int)var3.z)) {
-                GL11.glFogf(2915, var6 * 0.05F);
-                GL11.glFogf(2916, Math.min(var6, 192.0F) * 0.5F);
+                GlStateManager.fogStart(var6 * 0.05F);
+                GlStateManager.fogEnd(Math.min(var6, 192.0F) * 0.5F);
             }
         }
 
-        GL11.glEnable(2903);
-        GL11.glEnable(2912);
-        GL11.glColorMaterial(1028, 4608);
+        GlStateManager.enableColorMaterial();
+        GlStateManager.enableFog();
+        GlStateManager.colorMaterial(1028, 4608);
     }
 
     private FloatBuffer updateColorBuffer(float var1, float var2, float var3, float var4) {

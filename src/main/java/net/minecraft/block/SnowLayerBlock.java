@@ -41,7 +41,7 @@ public class SnowLayerBlock extends Block {
 
     @Override
     public Box getCollisionShape(World var1, BlockPos var2, BlockState var3) {
-        int var4 = (Integer)var3.get(LAYERS) & 7;
+        int var4 = (Integer)var3.get(LAYERS) - 1;
         float var5 = 0.125F;
         return new Box(
             var2.getX() + this.minX,
@@ -65,7 +65,7 @@ public class SnowLayerBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return MODEL_VARIANTS;
     }
 
@@ -147,8 +147,8 @@ public class SnowLayerBlock extends Block {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(LAYERS, (var3 & 7) + 1);
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(LAYERS, (var1 & 7) + 1);
     }
 
     @Override

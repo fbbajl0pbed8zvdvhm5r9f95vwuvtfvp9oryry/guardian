@@ -82,8 +82,8 @@ public class LeavesBlock extends AbstractLeavesBlock {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(VARIANT, this.getVariant(var3)).set(DECAYABLE, (var3 & 4) == 0).set(CHECK_DECAY, (var3 & 8) > 0);
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(VARIANT, this.getVariant(var1)).set(DECAYABLE, (var1 & 4) == 0).set(CHECK_DECAY, (var1 & 8) > 0);
     }
 
     @Override

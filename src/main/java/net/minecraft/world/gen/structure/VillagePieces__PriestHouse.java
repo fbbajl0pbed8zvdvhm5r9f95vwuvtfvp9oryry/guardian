@@ -77,10 +77,10 @@ public class VillagePieces__PriestHouse extends VillagePieces__VillagePiece {
         this.setBlockWithMetadata(var1, Blocks.GLASS_PANE, 0, 0, 3, 6, var3);
         this.setBlockWithMetadata(var1, Blocks.GLASS_PANE, 0, 4, 3, 6, var3);
         this.setBlockWithMetadata(var1, Blocks.GLASS_PANE, 0, 2, 3, 8, var3);
-        this.setBlockWithMetadata(var1, Blocks.TORCH, 0, 2, 4, 7, var3);
-        this.setBlockWithMetadata(var1, Blocks.TORCH, 0, 1, 4, 6, var3);
-        this.setBlockWithMetadata(var1, Blocks.TORCH, 0, 3, 4, 6, var3);
-        this.setBlockWithMetadata(var1, Blocks.TORCH, 0, 2, 4, 5, var3);
+        this.setBlockWithMetadata(var1, Blocks.TORCH, Direction.UP.getId(), 2, 4, 7, var3);
+        this.setBlockWithMetadata(var1, Blocks.TORCH, Direction.UP.getId(), 1, 4, 6, var3);
+        this.setBlockWithMetadata(var1, Blocks.TORCH, Direction.UP.getId(), 3, 4, 6, var3);
+        this.setBlockWithMetadata(var1, Blocks.TORCH, Direction.UP.getId(), 2, 4, 5, var3);
         int var4 = this.postProcessBlockMetadata(Blocks.LADDER, 4);
 
         for (int var5 = 1; var5 <= 9; var5++) {

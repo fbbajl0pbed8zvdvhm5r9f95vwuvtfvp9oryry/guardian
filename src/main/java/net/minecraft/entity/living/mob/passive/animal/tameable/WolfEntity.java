@@ -81,6 +81,9 @@ public class WolfEntity extends TameableEntity {
         } else {
             this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(8.0);
         }
+
+        this.getAttributes().register(EntityAttributes.ATTACK_DAMAGE);
+        this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(2.0);
     }
 
     @Override
@@ -266,8 +269,7 @@ public class WolfEntity extends TameableEntity {
 
     @Override
     public boolean tryDamage(Entity var1) {
-        int var2 = this.isTamed() ? 4 : 2;
-        return var1.takeDamage(DamageSource.mob(this), var2);
+        return var1.takeDamage(DamageSource.mob(this), (int)this.getAttribute(EntityAttributes.ATTACK_DAMAGE).get());
     }
 
     @Override
@@ -278,6 +280,8 @@ public class WolfEntity extends TameableEntity {
         } else {
             this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(8.0);
         }
+
+        this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(4.0);
     }
 
     @Override

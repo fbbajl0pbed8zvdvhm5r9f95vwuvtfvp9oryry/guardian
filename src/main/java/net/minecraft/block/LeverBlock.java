@@ -48,7 +48,7 @@ public class LeverBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return MODEL_VARIANTS;
     }
 
@@ -99,7 +99,9 @@ public class LeverBlock extends Block {
             }
         }
 
-        return this.defaultState();
+        return World.hasSolidTop(var1, var2.down())
+            ? this.defaultState().set(FACING, LeverBlock__Facing.byAttachmentAndFacing(Direction.UP, var8.getHorizontalFacing()))
+            : this.defaultState();
     }
 
     public static int getMetadataUnpowered(Direction var0) {
@@ -207,8 +209,8 @@ public class LeverBlock extends Block {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(FACING, LeverBlock__Facing.byId(var3 & 7)).set(POWERED, (var3 & 8) > 0);
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(FACING, LeverBlock__Facing.byId(var1 & 7)).set(POWERED, (var1 & 8) > 0);
     }
 
     @Override

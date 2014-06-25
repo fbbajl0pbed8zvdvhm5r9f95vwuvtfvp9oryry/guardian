@@ -27,6 +27,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffect;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.monster.Monster;
 import net.minecraft.entity.living.mob.monster.MonsterEntity;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragon;
@@ -43,6 +44,7 @@ import net.minecraft.inventory.InventoryLock;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.menu.MenuProvider;
 import net.minecraft.inventory.menu.PlayerMenu;
+import net.minecraft.item.ArmorItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -56,6 +58,7 @@ import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
 import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.scoreboard.team.Team;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
@@ -1685,12 +1688,45 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
 
     @Override
     public boolean sendCommandSuccessToOps() {
-        return true;
+        return MinecraftServer.getInstance().worlds[0].getGameRules().getBoolean("sendCommandFeedback");
     }
 
     @Environment(EnvType.CLIENT)
     public boolean isModelPartVisible(PlayerModelPart var1) {
         return (this.getSyncedData().getByte(10) & var1.getFlag()) == var1.getFlag();
+    }
+
+    @Override
+    public boolean replaceItem(int var1, ItemStack var2) {
+        if (var1 >= 0 && var1 < this.inventory.items.length) {
+            this.inventory.setItem(var1, var2);
+            return true;
+        }
+
+        int var3 = var1 - 100;
+        if (var3 >= 0 && var3 < this.inventory.armor.length) {
+            int var5 = var3 + 1;
+            if (var2 != null && var2.getItem() != null) {
+                if (var2.getItem() instanceof ArmorItem) {
+                    if (MobEntity.getEquipmentSlot(var2) != var5) {
+                        return false;
+                    }
+                } else if (var5 != 4 || var2.getItem() != Items.SKULL && var2.getItem() != Item.byBlock(Blocks.PUMPKIN)) {
+                    return false;
+                }
+            }
+
+            this.inventory.setItem(var3 + this.inventory.items.length, var2);
+            return true;
+        } else {
+            int var4 = var1 - 200;
+            if (var4 >= 0 && var4 < this.enderchest.getSize()) {
+                this.enderchest.setItem(var4, var2);
+                return true;
+            } else {
+                return false;
+            }
+        }
     }
 }
 

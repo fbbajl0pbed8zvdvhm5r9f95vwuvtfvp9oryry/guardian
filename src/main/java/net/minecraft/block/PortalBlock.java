@@ -73,7 +73,7 @@ public class PortalBlock extends TransparentBlock {
         this.setShape(0.5F - var5, 0.0F, 0.5F - var6, 0.5F + var5, 1.0F, 0.5F + var6);
     }
 
-    private static int getMetadata(Direction__Axis var0) {
+    public static int getMetadata(Direction__Axis var0) {
         if (var0 == Direction__Axis.X) {
             return 1;
         } else {
@@ -218,13 +218,13 @@ public class PortalBlock extends TransparentBlock {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(AXIS, (Comparable)Objects.firstNonNull(getAxis(var3), Direction__Axis.X));
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(AXIS, (Comparable)Objects.firstNonNull(getAxis(var1), Direction__Axis.X));
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return MODEL_VARIANTS;
     }
 

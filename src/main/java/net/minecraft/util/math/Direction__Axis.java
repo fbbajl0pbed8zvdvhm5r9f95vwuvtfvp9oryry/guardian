@@ -5,11 +5,12 @@ import com.google.common.collect.Maps;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.StringSerializable;
 
-public enum Direction__Axis implements Predicate {
-    X("X", Direction__Plane.HORIZONTAL),
-    Y("Y", Direction__Plane.VERTICAL),
-    Z("Z", Direction__Plane.HORIZONTAL);
+public enum Direction__Axis implements Predicate, StringSerializable {
+    X("x", Direction__Plane.HORIZONTAL),
+    Y("y", Direction__Plane.VERTICAL),
+    Z("z", Direction__Plane.HORIZONTAL);
 
     private static final Map BY_NAME = Maps.newHashMap();
     private final String name;
@@ -48,6 +49,11 @@ public enum Direction__Axis implements Predicate {
 
     public Direction__Plane getPlane() {
         return this.plane;
+    }
+
+    @Override
+    public String serializeToString() {
+        return this.name;
     }
 
     static {

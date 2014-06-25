@@ -11,6 +11,7 @@ import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.render.TextRenderUtils;
 import net.minecraft.client.render.Window;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.living.player.PlayerEntity__ChatVisibility;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
@@ -74,7 +75,7 @@ public class ChatGui extends GuiElement {
                                 fill(var15, var16 - 9, var15 + var8 + 4, var16, var14 / 2 << 24);
                                 String var17 = var10.getText().getFormattedString();
                                 this.minecraft.textRenderer.drawWithShadow(var17, var15, var16 - 8, 16777215 + (var14 << 24));
-                                GL11.glDisable(3008);
+                                GlStateManager.disableAlphaTest();
                             }
                         }
                     }
@@ -121,7 +122,7 @@ public class ChatGui extends GuiElement {
         }
 
         int var5 = MathHelper.floor(this.getWidth() / this.getChatScale());
-        List var6 = TextRenderUtils.wrapText(var1, var5, this.minecraft.textRenderer, false);
+        List var6 = TextRenderUtils.wrapText(var1, var5, this.minecraft.textRenderer, false, false);
         boolean var7 = this.isChatFocused();
 
         for (Text var9 : var6) {
@@ -206,7 +207,7 @@ public class ChatGui extends GuiElement {
 
                     for (Text var13 : var10.getText()) {
                         if (var13 instanceof LiteralText) {
-                            var11 += this.minecraft.textRenderer.getWidth(TextRenderUtils.prepareText(((LiteralText)var13).getRawString()));
+                            var11 += this.minecraft.textRenderer.getWidth(TextRenderUtils.prepareText(((LiteralText)var13).getRawString(), false));
                             if (var11 > var6) {
                                 return var13;
                             }

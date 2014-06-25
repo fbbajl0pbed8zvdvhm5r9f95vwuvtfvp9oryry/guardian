@@ -2,6 +2,7 @@ package net.minecraft.server.command;
 
 import java.util.List;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.text.LiteralText;
@@ -25,30 +26,31 @@ public class GameRuleCommand extends AbstractCommand {
 
     @Override
     public void run(CommandSource var1, String[] var2) {
-        if (var2.length == 2) {
-            String var7 = var2[0];
-            String var8 = var2[1];
-            GameRules var9 = this.getGameRules();
-            if (var9.contains(var7)) {
-                var9.set(var7, var8);
+        GameRules var3 = this.getGameRules();
+        String var4 = var2.length > 0 ? var2[0] : "";
+        String var5 = var2.length > 1 ? var2[1] : "";
+        switch (var2.length) {
+            case 0:
+                var1.sendMessage(new LiteralText(listArgs(var3.getAll())));
+                break;
+            case 1:
+                if (!var3.contains(var4)) {
+                    throw new CommandException("commands.gamerule.norule", var4);
+                }
+
+                String var6 = var3.get(var4);
+                var1.sendMessage(new LiteralText(var4).append(" = ").append(var6));
+                break;
+            case 2:
+                if (!var3.contains(var4)) {
+                    throw new CommandException("commands.gamerule.norule", var4);
+                }
+
+                var3.set(var4, var5);
                 sendSuccess(var1, this, "commands.gamerule.success");
-            } else {
-                sendSuccess(var1, this, "commands.gamerule.norule", var7);
-            }
-        } else if (var2.length == 1) {
-            String var6 = var2[0];
-            GameRules var4 = this.getGameRules();
-            if (var4.contains(var6)) {
-                String var5 = var4.get(var6);
-                var1.sendMessage(new LiteralText(var6).append(" = ").append(var5));
-            } else {
-                sendSuccess(var1, this, "commands.gamerule.norule", var6);
-            }
-        } else if (var2.length == 0) {
-            GameRules var3 = this.getGameRules();
-            var1.sendMessage(new LiteralText(listArgs(var3.getAll())));
-        } else {
-            throw new IncorrectUsageException("commands.gamerule.usage");
+                break;
+            default:
+                throw new IncorrectUsageException("commands.gamerule.usage");
         }
     }
 

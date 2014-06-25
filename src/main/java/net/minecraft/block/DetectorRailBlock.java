@@ -167,13 +167,13 @@ public class DetectorRailBlock extends AbstractRailBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return MODEL_VARIANTS;
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(SHAPE, AbstractRailBlock__Shape.byId(var3 & 7)).set(POWERED, (var3 & 8) > 0);
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(SHAPE, AbstractRailBlock__Shape.byId(var1 & 7)).set(POWERED, (var1 & 8) > 0);
     }
 
     @Override

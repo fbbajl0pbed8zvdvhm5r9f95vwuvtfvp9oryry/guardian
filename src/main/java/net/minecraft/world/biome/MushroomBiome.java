@@ -11,7 +11,7 @@ public class MushroomBiome extends Biome {
         this.decorator.grassAttempts = -100;
         this.decorator.mushroomAttempts = 1;
         this.decorator.hugeMushroomAttempts = 1;
-        this.surfaceBlock = Blocks.MYCELIUM;
+        this.surfaceBlock = Blocks.MYCELIUM.defaultState();
         this.monsterEntries.clear();
         this.passiveEntries.clear();
         this.waterEntries.clear();

@@ -1,6 +1,8 @@
 package net.minecraft.block;
 
-public enum PlanksBlock__Variant {
+import net.minecraft.util.StringSerializable;
+
+public enum PlanksBlock__Variant implements StringSerializable {
     OAK(0, "oak"),
     SPRUCE(1, "spruce"),
     BIRCH(2, "birch"),
@@ -36,6 +38,11 @@ public enum PlanksBlock__Variant {
         }
 
         return BY_ID[var0];
+    }
+
+    @Override
+    public String serializeToString() {
+        return this.name;
     }
 
     static {

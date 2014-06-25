@@ -13,6 +13,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.NaturalSpawner;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.chunk.BlockStateStorage;
 import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.Generator;
@@ -87,7 +88,7 @@ public class OverworldChunkGenerator implements ChunkSource {
         }
     }
 
-    public void buildTerrain(int var1, int var2, Block[] var3) {
+    public void buildTerrain(int var1, int var2, BlockStateStorage var3) {
         this.biomes = this.world.getBiomeSource().getNoiseBiomes(this.biomes, var1 * 4 - 2, var2 * 4 - 2, 10, 10);
         this.generateHeightMap(var1 * 4, 0, var2 * 4);
 
@@ -120,21 +121,16 @@ public class OverworldChunkGenerator implements ChunkSource {
                         double var40 = (var21 - var17) * var32;
 
                         for (int var42 = 0; var42 < 4; var42++) {
-                            int var43 = var42 + var4 * 4 << 12 | 0 + var7 * 4 << 8 | var12 * 8 + var31;
-                            short var44 = 256;
-                            var43 -= var44;
-                            double var45 = 0.25;
-                            double var47 = var34;
-                            double var49 = (var36 - var34) * var45;
-                            var47 -= var49;
+                            double var43 = 0.25;
+                            double var45 = var34;
+                            double var47 = (var36 - var34) * var43;
+                            var45 -= var47;
 
-                            for (int var51 = 0; var51 < 4; var51++) {
-                                if ((var47 += var49) > 0.0) {
-                                    var3[var43 += var44] = Blocks.STONE;
+                            for (int var49 = 0; var49 < 4; var49++) {
+                                if ((var45 += var47) > 0.0) {
+                                    var3.set(var4 * 4 + var42, var12 * 8 + var31, var7 * 4 + var49, Blocks.STONE.defaultState());
                                 } else if (var12 * 8 + var31 < this.options.seaLevel) {
-                                    var3[var43 += var44] = this.defaultLiquid;
-                                } else {
-                                    var3[var43 += var44] = null;
+                                    var3.set(var4 * 4 + var42, var12 * 8 + var31, var7 * 4 + var49, this.defaultLiquid.defaultState());
                                 }
                             }
 
@@ -152,14 +148,14 @@ public class OverworldChunkGenerator implements ChunkSource {
         }
     }
 
-    public void buildSurfaces(int var1, int var2, Block[] var3, byte[] var4, Biome[] var5) {
-        double var6 = 0.03125;
-        this.depthBuffer = this.perlinNoise3.getRegion(this.depthBuffer, var1 * 16, var2 * 16, 16, 16, var6 * 2.0, var6 * 2.0, 1.0);
+    public void buildSurfaces(int var1, int var2, BlockStateStorage var3, Biome[] var4) {
+        double var5 = 0.03125;
+        this.depthBuffer = this.perlinNoise3.getRegion(this.depthBuffer, var1 * 16, var2 * 16, 16, 16, var5 * 2.0, var5 * 2.0, 1.0);
 
-        for (int var8 = 0; var8 < 16; var8++) {
-            for (int var9 = 0; var9 < 16; var9++) {
-                Biome var10 = var5[var9 + var8 * 16];
-                var10.prepareAndBuildSurfaces(this.world, this.random, var3, var4, var1 * 16 + var8, var2 * 16 + var9, this.depthBuffer[var9 + var8 * 16]);
+        for (int var7 = 0; var7 < 16; var7++) {
+            for (int var8 = 0; var8 < 16; var8++) {
+                Biome var9 = var4[var8 + var7 * 16];
+                var9.prepareAndBuildSurfaces(this.world, this.random, var3, var1 * 16 + var7, var2 * 16 + var8, this.depthBuffer[var8 + var7 * 16]);
             }
         }
     }
@@ -172,11 +168,10 @@ public class OverworldChunkGenerator implements ChunkSource {
     @Override
     public WorldChunk getChunk(int var1, int var2) {
         this.random.setSeed(var1 * 341873128712L + var2 * 132897987541L);
-        Block[] var3 = new Block[65536];
-        byte[] var4 = new byte[65536];
+        BlockStateStorage var3 = new BlockStateStorage();
         this.buildTerrain(var1, var2, var3);
         this.biomes = this.world.getBiomeSource().getBiomes(this.biomes, var1 * 16, var2 * 16, 16, 16);
-        this.buildSurfaces(var1, var2, var3, var4, this.biomes);
+        this.buildSurfaces(var1, var2, var3, this.biomes);
         if (this.options.useCaves) {
             this.cave.place(this, this.world, var1, var2, var3);
         }
@@ -205,15 +200,15 @@ public class OverworldChunkGenerator implements ChunkSource {
             this.oceanMonument.place(this, this.world, var1, var2, var3);
         }
 
-        WorldChunk var5 = new WorldChunk(this.world, var3, var4, var1, var2);
-        byte[] var6 = var5.getBiomes();
+        WorldChunk var4 = new WorldChunk(this.world, var3, var1, var2);
+        byte[] var5 = var4.getBiomes();
 
-        for (int var7 = 0; var7 < var6.length; var7++) {
-            var6[var7] = (byte)this.biomes[var7].id;
+        for (int var6 = 0; var6 < var5.length; var6++) {
+            var5[var6] = (byte)this.biomes[var6].id;
         }
 
-        var5.populateHeightMap();
-        return var5;
+        var4.populateHeightMap();
+        return var4;
     }
 
     private void generateHeightMap(int var1, int var2, int var3) {
@@ -457,7 +452,7 @@ public class OverworldChunkGenerator implements ChunkSource {
                 return this.witchHut.getSpawnEntries();
             }
 
-            if (var1 == MobCategory.MONSTER && this.options.useMonuments && this.oceanMonument.isInsideBounds(var2)) {
+            if (var1 == MobCategory.MONSTER && this.options.useMonuments && this.oceanMonument.isInsideBounds(this.world, var2)) {
                 return this.oceanMonument.getSpawnEntries();
             }
         }

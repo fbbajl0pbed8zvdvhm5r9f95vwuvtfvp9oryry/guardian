@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.SlimeRenderer;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.entity.SlimeModel;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.living.mob.monster.SlimeEntity;
 import org.lwjgl.opengl.GL11;
 
@@ -21,11 +22,11 @@ public class SlimeOuterLayer implements EntityRenderLayer {
         if (!var1.isInvisible()) {
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             GL11.glEnable(2977);
-            GL11.glEnable(3042);
-            GL11.glBlendFunc(770, 771);
+            GlStateManager.enableBlend();
+            GlStateManager.blendFunc(770, 771);
             this.model.copyPropertiesFrom(this.parent.getModel());
             this.model.render(var1, var2, var3, var5, var6, var7, var8);
-            GL11.glDisable(3042);
+            GlStateManager.disableBlend();
             GL11.glDisable(2977);
         }
     }

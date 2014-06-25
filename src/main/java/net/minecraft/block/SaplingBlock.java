@@ -14,7 +14,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
 import net.minecraft.world.gen.feature.AcaciaTreeFeature;
 import net.minecraft.world.gen.feature.BirchTreeFeature;
@@ -53,7 +52,7 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return MODEL_VARIANTS;
     }
 
@@ -205,8 +204,8 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(TYPE, PlanksBlock__Variant.byId(var3 & 7)).set(STAGE, (var3 & 8) >> 3);
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(TYPE, PlanksBlock__Variant.byId(var1 & 7)).set(STAGE, (var1 & 8) >> 3);
     }
 
     @Override

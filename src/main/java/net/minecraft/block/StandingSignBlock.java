@@ -5,7 +5,6 @@ import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class StandingSignBlock extends SignBlock {
     public static final IntegerProperty ROTATION = IntegerProperty.of("rotation", 0, 15);
@@ -21,8 +20,8 @@ public class StandingSignBlock extends SignBlock {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(ROTATION, var3);
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(ROTATION, var1);
     }
 
     @Override

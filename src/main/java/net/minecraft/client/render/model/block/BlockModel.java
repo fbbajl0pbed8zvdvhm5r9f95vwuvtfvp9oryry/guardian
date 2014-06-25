@@ -20,6 +20,7 @@ public class BlockModel {
         .registerTypeAdapter(BlockModel.class, new BlockModel__Serializer())
         .registerTypeAdapter(BlockElement.class, new BlockElement__Serializer())
         .registerTypeAdapter(BlockElementFace.class, new BlockElementFace__Serializer())
+        .registerTypeAdapter(BlockElementTexture.class, new BlockElementTexture__Serializer())
         .create();
     private final List elements;
     private final boolean gui3d;
@@ -80,7 +81,7 @@ public class BlockModel {
     }
 
     public boolean hasTexture(String var1) {
-        return "missingno" != this.getTexture(var1);
+        return !"missingno".equals(this.getTexture(var1));
     }
 
     public String getTexture(String var1) {

@@ -1,7 +1,6 @@
 package net.minecraft.world.biome;
 
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DirtBlock__Variant;
 import net.minecraft.block.DoublePlantBlock__Variant;
@@ -9,6 +8,7 @@ import net.minecraft.block.TallPlantBlock__Type;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.BlockStateStorage;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
 import net.minecraft.world.gen.feature.BlockVeinFeature;
 import net.minecraft.world.gen.feature.Feature;
@@ -80,21 +80,18 @@ public class TaigaBiome extends Biome {
     }
 
     @Override
-    public void prepareAndBuildSurfaces(World var1, Random var2, Block[] var3, byte[] var4, int var5, int var6, double var7) {
+    public void prepareAndBuildSurfaces(World var1, Random var2, BlockStateStorage var3, int var4, int var5, double var6) {
         if (this.variant == 1 || this.variant == 2) {
-            this.surfaceBlock = Blocks.GRASS;
-            this.surfaceBlockMetadata = 0;
-            this.subsurfaceBlock = Blocks.DIRT;
-            if (var7 > 1.75) {
-                this.surfaceBlock = Blocks.DIRT;
-                this.surfaceBlockMetadata = DirtBlock__Variant.COARSE_DIRT.getId();
-            } else if (var7 > -0.95) {
-                this.surfaceBlock = Blocks.DIRT;
-                this.surfaceBlockMetadata = DirtBlock__Variant.PODZOL.getId();
+            this.surfaceBlock = Blocks.GRASS.defaultState();
+            this.subsurfaceBlock = Blocks.DIRT.defaultState();
+            if (var6 > 1.75) {
+                this.surfaceBlock = Blocks.DIRT.getStateFromMetadata(DirtBlock__Variant.COARSE_DIRT.getId());
+            } else if (var6 > -0.95) {
+                this.surfaceBlock = Blocks.DIRT.getStateFromMetadata(DirtBlock__Variant.PODZOL.getId());
             }
         }
 
-        this.buildSurfaces(var1, var2, var3, var4, var5, var6, var7);
+        this.buildSurfaces(var1, var2, var3, var4, var5, var6);
     }
 
     @Override

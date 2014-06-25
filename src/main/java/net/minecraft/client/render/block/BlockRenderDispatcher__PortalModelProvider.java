@@ -12,6 +12,7 @@ import net.minecraft.world.WorldView;
 @Environment(EnvType.CLIENT)
 class BlockRenderDispatcher__PortalModelProvider extends BlockRenderDispatcher__BuiltInBlockModelProvider {
     public BlockRenderDispatcher__PortalModelProvider() {
+        super(null);
         this.models.add(new ModelIdentifier("portal", "eastwest"));
         this.models.add(new ModelIdentifier("portal", "northsouth"));
     }

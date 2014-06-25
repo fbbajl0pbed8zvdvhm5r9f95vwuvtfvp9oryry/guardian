@@ -35,12 +35,7 @@ public class BakedModel__Builder {
 
     private void culledMiningFaces(BakedModel var1, TextureAtlasSprite var2, Direction var3) {
         for (BakedQuad var5 : var1.getQuads(var3)) {
-            int[] var6 = var5.getVertices();
-            int[] var7 = new int[var6.length];
-            System.arraycopy(var6, 0, var7, 0, var6.length);
-            BakedQuad var8 = new BakedQuad(var7, var5.getTintIndex(), var2);
-            var8.calculateTextureCoords();
-            this.culledFace(var3, var8);
+            this.culledFace(var3, new MiningQuad(var5, var2));
         }
     }
 

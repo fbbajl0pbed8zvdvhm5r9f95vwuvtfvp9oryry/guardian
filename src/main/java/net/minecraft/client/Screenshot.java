@@ -12,6 +12,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.pipeline.RenderTarget;
 import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureUtil;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.ClickEvent__Action;
@@ -53,7 +54,7 @@ public class Screenshot {
             GL11.glPixelStorei(3317, 1);
             ((Buffer)pixels).clear();
             if (GLX.useFbo()) {
-                GL11.glBindTexture(3553, var4.colorTextureId);
+                GlStateManager.bindTexture(var4.colorTextureId);
                 GL11.glGetTexImage(3553, 0, 32993, 33639, pixels);
             } else {
                 GL11.glReadPixels(0, 0, var2, var3, 32993, 33639, pixels);

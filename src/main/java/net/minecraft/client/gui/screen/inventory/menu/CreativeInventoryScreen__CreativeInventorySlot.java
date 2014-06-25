@@ -53,6 +53,11 @@ class CreativeInventoryScreen__CreativeInventorySlot extends InventorySlot {
     }
 
     @Override
+    public int getMaxStackSize(ItemStack var1) {
+        return this.slot.getMaxStackSize(var1);
+    }
+
+    @Override
     public String getTexture() {
         return this.slot.getTexture();
     }

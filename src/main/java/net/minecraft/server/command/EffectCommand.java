@@ -46,43 +46,43 @@ public class EffectCommand extends AbstractCommand {
             int var5 = 600;
             int var6 = 30;
             int var7 = 0;
-            if (var4 < 0 || var4 >= StatusEffect.BY_ID.length || StatusEffect.BY_ID[var4] == null) {
-                throw new InvalidNumberException("commands.effect.notFound", var4);
-            }
-
-            if (var2.length >= 3) {
-                var6 = parseInt(var2[2], 0, 1000000);
-                if (StatusEffect.BY_ID[var4].isInstant()) {
-                    var5 = var6;
-                } else {
-                    var5 = var6 * 20;
+            if (var4 >= 0 && var4 < StatusEffect.BY_ID.length && StatusEffect.BY_ID[var4] != null) {
+                if (var2.length >= 3) {
+                    var6 = parseInt(var2[2], 0, 1000000);
+                    if (StatusEffect.BY_ID[var4].isInstant()) {
+                        var5 = var6;
+                    } else {
+                        var5 = var6 * 20;
+                    }
+                } else if (StatusEffect.BY_ID[var4].isInstant()) {
+                    var5 = 1;
                 }
-            } else if (StatusEffect.BY_ID[var4].isInstant()) {
-                var5 = 1;
-            }
 
-            if (var2.length >= 4) {
-                var7 = parseInt(var2[3], 0, 255);
-            }
+                if (var2.length >= 4) {
+                    var7 = parseInt(var2[3], 0, 255);
+                }
 
-            boolean var8 = true;
-            if (var2.length >= 5 && "true".equalsIgnoreCase(var2[4])) {
-                var8 = false;
-            }
+                boolean var8 = true;
+                if (var2.length >= 5 && "true".equalsIgnoreCase(var2[4])) {
+                    var8 = false;
+                }
 
-            if (var6 == 0) {
-                if (!var3.hasStatusEffect(var4)) {
+                if (var6 > 0) {
+                    StatusEffectInstance var9 = new StatusEffectInstance(var4, var5, var7, false, var8);
+                    var3.addStatusEffect(var9);
+                    sendSuccess(var1, this, "commands.effect.success", new TranslatableText(var9.getName()), var4, var7, var3.getName(), var6);
+                } else if (var3.hasStatusEffect(var4)) {
+                    var3.removeStatusEffect(var4);
+                    sendSuccess(
+                        var1, this, "commands.effect.success.removed", new TranslatableText(StatusEffect.BY_ID[var4].getTranslationKey()), var3.getName()
+                    );
+                } else {
                     throw new CommandException(
                         "commands.effect.failure.notActive", new TranslatableText(StatusEffect.BY_ID[var4].getTranslationKey()), var3.getName()
                     );
                 }
-
-                var3.removeStatusEffect(var4);
-                sendSuccess(var1, this, "commands.effect.success.removed", new TranslatableText(StatusEffect.BY_ID[var4].getTranslationKey()), var3.getName());
             } else {
-                StatusEffectInstance var9 = new StatusEffectInstance(var4, var5, var7, false, var8);
-                var3.addStatusEffect(var9);
-                sendSuccess(var1, this, "commands.effect.success", new TranslatableText(var9.getName()), var4, var7, var3.getName(), var6);
+                throw new InvalidNumberException("commands.effect.notFound", var4);
             }
         }
     }

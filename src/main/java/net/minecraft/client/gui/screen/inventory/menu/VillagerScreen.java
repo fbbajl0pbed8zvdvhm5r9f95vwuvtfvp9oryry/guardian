@@ -4,6 +4,7 @@ import io.netty.buffer.Unpooled;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.language.I18n;
@@ -118,7 +119,7 @@ public class VillagerScreen extends InventoryMenuScreen {
             if (var8.isDisabled()) {
                 this.minecraft.getTextureManager().bind(MENU_LOCATION);
                 GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-                GL11.glDisable(2896);
+                GlStateManager.disableLighting();
                 this.drawTexture(this.x + 83, this.y + 21, 212, 0, 28, 21);
                 this.drawTexture(this.x + 83, this.y + 51, 212, 0, 28, 21);
             }
@@ -139,10 +140,10 @@ public class VillagerScreen extends InventoryMenuScreen {
             ItemStack var11 = var8.getResult();
             GL11.glPushMatrix();
             Lighting.turnOnGui();
-            GL11.glDisable(2896);
-            GL11.glEnable(32826);
-            GL11.glEnable(2903);
-            GL11.glEnable(2896);
+            GlStateManager.disableLighting();
+            GlStateManager.enableRescaleNormal();
+            GlStateManager.enableColorMaterial();
+            GlStateManager.enableLighting();
             this.itemRenderer.zOffset = 100.0F;
             this.itemRenderer.renderGuiItem(var9, var5 + 36, var6 + 24);
             this.itemRenderer.renderGuiItemDecoration(this.textRenderer, var9, var5 + 36, var6 + 24);
@@ -154,7 +155,7 @@ public class VillagerScreen extends InventoryMenuScreen {
             this.itemRenderer.renderGuiItem(var11, var5 + 120, var6 + 24);
             this.itemRenderer.renderGuiItemDecoration(this.textRenderer, var11, var5 + 120, var6 + 24);
             this.itemRenderer.zOffset = 0.0F;
-            GL11.glDisable(2896);
+            GlStateManager.disableLighting();
             if (this.isMouseInRegion(36, 24, 16, 16, var1, var2) && var9 != null) {
                 this.renderTooltip(var9, var1, var2);
             } else if (var10 != null && this.isMouseInRegion(62, 24, 16, 16, var1, var2) && var10 != null) {
@@ -166,8 +167,8 @@ public class VillagerScreen extends InventoryMenuScreen {
             }
 
             GL11.glPopMatrix();
-            GL11.glEnable(2896);
-            GL11.glEnable(2929);
+            GlStateManager.enableLighting();
+            GlStateManager.enableDepthTest();
             Lighting.turnOn();
         }
     }

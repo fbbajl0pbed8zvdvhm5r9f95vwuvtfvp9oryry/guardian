@@ -1,6 +1,8 @@
 package net.minecraft.block;
 
-public enum AbstractRailBlock__Shape {
+import net.minecraft.util.StringSerializable;
+
+public enum AbstractRailBlock__Shape implements StringSerializable {
     NORTH_SOUTH(0, "north_south"),
     EAST_WEST(1, "east_west"),
     ASCENDING_EAST(2, "ascending_east"),
@@ -40,6 +42,11 @@ public enum AbstractRailBlock__Shape {
         }
 
         return BY_ID[var0];
+    }
+
+    @Override
+    public String serializeToString() {
+        return this.key;
     }
 
     static {

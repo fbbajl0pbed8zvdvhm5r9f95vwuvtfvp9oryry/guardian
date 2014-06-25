@@ -16,7 +16,6 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class CactusBlock extends Block {
     private static final IntegerProperty AGE = IntegerProperty.of("age", 0, 15);
@@ -109,8 +108,8 @@ public class CactusBlock extends Block {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(AGE, var3);
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(AGE, var1);
     }
 
     @Override

@@ -63,7 +63,7 @@ public class RepeaterBlock extends DiodeBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return MODEL_VARIANTS;
     }
 
@@ -145,11 +145,11 @@ public class RepeaterBlock extends DiodeBlock {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        Direction var4 = getFacing(var3);
-        Direction var5 = var4.clockwiseY();
-        Direction var6 = var4.counterClockwiseY();
-        return this.defaultState().set(FACING, var4).set(LOCKED, false).set(DELAY, DELAY_SETTINGS[(var3 & 12) >> 2]);
+    public BlockState getStateFromMetadata(int var1) {
+        Direction var2 = getFacing(var1);
+        Direction var3 = var2.clockwiseY();
+        Direction var4 = var2.counterClockwiseY();
+        return this.defaultState().set(FACING, var2).set(LOCKED, false).set(DELAY, DELAY_SETTINGS[(var1 & 12) >> 2]);
     }
 
     @Override

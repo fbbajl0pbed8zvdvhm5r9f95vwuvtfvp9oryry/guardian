@@ -82,7 +82,7 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return MODEL_VARIANTS;
     }
 
@@ -231,11 +231,11 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+    public BlockState getStateFromMetadata(int var1) {
         return this.defaultState()
-            .set(FACING, getFacing(var3))
-            .set(POWERED, (var3 & 8) > 0)
-            .set(MODE, (var3 & 4) > 0 ? ComparatorBlock__Mode.SUBTRACT : ComparatorBlock__Mode.COMPARE);
+            .set(FACING, getFacing(var1))
+            .set(POWERED, (var1 & 8) > 0)
+            .set(MODE, (var1 & 4) > 0 ? ComparatorBlock__Mode.SUBTRACT : ComparatorBlock__Mode.COMPARE);
     }
 
     @Override

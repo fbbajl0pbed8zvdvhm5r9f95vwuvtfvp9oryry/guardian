@@ -22,7 +22,7 @@ final class Bootstrap__4614909 extends DispenseItemBehavior {
                 var2.size = 0;
             }
         } else if (var3.getBlock(var4) == Blocks.TNT) {
-            Blocks.TNT.onBroken(var3, var4, Blocks.TNT.stateDefinition().any().set(TntBlock.EXPLODE, true));
+            Blocks.TNT.onBroken(var3, var4, Blocks.TNT.defaultState().set(TntBlock.EXPLODE, true));
             var3.removeBlock(var4);
         } else {
             this.ignited = false;

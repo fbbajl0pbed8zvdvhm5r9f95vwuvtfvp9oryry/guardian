@@ -1,6 +1,8 @@
 package net.minecraft.block;
 
-public enum StairsBlock__Shape {
+import net.minecraft.util.StringSerializable;
+
+public enum StairsBlock__Shape implements StringSerializable {
     STRAIGHT("straight"),
     INNER_LEFT("inner_left"),
     INNER_RIGHT("inner_right"),
@@ -15,6 +17,11 @@ public enum StairsBlock__Shape {
 
     @Override
     public String toString() {
+        return this.key;
+    }
+
+    @Override
+    public String serializeToString() {
         return this.key;
     }
 }

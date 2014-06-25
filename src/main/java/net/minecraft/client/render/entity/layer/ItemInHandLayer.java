@@ -68,8 +68,7 @@ public class ItemInHandLayer implements EntityRenderLayer {
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
             } else if (var16.isHandheld()) {
                 if (var16.shouldRotate()) {
-                    GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
-                    GL11.glTranslatef(0.0F, -0.125F, 0.0F);
+                    GL11.glTranslatef(0.0F, -0.1875F, 0.0F);
                 }
 
                 if (var11 && var15 == UseAction.BLOCK) {

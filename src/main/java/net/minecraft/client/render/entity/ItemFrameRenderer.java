@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.CompassSprite;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
@@ -56,7 +57,7 @@ public class ItemFrameRenderer extends EntityRenderer {
 
         GL11.glPushMatrix();
         GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
-        var17.getModelRenderer().render(var19, var1.world.getBrightness(var10), 1.0F, 1.0F, 1.0F);
+        var17.getModelRenderer().render(var19, 1.0F, 1.0F, 1.0F, 1.0F);
         GL11.glPopMatrix();
         GL11.glTranslatef(0.0F, 0.0F, 0.4375F);
         this.renderDisplayItem(var1);
@@ -76,7 +77,7 @@ public class ItemFrameRenderer extends EntityRenderer {
             var3.getItem().size = 1;
             var3.bobOffset = 0.0F;
             GL11.glPushMatrix();
-            GL11.glDisable(2896);
+            GlStateManager.disableLighting();
             int var5 = var1.rotation();
             if (var4 == Items.FILLED_MAP) {
                 var5 = var5 % 4 * 2;
@@ -125,7 +126,7 @@ public class ItemFrameRenderer extends EntityRenderer {
                 }
             }
 
-            GL11.glEnable(2896);
+            GlStateManager.enableLighting();
             GL11.glPopMatrix();
         }
     }
@@ -146,13 +147,13 @@ public class ItemFrameRenderer extends EntityRenderer {
                     GL11.glRotatef(-this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
                     GL11.glRotatef(this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
                     GL11.glScalef(-var9, -var9, var9);
-                    GL11.glDisable(2896);
+                    GlStateManager.disableLighting();
                     GL11.glTranslatef(0.0F, 0.25F / var9, 0.0F);
-                    GL11.glDepthMask(false);
-                    GL11.glEnable(3042);
-                    GL11.glBlendFunc(770, 771);
+                    GlStateManager.depthMask(false);
+                    GlStateManager.enableBlend();
+                    GlStateManager.blendFunc(770, 771);
                     Tesselator var15 = Tesselator.INSTANCE;
-                    GL11.glDisable(3553);
+                    GlStateManager.disableTexture();
                     var15.begin();
                     int var16 = var14.getWidth(var13) / 2;
                     var15.color(0.0F, 0.0F, 0.0F, 0.25F);
@@ -161,11 +162,11 @@ public class ItemFrameRenderer extends EntityRenderer {
                     var15.vertex(var16 + 1, 8.0, 0.0);
                     var15.vertex(var16 + 1, -1.0, 0.0);
                     var15.end();
-                    GL11.glEnable(3553);
-                    GL11.glDepthMask(true);
+                    GlStateManager.enableTexture();
+                    GlStateManager.depthMask(true);
                     var14.draw(var13, -var14.getWidth(var13) / 2, 0, 553648127);
-                    GL11.glEnable(2896);
-                    GL11.glDisable(3042);
+                    GlStateManager.enableLighting();
+                    GlStateManager.disableBlend();
                     GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
                     GL11.glPopMatrix();
                 } else {

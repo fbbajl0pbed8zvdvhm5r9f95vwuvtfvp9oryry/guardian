@@ -23,7 +23,6 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class CauldronBlock extends Block {
     private static final List MODEL_VARIANTS = Lists.newArrayList("empty", "level1", "level2", "level3");
@@ -35,7 +34,7 @@ public class CauldronBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return MODEL_VARIANTS;
     }
 
@@ -173,8 +172,8 @@ public class CauldronBlock extends Block {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(LEVEL, getLevel(var3));
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(LEVEL, getLevel(var1));
     }
 
     @Override

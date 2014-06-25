@@ -1,6 +1,8 @@
 package net.minecraft.block;
 
-public enum StoneSlabBlock__Variant {
+import net.minecraft.util.StringSerializable;
+
+public enum StoneSlabBlock__Variant implements StringSerializable {
     STONE(0, "stone"),
     SAND(1, "sand"),
     WOOD(2, "wood"),
@@ -38,6 +40,11 @@ public enum StoneSlabBlock__Variant {
         }
 
         return BY_ID[var0];
+    }
+
+    @Override
+    public String serializeToString() {
+        return this.key;
     }
 
     static {

@@ -16,7 +16,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class QuartzBlock extends Block {
     private static final List MODEL_VARIANTS = Lists.newArrayList("normal", "chiseled", "upright", "side_n", "side_e");
@@ -57,7 +56,7 @@ public class QuartzBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return MODEL_VARIANTS;
     }
 
@@ -89,8 +88,8 @@ public class QuartzBlock extends Block {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(VARIANT, QuartzBlock__Variant.byId(var3));
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(VARIANT, QuartzBlock__Variant.byId(var1));
     }
 
     @Override

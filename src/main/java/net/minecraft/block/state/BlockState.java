@@ -1,7 +1,7 @@
 package net.minecraft.block.state;
 
+import com.google.common.collect.ImmutableMap;
 import java.util.Collection;
-import java.util.Map;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.property.Property;
 
@@ -14,7 +14,7 @@ public interface BlockState {
 
     BlockState next(Property property);
 
-    Map values();
+    ImmutableMap values();
 
     Block getBlock();
 }

@@ -8,6 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.Window;
 import net.minecraft.client.render.model.block.entity.EnchantingTableBookModel;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.language.I18n;
@@ -126,9 +127,9 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
             var11 = 1.0F;
         }
 
-        GL11.glEnable(32826);
+        GlStateManager.enableRescaleNormal();
         BOOK_MODEL.render(null, 0.0F, var10, var11, var9, 0.0F, 0.0625F);
-        GL11.glDisable(32826);
+        GlStateManager.disableRescaleNormal();
         Lighting.turnOff();
         GL11.glMatrixMode(5889);
         GL11.glViewport(0, 0, this.minecraft.width, this.minecraft.height);

@@ -116,7 +116,7 @@ public class StairsBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return MODEL_VARIANTS;
     }
 
@@ -136,126 +136,6 @@ public class StairsBlock extends Block {
     public static boolean isStairSameHalfSameFacing(WorldView var0, BlockPos var1, int var2) {
         Block var3 = var0.getBlock(var1);
         return isStair(var3) && var0.getBlockMetadata(var1) == var2;
-    }
-
-    public int getMetadataForOuterStair(WorldView var1, BlockPos var2) {
-        int var3 = var1.getBlockMetadata(var2);
-        int var4 = var3 & 3;
-        if (var4 == 0) {
-            Block var5 = var1.getBlock(var2.east());
-            int var6 = var1.getBlockMetadata(var2.east());
-            if (isStair(var5) && (var3 & 4) == (var6 & 4)) {
-                int var7 = var6 & 3;
-                if (var7 == 3 && !isStairSameHalfSameFacing(var1, var2.south(), var3)) {
-                    return (var3 & 4) != 0 ? 1 : 2;
-                }
-
-                if (var7 == 2 && !isStairSameHalfSameFacing(var1, var2.north(), var3)) {
-                    return (var3 & 4) != 0 ? 2 : 1;
-                }
-            }
-        } else if (var4 == 1) {
-            Block var8 = var1.getBlock(var2.west());
-            int var11 = var1.getBlockMetadata(var2.west());
-            if (isStair(var8) && (var3 & 4) == (var11 & 4)) {
-                int var14 = var11 & 3;
-                if (var14 == 3 && !isStairSameHalfSameFacing(var1, var2.south(), var3)) {
-                    return (var3 & 4) != 0 ? 2 : 1;
-                }
-
-                if (var14 == 2 && !isStairSameHalfSameFacing(var1, var2.north(), var3)) {
-                    return (var3 & 4) != 0 ? 1 : 2;
-                }
-            }
-        } else if (var4 == 2) {
-            Block var9 = var1.getBlock(var2.south());
-            int var12 = var1.getBlockMetadata(var2.south());
-            if (isStair(var9) && (var3 & 4) == (var12 & 4)) {
-                int var15 = var12 & 3;
-                if (var15 == 1 && !isStairSameHalfSameFacing(var1, var2.east(), var3)) {
-                    return (var3 & 4) != 0 ? 2 : 1;
-                }
-
-                if (var15 == 0 && !isStairSameHalfSameFacing(var1, var2.west(), var3)) {
-                    return (var3 & 4) != 0 ? 1 : 2;
-                }
-            }
-        } else if (var4 == 3) {
-            Block var10 = var1.getBlock(var2.north());
-            int var13 = var1.getBlockMetadata(var2.north());
-            if (isStair(var10) && (var3 & 4) == (var13 & 4)) {
-                int var16 = var13 & 3;
-                if (var16 == 1 && !isStairSameHalfSameFacing(var1, var2.east(), var3)) {
-                    return (var3 & 4) != 0 ? 1 : 2;
-                }
-
-                if (var16 == 0 && !isStairSameHalfSameFacing(var1, var2.west(), var3)) {
-                    return (var3 & 4) != 0 ? 2 : 1;
-                }
-            }
-        }
-
-        return 0;
-    }
-
-    public int getMetadataForInnerStair(WorldView var1, BlockPos var2) {
-        int var3 = var1.getBlockMetadata(var2);
-        int var4 = var3 & 3;
-        if (var4 == 0) {
-            Block var5 = var1.getBlock(var2.west());
-            int var6 = var1.getBlockMetadata(var2.west());
-            if (isStair(var5) && (var3 & 4) == (var6 & 4)) {
-                int var7 = var6 & 3;
-                if (var7 == 3 && !isStairSameHalfSameFacing(var1, var2.north(), var3)) {
-                    return (var3 & 4) != 0 ? 1 : 2;
-                }
-
-                if (var7 == 2 && !isStairSameHalfSameFacing(var1, var2.south(), var3)) {
-                    return (var3 & 4) != 0 ? 2 : 1;
-                }
-            }
-        } else if (var4 == 1) {
-            Block var8 = var1.getBlock(var2.east());
-            int var11 = var1.getBlockMetadata(var2.east());
-            if (isStair(var8) && (var3 & 4) == (var11 & 4)) {
-                int var14 = var11 & 3;
-                if (var14 == 3 && !isStairSameHalfSameFacing(var1, var2.north(), var3)) {
-                    return (var3 & 4) != 0 ? 2 : 1;
-                }
-
-                if (var14 == 2 && !isStairSameHalfSameFacing(var1, var2.south(), var3)) {
-                    return (var3 & 4) != 0 ? 1 : 2;
-                }
-            }
-        } else if (var4 == 2) {
-            Block var9 = var1.getBlock(var2.north());
-            int var12 = var1.getBlockMetadata(var2.north());
-            if (isStair(var9) && (var3 & 4) == (var12 & 4)) {
-                int var15 = var12 & 3;
-                if (var15 == 1 && !isStairSameHalfSameFacing(var1, var2.west(), var3)) {
-                    return (var3 & 4) != 0 ? 2 : 1;
-                }
-
-                if (var15 == 0 && !isStairSameHalfSameFacing(var1, var2.east(), var3)) {
-                    return (var3 & 4) != 0 ? 1 : 2;
-                }
-            }
-        } else if (var4 == 3) {
-            Block var10 = var1.getBlock(var2.south());
-            int var13 = var1.getBlockMetadata(var2.south());
-            if (isStair(var10) && (var3 & 4) == (var13 & 4)) {
-                int var16 = var13 & 3;
-                if (var16 == 1 && !isStairSameHalfSameFacing(var1, var2.west(), var3)) {
-                    return (var3 & 4) != 0 ? 1 : 2;
-                }
-
-                if (var16 == 0 && !isStairSameHalfSameFacing(var1, var2.east(), var3)) {
-                    return (var3 & 4) != 0 ? 2 : 1;
-                }
-            }
-        }
-
-        return 0;
     }
 
     public boolean isInnerStair(WorldView var1, BlockPos var2) {
@@ -335,6 +215,128 @@ public class StairsBlock extends Block {
 
         this.setShape(var7, var5, var9, var8, var6, var10);
         return var11;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getMetadataForOuterStair(WorldView var1, BlockPos var2) {
+        int var3 = var1.getBlockMetadata(var2);
+        int var4 = var3 & 3;
+        if (var4 == 0) {
+            Block var5 = var1.getBlock(var2.east());
+            int var6 = var1.getBlockMetadata(var2.east());
+            if (isStair(var5) && (var3 & 4) == (var6 & 4)) {
+                int var7 = var6 & 3;
+                if (var7 == 3 && !isStairSameHalfSameFacing(var1, var2.south(), var3)) {
+                    return (var3 & 4) != 0 ? 1 : 2;
+                }
+
+                if (var7 == 2 && !isStairSameHalfSameFacing(var1, var2.north(), var3)) {
+                    return (var3 & 4) != 0 ? 2 : 1;
+                }
+            }
+        } else if (var4 == 1) {
+            Block var8 = var1.getBlock(var2.west());
+            int var11 = var1.getBlockMetadata(var2.west());
+            if (isStair(var8) && (var3 & 4) == (var11 & 4)) {
+                int var14 = var11 & 3;
+                if (var14 == 3 && !isStairSameHalfSameFacing(var1, var2.south(), var3)) {
+                    return (var3 & 4) != 0 ? 2 : 1;
+                }
+
+                if (var14 == 2 && !isStairSameHalfSameFacing(var1, var2.north(), var3)) {
+                    return (var3 & 4) != 0 ? 1 : 2;
+                }
+            }
+        } else if (var4 == 2) {
+            Block var9 = var1.getBlock(var2.south());
+            int var12 = var1.getBlockMetadata(var2.south());
+            if (isStair(var9) && (var3 & 4) == (var12 & 4)) {
+                int var15 = var12 & 3;
+                if (var15 == 1 && !isStairSameHalfSameFacing(var1, var2.east(), var3)) {
+                    return (var3 & 4) != 0 ? 2 : 1;
+                }
+
+                if (var15 == 0 && !isStairSameHalfSameFacing(var1, var2.west(), var3)) {
+                    return (var3 & 4) != 0 ? 1 : 2;
+                }
+            }
+        } else if (var4 == 3) {
+            Block var10 = var1.getBlock(var2.north());
+            int var13 = var1.getBlockMetadata(var2.north());
+            if (isStair(var10) && (var3 & 4) == (var13 & 4)) {
+                int var16 = var13 & 3;
+                if (var16 == 1 && !isStairSameHalfSameFacing(var1, var2.east(), var3)) {
+                    return (var3 & 4) != 0 ? 1 : 2;
+                }
+
+                if (var16 == 0 && !isStairSameHalfSameFacing(var1, var2.west(), var3)) {
+                    return (var3 & 4) != 0 ? 2 : 1;
+                }
+            }
+        }
+
+        return 0;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getMetadataForInnerStair(WorldView var1, BlockPos var2) {
+        int var3 = var1.getBlockMetadata(var2);
+        int var4 = var3 & 3;
+        if (var4 == 0) {
+            Block var5 = var1.getBlock(var2.west());
+            int var6 = var1.getBlockMetadata(var2.west());
+            if (isStair(var5) && (var3 & 4) == (var6 & 4)) {
+                int var7 = var6 & 3;
+                if (var7 == 3 && !isStairSameHalfSameFacing(var1, var2.north(), var3)) {
+                    return (var3 & 4) != 0 ? 1 : 2;
+                }
+
+                if (var7 == 2 && !isStairSameHalfSameFacing(var1, var2.south(), var3)) {
+                    return (var3 & 4) != 0 ? 2 : 1;
+                }
+            }
+        } else if (var4 == 1) {
+            Block var8 = var1.getBlock(var2.east());
+            int var11 = var1.getBlockMetadata(var2.east());
+            if (isStair(var8) && (var3 & 4) == (var11 & 4)) {
+                int var14 = var11 & 3;
+                if (var14 == 3 && !isStairSameHalfSameFacing(var1, var2.north(), var3)) {
+                    return (var3 & 4) != 0 ? 2 : 1;
+                }
+
+                if (var14 == 2 && !isStairSameHalfSameFacing(var1, var2.south(), var3)) {
+                    return (var3 & 4) != 0 ? 1 : 2;
+                }
+            }
+        } else if (var4 == 2) {
+            Block var9 = var1.getBlock(var2.north());
+            int var12 = var1.getBlockMetadata(var2.north());
+            if (isStair(var9) && (var3 & 4) == (var12 & 4)) {
+                int var15 = var12 & 3;
+                if (var15 == 1 && !isStairSameHalfSameFacing(var1, var2.west(), var3)) {
+                    return (var3 & 4) != 0 ? 2 : 1;
+                }
+
+                if (var15 == 0 && !isStairSameHalfSameFacing(var1, var2.east(), var3)) {
+                    return (var3 & 4) != 0 ? 1 : 2;
+                }
+            }
+        } else if (var4 == 3) {
+            Block var10 = var1.getBlock(var2.south());
+            int var13 = var1.getBlockMetadata(var2.south());
+            if (isStair(var10) && (var3 & 4) == (var13 & 4)) {
+                int var16 = var13 & 3;
+                if (var16 == 1 && !isStairSameHalfSameFacing(var1, var2.west(), var3)) {
+                    return (var3 & 4) != 0 ? 1 : 2;
+                }
+
+                if (var16 == 0 && !isStairSameHalfSameFacing(var1, var2.east(), var3)) {
+                    return (var3 & 4) != 0 ? 2 : 1;
+                }
+            }
+        }
+
+        return 0;
     }
 
     public boolean setStepShapeForCollisions(WorldView var1, BlockPos var2) {
@@ -584,48 +586,23 @@ public class StairsBlock extends Block {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        BlockState var4 = this.defaultState().set(HALF, (var3 & 4) > 0 ? StairsBlock__Half.TOP : StairsBlock__Half.BOTTOM);
-        switch (var3 & 3) {
+    public BlockState getStateFromMetadata(int var1) {
+        BlockState var2 = this.defaultState().set(HALF, (var1 & 4) > 0 ? StairsBlock__Half.TOP : StairsBlock__Half.BOTTOM);
+        switch (var1 & 3) {
             case 0:
-                var4 = var4.set(FACING, Direction.EAST);
+                var2 = var2.set(FACING, Direction.EAST);
                 break;
             case 1:
-                var4 = var4.set(FACING, Direction.WEST);
+                var2 = var2.set(FACING, Direction.WEST);
                 break;
             case 2:
-                var4 = var4.set(FACING, Direction.SOUTH);
+                var2 = var2.set(FACING, Direction.SOUTH);
                 break;
             case 3:
-                var4 = var4.set(FACING, Direction.NORTH);
+                var2 = var2.set(FACING, Direction.NORTH);
         }
 
-        boolean var5 = this.isInnerStair(var1, var2);
-        if (var5) {
-            switch (this.getMetadataForInnerStair(var1, var2)) {
-                case 0:
-                    var4 = var4.set(SHAPE, StairsBlock__Shape.STRAIGHT);
-                    break;
-                case 1:
-                    var4 = var4.set(SHAPE, StairsBlock__Shape.INNER_RIGHT);
-                    break;
-                case 2:
-                    var4 = var4.set(SHAPE, StairsBlock__Shape.INNER_LEFT);
-            }
-        } else {
-            switch (this.getMetadataForOuterStair(var1, var2)) {
-                case 0:
-                    var4 = var4.set(SHAPE, StairsBlock__Shape.STRAIGHT);
-                    break;
-                case 1:
-                    var4 = var4.set(SHAPE, StairsBlock__Shape.OUTER_RIGHT);
-                    break;
-                case 2:
-                    var4 = var4.set(SHAPE, StairsBlock__Shape.OUTER_LEFT);
-            }
-        }
-
-        return var4;
+        return var2;
     }
 
     @Override

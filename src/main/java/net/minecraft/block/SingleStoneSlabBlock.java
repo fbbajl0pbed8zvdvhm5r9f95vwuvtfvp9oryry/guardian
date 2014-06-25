@@ -13,7 +13,7 @@ public class SingleStoneSlabBlock extends StoneSlabBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return Lists.newArrayList("lower", "upper");
     }
 

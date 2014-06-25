@@ -862,5 +862,20 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
 
         return false;
     }
+
+    @Override
+    public boolean replaceItem(int var1, ItemStack var2) {
+        if (super.replaceItem(var1, var2)) {
+            return true;
+        } else {
+            int var3 = var1 - 300;
+            if (var3 >= 0 && var3 < this.inventory.getSize()) {
+                this.inventory.setItem(var3, var2);
+                return true;
+            } else {
+                return false;
+            }
+        }
+    }
 }
 

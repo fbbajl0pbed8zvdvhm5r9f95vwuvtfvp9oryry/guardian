@@ -14,8 +14,8 @@ public class TheEndBiome extends Biome {
         this.waterEntries.clear();
         this.ambientEntries.clear();
         this.monsterEntries.add(new Biome__SpawnEntry(EndermanEntity.class, 10, 4, 4));
-        this.surfaceBlock = Blocks.DIRT;
-        this.subsurfaceBlock = Blocks.DIRT;
+        this.surfaceBlock = Blocks.DIRT.defaultState();
+        this.subsurfaceBlock = Blocks.DIRT.defaultState();
         this.decorator = new EndIslandDecorator();
     }
 

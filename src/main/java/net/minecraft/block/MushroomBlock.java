@@ -12,7 +12,6 @@ import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.item.Item;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class MushroomBlock extends Block {
     private static final List MODEL_VARIANTS = Lists.newArrayList("nw", "n", "ne", "w", "c", "e", "sw", "s", "se", "stem", "cap_all", "stem_all");
@@ -46,8 +45,8 @@ public class MushroomBlock extends Block {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(VARIANT, MushroomBlock__Variant.byId(var3));
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(VARIANT, MushroomBlock__Variant.byId(var1));
     }
 
     @Override
@@ -62,7 +61,7 @@ public class MushroomBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return MODEL_VARIANTS;
     }
 }

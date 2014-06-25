@@ -13,7 +13,6 @@ import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -141,7 +140,7 @@ public class PaneBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return MODEL_VARIANTS;
     }
 
@@ -151,28 +150,14 @@ public class PaneBlock extends Block {
     }
 
     @Override
-    protected ItemStack getSilkTouchDrop(BlockState var1) {
-        return new ItemStack(Item.byBlock(this), 1, 0);
+    public int getMetadataFromState(BlockState var1) {
+        return 0;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT_MIPPED;
-    }
-
-    @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState()
-            .set(NORTH, this.shouldConnectTo(var1.getBlock(var2.north())))
-            .set(EAST, this.shouldConnectTo(var1.getBlock(var2.east())))
-            .set(SOUTH, this.shouldConnectTo(var1.getBlock(var2.south())))
-            .set(WEST, this.shouldConnectTo(var1.getBlock(var2.west())));
-    }
-
-    @Override
-    public int getMetadataFromState(BlockState var1) {
-        return 0;
     }
 
     @Override

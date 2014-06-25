@@ -76,7 +76,7 @@ public class TripwireHookBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return MODEL_VARIANTS;
     }
 
@@ -288,8 +288,8 @@ public class TripwireHookBlock extends Block {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(FACING, Direction.byIdHorizontal(var3 & 3)).set(POWERED, (var3 & 8) > 0).set(ATTACHED, (var3 & 4) > 0);
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(FACING, Direction.byIdHorizontal(var1 & 3)).set(POWERED, (var1 & 8) > 0).set(ATTACHED, (var1 & 4) > 0);
     }
 
     @Override

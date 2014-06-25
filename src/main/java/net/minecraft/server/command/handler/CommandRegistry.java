@@ -107,11 +107,7 @@ public class CommandRegistry implements CommandHandler {
 
     private static String[] getCommandArgs(String[] var0) {
         String[] var1 = new String[var0.length - 1];
-
-        for (int var2 = 1; var2 < var0.length; var2++) {
-            var1[var2 - 1] = var0[var2];
-        }
-
+        System.arraycopy(var0, 1, var1, 0, var0.length - 1);
         return var1;
     }
 

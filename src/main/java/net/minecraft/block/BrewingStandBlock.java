@@ -26,7 +26,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class BrewingStandBlock extends BlockWithBlockEntity {
     protected static final List MODEL_VARIANTS = Lists.newArrayList(
@@ -53,7 +52,7 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return MODEL_VARIANTS;
     }
 
@@ -177,14 +176,14 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        BlockState var4 = this.defaultState();
+    public BlockState getStateFromMetadata(int var1) {
+        BlockState var2 = this.defaultState();
 
-        for (int var5 = 0; var5 < 3; var5++) {
-            var4 = var4.set(HAS_BOTTLE[var5], (var3 & 1 << var5) > 0);
+        for (int var3 = 0; var3 < 3; var3++) {
+            var2 = var2.set(HAS_BOTTLE[var3], (var1 & 1 << var3) > 0);
         }
 
-        return var4;
+        return var2;
     }
 
     @Override

@@ -16,5 +16,9 @@ public class BooleanProperty extends AbstractProperty {
     public static BooleanProperty of(String var0) {
         return new BooleanProperty(var0);
     }
+
+    public String getName(Boolean var1) {
+        return var1.toString();
+    }
 }
 

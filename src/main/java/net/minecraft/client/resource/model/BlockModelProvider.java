@@ -10,6 +10,6 @@ import net.minecraft.world.WorldView;
 public interface BlockModelProvider {
     ModelIdentifier provide(WorldView worldView, BlockPos blockPos);
 
-    ModelIdentifier provide();
+    ModelIdentifier provide(int i);
 }
 

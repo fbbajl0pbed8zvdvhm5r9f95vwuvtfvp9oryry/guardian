@@ -93,7 +93,7 @@ public class VineBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return MODEL_VARIANTS;
     }
 
@@ -371,13 +371,12 @@ public class VineBlock extends Block {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
+    public BlockState getStateFromMetadata(int var1) {
         return this.defaultState()
-            .set(UP, var1.getBlock(var2.up()).blocksAmbientLight())
-            .set(NORTH, (var3 & NORTH_METADATA) > 0)
-            .set(EAST, (var3 & EAST_METADATA) > 0)
-            .set(SOUTH, (var3 & SOUTH_METADATA) > 0)
-            .set(WEST, (var3 & WEST_METADATA) > 0);
+            .set(NORTH, (var1 & NORTH_METADATA) > 0)
+            .set(EAST, (var1 & EAST_METADATA) > 0)
+            .set(SOUTH, (var1 & SOUTH_METADATA) > 0)
+            .set(WEST, (var1 & WEST_METADATA) > 0);
     }
 
     @Override

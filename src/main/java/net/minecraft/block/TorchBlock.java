@@ -16,10 +16,10 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class TorchBlock extends Block {
     protected static final DirectionProperty FACING = DirectionProperty.of("facing", new TorchBlock__0835395());
@@ -47,7 +47,7 @@ public class TorchBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return Lists.newArrayList("standing", "wall_n", "wall_s", "wall_e", "wall_w");
     }
 
@@ -81,10 +81,20 @@ public class TorchBlock extends Block {
 
     @Override
     public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        return (!var3.getAxis().isHorizontal() || !var1.isSolidBlockingCube(var2.offset(var3.getOpposite()), true))
-                && (var3 != Direction.UP || !this.canSitOnTop(var1, var2.offset(var3.getOpposite())))
-            ? this.defaultState()
-            : this.defaultState().set(FACING, var3);
+        if ((!var3.getAxis().isHorizontal() || !var1.isSolidBlockingCube(var2.offset(var3.getOpposite()), true))
+            && (var3 != Direction.UP || !this.canSitOnTop(var1, var2.offset(var3.getOpposite())))) {
+            if (var3 == Direction.DOWN) {
+                for (Direction var12 : Direction__Plane.HORIZONTAL.get()) {
+                    if (var1.isSolidBlockingCube(var2.offset(var12.getOpposite()), true)) {
+                        return this.defaultState().set(FACING, var12);
+                    }
+                }
+            }
+
+            return this.defaultState();
+        } else {
+            return this.defaultState().set(FACING, var3);
+        }
     }
 
     @Override
@@ -178,8 +188,8 @@ public class TorchBlock extends Block {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(FACING, getFacing(var3));
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(FACING, getFacing(var1));
     }
 
     @Override

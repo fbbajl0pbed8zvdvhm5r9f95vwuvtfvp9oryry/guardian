@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.EnderChestBlockEntity;
 import net.minecraft.client.render.model.block.entity.ChestModel;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.resource.Identifier;
 import org.lwjgl.opengl.GL11;
 
@@ -20,7 +21,7 @@ public class EnderChestRenderer extends BlockEntityRenderer {
 
         this.bindTexture(ENDER_CHEST_LOCATION);
         GL11.glPushMatrix();
-        GL11.glEnable(32826);
+        GlStateManager.enableRescaleNormal();
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GL11.glTranslatef((float)var2, (float)var4 + 1.0F, (float)var6 + 1.0F);
         GL11.glScalef(1.0F, -1.0F, -1.0F);
@@ -49,7 +50,7 @@ public class EnderChestRenderer extends BlockEntityRenderer {
         var11 = 1.0F - var11 * var11 * var11;
         this.model.lid.rotationX = -(var11 * (float) Math.PI / 2.0F);
         this.model.renderParts();
-        GL11.glDisable(32826);
+        GlStateManager.disableRescaleNormal();
         GL11.glPopMatrix();
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
     }

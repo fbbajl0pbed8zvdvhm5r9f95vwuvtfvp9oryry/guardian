@@ -9,6 +9,7 @@ import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.entity.IronGolemRenderer;
 import net.minecraft.client.render.model.entity.IronGolemModel;
 import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import org.lwjgl.opengl.GL11;
@@ -24,7 +25,7 @@ public class IronGolemFlowerInHandLayer implements EntityRenderLayer {
     public void render(IronGolemEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
         if (var1.getLookingAtVillagerTicks() != 0) {
             BlockRenderDispatcher var9 = Minecraft.getInstance().getBlockRenderDispatcher();
-            GL11.glEnable(32826);
+            GlStateManager.enableRescaleNormal();
             GL11.glPushMatrix();
             GL11.glRotatef(5.0F + 180.0F * ((IronGolemModel)this.parent.getModel()).rightArm.rotationX / (float) Math.PI, 1.0F, 0.0F, 0.0F);
             GL11.glRotatef(90.0F, 1.0F, 0.0F, 0.0F);
@@ -39,7 +40,7 @@ public class IronGolemFlowerInHandLayer implements EntityRenderLayer {
             this.parent.bindTexture(TextureAtlas.BLOCKS_LOCATION);
             var9.renderAsItem(Blocks.RED_FLOWER, FlowerBlock__Type.POPPY.getId(), 1.0F);
             GL11.glPopMatrix();
-            GL11.glDisable(32826);
+            GlStateManager.disableRescaleNormal();
         }
     }
 

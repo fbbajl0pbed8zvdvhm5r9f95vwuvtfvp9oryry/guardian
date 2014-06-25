@@ -7,6 +7,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.SnbtParser;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
@@ -35,16 +36,8 @@ public class GiveCommand extends AbstractCommand {
 
         ServerPlayerEntity var3 = parsePlayer(var1, var2[0]);
         Item var4 = parseItem(var1, var2[1]);
-        int var5 = 1;
-        int var6 = 0;
-        if (var2.length >= 3) {
-            var5 = parseInt(var2[2], 1, 64);
-        }
-
-        if (var2.length >= 4) {
-            var6 = parseInt(var2[3]);
-        }
-
+        int var5 = var2.length >= 3 ? parseInt(var2[2], 1, 64) : 1;
+        int var6 = var2.length >= 4 ? parseInt(var2[3]) : 0;
         ItemStack var7 = new ItemStack(var4, var5, var6);
         if (var2.length >= 5) {
             String var8 = parseText(var1, var2, 4).getString();
@@ -52,8 +45,7 @@ public class GiveCommand extends AbstractCommand {
             try {
                 var7.setNbt(SnbtParser.parse(var8));
             } catch (NbtException var10) {
-                sendSuccess(var1, this, "commands.give.tagError", var10.getMessage());
-                return;
+                throw new CommandException("commands.give.tagError", var10.getMessage());
             }
         }
 
@@ -65,11 +57,15 @@ public class GiveCommand extends AbstractCommand {
         if (var11 && var7.size <= 0) {
             var7.size = 1;
             ItemEntity var12 = var3.dropItem(var7, false);
-            var12.makeFakeItem();
+            if (var12 != null) {
+                var12.makeFakeItem();
+            }
         } else {
             ItemEntity var9 = var3.dropItem(var7, false);
-            var9.setNoPickUpDelay();
-            var9.setOwner(var3.getName());
+            if (var9 != null) {
+                var9.setNoPickUpDelay();
+                var9.setOwner(var3.getName());
+            }
         }
 
         sendSuccess(var1, this, "commands.give.success", var7.getDisplayName(), var5, var3.getName());

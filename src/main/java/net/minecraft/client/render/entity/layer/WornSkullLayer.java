@@ -3,7 +3,6 @@ package net.minecraft.client.render.entity.layer;
 import com.mojang.authlib.GameProfile;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.entity.SkullRenderer;
@@ -39,16 +38,13 @@ public class WornSkullLayer implements EntityRenderLayer {
             this.model.transform(0.0625F);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             if (var10 instanceof BlockItem) {
-                if (var11.getBlockRenderDispatcher().isItem3d(Block.byItem(var10), var9.getMetadata())) {
-                    float var12 = 0.625F;
-                    GL11.glTranslatef(0.0F, -0.25F, 0.0F);
-                    GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
-                    GL11.glScalef(var12, -var12, -var12);
-                }
-
+                float var12 = 0.625F;
+                GL11.glTranslatef(0.0F, -0.25F, 0.0F);
+                GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
+                GL11.glScalef(var12, -var12, -var12);
                 var11.getItemInHandRenderer().render(var1, var9);
             } else if (var10 == Items.SKULL) {
-                float var15 = 1.0625F;
+                float var15 = 1.1875F;
                 GL11.glScalef(var15, -var15, -var15);
                 GameProfile var13 = null;
                 if (var9.hasNbt()) {

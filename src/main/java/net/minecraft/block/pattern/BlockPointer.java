@@ -19,7 +19,7 @@ public class BlockPointer {
     }
 
     public BlockState getState() {
-        if (this.state == null) {
+        if (this.state == null && this.world.isChunkLoaded(this.pos)) {
             this.state = this.world.getBlockState(this.pos);
         }
 

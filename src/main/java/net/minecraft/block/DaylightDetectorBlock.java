@@ -78,8 +78,8 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(POWER, var3);
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(POWER, var1);
     }
 
     @Override

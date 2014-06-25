@@ -13,6 +13,7 @@ class BlockRenderDispatcher__StairsModelProvider extends BlockRenderDispatcher__
     private final StairsBlock block;
 
     public BlockRenderDispatcher__StairsModelProvider(Block var1) {
+        super(null);
         this.block = (StairsBlock)var1;
         String var2 = Block.REGISTRY.getKey(var1);
         this.models.add(new ModelIdentifier(var2, "east"));

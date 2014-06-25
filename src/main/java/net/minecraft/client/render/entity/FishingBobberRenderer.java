@@ -3,6 +3,7 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.FishingBobberEntity;
@@ -21,7 +22,7 @@ public class FishingBobberRenderer extends EntityRenderer {
     public void render(FishingBobberEntity var1, double var2, double var4, double var6, float var8, float var9) {
         GL11.glPushMatrix();
         GL11.glTranslatef((float)var2, (float)var4, (float)var6);
-        GL11.glEnable(32826);
+        GlStateManager.enableRescaleNormal();
         GL11.glScalef(0.5F, 0.5F, 0.5F);
         this.bindTexture(var1);
         Tesselator var10 = Tesselator.INSTANCE;
@@ -43,7 +44,7 @@ public class FishingBobberRenderer extends EntityRenderer {
         var10.vertex(var17 - var18, 1.0F - var19, 0.0, var14, var15);
         var10.vertex(0.0F - var18, 1.0F - var19, 0.0, var13, var15);
         var10.end();
-        GL11.glDisable(32826);
+        GlStateManager.disableRescaleNormal();
         GL11.glPopMatrix();
         if (var1.thrower != null) {
             float var20 = var1.thrower.getAttackAnimationProgress(var9);
@@ -73,8 +74,8 @@ public class FishingBobberRenderer extends EntityRenderer {
             double var39 = (float)(var25 - var52);
             double var41 = (float)(var27 - var35) + var31;
             double var43 = (float)(var29 - var37);
-            GL11.glDisable(3553);
-            GL11.glDisable(2896);
+            GlStateManager.disableTexture();
+            GlStateManager.disableLighting();
             var10.begin(3);
             var10.color(0);
             byte var45 = 16;
@@ -85,8 +86,8 @@ public class FishingBobberRenderer extends EntityRenderer {
             }
 
             var10.end();
-            GL11.glEnable(2896);
-            GL11.glEnable(3553);
+            GlStateManager.enableLighting();
+            GlStateManager.enableTexture();
             super.render(var1, var2, var4, var6, var8, var9);
         }
     }

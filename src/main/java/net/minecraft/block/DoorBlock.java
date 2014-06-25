@@ -18,6 +18,7 @@ import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
@@ -58,7 +59,7 @@ public class DoorBlock extends Block {
         "top_rh_open_west",
         "top_rh_open_north"
     );
-    private static final DirectionProperty FACING = DirectionProperty.of("facing");
+    private static final DirectionProperty FACING = DirectionProperty.of("facing", Direction__Plane.HORIZONTAL);
     private static final BooleanProperty OPEN = BooleanProperty.of("open");
     private static final EnumProperty HINGE = EnumProperty.of("hinge", DoorBlock__Hinge.class);
     private static final BooleanProperty POWERED = BooleanProperty.of("powered");
@@ -85,7 +86,7 @@ public class DoorBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return MODEL_VARIANTS;
     }
 
@@ -166,9 +167,9 @@ public class DoorBlock extends Block {
 
     public void updateOpenState(World var1, BlockPos var2, boolean var3) {
         BlockState var4 = var1.getBlockState(var2);
-        if ((Boolean)var4.get(OPEN) != var3) {
-            BlockPos var5 = var4.get(HALF) == DoorBlock__Half.LOWER ? var2 : var2.down();
-            BlockState var6 = var2 == var5 ? var4 : var1.getBlockState(var5);
+        BlockPos var5 = var4.get(HALF) == DoorBlock__Half.LOWER ? var2 : var2.down();
+        BlockState var6 = var2 == var5 ? var4 : var1.getBlockState(var5);
+        if ((Boolean)var6.get(OPEN) != var3) {
             var1.setBlockState(var5, var6.set(OPEN, var3), 2);
             var1.notifyRegionChanged(var5, var2);
             var1.doEvent(null, 1003, var2, 0);
@@ -210,7 +211,7 @@ public class DoorBlock extends Block {
                 }
             } else {
                 boolean var8 = var1.hasNeighborSignal(var2) || var1.hasNeighborSignal(var10);
-                if ((var8 || var4.isSignalSource()) && var4 != this && var8 != (Boolean)var3.get(POWERED)) {
+                if ((var8 || var4.isSignalSource()) && var4 != this && var8 != (Boolean)var7.get(POWERED)) {
                     var1.setBlockState(var10, var7.set(POWERED, var8), 2);
                     if (var8 != (Boolean)var3.get(OPEN)) {
                         var1.setBlockState(var2, var3.set(OPEN, var8), 2);
@@ -282,14 +283,16 @@ public class DoorBlock extends Block {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        int var4 = getCombinedMetadata(var1, var2);
-        return this.defaultState()
-            .set(FACING, getFacing(var4))
-            .set(OPEN, isOpen(var4))
-            .set(HINGE, isRightHinge(var4) ? DoorBlock__Hinge.RIGHT : DoorBlock__Hinge.LEFT)
-            .set(POWERED, isPowered(var4))
-            .set(HALF, isUpperHalf(var4) ? DoorBlock__Half.UPPER : DoorBlock__Half.LOWER);
+    public BlockState getStateFromMetadata(int var1) {
+        return (var1 & 8) > 0
+            ? this.defaultState()
+                .set(HALF, DoorBlock__Half.UPPER)
+                .set(HINGE, (var1 & 1) > 0 ? DoorBlock__Hinge.RIGHT : DoorBlock__Hinge.LEFT)
+                .set(POWERED, (var1 & 2) > 0)
+            : this.defaultState()
+                .set(HALF, DoorBlock__Half.LOWER)
+                .set(FACING, Direction.byIdHorizontal(var1 & 3).counterClockwiseY())
+                .set(OPEN, (var1 & 4) > 0);
     }
 
     @Override
@@ -305,11 +308,10 @@ public class DoorBlock extends Block {
                 var2 |= 2;
             }
         } else {
+            var2 |= ((Direction)var1.get(FACING)).clockwiseY().getIdHorizontal();
             if ((Boolean)var1.get(OPEN)) {
                 var2 |= 4;
             }
-
-            var2 |= getMetadataClosedLowerHalf((Direction)var1.get(FACING));
         }
 
         return var2;
@@ -333,10 +335,6 @@ public class DoorBlock extends Block {
 
     protected static boolean isOpen(int var0) {
         return (var0 & 4) != 0;
-    }
-
-    protected static boolean isPowered(int var0) {
-        return (var0 & 32) != 0;
     }
 
     protected static boolean isUpperHalf(int var0) {

@@ -11,8 +11,6 @@ import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.WorldView;
 
 public class StonebrickBlock extends Block {
     private static final List MODEL_VARIANTS = Lists.newArrayList("stonebrick", "mossy_stonebrick", "cracked_stonebrick", "chiseled_stonebrick");
@@ -45,8 +43,8 @@ public class StonebrickBlock extends Block {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(VARIANT, StonebrickBlock__Variant.byId(var3));
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(VARIANT, StonebrickBlock__Variant.byId(var1));
     }
 
     @Environment(EnvType.CLIENT)

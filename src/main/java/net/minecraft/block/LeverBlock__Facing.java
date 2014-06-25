@@ -1,8 +1,9 @@
 package net.minecraft.block;
 
+import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.Direction;
 
-public enum LeverBlock__Facing {
+public enum LeverBlock__Facing implements StringSerializable {
     DOWN_X(0, "down_x", Direction.DOWN),
     EAST(1, "east", Direction.EAST),
     WEST(2, "west", Direction.WEST),
@@ -77,6 +78,11 @@ public enum LeverBlock__Facing {
             default:
                 throw new IllegalArgumentException("Invalid facing: " + var0);
         }
+    }
+
+    @Override
+    public String serializeToString() {
+        return this.key;
     }
 
     static {

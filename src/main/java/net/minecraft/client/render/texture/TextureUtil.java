@@ -10,6 +10,7 @@ import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.manager.ResourceManager;
@@ -265,7 +266,7 @@ public class TextureUtil {
     }
 
     static void bind(int var0) {
-        GL11.glBindTexture(3553, var0);
+        GlStateManager.bindTexture(var0);
     }
 
     public static int[] getPixels(ResourceManager var0, Identifier var1) {

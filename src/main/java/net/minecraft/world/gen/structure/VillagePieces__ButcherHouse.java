@@ -96,7 +96,7 @@ public class VillagePieces__ButcherHouse extends VillagePieces__VillagePiece {
 
         this.setBlockWithMetadata(var1, Blocks.AIR, 0, 6, 1, 5, var3);
         this.setBlockWithMetadata(var1, Blocks.AIR, 0, 6, 2, 5, var3);
-        this.setBlockWithMetadata(var1, Blocks.TORCH, 0, 6, 3, 4, var3);
+        this.setBlockWithMetadata(var1, Blocks.TORCH, Direction.UP.getId(), 6, 3, 4, var3);
         this.placeWoodenDoor(var1, var3, var2, 6, 1, 5, Direction.byIdHorizontal(this.postProcessBlockMetadata(Blocks.WOODEN_DOOR, 1)));
 
         for (int var8 = 0; var8 < 5; var8++) {

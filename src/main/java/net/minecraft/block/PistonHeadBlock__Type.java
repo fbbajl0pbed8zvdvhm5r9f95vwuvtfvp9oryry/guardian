@@ -1,6 +1,8 @@
 package net.minecraft.block;
 
-public enum PistonHeadBlock__Type {
+import net.minecraft.util.StringSerializable;
+
+public enum PistonHeadBlock__Type implements StringSerializable {
     DEFAULT("default"),
     STICKY("sticky");
 
@@ -12,6 +14,11 @@ public enum PistonHeadBlock__Type {
 
     @Override
     public String toString() {
+        return this.key;
+    }
+
+    @Override
+    public String serializeToString() {
         return this.key;
     }
 }

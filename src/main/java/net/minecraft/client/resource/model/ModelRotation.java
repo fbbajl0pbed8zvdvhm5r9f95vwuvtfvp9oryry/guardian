@@ -73,6 +73,25 @@ public enum ModelRotation {
         return var2;
     }
 
+    public int apply(Direction var1, int var2) {
+        int var3 = var2;
+        if (var1.getAxis() == Direction__Axis.X) {
+            var3 = (var3 + this.stepsX) % 4;
+        }
+
+        Direction var4 = var1;
+
+        for (int var5 = 0; var5 < this.stepsX; var5++) {
+            var4 = var4.clockwise(Direction__Axis.X);
+        }
+
+        if (var4.getAxis() == Direction__Axis.Y) {
+            var3 = (var3 + this.stepsY) % 4;
+        }
+
+        return var3;
+    }
+
     public static ModelRotation by(int var0, int var1) {
         return (ModelRotation)BY_INDEX.get(getIndex(MathHelper.floorMod(var0, 360), MathHelper.floorMod(var1, 360)));
     }

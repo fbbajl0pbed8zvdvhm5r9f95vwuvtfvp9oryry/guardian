@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.entity.EndermanRenderer;
 import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.entity.living.mob.monster.EndermanEntity;
 import org.lwjgl.opengl.GL11;
@@ -24,7 +25,7 @@ public class EndermanCarriedBlockLayer implements EntityRenderLayer {
         Block var9 = var1.getCarriedBlock();
         if (var9.getMaterial() != Material.AIR) {
             BlockRenderDispatcher var10 = Minecraft.getInstance().getBlockRenderDispatcher();
-            GL11.glEnable(32826);
+            GlStateManager.enableRescaleNormal();
             GL11.glPushMatrix();
             GL11.glTranslatef(0.0F, 0.6875F, -0.75F);
             GL11.glRotatef(20.0F, 1.0F, 0.0F, 0.0F);
@@ -40,7 +41,7 @@ public class EndermanCarriedBlockLayer implements EntityRenderLayer {
             this.parent.bindTexture(TextureAtlas.BLOCKS_LOCATION);
             var10.renderAsItem(var9, var1.getCarriedBlockMetadata(), 1.0F);
             GL11.glPopMatrix();
-            GL11.glDisable(32826);
+            GlStateManager.disableRescaleNormal();
         }
     }
 

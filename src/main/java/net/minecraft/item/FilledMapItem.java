@@ -100,14 +100,9 @@ public class FilledMapItem extends NetworkSyncedItem {
                                     int var29 = var20 + var21 * 231871;
                                     var29 = var29 * var29 * 31287121 + var29 * 11;
                                     if ((var29 >> 20 & 1) == 0) {
-                                        var22.add(
-                                            Blocks.DIRT.getMapColor(Blocks.DIRT.stateDefinition().any().set(DirtBlock.VARIANT, DirtBlock__Variant.DIRT)), 10
-                                        );
+                                        var22.add(Blocks.DIRT.getMapColor(Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock__Variant.DIRT)), 10);
                                     } else {
-                                        var22.add(
-                                            Blocks.STONE.getMapColor(Blocks.STONE.stateDefinition().any().set(StoneBlock.VARIANT, StoneBlock__Variant.STONE)),
-                                            100
-                                        );
+                                        var22.add(Blocks.STONE.getMapColor(Blocks.STONE.defaultState().set(StoneBlock.VARIANT, StoneBlock__Variant.STONE)), 100);
                                     }
 
                                     var27 = 100.0;
@@ -115,7 +110,7 @@ public class FilledMapItem extends NetworkSyncedItem {
                                     for (int var37 = 0; var37 < var4; var37++) {
                                         for (int var30 = 0; var30 < var4; var30++) {
                                             int var31 = var23.getHeight(var37 + var24, var30 + var25) + 1;
-                                            BlockState var32 = Blocks.AIR.stateDefinition().any();
+                                            BlockState var32 = Blocks.AIR.defaultState();
                                             if (var31 > 1) {
                                                 do {
                                                     var32 = var23.getBlockState(new BlockPos(var37 + var24, --var31, var30 + var25));

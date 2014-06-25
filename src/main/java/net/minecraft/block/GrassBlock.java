@@ -16,12 +16,9 @@ import net.minecraft.item.Item;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 public class GrassBlock extends Block implements Fertilizable {
     private static final List MODEL_VARIANTS = Lists.newArrayList("normal", "snowed");
-    private static final Logger LOGGER = LogManager.getLogger();
     private static final BooleanProperty SNOWY = BooleanProperty.of("snowy");
 
     protected GrassBlock() {
@@ -85,7 +82,7 @@ public class GrassBlock extends Block implements Fertilizable {
 
     @Override
     public Item getDropItem(BlockState var1, Random var2, int var3) {
-        return Blocks.DIRT.getDropItem(Blocks.DIRT.stateDefinition().any().set(DirtBlock.VARIANT, DirtBlock__Variant.DIRT), var2, var3);
+        return Blocks.DIRT.getDropItem(Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock__Variant.DIRT), var2, var3);
     }
 
     @Override
@@ -130,9 +127,8 @@ public class GrassBlock extends Block implements Fertilizable {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        Material var4 = var1.getBlock(var2.up()).getMaterial();
-        return this.defaultState().set(SNOWY, var4 == Material.SNOW_LAYER || var4 == Material.SNOW);
+    public int getMetadataFromState(BlockState var1) {
+        return 0;
     }
 
     @Environment(EnvType.CLIENT)
@@ -143,13 +139,8 @@ public class GrassBlock extends Block implements Fertilizable {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return MODEL_VARIANTS;
-    }
-
-    @Override
-    public int getMetadataFromState(BlockState var1) {
-        return 0;
     }
 
     @Override

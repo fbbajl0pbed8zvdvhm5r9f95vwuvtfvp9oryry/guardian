@@ -31,7 +31,6 @@ import net.minecraft.util.registry.Registry;
 import net.minecraft.world.BlockSource;
 import net.minecraft.world.IBlockSource;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class DispenserBlock extends BlockWithBlockEntity {
     private static final List MODEL_VARIANTS = Lists.newArrayList("down", "up", "north", "south", "west", "east");
@@ -85,7 +84,7 @@ public class DispenserBlock extends BlockWithBlockEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants() {
+    public List getModelVariants(String var1) {
         return MODEL_VARIANTS;
     }
 
@@ -236,8 +235,8 @@ public class DispenserBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockState getStateFromMetadata(WorldView var1, BlockPos var2, int var3) {
-        return this.defaultState().set(FACING, getDirection(var3)).set(TRIGGERED, (var3 & 8) > 0);
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(FACING, getDirection(var1)).set(TRIGGERED, (var1 & 8) > 0);
     }
 
     @Override

@@ -131,7 +131,7 @@ public class ModelBakery {
             try {
                 BlockModelDefinition var5 = this.loadDefinition(var4);
 
-                for (String var7 : var1.getModelVariants()) {
+                for (String var7 : var1.getModelVariants(var3)) {
                     try {
                         this.loadVariant(var4, var5, var7);
                     } catch (Exception var9) {
@@ -330,7 +330,7 @@ public class ModelBakery {
     }
 
     private BakedQuad bakeFace(BlockElement var1, BlockElementFace var2, TextureAtlasSprite var3, Direction var4, ModelRotation var5, boolean var6) {
-        return this.faceBakery.bakeQuad(var1.from, var1.to, var2, var3, var4, var5).rotate(var1.rotation).rotate(var5, var6);
+        return this.faceBakery.bakeQuad(var1.from, var1.to, var2, var3, var4, var5, var1.rotation, var6, var1.shade);
     }
 
     private void finalizeBlockModels() {

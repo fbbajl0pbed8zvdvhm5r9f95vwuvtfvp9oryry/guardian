@@ -25,24 +25,24 @@ public class DifficultyCommand extends AbstractCommand {
 
     @Override
     public void run(CommandSource var1, String[] var2) {
-        if (var2.length > 0) {
-            Difficulty var3 = this.parseDifficulty(var1, var2[0]);
-            MinecraftServer.getInstance().setDifficulty(var3);
-            sendSuccess(var1, this, "commands.difficulty.success", new TranslatableText(var3.getKey()));
-        } else {
+        if (var2.length <= 0) {
             throw new IncorrectUsageException("commands.difficulty.usage");
         }
+
+        Difficulty var3 = this.parseDifficulty(var2[0]);
+        MinecraftServer.getInstance().setDifficulty(var3);
+        sendSuccess(var1, this, "commands.difficulty.success", new TranslatableText(var3.getKey()));
     }
 
-    protected Difficulty parseDifficulty(CommandSource var1, String var2) {
-        if (var2.equalsIgnoreCase("peaceful") || var2.equalsIgnoreCase("p")) {
+    protected Difficulty parseDifficulty(String var1) {
+        if (var1.equalsIgnoreCase("peaceful") || var1.equalsIgnoreCase("p")) {
             return Difficulty.PEACEFUL;
-        } else if (var2.equalsIgnoreCase("easy") || var2.equalsIgnoreCase("e")) {
+        } else if (var1.equalsIgnoreCase("easy") || var1.equalsIgnoreCase("e")) {
             return Difficulty.EASY;
-        } else if (var2.equalsIgnoreCase("normal") || var2.equalsIgnoreCase("n")) {
+        } else if (var1.equalsIgnoreCase("normal") || var1.equalsIgnoreCase("n")) {
             return Difficulty.NORMAL;
         } else {
-            return !var2.equalsIgnoreCase("hard") && !var2.equalsIgnoreCase("h") ? Difficulty.byId(parseInt(var2, 0, 3)) : Difficulty.HARD;
+            return !var1.equalsIgnoreCase("hard") && !var1.equalsIgnoreCase("h") ? Difficulty.byId(parseInt(var1, 0, 3)) : Difficulty.HARD;
         }
     }
 

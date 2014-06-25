@@ -6,35 +6,35 @@ import net.minecraft.util.math.Direction;
 
 // $VF: synthetic class
 @Environment(EnvType.CLIENT)
-class FaceBakery__8627415 {
+class BlockElement__5193635 {
     static {
         try {
-            f_7600292[Direction.DOWN.ordinal()] = 1;
+            f_7386376[Direction.DOWN.ordinal()] = 1;
         } catch (NoSuchFieldError var6) {
         }
 
         try {
-            f_7600292[Direction.UP.ordinal()] = 2;
+            f_7386376[Direction.UP.ordinal()] = 2;
         } catch (NoSuchFieldError var5) {
         }
 
         try {
-            f_7600292[Direction.NORTH.ordinal()] = 3;
+            f_7386376[Direction.NORTH.ordinal()] = 3;
         } catch (NoSuchFieldError var4) {
         }
 
         try {
-            f_7600292[Direction.SOUTH.ordinal()] = 4;
+            f_7386376[Direction.SOUTH.ordinal()] = 4;
         } catch (NoSuchFieldError var3) {
         }
 
         try {
-            f_7600292[Direction.WEST.ordinal()] = 5;
+            f_7386376[Direction.WEST.ordinal()] = 5;
         } catch (NoSuchFieldError var2) {
         }
 
         try {
-            f_7600292[Direction.EAST.ordinal()] = 6;
+            f_7386376[Direction.EAST.ordinal()] = 6;
         } catch (NoSuchFieldError var1) {
         }
     }

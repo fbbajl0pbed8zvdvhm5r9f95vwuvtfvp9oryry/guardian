@@ -11,6 +11,7 @@ import net.minecraft.client.gui.screen.menu.AchievementsScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.options.GameOptions;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.language.I18n;
@@ -280,7 +281,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     protected void renderLabels(int var1, int var2) {
         CreativeModeTab var3 = CreativeModeTab.ALL[selectedTab];
         if (var3.hasTooltips()) {
-            GL11.glDisable(3042);
+            GlStateManager.disableBlend();
             this.textRenderer.draw(I18n.translate(var3.getDisplayName()), 8, 6, 4210752);
         }
     }
@@ -448,7 +449,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         }
 
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glDisable(2896);
+        GlStateManager.disableLighting();
     }
 
     @Override
@@ -588,18 +589,18 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
             var8 += this.backgroundHeight - 4;
         }
 
-        GL11.glDisable(2896);
+        GlStateManager.disableLighting();
         this.drawTexture(var7, var8, var5, var6, 28, var9);
         this.drawOffset = 100.0F;
         this.itemRenderer.zOffset = 100.0F;
         var7 += 6;
         var8 += 8 + (var3 ? 1 : -1);
-        GL11.glEnable(2896);
-        GL11.glEnable(32826);
+        GlStateManager.enableLighting();
+        GlStateManager.enableRescaleNormal();
         ItemStack var10 = var1.getIcon();
         this.itemRenderer.renderGuiItem(var10, var7, var8);
         this.itemRenderer.renderGuiItemDecoration(this.textRenderer, var10, var7, var8);
-        GL11.glDisable(2896);
+        GlStateManager.disableLighting();
         this.itemRenderer.zOffset = 0.0F;
         this.drawOffset = 0.0F;
     }

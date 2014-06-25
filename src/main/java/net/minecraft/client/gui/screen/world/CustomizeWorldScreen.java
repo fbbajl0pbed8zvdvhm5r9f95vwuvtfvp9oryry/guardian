@@ -9,6 +9,7 @@ import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.util.math.MathHelper;
@@ -102,6 +103,9 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
             ),
             new OverworldGeneratorOptionsWidget__ToggleOption(
                 153, I18n.translate("createWorld.customize.custom.useTemples"), true, this.selectedOverworldGeneratorOptions.useTemples
+            ),
+            new OverworldGeneratorOptionsWidget__ToggleOption(
+                210, I18n.translate("createWorld.customize.custom.useMonuments"), true, this.selectedOverworldGeneratorOptions.useMonuments
             ),
             new OverworldGeneratorOptionsWidget__ToggleOption(
                 154, I18n.translate("createWorld.customize.custom.useRavines"), true, this.selectedOverworldGeneratorOptions.useRavines
@@ -781,14 +785,12 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
                 break;
             case 156:
                 this.selectedOverworldGeneratorOptions.useLavaLakes = var2;
-            case 157:
-            case 158:
-            case 159:
-            case 160:
-            default:
                 break;
             case 161:
                 this.selectedOverworldGeneratorOptions.useLavaOceans = var2;
+                break;
+            case 210:
+                this.selectedOverworldGeneratorOptions.useMonuments = var2;
         }
 
         if (!this.selectedOverworldGeneratorOptions.equals(this.defaultOverworldGeneratorOptions)) {
@@ -1241,8 +1243,8 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
             this.drawVerticalLine(this.width / 2 + 91, 99, 186, -6250336);
             float var4 = 85.0F;
             float var5 = 180.0F;
-            GL11.glDisable(2896);
-            GL11.glDisable(2912);
+            GlStateManager.disableLighting();
+            GlStateManager.disableFog();
             Tesselator var6 = Tesselator.INSTANCE;
             this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);

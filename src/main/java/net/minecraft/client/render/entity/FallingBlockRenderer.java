@@ -6,6 +6,8 @@ import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockModelRenderer;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
+import net.minecraft.client.render.block.BlockRenderer;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
@@ -34,20 +36,29 @@ public class FallingBlockRenderer extends EntityRenderer {
             GL11.glPushMatrix();
             GL11.glTranslatef((float)var2, (float)var4, (float)var6);
             this.bindTexture(var1);
-            GL11.glDisable(2896);
+            GlStateManager.disableLighting();
             if (var11.getRenderType() != -1) {
-                BlockModelRenderer var17 = (BlockModelRenderer)var16.getRenderer(var11, var1.metadata, null, null);
-                Tesselator var18 = Tesselator.INSTANCE;
-                var18.begin();
-                var18.format(DefaultVertexFormat.BLOCK);
-                var18.offset(-var13 - 0.5F, -var14, -var15 - 0.5F);
-                var17.setWorld(var10);
-                var17.tesselateBlock(var11, var12);
-                var18.offset(0.0, 0.0, 0.0);
-                var18.end();
+                BlockRenderer var17 = var16.getRenderer(var11, var1.metadata, null, null);
+                if (!(var17 instanceof BlockModelRenderer)) {
+                    GlStateManager.enableLighting();
+                    GL11.glPopMatrix();
+                    return;
+                }
+
+                BlockModelRenderer var18 = (BlockModelRenderer)var17;
+                Tesselator var19 = Tesselator.INSTANCE;
+                var19.begin();
+                var19.format(DefaultVertexFormat.BLOCK);
+                var19.offset(-var13 - 0.5F, -var14, -var15 - 0.5F);
+                var18.setWorld(var10);
+                var18.setRenderFaceAlways(true);
+                var18.tesselateBlock(var11, var12);
+                var18.setRenderFaceAlways(false);
+                var19.offset(0.0, 0.0, 0.0);
+                var19.end();
             }
 
-            GL11.glEnable(2896);
+            GlStateManager.enableLighting();
             GL11.glPopMatrix();
             super.render(var1, var2, var4, var6, var8, var9);
         }

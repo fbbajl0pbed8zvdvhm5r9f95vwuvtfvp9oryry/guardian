@@ -20,6 +20,9 @@ public class GuardianAttackSoundInstance extends AbstractTickableSoundInstance {
     @Override
     public void tick() {
         if (!this.guardian.removed && this.guardian.hasBeamTarget()) {
+            this.x = (float)this.guardian.x;
+            this.y = (float)this.guardian.y;
+            this.z = (float)this.guardian.z;
             float var1 = this.guardian.getBeamProgress(0.0F);
             this.volume = 0.0F + 1.0F * var1 * var1;
             this.pitch = 0.7F + 0.5F * var1;

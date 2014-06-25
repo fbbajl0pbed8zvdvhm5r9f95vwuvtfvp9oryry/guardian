@@ -35,7 +35,7 @@ public class NbtString extends NbtElement {
 
     @Override
     public String toString() {
-        return "\"" + this.value + "\"";
+        return "\"" + this.value.replace("\"", "\\\"") + "\"";
     }
 
     @Override
