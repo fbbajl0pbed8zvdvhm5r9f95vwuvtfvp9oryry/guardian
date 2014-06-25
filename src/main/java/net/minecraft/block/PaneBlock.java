@@ -58,10 +58,10 @@ public class PaneBlock extends Block {
 
     @Override
     public void addCollisions(World var1, BlockPos var2, BlockState var3, Box var4, List var5, Entity var6) {
-        boolean var7 = (Boolean)var3.get(NORTH);
-        boolean var8 = (Boolean)var3.get(SOUTH);
-        boolean var9 = (Boolean)var3.get(WEST);
-        boolean var10 = (Boolean)var3.get(EAST);
+        boolean var7 = this.shouldConnectTo(var1.getBlock(var2.north()));
+        boolean var8 = this.shouldConnectTo(var1.getBlock(var2.south()));
+        boolean var9 = this.shouldConnectTo(var1.getBlock(var2.west()));
+        boolean var10 = this.shouldConnectTo(var1.getBlock(var2.east()));
         if ((!var9 || !var10) && (var9 || var10 || var7 || var8)) {
             if (var9) {
                 this.setShape(0.0F, 0.0F, 0.4375F, 0.5F, 1.0F, 0.5625F);

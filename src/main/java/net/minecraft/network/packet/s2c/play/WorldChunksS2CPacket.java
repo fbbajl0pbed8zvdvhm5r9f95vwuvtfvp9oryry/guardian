@@ -87,7 +87,7 @@ public class WorldChunksS2CPacket implements Packet {
 
         try {
             var4.inflate(var3);
-        } catch (DataFormatException var12) {
+        } catch (DataFormatException var15) {
             throw new IOException("Bad compressed data format");
         } finally {
             var4.end();
@@ -100,21 +100,19 @@ public class WorldChunksS2CPacket implements Packet {
             this.chunkZ[var6] = var1.readInt();
             this.sections[var6] = var1.readShort();
             int var7 = 0;
-            byte var8 = 0;
 
-            for (int var9 = 0; var9 < 16; var9++) {
-                var7 += this.sections[var6] >> var9 & 1;
+            for (int var8 = 0; var8 < 16; var8++) {
+                var7 += this.sections[var6] >> var8 & 1;
             }
 
-            int var14 = 2048 * 4 * var7 + 256;
-            var14 += 2048 * var8;
-            if (this.light) {
-                var14 += 2048 * var7;
-            }
-
-            this.data[var6] = new byte[var14];
-            System.arraycopy(var3, var5, this.data[var6], 0, var14);
-            var5 += var14;
+            int var17 = var7 * 8192;
+            int var9 = var7 * 4096 / 2;
+            int var10 = this.light ? var7 * 4096 / 2 : 0;
+            short var11 = 256;
+            int var12 = var17 + var9 + var10 + var11;
+            this.data[var6] = new byte[var12];
+            System.arraycopy(var3, var5, this.data[var6], 0, var12);
+            var5 += var12;
         }
     }
 

@@ -34,10 +34,10 @@ public class FenceBlock extends Block {
 
     @Override
     public void addCollisions(World var1, BlockPos var2, BlockState var3, Box var4, List var5, Entity var6) {
-        boolean var7 = (Boolean)var3.get(NORTH);
-        boolean var8 = (Boolean)var3.get(SOUTH);
-        boolean var9 = (Boolean)var3.get(WEST);
-        boolean var10 = (Boolean)var3.get(EAST);
+        boolean var7 = this.shouldConnectTo(var1, var2.north());
+        boolean var8 = this.shouldConnectTo(var1, var2.south());
+        boolean var9 = this.shouldConnectTo(var1, var2.west());
+        boolean var10 = this.shouldConnectTo(var1, var2.east());
         float var11 = 0.375F;
         float var12 = 0.625F;
         float var13 = 0.375F;

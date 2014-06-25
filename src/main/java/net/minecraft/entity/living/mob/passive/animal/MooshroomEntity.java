@@ -13,6 +13,7 @@ public class MooshroomEntity extends CowEntity {
     public MooshroomEntity(World var1) {
         super(var1);
         this.setSize(0.9F, 1.3F);
+        this.spawnableBlock = Blocks.MYCELIUM;
     }
 
     @Override

@@ -319,7 +319,7 @@ public class Item {
         register(Blocks.LEAVES, new LeavesItem(Blocks.LEAVES).setKey("leaves"));
         register(Blocks.LEAVES2, new LeavesItem(Blocks.LEAVES2).setKey("leaves"));
         register(Blocks.SPONGE, new VariantBlockItem(Blocks.SPONGE, Blocks.SPONGE, new Item__8291208()).setKey("sponge"));
-        register(Blocks.GLASS, new PlantBlockItem(Blocks.GRASS, true));
+        register(Blocks.GLASS);
         register(Blocks.LAPIS_ORE);
         register(Blocks.LAPIS_BLOCK);
         register(Blocks.DISPENSER);

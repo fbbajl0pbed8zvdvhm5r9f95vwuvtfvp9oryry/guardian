@@ -46,7 +46,7 @@ class RealmsServerLoginTask__9169988 implements Runnable {
             }
 
             RealmsServerLoginTask.getConnection(this.realmsServerLoginTask)
-                .send(new HandshakeC2SPacket(23, this.serverAddress, this.serverPort, NetworkProtocol.LOGIN));
+                .send(new HandshakeC2SPacket(24, this.serverAddress, this.serverPort, NetworkProtocol.LOGIN));
             if (this.realmsServerLoginTask.isCancelled()) {
                 return;
             }

@@ -67,21 +67,21 @@ public class WorldChunkS2CPacket implements Packet {
             var2 += this.sectionsWithData >> var3 & 1;
         }
 
-        int var11 = 12288 * var2;
-        if (this.full) {
-            var11 += 256;
-        }
-
-        this.data = new byte[var11];
-        Inflater var4 = new Inflater();
-        var4.setInput(buffer, 0, this.compressedSize);
+        int var15 = var2 * 8192;
+        int var4 = var2 * 4096 / 2;
+        int var5 = var2 * 4096 / 2;
+        short var6 = 256;
+        int var7 = var15 + var4 + var5 + var6;
+        this.data = new byte[var7];
+        Inflater var8 = new Inflater();
+        var8.setInput(buffer, 0, this.compressedSize);
 
         try {
-            var4.inflate(this.data);
-        } catch (DataFormatException var9) {
+            var8.inflate(this.data);
+        } catch (DataFormatException var13) {
             throw new IOException("Bad compressed data format");
         } finally {
-            var4.end();
+            var8.end();
         }
     }
 
