@@ -2,6 +2,7 @@ package net.minecraft.entity.living.mob.passive.animal;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.SpawnableEntity;
 import net.minecraft.entity.damage.DamageSource;
@@ -16,6 +17,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public abstract class AnimalEntity extends PassiveEntity implements SpawnableEntity {
+    protected Block spawnableBlock = Blocks.GRASS;
     private int inLoveTimer;
     private PlayerEntity loveCausingPlayer;
 
@@ -92,7 +94,7 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
         int var2 = MathHelper.floor(this.getShape().minY);
         int var3 = MathHelper.floor(this.z);
         BlockPos var4 = new BlockPos(var1, var2, var3);
-        return this.world.getBlock(var4.down()) == Blocks.GRASS && this.world.getActualLight(var4) > 8 && super.canSpawn();
+        return this.world.getBlock(var4.down()) == this.spawnableBlock && this.world.getActualLight(var4) > 8 && super.canSpawn();
     }
 
     @Override
