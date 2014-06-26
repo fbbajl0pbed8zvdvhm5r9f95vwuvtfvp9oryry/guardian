@@ -126,7 +126,7 @@ public class ResourcePackLoader {
         ProgressScreen var4 = new ProgressScreen();
         var3.put("X-Minecraft-Username", MinecraftClient.getInstance().getSession().getUsername());
         var3.put("X-Minecraft-UUID", MinecraftClient.getInstance().getSession().getUuid());
-        var3.put("X-Minecraft-Version", "1.7.10-pre4");
+        var3.put("X-Minecraft-Version", "1.7.10");
         this.field_8111 = true;
         MinecraftClient.getInstance().setScreen(var4);
         NetworkUtils.method_8329(var2, var1, new class_1884(this), var3, 52428800, var4, MinecraftClient.getInstance().getNetworkProxy());
