@@ -697,15 +697,11 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
                 byte var6 = 0;
                 if (var2.getItem() == Items.WHEAT) {
                     var7 = 2.0F;
-                    var5 = 60;
+                    var5 = 20;
                     var6 = 3;
                 } else if (var2.getItem() == Items.SUGAR) {
                     var7 = 1.0F;
                     var5 = 30;
-                    var6 = 3;
-                } else if (var2.getItem() == Items.BREAD) {
-                    var7 = 7.0F;
-                    var5 = 180;
                     var6 = 3;
                 } else if (Block.byItem(var2.getItem()) == Blocks.HAY) {
                     var7 = 20.0F;

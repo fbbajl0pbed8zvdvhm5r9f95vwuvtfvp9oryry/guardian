@@ -411,10 +411,6 @@ public class WorldChunk {
         return var4 != null ? var4.getBlockMetadata(var1, var2 & 15, var3) : 0;
     }
 
-    public int getBlockMetadata(int var1, int var2, int var3) {
-        return this.getBlockMetadataAt(var1 & 15, var2, var3 & 15);
-    }
-
     public int getBlockMetadata(BlockPos var1) {
         return this.getBlockMetadataAt(var1.getX() & 15, var1.getY(), var1.getZ() & 15);
     }
@@ -447,7 +443,7 @@ public class WorldChunk {
             var12 = var4 >= var7;
         }
 
-        var11.setBlock(var3, var4 & 15, var5, var9);
+        var11.setBlockState(var3, var4 & 15, var5, var2);
         if (var10 != var9) {
             if (!this.world.isClient) {
                 var10.onRemoved(this.world, var1, var8);
@@ -460,7 +456,6 @@ public class WorldChunk {
             return null;
         }
 
-        var11.setBlockState(var3, var4 & 15, var5, var2);
         if (var12) {
             this.populateHeightMap();
         } else {
@@ -895,20 +890,6 @@ public class WorldChunk {
         }
     }
 
-    public Biome getBiome(BlockPos var1, BiomeSource var2) {
-        int var3 = var1.getX() & 15;
-        int var4 = var1.getZ() & 15;
-        int var5 = this.biomes[var4 << 4 | var3] & 255;
-        if (var5 == 255) {
-            Biome var6 = var2.getBiome(var1, Biome.PLAINS);
-            var5 = var6.id;
-            this.biomes[var4 << 4 | var3] = (byte)(var5 & 0xFF);
-        }
-
-        Biome var7 = Biome.byId(var5);
-        return var7 == null ? Biome.PLAINS : var7;
-    }
-
     @Environment(EnvType.CLIENT)
     public void update(byte[] var1, int var2, boolean var3) {
         int var4 = 0;
@@ -967,6 +948,20 @@ public class WorldChunk {
         for (BlockEntity var16 : this.blockEntities.values()) {
             var16.clearBlockCache();
         }
+    }
+
+    public Biome getBiome(BlockPos var1, BiomeSource var2) {
+        int var3 = var1.getX() & 15;
+        int var4 = var1.getZ() & 15;
+        int var5 = this.biomes[var4 << 4 | var3] & 255;
+        if (var5 == 255) {
+            Biome var6 = var2.getBiome(var1, Biome.PLAINS);
+            var5 = var6.id;
+            this.biomes[var4 << 4 | var3] = (byte)(var5 & 0xFF);
+        }
+
+        Biome var7 = Biome.byId(var5);
+        return var7 == null ? Biome.PLAINS : var7;
     }
 
     public byte[] getBiomes() {
@@ -1102,13 +1097,13 @@ public class WorldChunk {
         return this.loaded;
     }
 
+    public World getWorld() {
+        return this.world;
+    }
+
     @Environment(EnvType.CLIENT)
     public void setLoaded(boolean var1) {
         this.loaded = var1;
-    }
-
-    public World getWorld() {
-        return this.world;
     }
 
     public int[] getHeightMap() {

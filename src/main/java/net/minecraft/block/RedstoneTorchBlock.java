@@ -95,7 +95,7 @@ public class RedstoneTorchBlock extends TorchBlock {
 
         if (this.lit) {
             if (var5) {
-                var1.setBlockWithMetadata(var2, Blocks.UNLIT_REDSTONE_TORCH, var1.getBlockMetadata(var2), 3);
+                var1.setBlockState(var2, Blocks.UNLIT_REDSTONE_TORCH.defaultState().set(FACING, var3.get(FACING)), 3);
                 if (this.shouldBurnOut(var1, var2, true)) {
                     var1.playSound(
                         var2.getX() + 0.5F,
@@ -117,7 +117,7 @@ public class RedstoneTorchBlock extends TorchBlock {
                 }
             }
         } else if (!var5 && !this.shouldBurnOut(var1, var2, false)) {
-            var1.setBlockWithMetadata(var2, Blocks.REDSTONE_TORCH, var1.getBlockMetadata(var2), 3);
+            var1.setBlockState(var2, Blocks.REDSTONE_TORCH.defaultState().set(FACING, var3.get(FACING)), 3);
         }
     }
 

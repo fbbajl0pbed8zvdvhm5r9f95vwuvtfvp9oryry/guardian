@@ -107,10 +107,14 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
     public Item getDropItem(BlockState var1, Random var2, int var3) {
         if (var1.get(HALF) == DoublePlantBlock__Half.UPPER) {
             return null;
+        } else {
+            DoublePlantBlock__Variant var4 = (DoublePlantBlock__Variant)var1.get(VARIANT);
+            if (var4 == DoublePlantBlock__Variant.FERN) {
+                return null;
+            } else {
+                return var4 == DoublePlantBlock__Variant.GRASS && var2.nextInt(8) == 0 ? Items.WHEAT_SEEDS : Item.byBlock(this);
+            }
         }
-
-        DoublePlantBlock__Variant var4 = (DoublePlantBlock__Variant)var1.get(VARIANT);
-        return var4 != DoublePlantBlock__Variant.FERN && var4 != DoublePlantBlock__Variant.GRASS ? Item.byBlock(this) : null;
     }
 
     @Override

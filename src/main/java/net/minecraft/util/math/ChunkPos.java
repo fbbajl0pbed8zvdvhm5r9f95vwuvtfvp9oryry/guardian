@@ -58,6 +58,10 @@ public class ChunkPos {
         return (this.z << 4) + 15;
     }
 
+    public BlockPos getBlockPos(int var1, int var2, int var3) {
+        return new BlockPos((this.x << 4) + var1, var2, (this.z << 4) + var3);
+    }
+
     public BlockPos getCenterPos(int var1) {
         return new BlockPos(this.getCenterX(), var1, this.getCenterZ());
     }

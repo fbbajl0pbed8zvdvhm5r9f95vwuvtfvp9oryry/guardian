@@ -31,11 +31,11 @@ public class TextureUtil {
     private static final int[] MIPMAP_BUFFER;
 
     public static int genTextures() {
-        return GL11.glGenTextures();
+        return GlStateManager.genTextures();
     }
 
     public static void deleteTextures(int var0) {
-        GL11.glDeleteTextures(var0);
+        GlStateManager.deleteTextures(var0);
     }
 
     public static int uploadTexture(int var0, BufferedImage var1) {

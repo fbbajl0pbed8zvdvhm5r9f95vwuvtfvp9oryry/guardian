@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.entity.SnowGolemRenderer;
+import net.minecraft.client.render.model.block.ModelTransformations__Type;
 import net.minecraft.entity.living.mob.SnowGolemEntity;
 import net.minecraft.item.ItemStack;
 import org.lwjgl.opengl.GL11;
@@ -25,7 +26,7 @@ public class SnowGolemHeadLayer implements EntityRenderLayer {
             GL11.glTranslatef(0.0F, -0.34375F, 0.0F);
             GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
             GL11.glScalef(var9, -var9, -var9);
-            Minecraft.getInstance().getItemInHandRenderer().render(var1, new ItemStack(Blocks.PUMPKIN, 1));
+            Minecraft.getInstance().getItemInHandRenderer().render(var1, new ItemStack(Blocks.PUMPKIN, 1), ModelTransformations__Type.HEAD);
             GL11.glPopMatrix();
         }
     }

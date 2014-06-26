@@ -45,6 +45,7 @@ import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.menu.MenuProvider;
 import net.minecraft.inventory.menu.PlayerMenu;
 import net.minecraft.item.ArmorItem;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -1711,7 +1712,7 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
                     if (MobEntity.getEquipmentSlot(var2) != var5) {
                         return false;
                     }
-                } else if (var5 != 4 || var2.getItem() != Items.SKULL && var2.getItem() != Item.byBlock(Blocks.PUMPKIN)) {
+                } else if (var5 != 4 || var2.getItem() != Items.SKULL && !(var2.getItem() instanceof BlockItem)) {
                     return false;
                 }
             }

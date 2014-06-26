@@ -181,6 +181,20 @@ public class GlStateManager {
         TEXTURES[texture].state.disable();
     }
 
+    public static int genTextures() {
+        return GL11.glGenTextures();
+    }
+
+    public static void deleteTextures(int var0) {
+        GL11.glDeleteTextures(var0);
+
+        for (GlStateManager__Texture var4 : TEXTURES) {
+            if (var4.texture == var0) {
+                var4.texture = -1;
+            }
+        }
+    }
+
     public static void bindTexture(int var0) {
         if (var0 != TEXTURES[texture].texture) {
             TEXTURES[texture].texture = var0;

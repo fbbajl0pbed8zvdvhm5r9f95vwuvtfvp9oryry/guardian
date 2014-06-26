@@ -22,6 +22,7 @@ public class PickaxeItem extends ToolItem {
         Blocks.DIAMOND_ORE,
         Blocks.DIAMOND_BLOCK,
         Blocks.ICE,
+        Blocks.PACKED_ICE,
         Blocks.NETHERRACK,
         Blocks.LAPIS_ORE,
         Blocks.LAPIS_BLOCK,

@@ -90,7 +90,7 @@ public abstract class MobSpawner {
                         .getEntitiesOfType(
                             var14.getClass(),
                             new Box(var1.getX(), var1.getY(), var1.getZ(), var1.getX() + 1, var1.getY() + 1, var1.getZ() + 1)
-                                .grown(this.spawnRange * 2, 4.0, this.spawnRange * 2)
+                                .grown(this.spawnRange, 4.0, this.spawnRange)
                         )
                         .size();
                     if (var5 >= this.maxNearbyEntities) {
@@ -98,9 +98,9 @@ public abstract class MobSpawner {
                         return;
                     }
 
-                    double var15 = var1.getX() + (this.getWorld().random.nextDouble() - this.getWorld().random.nextDouble()) * this.spawnRange;
+                    double var15 = var1.getX() + (this.getWorld().random.nextDouble() - this.getWorld().random.nextDouble()) * this.spawnRange + 0.5;
                     double var8 = var1.getY() + this.getWorld().random.nextInt(3) - 1;
-                    double var10 = var1.getZ() + (this.getWorld().random.nextDouble() - this.getWorld().random.nextDouble()) * this.spawnRange;
+                    double var10 = var1.getZ() + (this.getWorld().random.nextDouble() - this.getWorld().random.nextDouble()) * this.spawnRange + 0.5;
                     MobEntity var12 = var14 instanceof MobEntity ? (MobEntity)var14 : null;
                     var14.setPositionAndAngles(var15, var8, var10, this.getWorld().random.nextFloat() * 360.0F, 0.0F);
                     if (var12 == null || var12.canSpawn()) {

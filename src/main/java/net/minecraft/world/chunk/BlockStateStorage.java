@@ -34,13 +34,5 @@ public class BlockStateStorage {
             throw new IndexOutOfBoundsException("The coordinate is out of range");
         }
     }
-
-    public void set(int var1, Block var2) {
-        if (var1 >= 0 && var1 < this.states.length) {
-            this.states[var1] = (short)Block.STATE_REGISTRY.getId(var2 == null ? this.defaultState : var2.defaultState());
-        } else {
-            throw new IndexOutOfBoundsException("The coordinate is out of range");
-        }
-    }
 }
 

@@ -15,7 +15,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
@@ -185,7 +184,7 @@ public class TargetSelector {
         }
 
         Entity var34 = var0.asEntity();
-        if (var34 instanceof PlayerEntity && var5.equals("p") && var27.contains(var34)) {
+        if (var34 != null && var2.isAssignableFrom(var34.getClass()) && var12 == 1 && var27.contains(var34)) {
             var27 = Lists.newArrayList(var34);
         }
 

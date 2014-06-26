@@ -201,12 +201,12 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
                     int var17 = var15 & 15;
                     int var18 = var15 >> 8 & 15;
                     int var19 = var15 >> 4 & 15;
-                    if (var16 >> '\b' != 0) {
+                    if (var16 >> '\f' != 0) {
                         if (var14 == null) {
                             var14 = new ChunkNibbleStorage(var10.getBlockStates().length, 4);
                         }
 
-                        var14.set(var17, var18, var19, var16 >> '\b');
+                        var14.set(var17, var18, var19, var16 >> '\f');
                     }
 
                     var12[var15] = (byte)(var16 >> 4 & 0xFF);
@@ -303,7 +303,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
                 int var20 = var18 >> 8 & 15;
                 int var21 = var18 >> 4 & 15;
                 int var22 = var16 != null ? var16.get(var19, var20, var21) : 0;
-                var17[var18] = (char)(var22 << 8 | (var14[var18] & 255) << 4 | var15.get(var19, var20, var21));
+                var17[var18] = (char)(var22 << 12 | (var14[var18] & 255) << 4 | var15.get(var19, var20, var21));
             }
 
             var13.setBlockStates(var17);

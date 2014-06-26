@@ -12,6 +12,7 @@ import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.entity.PlayerRenderer;
+import net.minecraft.client.render.model.block.ModelTransformations__Type;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
@@ -47,13 +48,13 @@ public class ItemInHandRenderer {
         this.renderer = var1.getItemRenderer();
     }
 
-    public void render(LivingEntity var1, ItemStack var2) {
+    public void render(LivingEntity var1, ItemStack var2, ModelTransformations__Type var3) {
         if (var2 != null) {
-            Item var3 = var2.getItem();
-            Block var4 = Block.byItem(var3);
+            Item var4 = var2.getItem();
+            Block var5 = Block.byItem(var4);
             GL11.glPushMatrix();
             if (!this.renderer.isGui3d(var2)) {
-                if (var3.shouldRotate()) {
+                if (var4.shouldRotate()) {
                     GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
                 }
 
@@ -61,20 +62,20 @@ public class ItemInHandRenderer {
                 GL11.glScalef(1.5F, 1.5F, 1.5F);
                 GL11.glRotatef(50.0F, 0.0F, 1.0F, 0.0F);
                 GL11.glRotatef(335.0F, 0.0F, 0.0F, 1.0F);
-                GL11.glRotatef(0.0F, 0.0F, 0.0F, 1.0F);
+                GL11.glRotatef(0.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glTranslatef(-0.9375F, -0.0625F, 0.0F);
                 GL11.glTranslatef(0.5F, 0.5F, 0.25F);
                 GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
                 GL11.glTranslatef(0.0F, 0.0F, 0.28125F);
             } else {
                 GL11.glScalef(2.0F, 2.0F, 2.0F);
-                if (this.isTranslucent(var4)) {
+                if (this.isTranslucent(var5)) {
                     GlStateManager.depthMask(false);
                 }
             }
 
-            this.renderer.renderItemInHand(var2, var1);
-            if (this.isTranslucent(var4)) {
+            this.renderer.renderItemInHand(var2, var1, var3);
+            if (this.isTranslucent(var5)) {
                 GlStateManager.depthMask(true);
             }
 
@@ -308,7 +309,7 @@ public class ItemInHandRenderer {
                 this.applyFirstPersonTransform(var2, var4);
             }
 
-            this.render(var3, this.itemInHand);
+            this.render(var3, this.itemInHand, ModelTransformations__Type.FIRST_PERSON);
         } else if (!var3.isInvisible()) {
             this.renderHand(var3, var2, var4);
         }
@@ -320,10 +321,6 @@ public class ItemInHandRenderer {
 
     public void renderScreenEffects(float var1) {
         GlStateManager.disableAlphaTest();
-        if (this.minecraft.player.isOnFire()) {
-            this.renderOnFireEffect(var1);
-        }
-
         if (this.minecraft.player.isInWall()) {
             Block var2 = this.minecraft.world.getBlock(new BlockPos(this.minecraft.player));
             int var3 = 0;
@@ -346,8 +343,14 @@ public class ItemInHandRenderer {
             }
         }
 
-        if (this.minecraft.player.isSubmergedIn(Material.WATER)) {
-            this.renderInWaterEffect(var1);
+        if (!this.minecraft.player.isSpectator()) {
+            if (this.minecraft.player.isSubmergedIn(Material.WATER)) {
+                this.renderInWaterEffect(var1);
+            }
+
+            if (this.minecraft.player.isOnFire()) {
+                this.renderOnFireEffect(var1);
+            }
         }
 
         GlStateManager.enableAlphaTest();
@@ -408,6 +411,8 @@ public class ItemInHandRenderer {
     private void renderOnFireEffect(float var1) {
         Tesselator var2 = Tesselator.INSTANCE;
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 0.9F);
+        GlStateManager.depthFunc(519);
+        GlStateManager.depthMask(false);
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(770, 771, 1, 0);
         float var3 = 1.0F;
@@ -438,6 +443,8 @@ public class ItemInHandRenderer {
 
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.disableBlend();
+        GlStateManager.depthMask(true);
+        GlStateManager.depthFunc(515);
     }
 
     public void tick() {

@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.block.BlockElementFace;
 import net.minecraft.client.render.model.block.BlockModel;
+import net.minecraft.client.render.model.block.ModelTransformations;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.util.math.Direction;
 
@@ -15,15 +16,21 @@ public class BakedModel__Builder {
     private final List culledFaces = Lists.newArrayListWithCapacity(6);
     private final boolean ambientOcclusion;
     private TextureAtlasSprite particleIcon;
-    private boolean f_52156782;
     private boolean gui3d;
+    private ModelTransformations transforms;
 
     public BakedModel__Builder(BlockModel var1) {
-        this(var1.usesAmbientOcclusion(), var1.isGui3d());
+        this(
+            var1.usesAmbientOcclusion(),
+            var1.isGui3d(),
+            new ModelTransformations(
+                var1.getThirdPersonTransformation(), var1.getFirstPersonTransformation(), var1.getHeadTransformation(), var1.getGuiTransformation()
+            )
+        );
     }
 
     public BakedModel__Builder(BakedModel var1, TextureAtlasSprite var2) {
-        this(BakedModel.m_74191388(var1), var1.isGui3d());
+        this(BakedModel.m_74191388(var1), var1.isGui3d(), var1.getTransformations());
         this.particleIcon = BakedModel.m_97521290(var1);
 
         for (Direction var6 : Direction.values()) {
@@ -39,13 +46,14 @@ public class BakedModel__Builder {
         }
     }
 
-    private BakedModel__Builder(boolean var1, boolean var2) {
-        for (Direction var6 : Direction.values()) {
+    private BakedModel__Builder(boolean var1, boolean var2, ModelTransformations var3) {
+        for (Direction var7 : Direction.values()) {
             this.culledFaces.add(Lists.newArrayList());
         }
 
         this.ambientOcclusion = var1;
         this.gui3d = var2;
+        this.transforms = var3;
     }
 
     public BakedModel__Builder culledFace(Direction var1, BakedQuad var2) {
@@ -67,7 +75,7 @@ public class BakedModel__Builder {
         if (this.particleIcon == null) {
             throw new RuntimeException("Missing particle!");
         } else {
-            return new BakedModel(this.unculledFaces, this.culledFaces, this.ambientOcclusion, this.gui3d, this.particleIcon, this.f_52156782);
+            return new BakedModel(this.unculledFaces, this.culledFaces, this.ambientOcclusion, this.gui3d, this.particleIcon, this.transforms);
         }
     }
 }
