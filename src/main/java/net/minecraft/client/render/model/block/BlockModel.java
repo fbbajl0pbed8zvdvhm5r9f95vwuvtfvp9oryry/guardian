@@ -21,10 +21,13 @@ public class BlockModel {
         .registerTypeAdapter(BlockElement.class, new BlockElement__Serializer())
         .registerTypeAdapter(BlockElementFace.class, new BlockElementFace__Serializer())
         .registerTypeAdapter(BlockElementTexture.class, new BlockElementTexture__Serializer())
+        .registerTypeAdapter(ModelTransformation.class, new ModelTransformation__Serializer())
+        .registerTypeAdapter(ModelTransformations.class, new ModelTransformations__Serializer())
         .create();
     private final List elements;
     private final boolean gui3d;
     private final boolean ambientOcclusion;
+    private ModelTransformations transformations;
     public String name = "";
     protected final Map textures;
     protected BlockModel parent;
@@ -38,20 +41,21 @@ public class BlockModel {
         return fromJson(new StringReader(var0));
     }
 
-    protected BlockModel(List var1, Map var2, boolean var3, boolean var4) {
-        this(null, var1, var2, var3, var4);
+    protected BlockModel(List var1, Map var2, boolean var3, boolean var4, ModelTransformations var5) {
+        this(null, var1, var2, var3, var4, var5);
     }
 
-    protected BlockModel(Identifier var1, Map var2, boolean var3, boolean var4) {
-        this(var1, Collections.emptyList(), var2, var3, var4);
+    protected BlockModel(Identifier var1, Map var2, boolean var3, boolean var4, ModelTransformations var5) {
+        this(var1, Collections.emptyList(), var2, var3, var4, var5);
     }
 
-    private BlockModel(Identifier var1, List var2, Map var3, boolean var4, boolean var5) {
+    private BlockModel(Identifier var1, List var2, Map var3, boolean var4, boolean var5, ModelTransformations var6) {
         this.elements = var2;
         this.ambientOcclusion = var4;
         this.gui3d = var5;
         this.textures = var3;
         this.parentLocation = var1;
+        this.transformations = var6;
     }
 
     public List getElements() {
@@ -125,6 +129,26 @@ public class BlockModel {
 
     public BlockModel getRoot() {
         return this.hasParent() ? this.parent.getRoot() : this;
+    }
+
+    public ModelTransformation getThirdPersonTransformation() {
+        return this.parent != null && this.transformations.thirdPerson == ModelTransformation.NONE
+            ? this.parent.getThirdPersonTransformation()
+            : this.transformations.thirdPerson;
+    }
+
+    public ModelTransformation getFirstPersonTransformation() {
+        return this.parent != null && this.transformations.firstPerson == ModelTransformation.NONE
+            ? this.parent.getFirstPersonTransformation()
+            : this.transformations.firstPerson;
+    }
+
+    public ModelTransformation getHeadTransformation() {
+        return this.parent != null && this.transformations.head == ModelTransformation.NONE ? this.parent.getHeadTransformation() : this.transformations.head;
+    }
+
+    public ModelTransformation getGuiTransformation() {
+        return this.parent != null && this.transformations.gui == ModelTransformation.NONE ? this.parent.getGuiTransformation() : this.transformations.gui;
     }
 
     public static void checkHierarchy(Map var0) {

@@ -8,7 +8,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.entity.SkullRenderer;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.model.ModelPart;
+import net.minecraft.client.render.model.block.ModelTransformations__Type;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -42,10 +44,18 @@ public class WornSkullLayer implements EntityRenderLayer {
                 GL11.glTranslatef(0.0F, -0.25F, 0.0F);
                 GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
                 GL11.glScalef(var12, -var12, -var12);
-                var11.getItemInHandRenderer().render(var1, var9);
+                if (var1 instanceof VillagerEntity) {
+                    GL11.glTranslatef(0.0F, 0.1875F, 0.0F);
+                }
+
+                var11.getItemInHandRenderer().render(var1, var9, ModelTransformations__Type.HEAD);
             } else if (var10 == Items.SKULL) {
                 float var15 = 1.1875F;
                 GL11.glScalef(var15, -var15, -var15);
+                if (var1 instanceof VillagerEntity) {
+                    GL11.glTranslatef(0.0F, 0.0625F, 0.0F);
+                }
+
                 GameProfile var13 = null;
                 if (var9.hasNbt()) {
                     NbtCompound var14 = var9.getNbt();

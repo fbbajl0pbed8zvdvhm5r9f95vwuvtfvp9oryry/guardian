@@ -62,6 +62,8 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         this.setSize(0.98F, 0.7F);
     }
 
+    // $VF: Unable to simplify switch on enum
+    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
     public static MinecartEntity create(World var0, double var1, double var3, double var5, MinecartEntity__Type var7) {
         switch (var7) {
             case CHEST:
@@ -335,6 +337,8 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         }
     }
 
+    // $VF: Unable to simplify switch on enum
+    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
     protected void moveOnRail(BlockPos var1, BlockState var2) {
         this.fallDistance = 0.0F;
         Vec3d var3 = this.snapPositionToRail(this.x, this.y, this.z);

@@ -3,6 +3,7 @@ package net.minecraft.network.packet.s2c.play;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
@@ -11,30 +12,26 @@ import net.minecraft.world.World;
 
 public class BlockUpdateS2CPacket implements Packet {
     private BlockPos pos;
-    private Block block;
-    private int metadata;
+    private BlockState state;
 
     public BlockUpdateS2CPacket() {
     }
 
     public BlockUpdateS2CPacket(World var1, BlockPos var2) {
         this.pos = var2;
-        this.block = var1.getBlock(var2);
-        this.metadata = var1.getBlockMetadata(var2);
+        this.state = var1.getBlockState(var2);
     }
 
     @Override
     public void read(PacketByteBuf var1) {
         this.pos = var1.readBlockPos();
-        this.block = Block.byId(var1.readVarInt());
-        this.metadata = var1.readUnsignedByte();
+        this.state = (BlockState)Block.STATE_REGISTRY.get(var1.readVarInt());
     }
 
     @Override
     public void write(PacketByteBuf var1) {
         var1.writeBlockPos(this.pos);
-        var1.writeVarInt(Block.getId(this.block));
-        var1.writeByte(this.metadata);
+        var1.writeVarInt(Block.STATE_REGISTRY.getId(this.state));
     }
 
     public void handle(ClientPlayPacketHandler var1) {
@@ -42,18 +39,13 @@ public class BlockUpdateS2CPacket implements Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public Block getBlock() {
-        return this.block;
+    public BlockState getBlockState() {
+        return this.state;
     }
 
     @Environment(EnvType.CLIENT)
     public BlockPos getPos() {
         return this.pos;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getBlockMetadata() {
-        return this.metadata;
     }
 }
 

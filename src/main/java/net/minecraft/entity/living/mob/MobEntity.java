@@ -28,6 +28,7 @@ import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.ArmorItem;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.BowItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -853,7 +854,7 @@ public abstract class MobEntity extends LivingEntity {
             }
         }
 
-        if (var2 != null && getEquipmentSlot(var2) != var3) {
+        if (var2 != null && getEquipmentSlot(var2) != var3 && (var3 != 4 || !(var2.getItem() instanceof BlockItem))) {
             return false;
         }
 

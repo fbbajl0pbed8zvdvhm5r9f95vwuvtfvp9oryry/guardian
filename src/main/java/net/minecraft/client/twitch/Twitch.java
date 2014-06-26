@@ -1,5 +1,6 @@
 package net.minecraft.client.twitch;
 
+import com.google.common.base.Strings;
 import com.google.common.collect.Maps;
 import com.mojang.authlib.properties.Property;
 import java.util.Map;
@@ -28,7 +29,6 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.Marker;
 import org.apache.logging.log4j.MarkerManager;
-import org.apache.logging.log4j.core.helpers.Strings;
 import org.lwjgl.opengl.GL11;
 import tv.twitch.AuthToken;
 import tv.twitch.ErrorCode;
@@ -75,7 +75,7 @@ public class Twitch implements BroadcastController__Listener, TwitchChat__Listen
         this.broadcastController.m_2881112("nmt37qblda36pvonovdkbopzfzw3wlq");
         this.chat.m_5028497("nmt37qblda36pvonovdkbopzfzw3wlq");
         this.title.getStyle().setColor(Formatting.DARK_PURPLE);
-        if (var2 != null && Strings.isNotEmpty(var2.getValue()) && GLX.useFramebufferObjects) {
+        if (var2 != null && !Strings.isNullOrEmpty(var2.getValue()) && GLX.useFramebufferObjects) {
             Twitch__9220821 var3 = new Twitch__9220821(this, "Twitch authenticator", var2);
             var3.setDaemon(true);
             var3.start();

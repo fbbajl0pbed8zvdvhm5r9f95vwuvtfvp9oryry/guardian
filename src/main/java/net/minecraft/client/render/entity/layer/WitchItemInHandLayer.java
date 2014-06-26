@@ -4,8 +4,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.entity.WitchRenderer;
+import net.minecraft.client.render.model.block.ModelTransformations__Type;
 import net.minecraft.client.render.model.entity.WitchModel;
 import net.minecraft.entity.living.mob.monster.WitchEntity;
 import net.minecraft.item.BlockItem;
@@ -73,8 +73,7 @@ public class WitchItemInHandLayer implements EntityRenderLayer {
 
             GL11.glRotatef(-15.0F, 1.0F, 0.0F, 0.0F);
             GL11.glRotatef(40.0F, 0.0F, 0.0F, 1.0F);
-            EntityRenderDispatcher var17 = this.parent.getDispatcher();
-            var11.getItemInHandRenderer().render(var1, var9);
+            var11.getItemInHandRenderer().render(var1, var9, ModelTransformations__Type.THIRD_PERSON);
             GL11.glPopMatrix();
         }
     }

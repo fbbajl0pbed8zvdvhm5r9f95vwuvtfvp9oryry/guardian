@@ -5,8 +5,6 @@ import com.google.common.collect.Maps;
 import com.mojang.authlib.GameProfile;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
-import java.io.ByteArrayInputStream;
-import java.io.DataInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.util.Collection;
@@ -122,6 +120,7 @@ import net.minecraft.network.packet.s2c.play.BlockEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.BlockMiningProgressS2CPacket;
 import net.minecraft.network.packet.s2c.play.BlockUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.BlocksUpdateS2CPacket;
+import net.minecraft.network.packet.s2c.play.BlocksUpdateS2CPacket__BlockUpdate;
 import net.minecraft.network.packet.s2c.play.CameraS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChatMessageS2CPacket;
 import net.minecraft.network.packet.s2c.play.CloseInventoryMenuS2CPacket;
@@ -554,24 +553,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     @Override
     public void handleBlocksUpdate(BlocksUpdateS2CPacket var1) {
         PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        int var2 = var1.getChunkPos().x * 16;
-        int var3 = var1.getChunkPos().z * 16;
-        if (var1.getUpdates() != null) {
-            DataInputStream var4 = new DataInputStream(new ByteArrayInputStream(var1.getUpdates()));
 
-            try {
-                for (int var5 = 0; var5 < var1.getBlockChangeCount(); var5++) {
-                    short var6 = var4.readShort();
-                    short var7 = var4.readShort();
-                    int var8 = var7 >> 4 & 4095;
-                    int var9 = var7 & 15;
-                    int var10 = var6 >> 12 & 15;
-                    int var11 = var6 >> 8 & 15;
-                    int var12 = var6 & 255;
-                    this.world.setBlockWithMetadataFromPacket(new BlockPos(var10 + var2, var12, var11 + var3), Block.byId(var8), var9);
-                }
-            } catch (IOException var13) {
-            }
+        for (BlocksUpdateS2CPacket__BlockUpdate var5 : var1.getUpdates()) {
+            this.world.setBlockStateFromPacket(var5.getBlockPos(), var5.getBlockState());
         }
     }
 
@@ -599,7 +583,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     @Override
     public void handleBlockUpdate(BlockUpdateS2CPacket var1) {
         PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        this.world.setBlockWithMetadataFromPacket(var1.getPos(), var1.getBlock(), var1.getBlockMetadata());
+        this.world.setBlockStateFromPacket(var1.getPos(), var1.getBlockState());
     }
 
     @Override

@@ -24,6 +24,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.item.ItemModelShaper;
+import net.minecraft.client.render.model.block.ModelTransformation;
+import net.minecraft.client.render.model.block.ModelTransformations__Type;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureManager;
@@ -213,37 +215,47 @@ public class ItemRenderer implements ResourceReloadListener {
 
     public void renderItemInHand(ItemStack var1) {
         BakedModel var2 = this.modelShaper.getModel(var1);
-        this.renderItemInHand(var1, var2);
+        this.renderItemInHand(var1, var2, ModelTransformations__Type.NONE);
     }
 
-    public void renderItemInHand(ItemStack var1, LivingEntity var2) {
-        BakedModel var3 = this.modelShaper.getModel(var1);
+    public void renderItemInHand(ItemStack var1, LivingEntity var2, ModelTransformations__Type var3) {
+        BakedModel var4 = this.modelShaper.getModel(var1);
         if (var2 instanceof PlayerEntity) {
-            PlayerEntity var4 = (PlayerEntity)var2;
-            Item var5 = var1.getItem();
-            ModelIdentifier var6 = null;
-            if (var5 == Items.FISHING_ROD && var4.fishingBobber != null) {
-                var6 = new ModelIdentifier("fishing_rod_cast", "inventory");
-            } else if (var5 == Items.BOW && var4.getItemInUse() != null) {
-                int var7 = var1.getUseDuration() - var4.getItemUseTimer();
-                if (var7 >= 18) {
-                    var6 = new ModelIdentifier("bow_pulling_2", "inventory");
-                } else if (var7 > 13) {
-                    var6 = new ModelIdentifier("bow_pulling_1", "inventory");
-                } else if (var7 > 0) {
-                    var6 = new ModelIdentifier("bow_pulling_0", "inventory");
+            PlayerEntity var5 = (PlayerEntity)var2;
+            Item var6 = var1.getItem();
+            ModelIdentifier var7 = null;
+            if (var6 == Items.FISHING_ROD && var5.fishingBobber != null) {
+                var7 = new ModelIdentifier("fishing_rod_cast", "inventory");
+            } else if (var6 == Items.BOW && var5.getItemInUse() != null) {
+                int var8 = var1.getUseDuration() - var5.getItemUseTimer();
+                if (var8 >= 18) {
+                    var7 = new ModelIdentifier("bow_pulling_2", "inventory");
+                } else if (var8 > 13) {
+                    var7 = new ModelIdentifier("bow_pulling_1", "inventory");
+                } else if (var8 > 0) {
+                    var7 = new ModelIdentifier("bow_pulling_0", "inventory");
                 }
             }
 
-            if (var6 != null) {
-                var3 = this.modelShaper.getManager().getModel(var6);
+            if (var7 != null) {
+                var4 = this.modelShaper.getManager().getModel(var7);
             }
         }
 
-        this.renderItemInHand(var1, var3);
+        this.renderItemInHand(var1, var4, var3);
     }
 
-    protected void renderItemInHand(ItemStack var1, BakedModel var2) {
+    protected void applyTransformation(ModelTransformation var1) {
+        if (var1 != ModelTransformation.NONE) {
+            GL11.glTranslatef(var1.translation.x, var1.translation.y, var1.translation.z);
+            GL11.glRotatef(var1.rotation.y, 0.0F, 1.0F, 0.0F);
+            GL11.glRotatef(var1.rotation.x, 1.0F, 0.0F, 0.0F);
+            GL11.glRotatef(var1.rotation.z, 0.0F, 0.0F, 1.0F);
+            GL11.glScalef(var1.scale.x, var1.scale.y, var1.scale.z);
+        }
+    }
+
+    protected void renderItemInHand(ItemStack var1, BakedModel var2, ModelTransformations__Type var3) {
         this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
         TextureUtil.updateTextureFilter(false, false);
         this.prepareInHand(var1);
@@ -252,6 +264,23 @@ public class ItemRenderer implements ResourceReloadListener {
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(770, 771, 1, 0);
         GL11.glPushMatrix();
+        switch (var3) {
+            case NONE:
+            default:
+                break;
+            case THIRD_PERSON:
+                this.applyTransformation(var2.getTransformations().thirdPerson);
+                break;
+            case FIRST_PERSON:
+                this.applyTransformation(var2.getTransformations().firstPerson);
+                break;
+            case HEAD:
+                this.applyTransformation(var2.getTransformations().head);
+                break;
+            case GUI:
+                this.applyTransformation(var2.getTransformations().gui);
+        }
+
         this.renderItem(var1, var2);
         GL11.glPopMatrix();
         GlStateManager.disableRescaleNormal();
@@ -271,6 +300,7 @@ public class ItemRenderer implements ResourceReloadListener {
         GlStateManager.blendFunc(770, 771);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.prepareGuiItemRender(var2, var3, var4.isGui3d());
+        this.applyTransformation(var4.getTransformations().gui);
         this.renderItem(var1, var4);
         GlStateManager.disableAlphaTest();
         GlStateManager.disableRescaleNormal();
@@ -408,6 +438,7 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Blocks.SPONGE, 1, "sponge_wet");
         this.registerModel(Blocks.GLASS, "glass");
         this.registerModel(Blocks.LAPIS_ORE, "lapis_ore");
+        this.registerModel(Blocks.LAPIS_ORE, DyeColor.BLUE.getMetadata(), "lapis_ore");
         this.registerModel(Blocks.LAPIS_BLOCK, "lapis_block");
         this.registerModel(Blocks.DISPENSER, "dispenser");
         this.registerModel(Blocks.SANDSTONE, SandstoneBlock__Type.DEFAULT.getId(), "sandstone");

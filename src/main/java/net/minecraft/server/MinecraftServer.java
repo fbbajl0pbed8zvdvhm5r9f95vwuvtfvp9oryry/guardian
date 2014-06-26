@@ -359,7 +359,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                 long var1 = getTimeMillis();
                 long var51 = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus__Version("14w26b", 24));
+                this.status.setVersion(new ServerStatus__Version("14w26c", 25));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -692,7 +692,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     }
 
     public String getGameVersion() {
-        return "14w26b";
+        return "14w26c";
     }
 
     @Environment(EnvType.SERVER)

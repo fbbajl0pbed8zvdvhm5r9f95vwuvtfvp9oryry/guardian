@@ -2,7 +2,6 @@ package net.minecraft.world.gen.chunk;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FallingBlock;
 import net.minecraft.block.material.Material;
@@ -100,25 +99,25 @@ public class NetherChunkGenerator implements ChunkSource {
                         double var39 = (var20 - var16) * var31;
 
                         for (int var41 = 0; var41 < 4; var41++) {
-                            int var42 = var41 + var9 * 4 << 11 | 0 + var10 * 4 << 7 | var11 * 8 + var30;
-                            short var43 = 128;
-                            double var44 = 0.25;
-                            double var46 = var33;
-                            double var48 = (var35 - var33) * var44;
+                            double var42 = 0.25;
+                            double var44 = var33;
+                            double var46 = (var35 - var33) * var42;
 
-                            for (int var50 = 0; var50 < 4; var50++) {
-                                Block var51 = null;
+                            for (int var48 = 0; var48 < 4; var48++) {
+                                BlockState var49 = null;
                                 if (var11 * 8 + var30 < var5) {
-                                    var51 = Blocks.LAVA;
+                                    var49 = Blocks.LAVA.defaultState();
                                 }
 
-                                if (var46 > 0.0) {
-                                    var51 = Blocks.NETHERRACK;
+                                if (var44 > 0.0) {
+                                    var49 = Blocks.NETHERRACK.defaultState();
                                 }
 
-                                var3.set(var42, var51);
-                                var42 += var43;
-                                var46 += var48;
+                                int var50 = var41 + var9 * 4;
+                                int var51 = var30 + var11 * 8;
+                                int var52 = var48 + var10 * 4;
+                                var3.set(var50, var51, var52, var49);
+                                var44 += var46;
                             }
 
                             var33 += var37;

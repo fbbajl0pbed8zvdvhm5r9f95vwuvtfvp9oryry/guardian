@@ -2,6 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.entity.layer.WornSkullLayer;
 import net.minecraft.client.render.model.entity.VillagerModel;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
@@ -18,6 +19,11 @@ public class VillagerRenderer extends MobRenderer {
 
     public VillagerRenderer(EntityRenderDispatcher var1) {
         super(var1, new VillagerModel(0.0F), 0.5F);
+        this.addLayer(new WornSkullLayer(var1, this.getModel().head));
+    }
+
+    public VillagerModel getModel() {
+        return (VillagerModel)super.getModel();
     }
 
     protected Identifier getTextureLocation(VillagerEntity var1) {

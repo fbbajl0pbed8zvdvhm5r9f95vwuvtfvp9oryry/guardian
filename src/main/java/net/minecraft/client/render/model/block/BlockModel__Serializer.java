@@ -37,7 +37,13 @@ public class BlockModel__Serializer implements JsonDeserializer {
 
         Map var9 = this.deserializeTextures(var4);
         boolean var10 = this.getAmbientOcclusion(var4);
-        return var8 ? new BlockModel(new Identifier(var6), var9, var10, true) : new BlockModel(var5, var9, var10, true);
+        ModelTransformations var11 = ModelTransformations.NONE;
+        if (var4.has("display")) {
+            JsonObject var12 = JsonUtils.getJsonObject(var4, "display");
+            var11 = var3.deserialize(var12, ModelTransformations.class);
+        }
+
+        return var8 ? new BlockModel(new Identifier(var6), var9, var10, true, var11) : new BlockModel(var5, var9, var10, true, var11);
     }
 
     private Map deserializeTextures(JsonObject var1) {

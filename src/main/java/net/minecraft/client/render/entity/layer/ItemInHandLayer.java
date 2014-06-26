@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
+import net.minecraft.client.render.model.block.ModelTransformations__Type;
 import net.minecraft.client.render.model.entity.HumanoidModel;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -18,6 +19,7 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public class ItemInHandLayer implements EntityRenderLayer {
     private final LivingEntityRenderer parent;
+    private static float f_5923663 = 0.0F;
 
     public ItemInHandLayer(LivingEntityRenderer var1) {
         this.parent = var1;
@@ -91,7 +93,7 @@ public class ItemInHandLayer implements EntityRenderLayer {
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
             }
 
-            var13.getItemInHandRenderer().render(var1, var9);
+            var13.getItemInHandRenderer().render(var1, var9, ModelTransformations__Type.THIRD_PERSON);
             GL11.glPopMatrix();
         }
     }

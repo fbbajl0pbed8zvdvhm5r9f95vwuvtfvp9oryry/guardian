@@ -202,12 +202,12 @@ public class ClientWorld extends World {
         return var2;
     }
 
-    public boolean setBlockWithMetadataFromPacket(BlockPos var1, Block var2, int var3) {
-        int var4 = var1.getX();
-        int var5 = var1.getY();
-        int var6 = var1.getZ();
-        this.clearBlockResets(var4, var5, var6, var4, var5, var6);
-        return super.setBlockWithMetadata(var1, var2, var3, 3);
+    public boolean setBlockStateFromPacket(BlockPos var1, BlockState var2) {
+        int var3 = var1.getX();
+        int var4 = var1.getY();
+        int var5 = var1.getZ();
+        this.clearBlockResets(var3, var4, var5, var3, var4, var5);
+        return super.setBlockState(var1, var2, 3);
     }
 
     @Override

@@ -154,7 +154,7 @@ public class FurnaceMinecartEntity extends MinecartEntity {
 
     @Override
     public Block getDefaultDisplayBlock() {
-        return Blocks.LIT_FURNACE;
+        return this.isLit() ? Blocks.LIT_FURNACE : Blocks.FURNACE;
     }
 
     @Override

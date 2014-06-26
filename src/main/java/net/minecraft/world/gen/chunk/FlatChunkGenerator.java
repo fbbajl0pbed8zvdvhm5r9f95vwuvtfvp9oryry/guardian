@@ -29,8 +29,7 @@ import net.minecraft.world.gen.structure.VillageStructure;
 public class FlatChunkGenerator implements ChunkSource {
     private World world;
     private Random random;
-    private final Block[] blocks = new Block[256];
-    private final byte[] blockMetadata = new byte[256];
+    private final BlockState[] blocks = new BlockState[256];
     private final FlatWorldGeneratorSettings settings;
     private final List structures = Lists.newArrayList();
     private final boolean hasDecoration;
@@ -81,10 +80,12 @@ public class FlatChunkGenerator implements ChunkSource {
 
         this.hasDungeons = this.settings.getFeatures().containsKey("dungeon");
 
-        for (FlatWorldLayer var10 : this.settings.getLayers()) {
-            for (int var8 = var10.getY(); var8 < var10.getY() + var10.getSize(); var8++) {
-                this.blocks[var8] = var10.getBlock();
-                this.blockMetadata[var8] = (byte)var10.getBlockMetadata();
+        for (FlatWorldLayer var11 : this.settings.getLayers()) {
+            for (int var8 = var11.getY(); var8 < var11.getY() + var11.getSize(); var8++) {
+                Block var9 = var11.getBlock();
+                if (var9 != null && var9 != Blocks.AIR) {
+                    this.blocks[var8] = var9.getStateFromMetadata(var11.getBlockMetadata());
+                }
             }
         }
     }
@@ -99,32 +100,30 @@ public class FlatChunkGenerator implements ChunkSource {
         BlockStateStorage var3 = new BlockStateStorage();
 
         for (int var4 = 0; var4 < this.blocks.length; var4++) {
-            Block var5 = this.blocks[var4];
+            BlockState var5 = this.blocks[var4];
             if (var5 != null) {
-                BlockState var6 = var5.getStateFromMetadata(this.blockMetadata[var4]);
-
-                for (int var7 = 0; var7 < 16; var7++) {
-                    for (int var8 = 0; var8 < 16; var8++) {
-                        var3.set(var7, var4, var8, var6);
+                for (int var6 = 0; var6 < 16; var6++) {
+                    for (int var7 = 0; var7 < 16; var7++) {
+                        var3.set(var6, var4, var7, var5);
                     }
                 }
             }
         }
 
-        for (Generator var11 : this.structures) {
-            var11.place(this, this.world, var1, var2, var3);
+        for (Generator var10 : this.structures) {
+            var10.place(this, this.world, var1, var2, var3);
         }
 
-        WorldChunk var10 = new WorldChunk(this.world, var3, var1, var2);
-        Biome[] var12 = this.world.getBiomeSource().getBiomes(null, var1 * 16, var2 * 16, 16, 16);
-        byte[] var13 = var10.getBiomes();
+        WorldChunk var9 = new WorldChunk(this.world, var3, var1, var2);
+        Biome[] var11 = this.world.getBiomeSource().getBiomes(null, var1 * 16, var2 * 16, 16, 16);
+        byte[] var12 = var9.getBiomes();
 
-        for (int var14 = 0; var14 < var13.length; var14++) {
-            var13[var14] = (byte)var12[var14].id;
+        for (int var13 = 0; var13 < var12.length; var13++) {
+            var12[var13] = (byte)var11[var13].id;
         }
 
-        var10.populateHeightMap();
-        return var10;
+        var9.populateHeightMap();
+        return var9;
     }
 
     @Override

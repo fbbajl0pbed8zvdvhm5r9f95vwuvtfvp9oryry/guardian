@@ -2,7 +2,6 @@ package net.minecraft.world.gen.chunk;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FallingBlock;
 import net.minecraft.block.material.Material;
@@ -72,21 +71,21 @@ public class TheEndChunkGenerator implements ChunkSource {
                         double var38 = (var19 - var15) * var30;
 
                         for (int var40 = 0; var40 < 8; var40++) {
-                            int var41 = var40 + var8 * 8 << 11 | var9 * 8 << 7 | var10 * 4 + var29;
-                            short var42 = 128;
-                            double var43 = 0.125;
-                            double var45 = var32;
-                            double var47 = (var34 - var32) * var43;
+                            double var41 = 0.125;
+                            double var43 = var32;
+                            double var45 = (var34 - var32) * var41;
 
-                            for (int var49 = 0; var49 < 8; var49++) {
-                                Block var50 = null;
-                                if (var45 > 0.0) {
-                                    var50 = Blocks.END_STONE;
+                            for (int var47 = 0; var47 < 8; var47++) {
+                                BlockState var48 = null;
+                                if (var43 > 0.0) {
+                                    var48 = Blocks.END_STONE.defaultState();
                                 }
 
-                                var3.set(var41, var50);
-                                var41 += var42;
-                                var45 += var47;
+                                int var49 = var40 + var8 * 8;
+                                int var50 = var29 + var10 * 4;
+                                int var51 = var47 + var9 * 8;
+                                var3.set(var49, var50, var51, var48);
+                                var43 += var45;
                             }
 
                             var32 += var36;
