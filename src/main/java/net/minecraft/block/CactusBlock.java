@@ -18,7 +18,7 @@ import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.world.World;
 
 public class CactusBlock extends Block {
-    private static final IntegerProperty AGE = IntegerProperty.of("age", 0, 15);
+    public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 15);
 
     protected CactusBlock() {
         super(Material.CACTUS);
@@ -32,7 +32,7 @@ public class CactusBlock extends Block {
         if (var1.isAir(var5)) {
             int var6 = 1;
 
-            while (var1.getBlock(var2.down(var6)) == this) {
+            while (var1.getBlockState(var2.down(var6)).getBlock() == this) {
                 var6++;
             }
 
@@ -86,14 +86,14 @@ public class CactusBlock extends Block {
     }
 
     public boolean canSurvive(World var1, BlockPos var2) {
-        for (Direction var6 : Direction__Plane.HORIZONTAL.get()) {
-            if (var1.getBlock(var2.offset(var6)).getMaterial().isSolid()) {
+        for (Direction var4 : Direction__Plane.HORIZONTAL) {
+            if (var1.getBlockState(var2.offset(var4)).getBlock().getMaterial().isSolid()) {
                 return false;
             }
         }
 
-        Block var7 = var1.getBlock(var2.down());
-        return var7 == Blocks.CACTUS || var7 == Blocks.SAND;
+        Block var5 = var1.getBlockState(var2.down()).getBlock();
+        return var5 == Blocks.CACTUS || var5 == Blocks.SAND;
     }
 
     @Override

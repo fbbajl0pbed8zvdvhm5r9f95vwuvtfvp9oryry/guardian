@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -13,29 +12,11 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
 public class SandBlock extends FallingBlock {
-    private static final List MODEL_VARIANTS = Lists.newArrayList("sand", "red_sand");
     public static final EnumProperty VARIANT = EnumProperty.of("variant", SandBlock__Variant.class);
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getItemModelDefinitions(String var1) {
-        return MODEL_VARIANTS;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelDefinitions() {
-        return MODEL_VARIANTS;
-    }
 
     @Override
     public int getDropItemMetadata(BlockState var1) {
         return ((SandBlock__Variant)var1.get(VARIANT)).getId();
-    }
-
-    @Override
-    public MapColor getMapColor(BlockState var1) {
-        return ((SandBlock__Variant)var1.get(VARIANT)).getColor();
     }
 
     @Environment(EnvType.CLIENT)
@@ -44,6 +25,11 @@ public class SandBlock extends FallingBlock {
         for (SandBlock__Variant var7 : SandBlock__Variant.values()) {
             var3.add(new ItemStack(var1, 1, var7.getId()));
         }
+    }
+
+    @Override
+    public MapColor getMapColor(BlockState var1) {
+        return ((SandBlock__Variant)var1.get(VARIANT)).getColor();
     }
 
     @Override

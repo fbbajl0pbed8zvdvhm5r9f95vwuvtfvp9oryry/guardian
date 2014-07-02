@@ -4,7 +4,7 @@ import net.minecraft.entity.living.mob.MobEntity;
 
 public class JumpControl {
     private MobEntity mob;
-    private boolean active;
+    protected boolean active;
 
     public JumpControl(MobEntity var1) {
         this.mob = var1;

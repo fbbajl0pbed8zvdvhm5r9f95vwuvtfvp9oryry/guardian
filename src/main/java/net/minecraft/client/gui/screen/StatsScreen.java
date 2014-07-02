@@ -37,6 +37,7 @@ public class StatsScreen extends Screen implements StatsListener {
     @Override
     public void init() {
         this.title = I18n.translate("gui.stats");
+        this.downloadingStats = true;
         this.minecraft.getNetworkHandler().sendPacket(new ClientStatusC2SPacket(ClientStatusC2SPacket__Status.REQUEST_STATS));
     }
 
@@ -46,6 +47,17 @@ public class StatsScreen extends Screen implements StatsListener {
         if (this.selectedStatsList != null) {
             this.selectedStatsList.handleMouse();
         }
+    }
+
+    public void createLists() {
+        this.generalStats = new StatsScreen__GeneralStatsListWidget(this, this.minecraft);
+        this.generalStats.setScrollButtonIds(1, 1);
+        this.itemStats = new StatsScreen__ItemStatsListWidget(this, this.minecraft);
+        this.itemStats.setScrollButtonIds(1, 1);
+        this.blockStats = new StatsScreen__StatsListWidget(this, this.minecraft);
+        this.blockStats.setScrollButtonIds(1, 1);
+        this.mobStats = new StatsScreen__EntityStatsListWidget(this, this.minecraft);
+        this.mobStats.setScrollButtonIds(1, 1);
     }
 
     public void createButtons() {
@@ -111,16 +123,9 @@ public class StatsScreen extends Screen implements StatsListener {
     @Override
     public void onStatsReady() {
         if (this.downloadingStats) {
-            this.generalStats = new StatsScreen__GeneralStatsListWidget(this, this.minecraft);
-            this.generalStats.setScrollButtonIds(1, 1);
-            this.itemStats = new StatsScreen__ItemStatsListWidget(this, this.minecraft);
-            this.itemStats.setScrollButtonIds(1, 1);
-            this.blockStats = new StatsScreen__StatsListWidget(this, this.minecraft);
-            this.blockStats.setScrollButtonIds(1, 1);
-            this.mobStats = new StatsScreen__EntityStatsListWidget(this, this.minecraft);
-            this.mobStats.setScrollButtonIds(1, 1);
-            this.selectedStatsList = this.generalStats;
+            this.createLists();
             this.createButtons();
+            this.selectedStatsList = this.generalStats;
             this.downloadingStats = false;
         }
     }
@@ -150,7 +155,7 @@ public class StatsScreen extends Screen implements StatsListener {
         float var6 = 0.0078125F;
         byte var7 = 18;
         byte var8 = 18;
-        Tesselator var9 = Tesselator.INSTANCE;
+        Tesselator var9 = Tesselator.getInstance();
         var9.begin();
         var9.vertex(var1 + 0, var2 + 18, this.drawOffset, (var3 + 0) * 0.0078125F, (var4 + 18) * 0.0078125F);
         var9.vertex(var1 + 18, var2 + 18, this.drawOffset, (var3 + 18) * 0.0078125F, (var4 + 18) * 0.0078125F);

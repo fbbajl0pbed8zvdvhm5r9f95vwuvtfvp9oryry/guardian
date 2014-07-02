@@ -41,6 +41,7 @@ import net.minecraft.network.packet.s2c.play.WorldTimeS2CPacket;
 import net.minecraft.server.command.AbstractCommand;
 import net.minecraft.server.command.handler.CommandHandler;
 import net.minecraft.server.command.handler.CommandManager;
+import net.minecraft.server.command.source.CommandResults__Type;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
@@ -359,7 +360,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                 long var1 = getTimeMillis();
                 long var51 = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus__Version("14w26c", 25));
+                this.status.setVersion(new ServerStatus__Version("14w27a", 26));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -692,7 +693,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     }
 
     public String getGameVersion() {
-        return "14w26c";
+        return "14w27a";
     }
 
     @Environment(EnvType.SERVER)
@@ -728,9 +729,9 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
 
     @Environment(EnvType.SERVER)
     public String runRconCommand(String var1) {
-        Console.INSTANCE.destroy();
-        this.commandHandler.run(Console.INSTANCE, var1);
-        return Console.INSTANCE.getTextAsString();
+        Console.getInstance().destroy();
+        this.commandHandler.run(Console.getInstance(), var1);
+        return Console.getInstance().getTextAsString();
     }
 
     @Environment(EnvType.SERVER)
@@ -1171,6 +1172,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     @Override
     public boolean sendCommandSuccessToOps() {
         return getInstance().worlds[0].getGameRules().getBoolean("sendCommandFeedback");
+    }
+
+    @Override
+    public void addResult(CommandResults__Type var1, int var2) {
     }
 
     public int getMaxWorldSize() {

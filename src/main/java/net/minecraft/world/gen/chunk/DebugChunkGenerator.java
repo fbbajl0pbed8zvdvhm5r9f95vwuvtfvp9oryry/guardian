@@ -16,14 +16,12 @@ import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.chunk.WorldChunk;
 
 public class DebugChunkGenerator implements ChunkSource {
+    private static final List BLOCK_STATES = Lists.newArrayList();
+    private static final int GRID_LENGTH;
     private final World world;
-    private final List blockStates;
-    private final int gridLength;
 
     public DebugChunkGenerator(World var1) {
         this.world = var1;
-        this.blockStates = Lists.newArrayList(Block.STATE_REGISTRY);
-        this.gridLength = (int)MathHelper.sqrt(this.blockStates.size());
     }
 
     @Override
@@ -40,7 +38,7 @@ public class DebugChunkGenerator implements ChunkSource {
                 int var6 = var1 * 16 + var4;
                 int var7 = var2 * 16 + var5;
                 var3.set(var4, 60, var5, Blocks.BARRIER.defaultState());
-                BlockState var8 = this.getBlockState(var6, var7);
+                BlockState var8 = getBlockState(var6, var7);
                 if (var8 != null) {
                     var3.set(var4, 70, var5, var8);
                 }
@@ -60,18 +58,20 @@ public class DebugChunkGenerator implements ChunkSource {
         return var9;
     }
 
-    protected BlockState getBlockState(int var1, int var2) {
-        BlockState var3;
-        if (var1 % 2 != 0 && var2 % 2 != 0) {
+    public static BlockState getBlockState(int var0, int var1) {
+        BlockState var2 = null;
+        if (var0 > 0 && var1 > 0 && var0 % 2 != 0 && var1 % 2 != 0) {
+            var0 /= 2;
             var1 /= 2;
-            var2 /= 2;
-            int var4 = MathHelper.abs(var1 * this.gridLength + var2) % this.blockStates.size();
-            var3 = (BlockState)this.blockStates.get(var4);
-        } else {
-            var3 = null;
+            if (var0 <= GRID_LENGTH && var1 <= GRID_LENGTH) {
+                int var3 = MathHelper.abs(var0 * GRID_LENGTH + var1);
+                if (var3 < BLOCK_STATES.size()) {
+                    var2 = (BlockState)BLOCK_STATES.get(var3);
+                }
+            }
         }
 
-        return var3;
+        return var2;
     }
 
     @Override
@@ -135,6 +135,14 @@ public class DebugChunkGenerator implements ChunkSource {
     @Override
     public WorldChunk getChunk(BlockPos var1) {
         return this.getChunk(var1.getX() >> 4, var1.getZ() >> 4);
+    }
+
+    static {
+        for (Block var1 : Block.REGISTRY) {
+            BLOCK_STATES.addAll(var1.stateDefinition().all().values());
+        }
+
+        GRID_LENGTH = MathHelper.ceil(MathHelper.sqrt(BLOCK_STATES.size()));
     }
 }
 

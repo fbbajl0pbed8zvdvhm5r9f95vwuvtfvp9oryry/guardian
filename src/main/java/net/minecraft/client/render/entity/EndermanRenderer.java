@@ -7,8 +7,8 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.render.entity.layer.EndermanCarriedBlockLayer;
 import net.minecraft.client.render.entity.layer.EndermanEyesLayer;
 import net.minecraft.client.render.model.entity.EndermanModel;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.mob.monster.EndermanEntity;
+import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class EndermanRenderer extends MobRenderer {

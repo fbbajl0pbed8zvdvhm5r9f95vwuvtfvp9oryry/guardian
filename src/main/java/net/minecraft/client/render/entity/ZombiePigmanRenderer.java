@@ -4,8 +4,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.layer.ItemInHandLayer;
 import net.minecraft.client.render.model.entity.ZombieModel;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.mob.monster.ZombiePigmanEntity;
+import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class ZombiePigmanRenderer extends UndeadMobRenderer {

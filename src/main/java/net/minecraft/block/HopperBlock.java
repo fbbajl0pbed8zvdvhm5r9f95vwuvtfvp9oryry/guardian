@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -28,9 +27,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class HopperBlock extends BlockWithBlockEntity {
-    private static final List MODEL_VARIANTS = Lists.newArrayList("down", "north", "south", "west", "east");
     protected static final DirectionProperty FACING = DirectionProperty.of("facing", new HopperBlock__2447697());
-    protected static final BooleanProperty ENABLED = BooleanProperty.of("enabled");
+    public static final BooleanProperty ENABLED = BooleanProperty.of("enabled");
     private final Random random = new Random();
 
     public HopperBlock() {
@@ -175,12 +173,6 @@ public class HopperBlock extends BlockWithBlockEntity {
     @Override
     public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
         return true;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelVariants(String var1) {
-        return MODEL_VARIANTS;
     }
 
     public static Direction getFacing(int var0) {

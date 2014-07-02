@@ -14,6 +14,7 @@ import net.minecraft.server.command.Command;
 import net.minecraft.server.command.TargetSelector;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
+import net.minecraft.server.command.source.CommandResults__Type;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.TranslatableText;
@@ -46,6 +47,7 @@ public class CommandRegistry implements CommandHandler {
             if (var6 > -1) {
                 List var14 = TargetSelector.select(var1, var3[var6], Entity.class);
                 String var9 = var3[var6];
+                var1.addResult(CommandResults__Type.AFFECTED_ENTITIES, var14.size());
 
                 for (Entity var11 : var14) {
                     var3[var6] = var11.getUuid().toString();
@@ -55,8 +57,11 @@ public class CommandRegistry implements CommandHandler {
                 }
 
                 var3[var6] = var9;
-            } else if (this.run(var1, var3, var5, var2)) {
-                var7++;
+            } else {
+                var1.addResult(CommandResults__Type.AFFECTED_ENTITIES, 1);
+                if (this.run(var1, var3, var5, var2)) {
+                    var7++;
+                }
             }
         } else {
             TranslatableText var15 = new TranslatableText("commands.generic.permission");
@@ -64,6 +69,7 @@ public class CommandRegistry implements CommandHandler {
             var1.sendMessage(var15);
         }
 
+        var1.addResult(CommandResults__Type.SUCCESS_COUNT, var7);
         return var7;
     }
 

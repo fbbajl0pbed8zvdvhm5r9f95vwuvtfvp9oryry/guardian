@@ -2,6 +2,8 @@ package net.minecraft.world.biome;
 
 import java.util.Random;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.InfestedBlock;
+import net.minecraft.block.InfestedBlock__Variant;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.BlockStateStorage;
@@ -11,7 +13,7 @@ import net.minecraft.world.gen.feature.SpruceTreeFeature;
 import net.minecraft.world.gen.feature.VeinFeature;
 
 public class ExtremeHillsBiome extends Biome {
-    private Feature monsterEggVein = new VeinFeature(Blocks.MONSTER_EGG, 9);
+    private Feature monsterEggVein = new VeinFeature(Blocks.MONSTER_EGG.defaultState().set(InfestedBlock.VARIANT, InfestedBlock__Variant.STONE), 9);
     private SpruceTreeFeature spruceTree = new SpruceTreeFeature(false);
     private int normalVariant = 0;
     private int moreTreesVariant = 1;
@@ -41,7 +43,7 @@ public class ExtremeHillsBiome extends Biome {
             int var7 = var2.nextInt(28) + 4;
             int var8 = var2.nextInt(16);
             BlockPos var9 = var3.add(var6, var7, var8);
-            if (var1.getBlock(var9) == Blocks.STONE) {
+            if (var1.getBlockState(var9).getBlock() == Blocks.STONE) {
                 var1.setBlockState(var9, Blocks.EMERALD_ORE.defaultState(), 2);
             }
         }

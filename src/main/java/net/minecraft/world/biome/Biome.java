@@ -30,6 +30,7 @@ import net.minecraft.entity.living.mob.monster.ZombieEntity;
 import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
 import net.minecraft.entity.living.mob.passive.animal.CowEntity;
 import net.minecraft.entity.living.mob.passive.animal.PigEntity;
+import net.minecraft.entity.living.mob.passive.animal.RabbitEntity;
 import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.entity.living.mob.water.SquidEntity;
 import net.minecraft.util.math.BlockPos;
@@ -276,6 +277,7 @@ public abstract class Biome {
         BY_ID[var1] = this;
         this.decorator = this.createDecorator();
         this.passiveEntries.add(new Biome__SpawnEntry(SheepEntity.class, 12, 4, 4));
+        this.passiveEntries.add(new Biome__SpawnEntry(RabbitEntity.class, 10, 3, 3));
         this.passiveEntries.add(new Biome__SpawnEntry(PigEntity.class, 10, 4, 4));
         this.passiveEntries.add(new Biome__SpawnEntry(ChickenEntity.class, 10, 4, 4));
         this.passiveEntries.add(new Biome__SpawnEntry(CowEntity.class, 8, 4, 4));

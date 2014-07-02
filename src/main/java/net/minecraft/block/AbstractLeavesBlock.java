@@ -110,7 +110,7 @@ public abstract class AbstractLeavesBlock extends TranslucentBlock {
                     for (int var13 = -var5; var13 <= var5; var13++) {
                         for (int var14 = -var5; var14 <= var5; var14++) {
                             for (int var15 = -var5; var15 <= var5; var15++) {
-                                Block var16 = var1.getBlock(new BlockPos(var7 + var13, var8 + var14, var9 + var15));
+                                Block var16 = var1.getBlockState(new BlockPos(var7 + var13, var8 + var14, var9 + var15)).getBlock();
                                 if (var16 != Blocks.LOG && var16 != Blocks.LOG2) {
                                     if (var16.getMaterial() == Material.LEAVES) {
                                         this.decayRegion[(var13 + var12) * var11 + (var14 + var12) * var10 + var15 + var12] = -2;

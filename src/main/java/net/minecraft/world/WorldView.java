@@ -2,16 +2,14 @@ package net.minecraft.world;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.gen.WorldGeneratorType;
 
 public interface WorldView {
-    Block getBlock(BlockPos blockPos);
-
     BlockEntity getBlockEntity(BlockPos blockPos);
 
     @Environment(EnvType.CLIENT)
@@ -31,5 +29,8 @@ public interface WorldView {
     boolean isEmpty();
 
     int getDirectSignal(BlockPos blockPos, Direction direction);
+
+    @Environment(EnvType.CLIENT)
+    WorldGeneratorType getGeneratorType();
 }
 

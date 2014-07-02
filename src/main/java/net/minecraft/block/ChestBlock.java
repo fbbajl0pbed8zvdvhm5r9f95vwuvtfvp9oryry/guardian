@@ -56,13 +56,13 @@ public class ChestBlock extends BlockWithBlockEntity {
 
     @Override
     public void updateShape(WorldView var1, BlockPos var2) {
-        if (var1.getBlock(var2.north()) == this) {
+        if (var1.getBlockState(var2.north()).getBlock() == this) {
             this.setShape(0.0625F, 0.0F, 0.0F, 0.9375F, 0.875F, 0.9375F);
-        } else if (var1.getBlock(var2.south()) == this) {
+        } else if (var1.getBlockState(var2.south()).getBlock() == this) {
             this.setShape(0.0625F, 0.0F, 0.0625F, 0.9375F, 0.875F, 1.0F);
-        } else if (var1.getBlock(var2.west()) == this) {
+        } else if (var1.getBlockState(var2.west()).getBlock() == this) {
             this.setShape(0.0F, 0.0F, 0.0625F, 0.9375F, 0.875F, 0.9375F);
-        } else if (var1.getBlock(var2.east()) == this) {
+        } else if (var1.getBlockState(var2.east()).getBlock() == this) {
             this.setShape(0.0625F, 0.0F, 0.0625F, 1.0F, 0.875F, 0.9375F);
         } else {
             this.setShape(0.0625F, 0.0F, 0.0625F, 0.9375F, 0.875F, 0.9375F);
@@ -73,11 +73,11 @@ public class ChestBlock extends BlockWithBlockEntity {
     public void onAdded(World var1, BlockPos var2, BlockState var3) {
         this.updateState(var1, var2, var3);
 
-        for (Direction var7 : Direction__Plane.HORIZONTAL.get()) {
-            BlockPos var8 = var2.offset(var7);
-            BlockState var9 = var1.getBlockState(var8);
-            if (var9.getBlock() == this) {
-                this.updateState(var1, var8, var9);
+        for (Direction var5 : Direction__Plane.HORIZONTAL) {
+            BlockPos var6 = var2.offset(var5);
+            BlockState var7 = var1.getBlockState(var6);
+            if (var7.getBlock() == this) {
+                this.updateState(var1, var6, var7);
             }
         }
     }
@@ -89,10 +89,10 @@ public class ChestBlock extends BlockWithBlockEntity {
 
     @Override
     public void onPlaced(World var1, BlockPos var2, BlockState var3, LivingEntity var4, ItemStack var5) {
-        Block var6 = var1.getBlock(var2.north());
-        Block var7 = var1.getBlock(var2.south());
-        Block var8 = var1.getBlock(var2.west());
-        Block var9 = var1.getBlock(var2.east());
+        Block var6 = var1.getBlockState(var2.north()).getBlock();
+        Block var7 = var1.getBlockState(var2.south()).getBlock();
+        Block var8 = var1.getBlockState(var2.west()).getBlock();
+        Block var9 = var1.getBlockState(var2.east()).getBlock();
         Direction var10 = Direction.byIdHorizontal(MathHelper.floor(var4.yaw * 4.0F / 360.0F + 0.5) & 3).getOpposite();
         var3 = var3.set(FACING, var10);
         if (var6 != this && var7 != this && var8 != this && var9 != this) {
@@ -207,19 +207,19 @@ public class ChestBlock extends BlockWithBlockEntity {
     @Override
     public boolean canBePlaced(World var1, BlockPos var2) {
         int var3 = 0;
-        if (var1.getBlock(var2.west()) == this) {
+        if (var1.getBlockState(var2.west()).getBlock() == this) {
             var3++;
         }
 
-        if (var1.getBlock(var2.east()) == this) {
+        if (var1.getBlockState(var2.east()).getBlock() == this) {
             var3++;
         }
 
-        if (var1.getBlock(var2.north()) == this) {
+        if (var1.getBlockState(var2.north()).getBlock() == this) {
             var3++;
         }
 
-        if (var1.getBlock(var2.south()) == this) {
+        if (var1.getBlockState(var2.south()).getBlock() == this) {
             var3++;
         }
 
@@ -235,14 +235,14 @@ public class ChestBlock extends BlockWithBlockEntity {
     }
 
     private boolean isDoubleChest(World var1, BlockPos var2) {
-        if (var1.getBlock(var2) != this) {
+        if (var1.getBlockState(var2).getBlock() != this) {
             return false;
-        } else if (var1.getBlock(var2.west()) == this) {
+        } else if (var1.getBlockState(var2.west()).getBlock() == this) {
             return true;
-        } else if (var1.getBlock(var2.east()) == this) {
+        } else if (var1.getBlockState(var2.east()).getBlock() == this) {
             return true;
         } else {
-            return var1.getBlock(var2.north()) == this ? true : var1.getBlock(var2.south()) == this;
+            return var1.getBlockState(var2.north()).getBlock() == this ? true : var1.getBlockState(var2.south()).getBlock() == this;
         }
     }
 
@@ -315,7 +315,7 @@ public class ChestBlock extends BlockWithBlockEntity {
             return null;
         }
 
-        if (var1.getBlock(var2.up()).isSolid()) {
+        if (var1.getBlockState(var2.up()).getBlock().isSolid()) {
             return null;
         }
 
@@ -323,23 +323,27 @@ public class ChestBlock extends BlockWithBlockEntity {
             return null;
         }
 
-        if (var1.getBlock(var2.west()) != this || !var1.getBlock(var2.west().up()).isSolid() && !isLockedByOcelot(var1, var2.west())) {
-            if (var1.getBlock(var2.east()) != this || !var1.getBlock(var2.east().up()).isSolid() && !isLockedByOcelot(var1, var2.east())) {
-                if (var1.getBlock(var2.north()) != this || !var1.getBlock(var2.north().up()).isSolid() && !isLockedByOcelot(var1, var2.north())) {
-                    if (var1.getBlock(var2.south()) != this || !var1.getBlock(var2.south().up()).isSolid() && !isLockedByOcelot(var1, var2.south())) {
-                        if (var1.getBlock(var2.west()) == this) {
+        if (var1.getBlockState(var2.west()).getBlock() != this
+            || !var1.getBlockState(var2.west().up()).getBlock().isSolid() && !isLockedByOcelot(var1, var2.west())) {
+            if (var1.getBlockState(var2.east()).getBlock() != this
+                || !var1.getBlockState(var2.east().up()).getBlock().isSolid() && !isLockedByOcelot(var1, var2.east())) {
+                if (var1.getBlockState(var2.north()).getBlock() != this
+                    || !var1.getBlockState(var2.north().up()).getBlock().isSolid() && !isLockedByOcelot(var1, var2.north())) {
+                    if (var1.getBlockState(var2.south()).getBlock() != this
+                        || !var1.getBlockState(var2.south().up()).getBlock().isSolid() && !isLockedByOcelot(var1, var2.south())) {
+                        if (var1.getBlockState(var2.west()).getBlock() == this) {
                             var3 = new DoubleInventory("container.chestDouble", (ChestBlockEntity)var1.getBlockEntity(var2.west()), var3);
                         }
 
-                        if (var1.getBlock(var2.east()) == this) {
+                        if (var1.getBlockState(var2.east()).getBlock() == this) {
                             var3 = new DoubleInventory("container.chestDouble", var3, (ChestBlockEntity)var1.getBlockEntity(var2.east()));
                         }
 
-                        if (var1.getBlock(var2.north()) == this) {
+                        if (var1.getBlockState(var2.north()).getBlock() == this) {
                             var3 = new DoubleInventory("container.chestDouble", (ChestBlockEntity)var1.getBlockEntity(var2.north()), var3);
                         }
 
-                        if (var1.getBlock(var2.south()) == this) {
+                        if (var1.getBlockState(var2.south()).getBlock() == this) {
                             var3 = new DoubleInventory("container.chestDouble", var3, (ChestBlockEntity)var1.getBlockEntity(var2.south()));
                         }
 

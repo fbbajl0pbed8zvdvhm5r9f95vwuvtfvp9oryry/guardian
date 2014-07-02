@@ -32,7 +32,7 @@ public class SpruceTreeFeature extends AbstractTreeFeature {
                 for (int var11 = var3.getX() - var10; var11 <= var3.getX() + var10 && var8; var11++) {
                     for (int var12 = var3.getZ() - var10; var12 <= var3.getZ() + var10 && var8; var12++) {
                         if (var9 >= 0 && var9 < 256) {
-                            Block var13 = var1.getBlock(new BlockPos(var11, var9, var12));
+                            Block var13 = var1.getBlockState(new BlockPos(var11, var9, var12)).getBlock();
                             if (var13.getMaterial() != Material.AIR && var13.getMaterial() != Material.LEAVES) {
                                 var8 = false;
                             }
@@ -47,7 +47,7 @@ public class SpruceTreeFeature extends AbstractTreeFeature {
                 return false;
             }
 
-            Block var20 = var1.getBlock(var3.down());
+            Block var20 = var1.getBlockState(var3.down()).getBlock();
             if ((var20 == Blocks.GRASS || var20 == Blocks.DIRT || var20 == Blocks.FARMLAND) && var3.getY() < 256 - var4 - 1) {
                 this.setBlock(var1, var3.down(), Blocks.DIRT);
                 int var22 = var2.nextInt(2);
@@ -64,7 +64,7 @@ public class SpruceTreeFeature extends AbstractTreeFeature {
                             int var18 = var17 - var3.getZ();
                             if (Math.abs(var16) != var22 || Math.abs(var18) != var22 || var22 <= 0) {
                                 BlockPos var19 = new BlockPos(var15, var14, var17);
-                                if (!var1.getBlock(var19).isOpaque()) {
+                                if (!var1.getBlockState(var19).getBlock().isOpaque()) {
                                     this.setBlockWithMetadata(var1, var19, Blocks.LEAVES, 1);
                                 }
                             }
@@ -85,7 +85,7 @@ public class SpruceTreeFeature extends AbstractTreeFeature {
                 int var26 = var2.nextInt(3);
 
                 for (int var27 = 0; var27 < var4 - var26; var27++) {
-                    Block var28 = var1.getBlock(var3.up(var27));
+                    Block var28 = var1.getBlockState(var3.up(var27)).getBlock();
                     if (var28.getMaterial() == Material.AIR || var28.getMaterial() == Material.LEAVES) {
                         this.setBlockWithMetadata(var1, var3.up(var27), Blocks.LOG, PlanksBlock__Variant.SPRUCE.getId());
                     }

@@ -2,6 +2,7 @@ package net.minecraft.client.resource;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.resource.Identifier;
 import org.apache.commons.lang3.StringUtils;
 
 @Environment(EnvType.CLIENT)

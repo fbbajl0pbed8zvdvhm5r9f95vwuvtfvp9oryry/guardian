@@ -252,7 +252,7 @@ public class OcelotEntity extends TameableEntity {
                 return false;
             }
 
-            Block var2 = this.world.getBlock(var1.down());
+            Block var2 = this.world.getBlockState(var1.down()).getBlock();
             if (var2 == Blocks.GRASS || var2.getMaterial() == Material.LEAVES) {
                 return true;
             }

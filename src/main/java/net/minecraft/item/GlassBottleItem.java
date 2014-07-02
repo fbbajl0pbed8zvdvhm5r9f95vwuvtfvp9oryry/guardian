@@ -30,7 +30,7 @@ public class GlassBottleItem extends Item {
                 return var1;
             }
 
-            if (var2.getBlock(var5).getMaterial() == Material.WATER) {
+            if (var2.getBlockState(var5).getBlock().getMaterial() == Material.WATER) {
                 var1.size--;
                 var3.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
                 if (var1.size <= 0) {

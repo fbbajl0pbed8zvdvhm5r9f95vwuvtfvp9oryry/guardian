@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -23,24 +22,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
-    private static final List MODEL_VARIANTS = Lists.newArrayList(
-        "unlit_north",
-        "unlit_east",
-        "unlit_south",
-        "unlit_west",
-        "unlit_subtract_north",
-        "unlit_subtract_east",
-        "unlit_subtract_south",
-        "unlit_subtract_west",
-        "lit_north",
-        "lit_east",
-        "lit_south",
-        "lit_west",
-        "lit_subtract_north",
-        "lit_subtract_east",
-        "lit_subtract_south",
-        "lit_subtract_west"
-    );
     private static final BooleanProperty POWERED = BooleanProperty.of("powered");
     private static final EnumProperty MODE = EnumProperty.of("mode", ComparatorBlock__Mode.class);
 
@@ -80,12 +61,6 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
         return this.powered || (Boolean)var1.get(POWERED);
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelVariants(String var1) {
-        return MODEL_VARIANTS;
-    }
-
     @Override
     protected int getOutputSignal(WorldView var1, BlockPos var2, BlockState var3) {
         return this.getComparatorBlockEntity(var1, var2).getOutputSignal();
@@ -117,12 +92,12 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
         int var4 = super.getInputSignal(var1, var2, var3);
         Direction var5 = (Direction)var3.get(FACING);
         BlockPos var6 = var2.offset(var5);
-        Block var7 = var1.getBlock(var6);
+        Block var7 = var1.getBlockState(var6).getBlock();
         if (var7.isAnalogSignalSource()) {
             var4 = var7.getAnalogSignal(var1, var6);
         } else if (var4 < 15 && var7.isSolid()) {
             var6 = var6.offset(var5);
-            var7 = var1.getBlock(var6);
+            var7 = var1.getBlockState(var6).getBlock();
             if (var7.isAnalogSignalSource()) {
                 var4 = var7.getAnalogSignal(var1, var6);
             } else if (var7 == Blocks.AIR) {

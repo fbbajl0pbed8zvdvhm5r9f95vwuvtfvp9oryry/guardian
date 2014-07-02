@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -18,15 +17,8 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class QuartzBlock extends Block {
-    private static final List MODEL_VARIANTS = Lists.newArrayList("normal", "chiseled", "upright", "side_n", "side_e");
     public static final EnumProperty VARIANT = EnumProperty.of("variant", QuartzBlock__Variant.class);
     public static final String[] VARIANTS = new String[]{"default", "chiseled", "lines"};
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getItemModelDefinitions(String var1) {
-        return Lists.newArrayList(var1, var1 + "_chiseled", var1 + "_column");
-    }
 
     public QuartzBlock() {
         super(Material.STONE);
@@ -52,12 +44,6 @@ public class QuartzBlock extends Block {
         }
 
         return this.defaultState();
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelVariants(String var1) {
-        return MODEL_VARIANTS;
     }
 
     @Override

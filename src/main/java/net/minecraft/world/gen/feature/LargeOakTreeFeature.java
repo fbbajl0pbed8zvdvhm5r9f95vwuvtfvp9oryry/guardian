@@ -77,7 +77,7 @@ public class LargeOakTreeFeature extends AbstractTreeFeature {
             for (int var6 = -var4; var6 <= var4; var6++) {
                 if (Math.pow(Math.abs(var5) + 0.5, 2.0) + Math.pow(Math.abs(var6) + 0.5, 2.0) <= var2 * var2) {
                     BlockPos var7 = var1.add(var5, 0, var6);
-                    Material var8 = this.world.getBlock(var7).getMaterial();
+                    Material var8 = this.world.getBlockState(var7).getBlock().getMaterial();
                     if (var8 == Material.AIR || var8 == Material.LEAVES) {
                         this.setBlockWithMetadata(this.world, var7, var3, 0);
                     }
@@ -202,7 +202,7 @@ public class LargeOakTreeFeature extends AbstractTreeFeature {
 
         for (int var8 = 0; var8 <= var4; var8++) {
             BlockPos var9 = var1.add(0.5F + var8 * var5, 0.5F + var8 * var6, 0.5F + var8 * var7);
-            if (!this.canReplace(this.world.getBlock(var9))) {
+            if (!this.canReplace(this.world.getBlockState(var9).getBlock())) {
                 return var8;
             }
         }
@@ -236,7 +236,7 @@ public class LargeOakTreeFeature extends AbstractTreeFeature {
     }
 
     private boolean canPlace() {
-        Block var1 = this.world.getBlock(this.origin.down());
+        Block var1 = this.world.getBlockState(this.origin.down()).getBlock();
         if (var1 != Blocks.DIRT && var1 != Blocks.GRASS && var1 != Blocks.FARMLAND) {
             return false;
         }

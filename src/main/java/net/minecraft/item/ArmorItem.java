@@ -11,9 +11,6 @@ import net.minecraft.world.World;
 
 public class ArmorItem extends Item {
     private static final int[] BASE_DURABILITY = new int[]{11, 16, 15, 13};
-    private static final String[] OVERLAYS = new String[]{
-        "leather_helmet_overlay", "leather_chestplate_overlay", "leather_leggings_overlay", "leather_boots_overlay"
-    };
     public static final String[] EMPTY_SLOTS = new String[]{
         "minecraft:items/empty_armor_slot_helmet",
         "minecraft:items/empty_armor_slot_chestplate",

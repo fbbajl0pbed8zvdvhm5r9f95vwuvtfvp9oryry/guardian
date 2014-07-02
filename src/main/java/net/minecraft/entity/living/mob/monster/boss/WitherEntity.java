@@ -42,7 +42,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 
 @EnvironmentInterfaces(@EnvironmentInterface(value = EnvType.CLIENT, itf = Boss.class))
-public class WitherEntity extends MonsterEntity implements RangedAttackMob, Boss {
+public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob {
     private float[] sideHeadPitches = new float[2];
     private float[] sideHeadYaws = new float[2];
     private float[] prevSideHeadPitches = new float[2];
@@ -295,7 +295,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob, Boss
                                 int var23 = var15 + var21;
                                 int var9 = var12 + var7;
                                 int var10 = var18 + var22;
-                                Block var11 = this.world.getBlock(new BlockPos(var23, var9, var10));
+                                Block var11 = this.world.getBlockState(new BlockPos(var23, var9, var10)).getBlock();
                                 if (var11.getMaterial() != Material.AIR
                                     && var11 != Blocks.BEDROCK
                                     && var11 != Blocks.END_PORTAL

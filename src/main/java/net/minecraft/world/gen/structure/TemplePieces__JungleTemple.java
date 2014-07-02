@@ -1,5 +1,7 @@
 package net.minecraft.world.gen.structure;
 
+import com.google.common.collect.Lists;
+import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeverBlock;
@@ -14,7 +16,7 @@ public class TemplePieces__JungleTemple extends TemplePieces__ScatteredStructure
     private boolean hasHiddenChest;
     private boolean hasPrimaryTrap;
     private boolean hasSecondaryTrap;
-    private static final LootEntry[] TREASURE_LOOT_ENTRIES = new LootEntry[]{
+    private static final List TREASURE_LOOT_ENTRIES = Lists.newArrayList(
         new LootEntry(Items.DIAMOND, 0, 1, 3, 3),
         new LootEntry(Items.IRON_INGOT, 0, 1, 5, 10),
         new LootEntry(Items.GOLD_INGOT, 0, 2, 7, 15),
@@ -25,8 +27,8 @@ public class TemplePieces__JungleTemple extends TemplePieces__ScatteredStructure
         new LootEntry(Items.IRON_HORSE_ARMOR, 0, 1, 1, 1),
         new LootEntry(Items.GOLDEN_HORSE_ARMOR, 0, 1, 1, 1),
         new LootEntry(Items.DIAMOND_HORSE_ARMOR, 0, 1, 1, 1)
-    };
-    private static final LootEntry[] TRAP_LOOT_ENTRIES = new LootEntry[]{new LootEntry(Items.ARROW, 0, 2, 7, 30)};
+    );
+    private static final List TRAP_LOOT_ENTRIES = Lists.newArrayList(new LootEntry(Items.ARROW, 0, 2, 7, 30));
     private static TemplePieces__JungleTemple__CobblestonePicker COBBLESTONE_PICKER = new TemplePieces__JungleTemple__CobblestonePicker(null);
 
     public TemplePieces__JungleTemple() {
@@ -86,10 +88,10 @@ public class TemplePieces__JungleTemple extends TemplePieces__ScatteredStructure
         this.fillAir(var1, var3, 5, 2, 12, 6, 2, 12);
         this.fillAir(var1, var3, 5, 5, 1, 6, 5, 1);
         this.fillAir(var1, var3, 5, 5, 13, 6, 5, 13);
-        this.setBlockWithMetadata(var1, Blocks.AIR, 0, 1, 5, 5, var3);
-        this.setBlockWithMetadata(var1, Blocks.AIR, 0, 10, 5, 5, var3);
-        this.setBlockWithMetadata(var1, Blocks.AIR, 0, 1, 5, 9, var3);
-        this.setBlockWithMetadata(var1, Blocks.AIR, 0, 10, 5, 9, var3);
+        this.setBlockState(var1, Blocks.AIR.defaultState(), 1, 5, 5, var3);
+        this.setBlockState(var1, Blocks.AIR.defaultState(), 10, 5, 5, var3);
+        this.setBlockState(var1, Blocks.AIR.defaultState(), 1, 5, 9, var3);
+        this.setBlockState(var1, Blocks.AIR.defaultState(), 10, 5, 9, var3);
 
         for (byte var8 = 0; var8 <= 14; var8 += 14) {
             this.fill(var1, var3, 2, 4, var8, 2, 5, var8, false, var2, COBBLESTONE_PICKER);
@@ -118,30 +120,30 @@ public class TemplePieces__JungleTemple extends TemplePieces__ScatteredStructure
         this.fill(var1, var3, 4, 9, 10, 4, 9, 10, false, var2, COBBLESTONE_PICKER);
         this.fill(var1, var3, 7, 9, 10, 7, 9, 10, false, var2, COBBLESTONE_PICKER);
         this.fill(var1, var3, 5, 9, 7, 6, 9, 7, false, var2, COBBLESTONE_PICKER);
-        this.setBlockWithMetadata(var1, Blocks.STONE_STAIRS, var4, 5, 9, 6, var3);
-        this.setBlockWithMetadata(var1, Blocks.STONE_STAIRS, var4, 6, 9, 6, var3);
-        this.setBlockWithMetadata(var1, Blocks.STONE_STAIRS, var5, 5, 9, 8, var3);
-        this.setBlockWithMetadata(var1, Blocks.STONE_STAIRS, var5, 6, 9, 8, var3);
-        this.setBlockWithMetadata(var1, Blocks.STONE_STAIRS, var4, 4, 0, 0, var3);
-        this.setBlockWithMetadata(var1, Blocks.STONE_STAIRS, var4, 5, 0, 0, var3);
-        this.setBlockWithMetadata(var1, Blocks.STONE_STAIRS, var4, 6, 0, 0, var3);
-        this.setBlockWithMetadata(var1, Blocks.STONE_STAIRS, var4, 7, 0, 0, var3);
-        this.setBlockWithMetadata(var1, Blocks.STONE_STAIRS, var4, 4, 1, 8, var3);
-        this.setBlockWithMetadata(var1, Blocks.STONE_STAIRS, var4, 4, 2, 9, var3);
-        this.setBlockWithMetadata(var1, Blocks.STONE_STAIRS, var4, 4, 3, 10, var3);
-        this.setBlockWithMetadata(var1, Blocks.STONE_STAIRS, var4, 7, 1, 8, var3);
-        this.setBlockWithMetadata(var1, Blocks.STONE_STAIRS, var4, 7, 2, 9, var3);
-        this.setBlockWithMetadata(var1, Blocks.STONE_STAIRS, var4, 7, 3, 10, var3);
+        this.setBlockState(var1, Blocks.STONE_STAIRS.getStateFromMetadata(var4), 5, 9, 6, var3);
+        this.setBlockState(var1, Blocks.STONE_STAIRS.getStateFromMetadata(var4), 6, 9, 6, var3);
+        this.setBlockState(var1, Blocks.STONE_STAIRS.getStateFromMetadata(var5), 5, 9, 8, var3);
+        this.setBlockState(var1, Blocks.STONE_STAIRS.getStateFromMetadata(var5), 6, 9, 8, var3);
+        this.setBlockState(var1, Blocks.STONE_STAIRS.getStateFromMetadata(var4), 4, 0, 0, var3);
+        this.setBlockState(var1, Blocks.STONE_STAIRS.getStateFromMetadata(var4), 5, 0, 0, var3);
+        this.setBlockState(var1, Blocks.STONE_STAIRS.getStateFromMetadata(var4), 6, 0, 0, var3);
+        this.setBlockState(var1, Blocks.STONE_STAIRS.getStateFromMetadata(var4), 7, 0, 0, var3);
+        this.setBlockState(var1, Blocks.STONE_STAIRS.getStateFromMetadata(var4), 4, 1, 8, var3);
+        this.setBlockState(var1, Blocks.STONE_STAIRS.getStateFromMetadata(var4), 4, 2, 9, var3);
+        this.setBlockState(var1, Blocks.STONE_STAIRS.getStateFromMetadata(var4), 4, 3, 10, var3);
+        this.setBlockState(var1, Blocks.STONE_STAIRS.getStateFromMetadata(var4), 7, 1, 8, var3);
+        this.setBlockState(var1, Blocks.STONE_STAIRS.getStateFromMetadata(var4), 7, 2, 9, var3);
+        this.setBlockState(var1, Blocks.STONE_STAIRS.getStateFromMetadata(var4), 7, 3, 10, var3);
         this.fill(var1, var3, 4, 1, 9, 4, 1, 9, false, var2, COBBLESTONE_PICKER);
         this.fill(var1, var3, 7, 1, 9, 7, 1, 9, false, var2, COBBLESTONE_PICKER);
         this.fill(var1, var3, 4, 1, 10, 7, 2, 10, false, var2, COBBLESTONE_PICKER);
         this.fill(var1, var3, 5, 4, 5, 6, 4, 5, false, var2, COBBLESTONE_PICKER);
-        this.setBlockWithMetadata(var1, Blocks.STONE_STAIRS, var6, 4, 4, 5, var3);
-        this.setBlockWithMetadata(var1, Blocks.STONE_STAIRS, var7, 7, 4, 5, var3);
+        this.setBlockState(var1, Blocks.STONE_STAIRS.getStateFromMetadata(var6), 4, 4, 5, var3);
+        this.setBlockState(var1, Blocks.STONE_STAIRS.getStateFromMetadata(var7), 7, 4, 5, var3);
 
         for (int var11 = 0; var11 < 4; var11++) {
-            this.setBlockWithMetadata(var1, Blocks.STONE_STAIRS, var5, 5, 0 - var11, 6 + var11, var3);
-            this.setBlockWithMetadata(var1, Blocks.STONE_STAIRS, var5, 6, 0 - var11, 6 + var11, var3);
+            this.setBlockState(var1, Blocks.STONE_STAIRS.getStateFromMetadata(var5), 5, 0 - var11, 6 + var11, var3);
+            this.setBlockState(var1, Blocks.STONE_STAIRS.getStateFromMetadata(var5), 6, 0 - var11, 6 + var11, var3);
             this.fillAir(var1, var3, 5, 0 - var11, 7 + var11, 6, 0 - var11, 9 + var11);
         }
 
@@ -161,90 +163,110 @@ public class TemplePieces__JungleTemple extends TemplePieces__ScatteredStructure
         this.fill(var1, var3, 7, -2, 1, 9, -2, 1, false, var2, COBBLESTONE_PICKER);
         this.fill(var1, var3, 6, -3, 1, 6, -3, 1, false, var2, COBBLESTONE_PICKER);
         this.fill(var1, var3, 6, -1, 1, 6, -1, 1, false, var2, COBBLESTONE_PICKER);
-        this.setBlockWithMetadata(
-            var1, Blocks.TRIPWIRE_HOOK, this.postProcessBlockMetadata(Blocks.TRIPWIRE_HOOK, Direction.EAST.getIdHorizontal()) | 4, 1, -3, 8, var3
+        this.setBlockState(
+            var1,
+            Blocks.TRIPWIRE_HOOK.getStateFromMetadata(this.postProcessBlockMetadata(Blocks.TRIPWIRE_HOOK, Direction.EAST.getIdHorizontal()) | 4),
+            1,
+            -3,
+            8,
+            var3
         );
-        this.setBlockWithMetadata(
-            var1, Blocks.TRIPWIRE_HOOK, this.postProcessBlockMetadata(Blocks.TRIPWIRE_HOOK, Direction.WEST.getIdHorizontal()) | 4, 4, -3, 8, var3
+        this.setBlockState(
+            var1,
+            Blocks.TRIPWIRE_HOOK.getStateFromMetadata(this.postProcessBlockMetadata(Blocks.TRIPWIRE_HOOK, Direction.WEST.getIdHorizontal()) | 4),
+            4,
+            -3,
+            8,
+            var3
         );
-        this.setBlockWithMetadata(var1, Blocks.TRIPWIRE, 4, 2, -3, 8, var3);
-        this.setBlockWithMetadata(var1, Blocks.TRIPWIRE, 4, 3, -3, 8, var3);
-        this.setBlockWithMetadata(var1, Blocks.REDSTONE_WIRE, 0, 5, -3, 7, var3);
-        this.setBlockWithMetadata(var1, Blocks.REDSTONE_WIRE, 0, 5, -3, 6, var3);
-        this.setBlockWithMetadata(var1, Blocks.REDSTONE_WIRE, 0, 5, -3, 5, var3);
-        this.setBlockWithMetadata(var1, Blocks.REDSTONE_WIRE, 0, 5, -3, 4, var3);
-        this.setBlockWithMetadata(var1, Blocks.REDSTONE_WIRE, 0, 5, -3, 3, var3);
-        this.setBlockWithMetadata(var1, Blocks.REDSTONE_WIRE, 0, 5, -3, 2, var3);
-        this.setBlockWithMetadata(var1, Blocks.REDSTONE_WIRE, 0, 5, -3, 1, var3);
-        this.setBlockWithMetadata(var1, Blocks.REDSTONE_WIRE, 0, 4, -3, 1, var3);
-        this.setBlockWithMetadata(var1, Blocks.MOSSY_COBBLESTONE, 0, 3, -3, 1, var3);
+        this.setBlockState(var1, Blocks.TRIPWIRE.getStateFromMetadata(4), 2, -3, 8, var3);
+        this.setBlockState(var1, Blocks.TRIPWIRE.getStateFromMetadata(4), 3, -3, 8, var3);
+        this.setBlockState(var1, Blocks.REDSTONE_WIRE.defaultState(), 5, -3, 7, var3);
+        this.setBlockState(var1, Blocks.REDSTONE_WIRE.defaultState(), 5, -3, 6, var3);
+        this.setBlockState(var1, Blocks.REDSTONE_WIRE.defaultState(), 5, -3, 5, var3);
+        this.setBlockState(var1, Blocks.REDSTONE_WIRE.defaultState(), 5, -3, 4, var3);
+        this.setBlockState(var1, Blocks.REDSTONE_WIRE.defaultState(), 5, -3, 3, var3);
+        this.setBlockState(var1, Blocks.REDSTONE_WIRE.defaultState(), 5, -3, 2, var3);
+        this.setBlockState(var1, Blocks.REDSTONE_WIRE.defaultState(), 5, -3, 1, var3);
+        this.setBlockState(var1, Blocks.REDSTONE_WIRE.defaultState(), 4, -3, 1, var3);
+        this.setBlockState(var1, Blocks.MOSSY_COBBLESTONE.defaultState(), 3, -3, 1, var3);
         if (!this.hasPrimaryTrap) {
             this.hasPrimaryTrap = this.placeDispenserWithLoot(var1, var3, var2, 3, -2, 1, Direction.NORTH.getId(), TRAP_LOOT_ENTRIES, 2);
         }
 
-        this.setBlockWithMetadata(var1, Blocks.VINE, 15, 3, -2, 2, var3);
-        this.setBlockWithMetadata(
-            var1, Blocks.TRIPWIRE_HOOK, this.postProcessBlockMetadata(Blocks.TRIPWIRE_HOOK, Direction.NORTH.getIdHorizontal()) | 4, 7, -3, 1, var3
+        this.setBlockState(var1, Blocks.VINE.getStateFromMetadata(15), 3, -2, 2, var3);
+        this.setBlockState(
+            var1,
+            Blocks.TRIPWIRE_HOOK.getStateFromMetadata(this.postProcessBlockMetadata(Blocks.TRIPWIRE_HOOK, Direction.NORTH.getIdHorizontal()) | 4),
+            7,
+            -3,
+            1,
+            var3
         );
-        this.setBlockWithMetadata(
-            var1, Blocks.TRIPWIRE_HOOK, this.postProcessBlockMetadata(Blocks.TRIPWIRE_HOOK, Direction.SOUTH.getIdHorizontal()) | 4, 7, -3, 5, var3
+        this.setBlockState(
+            var1,
+            Blocks.TRIPWIRE_HOOK.getStateFromMetadata(this.postProcessBlockMetadata(Blocks.TRIPWIRE_HOOK, Direction.SOUTH.getIdHorizontal()) | 4),
+            7,
+            -3,
+            5,
+            var3
         );
-        this.setBlockWithMetadata(var1, Blocks.TRIPWIRE, 4, 7, -3, 2, var3);
-        this.setBlockWithMetadata(var1, Blocks.TRIPWIRE, 4, 7, -3, 3, var3);
-        this.setBlockWithMetadata(var1, Blocks.TRIPWIRE, 4, 7, -3, 4, var3);
-        this.setBlockWithMetadata(var1, Blocks.REDSTONE_WIRE, 0, 8, -3, 6, var3);
-        this.setBlockWithMetadata(var1, Blocks.REDSTONE_WIRE, 0, 9, -3, 6, var3);
-        this.setBlockWithMetadata(var1, Blocks.REDSTONE_WIRE, 0, 9, -3, 5, var3);
-        this.setBlockWithMetadata(var1, Blocks.MOSSY_COBBLESTONE, 0, 9, -3, 4, var3);
-        this.setBlockWithMetadata(var1, Blocks.REDSTONE_WIRE, 0, 9, -2, 4, var3);
+        this.setBlockState(var1, Blocks.TRIPWIRE.getStateFromMetadata(4), 7, -3, 2, var3);
+        this.setBlockState(var1, Blocks.TRIPWIRE.getStateFromMetadata(4), 7, -3, 3, var3);
+        this.setBlockState(var1, Blocks.TRIPWIRE.getStateFromMetadata(4), 7, -3, 4, var3);
+        this.setBlockState(var1, Blocks.REDSTONE_WIRE.defaultState(), 8, -3, 6, var3);
+        this.setBlockState(var1, Blocks.REDSTONE_WIRE.defaultState(), 9, -3, 6, var3);
+        this.setBlockState(var1, Blocks.REDSTONE_WIRE.defaultState(), 9, -3, 5, var3);
+        this.setBlockState(var1, Blocks.MOSSY_COBBLESTONE.defaultState(), 9, -3, 4, var3);
+        this.setBlockState(var1, Blocks.REDSTONE_WIRE.defaultState(), 9, -2, 4, var3);
         if (!this.hasSecondaryTrap) {
             this.hasSecondaryTrap = this.placeDispenserWithLoot(var1, var3, var2, 9, -2, 3, Direction.WEST.getId(), TRAP_LOOT_ENTRIES, 2);
         }
 
-        this.setBlockWithMetadata(var1, Blocks.VINE, 15, 8, -1, 3, var3);
-        this.setBlockWithMetadata(var1, Blocks.VINE, 15, 8, -2, 3, var3);
+        this.setBlockState(var1, Blocks.VINE.getStateFromMetadata(15), 8, -1, 3, var3);
+        this.setBlockState(var1, Blocks.VINE.getStateFromMetadata(15), 8, -2, 3, var3);
         if (!this.hasMainChest) {
             this.hasMainChest = this.placeChestWithLoot(
                 var1, var3, var2, 8, -3, 3, LootEntry.addAll(TREASURE_LOOT_ENTRIES, Items.ENCHANTED_BOOK.createLoot(var2)), 2 + var2.nextInt(5)
             );
         }
 
-        this.setBlockWithMetadata(var1, Blocks.MOSSY_COBBLESTONE, 0, 9, -3, 2, var3);
-        this.setBlockWithMetadata(var1, Blocks.MOSSY_COBBLESTONE, 0, 8, -3, 1, var3);
-        this.setBlockWithMetadata(var1, Blocks.MOSSY_COBBLESTONE, 0, 4, -3, 5, var3);
-        this.setBlockWithMetadata(var1, Blocks.MOSSY_COBBLESTONE, 0, 5, -2, 5, var3);
-        this.setBlockWithMetadata(var1, Blocks.MOSSY_COBBLESTONE, 0, 5, -1, 5, var3);
-        this.setBlockWithMetadata(var1, Blocks.MOSSY_COBBLESTONE, 0, 6, -3, 5, var3);
-        this.setBlockWithMetadata(var1, Blocks.MOSSY_COBBLESTONE, 0, 7, -2, 5, var3);
-        this.setBlockWithMetadata(var1, Blocks.MOSSY_COBBLESTONE, 0, 7, -1, 5, var3);
-        this.setBlockWithMetadata(var1, Blocks.MOSSY_COBBLESTONE, 0, 8, -3, 5, var3);
+        this.setBlockState(var1, Blocks.MOSSY_COBBLESTONE.defaultState(), 9, -3, 2, var3);
+        this.setBlockState(var1, Blocks.MOSSY_COBBLESTONE.defaultState(), 8, -3, 1, var3);
+        this.setBlockState(var1, Blocks.MOSSY_COBBLESTONE.defaultState(), 4, -3, 5, var3);
+        this.setBlockState(var1, Blocks.MOSSY_COBBLESTONE.defaultState(), 5, -2, 5, var3);
+        this.setBlockState(var1, Blocks.MOSSY_COBBLESTONE.defaultState(), 5, -1, 5, var3);
+        this.setBlockState(var1, Blocks.MOSSY_COBBLESTONE.defaultState(), 6, -3, 5, var3);
+        this.setBlockState(var1, Blocks.MOSSY_COBBLESTONE.defaultState(), 7, -2, 5, var3);
+        this.setBlockState(var1, Blocks.MOSSY_COBBLESTONE.defaultState(), 7, -1, 5, var3);
+        this.setBlockState(var1, Blocks.MOSSY_COBBLESTONE.defaultState(), 8, -3, 5, var3);
         this.fill(var1, var3, 9, -1, 1, 9, -1, 5, false, var2, COBBLESTONE_PICKER);
         this.fillAir(var1, var3, 8, -3, 8, 10, -1, 10);
-        this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, StonebrickBlock.CHISELED_ID, 8, -2, 11, var3);
-        this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, StonebrickBlock.CHISELED_ID, 9, -2, 11, var3);
-        this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, StonebrickBlock.CHISELED_ID, 10, -2, 11, var3);
-        this.setBlockWithMetadata(
+        this.setBlockState(var1, Blocks.STONE_BRICKS.getStateFromMetadata(StonebrickBlock.CHISELED_ID), 8, -2, 11, var3);
+        this.setBlockState(var1, Blocks.STONE_BRICKS.getStateFromMetadata(StonebrickBlock.CHISELED_ID), 9, -2, 11, var3);
+        this.setBlockState(var1, Blocks.STONE_BRICKS.getStateFromMetadata(StonebrickBlock.CHISELED_ID), 10, -2, 11, var3);
+        this.setBlockState(
             var1,
-            Blocks.LEVER,
-            LeverBlock.getMetadataUnpowered(Direction.byId(this.postProcessBlockMetadata(Blocks.LEVER, Direction.NORTH.getId()))),
+            Blocks.LEVER
+                .getStateFromMetadata(LeverBlock.getMetadataUnpowered(Direction.byId(this.postProcessBlockMetadata(Blocks.LEVER, Direction.NORTH.getId())))),
             8,
             -2,
             12,
             var3
         );
-        this.setBlockWithMetadata(
+        this.setBlockState(
             var1,
-            Blocks.LEVER,
-            LeverBlock.getMetadataUnpowered(Direction.byId(this.postProcessBlockMetadata(Blocks.LEVER, Direction.NORTH.getId()))),
+            Blocks.LEVER
+                .getStateFromMetadata(LeverBlock.getMetadataUnpowered(Direction.byId(this.postProcessBlockMetadata(Blocks.LEVER, Direction.NORTH.getId())))),
             9,
             -2,
             12,
             var3
         );
-        this.setBlockWithMetadata(
+        this.setBlockState(
             var1,
-            Blocks.LEVER,
-            LeverBlock.getMetadataUnpowered(Direction.byId(this.postProcessBlockMetadata(Blocks.LEVER, Direction.NORTH.getId()))),
+            Blocks.LEVER
+                .getStateFromMetadata(LeverBlock.getMetadataUnpowered(Direction.byId(this.postProcessBlockMetadata(Blocks.LEVER, Direction.NORTH.getId())))),
             10,
             -2,
             12,
@@ -252,14 +274,20 @@ public class TemplePieces__JungleTemple extends TemplePieces__ScatteredStructure
         );
         this.fill(var1, var3, 8, -3, 8, 8, -3, 10, false, var2, COBBLESTONE_PICKER);
         this.fill(var1, var3, 10, -3, 8, 10, -3, 10, false, var2, COBBLESTONE_PICKER);
-        this.setBlockWithMetadata(var1, Blocks.MOSSY_COBBLESTONE, 0, 10, -2, 9, var3);
-        this.setBlockWithMetadata(var1, Blocks.REDSTONE_WIRE, 0, 8, -2, 9, var3);
-        this.setBlockWithMetadata(var1, Blocks.REDSTONE_WIRE, 0, 8, -2, 10, var3);
-        this.setBlockWithMetadata(var1, Blocks.REDSTONE_WIRE, 0, 10, -1, 9, var3);
-        this.setBlockWithMetadata(var1, Blocks.STICKY_PISTON, Direction.UP.getId(), 9, -2, 8, var3);
-        this.setBlockWithMetadata(var1, Blocks.STICKY_PISTON, this.postProcessBlockMetadata(Blocks.STICKY_PISTON, Direction.WEST.getId()), 10, -2, 8, var3);
-        this.setBlockWithMetadata(var1, Blocks.STICKY_PISTON, this.postProcessBlockMetadata(Blocks.STICKY_PISTON, Direction.WEST.getId()), 10, -1, 8, var3);
-        this.setBlockWithMetadata(var1, Blocks.REPEATER, this.postProcessBlockMetadata(Blocks.REPEATER, Direction.NORTH.getIdHorizontal()), 10, -2, 10, var3);
+        this.setBlockState(var1, Blocks.MOSSY_COBBLESTONE.defaultState(), 10, -2, 9, var3);
+        this.setBlockState(var1, Blocks.REDSTONE_WIRE.defaultState(), 8, -2, 9, var3);
+        this.setBlockState(var1, Blocks.REDSTONE_WIRE.defaultState(), 8, -2, 10, var3);
+        this.setBlockState(var1, Blocks.REDSTONE_WIRE.defaultState(), 10, -1, 9, var3);
+        this.setBlockState(var1, Blocks.STICKY_PISTON.getStateFromMetadata(Direction.UP.getId()), 9, -2, 8, var3);
+        this.setBlockState(
+            var1, Blocks.STICKY_PISTON.getStateFromMetadata(this.postProcessBlockMetadata(Blocks.STICKY_PISTON, Direction.WEST.getId())), 10, -2, 8, var3
+        );
+        this.setBlockState(
+            var1, Blocks.STICKY_PISTON.getStateFromMetadata(this.postProcessBlockMetadata(Blocks.STICKY_PISTON, Direction.WEST.getId())), 10, -1, 8, var3
+        );
+        this.setBlockState(
+            var1, Blocks.REPEATER.getStateFromMetadata(this.postProcessBlockMetadata(Blocks.REPEATER, Direction.NORTH.getIdHorizontal())), 10, -2, 10, var3
+        );
         if (!this.hasHiddenChest) {
             this.hasHiddenChest = this.placeChestWithLoot(
                 var1, var3, var2, 9, -3, 10, LootEntry.addAll(TREASURE_LOOT_ENTRIES, Items.ENCHANTED_BOOK.createLoot(var2)), 2 + var2.nextInt(5)

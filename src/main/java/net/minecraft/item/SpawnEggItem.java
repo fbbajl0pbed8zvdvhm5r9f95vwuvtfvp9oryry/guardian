@@ -55,7 +55,7 @@ public class SpawnEggItem extends Item {
             return true;
         }
 
-        Block var9 = var3.getBlock(var4);
+        Block var9 = var3.getBlockState(var4).getBlock();
         var4 = var4.offset(var5);
         double var10 = 0.0;
         if (var5 == Direction.UP && var9 instanceof FenceBlock) {
@@ -97,7 +97,7 @@ public class SpawnEggItem extends Item {
                 return var1;
             }
 
-            if (var2.getBlock(var5) instanceof LiquidBlock) {
+            if (var2.getBlockState(var5).getBlock() instanceof LiquidBlock) {
                 Entity var6 = spawnEntity(var2, var1.getMetadata(), var5.getX() + 0.5, var5.getY() + 0.5, var5.getZ() + 0.5);
                 if (var6 != null) {
                     if (var6 instanceof LivingEntity && var1.hasCustomHoverName()) {

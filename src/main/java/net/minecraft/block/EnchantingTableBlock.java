@@ -43,7 +43,7 @@ public class EnchantingTableBlock extends BlockWithBlockEntity {
                 if (var4.nextInt(16) == 0) {
                     for (int var7 = 0; var7 <= 1; var7++) {
                         BlockPos var8 = var2.add(var5, var7, var6);
-                        if (var1.getBlock(var8) == Blocks.BOOKSHELF) {
+                        if (var1.getBlockState(var8).getBlock() == Blocks.BOOKSHELF) {
                             if (!var1.isAir(var2.add(var5 / 2, 0, var6 / 2))) {
                                 break;
                             }

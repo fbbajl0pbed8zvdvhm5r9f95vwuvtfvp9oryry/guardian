@@ -203,7 +203,7 @@ public class ModelPart {
     private void compile(float var1) {
         this.glList = MemoryTracker.getLists(1);
         GL11.glNewList(this.glList, 4864);
-        Tesselator var2 = Tesselator.INSTANCE;
+        Tesselator var2 = Tesselator.getInstance();
 
         for (int var3 = 0; var3 < this.boxes.size(); var3++) {
             ((Box)this.boxes.get(var3)).compile(var2, var1);

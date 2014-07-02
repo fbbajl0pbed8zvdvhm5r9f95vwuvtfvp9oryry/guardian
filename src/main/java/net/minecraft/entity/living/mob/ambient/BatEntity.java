@@ -99,7 +99,7 @@ public class BatEntity extends AmbientMobEntity {
         BlockPos var1 = new BlockPos(this);
         BlockPos var2 = var1.up();
         if (this.isRoosting()) {
-            if (!this.world.getBlock(var2).isSolid()) {
+            if (!this.world.getBlockState(var2).getBlock().isSolid()) {
                 this.setRoosting(false);
                 this.world.doEvent(null, 1015, var1, 0);
             } else {
@@ -135,7 +135,7 @@ public class BatEntity extends AmbientMobEntity {
             float var10 = MathHelper.wrapDegrees(var9 - this.yaw);
             this.forwardSpeed = 0.5F;
             this.yaw += var10;
-            if (this.random.nextInt(100) == 0 && this.world.getBlock(var2).isSolid()) {
+            if (this.random.nextInt(100) == 0 && this.world.getBlockState(var2).getBlock().isSolid()) {
                 this.setRoosting(true);
             }
         }

@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Block__OffsetType;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.texture.TextureUtil;
@@ -33,18 +34,20 @@ public class BlockModelRenderer extends BlockRenderer {
     }
 
     @Override
-    public boolean tesselateInWorld(Block var1, BlockPos var2) {
-        var1.updateShape(this.world, var2);
-        this.prepare(var1);
+    public boolean tesselateInWorld(BlockState var1, BlockPos var2) {
+        Block var3 = var1.getBlock();
+        var3.updateShape(this.world, var2);
+        this.prepare(var3);
         return this.tesselateBlock(var1, var2);
     }
 
     @Override
-    public boolean tesselateBlock(Block var1, BlockPos var2) {
-        boolean var3 = Minecraft.isAmbientOcclusionEnabled() && var1.getLight() == 0 && this.model.useAmbientOcclusion();
+    public boolean tesselateBlock(BlockState var1, BlockPos var2) {
+        boolean var3 = Minecraft.isAmbientOcclusionEnabled() && var1.getBlock().getLight() == 0 && this.model.useAmbientOcclusion();
 
         try {
-            return var3 ? this.tesselateWithAmbientOcclusion(var1, var2) : this.tesselateWithoutAmbientOcclusion(var1, var2);
+            Block var4 = var1.getBlock();
+            return var3 ? this.tesselateWithAmbientOcclusion(var4, var2) : this.tesselateWithoutAmbientOcclusion(var4, var2);
         } catch (Throwable var7) {
             CrashReport var5 = CrashReport.of(var7, "Tesselating block model");
             CrashReportCategory var6 = var5.addCategory("Block model being tesselated");
@@ -57,7 +60,7 @@ public class BlockModelRenderer extends BlockRenderer {
     public boolean tesselateWithAmbientOcclusion(Block var1, BlockPos var2) {
         this.ambientOcclusion = true;
         boolean var3 = false;
-        Tesselator var4 = Tesselator.INSTANCE;
+        Tesselator var4 = Tesselator.getInstance();
         var4.brightness(983055);
 
         for (Direction var8 : Direction.values()) {
@@ -103,7 +106,7 @@ public class BlockModelRenderer extends BlockRenderer {
     }
 
     private void tesselateFaceWithAmbientOcclusion(Block var1, BlockPos var2, Direction var3) {
-        Tesselator var4 = Tesselator.INSTANCE;
+        Tesselator var4 = Tesselator.getInstance();
         double var5 = var2.getX();
         double var7 = var2.getY();
         double var9 = var2.getZ();
@@ -256,7 +259,7 @@ public class BlockModelRenderer extends BlockRenderer {
     }
 
     private void tesselateFaceWithoutAmbientOcclusion(Block var1, BlockPos var2, Direction var3, int var4, boolean var5) {
-        Tesselator var6 = Tesselator.INSTANCE;
+        Tesselator var6 = Tesselator.getInstance();
         double var7 = var2.getX();
         double var9 = var2.getY();
         double var11 = var2.getZ();
@@ -334,7 +337,7 @@ public class BlockModelRenderer extends BlockRenderer {
     }
 
     private void renderQuads(float var1, float var2, float var3, float var4, List var5) {
-        Tesselator var6 = Tesselator.INSTANCE;
+        Tesselator var6 = Tesselator.getInstance();
 
         for (BakedQuad var8 : var5) {
             var6.begin();

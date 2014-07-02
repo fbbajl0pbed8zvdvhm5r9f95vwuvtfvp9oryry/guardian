@@ -4,8 +4,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.PistonBaseBlock;
 import net.minecraft.block.entity.MovingBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockModelRenderer;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
@@ -22,9 +24,11 @@ public class MovingBlockRenderer extends BlockEntityRenderer {
     private final BlockRenderDispatcher blockRenderDispatcher = Minecraft.getInstance().getBlockRenderDispatcher();
 
     public void render(MovingBlockEntity var1, double var2, double var4, double var6, float var8) {
-        Block var9 = var1.getMovedBlock();
-        if (var9.getMaterial() != Material.AIR && !(var1.getProgress(var8) >= 1.0F)) {
-            Tesselator var10 = Tesselator.INSTANCE;
+        BlockPos var9 = var1.getPos();
+        BlockState var10 = var1.getMovedBlock().getStateFromMetadata(this.getWorld().getBlockMetadata(var9));
+        Block var11 = var10.getBlock();
+        if (var11.getMaterial() != Material.AIR && !(var1.getProgress(var8) >= 1.0F)) {
+            Tesselator var12 = Tesselator.getInstance();
             this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
             Lighting.turnOff();
             GlStateManager.blendFunc(770, 771);
@@ -36,38 +40,37 @@ public class MovingBlockRenderer extends BlockEntityRenderer {
                 GlStateManager.shadeModel(7424);
             }
 
-            var10.begin();
-            var10.format(DefaultVertexFormat.BLOCK);
-            BlockPos var11 = var1.getPos();
-            var10.offset(
-                (float)var2 - var11.getX() + var1.getRenderOffsetX(var8),
-                (float)var4 - var11.getY() + var1.getRenderOffsetY(var8),
-                (float)var6 - var11.getZ() + var1.getRenderOffsetZ(var8)
+            var12.begin();
+            var12.format(DefaultVertexFormat.BLOCK);
+            var12.offset(
+                (float)var2 - var9.getX() + var1.getRenderOffsetX(var8),
+                (float)var4 - var9.getY() + var1.getRenderOffsetY(var8),
+                (float)var6 - var9.getZ() + var1.getRenderOffsetZ(var8)
             );
-            var10.color(1.0F, 1.0F, 1.0F);
-            World var12 = this.getWorld();
-            if (var9 == Blocks.PISTON_HEAD && var1.getProgress(var8) < 0.5F) {
-                BlockModelRenderer var16 = (BlockModelRenderer)this.blockRenderDispatcher.getRenderer(var9, var12.getBlockMetadata(var11), var12, var11);
-                var16.setWorld(var12);
-                var16.tesselateBlock(var9, var11);
+            var12.color(1.0F, 1.0F, 1.0F);
+            World var13 = this.getWorld();
+            if (var11 == Blocks.PISTON_HEAD && var1.getProgress(var8) < 0.5F) {
+                BlockModelRenderer var17 = (BlockModelRenderer)this.blockRenderDispatcher.getRenderer(var10, var13, var9);
+                var17.setWorld(var13);
+                var17.tesselateBlock(var10, var9);
             } else if (var1.isSource() && !var1.isExtending()) {
-                BlockModelRenderer var15 = (BlockModelRenderer)this.blockRenderDispatcher
-                    .getRenderer(Blocks.PISTON_HEAD, var12.getBlockMetadata(var11), var12, var11);
-                var15.setWorld(var12);
-                var15.tesselateBlock(Blocks.PISTON_HEAD, var11);
-                var10.offset((float)var2 - var11.getX(), (float)var4 - var11.getY(), (float)var6 - var11.getZ());
-                BlockModelRenderer var14 = (BlockModelRenderer)this.blockRenderDispatcher.getRenderer(var9, var12.getBlockMetadata(var11) | 8, var12, var11);
-                var14.tesselateBlock(var9, var11);
+                BlockModelRenderer var16 = (BlockModelRenderer)this.blockRenderDispatcher
+                    .getRenderer(Blocks.PISTON_HEAD.getStateFromMetadata(var13.getBlockMetadata(var9)), var13, var9);
+                var16.setWorld(var13);
+                var16.tesselateBlock(Blocks.PISTON_HEAD.defaultState(), var9);
+                var12.offset((float)var2 - var9.getX(), (float)var4 - var9.getY(), (float)var6 - var9.getZ());
+                BlockModelRenderer var15 = (BlockModelRenderer)this.blockRenderDispatcher.getRenderer(var10.set(PistonBaseBlock.EXTENDED, true), var13, var9);
+                var15.tesselateBlock(var10, var9);
             } else {
-                BlockModelRenderer var13 = (BlockModelRenderer)this.blockRenderDispatcher.getRenderer(var9, var12.getBlockMetadata(var11), var12, var11);
-                var13.setWorld(var12);
-                var13.setRenderFaceAlways(true);
-                var13.tesselateBlock(var9, var11);
-                var13.setRenderFaceAlways(false);
+                BlockModelRenderer var14 = (BlockModelRenderer)this.blockRenderDispatcher.getRenderer(var10, var13, var9);
+                var14.setWorld(var13);
+                var14.setRenderFaceAlways(true);
+                var14.tesselateBlock(var10, var9);
+                var14.setRenderFaceAlways(false);
             }
 
-            var10.offset(0.0, 0.0, 0.0);
-            var10.end();
+            var12.offset(0.0, 0.0, 0.0);
+            var12.end();
             Lighting.turnOn();
         }
     }

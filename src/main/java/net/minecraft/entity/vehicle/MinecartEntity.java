@@ -16,6 +16,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.LiteralText;
@@ -62,8 +63,6 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         this.setSize(0.98F, 0.7F);
     }
 
-    // $VF: Unable to simplify switch on enum
-    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
     public static MinecartEntity create(World var0, double var1, double var3, double var5, MinecartEntity__Type var7) {
         switch (var7) {
             case CHEST:
@@ -337,8 +336,6 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         }
     }
 
-    // $VF: Unable to simplify switch on enum
-    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
     protected void moveOnRail(BlockPos var1, BlockState var2) {
         this.fallDistance = 0.0F;
         Vec3d var3 = this.snapPositionToRail(this.x, this.y, this.z);
@@ -482,15 +479,15 @@ public abstract class MinecartEntity extends Entity implements Nameable {
                 this.velocityX = this.velocityX + this.velocityX / var40 * var42;
                 this.velocityZ = this.velocityZ + this.velocityZ / var40 * var42;
             } else if (var9 == AbstractRailBlock__Shape.EAST_WEST) {
-                if (this.world.getBlock(var1.west()).isSolid()) {
+                if (this.world.getBlockState(var1.west()).getBlock().isSolid()) {
                     this.velocityX = 0.02;
-                } else if (this.world.getBlock(var1.east()).isSolid()) {
+                } else if (this.world.getBlockState(var1.east()).getBlock().isSolid()) {
                     this.velocityX = -0.02;
                 }
             } else if (var9 == AbstractRailBlock__Shape.NORTH_SOUTH) {
-                if (this.world.getBlock(var1.north()).isSolid()) {
+                if (this.world.getBlockState(var1.north()).getBlock().isSolid()) {
                     this.velocityZ = 0.02;
-                } else if (this.world.getBlock(var1.south()).isSolid()) {
+                } else if (this.world.getBlockState(var1.south()).getBlock().isSolid()) {
                     this.velocityZ = -0.02;
                 }
             }
@@ -634,8 +631,8 @@ public abstract class MinecartEntity extends Entity implements Nameable {
     protected void writeCustomNbt(NbtCompound var1) {
         if (this.hasCustomDisplayBlock()) {
             var1.putBoolean("CustomDisplayTile", true);
-            String var2 = Block.REGISTRY.getKey(this.getDisplayBlock());
-            var1.putString("DisplayTile", var2 == null ? "" : var2);
+            Identifier var2 = (Identifier)Block.REGISTRY.getKey(this.getDisplayBlock());
+            var1.putString("DisplayTile", var2 == null ? "" : var2.toString());
             var1.putInt("DisplayData", this.getDisplayBlockMetadata());
             var1.putInt("DisplayOffset", this.getDisplayBlockOffset());
         }

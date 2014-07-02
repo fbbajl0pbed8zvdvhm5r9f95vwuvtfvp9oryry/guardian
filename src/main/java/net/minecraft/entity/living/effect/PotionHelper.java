@@ -23,6 +23,7 @@ public class PotionHelper {
     public static final String GUNPOWDER = "+14&13-13";
     public static final String GOLDEN_CARROT = "-0+1+2-3+13&4-4";
     public static final String PUFFERFISH = "+0-1+2+3+13&4-4";
+    public static final String JUMP_BOOST = "+0+1-2+3&4-4+13";
     private static final Map DURATION_RECIPES = Maps.newHashMap();
     private static final Map AMPLIFIER_RECIPES = Maps.newHashMap();
     private static final Map COLOR_CACHE = Maps.newHashMap();
@@ -456,6 +457,7 @@ public class PotionHelper {
         DURATION_RECIPES.put(StatusEffect.NIGHTVISION.getId(), "!0 & 1 & 2 & !3 & 2+6");
         DURATION_RECIPES.put(StatusEffect.INVISIBILITY.getId(), "!0 & 1 & 2 & 3 & 2+6");
         DURATION_RECIPES.put(StatusEffect.WATER_BREATHING.getId(), "0 & !1 & 2 & 3 & 2+6");
+        DURATION_RECIPES.put(StatusEffect.JUMP_BOOST.getId(), "0 & 1 & !2 & 3");
         AMPLIFIER_RECIPES.put(StatusEffect.SPEED.getId(), "5");
         AMPLIFIER_RECIPES.put(StatusEffect.HASTE.getId(), "5");
         AMPLIFIER_RECIPES.put(StatusEffect.STRENGTH.getId(), "5");
@@ -464,6 +466,7 @@ public class PotionHelper {
         AMPLIFIER_RECIPES.put(StatusEffect.INSTANT_HEALTH.getId(), "5");
         AMPLIFIER_RECIPES.put(StatusEffect.RESISTANCE.getId(), "5");
         AMPLIFIER_RECIPES.put(StatusEffect.POISON.getId(), "5");
+        AMPLIFIER_RECIPES.put(StatusEffect.JUMP_BOOST.getId(), "5");
     }
 }
 

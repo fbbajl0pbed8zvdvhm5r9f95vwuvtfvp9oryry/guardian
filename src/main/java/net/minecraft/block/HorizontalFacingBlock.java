@@ -6,7 +6,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Direction__Plane;
 
 public abstract class HorizontalFacingBlock extends Block {
-    protected static final DirectionProperty FACING = DirectionProperty.of("facing", Direction__Plane.HORIZONTAL);
+    public static final DirectionProperty FACING = DirectionProperty.of("facing", Direction__Plane.HORIZONTAL);
 
     protected HorizontalFacingBlock(Material var1) {
         super(var1);

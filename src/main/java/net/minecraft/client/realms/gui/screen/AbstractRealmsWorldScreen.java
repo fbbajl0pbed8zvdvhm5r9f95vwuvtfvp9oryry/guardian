@@ -132,7 +132,7 @@ public abstract class AbstractRealmsWorldScreen {
         this.m_6209942();
         GlStateManager.disableLighting();
         GlStateManager.disableFog();
-        Tesselator var17 = Tesselator.INSTANCE;
+        Tesselator var17 = Tesselator.getInstance();
         this.minecraft.getTextureManager().bind(GuiElement.BACKGROUND_LOCATION);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         float var18 = 32.0F;

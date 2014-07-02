@@ -17,10 +17,10 @@ public class PlaceableItem extends Item {
 
     @Override
     public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
-        Block var9 = var3.getBlock(var4);
+        Block var9 = var3.getBlockState(var4).getBlock();
         if (var9 == Blocks.SNOW_LAYER && (var3.getBlockMetadata(var4) & 7) < 1) {
             var5 = Direction.UP;
-        } else if (var9 != Blocks.VINE && var9 != Blocks.TALLGRASS && var9 != Blocks.DEADBUSH) {
+        } else if (!var9.canBeReplaced()) {
             var4 = var4.offset(var5);
         }
 

@@ -1,6 +1,5 @@
 package net.minecraft.item;
 
-import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -27,20 +26,13 @@ public class SkullItem extends Item {
         this.setHasCustomData(true);
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelDefinitions() {
-        String var1 = REGISTRY.getKey(this);
-        return Lists.newArrayList(var1 + "_skeleton", var1 + "_wither", var1 + "_zombie", var1 + "_char", var1 + "_creeper");
-    }
-
     @Override
     public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
         if (var5 == Direction.DOWN) {
             return false;
         }
 
-        if (!var3.getBlock(var4).getMaterial().isSolid()) {
+        if (!var3.getBlockState(var4).getBlock().getMaterial().isSolid()) {
             return false;
         }
 
@@ -88,17 +80,17 @@ public class SkullItem extends Item {
         return true;
     }
 
-    @Override
-    public int getBlockMetadata(int var1) {
-        return var1;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
         for (int var4 = 0; var4 < SKULL_TYPES.length; var4++) {
             var3.add(new ItemStack(var1, 1, var4));
         }
+    }
+
+    @Override
+    public int getBlockMetadata(int var1) {
+        return var1;
     }
 
     @Override

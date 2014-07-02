@@ -25,9 +25,9 @@ public class StrongholdPieces__RightTurn extends StrongholdPieces__LeftTurn {
         this.fill(var1, var3, 0, 0, 0, 4, 4, 4, true, var2, StrongholdPieces.m_3541065());
         this.generateEntrance(var1, var2, var3, this.entranceType, 1, 1, 0);
         if (this.facing != Direction.NORTH && this.facing != Direction.EAST) {
-            this.fillWithOutline(var1, var3, 0, 1, 1, 0, 3, 3, Blocks.AIR, Blocks.AIR, false);
+            this.fillWithOutline(var1, var3, 0, 1, 1, 0, 3, 3, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
         } else {
-            this.fillWithOutline(var1, var3, 4, 1, 1, 4, 3, 3, Blocks.AIR, Blocks.AIR, false);
+            this.fillWithOutline(var1, var3, 4, 1, 1, 4, 3, 3, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
         }
 
         return true;

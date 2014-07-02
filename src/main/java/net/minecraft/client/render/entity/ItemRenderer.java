@@ -32,7 +32,6 @@ import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.texture.TextureUtil;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.ModelIdentifier;
 import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.client.resource.manager.ResourceReloadListener;
@@ -46,6 +45,7 @@ import net.minecraft.item.FishItem__Type;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -155,7 +155,7 @@ public class ItemRenderer implements ResourceReloadListener {
     }
 
     private void renderQuads(List var1, ItemStack var2, float var3, float var4, float var5) {
-        Tesselator var6 = Tesselator.INSTANCE;
+        Tesselator var6 = Tesselator.getInstance();
         if (this.useCustomDisplayColor) {
             GL11.glColor4f(var3, var4, var5, 1.0F);
         }
@@ -369,7 +369,7 @@ public class ItemRenderer implements ResourceReloadListener {
                 GlStateManager.disableTexture();
                 GlStateManager.disableAlphaTest();
                 GlStateManager.disableBlend();
-                Tesselator var8 = Tesselator.INSTANCE;
+                Tesselator var8 = Tesselator.getInstance();
                 int var9 = 255 - var7 << 16 | var7 << 8;
                 int var10 = (255 - var7) / 4 << 16 | 16128;
                 this.fillRect(var8, var3 + 2, var4 + 13, 13, 2, 0);
@@ -804,6 +804,13 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Items.COOKED_BEEF, "cooked_beef");
         this.registerModel(Items.CHICKEN, "chicken");
         this.registerModel(Items.COOKED_CHICKEN, "cooked_chicken");
+        this.registerModel(Items.RABBIT, "rabbit");
+        this.registerModel(Items.COOKED_RABBIT, "cooked_rabbit");
+        this.registerModel(Items.MUTTON, "mutton");
+        this.registerModel(Items.COOKED_MUTTON, "cooked_mutton");
+        this.registerModel(Items.RABBIT_FOOT, "rabbit_foot");
+        this.registerModel(Items.RABBIT_HIDE, "rabbit_hide");
+        this.registerModel(Items.RABBIT_STEW, "rabbit_stew");
         this.registerModel(Items.ROTTEN_FLESH, "rotten_flesh");
         this.registerModel(Items.ENDER_PEARL, "ender_pearl");
         this.registerModel(Items.BLAZE_ROD, "blaze_rod");

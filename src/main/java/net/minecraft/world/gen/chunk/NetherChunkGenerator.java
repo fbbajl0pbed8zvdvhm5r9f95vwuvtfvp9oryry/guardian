@@ -6,6 +6,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.FallingBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.predicate.BlockStatePredicate;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.math.BlockPos;
@@ -30,6 +31,7 @@ import net.minecraft.world.gen.structure.FortressStructure;
 
 public class NetherChunkGenerator implements ChunkSource {
     private final World world;
+    private final boolean placeStructures;
     private final Random random;
     private double[] sandBuffer = new double[256];
     private double[] gravelBuffer = new double[256];
@@ -45,7 +47,7 @@ public class NetherChunkGenerator implements ChunkSource {
     private final FirePatchFeature firePatch = new FirePatchFeature();
     private final UpsideDownGlowstoneClusterFeature upsideDownGlowstoneCluster = new UpsideDownGlowstoneClusterFeature();
     private final GlowstoneClusterFeature glowstoneCluster = new GlowstoneClusterFeature();
-    private final Feature quartzOreVein = new VeinFeature(Blocks.QUARTZ_ORE, 14, Blocks.NETHERRACK);
+    private final Feature quartzOreVein = new VeinFeature(Blocks.QUARTZ_ORE.defaultState(), 14, BlockStatePredicate.of(Blocks.NETHERRACK));
     private final LiquidPocketFeature exposedLavaPocket = new LiquidPocketFeature(Blocks.FLOWING_LAVA, true);
     private final LiquidPocketFeature lavaPocket = new LiquidPocketFeature(Blocks.FLOWING_LAVA, false);
     private final PlantFeature brownMushroom = new PlantFeature(Blocks.BROWN_MUSHROOM);
@@ -58,9 +60,10 @@ public class NetherChunkGenerator implements ChunkSource {
     double[] scaleNoiseBuffer;
     double[] depthNoiseBuffer;
 
-    public NetherChunkGenerator(World var1, long var2) {
+    public NetherChunkGenerator(World var1, boolean var2, long var3) {
         this.world = var1;
-        this.random = new Random(var2);
+        this.placeStructures = var2;
+        this.random = new Random(var3);
         this.minLimitPerlinNoise = new PerlinNoise(this.random, 16);
         this.maxLimitPerlinNoise = new PerlinNoise(this.random, 16);
         this.perlinNoise1 = new PerlinNoise(this.random, 8);
@@ -209,7 +212,10 @@ public class NetherChunkGenerator implements ChunkSource {
         this.buildTerrain(var1, var2, var3);
         this.buildSurfaces(var1, var2, var3);
         this.cave.place(this, this.world, var1, var2, var3);
-        this.fortress.place(this, this.world, var1, var2, var3);
+        if (this.placeStructures) {
+            this.fortress.place(this, this.world, var1, var2, var3);
+        }
+
         WorldChunk var4 = new WorldChunk(this.world, var3, var1, var2);
         Biome[] var5 = this.world.getBiomeSource().getBiomes(null, var1 * 16, var2 * 16, 16, 16);
         byte[] var6 = var4.getBiomes();

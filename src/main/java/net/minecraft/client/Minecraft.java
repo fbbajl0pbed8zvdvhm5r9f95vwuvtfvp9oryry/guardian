@@ -82,7 +82,6 @@ import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.RenderChunk;
 import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.client.resource.AssetIndex;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.resource.language.LanguageManager;
 import net.minecraft.client.resource.manager.ReloadableResourceManager;
@@ -135,6 +134,7 @@ import net.minecraft.network.packet.c2s.handshake.HandshakeC2SPacket;
 import net.minecraft.network.packet.c2s.login.HelloC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket__Status;
+import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.snooper.Snooper;
@@ -419,7 +419,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.resourceManager.addListener(this.itemRenderer);
         this.gameRenderer = new GameRenderer(this, this.resourceManager);
         this.resourceManager.addListener(this.gameRenderer);
-        this.blockRenderer = new BlockRenderDispatcher(this.modelManager);
+        this.blockRenderer = new BlockRenderDispatcher(this.modelManager.getModelShaper());
         this.resourceManager.addListener(this.blockRenderer);
         this.worldRenderer = new WorldRenderer(this);
         this.resourceManager.addListener(this.worldRenderer);
@@ -470,7 +470,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 14w26c");
+        Display.setTitle("Minecraft 14w27a");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -670,7 +670,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             IOUtils.closeQuietly(var5);
         }
 
-        Tesselator var6 = Tesselator.INSTANCE;
+        Tesselator var6 = Tesselator.getInstance();
         var6.begin();
         var6.color(16777215);
         var6.vertex(0.0, this.height, 0.0, 0.0, 0.0);
@@ -695,7 +695,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     public void draw(int var1, int var2, int var3, int var4, int var5, int var6) {
         float var7 = 0.00390625F;
         float var8 = 0.00390625F;
-        Tesselator var9 = Tesselator.INSTANCE;
+        Tesselator var9 = Tesselator.getInstance();
         var9.begin();
         var9.vertex(var1 + 0, var2 + var6, 0.0, (var3 + 0) * var7, (var4 + var6) * var8);
         var9.vertex(var1 + var5, var2 + var6, 0.0, (var3 + var5) * var7, (var4 + var6) * var8);
@@ -967,7 +967,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             GL11.glTranslatef(0.0F, 0.0F, -2000.0F);
             GL11.glLineWidth(1.0F);
             GlStateManager.disableTexture();
-            Tesselator var5 = Tesselator.INSTANCE;
+            Tesselator var5 = Tesselator.getInstance();
             short var6 = 160;
             int var7 = this.width - var6 - 10;
             int var8 = this.height - var6 * 2;
@@ -1101,7 +1101,8 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         if (this.attackCooldown <= 0) {
             if (var1 && this.crosshairTarget != null && this.crosshairTarget.type == HitResult__Type.BLOCK) {
                 BlockPos var2 = this.crosshairTarget.getPos();
-                if (this.world.getBlock(var2).getMaterial() != Material.AIR && this.interactionManager.tickBlockMining(var2, this.crosshairTarget.face)) {
+                if (this.world.getBlockState(var2).getBlock().getMaterial() != Material.AIR
+                    && this.interactionManager.tickBlockMining(var2, this.crosshairTarget.face)) {
                     this.particleManager.addBlockMiningParticles(var2, this.crosshairTarget.face);
                     this.player.swingArm();
                 }
@@ -1126,7 +1127,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                         break;
                     case BLOCK:
                         BlockPos var1 = this.crosshairTarget.getPos();
-                        if (this.world.getBlock(var1).getMaterial() != Material.AIR) {
+                        if (this.world.getBlockState(var1).getBlock().getMaterial() != Material.AIR) {
                             this.interactionManager.startMiningBlock(var1, this.crosshairTarget.face);
                             break;
                         }
@@ -1155,7 +1156,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                     break;
                 case BLOCK:
                     BlockPos var3 = this.crosshairTarget.getPos();
-                    if (this.world.getBlock(var3).getMaterial() != Material.AIR) {
+                    if (this.world.getBlockState(var3).getBlock().getMaterial() != Material.AIR) {
                         int var4 = var2 != null ? var2.size : 0;
                         if (this.interactionManager.useBlock(this.player, this.world, var2, var3, this.crosshairTarget.face, this.crosshairTarget.facePos)) {
                             var1 = false;
@@ -1229,7 +1230,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.height = Math.max(1, var2);
         if (this.screen != null) {
             Window var3 = new Window(this, var1, var2);
-            this.screen.init(this, var3.getWidth(), var3.getHeight());
+            this.screen.resize(this, var3.getWidth(), var3.getHeight());
         }
 
         this.progressRenderer = new ProgressRenderer(this);
@@ -1649,7 +1650,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress var11 = this.server.getConnection().bindLocal();
         Connection var12 = Connection.connectLocal(var11);
         var12.setListener(new ClientLoginNetworkHandler(var12, this, null));
-        var12.send(new HandshakeC2SPacket(25, var11.toString(), 0, NetworkProtocol.LOGIN));
+        var12.send(new HandshakeC2SPacket(26, var11.toString(), 0, NetworkProtocol.LOGIN));
         var12.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = var12;
     }
@@ -1782,7 +1783,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             Item var2;
             if (this.crosshairTarget.type == HitResult__Type.BLOCK) {
                 BlockPos var6 = this.crosshairTarget.getPos();
-                Block var7 = this.world.getBlock(var6);
+                Block var7 = this.world.getBlockState(var6).getBlock();
                 if (var7.getMaterial() == Material.AIR) {
                     return;
                 }

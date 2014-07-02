@@ -88,36 +88,36 @@ public class StrongholdPieces__FiveWayCrossing extends StrongholdPieces__Strongh
         this.fill(var1, var3, 0, 0, 0, 9, 8, 10, true, var2, StrongholdPieces.m_3541065());
         this.generateEntrance(var1, var2, var3, this.entranceType, 4, 3, 0);
         if (this.leftLow) {
-            this.fillWithOutline(var1, var3, 0, 3, 1, 0, 5, 3, Blocks.AIR, Blocks.AIR, false);
+            this.fillWithOutline(var1, var3, 0, 3, 1, 0, 5, 3, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
         }
 
         if (this.rightLow) {
-            this.fillWithOutline(var1, var3, 9, 3, 1, 9, 5, 3, Blocks.AIR, Blocks.AIR, false);
+            this.fillWithOutline(var1, var3, 9, 3, 1, 9, 5, 3, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
         }
 
         if (this.leftHigh) {
-            this.fillWithOutline(var1, var3, 0, 5, 7, 0, 7, 9, Blocks.AIR, Blocks.AIR, false);
+            this.fillWithOutline(var1, var3, 0, 5, 7, 0, 7, 9, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
         }
 
         if (this.rightHigh) {
-            this.fillWithOutline(var1, var3, 9, 5, 7, 9, 7, 9, Blocks.AIR, Blocks.AIR, false);
+            this.fillWithOutline(var1, var3, 9, 5, 7, 9, 7, 9, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
         }
 
-        this.fillWithOutline(var1, var3, 5, 1, 10, 7, 3, 10, Blocks.AIR, Blocks.AIR, false);
+        this.fillWithOutline(var1, var3, 5, 1, 10, 7, 3, 10, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
         this.fill(var1, var3, 1, 2, 1, 8, 2, 6, false, var2, StrongholdPieces.m_3541065());
         this.fill(var1, var3, 4, 1, 5, 4, 4, 9, false, var2, StrongholdPieces.m_3541065());
         this.fill(var1, var3, 8, 1, 5, 8, 4, 9, false, var2, StrongholdPieces.m_3541065());
         this.fill(var1, var3, 1, 4, 7, 3, 4, 9, false, var2, StrongholdPieces.m_3541065());
         this.fill(var1, var3, 1, 3, 5, 3, 3, 6, false, var2, StrongholdPieces.m_3541065());
-        this.fillWithOutline(var1, var3, 1, 3, 4, 3, 3, 4, Blocks.STONE_SLAB, Blocks.STONE_SLAB, false);
-        this.fillWithOutline(var1, var3, 1, 4, 6, 3, 4, 6, Blocks.STONE_SLAB, Blocks.STONE_SLAB, false);
+        this.fillWithOutline(var1, var3, 1, 3, 4, 3, 3, 4, Blocks.STONE_SLAB.defaultState(), Blocks.STONE_SLAB.defaultState(), false);
+        this.fillWithOutline(var1, var3, 1, 4, 6, 3, 4, 6, Blocks.STONE_SLAB.defaultState(), Blocks.STONE_SLAB.defaultState(), false);
         this.fill(var1, var3, 5, 1, 7, 7, 1, 8, false, var2, StrongholdPieces.m_3541065());
-        this.fillWithOutline(var1, var3, 5, 1, 9, 7, 1, 9, Blocks.STONE_SLAB, Blocks.STONE_SLAB, false);
-        this.fillWithOutline(var1, var3, 5, 2, 7, 7, 2, 7, Blocks.STONE_SLAB, Blocks.STONE_SLAB, false);
-        this.fillWithOutline(var1, var3, 4, 5, 7, 4, 5, 9, Blocks.STONE_SLAB, Blocks.STONE_SLAB, false);
-        this.fillWithOutline(var1, var3, 8, 5, 7, 8, 5, 9, Blocks.STONE_SLAB, Blocks.STONE_SLAB, false);
-        this.fillWithOutline(var1, var3, 5, 5, 7, 7, 5, 9, Blocks.DOUBLE_STONE_SLAB, Blocks.DOUBLE_STONE_SLAB, false);
-        this.setBlockWithMetadata(var1, Blocks.TORCH, 0, 6, 5, 6, var3);
+        this.fillWithOutline(var1, var3, 5, 1, 9, 7, 1, 9, Blocks.STONE_SLAB.defaultState(), Blocks.STONE_SLAB.defaultState(), false);
+        this.fillWithOutline(var1, var3, 5, 2, 7, 7, 2, 7, Blocks.STONE_SLAB.defaultState(), Blocks.STONE_SLAB.defaultState(), false);
+        this.fillWithOutline(var1, var3, 4, 5, 7, 4, 5, 9, Blocks.STONE_SLAB.defaultState(), Blocks.STONE_SLAB.defaultState(), false);
+        this.fillWithOutline(var1, var3, 8, 5, 7, 8, 5, 9, Blocks.STONE_SLAB.defaultState(), Blocks.STONE_SLAB.defaultState(), false);
+        this.fillWithOutline(var1, var3, 5, 5, 7, 7, 5, 9, Blocks.DOUBLE_STONE_SLAB.defaultState(), Blocks.DOUBLE_STONE_SLAB.defaultState(), false);
+        this.setBlockState(var1, Blocks.TORCH.defaultState(), 6, 5, 6, var3);
         return true;
     }
 }

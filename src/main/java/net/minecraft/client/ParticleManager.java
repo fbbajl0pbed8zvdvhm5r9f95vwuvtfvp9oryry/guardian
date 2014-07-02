@@ -58,9 +58,9 @@ import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -253,7 +253,7 @@ public class ParticleManager {
                     }
 
                     GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-                    Tesselator var10 = Tesselator.INSTANCE;
+                    Tesselator var10 = Tesselator.getInstance();
                     var10.begin();
 
                     for (int var11 = 0; var11 < this.particles[var8][var9].size(); var11++) {
@@ -293,7 +293,7 @@ public class ParticleManager {
         for (int var9 = 0; var9 < 2; var9++) {
             List var10 = this.particles[3][var9];
             if (!var10.isEmpty()) {
-                Tesselator var11 = Tesselator.INSTANCE;
+                Tesselator var11 = Tesselator.getInstance();
 
                 for (int var12 = 0; var12 < var10.size(); var12++) {
                     Particle var13 = (Particle)var10.get(var12);
@@ -339,7 +339,7 @@ public class ParticleManager {
     }
 
     public void addBlockMiningParticles(BlockPos var1, Direction var2) {
-        Block var3 = this.world.getBlock(var1);
+        Block var3 = this.world.getBlockState(var1).getBlock();
         if (var3.getRenderType() != -1) {
             int var4 = var1.getX();
             int var5 = var1.getY();

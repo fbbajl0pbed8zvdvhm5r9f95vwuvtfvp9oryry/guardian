@@ -16,7 +16,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class CommandBlock extends BlockWithBlockEntity {
-    private static final BooleanProperty TRIGGERED = BooleanProperty.of("triggered");
+    public static final BooleanProperty TRIGGERED = BooleanProperty.of("triggered");
 
     public CommandBlock() {
         super(Material.IRON);

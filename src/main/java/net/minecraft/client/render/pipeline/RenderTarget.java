@@ -196,7 +196,7 @@ public class RenderTarget {
             float var5 = var2;
             float var6 = (float)this.viewWidth / this.width;
             float var7 = (float)this.viewHeight / this.height;
-            Tesselator var8 = Tesselator.INSTANCE;
+            Tesselator var8 = Tesselator.getInstance();
             var8.begin();
             var8.color(-1);
             var8.vertex(0.0, var5, 0.0, 0.0, 0.0);

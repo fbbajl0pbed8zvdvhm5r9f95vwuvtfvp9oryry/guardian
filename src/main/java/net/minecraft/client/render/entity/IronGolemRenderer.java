@@ -4,8 +4,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.layer.IronGolemFlowerInHandLayer;
 import net.minecraft.client.render.model.entity.IronGolemModel;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.mob.IronGolemEntity;
+import net.minecraft.resource.Identifier;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)

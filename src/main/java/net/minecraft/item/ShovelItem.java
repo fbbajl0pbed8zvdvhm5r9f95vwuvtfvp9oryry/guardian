@@ -7,7 +7,7 @@ import net.minecraft.block.Blocks;
 
 public class ShovelItem extends ToolItem {
     private static final Set EFFECTIVE_BLOCKS = Sets.newHashSet(
-        Blocks.GRASS, Blocks.DIRT, Blocks.SAND, Blocks.GRAVEL, Blocks.SNOW_LAYER, Blocks.SNOW, Blocks.CLAY, Blocks.FARMLAND, Blocks.SOUL_SAND, Blocks.MYCELIUM
+        Blocks.CLAY, Blocks.DIRT, Blocks.FARMLAND, Blocks.GRASS, Blocks.GRAVEL, Blocks.MYCELIUM, Blocks.SAND, Blocks.SNOW, Blocks.SNOW_LAYER, Blocks.SOUL_SAND
     );
 
     public ShovelItem(Item__Tier var1) {

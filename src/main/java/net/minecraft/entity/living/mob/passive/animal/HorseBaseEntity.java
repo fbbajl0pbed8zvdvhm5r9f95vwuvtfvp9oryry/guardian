@@ -355,7 +355,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
                 this.rider.takeDamage(DamageSource.FALL, var3);
             }
 
-            Block var4 = this.world.getBlock(new BlockPos(this.x, this.y - 0.2 - this.lastYaw, this.z));
+            Block var4 = this.world.getBlockState(new BlockPos(this.x, this.y - 0.2 - this.lastYaw, this.z)).getBlock();
             if (var4.getMaterial() != Material.AIR) {
                 Block__Sounds var5 = var4.sounds;
                 this.world.playSound(this, var5.getStepping(), var5.getVolume() * 0.5F, var5.getPitch() * 0.75F);
@@ -518,7 +518,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     @Override
     protected void playStepSound(BlockPos var1, Block var2) {
         Block__Sounds var3 = var2.sounds;
-        if (this.world.getBlock(var1.up()) == Blocks.SNOW_LAYER) {
+        if (this.world.getBlockState(var1.up()).getBlock() == Blocks.SNOW_LAYER) {
             var3 = Blocks.SNOW_LAYER.sounds;
         }
 
@@ -855,7 +855,8 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
             if (!this.isEatingHay()
                 && this.rider == null
                 && this.random.nextInt(300) == 0
-                && this.world.getBlock(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.y) - 1, MathHelper.floor(this.z))) == Blocks.GRASS) {
+                && this.world.getBlockState(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.y) - 1, MathHelper.floor(this.z))).getBlock()
+                    == Blocks.GRASS) {
                 this.setEatingHay(true);
             }
 
@@ -961,7 +962,8 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
             && this.isTame()
             && this.isOldEnoughForBreeding()
             && !this.noLove()
-            && this.getHealth() >= this.getMaxHealth();
+            && this.getHealth() >= this.getMaxHealth()
+            && this.isInLove();
     }
 
     @Override

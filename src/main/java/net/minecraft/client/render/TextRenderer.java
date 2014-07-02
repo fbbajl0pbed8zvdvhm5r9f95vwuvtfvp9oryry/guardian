@@ -17,9 +17,9 @@ import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.texture.TextureUtil;
 import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.client.resource.manager.ResourceReloadListener;
+import net.minecraft.resource.Identifier;
 import org.apache.commons.io.IOUtils;
 import org.lwjgl.opengl.GL11;
 
@@ -344,7 +344,7 @@ public class TextRenderer implements ResourceReloadListener {
                 }
 
                 if (this.strikethrough) {
-                    Tesselator var9 = Tesselator.INSTANCE;
+                    Tesselator var9 = Tesselator.getInstance();
                     GlStateManager.disableTexture();
                     var9.begin();
                     var9.vertex(this.x, this.y + this.fontHeight / 2, 0.0);
@@ -356,7 +356,7 @@ public class TextRenderer implements ResourceReloadListener {
                 }
 
                 if (this.underlined) {
-                    Tesselator var14 = Tesselator.INSTANCE;
+                    Tesselator var14 = Tesselator.getInstance();
                     GlStateManager.disableTexture();
                     var14.begin();
                     int var10 = this.underlined ? -1 : 0;

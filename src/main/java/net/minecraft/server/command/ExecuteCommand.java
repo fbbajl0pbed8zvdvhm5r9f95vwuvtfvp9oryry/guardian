@@ -56,7 +56,7 @@ public class ExecuteCommand extends AbstractCommand {
 
         String var23 = parseString(var2, var11);
         CommandSource var24 = var1;
-        ExecuteCommand__9697597 var14 = new ExecuteCommand__9697597(this, var3, var24, var10);
+        ExecuteCommand__9697597 var14 = new ExecuteCommand__9697597(this, var3, var24, var10, var1);
         CommandHandler var25 = MinecraftServer.getInstance().getCommandHandler();
 
         try {

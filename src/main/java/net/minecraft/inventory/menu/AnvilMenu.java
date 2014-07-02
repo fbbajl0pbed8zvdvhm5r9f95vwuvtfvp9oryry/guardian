@@ -256,7 +256,7 @@ public class AnvilMenu extends InventoryMenu {
 
     @Override
     public boolean isValid(PlayerEntity var1) {
-        return this.world.getBlock(this.pos) != Blocks.ANVIL
+        return this.world.getBlockState(this.pos).getBlock() != Blocks.ANVIL
             ? false
             : !(var1.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
     }

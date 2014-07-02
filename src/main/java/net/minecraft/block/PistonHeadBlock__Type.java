@@ -3,7 +3,7 @@ package net.minecraft.block;
 import net.minecraft.util.StringSerializable;
 
 public enum PistonHeadBlock__Type implements StringSerializable {
-    DEFAULT("default"),
+    DEFAULT("normal"),
     STICKY("sticky");
 
     private final String key;

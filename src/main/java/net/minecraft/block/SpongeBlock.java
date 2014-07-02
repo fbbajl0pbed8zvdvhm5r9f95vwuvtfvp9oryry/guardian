@@ -21,7 +21,6 @@ import net.minecraft.util.math.Direction__Axis;
 import net.minecraft.world.World;
 
 public class SpongeBlock extends Block {
-    private static final List MODEL_VARIANTS = Lists.newArrayList("dry", "wet");
     private static final BooleanProperty WET = BooleanProperty.of("wet");
 
     protected SpongeBlock() {
@@ -32,18 +31,6 @@ public class SpongeBlock extends Block {
     @Override
     public int getRenderType() {
         return 3;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getItemModelDefinitions(String var1) {
-        return Lists.newArrayList(var1, var1 + "_wet");
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelVariants(String var1) {
-        return MODEL_VARIANTS;
     }
 
     @Override
@@ -70,7 +57,7 @@ public class SpongeBlock extends Block {
     }
 
     private boolean removeWater(World var1, BlockPos var2) {
-        LinkedList var3 = new LinkedList();
+        LinkedList var3 = Lists.newLinkedList();
         var3.add(new Pair(var2, 0));
         int var4 = 0;
 
@@ -81,7 +68,7 @@ public class SpongeBlock extends Block {
 
             for (Direction var11 : Direction.values()) {
                 BlockPos var12 = var6.offset(var11);
-                if (var1.getBlock(var12).getMaterial() == Material.WATER) {
+                if (var1.getBlockState(var12).getBlock().getMaterial() == Material.WATER) {
                     var1.removeBlock(var12);
                     var4++;
                     if (var7 < 6) {

@@ -32,7 +32,7 @@ public class PineTreeFeature extends AbstractTreeFeature {
                 for (int var11 = var3.getX() - var10; var11 <= var3.getX() + var10 && var8; var11++) {
                     for (int var12 = var3.getZ() - var10; var12 <= var3.getZ() + var10 && var8; var12++) {
                         if (var9 >= 0 && var9 < 256) {
-                            if (!this.canReplace(var1.getBlock(new BlockPos(var11, var9, var12)))) {
+                            if (!this.canReplace(var1.getBlockState(new BlockPos(var11, var9, var12)).getBlock())) {
                                 var8 = false;
                             }
                         } else {
@@ -46,7 +46,7 @@ public class PineTreeFeature extends AbstractTreeFeature {
                 return false;
             }
 
-            Block var17 = var1.getBlock(var3.down());
+            Block var17 = var1.getBlockState(var3.down()).getBlock();
             if ((var17 == Blocks.GRASS || var17 == Blocks.DIRT) && var3.getY() < 256 - var4 - 1) {
                 this.setBlock(var1, var3.down(), Blocks.DIRT);
                 int var19 = 0;
@@ -59,7 +59,7 @@ public class PineTreeFeature extends AbstractTreeFeature {
                             int var15 = var14 - var3.getZ();
                             if (Math.abs(var13) != var19 || Math.abs(var15) != var19 || var19 <= 0) {
                                 BlockPos var16 = new BlockPos(var22, var20, var14);
-                                if (!var1.getBlock(var16).isOpaque()) {
+                                if (!var1.getBlockState(var16).getBlock().isOpaque()) {
                                     this.setBlockWithMetadata(var1, var16, Blocks.LEAVES, 1);
                                 }
                             }
@@ -74,7 +74,7 @@ public class PineTreeFeature extends AbstractTreeFeature {
                 }
 
                 for (int var21 = 0; var21 < var4 - 1; var21++) {
-                    Block var23 = var1.getBlock(var3.up(var21));
+                    Block var23 = var1.getBlockState(var3.up(var21)).getBlock();
                     if (var23.getMaterial() == Material.AIR || var23.getMaterial() == Material.LEAVES) {
                         this.setBlockWithMetadata(var1, var3.up(var21), Blocks.LOG, PlanksBlock__Variant.SPRUCE.getId());
                     }

@@ -93,7 +93,7 @@ public class SilverfishEntity extends MonsterEntity {
 
     @Override
     public float getPathfindingFavor(BlockPos var1) {
-        return this.world.getBlock(var1.down()) == Blocks.STONE ? 10.0F : super.getPathfindingFavor(var1);
+        return this.world.getBlockState(var1.down()).getBlock() == Blocks.STONE ? 10.0F : super.getPathfindingFavor(var1);
     }
 
     @Override

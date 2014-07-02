@@ -410,7 +410,7 @@ public class TextFieldWidget extends GuiElement {
             var1 = this.x + this.width;
         }
 
-        Tesselator var7 = Tesselator.INSTANCE;
+        Tesselator var7 = Tesselator.getInstance();
         GL11.glColor4f(0.0F, 0.0F, 255.0F, 255.0F);
         GlStateManager.disableTexture();
         GL11.glEnable(3058);

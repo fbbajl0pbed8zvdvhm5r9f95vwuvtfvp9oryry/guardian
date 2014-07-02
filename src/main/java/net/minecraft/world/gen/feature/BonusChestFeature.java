@@ -1,5 +1,6 @@
 package net.minecraft.world.gen.feature;
 
+import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -10,10 +11,10 @@ import net.minecraft.world.World;
 import net.minecraft.world.gen.structure.LootEntry;
 
 public class BonusChestFeature extends Feature {
-    private final LootEntry[] lootEntries;
+    private final List lootEntries;
     private final int amountOfLoot;
 
-    public BonusChestFeature(LootEntry[] var1, int var2) {
+    public BonusChestFeature(List var1, int var2) {
         this.lootEntries = var1;
         this.amountOfLoot = var2;
     }
@@ -21,7 +22,7 @@ public class BonusChestFeature extends Feature {
     @Override
     public boolean place(World var1, Random var2, BlockPos var3) {
         Block var4;
-        while (((var4 = var1.getBlock(var3)).getMaterial() == Material.AIR || var4.getMaterial() == Material.LEAVES) && var3.getY() > 1) {
+        while (((var4 = var1.getBlockState(var3).getBlock()).getMaterial() == Material.AIR || var4.getMaterial() == Material.LEAVES) && var3.getY() > 1) {
             var3 = var3.down();
         }
 

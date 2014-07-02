@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -13,7 +12,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
 public class StonebrickBlock extends Block {
-    private static final List MODEL_VARIANTS = Lists.newArrayList("stonebrick", "mossy_stonebrick", "cracked_stonebrick", "chiseled_stonebrick");
     public static final EnumProperty VARIANT = EnumProperty.of("variant", StonebrickBlock__Variant.class);
     public static final int DEFAULT_ID = StonebrickBlock__Variant.DEFAULT.getId();
     public static final int MOSSY_ID = StonebrickBlock__Variant.MOSSY.getId();
@@ -25,26 +23,9 @@ public class StonebrickBlock extends Block {
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getItemModelDefinitions(String var1) {
-        return MODEL_VARIANTS;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelDefinitions() {
-        return MODEL_VARIANTS;
-    }
-
     @Override
     public int getDropItemMetadata(BlockState var1) {
         return ((StonebrickBlock__Variant)var1.get(VARIANT)).getId();
-    }
-
-    @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(VARIANT, StonebrickBlock__Variant.byId(var1));
     }
 
     @Environment(EnvType.CLIENT)
@@ -53,6 +34,11 @@ public class StonebrickBlock extends Block {
         for (StonebrickBlock__Variant var7 : StonebrickBlock__Variant.values()) {
             var3.add(new ItemStack(var1, 1, var7.getId()));
         }
+    }
+
+    @Override
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(VARIANT, StonebrickBlock__Variant.byId(var1));
     }
 
     @Override

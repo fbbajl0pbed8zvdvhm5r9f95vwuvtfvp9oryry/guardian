@@ -13,8 +13,8 @@ import java.util.List;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.model.ModelRotation;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.JsonUtils;
 
 @Environment(EnvType.CLIENT)

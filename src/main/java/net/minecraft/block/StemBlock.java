@@ -1,7 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
-import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -21,9 +19,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class StemBlock extends PlantBlock implements Fertilizable {
-    private static final List MODEL_VARIANTS = Lists.newArrayList(
-        "growth0", "growth1", "growth2", "growth3", "growth4", "growth5", "growth6", "growth7", "fruit_west", "fruit_east", "fruit_north", "fruit_south"
-    );
     public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 7);
     public static final DirectionProperty FACING = DirectionProperty.of("facing", new StemBlock__4368515());
     private final Block plant;
@@ -34,6 +29,19 @@ public class StemBlock extends PlantBlock implements Fertilizable {
         float var2 = 0.125F;
         this.setShape(0.5F - var2, 0.0F, 0.5F - var2, 0.5F + var2, 0.25F, 0.5F + var2);
         this.setCreativeModeTab(null);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
+        for (Direction var5 : Direction__Plane.HORIZONTAL) {
+            if (var2.getBlockState(var3.offset(var5)).getBlock() == this.plant) {
+                var1 = var1.set(FACING, var5);
+                break;
+            }
+        }
+
+        return var1;
     }
 
     @Override
@@ -52,15 +60,16 @@ public class StemBlock extends PlantBlock implements Fertilizable {
                     var3 = var3.set(AGE, var6 + 1);
                     var1.setBlockState(var2, var3, 2);
                 } else {
-                    for (Direction var10 : Direction__Plane.HORIZONTAL.get()) {
-                        if (var1.getBlock(var2.offset(var10)) == this.plant) {
+                    for (Direction var8 : Direction__Plane.HORIZONTAL) {
+                        if (var1.getBlockState(var2.offset(var8)).getBlock() == this.plant) {
                             return;
                         }
                     }
 
                     var2 = var2.offset(Direction__Plane.HORIZONTAL.pick(var4));
-                    Block var13 = var1.getBlock(var2.down());
-                    if (var1.getBlock(var2).material == Material.AIR && (var13 == Blocks.FARMLAND || var13 == Blocks.DIRT || var13 == Blocks.GRASS)) {
+                    Block var11 = var1.getBlockState(var2.down()).getBlock();
+                    if (var1.getBlockState(var2).getBlock().material == Material.AIR
+                        && (var11 == Blocks.FARMLAND || var11 == Blocks.DIRT || var11 == Blocks.GRASS)) {
                         var1.setBlock(var2, this.plant);
                     }
                 }
@@ -79,14 +88,14 @@ public class StemBlock extends PlantBlock implements Fertilizable {
 
     private float getGrowthChance(World var1, BlockPos var2) {
         float var3 = 1.0F;
-        Block var4 = var1.getBlock(var2.north());
-        Block var5 = var1.getBlock(var2.south());
-        Block var6 = var1.getBlock(var2.west());
-        Block var7 = var1.getBlock(var2.east());
-        Block var8 = var1.getBlock(var2.west().north());
-        Block var9 = var1.getBlock(var2.east().north());
-        Block var10 = var1.getBlock(var2.east().south());
-        Block var11 = var1.getBlock(var2.west().south());
+        Block var4 = var1.getBlockState(var2.north()).getBlock();
+        Block var5 = var1.getBlockState(var2.south()).getBlock();
+        Block var6 = var1.getBlockState(var2.west()).getBlock();
+        Block var7 = var1.getBlockState(var2.east()).getBlock();
+        Block var8 = var1.getBlockState(var2.west().north()).getBlock();
+        Block var9 = var1.getBlockState(var2.east().north()).getBlock();
+        Block var10 = var1.getBlockState(var2.east().south()).getBlock();
+        Block var11 = var1.getBlockState(var2.west().south()).getBlock();
         boolean var12 = var6 == this || var7 == this;
         boolean var13 = var4 == this || var5 == this;
         boolean var14 = var8 == this || var9 == this || var10 == this || var11 == this;
@@ -94,7 +103,7 @@ public class StemBlock extends PlantBlock implements Fertilizable {
         for (int var15 = -1; var15 <= 1; var15++) {
             for (int var16 = -1; var16 <= 1; var16++) {
                 BlockPos var17 = var2.add(var15, -1, var16);
-                Block var18 = var1.getBlock(var17);
+                Block var18 = var1.getBlockState(var17).getBlock();
                 float var19 = 0.0F;
                 if (var18 == Blocks.FARMLAND) {
                     var19 = 1.0F;
@@ -144,28 +153,6 @@ public class StemBlock extends PlantBlock implements Fertilizable {
         this.maxY = (var1.getBlockMetadata(var2) * 2 + 2) / 16.0F;
         float var3 = 0.125F;
         this.setShape(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, (float)this.maxY, 0.5F + var3);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelVariants(String var1) {
-        return MODEL_VARIANTS;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getConnectDirection(WorldView var1, BlockPos var2) {
-        int var3 = var1.getBlockMetadata(var2);
-        if (var3 < 7) {
-            return 0;
-        } else if (var1.getBlock(var2.west()) == this.plant) {
-            return 1;
-        } else if (var1.getBlock(var2.east()) == this.plant) {
-            return 2;
-        } else if (var1.getBlock(var2.north()) == this.plant) {
-            return 3;
-        } else {
-            return var1.getBlock(var2.south()) == this.plant ? 4 : 0;
-        }
     }
 
     @Override

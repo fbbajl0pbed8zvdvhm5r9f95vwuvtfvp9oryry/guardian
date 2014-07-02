@@ -1,7 +1,7 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
-import java.util.List;
+import com.google.common.collect.Maps;
+import java.util.Map;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -9,6 +9,7 @@ import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.particle.ParticleType;
@@ -20,194 +21,38 @@ import net.minecraft.world.WorldView;
 import net.minecraft.world.dimension.TheEndDimension;
 
 public class FireBlock extends Block {
-    private static final List MODEL_VARIANTS = Lists.newArrayList(
-        "floor",
-        "u1",
-        "u2",
-        "s",
-        "w",
-        "ws",
-        "n",
-        "ns",
-        "nw",
-        "nws",
-        "e",
-        "es",
-        "ew",
-        "ews",
-        "en",
-        "ens",
-        "enw",
-        "enws",
-        "u1s",
-        "u1w",
-        "u1ws",
-        "u1n",
-        "u1ns",
-        "u1nw",
-        "u1nws",
-        "u1e",
-        "u1es",
-        "u1ew",
-        "u1ews",
-        "u1en",
-        "u1ens",
-        "u1enw",
-        "u1enws",
-        "u2s",
-        "u2w",
-        "u2ws",
-        "u2n",
-        "u2ns",
-        "u2nw",
-        "u2nws",
-        "u2e",
-        "u2es",
-        "u2ew",
-        "u2ews",
-        "u2en",
-        "u2ens",
-        "u2enw",
-        "u2enws",
-        "s_alt",
-        "w_alt",
-        "ws_alt",
-        "n_alt",
-        "ns_alt",
-        "nw_alt",
-        "nws_alt",
-        "e_alt",
-        "es_alt",
-        "ew_alt",
-        "ews_alt",
-        "en_alt",
-        "ens_alt",
-        "enw_alt",
-        "enws_alt",
-        "u1s_alt",
-        "u1w_alt",
-        "u1ws_alt",
-        "u1n_alt",
-        "u1ns_alt",
-        "u1nw_alt",
-        "u1nws_alt",
-        "u1e_alt",
-        "u1es_alt",
-        "u1ew_alt",
-        "u1ews_alt",
-        "u1en_alt",
-        "u1ens_alt",
-        "u1enw_alt",
-        "u1enws_alt",
-        "u2s_alt",
-        "u2w_alt",
-        "u2ws_alt",
-        "u2n_alt",
-        "u2ns_alt",
-        "u2nw_alt",
-        "u2nws_alt",
-        "u2e_alt",
-        "u2es_alt",
-        "u2ew_alt",
-        "u2ews_alt",
-        "u2en_alt",
-        "u2ens_alt",
-        "u2enw_alt",
-        "u2enws_alt",
-        "s_flip",
-        "w_flip",
-        "ws_flip",
-        "n_flip",
-        "ns_flip",
-        "nw_flip",
-        "nws_flip",
-        "e_flip",
-        "es_flip",
-        "ew_flip",
-        "ews_flip",
-        "en_flip",
-        "ens_flip",
-        "enw_flip",
-        "enws_flip",
-        "u1s_flip",
-        "u1w_flip",
-        "u1ws_flip",
-        "u1n_flip",
-        "u1ns_flip",
-        "u1nw_flip",
-        "u1nws_flip",
-        "u1e_flip",
-        "u1es_flip",
-        "u1ew_flip",
-        "u1ews_flip",
-        "u1en_flip",
-        "u1ens_flip",
-        "u1enw_flip",
-        "u1enws_flip",
-        "u2s_flip",
-        "u2w_flip",
-        "u2ws_flip",
-        "u2n_flip",
-        "u2ns_flip",
-        "u2nw_flip",
-        "u2nws_flip",
-        "u2e_flip",
-        "u2es_flip",
-        "u2ew_flip",
-        "u2ews_flip",
-        "u2en_flip",
-        "u2ens_flip",
-        "u2enw_flip",
-        "u2enws_flip",
-        "s_alt_flip",
-        "w_alt_flip",
-        "ws_alt_flip",
-        "n_alt_flip",
-        "ns_alt_flip",
-        "nw_alt_flip",
-        "nws_alt_flip",
-        "e_alt_flip",
-        "es_alt_flip",
-        "ew_alt_flip",
-        "ews_alt_flip",
-        "en_alt_flip",
-        "ens_alt_flip",
-        "enw_alt_flip",
-        "enws_alt_flip",
-        "u1s_alt_flip",
-        "u1w_alt_flip",
-        "u1ws_alt_flip",
-        "u1n_alt_flip",
-        "u1ns_alt_flip",
-        "u1nw_alt_flip",
-        "u1nws_alt_flip",
-        "u1e_alt_flip",
-        "u1es_alt_flip",
-        "u1ew_alt_flip",
-        "u1ews_alt_flip",
-        "u1en_alt_flip",
-        "u1ens_alt_flip",
-        "u1enw_alt_flip",
-        "u1enws_alt_flip",
-        "u2s_alt_flip",
-        "u2w_alt_flip",
-        "u2ws_alt_flip",
-        "u2n_alt_flip",
-        "u2ns_alt_flip",
-        "u2nw_alt_flip",
-        "u2nws_alt_flip",
-        "u2e_alt_flip",
-        "u2es_alt_flip",
-        "u2ew_alt_flip",
-        "u2ews_alt_flip",
-        "u2en_alt_flip",
-        "u2ens_alt_flip",
-        "u2enw_alt_flip",
-        "u2enws_alt_flip"
-    );
-    private static final IntegerProperty AGE = IntegerProperty.of("age", 0, 15);
-    private int[] flammability = new int[256];
-    private int[] burnChance = new int[256];
+    public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 15);
+    private static final BooleanProperty FLIP = BooleanProperty.of("flip");
+    private static final BooleanProperty ALT = BooleanProperty.of("alt");
+    private static final BooleanProperty NORTH = BooleanProperty.of("north");
+    private static final BooleanProperty EAST = BooleanProperty.of("east");
+    private static final BooleanProperty SOUTH = BooleanProperty.of("south");
+    private static final BooleanProperty WEST = BooleanProperty.of("west");
+    private static final IntegerProperty UPPER = IntegerProperty.of("upper", 0, 2);
+    private Map flammability = Maps.newIdentityHashMap();
+    private Map burnChance = Maps.newIdentityHashMap();
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
+        int var4 = var3.getX();
+        int var5 = var3.getY();
+        int var6 = var3.getZ();
+        boolean var7 = (var4 + var5 + var6 & 1) == 1;
+        boolean var8 = (var4 / 2 + var5 / 2 + var6 / 2 & 1) == 1;
+        byte var9 = 0;
+        if (this.isFlammable(var2, var3.up())) {
+            var9 = (byte)(var7 ? 1 : 2);
+        }
+
+        return var1.set(NORTH, this.isFlammable(var2, var3.north()))
+            .set(EAST, this.isFlammable(var2, var3.east()))
+            .set(SOUTH, this.isFlammable(var2, var3.south()))
+            .set(WEST, this.isFlammable(var2, var3.west()))
+            .set(UPPER, Integer.valueOf(var9))
+            .set(FLIP, var8)
+            .set(ALT, var7);
+    }
 
     protected FireBlock() {
         super(Material.FIRE);
@@ -215,35 +60,35 @@ public class FireBlock extends Block {
     }
 
     public static void init() {
-        Blocks.FIRE.setFlammable(getId(Blocks.PLANKS), 5, 20);
-        Blocks.FIRE.setFlammable(getId(Blocks.DOUBLE_WOODEN_SLAB), 5, 20);
-        Blocks.FIRE.setFlammable(getId(Blocks.WOODEN_SLAB), 5, 20);
-        Blocks.FIRE.setFlammable(getId(Blocks.FENCE), 5, 20);
-        Blocks.FIRE.setFlammable(getId(Blocks.OAK_STAIRS), 5, 20);
-        Blocks.FIRE.setFlammable(getId(Blocks.BIRCH_STAIRS), 5, 20);
-        Blocks.FIRE.setFlammable(getId(Blocks.SPRUCE_STAIRS), 5, 20);
-        Blocks.FIRE.setFlammable(getId(Blocks.JUNGLE_STAIRS), 5, 20);
-        Blocks.FIRE.setFlammable(getId(Blocks.LOG), 5, 5);
-        Blocks.FIRE.setFlammable(getId(Blocks.LOG2), 5, 5);
-        Blocks.FIRE.setFlammable(getId(Blocks.LEAVES), 30, 60);
-        Blocks.FIRE.setFlammable(getId(Blocks.LEAVES2), 30, 60);
-        Blocks.FIRE.setFlammable(getId(Blocks.BOOKSHELF), 30, 20);
-        Blocks.FIRE.setFlammable(getId(Blocks.TNT), 15, 100);
-        Blocks.FIRE.setFlammable(getId(Blocks.TALLGRASS), 60, 100);
-        Blocks.FIRE.setFlammable(getId(Blocks.DOUBLE_PLANT), 60, 100);
-        Blocks.FIRE.setFlammable(getId(Blocks.YELLOW_FLOWER), 60, 100);
-        Blocks.FIRE.setFlammable(getId(Blocks.RED_FLOWER), 60, 100);
-        Blocks.FIRE.setFlammable(getId(Blocks.DEADBUSH), 60, 100);
-        Blocks.FIRE.setFlammable(getId(Blocks.WOOL), 30, 60);
-        Blocks.FIRE.setFlammable(getId(Blocks.VINE), 15, 100);
-        Blocks.FIRE.setFlammable(getId(Blocks.COAL_BLOCK), 5, 5);
-        Blocks.FIRE.setFlammable(getId(Blocks.HAY), 60, 20);
-        Blocks.FIRE.setFlammable(getId(Blocks.CARPET), 60, 20);
+        Blocks.FIRE.setFlammable(Blocks.PLANKS, 5, 20);
+        Blocks.FIRE.setFlammable(Blocks.DOUBLE_WOODEN_SLAB, 5, 20);
+        Blocks.FIRE.setFlammable(Blocks.WOODEN_SLAB, 5, 20);
+        Blocks.FIRE.setFlammable(Blocks.FENCE, 5, 20);
+        Blocks.FIRE.setFlammable(Blocks.OAK_STAIRS, 5, 20);
+        Blocks.FIRE.setFlammable(Blocks.BIRCH_STAIRS, 5, 20);
+        Blocks.FIRE.setFlammable(Blocks.SPRUCE_STAIRS, 5, 20);
+        Blocks.FIRE.setFlammable(Blocks.JUNGLE_STAIRS, 5, 20);
+        Blocks.FIRE.setFlammable(Blocks.LOG, 5, 5);
+        Blocks.FIRE.setFlammable(Blocks.LOG2, 5, 5);
+        Blocks.FIRE.setFlammable(Blocks.LEAVES, 30, 60);
+        Blocks.FIRE.setFlammable(Blocks.LEAVES2, 30, 60);
+        Blocks.FIRE.setFlammable(Blocks.BOOKSHELF, 30, 20);
+        Blocks.FIRE.setFlammable(Blocks.TNT, 15, 100);
+        Blocks.FIRE.setFlammable(Blocks.TALLGRASS, 60, 100);
+        Blocks.FIRE.setFlammable(Blocks.DOUBLE_PLANT, 60, 100);
+        Blocks.FIRE.setFlammable(Blocks.YELLOW_FLOWER, 60, 100);
+        Blocks.FIRE.setFlammable(Blocks.RED_FLOWER, 60, 100);
+        Blocks.FIRE.setFlammable(Blocks.DEADBUSH, 60, 100);
+        Blocks.FIRE.setFlammable(Blocks.WOOL, 30, 60);
+        Blocks.FIRE.setFlammable(Blocks.VINE, 15, 100);
+        Blocks.FIRE.setFlammable(Blocks.COAL_BLOCK, 5, 5);
+        Blocks.FIRE.setFlammable(Blocks.HAY, 60, 20);
+        Blocks.FIRE.setFlammable(Blocks.CARPET, 60, 20);
     }
 
-    public void setFlammable(int var1, int var2, int var3) {
-        this.flammability[var1] = var2;
-        this.burnChance[var1] = var3;
+    public void setFlammable(Block var1, int var2, int var3) {
+        this.flammability.put(var1, var2);
+        this.burnChance.put(var1, var3);
     }
 
     @Override
@@ -261,12 +106,6 @@ public class FireBlock extends Block {
         return false;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelVariants(String var1) {
-        return MODEL_VARIANTS;
-    }
-
     @Override
     public int getBaseDropCount(Random var1) {
         return 0;
@@ -280,8 +119,8 @@ public class FireBlock extends Block {
     @Override
     public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
         if (var1.getGameRules().getBoolean("doFireTick")) {
-            boolean var5 = var1.getBlock(var2.down()) == Blocks.NETHERRACK;
-            if (var1.dimension instanceof TheEndDimension && var1.getBlock(var2.down()) == Blocks.BEDROCK) {
+            boolean var5 = var1.getBlockState(var2.down()).getBlock() == Blocks.NETHERRACK;
+            if (var1.dimension instanceof TheEndDimension && var1.getBlockState(var2.down()).getBlock() == Blocks.BEDROCK) {
                 var5 = true;
             }
 
@@ -371,8 +210,18 @@ public class FireBlock extends Block {
         return false;
     }
 
+    private int getBurnChance(Block var1) {
+        Integer var2 = (Integer)this.burnChance.get(var1);
+        return var2 == null ? 0 : var2;
+    }
+
+    private int getFlammability(Block var1) {
+        Integer var2 = (Integer)this.flammability.get(var1);
+        return var2 == null ? 0 : var2;
+    }
+
     private void burnNeighbor(World var1, BlockPos var2, int var3, Random var4, int var5) {
-        int var6 = this.burnChance[Block.getId(var1.getBlock(var2))];
+        int var6 = this.getBurnChance(var1.getBlockState(var2).getBlock());
         if (var4.nextInt(var3) < var6) {
             BlockState var7 = var1.getBlockState(var2);
             if (var4.nextInt(var5 + 10) < 5 && !var1.isRaining(var2)) {
@@ -421,12 +270,11 @@ public class FireBlock extends Block {
     }
 
     public boolean isFlammable(WorldView var1, BlockPos var2) {
-        return this.flammability[Block.getId(var1.getBlock(var2))] > 0;
+        return this.getFlammability(var1.getBlockState(var2).getBlock()) > 0;
     }
 
     public int getFlammability(World var1, BlockPos var2, int var3) {
-        int var4 = this.flammability[Block.getId(var1.getBlock(var2))];
-        return var4 > var3 ? var4 : var3;
+        return Math.max(this.getFlammability(var1.getBlockState(var2).getBlock()), var3);
     }
 
     @Override
@@ -539,7 +387,7 @@ public class FireBlock extends Block {
 
     @Override
     protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, AGE);
+        return new StateDefinition(this, AGE, NORTH, EAST, SOUTH, WEST, UPPER, FLIP, ALT);
     }
 }
 

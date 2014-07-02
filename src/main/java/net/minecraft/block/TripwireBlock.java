@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -21,72 +20,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class TripwireBlock extends Block {
-    private static final List MODEL_VARIANTS = Lists.newArrayList(
-        "none",
-        "n",
-        "s",
-        "ns",
-        "e",
-        "ne",
-        "se",
-        "nse",
-        "w",
-        "nw",
-        "sw",
-        "nsw",
-        "ew",
-        "new",
-        "sew",
-        "nsew",
-        "suspended_none",
-        "suspended_n",
-        "suspended_s",
-        "suspended_ns",
-        "suspended_e",
-        "suspended_ne",
-        "suspended_se",
-        "suspended_nse",
-        "suspended_w",
-        "suspended_nw",
-        "suspended_sw",
-        "suspended_nsw",
-        "suspended_ew",
-        "suspended_new",
-        "suspended_sew",
-        "suspended_nsew",
-        "attached_none",
-        "attached_n",
-        "attached_s",
-        "attached_ns",
-        "attached_e",
-        "attached_ne",
-        "attached_se",
-        "attached_nse",
-        "attached_w",
-        "attached_nw",
-        "attached_sw",
-        "attached_nsw",
-        "attached_ew",
-        "attached_new",
-        "attached_sew",
-        "attached_nsew",
-        "attached_suspended_none",
-        "attached_suspended_n",
-        "attached_suspended_s",
-        "attached_suspended_ns",
-        "attached_suspended_e",
-        "attached_suspended_ne",
-        "attached_suspended_se",
-        "attached_suspended_nse",
-        "attached_suspended_w",
-        "attached_suspended_nw",
-        "attached_suspended_sw",
-        "attached_suspended_nsw",
-        "attached_suspended_ew",
-        "attached_suspended_new",
-        "attached_suspended_sew",
-        "attached_suspended_nsew"
-    );
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
     public static final BooleanProperty SUSPENDED = BooleanProperty.of("suspended");
     public static final BooleanProperty ATTACHED = BooleanProperty.of("attached");
@@ -100,6 +33,16 @@ public class TripwireBlock extends Block {
         super(Material.DECORATION);
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.15625F, 1.0F);
         this.setTicksRandomly(true);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
+        int var4 = var1.getBlock().getMetadataFromState(var1);
+        return var1.set(NORTH, shouldConnectTo(var2, var3, var4, Direction.NORTH))
+            .set(EAST, shouldConnectTo(var2, var3, var4, Direction.EAST))
+            .set(SOUTH, shouldConnectTo(var2, var3, var4, Direction.SOUTH))
+            .set(WEST, shouldConnectTo(var2, var3, var4, Direction.WEST));
     }
 
     @Override
@@ -117,6 +60,11 @@ public class TripwireBlock extends Block {
         return false;
     }
 
+    @Override
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
+        return Items.STRING;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
@@ -125,12 +73,7 @@ public class TripwireBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants(String var1) {
-        return MODEL_VARIANTS;
-    }
-
-    @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
+    public Item getPickItem(World var1, BlockPos var2) {
         return Items.STRING;
     }
 
@@ -142,12 +85,6 @@ public class TripwireBlock extends Block {
             this.dropItems(var1, var2, var3, 0);
             var1.removeBlock(var2);
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Item getPickItem(World var1, BlockPos var2) {
-        return Items.STRING;
     }
 
     @Override
@@ -261,15 +198,10 @@ public class TripwireBlock extends Block {
         }
     }
 
-    @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(POWERED, (var1 & 1) > 0).set(SUSPENDED, (var1 & 2) > 0).set(ATTACHED, (var1 & 4) > 0).set(DISARMED, (var1 & 8) > 0);
-    }
-
     @Environment(EnvType.CLIENT)
     public static boolean shouldConnectTo(WorldView var0, BlockPos var1, int var2, Direction var3) {
         BlockPos var4 = var1.offset(var3);
-        Block var5 = var0.getBlock(var4);
+        Block var5 = var0.getBlockState(var4).getBlock();
         boolean var6 = (var2 & 2) == 2;
         if (var5 == Blocks.TRIPWIRE_HOOK) {
             return Direction.byIdHorizontal(var0.getBlockMetadata(var4) & 3) == var3.getOpposite();
@@ -280,6 +212,11 @@ public class TripwireBlock extends Block {
         } else {
             return false;
         }
+    }
+
+    @Override
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(POWERED, (var1 & 1) > 0).set(SUSPENDED, (var1 & 2) > 0).set(ATTACHED, (var1 & 4) > 0).set(DISARMED, (var1 & 8) > 0);
     }
 
     @Override

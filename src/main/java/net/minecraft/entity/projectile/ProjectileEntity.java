@@ -10,6 +10,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -80,7 +81,7 @@ public abstract class ProjectileEntity extends Entity {
             super.tick();
             this.setOnFireFor(1);
             if (this.inGround) {
-                if (this.world.getBlock(new BlockPos(this.blockX, this.blockY, this.blockZ)) == this.block) {
+                if (this.world.getBlockState(new BlockPos(this.blockX, this.blockY, this.blockZ)).getBlock() == this.block) {
                     this.inBlockTicks++;
                     if (this.inBlockTicks == 600) {
                         this.remove();
@@ -204,8 +205,8 @@ public abstract class ProjectileEntity extends Entity {
         var1.putShort("xTile", (short)this.blockX);
         var1.putShort("yTile", (short)this.blockY);
         var1.putShort("zTile", (short)this.blockZ);
-        String var2 = Block.REGISTRY.getKey(this.block);
-        var1.putString("inTile", var2 == null ? "" : var2);
+        Identifier var2 = (Identifier)Block.REGISTRY.getKey(this.block);
+        var1.putString("inTile", var2 == null ? "" : var2.toString());
         var1.putByte("inGround", (byte)(this.inGround ? 1 : 0));
         var1.put("direction", this.toNbtList(this.velocityX, this.velocityY, this.velocityZ));
     }

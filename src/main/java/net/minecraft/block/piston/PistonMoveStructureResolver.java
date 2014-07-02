@@ -34,7 +34,7 @@ public class PistonMoveStructureResolver {
     public boolean resolve() {
         this.toMove.clear();
         this.toBreak.clear();
-        Block var1 = this.world.getBlock(this.startPos);
+        Block var1 = this.world.getBlockState(this.startPos).getBlock();
         if (!PistonBaseBlock.canMoveBlock(var1, this.world, this.startPos, false)) {
             if (var1.getPistonMoveBehavior() != 1) {
                 return false;
@@ -49,7 +49,7 @@ public class PistonMoveStructureResolver {
 
             for (int var2 = 0; var2 < this.toMove.size(); var2++) {
                 BlockPos var3 = (BlockPos)this.toMove.get(var2);
-                if (this.world.getBlock(var3) == Blocks.SLIME && !this.addNeighborColumns(var3)) {
+                if (this.world.getBlockState(var3).getBlock() == Blocks.SLIME && !this.addNeighborColumns(var3)) {
                     return false;
                 }
             }
@@ -59,7 +59,7 @@ public class PistonMoveStructureResolver {
     }
 
     private boolean addColumn(BlockPos var1) {
-        Block var2 = this.world.getBlock(var1);
+        Block var2 = this.world.getBlockState(var1).getBlock();
         if (var2.getMaterial() == Material.AIR) {
             return true;
         }
@@ -83,7 +83,7 @@ public class PistonMoveStructureResolver {
 
         while (var2 == Blocks.SLIME) {
             BlockPos var4 = var1.offset(this.moveDir.getOpposite(), var3);
-            var2 = this.world.getBlock(var4);
+            var2 = this.world.getBlockState(var4).getBlock();
             if (var2.getMaterial() == Material.AIR || !PistonBaseBlock.canMoveBlock(var2, this.world, var4, false) || var4.equals(this.pistonPos)) {
                 break;
             }
@@ -110,7 +110,7 @@ public class PistonMoveStructureResolver {
 
                 for (int var8 = 0; var8 <= var7 + var11; var8++) {
                     BlockPos var9 = (BlockPos)this.toMove.get(var8);
-                    if (this.world.getBlock(var9) == Blocks.SLIME && !this.addNeighborColumns(var9)) {
+                    if (this.world.getBlockState(var9).getBlock() == Blocks.SLIME && !this.addNeighborColumns(var9)) {
                         return false;
                     }
                 }
@@ -118,7 +118,7 @@ public class PistonMoveStructureResolver {
                 return true;
             }
 
-            var2 = this.world.getBlock(var6);
+            var2 = this.world.getBlockState(var6).getBlock();
             if (var2.getMaterial() == Material.AIR) {
                 return true;
             }

@@ -105,14 +105,14 @@ public abstract class SlabBlock extends Block {
             } else {
                 return var3 == Direction.UP && super.shouldRenderFace(var1, var2, var3)
                     ? true
-                    : !isSingleSlab(var1.getBlock(var2)) || (var1.getBlockMetadata(var2) & 8) == 0;
+                    : !isSingleSlab(var1.getBlockState(var2).getBlock()) || (var1.getBlockMetadata(var2) & 8) == 0;
             }
         } else if (var3 == Direction.UP) {
             return true;
         } else {
             return var3 == Direction.DOWN && super.shouldRenderFace(var1, var2, var3)
                 ? true
-                : !isSingleSlab(var1.getBlock(var2)) || (var1.getBlockMetadata(var2) & 8) != 0;
+                : !isSingleSlab(var1.getBlockState(var2).getBlock()) || (var1.getBlockMetadata(var2) & 8) != 0;
         }
     }
 

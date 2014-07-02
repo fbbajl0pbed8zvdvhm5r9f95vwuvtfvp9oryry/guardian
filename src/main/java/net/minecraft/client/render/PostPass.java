@@ -80,7 +80,7 @@ public class PostPass {
         this.outTarget.bindWrite(false);
         GlStateManager.depthMask(false);
         GL11.glColorMask(true, true, true, true);
-        Tesselator var5 = Tesselator.INSTANCE;
+        Tesselator var5 = Tesselator.getInstance();
         var5.begin();
         var5.color(-1);
         var5.vertex(0.0, var3, 500.0);

@@ -12,21 +12,18 @@ class StrongholdPieces__StoneBrickPicker extends StructurePiece__BlockPicker {
     @Override
     public void pick(Random var1, int var2, int var3, int var4, boolean var5) {
         if (var5) {
-            this.block = Blocks.STONE_BRICKS;
             float var6 = var1.nextFloat();
             if (var6 < 0.2F) {
-                this.metadata = StonebrickBlock.CRACKED_ID;
+                this.state = Blocks.STONE_BRICKS.getStateFromMetadata(StonebrickBlock.CRACKED_ID);
             } else if (var6 < 0.5F) {
-                this.metadata = StonebrickBlock.MOSSY_ID;
+                this.state = Blocks.STONE_BRICKS.getStateFromMetadata(StonebrickBlock.MOSSY_ID);
             } else if (var6 < 0.55F) {
-                this.block = Blocks.MONSTER_EGG;
-                this.metadata = InfestedBlock__Variant.STONEBRICK.getId();
+                this.state = Blocks.MONSTER_EGG.getStateFromMetadata(InfestedBlock__Variant.STONEBRICK.getId());
             } else {
-                this.metadata = 0;
+                this.state = Blocks.STONE_BRICKS.defaultState();
             }
         } else {
-            this.block = Blocks.AIR;
-            this.metadata = 0;
+            this.state = Blocks.AIR.defaultState();
         }
     }
 }

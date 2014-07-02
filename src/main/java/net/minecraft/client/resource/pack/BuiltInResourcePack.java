@@ -11,9 +11,9 @@ import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.texture.TextureUtil;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.metadata.ResourceMetadataSection;
 import net.minecraft.client.resource.metadata.ResourceMetadataSerializerRegistry;
+import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class BuiltInResourcePack implements ResourcePack {

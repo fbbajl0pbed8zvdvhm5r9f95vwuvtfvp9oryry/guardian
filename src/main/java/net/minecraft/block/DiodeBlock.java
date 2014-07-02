@@ -122,7 +122,7 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
         Direction var4 = (Direction)var3.get(FACING);
         BlockPos var5 = var2.offset(var4);
         int var6 = var1.getSignal(var5, var4);
-        return var6 >= 15 ? var6 : Math.max(var6, var1.getBlock(var5) == Blocks.REDSTONE_WIRE ? var1.getBlockMetadata(var5) : 0);
+        return var6 >= 15 ? var6 : Math.max(var6, var1.getBlockState(var5).getBlock() == Blocks.REDSTONE_WIRE ? var1.getBlockMetadata(var5) : 0);
     }
 
     protected int getInputSignalFromSides(WorldView var1, BlockPos var2, BlockState var3) {
@@ -133,7 +133,7 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
     }
 
     protected int getInputSignalFromSide(WorldView var1, BlockPos var2, Direction var3) {
-        Block var4 = var1.getBlock(var2);
+        Block var4 = var1.getBlockState(var2).getBlock();
         if (this.isValidSideInput(var4)) {
             return var4 == Blocks.REDSTONE_WIRE ? var1.getBlockMetadata(var2) : var1.getDirectSignal(var2, var3);
         } else {
@@ -206,7 +206,7 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
     public boolean shouldPrioritize(World var1, BlockPos var2, BlockState var3) {
         Direction var4 = ((Direction)var3.get(FACING)).getOpposite();
         BlockPos var5 = var2.offset(var4);
-        return isDiode(var1.getBlock(var5)) ? var1.getBlockState(var5).get(FACING) != var4 : false;
+        return isDiode(var1.getBlockState(var5).getBlock()) ? var1.getBlockState(var5).get(FACING) != var4 : false;
     }
 
     protected int getTickingDelay(BlockState var1) {

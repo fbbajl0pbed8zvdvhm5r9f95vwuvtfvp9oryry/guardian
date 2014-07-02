@@ -19,6 +19,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.particle.Particle;
 import net.minecraft.client.render.Culler;
@@ -39,7 +40,6 @@ import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.client.resource.manager.ResourceReloadListener;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
@@ -54,6 +54,7 @@ import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.item.MusicDiscItem;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -162,7 +163,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         this.renderStars();
         GL11.glEndList();
         GL11.glPopMatrix();
-        Tesselator var4 = Tesselator.INSTANCE;
+        Tesselator var4 = Tesselator.getInstance();
         this.lightSkyGlList = this.starsGlList + 1;
         GL11.glNewList(this.lightSkyGlList, 4864);
         byte var6 = 64;
@@ -260,7 +261,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
     private void renderStars() {
         Random var1 = new Random(10842L);
-        Tesselator var2 = Tesselator.INSTANCE;
+        Tesselator var2 = Tesselator.getInstance();
         var2.begin();
 
         for (int var3 = 0; var3 < 1500; var3++) {
@@ -875,7 +876,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         Lighting.turnOff();
         GlStateManager.depthMask(false);
         this.textureManager.bind(END_SKY_LOCATION);
-        Tesselator var2 = Tesselator.INSTANCE;
+        Tesselator var2 = Tesselator.getInstance();
 
         for (int var3 = 0; var3 < 6; var3++) {
             GL11.glPushMatrix();
@@ -933,7 +934,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             }
 
             GL11.glColor3f(var4, var5, var6);
-            Tesselator var22 = Tesselator.INSTANCE;
+            Tesselator var22 = Tesselator.getInstance();
             GlStateManager.depthMask(false);
             GlStateManager.enableFog();
             GL11.glColor3f(var4, var5, var6);
@@ -1088,7 +1089,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 float var3 = (float)(this.minecraft.getCamera().prevY + (this.minecraft.getCamera().y - this.minecraft.getCamera().prevY) * var1);
                 byte var4 = 32;
                 int var5 = 256 / var4;
-                Tesselator var6 = Tesselator.INSTANCE;
+                Tesselator var6 = Tesselator.getInstance();
                 this.textureManager.bind(CLOUDS_LOCATION);
                 GlStateManager.enableBlend();
                 GlStateManager.blendFuncSeparate(770, 771, 1, 0);
@@ -1143,7 +1144,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
     private void renderFancyClouds(float var1, int var2) {
         GlStateManager.disableCull();
         float var3 = (float)(this.minecraft.getCamera().prevY + (this.minecraft.getCamera().y - this.minecraft.getCamera().prevY) * var1);
-        Tesselator var4 = Tesselator.INSTANCE;
+        Tesselator var4 = Tesselator.getInstance();
         float var5 = 12.0F;
         float var6 = 4.0F;
         double var7 = this.ticks + var1;
@@ -1434,7 +1435,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
     }
 
     public void renderWorldBorder(Entity var1, float var2) {
-        Tesselator var3 = Tesselator.INSTANCE;
+        Tesselator var3 = Tesselator.getInstance();
         WorldBorder var4 = this.world.getWorldBorder();
         double var5 = this.minecraft.options.viewDistance * 16;
         if (!(var1.x < var4.getMaxX() - var5) || !(var1.x > var4.getMinX() + var5) || !(var1.z < var4.getMaxZ() - var5) || !(var1.z > var4.getMinZ() + var5)) {
@@ -1566,8 +1567,8 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 if (var13 * var13 + var15 * var15 + var17 * var17 > 1024.0) {
                     var10.remove();
                 } else {
-                    Block var19 = this.world.getBlock(var12);
-                    if (var19.getMaterial() != Material.AIR) {
+                    BlockState var19 = this.world.getBlockState(var12);
+                    if (var19.getBlock().getMaterial() != Material.AIR) {
                         int var20 = var11.getProgress();
                         TextureAtlasSprite var21 = this.miningProgressSprites[var20];
                         BlockRenderDispatcher var22 = this.minecraft.getBlockRenderDispatcher();
@@ -1597,7 +1598,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             GlStateManager.depthMask(false);
             float var5 = 0.002F;
             BlockPos var6 = var2.getPos();
-            Block var7 = this.world.getBlock(var6);
+            Block var7 = this.world.getBlockState(var6).getBlock();
             if (var7.getMaterial() != Material.AIR && this.world.getWorldBorder().contains(var6)) {
                 var7.updateShape(this.world, var6);
                 double var8 = var1.prevX + (var1.x - var1.prevX) * var4;
@@ -1613,7 +1614,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
     }
 
     public static void renderOutline(Box var0, int var1) {
-        Tesselator var2 = Tesselator.INSTANCE;
+        Tesselator var2 = Tesselator.getInstance();
         var2.begin(3);
         if (var1 != -1) {
             var2.color(var1);
@@ -2039,7 +2040,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 DyeItem.spawnParticles(this.world, var3, var4);
                 break;
             case 2006:
-                Block var6 = this.world.getBlock(var3);
+                Block var6 = this.world.getBlockState(var3).getBlock();
                 if (var6.getMaterial() != Material.AIR) {
                     double var18 = Math.min(0.2F + var4 / 15.0F, 10.0F);
                     if (var18 > 2.5) {

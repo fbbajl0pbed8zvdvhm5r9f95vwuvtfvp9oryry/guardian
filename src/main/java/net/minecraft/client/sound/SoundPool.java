@@ -5,8 +5,8 @@ import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.sound.system.SoundManager;
+import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class SoundPool implements SoundContainer {

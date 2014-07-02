@@ -117,7 +117,7 @@ public class MovingBlockEntity extends BlockEntity {
             this.lastProgress = this.progress = 1.0F;
             this.world.removeBlockEntity(this.pos);
             this.markRemoved();
-            if (this.world.getBlock(this.pos) == Blocks.MOVING_BLOCK) {
+            if (this.world.getBlockState(this.pos).getBlock() == Blocks.MOVING_BLOCK) {
                 this.world.setBlockWithMetadata(this.pos, this.movedBlock, this.movedMetadata, 3);
                 this.world.neighborChanged(this.pos, this.movedBlock);
             }
@@ -131,7 +131,7 @@ public class MovingBlockEntity extends BlockEntity {
             this.moveEntities(1.0F, 0.25F);
             this.world.removeBlockEntity(this.pos);
             this.markRemoved();
-            if (this.world.getBlock(this.pos) == Blocks.MOVING_BLOCK) {
+            if (this.world.getBlockState(this.pos).getBlock() == Blocks.MOVING_BLOCK) {
                 this.world.setBlockWithMetadata(this.pos, this.movedBlock, this.movedMetadata, 3);
                 this.world.neighborChanged(this.pos, this.movedBlock);
             }

@@ -35,7 +35,7 @@ class SilverfishEntity__InfestStoneGoal extends WanderAroundGoal {
             World var2 = this.silverfish.world;
             this.dir = Direction.pick(var1);
             BlockPos var3 = new BlockPos(this.silverfish.x, this.silverfish.y + 0.5, this.silverfish.z).offset(this.dir);
-            Block var4 = var2.getBlock(var3);
+            Block var4 = var2.getBlockState(var3).getBlock();
             int var5 = var2.getBlockMetadata(var3);
             if (InfestedBlock.canBeInfested(var4, var5)) {
                 this.infest = true;
@@ -58,7 +58,7 @@ class SilverfishEntity__InfestStoneGoal extends WanderAroundGoal {
             World var1 = this.silverfish.world;
             Random var2 = this.silverfish.getRandom();
             BlockPos var3 = new BlockPos(this.silverfish.x, this.silverfish.y + 0.5, this.silverfish.z).offset(this.dir);
-            Block var4 = var1.getBlock(var3);
+            Block var4 = var1.getBlockState(var3).getBlock();
             int var5 = var1.getBlockMetadata(var3);
             if (InfestedBlock.canBeInfested(var4, var5)) {
                 var1.setBlockWithMetadata(var3, Blocks.MONSTER_EGG, InfestedBlock.getVariant(var4, var5), 3);

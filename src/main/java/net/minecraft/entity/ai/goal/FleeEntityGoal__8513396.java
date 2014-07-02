@@ -9,7 +9,7 @@ class FleeEntityGoal__8513396 implements Predicate {
     }
 
     public boolean apply(Entity var1) {
-        return var1.isAlive() && FleeEntityGoal.getMob(this.fleeGoal).getMobVisibilityCache().canSee(var1);
+        return var1.isAlive() && this.fleeGoal.mob.getMobVisibilityCache().canSee(var1);
     }
 }
 

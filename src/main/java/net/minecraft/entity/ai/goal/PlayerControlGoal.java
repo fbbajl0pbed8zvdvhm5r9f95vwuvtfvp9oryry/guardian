@@ -79,7 +79,8 @@ public class PlayerControlGoal extends Goal {
 
         float var8 = 0.91F;
         if (this.mob.onGround) {
-            var8 = this.mob.world.getBlock(new BlockPos(MathHelper.floor(var4), MathHelper.floor(var5) - 1, MathHelper.floor(var6))).slipperiness * 0.91F;
+            var8 = this.mob.world.getBlockState(new BlockPos(MathHelper.floor(var4), MathHelper.floor(var5) - 1, MathHelper.floor(var6))).getBlock().slipperiness
+                * 0.91F;
         }
 
         float var9 = 0.16277136F / (var8 * var8 * var8);
@@ -118,13 +119,13 @@ public class PlayerControlGoal extends Goal {
         int var20 = MathHelper.floor(this.mob.height + var1.height + 1.0F);
         int var21 = MathHelper.floor(this.mob.width + 1.0F);
         if (var4 != var17 || var6 != var18) {
-            Block var22 = this.mob.world.getBlock(new BlockPos(var4, var5, var6));
+            Block var22 = this.mob.world.getBlockState(new BlockPos(var4, var5, var6)).getBlock();
             boolean var23 = !this.canStepOnto(var22)
-                && (var22.getMaterial() != Material.AIR || !this.canStepOnto(this.mob.world.getBlock(new BlockPos(var4, var5 - 1, var6))));
+                && (var22.getMaterial() != Material.AIR || !this.canStepOnto(this.mob.world.getBlockState(new BlockPos(var4, var5 - 1, var6)).getBlock()));
             if (var23
-                && WalkNodeEvaluator.getBlockingType(this.mob.world, this.mob, var17, var5, var18, var19, var20, var21, false, false, true) == 0
-                && WalkNodeEvaluator.getBlockingType(this.mob.world, this.mob, var4, var5 + 1, var6, var19, var20, var21, false, false, true) == 1
-                && WalkNodeEvaluator.getBlockingType(this.mob.world, this.mob, var17, var5 + 1, var18, var19, var20, var21, false, false, true) == 1) {
+                && 0 == WalkNodeEvaluator.getBlockingType(this.mob.world, this.mob, var17, var5, var18, var19, var20, var21, false, false, true)
+                && 1 == WalkNodeEvaluator.getBlockingType(this.mob.world, this.mob, var4, var5 + 1, var6, var19, var20, var21, false, false, true)
+                && 1 == WalkNodeEvaluator.getBlockingType(this.mob.world, this.mob, var17, var5 + 1, var18, var19, var20, var21, false, false, true)) {
                 var2.getJumpControl().setActive();
             }
         }

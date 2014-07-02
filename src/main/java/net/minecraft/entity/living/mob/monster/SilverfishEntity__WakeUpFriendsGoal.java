@@ -41,7 +41,7 @@ class SilverfishEntity__WakeUpFriendsGoal extends Goal {
                 for (byte var6 = 0; !var4 && var6 <= 10 && var6 >= -10; var6 = (byte)(var6 <= 0 ? 1 - var6 : 0 - var6)) {
                     for (byte var7 = 0; !var4 && var7 <= 10 && var7 >= -10; var7 = (byte)(var7 <= 0 ? 1 - var7 : 0 - var7)) {
                         BlockPos var8 = var3.add(var6, var5, var7);
-                        if (var1.getBlock(var8) == Blocks.MONSTER_EGG) {
+                        if (var1.getBlockState(var8).getBlock() == Blocks.MONSTER_EGG) {
                             if (!var1.getGameRules().getBoolean("mobGriefing")) {
                                 int var9 = var1.getBlockMetadata(var8);
                                 ImmutablePair var10 = InfestedBlock.getHostBlock(var9);

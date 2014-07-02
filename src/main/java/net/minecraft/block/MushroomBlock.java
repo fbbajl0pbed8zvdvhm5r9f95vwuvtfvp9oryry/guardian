@@ -1,7 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
-import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -14,7 +12,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class MushroomBlock extends Block {
-    private static final List MODEL_VARIANTS = Lists.newArrayList("nw", "n", "ne", "w", "c", "e", "sw", "s", "se", "stem", "cap_all", "stem_all");
     public static final EnumProperty VARIANT = EnumProperty.of("variant", MushroomBlock__Variant.class);
     private final int variant;
 
@@ -57,12 +54,6 @@ public class MushroomBlock extends Block {
     @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, VARIANT);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelVariants(String var1) {
-        return MODEL_VARIANTS;
     }
 }
 

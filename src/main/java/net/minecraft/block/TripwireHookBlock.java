@@ -1,8 +1,6 @@
 package net.minecraft.block;
 
 import com.google.common.base.Objects;
-import com.google.common.collect.Lists;
-import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -23,40 +21,21 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class TripwireHookBlock extends Block {
-    private static final List MODEL_VARIANTS = Lists.newArrayList(
-        "north",
-        "south",
-        "west",
-        "east",
-        "attached_north",
-        "attached_south",
-        "attached_west",
-        "attached_east",
-        "attached_suspended_north",
-        "attached_suspended_south",
-        "attached_suspended_west",
-        "attached_suspended_east",
-        "powered_north",
-        "powered_south",
-        "powered_west",
-        "powered_east",
-        "attached_powered_north",
-        "attached_powered_south",
-        "attached_powered_west",
-        "attached_powered_east",
-        "attached_suspended_powered_north",
-        "attached_suspended_powered_south",
-        "attached_suspended_powered_west",
-        "attached_suspended_powered_east"
-    );
     public static final DirectionProperty FACING = DirectionProperty.of("facing", Direction__Plane.HORIZONTAL);
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
     public static final BooleanProperty ATTACHED = BooleanProperty.of("attached");
+    public static final BooleanProperty SUSPENDED = BooleanProperty.of("suspended");
 
     public TripwireHookBlock() {
         super(Material.DECORATION);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
         this.setTicksRandomly(true);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
+        return var1.set(SUSPENDED, !World.hasSolidTop(var2, var3.down()));
     }
 
     @Override
@@ -74,21 +53,15 @@ public class TripwireHookBlock extends Block {
         return false;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelVariants(String var1) {
-        return MODEL_VARIANTS;
-    }
-
     @Override
     public boolean canBePlaced(World var1, BlockPos var2, Direction var3) {
-        return var3.getAxis().isHorizontal() && var1.getBlock(var2.offset(var3.getOpposite())).isSolid();
+        return var3.getAxis().isHorizontal() && var1.getBlockState(var2.offset(var3.getOpposite())).getBlock().isSolid();
     }
 
     @Override
     public boolean canBePlaced(World var1, BlockPos var2) {
-        for (Direction var6 : Direction__Plane.HORIZONTAL.get()) {
-            if (var1.getBlock(var2.offset(var6)).isSolid()) {
+        for (Direction var4 : Direction__Plane.HORIZONTAL) {
+            if (var1.getBlockState(var2.offset(var4)).getBlock().isSolid()) {
                 return true;
             }
         }
@@ -111,7 +84,7 @@ public class TripwireHookBlock extends Block {
         if (var4 != this) {
             if (this.canSurviveOrBreak(var1, var2, var3)) {
                 Direction var5 = (Direction)var3.get(FACING);
-                if (!var1.getBlock(var2.offset(var5.getOpposite())).isSolid()) {
+                if (!var1.getBlockState(var2.offset(var5.getOpposite())).getBlock().isSolid()) {
                     this.dropItems(var1, var2, var3, 0);
                     var1.removeBlock(var2);
                 }
@@ -281,15 +254,15 @@ public class TripwireHookBlock extends Block {
         return true;
     }
 
+    @Override
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(FACING, Direction.byIdHorizontal(var1 & 3)).set(POWERED, (var1 & 8) > 0).set(ATTACHED, (var1 & 4) > 0);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT_MIPPED;
-    }
-
-    @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(FACING, Direction.byIdHorizontal(var1 & 3)).set(POWERED, (var1 & 8) > 0).set(ATTACHED, (var1 & 4) > 0);
     }
 
     @Override
@@ -309,7 +282,7 @@ public class TripwireHookBlock extends Block {
 
     @Override
     protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, FACING, POWERED, ATTACHED);
+        return new StateDefinition(this, FACING, POWERED, ATTACHED, SUSPENDED);
     }
 }
 

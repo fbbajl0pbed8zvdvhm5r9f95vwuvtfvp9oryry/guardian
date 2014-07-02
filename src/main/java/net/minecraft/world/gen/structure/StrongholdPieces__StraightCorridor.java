@@ -65,16 +65,16 @@ public class StrongholdPieces__StraightCorridor extends StrongholdPieces__Strong
         this.fill(var1, var3, 0, 0, 0, 4, 4, 6, true, var2, StrongholdPieces.m_3541065());
         this.generateEntrance(var1, var2, var3, this.entranceType, 1, 1, 0);
         this.generateEntrance(var1, var2, var3, StrongholdPieces__StrongholdPiece__EntranceType.OPENING, 1, 1, 6);
-        this.setBlockWithThreshold(var1, var3, var2, 0.1F, 1, 2, 1, Blocks.TORCH, 0);
-        this.setBlockWithThreshold(var1, var3, var2, 0.1F, 3, 2, 1, Blocks.TORCH, 0);
-        this.setBlockWithThreshold(var1, var3, var2, 0.1F, 1, 2, 5, Blocks.TORCH, 0);
-        this.setBlockWithThreshold(var1, var3, var2, 0.1F, 3, 2, 5, Blocks.TORCH, 0);
+        this.setBlockStateWithThreshold(var1, var3, var2, 0.1F, 1, 2, 1, Blocks.TORCH.defaultState());
+        this.setBlockStateWithThreshold(var1, var3, var2, 0.1F, 3, 2, 1, Blocks.TORCH.defaultState());
+        this.setBlockStateWithThreshold(var1, var3, var2, 0.1F, 1, 2, 5, Blocks.TORCH.defaultState());
+        this.setBlockStateWithThreshold(var1, var3, var2, 0.1F, 3, 2, 5, Blocks.TORCH.defaultState());
         if (this.left) {
-            this.fillWithOutline(var1, var3, 0, 1, 2, 0, 3, 4, Blocks.AIR, Blocks.AIR, false);
+            this.fillWithOutline(var1, var3, 0, 1, 2, 0, 3, 4, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
         }
 
         if (this.right) {
-            this.fillWithOutline(var1, var3, 4, 1, 2, 4, 3, 4, Blocks.AIR, Blocks.AIR, false);
+            this.fillWithOutline(var1, var3, 4, 1, 2, 4, 3, 4, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
         }
 
         return true;

@@ -94,6 +94,16 @@ public class SheepEntity extends AnimalEntity {
         if (!this.isSheared()) {
             this.dropItem(new ItemStack(Item.byBlock(Blocks.WOOL), 1, this.getColor().getId()), 0.0F);
         }
+
+        int var3 = this.random.nextInt(2) + 1 + this.random.nextInt(1 + var2);
+
+        for (int var4 = 0; var4 < var3; var4++) {
+            if (this.isOnFire()) {
+                this.dropItem(Items.COOKED_MUTTON, 1);
+            } else {
+                this.dropItem(Items.MUTTON, 1);
+            }
+        }
     }
 
     @Override

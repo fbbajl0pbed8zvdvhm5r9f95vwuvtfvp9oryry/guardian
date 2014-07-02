@@ -8,7 +8,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.block.BlockLayer;
@@ -30,7 +30,7 @@ public class RenderChunk {
     private BufferBuilder__State transparencyState;
     public World world;
     private int glList = -1;
-    private static Tesselator TESSELLATOR = Tesselator.INSTANCE;
+    private static Tesselator TESSELLATOR = Tesselator.getInstance();
     public static int updateCounter;
     public int originX;
     public int originY;
@@ -117,8 +117,8 @@ public class RenderChunk {
             }
 
             this.empty = true;
-            HashSet var19 = Sets.newHashSet();
-            var19.addAll(this.renderableBlockEntities);
+            HashSet var20 = Sets.newHashSet();
+            var20.addAll(this.renderableBlockEntities);
             this.renderableBlockEntities.clear();
             byte var5 = 1;
             WorldRegion var6 = new WorldRegion(this.world, var2.add(-var5, -var5, -var5), var3.add(var5, var5, var5), var5);
@@ -137,24 +137,25 @@ public class RenderChunk {
                         for (int var14 = var2.getZ(); var14 < var3.getZ(); var14++) {
                             for (int var15 = var2.getX(); var15 < var3.getX(); var15++) {
                                 BlockPos var16 = new BlockPos(var15, var13, var14);
-                                Block var17 = var6.getBlock(var16);
-                                if (var17.getMaterial() != Material.AIR) {
+                                BlockState var17 = var6.getBlockState(var16);
+                                Block var18 = var17.getBlock();
+                                if (var8 == 0 && var18.hasBlockEntity()) {
+                                    BlockEntity var19 = var6.getBlockEntity(var16);
+                                    if (BlockEntityRenderDispatcher.INSTANCE.hasRenderer(var19)) {
+                                        this.renderableBlockEntities.add(var19);
+                                    }
+                                }
+
+                                if (var18.getRenderType() != -1) {
                                     if (!var12) {
                                         var12 = true;
                                         this.beginLayer(var9);
                                     }
 
-                                    if (var8 == 0 && var17.hasBlockEntity()) {
-                                        BlockEntity var18 = var6.getBlockEntity(var16);
-                                        if (BlockEntityRenderDispatcher.INSTANCE.hasRenderer(var18)) {
-                                            this.renderableBlockEntities.add(var18);
-                                        }
-                                    }
-
-                                    BlockLayer var22 = var17.getRenderLayer();
-                                    if (var22.ordinal() > var9.ordinal()) {
+                                    BlockLayer var23 = var18.getRenderLayer();
+                                    if (var23.ordinal() > var9.ordinal()) {
                                         var10 = true;
-                                    } else if (var22 == var9) {
+                                    } else if (var23 == var9) {
                                         var11 |= this.blockRenderDispatcher.render(var17, var16, var6);
                                     }
                                 }
@@ -178,12 +179,12 @@ public class RenderChunk {
                 }
             }
 
-            HashSet var20 = Sets.newHashSet();
-            var20.addAll(this.renderableBlockEntities);
-            var20.removeAll(var19);
-            this.blockEntitiesToBeRendered.addAll(var20);
-            var19.removeAll(this.renderableBlockEntities);
-            this.blockEntitiesToBeRendered.removeAll(var19);
+            HashSet var21 = Sets.newHashSet();
+            var21.addAll(this.renderableBlockEntities);
+            var21.removeAll(var20);
+            this.blockEntitiesToBeRendered.addAll(var21);
+            var20.removeAll(this.renderableBlockEntities);
+            this.blockEntitiesToBeRendered.removeAll(var20);
             this.compiled = true;
         }
     }

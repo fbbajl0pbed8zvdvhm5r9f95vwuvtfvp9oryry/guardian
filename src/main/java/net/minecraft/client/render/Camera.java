@@ -60,12 +60,12 @@ public class Camera {
     public static Block getBlockInside(World var0, Entity var1, float var2) {
         Vec3d var3 = getPos(var1, var2);
         BlockPos var4 = new BlockPos(var3);
-        Block var5 = var0.getBlock(var4);
+        Block var5 = var0.getBlockState(var4).getBlock();
         if (var5.getMaterial().isLiquid()) {
             float var6 = LiquidBlock.getHeightLoss(var0.getBlockMetadata(var4)) - 0.11111111F;
             float var7 = var4.getY() + 1 - var6;
             if (var3.y >= var7) {
-                var5 = var0.getBlock(var4.up());
+                var5 = var0.getBlockState(var4.up()).getBlock();
             }
         }
 

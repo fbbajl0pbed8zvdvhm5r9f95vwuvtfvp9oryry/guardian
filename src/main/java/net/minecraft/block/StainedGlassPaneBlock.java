@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -15,46 +14,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
 public class StainedGlassPaneBlock extends PaneBlock {
-    protected static final List MODEL_VARIANTS = Lists.newArrayList(
-        "none", "n", "e", "s", "w", "ne", "es", "sw", "nw", "ns", "ew", "nse", "sew", "swn", "new", "nsew"
-    );
-    private static final List MODEL_DEFINITIONS = Lists.newArrayList(
-        "black_stained_glass_pane",
-        "red_stained_glass_pane",
-        "green_stained_glass_pane",
-        "brown_stained_glass_pane",
-        "blue_stained_glass_pane",
-        "purple_stained_glass_pane",
-        "cyan_stained_glass_pane",
-        "silver_stained_glass_pane",
-        "gray_stained_glass_pane",
-        "pink_stained_glass_pane",
-        "lime_stained_glass_pane",
-        "yellow_stained_glass_pane",
-        "light_blue_stained_glass_pane",
-        "magenta_stained_glass_pane",
-        "orange_stained_glass_pane",
-        "white_stained_glass_pane"
-    );
-    private static final EnumProperty COLOR = EnumProperty.of("color", DyeColor.class);
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getItemModelDefinitions(String var1) {
-        return MODEL_DEFINITIONS;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelDefinitions() {
-        return MODEL_DEFINITIONS;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelVariants(String var1) {
-        return MODEL_VARIANTS;
-    }
+    public static final EnumProperty COLOR = EnumProperty.of("color", DyeColor.class);
 
     public StainedGlassPaneBlock() {
         super(Material.GLASS, false);

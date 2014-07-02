@@ -1,5 +1,6 @@
 package net.minecraft.world.gen.structure;
 
+import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.item.Items;
@@ -7,7 +8,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.Direction;
 
 abstract class FortressPieces__FortressPiece extends StructurePiece {
-    protected static final LootEntry[] LOOT_ENTRIES = new LootEntry[]{
+    protected static final List LOOT_ENTRIES = Lists.newArrayList(
         new LootEntry(Items.DIAMOND, 0, 1, 3, 5),
         new LootEntry(Items.IRON_INGOT, 0, 1, 5, 5),
         new LootEntry(Items.GOLD_INGOT, 0, 1, 3, 15),
@@ -19,7 +20,7 @@ abstract class FortressPieces__FortressPiece extends StructurePiece {
         new LootEntry(Items.GOLDEN_HORSE_ARMOR, 0, 1, 1, 8),
         new LootEntry(Items.IRON_HORSE_ARMOR, 0, 1, 1, 5),
         new LootEntry(Items.DIAMOND_HORSE_ARMOR, 0, 1, 1, 3)
-    };
+    );
 
     public FortressPieces__FortressPiece() {
     }

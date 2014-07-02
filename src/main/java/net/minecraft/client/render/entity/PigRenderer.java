@@ -4,8 +4,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.layer.PigSaddleLayer;
 import net.minecraft.client.render.model.Model;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.mob.passive.animal.PigEntity;
+import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class PigRenderer extends MobRenderer {

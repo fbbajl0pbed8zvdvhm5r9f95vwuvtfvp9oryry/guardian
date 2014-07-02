@@ -14,7 +14,7 @@ public class GlowstoneClusterFeature extends Feature {
             return false;
         }
 
-        if (var1.getBlock(var3.up()) != Blocks.NETHERRACK) {
+        if (var1.getBlockState(var3.up()).getBlock() != Blocks.NETHERRACK) {
             return false;
         }
 
@@ -22,11 +22,11 @@ public class GlowstoneClusterFeature extends Feature {
 
         for (int var4 = 0; var4 < 1500; var4++) {
             BlockPos var5 = var3.add(var2.nextInt(8) - var2.nextInt(8), var2.nextInt(12), var2.nextInt(8) - var2.nextInt(8));
-            if (var1.getBlock(var5).getMaterial() == Material.AIR) {
+            if (var1.getBlockState(var5).getBlock().getMaterial() == Material.AIR) {
                 int var6 = 0;
 
                 for (Direction var10 : Direction.values()) {
-                    if (var1.getBlock(var5.offset(var10)) == Blocks.GLOWSTONE) {
+                    if (var1.getBlockState(var5.offset(var10)).getBlock() == Blocks.GLOWSTONE) {
                         var6++;
                     }
 

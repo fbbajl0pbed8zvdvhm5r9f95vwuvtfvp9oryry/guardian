@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.texture.TextureManager;
-import net.minecraft.client.resource.Identifier;
+import net.minecraft.resource.Identifier;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)

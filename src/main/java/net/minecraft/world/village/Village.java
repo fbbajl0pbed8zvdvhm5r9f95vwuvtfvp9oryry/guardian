@@ -88,7 +88,7 @@ public class Village {
         for (int var5 = var3; var5 < var3 + var1.getX(); var5++) {
             for (int var6 = var2.getY(); var6 < var2.getY() + var1.getY(); var6++) {
                 for (int var7 = var4; var7 < var4 + var1.getZ(); var7++) {
-                    if (this.world.getBlock(new BlockPos(var5, var6, var7)).isSolid()) {
+                    if (this.world.getBlockState(new BlockPos(var5, var6, var7)).getBlock().isSolid()) {
                         return false;
                     }
                 }
@@ -305,7 +305,7 @@ public class Village {
     }
 
     private boolean isWoodenDoor(BlockPos var1) {
-        return this.world.getBlock(var1) == Blocks.WOODEN_DOOR;
+        return this.world.getBlockState(var1).getBlock() == Blocks.WOODEN_DOOR;
     }
 
     private void updateCenterAndRadius() {

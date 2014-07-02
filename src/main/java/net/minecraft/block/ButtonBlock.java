@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -22,9 +21,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public abstract class ButtonBlock extends Block {
-    private static final List MODEL_VARIANTS = Lists.newArrayList(
-        "up", "down", "east", "west", "south", "north", "pressed_up", "pressed_down", "pressed_east", "pressed_west", "pressed_south", "pressed_north"
-    );
     public static final DirectionProperty FACING = DirectionProperty.of("facing");
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
     private final boolean wooden;
@@ -64,19 +60,13 @@ public abstract class ButtonBlock extends Block {
 
     @Override
     public boolean canBePlaced(World var1, BlockPos var2, Direction var3) {
-        return var1.getBlock(var2.offset(var3.getOpposite())).isSolid();
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelVariants(String var1) {
-        return MODEL_VARIANTS;
+        return var1.getBlockState(var2.offset(var3.getOpposite())).getBlock().isSolid();
     }
 
     @Override
     public boolean canBePlaced(World var1, BlockPos var2) {
         for (Direction var6 : Direction.values()) {
-            if (var1.getBlock(var2.offset(var6)).isSolid()) {
+            if (var1.getBlockState(var2.offset(var6)).getBlock().isSolid()) {
                 return true;
             }
         }
@@ -86,7 +76,7 @@ public abstract class ButtonBlock extends Block {
 
     @Override
     public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        return var1.getBlock(var2.offset(var3.getOpposite())).isSolid()
+        return var1.getBlockState(var2.offset(var3.getOpposite())).getBlock().isSolid()
             ? this.defaultState().set(FACING, var3)
             : this.defaultState().set(FACING, Direction.DOWN);
     }
@@ -95,7 +85,7 @@ public abstract class ButtonBlock extends Block {
     public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
         if (this.canSurviveOrBreak(var1, var2, var3)) {
             Direction var5 = (Direction)var3.get(FACING);
-            if (!var1.getBlock(var2.offset(var5.getOpposite())).isSolid()) {
+            if (!var1.getBlockState(var2.offset(var5.getOpposite())).getBlock().isSolid()) {
                 this.dropItems(var1, var2, var3, 0);
                 var1.removeBlock(var2);
             }

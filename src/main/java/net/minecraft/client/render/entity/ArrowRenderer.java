@@ -4,8 +4,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.projectile.ArrowEntity;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
@@ -24,7 +24,7 @@ public class ArrowRenderer extends EntityRenderer {
         GL11.glTranslatef((float)var2, (float)var4, (float)var6);
         GL11.glRotatef(var1.lastYaw + (var1.yaw - var1.lastYaw) * var9 - 90.0F, 0.0F, 1.0F, 0.0F);
         GL11.glRotatef(var1.lastPitch + (var1.pitch - var1.lastPitch) * var9, 0.0F, 0.0F, 1.0F);
-        Tesselator var10 = Tesselator.INSTANCE;
+        Tesselator var10 = Tesselator.getInstance();
         byte var11 = 0;
         float var12 = 0.0F;
         float var13 = 0.5F;

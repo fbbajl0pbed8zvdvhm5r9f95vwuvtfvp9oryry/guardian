@@ -9,6 +9,7 @@ import net.minecraft.nbt.SnbtParser;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
+import net.minecraft.server.command.source.CommandResults__Type;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 
@@ -56,11 +57,13 @@ public class GiveCommand extends AbstractCommand {
 
         if (var11 && var7.size <= 0) {
             var7.size = 1;
+            var1.addResult(CommandResults__Type.AFFECTED_ITEMS, var5);
             ItemEntity var12 = var3.dropItem(var7, false);
             if (var12 != null) {
                 var12.makeFakeItem();
             }
         } else {
+            var1.addResult(CommandResults__Type.AFFECTED_ITEMS, var5 - var7.size);
             ItemEntity var9 = var3.dropItem(var7, false);
             if (var9 != null) {
                 var9.setNoPickUpDelay();

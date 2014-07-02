@@ -1,6 +1,6 @@
 package net.minecraft.world.gen.structure;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -16,7 +16,7 @@ public class OceanMonumentStructure extends StructureFeature {
     private int spacing = 32;
     private int separation = 5;
     public static final List VALID_BIOMES = Arrays.asList(Biome.OCEAN, Biome.DEEP_OCEAN, Biome.RIVER, Biome.FROZEN_OCEAN, Biome.FROZEN_RIVER);
-    private static final List SPAWN_ENTRIES = new ArrayList();
+    private static final List SPAWN_ENTRIES = Lists.newArrayList();
 
     public OceanMonumentStructure() {
     }

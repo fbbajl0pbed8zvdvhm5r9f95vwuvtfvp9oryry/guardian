@@ -6,7 +6,7 @@ import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.resource.Identifier;
+import net.minecraft.resource.Identifier;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -53,7 +53,7 @@ public class GuiElement {
         float var6 = (var4 >> 16 & 0xFF) / 255.0F;
         float var7 = (var4 >> 8 & 0xFF) / 255.0F;
         float var8 = (var4 & 0xFF) / 255.0F;
-        Tesselator var9 = Tesselator.INSTANCE;
+        Tesselator var9 = Tesselator.getInstance();
         GlStateManager.enableBlend();
         GlStateManager.disableTexture();
         GlStateManager.blendFuncSeparate(770, 771, 1, 0);
@@ -82,7 +82,7 @@ public class GuiElement {
         GlStateManager.disableAlphaTest();
         GlStateManager.blendFuncSeparate(770, 771, 1, 0);
         GlStateManager.shadeModel(7425);
-        Tesselator var15 = Tesselator.INSTANCE;
+        Tesselator var15 = Tesselator.getInstance();
         var15.begin();
         var15.color(var8, var9, var10, var7);
         var15.vertex(var3, var2, this.drawOffset);
@@ -108,7 +108,7 @@ public class GuiElement {
     public void drawTexture(int var1, int var2, int var3, int var4, int var5, int var6) {
         float var7 = 0.00390625F;
         float var8 = 0.00390625F;
-        Tesselator var9 = Tesselator.INSTANCE;
+        Tesselator var9 = Tesselator.getInstance();
         var9.begin();
         var9.vertex(var1 + 0, var2 + var6, this.drawOffset, (var3 + 0) * var7, (var4 + var6) * var8);
         var9.vertex(var1 + var5, var2 + var6, this.drawOffset, (var3 + var5) * var7, (var4 + var6) * var8);
@@ -120,7 +120,7 @@ public class GuiElement {
     public void drawTexture(float var1, float var2, int var3, int var4, int var5, int var6) {
         float var7 = 0.00390625F;
         float var8 = 0.00390625F;
-        Tesselator var9 = Tesselator.INSTANCE;
+        Tesselator var9 = Tesselator.getInstance();
         var9.begin();
         var9.vertex(var1 + 0.0F, var2 + var6, this.drawOffset, (var3 + 0) * var7, (var4 + var6) * var8);
         var9.vertex(var1 + var5, var2 + var6, this.drawOffset, (var3 + var5) * var7, (var4 + var6) * var8);
@@ -130,7 +130,7 @@ public class GuiElement {
     }
 
     public void drawSprite(int var1, int var2, TextureAtlasSprite var3, int var4, int var5) {
-        Tesselator var6 = Tesselator.INSTANCE;
+        Tesselator var6 = Tesselator.getInstance();
         var6.begin();
         var6.vertex(var1 + 0, var2 + var5, this.drawOffset, var3.getUMin(), var3.getVMax());
         var6.vertex(var1 + var4, var2 + var5, this.drawOffset, var3.getUMax(), var3.getVMax());
@@ -142,7 +142,7 @@ public class GuiElement {
     public static void drawTexture(int var0, int var1, float var2, float var3, int var4, int var5, float var6, float var7) {
         float var8 = 1.0F / var6;
         float var9 = 1.0F / var7;
-        Tesselator var10 = Tesselator.INSTANCE;
+        Tesselator var10 = Tesselator.getInstance();
         var10.begin();
         var10.vertex(var0, var1 + var5, 0.0, var2 * var8, (var3 + var5) * var9);
         var10.vertex(var0 + var4, var1 + var5, 0.0, (var2 + var4) * var8, (var3 + var5) * var9);
@@ -154,7 +154,7 @@ public class GuiElement {
     public static void drawTexture(int var0, int var1, float var2, float var3, int var4, int var5, int var6, int var7, float var8, float var9) {
         float var10 = 1.0F / var8;
         float var11 = 1.0F / var9;
-        Tesselator var12 = Tesselator.INSTANCE;
+        Tesselator var12 = Tesselator.getInstance();
         var12.begin();
         var12.vertex(var0, var1 + var7, 0.0, var2 * var10, (var3 + var5) * var11);
         var12.vertex(var0 + var6, var1 + var7, 0.0, (var2 + var4) * var10, (var3 + var5) * var11);

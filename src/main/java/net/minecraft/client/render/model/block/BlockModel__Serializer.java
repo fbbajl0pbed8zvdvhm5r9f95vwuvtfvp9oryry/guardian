@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.resource.Identifier;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.JsonUtils;
 import org.apache.commons.lang3.StringUtils;
 

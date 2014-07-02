@@ -30,7 +30,7 @@ public class RealmsServerPinger {
             var3.setListener(new RealmsServerPinger__3352951(this, var1, var3));
 
             try {
-                var3.send(new HandshakeC2SPacket(25, var2.getAddress(), var2.getPort(), NetworkProtocol.STATUS));
+                var3.send(new HandshakeC2SPacket(26, var2.getAddress(), var2.getPort(), NetworkProtocol.STATUS));
                 var3.send(new ServerStatusC2SPacket());
             } catch (Throwable var5) {
                 LOGGER.error(var5);

@@ -57,6 +57,7 @@ import net.minecraft.world.NaturalSpawner;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
+import net.minecraft.world.WorldSettings__GameMode;
 import net.minecraft.world.biome.Biome__SpawnEntry;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.chunk.ChunkSource;
@@ -95,7 +96,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
         new ServerWorld__BlockEventQueue(null), new ServerWorld__BlockEventQueue(null)
     };
     private int nextBlockEventQueueIndex;
-    private static final LootEntry[] BONUS_CHEST_LOOT_ENTRIES = new LootEntry[]{
+    private static final List BONUS_CHEST_LOOT_ENTRIES = Lists.newArrayList(
         new LootEntry(Items.STICK, 0, 1, 3, 10),
         new LootEntry(Item.byBlock(Blocks.PLANKS), 0, 1, 3, 10),
         new LootEntry(Item.byBlock(Blocks.LOG), 0, 1, 3, 10),
@@ -106,7 +107,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
         new LootEntry(Items.APPLE, 0, 2, 3, 5),
         new LootEntry(Items.BREAD, 0, 2, 3, 3),
         new LootEntry(Item.byBlock(Blocks.LOG2), 0, 1, 3, 10)
-    };
+    );
     private List scheduledTicksThisTick = Lists.newArrayList();
 
     public ServerWorld(MinecraftServer var1, WorldStorage var2, WorldData var3, int var4, Profiler var5) {
@@ -291,8 +292,8 @@ public class ServerWorld extends World implements BlockableEventLoop {
     protected void tickChunks() {
         super.tickChunks();
         if (this.data.getGeneratorType() == WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
-            for (ChunkPos var21 : this.tickingChunks) {
-                this.getChunkAt(var21.x, var21.z).tick(false);
+            for (ChunkPos var22 : this.tickingChunks) {
+                this.getChunkAt(var22.x, var22.z).tick(false);
             }
         } else {
             int var1 = 0;
@@ -319,28 +320,28 @@ public class ServerWorld extends World implements BlockableEventLoop {
                 this.profiler.swap("iceandsnow");
                 if (this.random.nextInt(16) == 0) {
                     this.randomTickLCG = this.randomTickLCG * 3 + 1013904223;
-                    int var22 = this.randomTickLCG >> 2;
-                    BlockPos var24 = this.getPrecipitationHeight(new BlockPos(var5 + (var22 & 15), 0, var6 + (var22 >> 8 & 15)));
-                    BlockPos var10 = var24.down();
+                    int var23 = this.randomTickLCG >> 2;
+                    BlockPos var25 = this.getPrecipitationHeight(new BlockPos(var5 + (var23 & 15), 0, var6 + (var23 >> 8 & 15)));
+                    BlockPos var10 = var25.down();
                     if (this.canFreezeNaturally(var10)) {
                         this.setBlock(var10, Blocks.ICE);
                     }
 
-                    if (this.isRaining() && this.canSnowFall(var24, true)) {
-                        this.setBlock(var24, Blocks.SNOW_LAYER);
+                    if (this.isRaining() && this.canSnowFall(var25, true)) {
+                        this.setBlock(var25, Blocks.SNOW_LAYER);
                     }
 
                     if (this.isRaining() && this.getBiome(var10).isRainy()) {
-                        this.getBlock(var10).randomPrecipitationTick(this, var10);
+                        this.getBlockState(var10).getBlock().randomPrecipitationTick(this, var10);
                     }
                 }
 
                 this.profiler.swap("tickBlocks");
-                int var23 = this.getGameRules().getInt("randomTickSpeed");
-                if (var23 > 0) {
+                int var24 = this.getGameRules().getInt("randomTickSpeed");
+                if (var24 > 0) {
                     for (WorldChunkSection var12 : var7.getSections()) {
                         if (var12 != null && var12.hasRandomTickingBlocks()) {
-                            for (int var13 = 0; var13 < var23; var13++) {
+                            for (int var13 = 0; var13 < var24; var13++) {
                                 this.randomTickLCG = this.randomTickLCG * 3 + 1013904223;
                                 int var14 = this.randomTickLCG >> 2;
                                 int var15 = var14 & 15;
@@ -348,10 +349,11 @@ public class ServerWorld extends World implements BlockableEventLoop {
                                 int var17 = var14 >> 16 & 15;
                                 var2++;
                                 BlockPos var18 = new BlockPos(var15 + var5, var17 + var12.getOffsetY(), var16 + var6);
-                                BlockState var19 = var12.getBlock(var15, var17, var16).getStateFromMetadata(var12.getBlockMetadata(var15, var17, var16));
-                                if (var19.getBlock().ticksRandomly()) {
+                                BlockState var19 = var12.getBlockState(var15, var17, var16);
+                                Block var20 = var19.getBlock();
+                                if (var20.ticksRandomly()) {
                                     var1++;
-                                    var19.getBlock().randomTick(this, var18, var19, this.random);
+                                    var20.randomTick(this, var18, var19, this.random);
                                 }
                             }
                         }
@@ -594,6 +596,10 @@ public class ServerWorld extends World implements BlockableEventLoop {
         if (!this.data.isInitialized()) {
             try {
                 this.initSpawnPoint(var1);
+                if (this.data.getGeneratorType() == WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
+                    this.initDebugWorld();
+                }
+
                 super.init(var1);
             } catch (Throwable var6) {
                 CrashReport var3 = CrashReport.of(var6, "Exception initializing level");
@@ -608,6 +614,19 @@ public class ServerWorld extends World implements BlockableEventLoop {
 
             this.data.setInitialized(true);
         }
+    }
+
+    private void initDebugWorld() {
+        this.data.setAllowStructures(false);
+        this.data.setAllowCommands(true);
+        this.data.setRaining(false);
+        this.data.setThundering(false);
+        this.data.setClearWeatherTime(1000000000);
+        this.data.setTimeOfDay(6000L);
+        this.data.setDefaultGameMode(WorldSettings__GameMode.SPECTATOR);
+        this.data.setDifficulty(Difficulty.PEACEFUL);
+        this.data.setDifficultyLocked(true);
+        this.getGameRules().set("doDaylightCycle", "false");
     }
 
     private void initSpawnPoint(WorldSettings var1) {

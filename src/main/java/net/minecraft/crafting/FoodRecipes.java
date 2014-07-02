@@ -9,6 +9,38 @@ public class FoodRecipes {
     public void register(CraftingManager var1) {
         var1.registerShapeless(new ItemStack(Items.MUSHROOM_STEW), Blocks.BROWN_MUSHROOM, Blocks.RED_MUSHROOM, Items.BOWL);
         var1.registerShaped(new ItemStack(Items.COOKIE, 8), "#X#", 'X', new ItemStack(Items.DYE, 1, DyeColor.BROWN.getMetadata()), '#', Items.WHEAT);
+        var1.registerShaped(
+            new ItemStack(Items.RABBIT_STEW),
+            " R ",
+            "CPM",
+            " B ",
+            'R',
+            new ItemStack(Items.COOKED_RABBIT),
+            'C',
+            Items.CARROT,
+            'P',
+            Items.BAKED_POTATO,
+            'M',
+            Blocks.BROWN_MUSHROOM,
+            'B',
+            Items.BOWL
+        );
+        var1.registerShaped(
+            new ItemStack(Items.RABBIT_STEW),
+            " R ",
+            "CPD",
+            " B ",
+            'R',
+            new ItemStack(Items.COOKED_RABBIT),
+            'C',
+            Items.CARROT,
+            'P',
+            Items.BAKED_POTATO,
+            'D',
+            Blocks.RED_MUSHROOM,
+            'B',
+            Items.BOWL
+        );
         var1.registerShaped(new ItemStack(Blocks.MELON_BLOCK), "MMM", "MMM", "MMM", 'M', Items.MELON);
         var1.registerShaped(new ItemStack(Items.MELON_SEEDS), "M", 'M', Items.MELON);
         var1.registerShaped(new ItemStack(Items.PUMPKIN_SEEDS, 4), "M", 'M', Blocks.PUMPKIN);

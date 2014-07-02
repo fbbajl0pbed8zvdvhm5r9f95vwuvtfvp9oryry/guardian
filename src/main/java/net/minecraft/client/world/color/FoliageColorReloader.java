@@ -4,9 +4,9 @@ import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.texture.TextureUtil;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.client.resource.manager.ResourceReloadListener;
+import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class FoliageColorReloader implements ResourceReloadListener {

@@ -16,6 +16,7 @@ import net.minecraft.item.FishItem__Type;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.WeightedPicker;
@@ -194,7 +195,7 @@ public class FishingBobberEntity extends Entity {
             }
 
             if (this.inGround) {
-                if (this.world.getBlock(new BlockPos(this.blockX, this.blockY, this.blockZ)) == this.inBlock) {
+                if (this.world.getBlockState(new BlockPos(this.blockX, this.blockY, this.blockZ)).getBlock() == this.inBlock) {
                     this.inBlockTicks++;
                     if (this.inBlockTicks == 1200) {
                         this.remove();
@@ -421,8 +422,8 @@ public class FishingBobberEntity extends Entity {
         var1.putShort("xTile", (short)this.blockX);
         var1.putShort("yTile", (short)this.blockY);
         var1.putShort("zTile", (short)this.blockZ);
-        String var2 = Block.REGISTRY.getKey(this.inBlock);
-        var1.putString("inTile", var2 == null ? "" : var2);
+        Identifier var2 = (Identifier)Block.REGISTRY.getKey(this.inBlock);
+        var1.putString("inTile", var2 == null ? "" : var2.toString());
         var1.putByte("shake", (byte)this.shake);
         var1.putByte("inGround", (byte)(this.inGround ? 1 : 0));
     }

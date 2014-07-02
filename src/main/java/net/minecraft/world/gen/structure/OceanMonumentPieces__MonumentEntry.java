@@ -14,25 +14,25 @@ public class OceanMonumentPieces__MonumentEntry extends OceanMonumentPieces__Oce
 
     @Override
     public boolean postProcess(World var1, Random var2, StructureBox var3) {
-        this.fillWithOutline(var1, var3, 0, 3, 0, 2, 3, 7, PRISMARINE, BASE_LIGHT, PRISMARINE, BASE_LIGHT, false);
-        this.fillWithOutline(var1, var3, 5, 3, 0, 7, 3, 7, PRISMARINE, BASE_LIGHT, PRISMARINE, BASE_LIGHT, false);
-        this.fillWithOutline(var1, var3, 0, 2, 0, 1, 2, 7, PRISMARINE, BASE_LIGHT, PRISMARINE, BASE_LIGHT, false);
-        this.fillWithOutline(var1, var3, 6, 2, 0, 7, 2, 7, PRISMARINE, BASE_LIGHT, PRISMARINE, BASE_LIGHT, false);
-        this.fillWithOutline(var1, var3, 0, 1, 0, 0, 1, 7, PRISMARINE, BASE_LIGHT, PRISMARINE, BASE_LIGHT, false);
-        this.fillWithOutline(var1, var3, 7, 1, 0, 7, 1, 7, PRISMARINE, BASE_LIGHT, PRISMARINE, BASE_LIGHT, false);
-        this.fillWithOutline(var1, var3, 0, 1, 7, 7, 3, 7, PRISMARINE, BASE_LIGHT, PRISMARINE, BASE_LIGHT, false);
-        this.fillWithOutline(var1, var3, 1, 1, 0, 2, 3, 0, PRISMARINE, BASE_LIGHT, PRISMARINE, BASE_LIGHT, false);
-        this.fillWithOutline(var1, var3, 5, 1, 0, 6, 3, 0, PRISMARINE, BASE_LIGHT, PRISMARINE, BASE_LIGHT, false);
+        this.fillWithOutline(var1, var3, 0, 3, 0, 2, 3, 7, BASE_LIGHT, BASE_LIGHT, false);
+        this.fillWithOutline(var1, var3, 5, 3, 0, 7, 3, 7, BASE_LIGHT, BASE_LIGHT, false);
+        this.fillWithOutline(var1, var3, 0, 2, 0, 1, 2, 7, BASE_LIGHT, BASE_LIGHT, false);
+        this.fillWithOutline(var1, var3, 6, 2, 0, 7, 2, 7, BASE_LIGHT, BASE_LIGHT, false);
+        this.fillWithOutline(var1, var3, 0, 1, 0, 0, 1, 7, BASE_LIGHT, BASE_LIGHT, false);
+        this.fillWithOutline(var1, var3, 7, 1, 0, 7, 1, 7, BASE_LIGHT, BASE_LIGHT, false);
+        this.fillWithOutline(var1, var3, 0, 1, 7, 7, 3, 7, BASE_LIGHT, BASE_LIGHT, false);
+        this.fillWithOutline(var1, var3, 1, 1, 0, 2, 3, 0, BASE_LIGHT, BASE_LIGHT, false);
+        this.fillWithOutline(var1, var3, 5, 1, 0, 6, 3, 0, BASE_LIGHT, BASE_LIGHT, false);
         if (this.pieceDefinition.hasEntrance[Direction.NORTH.getId()]) {
-            this.fillWithOutline(var1, var3, 3, 1, 7, 4, 2, 7, FILLER, 0, FILLER, 0, false);
+            this.fillWithOutline(var1, var3, 3, 1, 7, 4, 2, 7, FILLER, FILLER, false);
         }
 
         if (this.pieceDefinition.hasEntrance[Direction.WEST.getId()]) {
-            this.fillWithOutline(var1, var3, 0, 1, 3, 1, 2, 4, FILLER, 0, FILLER, 0, false);
+            this.fillWithOutline(var1, var3, 0, 1, 3, 1, 2, 4, FILLER, FILLER, false);
         }
 
         if (this.pieceDefinition.hasEntrance[Direction.EAST.getId()]) {
-            this.fillWithOutline(var1, var3, 6, 1, 3, 7, 2, 4, FILLER, 0, FILLER, 0, false);
+            this.fillWithOutline(var1, var3, 6, 1, 3, 7, 2, 4, FILLER, FILLER, false);
         }
 
         return true;

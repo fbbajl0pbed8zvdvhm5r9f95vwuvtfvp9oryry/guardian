@@ -2,6 +2,7 @@ package net.minecraft.block.state;
 
 import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableTable;
 import com.google.common.collect.Table;
 import java.util.Collection;
 import java.util.Collections;
@@ -12,7 +13,7 @@ import net.minecraft.block.state.property.Property;
 class StateDefinition__BlockStateImpl extends AbstractBlockState {
     private final Block block;
     private final ImmutableMap values;
-    private final Table neighbors = HashBasedTable.create();
+    private Table neighbors = HashBasedTable.create();
 
     private StateDefinition__BlockStateImpl(Block var1, Map var2) {
         this.block = var1;
@@ -42,7 +43,7 @@ class StateDefinition__BlockStateImpl extends AbstractBlockState {
                 "Cannot set property " + var1 + " to " + var2 + " on block " + Block.REGISTRY.getKey(this.block) + ", it is not an allowed value"
             );
         } else {
-            return this.get(var1) == var2 ? this : (BlockState)this.neighbors.get(var1, var2);
+            return this.values.get(var1) == var2 ? this : (BlockState)this.neighbors.get(var1, var2);
         }
     }
 
@@ -58,6 +59,10 @@ class StateDefinition__BlockStateImpl extends AbstractBlockState {
 
     private void addNeighbor(Property var1, Comparable var2, BlockState var3) {
         this.neighbors.put(var1, var2, var3);
+    }
+
+    private void lockNeighbors() {
+        this.neighbors = ImmutableTable.copyOf(this.neighbors);
     }
 
     @Override

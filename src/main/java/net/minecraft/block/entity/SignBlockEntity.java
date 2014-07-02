@@ -9,6 +9,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.SignUpdateS2CPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
+import net.minecraft.server.command.source.CommandResults;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.ClickEvent__Action;
 import net.minecraft.text.LiteralText;
@@ -22,6 +23,7 @@ public class SignBlockEntity extends BlockEntity {
     public int currentRow = -1;
     private boolean editable = true;
     private PlayerEntity player;
+    private final CommandResults commandResults = new CommandResults();
 
     @Override
     public void writeNbt(NbtCompound var1) {
@@ -31,6 +33,8 @@ public class SignBlockEntity extends BlockEntity {
             String var3 = Text__Serializer.toJson(this.lines[var2]);
             var1.putString("Text" + (var2 + 1), var3);
         }
+
+        this.commandResults.writeNbt(var1);
     }
 
     @Override
@@ -54,6 +58,8 @@ public class SignBlockEntity extends BlockEntity {
                 this.lines[var3] = new LiteralText(var4);
             }
         }
+
+        this.commandResults.readNbt(var1);
     }
 
     @Override

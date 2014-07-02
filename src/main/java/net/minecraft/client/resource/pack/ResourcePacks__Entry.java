@@ -8,8 +8,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.texture.TextureManager;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.metadata.ResourcePackMetadata;
+import net.minecraft.resource.Identifier;
 import net.minecraft.text.Formatting;
 import org.apache.commons.io.IOUtils;
 

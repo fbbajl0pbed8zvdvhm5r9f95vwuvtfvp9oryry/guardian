@@ -7,6 +7,7 @@ import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.SnbtParser;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
+import net.minecraft.server.command.source.CommandResults__Type;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.TranslatableText;
@@ -52,6 +53,7 @@ public class ClearCommand extends AbstractCommand {
             var3.use();
         }
 
+        var1.addResult(CommandResults__Type.AFFECTED_ITEMS, var8);
         if (var8 == 0) {
             throw new CommandException("commands.clear.failure", var3.getName());
         }

@@ -10,7 +10,7 @@ import net.minecraft.client.render.TextRenderUtils;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.model.block.entity.SignModel;
 import net.minecraft.client.render.platform.GlStateManager;
-import net.minecraft.client.resource.Identifier;
+import net.minecraft.resource.Identifier;
 import net.minecraft.text.Text;
 import org.lwjgl.opengl.GL11;
 

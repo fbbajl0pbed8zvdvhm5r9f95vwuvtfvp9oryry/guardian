@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -25,17 +24,10 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class CauldronBlock extends Block {
-    private static final List MODEL_VARIANTS = Lists.newArrayList("empty", "level1", "level2", "level3");
     private static final IntegerProperty LEVEL = IntegerProperty.of("level", 0, 3);
 
     public CauldronBlock() {
         super(Material.IRON);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelVariants(String var1) {
-        return MODEL_VARIANTS;
     }
 
     @Override
@@ -154,15 +146,15 @@ public class CauldronBlock extends Block {
         return Items.CAULDRON;
     }
 
-    @Override
-    public boolean isAnalogSignalSource() {
-        return true;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public Item getPickItem(World var1, BlockPos var2) {
         return Items.CAULDRON;
+    }
+
+    @Override
+    public boolean isAnalogSignalSource() {
+        return true;
     }
 
     @Override

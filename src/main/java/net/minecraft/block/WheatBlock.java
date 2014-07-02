@@ -1,7 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
-import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -16,9 +14,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class WheatBlock extends PlantBlock implements Fertilizable {
-    private static final List MODEL_VARIANTS = Lists.newArrayList(
-        "growth_stage0", "growth_stage1", "growth_stage2", "growth_stage3", "growth_stage4", "growth_stage5", "growth_stage6", "grown"
-    );
     protected static final IntegerProperty AGE = IntegerProperty.of("age", 0, 7);
 
     protected WheatBlock() {
@@ -61,14 +56,14 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
 
     private float getGrowthSpeed(World var1, BlockPos var2) {
         float var3 = 1.0F;
-        Block var4 = var1.getBlock(var2.north());
-        Block var5 = var1.getBlock(var2.south());
-        Block var6 = var1.getBlock(var2.west());
-        Block var7 = var1.getBlock(var2.east());
-        Block var8 = var1.getBlock(var2.west().north());
-        Block var9 = var1.getBlock(var2.east().north());
-        Block var10 = var1.getBlock(var2.east().south());
-        Block var11 = var1.getBlock(var2.west().south());
+        Block var4 = var1.getBlockState(var2.north()).getBlock();
+        Block var5 = var1.getBlockState(var2.south()).getBlock();
+        Block var6 = var1.getBlockState(var2.west()).getBlock();
+        Block var7 = var1.getBlockState(var2.east()).getBlock();
+        Block var8 = var1.getBlockState(var2.west().north()).getBlock();
+        Block var9 = var1.getBlockState(var2.east().north()).getBlock();
+        Block var10 = var1.getBlockState(var2.east().south()).getBlock();
+        Block var11 = var1.getBlockState(var2.west().south()).getBlock();
         boolean var12 = var6 == this || var7 == this;
         boolean var13 = var4 == this || var5 == this;
         boolean var14 = var8 == this || var9 == this || var10 == this || var11 == this;
@@ -77,7 +72,7 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
             for (int var16 = -1; var16 <= 1; var16++) {
                 float var17 = 0.0F;
                 BlockPos var18 = var2.add(var15, -1, var16);
-                if (var1.getBlock(var18) == Blocks.FARMLAND) {
+                if (var1.getBlockState(var18).getBlock() == Blocks.FARMLAND) {
                     var17 = 1.0F;
                     if (var1.getBlockMetadata(var18) > 0) {
                         var17 = 3.0F;
@@ -101,13 +96,7 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
 
     @Override
     public boolean canSurvive(World var1, BlockPos var2, BlockState var3) {
-        return (var1.getActualLight(var2) >= 8 || var1.hasSkyAccess(var2)) && this.canBePlacedOn(var1.getBlock(var2.down()));
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelVariants(String var1) {
-        return MODEL_VARIANTS;
+        return (var1.getActualLight(var2) >= 8 || var1.hasSkyAccess(var2)) && this.canBePlacedOn(var1.getBlockState(var2.down()).getBlock());
     }
 
     protected Item getSeedItem() {

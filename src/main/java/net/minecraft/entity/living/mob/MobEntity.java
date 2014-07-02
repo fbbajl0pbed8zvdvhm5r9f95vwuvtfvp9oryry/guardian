@@ -51,7 +51,7 @@ public abstract class MobEntity extends LivingEntity {
     protected int xpDrop;
     private LookControl lookControl;
     protected MovementControl movementControl;
-    private JumpControl jumpControl;
+    protected JumpControl jumpControl;
     private BodyControl bodyControl;
     protected PathNavigation entityNavigation;
     protected final GoalSelector goalSelector;

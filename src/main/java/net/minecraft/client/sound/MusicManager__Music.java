@@ -2,7 +2,7 @@ package net.minecraft.client.sound;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.resource.Identifier;
+import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 public enum MusicManager__Music {

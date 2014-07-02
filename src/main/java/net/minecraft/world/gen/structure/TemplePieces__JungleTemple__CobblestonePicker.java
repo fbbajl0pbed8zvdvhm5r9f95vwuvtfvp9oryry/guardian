@@ -10,9 +10,9 @@ class TemplePieces__JungleTemple__CobblestonePicker extends StructurePiece__Bloc
     @Override
     public void pick(Random var1, int var2, int var3, int var4, boolean var5) {
         if (var1.nextFloat() < 0.4F) {
-            this.block = Blocks.COBBLESTONE;
+            this.state = Blocks.COBBLESTONE.defaultState();
         } else {
-            this.block = Blocks.MOSSY_COBBLESTONE;
+            this.state = Blocks.MOSSY_COBBLESTONE.defaultState();
         }
     }
 }

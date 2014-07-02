@@ -3,8 +3,8 @@ package net.minecraft.client.network;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture.Type;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.skin.SkinManager__SkinTextureCallback;
+import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 class PlayerInfo__7479725 implements SkinManager__SkinTextureCallback {

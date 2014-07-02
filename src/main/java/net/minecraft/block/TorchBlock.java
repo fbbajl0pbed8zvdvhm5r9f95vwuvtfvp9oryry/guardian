@@ -1,7 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
-import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -45,18 +43,12 @@ public class TorchBlock extends Block {
         return false;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelVariants(String var1) {
-        return Lists.newArrayList("standing", "wall_n", "wall_s", "wall_e", "wall_w");
-    }
-
     private boolean canSitOnTop(World var1, BlockPos var2) {
         if (World.hasSolidTop(var1, var2)) {
             return true;
         }
 
-        Block var3 = var1.getBlock(var2);
+        Block var3 = var1.getBlockState(var2).getBlock();
         return var3 == Blocks.FENCE
             || var3 == Blocks.NETHER_BRICK_FENCE
             || var3 == Blocks.GLASS
@@ -84,9 +76,9 @@ public class TorchBlock extends Block {
         if ((!var3.getAxis().isHorizontal() || !var1.isSolidBlockingCube(var2.offset(var3.getOpposite()), true))
             && (var3 != Direction.UP || !this.canSitOnTop(var1, var2.offset(var3.getOpposite())))) {
             if (var3 == Direction.DOWN) {
-                for (Direction var12 : Direction__Plane.HORIZONTAL.get()) {
-                    if (var1.isSolidBlockingCube(var2.offset(var12.getOpposite()), true)) {
-                        return this.defaultState().set(FACING, var12);
+                for (Direction var10 : Direction__Plane.HORIZONTAL) {
+                    if (var1.isSolidBlockingCube(var2.offset(var10.getOpposite()), true)) {
+                        return this.defaultState().set(FACING, var10);
                     }
                 }
             }
@@ -131,7 +123,7 @@ public class TorchBlock extends Block {
 
     protected boolean canSurviveOrBreak(World var1, BlockPos var2, BlockState var3) {
         if (!this.canBePlaced(var1, var2)) {
-            if (var1.getBlock(var2) == this) {
+            if (var1.getBlockState(var2).getBlock() == this) {
                 this.dropItems(var1, var2, var3, 0);
                 var1.removeBlock(var2);
             }

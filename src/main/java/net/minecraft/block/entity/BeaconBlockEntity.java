@@ -92,7 +92,7 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Inventory
 
                 for (int var8 = var2 - var5; var8 <= var2 + var5 && var7; var8++) {
                     for (int var9 = var4 - var5; var9 <= var4 + var5; var9++) {
-                        Block var10 = this.world.getBlock(new BlockPos(var8, var6, var9));
+                        Block var10 = this.world.getBlockState(new BlockPos(var8, var6, var9)).getBlock();
                         if (var10 != Blocks.EMERALD_BLOCK && var10 != Blocks.GOLD_BLOCK && var10 != Blocks.DIAMOND_BLOCK && var10 != Blocks.IRON_BLOCK) {
                             var7 = false;
                             break;

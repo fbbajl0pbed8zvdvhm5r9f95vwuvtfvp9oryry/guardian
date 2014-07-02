@@ -65,7 +65,7 @@ class SpreadPlayersCommand__Pile {
 
         while (var2.getY() > 0) {
             var2 = var2.down();
-            if (var1.getBlock(var2).getMaterial() != Material.AIR) {
+            if (var1.getBlockState(var2).getBlock().getMaterial() != Material.AIR) {
                 return var2.getY() + 1;
             }
         }
@@ -78,7 +78,7 @@ class SpreadPlayersCommand__Pile {
 
         while (var2.getY() > 0) {
             var2 = var2.down();
-            Material var3 = var1.getBlock(var2).getMaterial();
+            Material var3 = var1.getBlockState(var2).getBlock().getMaterial();
             if (var3 != Material.AIR) {
                 return !var3.isLiquid() && var3 != Material.FIRE;
             }

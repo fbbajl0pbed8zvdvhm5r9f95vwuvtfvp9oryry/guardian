@@ -1245,7 +1245,7 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
             float var5 = 180.0F;
             GlStateManager.disableLighting();
             GlStateManager.disableFog();
-            Tesselator var6 = Tesselator.INSTANCE;
+            Tesselator var6 = Tesselator.getInstance();
             this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             float var7 = 32.0F;

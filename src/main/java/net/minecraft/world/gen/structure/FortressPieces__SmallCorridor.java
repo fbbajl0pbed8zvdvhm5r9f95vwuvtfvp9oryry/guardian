@@ -30,19 +30,19 @@ public class FortressPieces__SmallCorridor extends FortressPieces__FortressPiece
 
     @Override
     public boolean postProcess(World var1, Random var2, StructureBox var3) {
-        this.fillWithOutline(var1, var3, 0, 0, 0, 4, 1, 4, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
-        this.fillWithOutline(var1, var3, 0, 2, 0, 4, 5, 4, Blocks.AIR, Blocks.AIR, false);
-        this.fillWithOutline(var1, var3, 0, 2, 0, 0, 5, 4, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
-        this.fillWithOutline(var1, var3, 4, 2, 0, 4, 5, 4, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
-        this.fillWithOutline(var1, var3, 0, 3, 1, 0, 4, 1, Blocks.NETHER_BRICK_FENCE, Blocks.NETHER_BRICK_FENCE, false);
-        this.fillWithOutline(var1, var3, 0, 3, 3, 0, 4, 3, Blocks.NETHER_BRICK_FENCE, Blocks.NETHER_BRICK_FENCE, false);
-        this.fillWithOutline(var1, var3, 4, 3, 1, 4, 4, 1, Blocks.NETHER_BRICK_FENCE, Blocks.NETHER_BRICK_FENCE, false);
-        this.fillWithOutline(var1, var3, 4, 3, 3, 4, 4, 3, Blocks.NETHER_BRICK_FENCE, Blocks.NETHER_BRICK_FENCE, false);
-        this.fillWithOutline(var1, var3, 0, 6, 0, 4, 6, 4, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
+        this.fillWithOutline(var1, var3, 0, 0, 0, 4, 1, 4, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
+        this.fillWithOutline(var1, var3, 0, 2, 0, 4, 5, 4, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
+        this.fillWithOutline(var1, var3, 0, 2, 0, 0, 5, 4, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
+        this.fillWithOutline(var1, var3, 4, 2, 0, 4, 5, 4, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
+        this.fillWithOutline(var1, var3, 0, 3, 1, 0, 4, 1, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false);
+        this.fillWithOutline(var1, var3, 0, 3, 3, 0, 4, 3, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false);
+        this.fillWithOutline(var1, var3, 4, 3, 1, 4, 4, 1, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false);
+        this.fillWithOutline(var1, var3, 4, 3, 3, 4, 4, 3, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false);
+        this.fillWithOutline(var1, var3, 0, 6, 0, 4, 6, 4, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
 
         for (int var4 = 0; var4 <= 4; var4++) {
             for (int var5 = 0; var5 <= 4; var5++) {
-                this.fillColumnDown(var1, Blocks.NETHER_BRICKS, 0, var4, -1, var5, var3);
+                this.fillColumnDown(var1, Blocks.NETHER_BRICKS.defaultState(), var4, -1, var5, var3);
             }
         }
 

@@ -177,7 +177,7 @@ public abstract class RealmsListWidget {
         this.setScrollAmount();
         GlStateManager.disableLighting();
         GlStateManager.disableFog();
-        Tesselator var17 = Tesselator.INSTANCE;
+        Tesselator var17 = Tesselator.getInstance();
         this.minecraft.getTextureManager().bind(GuiElement.BACKGROUND_LOCATION);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         float var18 = 32.0F;
@@ -306,7 +306,7 @@ public abstract class RealmsListWidget {
     }
 
     private void method_11015(int var1, int var2, int var3, int var4) {
-        Tesselator var5 = Tesselator.INSTANCE;
+        Tesselator var5 = Tesselator.getInstance();
         this.minecraft.getTextureManager().bind(GuiElement.BACKGROUND_LOCATION);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         float var6 = 32.0F;

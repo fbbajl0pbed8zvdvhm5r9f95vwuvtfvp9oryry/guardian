@@ -210,56 +210,53 @@ public class OverworldGeneratorOptionsWidget extends EntryListWidget {
     public void keyPressed(char var1, int var2) {
         if (this.selected instanceof TextFieldWidget) {
             TextFieldWidget var3 = (TextFieldWidget)this.selected;
-            switch (var1) {
-                case '\u0016':
-                    String var14 = Screen.getClipboard();
-                    String[] var15 = var14.split(";");
-                    int var16 = this.textFields.indexOf(this.selected);
-                    int var7 = var16;
-
-                    for (String var11 : var15) {
-                        ((TextFieldWidget)this.textFields.get(var7)).setText(var11);
-                        if (var7 == this.textFields.size() - 1) {
-                            var7 = 0;
+            if (var1 != 22) {
+                if (var2 == 15) {
+                    var3.setFocused(false);
+                    int var13 = this.textFields.indexOf(this.selected);
+                    if (Screen.isShiftDown()) {
+                        if (var13 == 0) {
+                            var13 = this.textFields.size() - 1;
                         } else {
-                            var7++;
+                            var13--;
                         }
-
-                        if (var7 == var16) {
-                            break;
-                        }
-                    }
-
-                    return;
-                default:
-                    if (var2 == 15) {
-                        var3.setFocused(false);
-                        int var4 = this.textFields.indexOf(this.selected);
-                        if (Screen.isShiftDown()) {
-                            if (var4 == 0) {
-                                var4 = this.textFields.size() - 1;
-                            } else {
-                                var4--;
-                            }
-                        } else if (var4 == this.textFields.size() - 1) {
-                            var4 = 0;
-                        } else {
-                            var4++;
-                        }
-
-                        this.selected = (GuiElement)this.textFields.get(var4);
-                        var3 = (TextFieldWidget)this.selected;
-                        var3.setFocused(true);
-                        int var5 = var3.y + this.entryHeight;
-                        int var6 = var3.y;
-                        if (var5 > this.maxY) {
-                            this.scrollAmount = this.scrollAmount + (var5 - this.maxY);
-                        } else if (var6 < this.minY) {
-                            this.scrollAmount = var6;
-                        }
+                    } else if (var13 == this.textFields.size() - 1) {
+                        var13 = 0;
                     } else {
-                        var3.keyPressed(var1, var2);
+                        var13++;
                     }
+
+                    this.selected = (GuiElement)this.textFields.get(var13);
+                    var3 = (TextFieldWidget)this.selected;
+                    var3.setFocused(true);
+                    int var15 = var3.y + this.entryHeight;
+                    int var16 = var3.y;
+                    if (var15 > this.maxY) {
+                        this.scrollAmount = this.scrollAmount + (var15 - this.maxY);
+                    } else if (var16 < this.minY) {
+                        this.scrollAmount = var16;
+                    }
+                } else {
+                    var3.keyPressed(var1, var2);
+                }
+            } else {
+                String var4 = Screen.getClipboard();
+                String[] var5 = var4.split(";");
+                int var6 = this.textFields.indexOf(this.selected);
+                int var7 = var6;
+
+                for (String var11 : var5) {
+                    ((TextFieldWidget)this.textFields.get(var7)).setText(var11);
+                    if (var7 == this.textFields.size() - 1) {
+                        var7 = 0;
+                    } else {
+                        var7++;
+                    }
+
+                    if (var7 == var6) {
+                        break;
+                    }
+                }
             }
         }
     }

@@ -1,7 +1,5 @@
 package net.minecraft.item;
 
-import com.google.common.collect.Lists;
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
@@ -51,12 +49,6 @@ public class FishingRodItem extends Item {
     @Override
     public boolean isEnchantable(ItemStack var1) {
         return super.isEnchantable(var1);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelDefinitions() {
-        return Lists.newArrayList("fishing_rod", "fishing_rod_cast");
     }
 
     @Override

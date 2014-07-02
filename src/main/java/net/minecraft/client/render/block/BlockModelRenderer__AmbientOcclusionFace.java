@@ -32,14 +32,14 @@ class BlockModelRenderer__AmbientOcclusionFace {
         int var11 = var1.getLightColor(this.f_0470897.world, var7);
         int var12 = var1.getLightColor(this.f_0470897.world, var8);
         int var13 = var1.getLightColor(this.f_0470897.world, var9);
-        float var14 = this.f_0470897.world.getBlock(var6).getAmbientOcclusionLight();
-        float var15 = this.f_0470897.world.getBlock(var7).getAmbientOcclusionLight();
-        float var16 = this.f_0470897.world.getBlock(var8).getAmbientOcclusionLight();
-        float var17 = this.f_0470897.world.getBlock(var9).getAmbientOcclusionLight();
-        boolean var18 = this.f_0470897.world.getBlock(var6.offset(var3)).isTranslucent();
-        boolean var19 = this.f_0470897.world.getBlock(var7.offset(var3)).isTranslucent();
-        boolean var20 = this.f_0470897.world.getBlock(var8.offset(var3)).isTranslucent();
-        boolean var21 = this.f_0470897.world.getBlock(var9.offset(var3)).isTranslucent();
+        float var14 = this.f_0470897.world.getBlockState(var6).getBlock().getAmbientOcclusionLight();
+        float var15 = this.f_0470897.world.getBlockState(var7).getBlock().getAmbientOcclusionLight();
+        float var16 = this.f_0470897.world.getBlockState(var8).getBlock().getAmbientOcclusionLight();
+        float var17 = this.f_0470897.world.getBlockState(var9).getBlock().getAmbientOcclusionLight();
+        boolean var18 = this.f_0470897.world.getBlockState(var6.offset(var3)).getBlock().isTranslucent();
+        boolean var19 = this.f_0470897.world.getBlockState(var7.offset(var3)).getBlock().isTranslucent();
+        boolean var20 = this.f_0470897.world.getBlockState(var8.offset(var3)).getBlock().isTranslucent();
+        boolean var21 = this.f_0470897.world.getBlockState(var9.offset(var3)).getBlock().isTranslucent();
         float var22;
         int var26;
         if (!var20 && !var18) {
@@ -47,7 +47,7 @@ class BlockModelRenderer__AmbientOcclusionFace {
             var26 = var10;
         } else {
             BlockPos var30 = var6.offset(var5.corners[2]);
-            var22 = this.f_0470897.world.getBlock(var30).getAmbientOcclusionLight();
+            var22 = this.f_0470897.world.getBlockState(var30).getBlock().getAmbientOcclusionLight();
             var26 = var1.getLightColor(this.f_0470897.world, var30);
         }
 
@@ -58,7 +58,7 @@ class BlockModelRenderer__AmbientOcclusionFace {
             var27 = var10;
         } else {
             BlockPos var41 = var6.offset(var5.corners[3]);
-            var23 = this.f_0470897.world.getBlock(var41).getAmbientOcclusionLight();
+            var23 = this.f_0470897.world.getBlockState(var41).getBlock().getAmbientOcclusionLight();
             var27 = var1.getLightColor(this.f_0470897.world, var41);
         }
 
@@ -69,7 +69,7 @@ class BlockModelRenderer__AmbientOcclusionFace {
             var28 = var11;
         } else {
             BlockPos var42 = var7.offset(var5.corners[2]);
-            var24 = this.f_0470897.world.getBlock(var42).getAmbientOcclusionLight();
+            var24 = this.f_0470897.world.getBlockState(var42).getBlock().getAmbientOcclusionLight();
             var28 = var1.getLightColor(this.f_0470897.world, var42);
         }
 
@@ -80,18 +80,18 @@ class BlockModelRenderer__AmbientOcclusionFace {
             var29 = var11;
         } else {
             BlockPos var43 = var7.offset(var5.corners[3]);
-            var25 = this.f_0470897.world.getBlock(var43).getAmbientOcclusionLight();
+            var25 = this.f_0470897.world.getBlockState(var43).getBlock().getAmbientOcclusionLight();
             var29 = var1.getLightColor(this.f_0470897.world, var43);
         }
 
         int var44 = var1.getLightColor(this.f_0470897.world, var2);
-        if (BlockModelRenderer.m_0277912(this.f_0470897).get(0) || !this.f_0470897.world.getBlock(var2.offset(var3)).isSolidRender()) {
+        if (BlockModelRenderer.m_0277912(this.f_0470897).get(0) || !this.f_0470897.world.getBlockState(var2.offset(var3)).getBlock().isSolidRender()) {
             var44 = var1.getLightColor(this.f_0470897.world, var2.offset(var3));
         }
 
         float var31 = BlockModelRenderer.m_0277912(this.f_0470897).get(0)
-            ? this.f_0470897.world.getBlock(var4).getAmbientOcclusionLight()
-            : this.f_0470897.world.getBlock(var2).getAmbientOcclusionLight();
+            ? this.f_0470897.world.getBlockState(var4).getBlock().getAmbientOcclusionLight()
+            : this.f_0470897.world.getBlockState(var2).getBlock().getAmbientOcclusionLight();
         BlockModelRenderer__AmbientVertexRemap var32 = BlockModelRenderer__AmbientVertexRemap.byDirection(var3);
         if (BlockModelRenderer.m_0277912(this.f_0470897).get(1) && var5.nonCubicWeight) {
             float var45 = (var17 + var14 + var23 + var31) * 0.25F;

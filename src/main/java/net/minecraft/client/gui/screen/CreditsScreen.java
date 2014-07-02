@@ -11,9 +11,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket__Status;
+import net.minecraft.resource.Identifier;
 import net.minecraft.text.Formatting;
 import org.apache.commons.io.Charsets;
 import org.apache.logging.log4j.LogManager;
@@ -107,7 +107,7 @@ public class CreditsScreen extends Screen {
     }
 
     private void renderBackground(int var1, int var2, float var3) {
-        Tesselator var4 = Tesselator.INSTANCE;
+        Tesselator var4 = Tesselator.getInstance();
         this.minecraft.getTextureManager().bind(GuiElement.BACKGROUND_LOCATION);
         var4.begin();
         var4.color(1.0F, 1.0F, 1.0F, 1.0F);
@@ -139,7 +139,7 @@ public class CreditsScreen extends Screen {
     @Override
     public void render(int var1, int var2, float var3) {
         this.renderBackground(var1, var2, var3);
-        Tesselator var4 = Tesselator.INSTANCE;
+        Tesselator var4 = Tesselator.getInstance();
         short var5 = 274;
         int var6 = this.width / 2 - var5 / 2;
         int var7 = this.height + 50;

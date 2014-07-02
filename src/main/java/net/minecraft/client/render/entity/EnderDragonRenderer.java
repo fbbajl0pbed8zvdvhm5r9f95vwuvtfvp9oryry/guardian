@@ -9,8 +9,8 @@ import net.minecraft.client.render.model.entity.EnderDragonModel;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
@@ -92,7 +92,7 @@ public class EnderDragonRenderer extends MobRenderer {
         GL11.glTranslatef((float)var2, (float)var4 + 2.0F, (float)var6);
         GL11.glRotatef((float)(-Math.atan2(var13, var11)) * 180.0F / (float) Math.PI - 90.0F, 0.0F, 1.0F, 0.0F);
         GL11.glRotatef((float)(-Math.atan2(var14, var12)) * 180.0F / (float) Math.PI - 90.0F, 1.0F, 0.0F, 0.0F);
-        Tesselator var16 = Tesselator.INSTANCE;
+        Tesselator var16 = Tesselator.getInstance();
         Lighting.turnOff();
         GlStateManager.disableCull();
         this.bindTexture(ENDER_CRYSTAL_BEAM_LOCATION);

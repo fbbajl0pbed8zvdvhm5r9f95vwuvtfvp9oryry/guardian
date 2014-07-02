@@ -110,7 +110,7 @@ public class LeadKnotEntity extends DecorationEntity {
 
     @Override
     public boolean canSurvive() {
-        return this.world.getBlock(this.pos) instanceof FenceBlock;
+        return this.world.getBlockState(this.pos).getBlock() instanceof FenceBlock;
     }
 
     public static LeadKnotEntity attatch(World var0, BlockPos var1) {

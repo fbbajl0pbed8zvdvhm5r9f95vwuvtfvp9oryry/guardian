@@ -20,7 +20,7 @@ public class SignItem extends Item {
             return false;
         }
 
-        if (!var3.getBlock(var4).getMaterial().isSolid()) {
+        if (!var3.getBlockState(var4).getBlock().getMaterial().isSolid()) {
             return false;
         }
 

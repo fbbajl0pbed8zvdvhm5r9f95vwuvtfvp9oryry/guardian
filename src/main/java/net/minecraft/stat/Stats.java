@@ -16,6 +16,7 @@ import net.minecraft.entity.Entities__SpawnEggData;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.resource.Identifier;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.text.TranslatableText;
 
@@ -159,8 +160,8 @@ public class Stats {
     }
 
     private static String translationKey(Item var0) {
-        String var1 = Item.REGISTRY.getKey(var0);
-        return var1 != null ? var1.replace(':', '.') : null;
+        Identifier var1 = (Identifier)Item.REGISTRY.getKey(var0);
+        return var1 != null ? var1.toString().replace(':', '.') : null;
     }
 
     private static void mergeBlockStats(Stat[] var0) {

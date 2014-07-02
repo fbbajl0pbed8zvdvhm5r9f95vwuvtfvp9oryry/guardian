@@ -1,8 +1,8 @@
 package net.minecraft.world.gen.structure;
 
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.PrismarineBlock;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.monster.GuardianEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
@@ -10,13 +10,12 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public abstract class OceanMonumentPieces__OceanMonumentPiece extends StructurePiece {
-    protected static final Block PRISMARINE = Blocks.PRISMARINE;
-    protected static final int BASE_GRAY = PrismarineBlock.ROUGH_VARIANT;
-    protected static final int BASE_LIGHT = PrismarineBlock.BRICKS_VARIANT;
-    protected static final int BASE_BLACK = PrismarineBlock.DARK_VARIANT;
-    protected static final int DOT_DECO_DATA = BASE_LIGHT;
-    protected static final Block LAMP = Blocks.SEA_LANTERN;
-    protected static final Block FILLER = Blocks.WATER;
+    protected static final BlockState BASE = Blocks.PRISMARINE.getStateFromMetadata(PrismarineBlock.ROUGH_VARIANT);
+    protected static final BlockState BASE_LIGHT = Blocks.PRISMARINE.getStateFromMetadata(PrismarineBlock.BRICKS_VARIANT);
+    protected static final BlockState BASE_DARK = Blocks.PRISMARINE.getStateFromMetadata(PrismarineBlock.DARK_VARIANT);
+    protected static final BlockState BASE_DECO = BASE_LIGHT;
+    protected static final BlockState LIGHT_SOURCE = Blocks.SEA_LANTERN.defaultState();
+    protected static final BlockState FILLER = Blocks.WATER.defaultState();
     protected static final int SOURCE_INDEX = getPieceIndex(2, 0, 0);
     protected static final int TOP_CONNECT_INDEX = getPieceIndex(2, 2, 0);
     protected static final int LEFT_CONNECT_INDEX = getPieceIndex(0, 1, 0);
@@ -82,25 +81,25 @@ public abstract class OceanMonumentPieces__OceanMonumentPiece extends StructureP
 
     protected void generateFloor(World var1, StructureBox var2, int var3, int var4, boolean var5) {
         if (var5) {
-            this.fillWithOutline(var1, var2, var3 + 0, 0, var4 + 0, var3 + 2, 0, var4 + 8 - 1, PRISMARINE, BASE_GRAY, PRISMARINE, BASE_GRAY, false);
-            this.fillWithOutline(var1, var2, var3 + 5, 0, var4 + 0, var3 + 8 - 1, 0, var4 + 8 - 1, PRISMARINE, BASE_GRAY, PRISMARINE, BASE_GRAY, false);
-            this.fillWithOutline(var1, var2, var3 + 3, 0, var4 + 0, var3 + 4, 0, var4 + 2, PRISMARINE, BASE_GRAY, PRISMARINE, BASE_GRAY, false);
-            this.fillWithOutline(var1, var2, var3 + 3, 0, var4 + 5, var3 + 4, 0, var4 + 8 - 1, PRISMARINE, BASE_GRAY, PRISMARINE, BASE_GRAY, false);
-            this.fillWithOutline(var1, var2, var3 + 3, 0, var4 + 2, var3 + 4, 0, var4 + 2, PRISMARINE, BASE_LIGHT, PRISMARINE, BASE_LIGHT, false);
-            this.fillWithOutline(var1, var2, var3 + 3, 0, var4 + 5, var3 + 4, 0, var4 + 5, PRISMARINE, BASE_LIGHT, PRISMARINE, BASE_LIGHT, false);
-            this.fillWithOutline(var1, var2, var3 + 2, 0, var4 + 3, var3 + 2, 0, var4 + 4, PRISMARINE, BASE_LIGHT, PRISMARINE, BASE_LIGHT, false);
-            this.fillWithOutline(var1, var2, var3 + 5, 0, var4 + 3, var3 + 5, 0, var4 + 4, PRISMARINE, BASE_LIGHT, PRISMARINE, BASE_LIGHT, false);
+            this.fillWithOutline(var1, var2, var3 + 0, 0, var4 + 0, var3 + 2, 0, var4 + 8 - 1, BASE, BASE, false);
+            this.fillWithOutline(var1, var2, var3 + 5, 0, var4 + 0, var3 + 8 - 1, 0, var4 + 8 - 1, BASE, BASE, false);
+            this.fillWithOutline(var1, var2, var3 + 3, 0, var4 + 0, var3 + 4, 0, var4 + 2, BASE, BASE, false);
+            this.fillWithOutline(var1, var2, var3 + 3, 0, var4 + 5, var3 + 4, 0, var4 + 8 - 1, BASE, BASE, false);
+            this.fillWithOutline(var1, var2, var3 + 3, 0, var4 + 2, var3 + 4, 0, var4 + 2, BASE_LIGHT, BASE_LIGHT, false);
+            this.fillWithOutline(var1, var2, var3 + 3, 0, var4 + 5, var3 + 4, 0, var4 + 5, BASE_LIGHT, BASE_LIGHT, false);
+            this.fillWithOutline(var1, var2, var3 + 2, 0, var4 + 3, var3 + 2, 0, var4 + 4, BASE_LIGHT, BASE_LIGHT, false);
+            this.fillWithOutline(var1, var2, var3 + 5, 0, var4 + 3, var3 + 5, 0, var4 + 4, BASE_LIGHT, BASE_LIGHT, false);
         } else {
-            this.fillWithOutline(var1, var2, var3 + 0, 0, var4 + 0, var3 + 8 - 1, 0, var4 + 8 - 1, PRISMARINE, BASE_GRAY, PRISMARINE, BASE_GRAY, false);
+            this.fillWithOutline(var1, var2, var3 + 0, 0, var4 + 0, var3 + 8 - 1, 0, var4 + 8 - 1, BASE, BASE, false);
         }
     }
 
-    protected void replaceFiller(World var1, StructureBox var2, int var3, int var4, int var5, int var6, int var7, int var8, Block var9, int var10) {
-        for (int var11 = var4; var11 <= var7; var11++) {
-            for (int var12 = var3; var12 <= var6; var12++) {
-                for (int var13 = var5; var13 <= var8; var13++) {
-                    if (this.getBlock(var1, var12, var11, var13, var2) == FILLER) {
-                        this.setBlockWithMetadata(var1, var9, var10, var12, var11, var13, var2);
+    protected void replaceFiller(World var1, StructureBox var2, int var3, int var4, int var5, int var6, int var7, int var8, BlockState var9) {
+        for (int var10 = var4; var10 <= var7; var10++) {
+            for (int var11 = var3; var11 <= var6; var11++) {
+                for (int var12 = var5; var12 <= var8; var12++) {
+                    if (this.getBlockState(var1, var11, var10, var12, var2) == FILLER) {
+                        this.setBlockState(var1, var9, var11, var10, var12, var2);
                     }
                 }
             }

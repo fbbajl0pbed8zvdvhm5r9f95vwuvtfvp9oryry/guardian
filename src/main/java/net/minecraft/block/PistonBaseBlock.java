@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -25,9 +24,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class PistonBaseBlock extends Block {
-    private static final List MODEL_VARIANTS = Lists.newArrayList(
-        "down", "up", "north", "south", "west", "east", "extended_down", "extended_up", "extended_north", "extended_south", "extended_west", "extended_east"
-    );
     private static final DirectionProperty FACING = DirectionProperty.of("facing");
     public static final BooleanProperty EXTENDED = BooleanProperty.of("extended");
     private final boolean sticky;
@@ -38,12 +34,6 @@ public class PistonBaseBlock extends Block {
         this.setSounds(STONE_SOUNDS);
         this.setStrength(0.5F);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelVariants(String var1) {
-        return MODEL_VARIANTS;
     }
 
     @Override
@@ -152,7 +142,7 @@ public class PistonBaseBlock extends Block {
             var1.setBlockEntity(var2, MovingBlock.createMovingBlockEntity(this, var5, var6, false, true));
             if (this.sticky) {
                 BlockPos var8 = var2.add(var6.getOffsetX() * 2, var6.getOffsetY() * 2, var6.getOffsetZ() * 2);
-                Block var9 = var1.getBlock(var8);
+                Block var9 = var1.getBlockState(var8).getBlock();
                 boolean var10 = false;
                 if (var9 == Blocks.MOVING_BLOCK) {
                     BlockEntity var11 = var1.getBlockEntity(var8);
@@ -309,7 +299,7 @@ public class PistonBaseBlock extends Block {
 
         for (int var11 = var7.size() - 1; var11 >= 0; var11--) {
             BlockPos var12 = (BlockPos)var7.get(var11);
-            Block var13 = var1.getBlock(var12);
+            Block var13 = var1.getBlockState(var12).getBlock();
             var13.dropItems(var1, var12, var1.getBlockState(var12), 0);
             var1.removeBlock(var12);
             var9[--var8] = var13;
@@ -317,7 +307,7 @@ public class PistonBaseBlock extends Block {
 
         for (int var15 = var6.size() - 1; var15 >= 0; var15--) {
             BlockPos var17 = (BlockPos)var6.get(var15);
-            Block var22 = var1.getBlock(var17);
+            Block var22 = var1.getBlockState(var17).getBlock();
             int var14 = var1.getBlockMetadata(var17);
             var1.removeBlock(var17);
             var17 = var17.offset(var10);

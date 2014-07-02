@@ -78,7 +78,7 @@ public class EnderChestBlock extends BlockWithBlockEntity {
             return true;
         }
 
-        if (var1.getBlock(var2.up()).isSolid()) {
+        if (var1.getBlockState(var2.up()).getBlock().isSolid()) {
             return true;
         }
 

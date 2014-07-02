@@ -3,8 +3,8 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.entity.MagmaCubeModel;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.mob.monster.MagmaCubeEntity;
+import net.minecraft.resource.Identifier;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)

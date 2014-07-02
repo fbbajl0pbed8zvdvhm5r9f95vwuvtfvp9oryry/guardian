@@ -1,6 +1,5 @@
 package net.minecraft.item;
 
-import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -10,12 +9,6 @@ public class CoalItem extends Item {
         this.setHasCustomData(true);
         this.setMaxDamage(0);
         this.setCreativeModeTab(CreativeModeTab.MATERIALS);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelDefinitions() {
-        return Lists.newArrayList("coal", "charcoal");
     }
 
     @Override

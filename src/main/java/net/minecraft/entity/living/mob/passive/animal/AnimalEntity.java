@@ -73,7 +73,7 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
 
     @Override
     public float getPathfindingFavor(BlockPos var1) {
-        return this.world.getBlock(var1.down()) == Blocks.GRASS ? 10.0F : this.world.getBrightness(var1) - 0.5F;
+        return this.world.getBlockState(var1.down()).getBlock() == Blocks.GRASS ? 10.0F : this.world.getBrightness(var1) - 0.5F;
     }
 
     @Override
@@ -94,7 +94,7 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
         int var2 = MathHelper.floor(this.getShape().minY);
         int var3 = MathHelper.floor(this.z);
         BlockPos var4 = new BlockPos(var1, var2, var3);
-        return this.world.getBlock(var4.down()) == this.spawnableBlock && this.world.getActualLight(var4) > 8 && super.canSpawn();
+        return this.world.getBlockState(var4.down()).getBlock() == this.spawnableBlock && this.world.getActualLight(var4) > 8 && super.canSpawn();
     }
 
     @Override

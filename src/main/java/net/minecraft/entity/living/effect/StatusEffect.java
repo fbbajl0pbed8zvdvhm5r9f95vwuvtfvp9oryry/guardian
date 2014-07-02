@@ -36,7 +36,7 @@ public class StatusEffect {
         .addModifier(EntityAttributes.ATTACK_DAMAGE, "648D7064-6A60-4F59-8ABE-C2C23A6DD7A9", 2.5, 2);
     public static final StatusEffect INSTANT_HEALTH = new InstantStatusEffect(6, false, 16262179).setKey("potion.heal");
     public static final StatusEffect INSTANT_DAMAGE = new InstantStatusEffect(7, true, 4393481).setKey("potion.harm");
-    public static final StatusEffect JUMP_BOOST = new StatusEffect(8, false, 7889559).setKey("potion.jump").setIcon(2, 1);
+    public static final StatusEffect JUMP_BOOST = new StatusEffect(8, false, 2293580).setKey("potion.jump").setIcon(2, 1);
     public static final StatusEffect NAUSEA = new StatusEffect(9, true, 5578058).setKey("potion.confusion").setIcon(3, 1).setDurationMultiplier(0.25);
     public static final StatusEffect REGENERATION = new StatusEffect(10, false, 13458603)
         .setKey("potion.regeneration")

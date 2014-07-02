@@ -14,6 +14,7 @@ import net.minecraft.client.render.model.entity.CowModel;
 import net.minecraft.client.render.model.entity.HorseModel;
 import net.minecraft.client.render.model.entity.OcelotModel;
 import net.minecraft.client.render.model.entity.PigModel;
+import net.minecraft.client.render.model.entity.RabbitModel;
 import net.minecraft.client.render.model.entity.SheepModel;
 import net.minecraft.client.render.model.entity.SlimeModel;
 import net.minecraft.client.render.model.entity.SquidModel;
@@ -65,6 +66,7 @@ import net.minecraft.entity.living.mob.passive.animal.CowEntity;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.mob.passive.animal.MooshroomEntity;
 import net.minecraft.entity.living.mob.passive.animal.PigEntity;
+import net.minecraft.entity.living.mob.passive.animal.RabbitEntity;
 import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
@@ -125,6 +127,7 @@ public class EntityRenderDispatcher {
         this.renderers.put(WolfEntity.class, new WolfRenderer(this, new WolfModel(), 0.5F));
         this.renderers.put(ChickenEntity.class, new ChickenRenderer(this, new ChickenModel(), 0.3F));
         this.renderers.put(OcelotEntity.class, new OcelotRenderer(this, new OcelotModel(), 0.4F));
+        this.renderers.put(RabbitEntity.class, new RabbitRenderer(this, new RabbitModel(), 0.3F));
         this.renderers.put(SilverfishEntity.class, new SilverfishRenderer(this));
         this.renderers.put(EndermiteEntity.class, new EndermiteRenderer(this));
         this.renderers.put(CreeperEntity.class, new CreeperRenderer(this));
@@ -203,7 +206,7 @@ public class EntityRenderDispatcher {
         this.targetEntity = var4;
         this.textRenderer = var2;
         if (var3 instanceof LivingEntity && ((LivingEntity)var3).isSleeping()) {
-            Block var7 = var1.getBlock(new BlockPos(var3));
+            Block var7 = var1.getBlockState(new BlockPos(var3)).getBlock();
             if (var7 == Blocks.BED) {
                 int var8 = var1.getBlockMetadata(new BlockPos(var3));
                 int var9 = var8 & 3;
@@ -369,7 +372,7 @@ public class EntityRenderDispatcher {
             );
         }
 
-        Tesselator var15 = Tesselator.INSTANCE;
+        Tesselator var15 = Tesselator.getInstance();
         Vec3d var14 = var1.getRotationVec(var9);
         var15.begin(3);
         var15.color(255);

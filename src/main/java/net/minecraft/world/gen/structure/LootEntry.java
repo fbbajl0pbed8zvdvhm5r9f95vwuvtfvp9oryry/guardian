@@ -1,5 +1,9 @@
 package net.minecraft.world.gen.structure;
 
+import com.google.common.collect.Lists;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Random;
 import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.inventory.Inventory;
@@ -27,7 +31,7 @@ public class LootEntry extends WeightedPicker__Entry {
         this.maxItemChance = var3;
     }
 
-    public static void addLoot(Random var0, LootEntry[] var1, Inventory var2, int var3) {
+    public static void addLoot(Random var0, List var1, Inventory var2, int var3) {
         for (int var4 = 0; var4 < var3; var4++) {
             LootEntry var5 = (LootEntry)WeightedPicker.pick(var0, var1);
             int var6 = var5.minItemChance + var0.nextInt(var5.maxItemChance - var5.minItemChance + 1);
@@ -45,7 +49,7 @@ public class LootEntry extends WeightedPicker__Entry {
         }
     }
 
-    public static void addLoot(Random var0, LootEntry[] var1, DispenserBlockEntity var2, int var3) {
+    public static void addLoot(Random var0, List var1, DispenserBlockEntity var2, int var3) {
         for (int var4 = 0; var4 < var3; var4++) {
             LootEntry var5 = (LootEntry)WeightedPicker.pick(var0, var1);
             int var6 = var5.minItemChance + var0.nextInt(var5.maxItemChance - var5.minItemChance + 1);
@@ -63,18 +67,9 @@ public class LootEntry extends WeightedPicker__Entry {
         }
     }
 
-    public static LootEntry[] addAll(LootEntry[] var0, LootEntry... var1) {
-        LootEntry[] var2 = new LootEntry[var0.length + var1.length];
-        int var3 = 0;
-
-        for (int var4 = 0; var4 < var0.length; var4++) {
-            var2[var3++] = var0[var4];
-        }
-
-        for (LootEntry var7 : var1) {
-            var2[var3++] = var7;
-        }
-
+    public static List addAll(List var0, LootEntry... var1) {
+        ArrayList var2 = Lists.newArrayList(var0);
+        Collections.addAll(var2, var1);
         return var2;
     }
 }

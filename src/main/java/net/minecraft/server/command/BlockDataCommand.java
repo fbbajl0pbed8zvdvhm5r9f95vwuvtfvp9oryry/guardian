@@ -6,6 +6,7 @@ import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.SnbtParser;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
+import net.minecraft.server.command.source.CommandResults__Type;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -32,6 +33,7 @@ public class BlockDataCommand extends AbstractCommand {
             throw new IncorrectUsageException("commands.blockdata.usage");
         }
 
+        var1.addResult(CommandResults__Type.AFFECTED_BLOCKS, 0);
         BlockPos var3 = parseBlockPos(var1, var2, 0, false);
         World var4 = var1.getCommandSourceWorld();
         if (!var4.isChunkLoaded(var3)) {
@@ -65,6 +67,7 @@ public class BlockDataCommand extends AbstractCommand {
         var5.readNbt(var6);
         var5.markDirty();
         var4.notifyBlockChanged(var3);
+        var1.addResult(CommandResults__Type.AFFECTED_BLOCKS, 1);
         sendSuccess(var1, this, "commands.blockdata.success", var6.toString());
     }
 }

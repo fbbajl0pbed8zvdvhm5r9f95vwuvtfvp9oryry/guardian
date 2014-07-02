@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -16,20 +15,12 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
 public abstract class StoneSlabBlock extends SlabBlock {
-    private static final List DOUBLE_MODEL_VARIANTS = Lists.newArrayList("lower", "upper");
-    private static final List SINGLE_MODEL_VARIANTS = Lists.newArrayList("normal", "all");
-    private static final BooleanProperty SEAMLESS = BooleanProperty.of("seamless");
-    private static final EnumProperty VARIANT = EnumProperty.of("variant", StoneSlabBlock__Variant.class);
+    public static final BooleanProperty SEAMLESS = BooleanProperty.of("seamless");
+    public static final EnumProperty VARIANT = EnumProperty.of("variant", StoneSlabBlock__Variant.class);
 
     public StoneSlabBlock() {
         super(Material.STONE);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelVariants(String var1) {
-        return this.isDouble() ? SINGLE_MODEL_VARIANTS : DOUBLE_MODEL_VARIANTS;
     }
 
     @Override
@@ -57,18 +48,6 @@ public abstract class StoneSlabBlock extends SlabBlock {
         return StoneSlabBlock__Variant.byId(var1.getMetadata() & 7);
     }
 
-    @Override
-    public BlockState getStateFromMetadata(int var1) {
-        BlockState var2 = this.defaultState().set(VARIANT, StoneSlabBlock__Variant.byId(var1 & 7));
-        if (this.isDouble()) {
-            var2 = var2.set(SEAMLESS, (var1 & 8) != 0);
-        } else {
-            var2 = var2.set(HALF, (var1 & 8) == 0 ? SlabBlock__Half.BOTTOM : SlabBlock__Half.TOP);
-        }
-
-        return var2;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
@@ -79,6 +58,18 @@ public abstract class StoneSlabBlock extends SlabBlock {
                 }
             }
         }
+    }
+
+    @Override
+    public BlockState getStateFromMetadata(int var1) {
+        BlockState var2 = this.defaultState().set(VARIANT, StoneSlabBlock__Variant.byId(var1 & 7));
+        if (this.isDouble()) {
+            var2 = var2.set(SEAMLESS, (var1 & 8) != 0);
+        } else {
+            var2 = var2.set(HALF, (var1 & 8) == 0 ? SlabBlock__Half.BOTTOM : SlabBlock__Half.TOP);
+        }
+
+        return var2;
     }
 
     @Override

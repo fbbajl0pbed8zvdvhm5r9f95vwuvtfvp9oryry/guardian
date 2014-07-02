@@ -406,6 +406,10 @@ public class WorldData {
         return this.allowStructures;
     }
 
+    public void setAllowStructures(boolean var1) {
+        this.allowStructures = var1;
+    }
+
     public void setDefaultGameMode(WorldSettings__GameMode var1) {
         this.defaultGameMode = var1;
     }
@@ -428,6 +432,10 @@ public class WorldData {
 
     public boolean allowCommands() {
         return this.allowCommands;
+    }
+
+    public void setAllowCommands(boolean var1) {
+        this.allowCommands = var1;
     }
 
     public boolean isInitialized() {
@@ -526,7 +534,6 @@ public class WorldData {
         return this.difficultyLocked;
     }
 
-    @Environment(EnvType.CLIENT)
     public void setDifficultyLocked(boolean var1) {
         this.difficultyLocked = var1;
     }

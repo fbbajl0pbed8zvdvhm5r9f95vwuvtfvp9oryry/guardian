@@ -55,7 +55,7 @@ public class OcelotSitOnBlockGoal extends GoToBlockGoal {
             return false;
         }
 
-        Block var3 = var1.getBlock(var2);
+        Block var3 = var1.getBlockState(var2).getBlock();
         int var4 = var1.getBlockMetadata(var2);
         if (var3 == Blocks.CHEST) {
             ChestBlockEntity var5 = (ChestBlockEntity)var1.getBlockEntity(var2);

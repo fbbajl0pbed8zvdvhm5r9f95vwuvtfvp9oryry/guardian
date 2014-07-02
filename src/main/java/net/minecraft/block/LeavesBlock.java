@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -19,20 +18,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class LeavesBlock extends AbstractLeavesBlock {
-    private static final List MODEL_DEFINITIONS = Lists.newArrayList("oak_leaves", "spruce_leaves", "birch_leaves", "jungle_leaves");
     public static final EnumProperty VARIANT = EnumProperty.of("variant", PlanksBlock__Variant.class, new LeavesBlock__6496399());
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getItemModelDefinitions(String var1) {
-        return MODEL_DEFINITIONS;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelDefinitions() {
-        return MODEL_DEFINITIONS;
-    }
 
     @Environment(EnvType.CLIENT)
     @Override

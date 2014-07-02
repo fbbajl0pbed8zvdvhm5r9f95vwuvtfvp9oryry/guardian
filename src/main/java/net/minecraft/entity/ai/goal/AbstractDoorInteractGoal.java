@@ -75,7 +75,7 @@ public abstract class AbstractDoorInteractGoal extends Goal {
     }
 
     private DoorBlock getDoorBlock(BlockPos var1) {
-        Block var2 = this.mob.world.getBlock(var1);
+        Block var2 = this.mob.world.getBlockState(var1).getBlock();
         return var2 != Blocks.WOODEN_DOOR ? null : (DoorBlock)var2;
     }
 }

@@ -6,8 +6,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.ClientPlayerEntity;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.network.packet.s2c.play.PlayerInfoS2CPacket__Entry;
+import net.minecraft.resource.Identifier;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.world.WorldSettings__GameMode;
 

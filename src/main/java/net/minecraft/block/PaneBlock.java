@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -20,9 +19,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class PaneBlock extends Block {
-    protected static final List MODEL_VARIANTS = Lists.newArrayList(
-        "none", "n", "e", "s", "w", "ne", "es", "sw", "nw", "ns", "ew", "nse", "sew", "swn", "new", "nsew"
-    );
     protected static final BooleanProperty NORTH = BooleanProperty.of("north");
     protected static final BooleanProperty EAST = BooleanProperty.of("east");
     protected static final BooleanProperty SOUTH = BooleanProperty.of("south");
@@ -33,6 +29,15 @@ public class PaneBlock extends Block {
         super(var1);
         this.hasDrops = var2;
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
+        return var1.set(NORTH, this.shouldConnectTo(var2.getBlockState(var3.north()).getBlock()))
+            .set(SOUTH, this.shouldConnectTo(var2.getBlockState(var3.south()).getBlock()))
+            .set(WEST, this.shouldConnectTo(var2.getBlockState(var3.west()).getBlock()))
+            .set(EAST, this.shouldConnectTo(var2.getBlockState(var3.east()).getBlock()));
     }
 
     @Override
@@ -50,18 +55,12 @@ public class PaneBlock extends Block {
         return false;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
-        return var1.getBlock(var2) == this ? false : super.shouldRenderFace(var1, var2, var3);
-    }
-
     @Override
     public void addCollisions(World var1, BlockPos var2, BlockState var3, Box var4, List var5, Entity var6) {
-        boolean var7 = this.shouldConnectTo(var1.getBlock(var2.north()));
-        boolean var8 = this.shouldConnectTo(var1.getBlock(var2.south()));
-        boolean var9 = this.shouldConnectTo(var1.getBlock(var2.west()));
-        boolean var10 = this.shouldConnectTo(var1.getBlock(var2.east()));
+        boolean var7 = this.shouldConnectTo(var1.getBlockState(var2.north()).getBlock());
+        boolean var8 = this.shouldConnectTo(var1.getBlockState(var2.south()).getBlock());
+        boolean var9 = this.shouldConnectTo(var1.getBlockState(var2.west()).getBlock());
+        boolean var10 = this.shouldConnectTo(var1.getBlockState(var2.east()).getBlock());
         if ((!var9 || !var10) && (var9 || var10 || var7 || var8)) {
             if (var9) {
                 this.setShape(0.0F, 0.0F, 0.4375F, 0.5F, 1.0F, 0.5625F);
@@ -89,6 +88,12 @@ public class PaneBlock extends Block {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
+        return var1.getBlockState(var2).getBlock() == this ? false : super.shouldRenderFace(var1, var2, var3);
+    }
+
     @Override
     public void resetShape() {
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
@@ -100,10 +105,10 @@ public class PaneBlock extends Block {
         float var4 = 0.5625F;
         float var5 = 0.4375F;
         float var6 = 0.5625F;
-        boolean var7 = this.shouldConnectTo(var1.getBlock(var2.north()));
-        boolean var8 = this.shouldConnectTo(var1.getBlock(var2.south()));
-        boolean var9 = this.shouldConnectTo(var1.getBlock(var2.west()));
-        boolean var10 = this.shouldConnectTo(var1.getBlock(var2.east()));
+        boolean var7 = this.shouldConnectTo(var1.getBlockState(var2.north()).getBlock());
+        boolean var8 = this.shouldConnectTo(var1.getBlockState(var2.south()).getBlock());
+        boolean var9 = this.shouldConnectTo(var1.getBlockState(var2.west()).getBlock());
+        boolean var10 = this.shouldConnectTo(var1.getBlockState(var2.east()).getBlock());
         if ((!var9 || !var10) && (var9 || var10 || var7 || var8)) {
             if (var9 && !var10) {
                 var3 = 0.0F;
@@ -138,26 +143,20 @@ public class PaneBlock extends Block {
             || var1 instanceof PaneBlock;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelVariants(String var1) {
-        return MODEL_VARIANTS;
-    }
-
     @Override
     protected boolean hasSilkTouchDrops() {
         return true;
-    }
-
-    @Override
-    public int getMetadataFromState(BlockState var1) {
-        return 0;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT_MIPPED;
+    }
+
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        return 0;
     }
 
     @Override

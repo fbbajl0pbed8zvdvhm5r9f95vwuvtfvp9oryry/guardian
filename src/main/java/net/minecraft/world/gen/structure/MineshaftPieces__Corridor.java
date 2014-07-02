@@ -2,10 +2,10 @@ package net.minecraft.world.gen.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.vehicle.ChestMinecartEntity;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -179,11 +179,11 @@ public class MineshaftPieces__Corridor extends StructurePiece {
     }
 
     @Override
-    protected boolean placeChestWithLoot(World var1, StructureBox var2, Random var3, int var4, int var5, int var6, LootEntry[] var7, int var8) {
+    protected boolean placeChestWithLoot(World var1, StructureBox var2, Random var3, int var4, int var5, int var6, List var7, int var8) {
         BlockPos var9 = new BlockPos(this.transformX(var4, var6), this.transformY(var5), this.transformZ(var4, var6));
-        if (var2.contains(var9) && var1.getBlock(var9).getMaterial() == Material.AIR) {
+        if (var2.contains(var9) && var1.getBlockState(var9).getBlock().getMaterial() == Material.AIR) {
             int var10 = var3.nextBoolean() ? 1 : 0;
-            var1.setBlockWithMetadata(var9, Blocks.RAIL, this.postProcessBlockMetadata(Blocks.RAIL, var10), 2);
+            var1.setBlockState(var9, Blocks.RAIL.getStateFromMetadata(this.postProcessBlockMetadata(Blocks.RAIL, var10)), 2);
             ChestMinecartEntity var11 = new ChestMinecartEntity(var1, var9.getX() + 0.5F, var9.getY() + 0.5F, var9.getZ() + 0.5F);
             LootEntry.addLoot(var3, var7, var11, var8);
             var1.addEntity(var11);
@@ -204,33 +204,33 @@ public class MineshaftPieces__Corridor extends StructurePiece {
         boolean var6 = false;
         byte var7 = 2;
         int var8 = this.sections * 5 - 1;
-        this.fillWithOutline(var1, var3, 0, 0, 0, 2, 1, var8, Blocks.AIR, Blocks.AIR, false);
-        this.fillRandomlyWithOutline(var1, var3, var2, 0.8F, 0, 2, 0, 2, 2, var8, Blocks.AIR, Blocks.AIR, false);
+        this.fillWithOutline(var1, var3, 0, 0, 0, 2, 1, var8, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
+        this.fillRandomlyWithOutline(var1, var3, var2, 0.8F, 0, 2, 0, 2, 2, var8, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
         if (this.hasCobwebs) {
-            this.fillRandomlyWithOutline(var1, var3, var2, 0.6F, 0, 0, 0, 2, 1, var8, Blocks.WEB, Blocks.AIR, false);
+            this.fillRandomlyWithOutline(var1, var3, var2, 0.6F, 0, 0, 0, 2, 1, var8, Blocks.WEB.defaultState(), Blocks.AIR.defaultState(), false);
         }
 
         for (int var9 = 0; var9 < this.sections; var9++) {
             int var10 = 2 + var9 * 5;
-            this.fillWithOutline(var1, var3, 0, 0, var10, 0, 1, var10, Blocks.FENCE, Blocks.AIR, false);
-            this.fillWithOutline(var1, var3, 2, 0, var10, 2, 1, var10, Blocks.FENCE, Blocks.AIR, false);
+            this.fillWithOutline(var1, var3, 0, 0, var10, 0, 1, var10, Blocks.FENCE.defaultState(), Blocks.AIR.defaultState(), false);
+            this.fillWithOutline(var1, var3, 2, 0, var10, 2, 1, var10, Blocks.FENCE.defaultState(), Blocks.AIR.defaultState(), false);
             if (var2.nextInt(4) == 0) {
-                this.fillWithOutline(var1, var3, 0, 2, var10, 0, 2, var10, Blocks.PLANKS, Blocks.AIR, false);
-                this.fillWithOutline(var1, var3, 2, 2, var10, 2, 2, var10, Blocks.PLANKS, Blocks.AIR, false);
+                this.fillWithOutline(var1, var3, 0, 2, var10, 0, 2, var10, Blocks.PLANKS.defaultState(), Blocks.AIR.defaultState(), false);
+                this.fillWithOutline(var1, var3, 2, 2, var10, 2, 2, var10, Blocks.PLANKS.defaultState(), Blocks.AIR.defaultState(), false);
             } else {
-                this.fillWithOutline(var1, var3, 0, 2, var10, 2, 2, var10, Blocks.PLANKS, Blocks.AIR, false);
+                this.fillWithOutline(var1, var3, 0, 2, var10, 2, 2, var10, Blocks.PLANKS.defaultState(), Blocks.AIR.defaultState(), false);
             }
 
-            this.setBlockWithThreshold(var1, var3, var2, 0.1F, 0, 2, var10 - 1, Blocks.WEB, 0);
-            this.setBlockWithThreshold(var1, var3, var2, 0.1F, 2, 2, var10 - 1, Blocks.WEB, 0);
-            this.setBlockWithThreshold(var1, var3, var2, 0.1F, 0, 2, var10 + 1, Blocks.WEB, 0);
-            this.setBlockWithThreshold(var1, var3, var2, 0.1F, 2, 2, var10 + 1, Blocks.WEB, 0);
-            this.setBlockWithThreshold(var1, var3, var2, 0.05F, 0, 2, var10 - 2, Blocks.WEB, 0);
-            this.setBlockWithThreshold(var1, var3, var2, 0.05F, 2, 2, var10 - 2, Blocks.WEB, 0);
-            this.setBlockWithThreshold(var1, var3, var2, 0.05F, 0, 2, var10 + 2, Blocks.WEB, 0);
-            this.setBlockWithThreshold(var1, var3, var2, 0.05F, 2, 2, var10 + 2, Blocks.WEB, 0);
-            this.setBlockWithThreshold(var1, var3, var2, 0.05F, 1, 2, var10 - 1, Blocks.TORCH, Direction.UP.getId());
-            this.setBlockWithThreshold(var1, var3, var2, 0.05F, 1, 2, var10 + 1, Blocks.TORCH, Direction.UP.getId());
+            this.setBlockStateWithThreshold(var1, var3, var2, 0.1F, 0, 2, var10 - 1, Blocks.WEB.defaultState());
+            this.setBlockStateWithThreshold(var1, var3, var2, 0.1F, 2, 2, var10 - 1, Blocks.WEB.defaultState());
+            this.setBlockStateWithThreshold(var1, var3, var2, 0.1F, 0, 2, var10 + 1, Blocks.WEB.defaultState());
+            this.setBlockStateWithThreshold(var1, var3, var2, 0.1F, 2, 2, var10 + 1, Blocks.WEB.defaultState());
+            this.setBlockStateWithThreshold(var1, var3, var2, 0.05F, 0, 2, var10 - 2, Blocks.WEB.defaultState());
+            this.setBlockStateWithThreshold(var1, var3, var2, 0.05F, 2, 2, var10 - 2, Blocks.WEB.defaultState());
+            this.setBlockStateWithThreshold(var1, var3, var2, 0.05F, 0, 2, var10 + 2, Blocks.WEB.defaultState());
+            this.setBlockStateWithThreshold(var1, var3, var2, 0.05F, 2, 2, var10 + 2, Blocks.WEB.defaultState());
+            this.setBlockStateWithThreshold(var1, var3, var2, 0.05F, 1, 2, var10 - 1, Blocks.TORCH.getStateFromMetadata(Direction.UP.getId()));
+            this.setBlockStateWithThreshold(var1, var3, var2, 0.05F, 1, 2, var10 + 1, Blocks.TORCH.getStateFromMetadata(Direction.UP.getId()));
             if (var2.nextInt(100) == 0) {
                 this.placeChestWithLoot(
                     var1,
@@ -277,19 +277,21 @@ public class MineshaftPieces__Corridor extends StructurePiece {
         for (int var16 = 0; var16 <= 2; var16++) {
             for (int var18 = 0; var18 <= var8; var18++) {
                 byte var20 = -1;
-                Block var22 = this.getBlock(var1, var16, var20, var18, var3);
-                if (var22.getMaterial() == Material.AIR) {
+                BlockState var22 = this.getBlockState(var1, var16, var20, var18, var3);
+                if (var22.getBlock().getMaterial() == Material.AIR) {
                     byte var23 = -1;
-                    this.setBlockWithMetadata(var1, Blocks.PLANKS, 0, var16, var23, var18, var3);
+                    this.setBlockState(var1, Blocks.PLANKS.defaultState(), var16, var23, var18, var3);
                 }
             }
         }
 
         if (this.hasRails) {
             for (int var17 = 0; var17 <= var8; var17++) {
-                Block var19 = this.getBlock(var1, 1, -1, var17, var3);
-                if (var19.getMaterial() != Material.AIR && var19.isOpaque()) {
-                    this.setBlockWithThreshold(var1, var3, var2, 0.7F, 1, 0, var17, Blocks.RAIL, this.postProcessBlockMetadata(Blocks.RAIL, 0));
+                BlockState var19 = this.getBlockState(var1, 1, -1, var17, var3);
+                if (var19.getBlock().getMaterial() != Material.AIR && var19.getBlock().isOpaque()) {
+                    this.setBlockStateWithThreshold(
+                        var1, var3, var2, 0.7F, 1, 0, var17, Blocks.RAIL.getStateFromMetadata(this.postProcessBlockMetadata(Blocks.RAIL, 0))
+                    );
                 }
             }
         }

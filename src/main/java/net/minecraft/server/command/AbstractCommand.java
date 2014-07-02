@@ -1,14 +1,18 @@
 package net.minecraft.server.command;
 
+import com.google.common.base.Functions;
+import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.primitives.Doubles;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.Item;
+import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.EntityNotFoundException;
@@ -329,23 +333,25 @@ public abstract class AbstractCommand implements Command {
     }
 
     public static Item parseItem(CommandSource var0, String var1) {
-        Item var2 = (Item)Item.REGISTRY.get(var1);
-        if (var2 == null) {
-            throw new InvalidNumberException("commands.give.notFound", var1);
+        Identifier var2 = new Identifier(var1);
+        Item var3 = (Item)Item.REGISTRY.get(var2);
+        if (var3 == null) {
+            throw new InvalidNumberException("commands.give.notFound", var2);
         } else {
-            return var2;
+            return var3;
         }
     }
 
     public static Block parseBlock(CommandSource var0, String var1) {
-        if (!Block.REGISTRY.containsKey(var1)) {
-            throw new InvalidNumberException("commands.give.notFound", var1);
+        Identifier var2 = new Identifier(var1);
+        if (!Block.REGISTRY.containsKey(var2)) {
+            throw new InvalidNumberException("commands.give.notFound", var2);
         } else {
-            Block var2 = (Block)Block.REGISTRY.get(var1);
-            if (var2 == null) {
-                throw new InvalidNumberException("commands.give.notFound", var1);
+            Block var3 = (Block)Block.REGISTRY.get(var2);
+            if (var3 == null) {
+                throw new InvalidNumberException("commands.give.notFound", var2);
             } else {
-                return var2;
+                return var3;
             }
         }
     }
@@ -396,23 +402,14 @@ public abstract class AbstractCommand implements Command {
     }
 
     public static List suggestMatching(String[] var0, String... var1) {
-        String var2 = var0[var0.length - 1];
-        ArrayList var3 = Lists.newArrayList();
-
-        for (String var7 : var1) {
-            if (doesStringStartWith(var2, var7)) {
-                var3.add(var7);
-            }
-        }
-
-        return var3;
+        return suggestMatching(var0, Arrays.asList(var1));
     }
 
     public static List suggestMatching(String[] var0, Iterable var1) {
         String var2 = var0[var0.length - 1];
         ArrayList var3 = Lists.newArrayList();
 
-        for (String var5 : var1) {
+        for (String var5 : Iterables.transform(var1, Functions.toStringFunction())) {
             if (doesStringStartWith(var2, var5)) {
                 var3.add(var5);
             }

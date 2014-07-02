@@ -22,52 +22,52 @@ public class OceanMonumentPieces__DoubleWidthXRoom extends OceanMonumentPieces__
         }
 
         if (var5.connections[Direction.UP.getId()] == null) {
-            this.replaceFiller(var1, var3, 1, 4, 1, 7, 4, 6, PRISMARINE, BASE_GRAY);
+            this.replaceFiller(var1, var3, 1, 4, 1, 7, 4, 6, BASE);
         }
 
         if (var4.connections[Direction.UP.getId()] == null) {
-            this.replaceFiller(var1, var3, 8, 4, 1, 14, 4, 6, PRISMARINE, BASE_GRAY);
+            this.replaceFiller(var1, var3, 8, 4, 1, 14, 4, 6, BASE);
         }
 
-        this.fillWithOutline(var1, var3, 0, 3, 0, 0, 3, 7, PRISMARINE, BASE_LIGHT, PRISMARINE, BASE_LIGHT, false);
-        this.fillWithOutline(var1, var3, 15, 3, 0, 15, 3, 7, PRISMARINE, BASE_LIGHT, PRISMARINE, BASE_LIGHT, false);
-        this.fillWithOutline(var1, var3, 1, 3, 0, 15, 3, 0, PRISMARINE, BASE_LIGHT, PRISMARINE, BASE_LIGHT, false);
-        this.fillWithOutline(var1, var3, 1, 3, 7, 14, 3, 7, PRISMARINE, BASE_LIGHT, PRISMARINE, BASE_LIGHT, false);
-        this.fillWithOutline(var1, var3, 0, 2, 0, 0, 2, 7, PRISMARINE, BASE_GRAY, PRISMARINE, BASE_GRAY, false);
-        this.fillWithOutline(var1, var3, 15, 2, 0, 15, 2, 7, PRISMARINE, BASE_GRAY, PRISMARINE, BASE_GRAY, false);
-        this.fillWithOutline(var1, var3, 1, 2, 0, 15, 2, 0, PRISMARINE, BASE_GRAY, PRISMARINE, BASE_GRAY, false);
-        this.fillWithOutline(var1, var3, 1, 2, 7, 14, 2, 7, PRISMARINE, BASE_GRAY, PRISMARINE, BASE_GRAY, false);
-        this.fillWithOutline(var1, var3, 0, 1, 0, 0, 1, 7, PRISMARINE, BASE_LIGHT, PRISMARINE, BASE_LIGHT, false);
-        this.fillWithOutline(var1, var3, 15, 1, 0, 15, 1, 7, PRISMARINE, BASE_LIGHT, PRISMARINE, BASE_LIGHT, false);
-        this.fillWithOutline(var1, var3, 1, 1, 0, 15, 1, 0, PRISMARINE, BASE_LIGHT, PRISMARINE, BASE_LIGHT, false);
-        this.fillWithOutline(var1, var3, 1, 1, 7, 14, 1, 7, PRISMARINE, BASE_LIGHT, PRISMARINE, BASE_LIGHT, false);
-        this.fillWithOutline(var1, var3, 5, 1, 0, 10, 1, 4, PRISMARINE, BASE_LIGHT, PRISMARINE, BASE_LIGHT, false);
-        this.fillWithOutline(var1, var3, 6, 2, 0, 9, 2, 3, PRISMARINE, BASE_GRAY, PRISMARINE, BASE_GRAY, false);
-        this.fillWithOutline(var1, var3, 5, 3, 0, 10, 3, 4, PRISMARINE, BASE_LIGHT, PRISMARINE, BASE_LIGHT, false);
-        this.setBlockWithMetadata(var1, LAMP, 0, 6, 2, 3, var3);
-        this.setBlockWithMetadata(var1, LAMP, 0, 9, 2, 3, var3);
+        this.fillWithOutline(var1, var3, 0, 3, 0, 0, 3, 7, BASE_LIGHT, BASE_LIGHT, false);
+        this.fillWithOutline(var1, var3, 15, 3, 0, 15, 3, 7, BASE_LIGHT, BASE_LIGHT, false);
+        this.fillWithOutline(var1, var3, 1, 3, 0, 15, 3, 0, BASE_LIGHT, BASE_LIGHT, false);
+        this.fillWithOutline(var1, var3, 1, 3, 7, 14, 3, 7, BASE_LIGHT, BASE_LIGHT, false);
+        this.fillWithOutline(var1, var3, 0, 2, 0, 0, 2, 7, BASE, BASE, false);
+        this.fillWithOutline(var1, var3, 15, 2, 0, 15, 2, 7, BASE, BASE, false);
+        this.fillWithOutline(var1, var3, 1, 2, 0, 15, 2, 0, BASE, BASE, false);
+        this.fillWithOutline(var1, var3, 1, 2, 7, 14, 2, 7, BASE, BASE, false);
+        this.fillWithOutline(var1, var3, 0, 1, 0, 0, 1, 7, BASE_LIGHT, BASE_LIGHT, false);
+        this.fillWithOutline(var1, var3, 15, 1, 0, 15, 1, 7, BASE_LIGHT, BASE_LIGHT, false);
+        this.fillWithOutline(var1, var3, 1, 1, 0, 15, 1, 0, BASE_LIGHT, BASE_LIGHT, false);
+        this.fillWithOutline(var1, var3, 1, 1, 7, 14, 1, 7, BASE_LIGHT, BASE_LIGHT, false);
+        this.fillWithOutline(var1, var3, 5, 1, 0, 10, 1, 4, BASE_LIGHT, BASE_LIGHT, false);
+        this.fillWithOutline(var1, var3, 6, 2, 0, 9, 2, 3, BASE, BASE, false);
+        this.fillWithOutline(var1, var3, 5, 3, 0, 10, 3, 4, BASE_LIGHT, BASE_LIGHT, false);
+        this.setBlockState(var1, LIGHT_SOURCE, 6, 2, 3, var3);
+        this.setBlockState(var1, LIGHT_SOURCE, 9, 2, 3, var3);
         if (var5.hasEntrance[Direction.SOUTH.getId()]) {
-            this.fillWithOutline(var1, var3, 3, 1, 0, 4, 2, 0, FILLER, 0, FILLER, 0, false);
+            this.fillWithOutline(var1, var3, 3, 1, 0, 4, 2, 0, FILLER, FILLER, false);
         }
 
         if (var5.hasEntrance[Direction.NORTH.getId()]) {
-            this.fillWithOutline(var1, var3, 3, 1, 7, 4, 2, 7, FILLER, 0, FILLER, 0, false);
+            this.fillWithOutline(var1, var3, 3, 1, 7, 4, 2, 7, FILLER, FILLER, false);
         }
 
         if (var5.hasEntrance[Direction.WEST.getId()]) {
-            this.fillWithOutline(var1, var3, 0, 1, 3, 0, 2, 4, FILLER, 0, FILLER, 0, false);
+            this.fillWithOutline(var1, var3, 0, 1, 3, 0, 2, 4, FILLER, FILLER, false);
         }
 
         if (var4.hasEntrance[Direction.SOUTH.getId()]) {
-            this.fillWithOutline(var1, var3, 11, 1, 0, 12, 2, 0, FILLER, 0, FILLER, 0, false);
+            this.fillWithOutline(var1, var3, 11, 1, 0, 12, 2, 0, FILLER, FILLER, false);
         }
 
         if (var4.hasEntrance[Direction.NORTH.getId()]) {
-            this.fillWithOutline(var1, var3, 11, 1, 7, 12, 2, 7, FILLER, 0, FILLER, 0, false);
+            this.fillWithOutline(var1, var3, 11, 1, 7, 12, 2, 7, FILLER, FILLER, false);
         }
 
         if (var4.hasEntrance[Direction.EAST.getId()]) {
-            this.fillWithOutline(var1, var3, 15, 1, 3, 15, 2, 4, FILLER, 0, FILLER, 0, false);
+            this.fillWithOutline(var1, var3, 15, 1, 3, 15, 2, 4, FILLER, FILLER, false);
         }
 
         return true;

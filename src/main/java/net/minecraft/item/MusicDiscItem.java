@@ -22,7 +22,7 @@ public class MusicDiscItem extends Item {
         this.record = var1;
         this.maxStackSize = 1;
         this.setCreativeModeTab(CreativeModeTab.MISC);
-        RECORD_TYPES.put(var1, this);
+        RECORD_TYPES.put("records." + var1, this);
     }
 
     @Override

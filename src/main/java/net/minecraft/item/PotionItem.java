@@ -36,12 +36,6 @@ public class PotionItem extends Item {
         this.setCreativeModeTab(CreativeModeTab.BREWING);
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelDefinitions() {
-        return Lists.newArrayList("bottle_drinkable", "bottle_splash");
-    }
-
     public List getPotionEffects(ItemStack var1) {
         if (var1.hasNbt() && var1.getNbt().contains("CustomPotionEffects", 9)) {
             ArrayList var7 = Lists.newArrayList();
@@ -138,28 +132,6 @@ public class PotionItem extends Item {
         return (var0 & 16384) != 0;
     }
 
-    @Override
-    public String getName(ItemStack var1) {
-        if (var1.getMetadata() == 0) {
-            return I18n.translate("item.emptyPotion.name").trim();
-        }
-
-        String var2 = "";
-        if (isSplashPotion(var1.getMetadata())) {
-            var2 = I18n.translate("potion.prefix.grenade").trim() + " ";
-        }
-
-        List var3 = Items.POTION.getPotionEffects(var1);
-        if (var3 != null && !var3.isEmpty()) {
-            String var5 = ((StatusEffectInstance)var3.get(0)).getName();
-            var5 = var5 + ".postfix";
-            return var2 + I18n.translate(var5).trim();
-        } else {
-            String var4 = PotionHelper.getPrefix(var1.getMetadata());
-            return I18n.translate(var4).trim() + " " + super.getName(var1);
-        }
-    }
-
     @Environment(EnvType.CLIENT)
     public int getPotionColor(int var1) {
         return PotionHelper.getColor(var1, false);
@@ -184,6 +156,28 @@ public class PotionItem extends Item {
             return false;
         } else {
             return false;
+        }
+    }
+
+    @Override
+    public String getName(ItemStack var1) {
+        if (var1.getMetadata() == 0) {
+            return I18n.translate("item.emptyPotion.name").trim();
+        }
+
+        String var2 = "";
+        if (isSplashPotion(var1.getMetadata())) {
+            var2 = I18n.translate("potion.prefix.grenade").trim() + " ";
+        }
+
+        List var3 = Items.POTION.getPotionEffects(var1);
+        if (var3 != null && !var3.isEmpty()) {
+            String var5 = ((StatusEffectInstance)var3.get(0)).getName();
+            var5 = var5 + ".postfix";
+            return var2 + I18n.translate(var5).trim();
+        } else {
+            String var4 = PotionHelper.getPrefix(var1.getMetadata());
+            return I18n.translate(var4).trim() + " " + super.getName(var1);
         }
     }
 

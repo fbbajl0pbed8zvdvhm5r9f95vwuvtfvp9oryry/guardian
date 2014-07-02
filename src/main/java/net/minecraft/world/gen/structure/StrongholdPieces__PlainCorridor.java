@@ -59,25 +59,25 @@ public class StrongholdPieces__PlainCorridor extends StrongholdPieces__Stronghol
         }
 
         for (int var4 = 0; var4 < this.steps; var4++) {
-            this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, 0, 0, var4, var3);
-            this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, 1, 0, var4, var3);
-            this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, 2, 0, var4, var3);
-            this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, 3, 0, var4, var3);
-            this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, 4, 0, var4, var3);
+            this.setBlockState(var1, Blocks.STONE_BRICKS.defaultState(), 0, 0, var4, var3);
+            this.setBlockState(var1, Blocks.STONE_BRICKS.defaultState(), 1, 0, var4, var3);
+            this.setBlockState(var1, Blocks.STONE_BRICKS.defaultState(), 2, 0, var4, var3);
+            this.setBlockState(var1, Blocks.STONE_BRICKS.defaultState(), 3, 0, var4, var3);
+            this.setBlockState(var1, Blocks.STONE_BRICKS.defaultState(), 4, 0, var4, var3);
 
             for (int var5 = 1; var5 <= 3; var5++) {
-                this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, 0, var5, var4, var3);
-                this.setBlockWithMetadata(var1, Blocks.AIR, 0, 1, var5, var4, var3);
-                this.setBlockWithMetadata(var1, Blocks.AIR, 0, 2, var5, var4, var3);
-                this.setBlockWithMetadata(var1, Blocks.AIR, 0, 3, var5, var4, var3);
-                this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, 4, var5, var4, var3);
+                this.setBlockState(var1, Blocks.STONE_BRICKS.defaultState(), 0, var5, var4, var3);
+                this.setBlockState(var1, Blocks.AIR.defaultState(), 1, var5, var4, var3);
+                this.setBlockState(var1, Blocks.AIR.defaultState(), 2, var5, var4, var3);
+                this.setBlockState(var1, Blocks.AIR.defaultState(), 3, var5, var4, var3);
+                this.setBlockState(var1, Blocks.STONE_BRICKS.defaultState(), 4, var5, var4, var3);
             }
 
-            this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, 0, 4, var4, var3);
-            this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, 1, 4, var4, var3);
-            this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, 2, 4, var4, var3);
-            this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, 3, 4, var4, var3);
-            this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, 4, 4, var4, var3);
+            this.setBlockState(var1, Blocks.STONE_BRICKS.defaultState(), 0, 4, var4, var3);
+            this.setBlockState(var1, Blocks.STONE_BRICKS.defaultState(), 1, 4, var4, var3);
+            this.setBlockState(var1, Blocks.STONE_BRICKS.defaultState(), 2, 4, var4, var3);
+            this.setBlockState(var1, Blocks.STONE_BRICKS.defaultState(), 3, 4, var4, var3);
+            this.setBlockState(var1, Blocks.STONE_BRICKS.defaultState(), 4, 4, var4, var3);
         }
 
         return true;

@@ -409,7 +409,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                             this.player.interactionManager.stopMiningBlock();
                         }
 
-                        if (var2.getBlock(var3).getMaterial() != Material.AIR) {
+                        if (var2.getBlockState(var3).getBlock().getMaterial() != Material.AIR) {
                             this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(var2, var3));
                         }
                     }

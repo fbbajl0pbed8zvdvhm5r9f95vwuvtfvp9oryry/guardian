@@ -29,6 +29,9 @@ import net.minecraft.nbt.NbtDouble;
 import net.minecraft.nbt.NbtFloat;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.command.source.CommandResults;
+import net.minecraft.server.command.source.CommandResults__Type;
+import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.HoverEvent;
@@ -47,7 +50,7 @@ import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
 
-public abstract class Entity {
+public abstract class Entity implements CommandSource {
     private static int nextNetworkId;
     private int networkId;
     public double viewDistanceScaling;
@@ -121,6 +124,7 @@ public abstract class Entity {
     protected int facing;
     private boolean invulnerable;
     protected UUID uuid;
+    private final CommandResults commandResults;
 
     public int getNetworkId() {
         return this.networkId;
@@ -145,6 +149,7 @@ public abstract class Entity {
         this.safeOnFireTime = 1;
         this.firstTick = true;
         this.uuid = UUID.randomUUID();
+        this.commandResults = new CommandResults();
         this.world = var1;
         this.setPosition(0.0, 0.0, 0.0);
         if (var1 != null) {
@@ -301,7 +306,7 @@ public abstract class Entity {
             int var7 = MathHelper.floor(this.y - 0.2F);
             int var8 = MathHelper.floor(this.z);
             BlockPos var4 = new BlockPos(var6, var7, var8);
-            Block var5 = this.world.getBlock(var4);
+            Block var5 = this.world.getBlockState(var4).getBlock();
             if (var5.getRenderType() != -1) {
                 this.world
                     .addParticle(
@@ -532,9 +537,9 @@ public abstract class Entity {
             int var44 = MathHelper.floor(this.y - 0.2F);
             int var45 = MathHelper.floor(this.z);
             BlockPos var26 = new BlockPos(var42, var44, var45);
-            Block var46 = this.world.getBlock(var26);
+            Block var46 = this.world.getBlockState(var26).getBlock();
             if (var46.getMaterial() == Material.AIR) {
-                Block var28 = this.world.getBlock(var26.down());
+                Block var28 = this.world.getBlockState(var26.down()).getBlock();
                 if (var28 instanceof FenceBlock || var28 instanceof WallBlock || var28 instanceof FenceGateBlock) {
                     var46 = var28;
                     var26 = var26.down();
@@ -653,7 +658,7 @@ public abstract class Entity {
 
     protected void playStepSound(BlockPos var1, Block var2) {
         Block__Sounds var3 = var2.sounds;
-        if (this.world.getBlock(var1.up()) == Blocks.SNOW_LAYER) {
+        if (this.world.getBlockState(var1.up()).getBlock() == Blocks.SNOW_LAYER) {
             var3 = Blocks.SNOW_LAYER.sounds;
             this.playSound(var3.getStepping(), var3.getVolume() * 0.15F, var3.getPitch());
         } else if (!var2.getMaterial().isLiquid()) {
@@ -769,7 +774,7 @@ public abstract class Entity {
     public boolean isSubmergedIn(Material var1) {
         double var2 = this.y + this.getEyeHeight();
         BlockPos var4 = new BlockPos(this.x, var2, this.z);
-        Block var5 = this.world.getBlock(var4);
+        Block var5 = this.world.getBlockState(var4).getBlock();
         if (var5.getMaterial() == var1) {
             float var6 = LiquidBlock.getHeightLoss(this.world.getBlockMetadata(var4)) - 0.11111111F;
             float var7 = var4.getY() + 1 - var6;
@@ -921,8 +926,13 @@ public abstract class Entity {
                     var4 *= 0.05F;
                     var2 *= 1.0F - this.pushSpeedReduction;
                     var4 *= 1.0F - this.pushSpeedReduction;
-                    this.addVelocity(-var2, 0.0, -var4);
-                    var1.addVelocity(var2, 0.0, var4);
+                    if (this.rider == null) {
+                        this.addVelocity(-var2, 0.0, -var4);
+                    }
+
+                    if (var1.rider == null) {
+                        var1.addVelocity(var2, 0.0, var4);
+                    }
                 }
             }
         }
@@ -1054,6 +1064,7 @@ public abstract class Entity {
                 var1.putBoolean("CustomNameVisible", this.isCustomNameVisible());
             }
 
+            this.commandResults.writeNbt(var1);
             this.writeCustomNbt(var1);
             if (this.vehicle != null) {
                 NbtCompound var2 = new NbtCompound();
@@ -1114,6 +1125,7 @@ public abstract class Entity {
             }
 
             this.setCustomNameVisible(var1.getBoolean("CustomNameVisible"));
+            this.commandResults.readNbt(var1);
             this.readCustomNbt(var1);
             if (this.shouldSetPositionOnLoad()) {
                 this.setPosition(this.x, this.y, this.z);
@@ -1193,7 +1205,7 @@ public abstract class Entity {
             double var2 = this.x + ((var1 >> 0) % 2 - 0.5F) * this.width * 0.8F;
             double var4 = this.y + ((var1 >> 1) % 2 - 0.5F) * 0.1F;
             double var6 = this.z + ((var1 >> 2) % 2 - 0.5F) * this.width * 0.8F;
-            if (this.world.getBlock(new BlockPos(var2, var4 + this.getEyeHeight(), var6)).isViewBlocking()) {
+            if (this.world.getBlockState(new BlockPos(var2, var4 + this.getEyeHeight(), var6)).getBlock().isViewBlocking()) {
                 return true;
             }
         }
@@ -1524,6 +1536,7 @@ public abstract class Entity {
         this.fallDistance = 0.0F;
     }
 
+    @Override
     public String getName() {
         if (this.hasCustomName()) {
             return this.getCustomName();
@@ -1672,6 +1685,7 @@ public abstract class Entity {
         return true;
     }
 
+    @Override
     public Text getDisplayName() {
         LiteralText var1 = new LiteralText(this.getName());
         var1.getStyle().setHoverEvent(this.getHoverEvent());
@@ -1749,6 +1763,40 @@ public abstract class Entity {
 
     public boolean replaceItem(int var1, ItemStack var2) {
         return false;
+    }
+
+    @Override
+    public void sendMessage(Text var1) {
+    }
+
+    @Override
+    public boolean canUseCommand(int var1, String var2) {
+        return true;
+    }
+
+    @Override
+    public BlockPos getCommandSourceBlockPos() {
+        return new BlockPos(this.x, this.y + 0.5, this.z);
+    }
+
+    @Override
+    public World getCommandSourceWorld() {
+        return this.world;
+    }
+
+    @Override
+    public Entity asEntity() {
+        return this;
+    }
+
+    @Override
+    public boolean sendCommandSuccessToOps() {
+        return false;
+    }
+
+    @Override
+    public void addResult(CommandResults__Type var1, int var2) {
+        this.commandResults.add(this, var1, var2);
     }
 }
 

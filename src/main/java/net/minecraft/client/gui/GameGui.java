@@ -23,7 +23,6 @@ import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
@@ -35,6 +34,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.resource.Identifier;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
@@ -698,7 +698,7 @@ public class GameGui extends GuiElement {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.disableAlphaTest();
         this.minecraft.getTextureManager().bind(PUMPKIN_BLUR_LOCATION);
-        Tesselator var2 = Tesselator.INSTANCE;
+        Tesselator var2 = Tesselator.getInstance();
         var2.begin();
         var2.vertex(0.0, var1.getHeight(), -90.0, 0.0, 1.0);
         var2.vertex(var1.getWidth(), var1.getHeight(), -90.0, 1.0, 1.0);
@@ -735,7 +735,7 @@ public class GameGui extends GuiElement {
         }
 
         this.minecraft.getTextureManager().bind(VIGNETTE_LOCATION);
-        Tesselator var9 = Tesselator.INSTANCE;
+        Tesselator var9 = Tesselator.getInstance();
         var9.begin();
         var9.vertex(0.0, var2.getHeight(), -90.0, 0.0, 1.0);
         var9.vertex(var2.getWidth(), var2.getHeight(), -90.0, 1.0, 1.0);
@@ -766,7 +766,7 @@ public class GameGui extends GuiElement {
         float var5 = var3.getVMin();
         float var6 = var3.getUMax();
         float var7 = var3.getVMax();
-        Tesselator var8 = Tesselator.INSTANCE;
+        Tesselator var8 = Tesselator.getInstance();
         var8.begin();
         var8.vertex(0.0, var2.getHeight(), -90.0, var4, var7);
         var8.vertex(var2.getWidth(), var2.getHeight(), -90.0, var6, var7);

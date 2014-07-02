@@ -14,6 +14,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ScheduledTick;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
@@ -128,7 +129,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
 
             this.chunkSaveQueue.add(new AnvilChunkStorage__ChunkNbt(var1, var2));
             this.queuedChunks.add(var1);
-            ChunkIo.INSTANCE.registerTask(this);
+            ChunkIo.getInstance().registerTask(this);
         }
     }
 
@@ -262,8 +263,8 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
 
             for (ScheduledTick var33 : var25) {
                 NbtCompound var34 = new NbtCompound();
-                String var35 = Block.REGISTRY.getKey(var33.getBlock());
-                var34.putString("i", var35 == null ? "" : var35);
+                Identifier var35 = (Identifier)Block.REGISTRY.getKey(var33.getBlock());
+                var34.putString("i", var35 == null ? "" : var35.toString());
                 var34.putInt("x", var33.pos.getX());
                 var34.putInt("y", var33.pos.getY());
                 var34.putInt("z", var33.pos.getZ());

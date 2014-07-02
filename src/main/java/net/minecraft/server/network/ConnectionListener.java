@@ -1,12 +1,11 @@
 package net.minecraft.server.network;
 
 import com.google.common.collect.Lists;
-import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.ChannelFuture;
+import io.netty.channel.EventLoopGroup;
 import io.netty.channel.local.LocalAddress;
 import io.netty.channel.local.LocalServerChannel;
-import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.channel.socket.nio.NioServerSocketChannel;
 import java.net.InetAddress;
 import java.net.SocketAddress;
@@ -19,6 +18,7 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.packet.s2c.play.DisconnectS2CPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.LiteralText;
+import net.minecraft.util.LazySupplier;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -27,9 +27,8 @@ import org.apache.logging.log4j.Logger;
 
 public class ConnectionListener {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final NioEventLoopGroup NETWORK_GROUP = new NioEventLoopGroup(
-        0, new ThreadFactoryBuilder().setNameFormat("Netty IO #%d").setDaemon(true).build()
-    );
+    public static final LazySupplier NETWORK_GROUP = new ConnectionListener__3449475();
+    public static final LazySupplier LOCAL_NETWORK_GROUP = new ConnectionListener__5293043();
     private final MinecraftServer server;
     public volatile boolean open;
     private final List channels = Collections.synchronizedList(Lists.newArrayList());
@@ -47,7 +46,7 @@ public class ConnectionListener {
                     new ServerBootstrap()
                         .channel(NioServerSocketChannel.class)
                         .childHandler(new ConnectionListener__6137135(this))
-                        .group(NETWORK_GROUP)
+                        .group((EventLoopGroup)NETWORK_GROUP.get())
                         .localAddress(var1, var2)
                         .bind()
                         .syncUninterruptibly()
@@ -62,7 +61,7 @@ public class ConnectionListener {
             var1 = new ServerBootstrap()
                 .channel(LocalServerChannel.class)
                 .childHandler(new ConnectionListener__0161546(this))
-                .group(NETWORK_GROUP)
+                .group((EventLoopGroup)NETWORK_GROUP.get())
                 .localAddress(LocalAddress.ANY)
                 .bind()
                 .syncUninterruptibly();

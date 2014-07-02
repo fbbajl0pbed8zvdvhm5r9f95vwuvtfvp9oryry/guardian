@@ -5,7 +5,7 @@ import java.util.Collections;
 import java.util.List;
 
 public class ChunkIo implements Runnable {
-    public static final ChunkIo INSTANCE = new ChunkIo();
+    private static final ChunkIo INSTANCE = new ChunkIo();
     private List tasks = Collections.synchronizedList(Lists.newArrayList());
     private volatile long registered;
     private volatile long completed;
@@ -15,6 +15,10 @@ public class ChunkIo implements Runnable {
         Thread var1 = new Thread(this, "File IO Thread");
         var1.setPriority(1);
         var1.start();
+    }
+
+    public static ChunkIo getInstance() {
+        return INSTANCE;
     }
 
     @Override

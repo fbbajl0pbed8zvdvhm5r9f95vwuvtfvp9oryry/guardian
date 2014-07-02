@@ -3,8 +3,6 @@ package net.minecraft.util.crash;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.concurrent.Callable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
@@ -178,14 +176,6 @@ public class CrashReportCategory {
         var0.add("Block type", new CrashReportCategory__4176750(var4, var2));
         var0.add("Block data value", new CrashReportCategory__9064673(var3));
         var0.add("Block location", new CrashReportCategory__2898326(var1));
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static void addBlockDetails(CrashReportCategory var0, BlockPos var1, Block var2) {
-        int var3 = Block.getId(var2);
-        var0.add("Block type", new CrashReportCategory__1454975(var3, var2));
-        var0.add("Block data value", "Unknown");
-        var0.add("Block location", new CrashReportCategory__4463851(var1));
     }
 
     public static void addBlockDetails(CrashReportCategory var0, BlockPos var1, BlockState var2) {

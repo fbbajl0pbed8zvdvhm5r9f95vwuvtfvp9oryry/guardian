@@ -14,6 +14,7 @@ import java.io.Reader;
 import java.io.StringReader;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -24,6 +25,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.client.render.block.BlockModelShaper;
 import net.minecraft.client.render.model.block.BlockElement;
 import net.minecraft.client.render.model.block.BlockElementFace;
 import net.minecraft.client.render.model.block.BlockModel;
@@ -33,11 +35,12 @@ import net.minecraft.client.render.model.block.FaceBakery;
 import net.minecraft.client.render.model.block.ItemModelGenerator;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.ModelIdentifier;
 import net.minecraft.client.resource.Resource;
 import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.registry.MappedRegistry;
 import net.minecraft.util.registry.Registry;
@@ -76,6 +79,7 @@ public class ModelBakery {
     private final Map blockModels = Maps.newLinkedHashMap();
     private final Map variants = Maps.newLinkedHashMap();
     private final TextureAtlas blockAtlas;
+    private final BlockModelShaper modelShaper;
     private final FaceBakery faceBakery = new FaceBakery();
     private final ItemModelGenerator itemModelGenerator = new ItemModelGenerator();
     private MappedRegistry bakedRegistry = new MappedRegistry();
@@ -89,14 +93,17 @@ public class ModelBakery {
         "{\"elements\":[{  \"from\": [0, 0, 0],   \"to\": [16, 16, 16],   \"faces\": {       \"down\": {\"uv\": [0, 0, 16, 16], \"texture\":\"\"}   }}]}"
     );
     private Map itemModels = Maps.newLinkedHashMap();
+    private final Map modelDefinitions = Maps.newHashMap();
+    private Map itemVariants = Maps.newIdentityHashMap();
 
-    public ModelBakery(ResourceManager var1, TextureAtlas var2) {
+    public ModelBakery(ResourceManager var1, TextureAtlas var2, BlockModelShaper var3) {
         this.resourceManager = var1;
         this.blockAtlas = var2;
+        this.modelShaper = var3;
     }
 
     public Registry getBakedModels() {
-        this.loadModels();
+        this.loadBuiltIn();
         this.finalizeBlockModels();
         this.loadSprites();
         this.generateItemModels();
@@ -104,84 +111,75 @@ public class ModelBakery {
         return this.bakedRegistry;
     }
 
-    private void loadModels() {
-        this.loadBuiltIn();
+    private void loadBuiltIn() {
+        this.registerVariants(this.modelShaper.getModels().provide().values());
+        this.variants.put(MISSING, new BlockModelDefinition__Variant(MISSING.getVariant(), new Identifier(MISSING.getPath()), ModelRotation.X0_Y0, false));
+        Identifier var1 = new Identifier("item_frame");
+        BlockModelDefinition var2 = this.loadDefinition(var1);
+        this.registerVariant(var2, new ModelIdentifier(var1, "normal"));
+        this.registerVariant(var2, new ModelIdentifier(var1, "map"));
         this.loadBlockModels();
         this.loadItemModels();
     }
 
-    private void loadBuiltIn() {
-        for (Block var2 : Block.REGISTRY) {
-            if (var2.getRenderType() == 3) {
-                this.registerVariants(var2);
-            }
-        }
-
-        this.variants.put(MISSING, new BlockModelDefinition__Variant(MISSING.getVariant(), new Identifier(MISSING.getPath()), ModelRotation.X0_Y0, false));
-        Identifier var3 = new Identifier("item_frame");
-        BlockModelDefinition var4 = this.loadDefinition(var3);
-        this.loadVariant(var3, var4, "normal");
-        this.loadVariant(var3, var4, "map");
-    }
-
-    private void registerVariants(Block var1) {
-        for (String var3 : var1.getModelDefinitions()) {
-            Identifier var4 = new Identifier(var3);
-
+    private void registerVariants(Collection var1) {
+        for (ModelIdentifier var3 : var1) {
             try {
-                BlockModelDefinition var5 = this.loadDefinition(var4);
+                BlockModelDefinition var4 = this.loadDefinition(var3);
 
-                for (String var7 : var1.getModelVariants(var3)) {
-                    try {
-                        this.loadVariant(var4, var5, var7);
-                    } catch (Exception var9) {
-                        LOGGER.warn("Unable to load variant: " + var7 + " from " + var4 + " for block: " + Block.REGISTRY.getKey(var1), var9);
-                    }
+                try {
+                    this.registerVariant(var4, var3);
+                } catch (Exception var6) {
+                    LOGGER.warn("Unable to load variant: " + var3.getVariant() + " from " + var3);
                 }
-            } catch (Exception var10) {
-                LOGGER.warn("Unable to load definition " + var4 + " for block " + Block.REGISTRY.getKey(var1), var10);
+            } catch (Exception var7) {
+                LOGGER.warn("Unable to load definition " + var3, var7);
             }
         }
     }
 
-    private void loadVariant(Identifier var1, BlockModelDefinition var2, String var3) {
-        BlockModelDefinition__Variant var4 = var2.getVariant(var3);
-        ModelIdentifier var5 = new ModelIdentifier(var1, var3);
-        this.variants.put(var5, var4);
+    private void registerVariant(BlockModelDefinition var1, ModelIdentifier var2) {
+        this.variants.put(var2, var1.getVariant(var2.getVariant()));
     }
 
     private BlockModelDefinition loadDefinition(Identifier var1) {
         Identifier var2 = this.getBlockStatesJsonLocation(var1);
-        ArrayList var3 = Lists.newArrayList();
+        BlockModelDefinition var3 = (BlockModelDefinition)this.modelDefinitions.get(var2);
+        if (var3 == null) {
+            ArrayList var4 = Lists.newArrayList();
 
-        try {
-            for (Resource var5 : this.resourceManager.getResources(var2)) {
-                InputStream var6 = null;
+            try {
+                for (Resource var6 : this.resourceManager.getResources(var2)) {
+                    InputStream var7 = null;
 
-                try {
-                    var6 = var5.asStream();
-                    BlockModelDefinition var7 = BlockModelDefinition.fromJson(new InputStreamReader(var6, Charsets.UTF_8));
-                    var3.add(var7);
-                } catch (Exception var12) {
-                    throw new RuntimeException(
-                        "Encountered an exception when loading model definition of '"
-                            + var1
-                            + "' from: '"
-                            + var5.getLocation()
-                            + "' in resourcepack: '"
-                            + var5.getSourceName()
-                            + "'",
-                        var12
-                    );
-                } finally {
-                    IOUtils.closeQuietly(var6);
+                    try {
+                        var7 = var6.asStream();
+                        BlockModelDefinition var8 = BlockModelDefinition.fromJson(new InputStreamReader(var7, Charsets.UTF_8));
+                        var4.add(var8);
+                    } catch (Exception var13) {
+                        throw new RuntimeException(
+                            "Encountered an exception when loading model definition of '"
+                                + var1
+                                + "' from: '"
+                                + var6.getLocation()
+                                + "' in resourcepack: '"
+                                + var6.getSourceName()
+                                + "'",
+                            var13
+                        );
+                    } finally {
+                        IOUtils.closeQuietly(var7);
+                    }
                 }
+            } catch (IOException var15) {
+                throw new RuntimeException("Encountered an exception when loading model definition of model " + var2.toString(), var15);
             }
-        } catch (IOException var14) {
-            throw new RuntimeException("Encountered an exception when loading model definition of model " + var2.toString(), var14);
+
+            var3 = new BlockModelDefinition(var4);
+            this.modelDefinitions.put(var2, var3);
         }
 
-        return new BlockModelDefinition(var3);
+        return var3;
     }
 
     private Identifier getBlockStatesJsonLocation(Identifier var1) {
@@ -245,12 +243,14 @@ public class ModelBakery {
     }
 
     private void loadItemModels() {
+        this.registerItemVariants();
+
         for (Item var2 : Item.REGISTRY) {
             Block var3 = Block.byItem(var2);
             if (var3 != null && var3.getRenderType() != 3 && var3 != Blocks.BARRIER) {
                 LOGGER.debug("Skipping: " + Block.REGISTRY.getKey(var3) + " because it is special");
             } else {
-                for (String var6 : var2.getModelDefinitions()) {
+                for (String var6 : this.getItemVariants(var2)) {
                     Identifier var7 = this.getItemModelLocation(var6);
                     this.itemModels.put(var6, var7);
                     if (this.blockModels.get(var7) == null) {
@@ -264,6 +264,215 @@ public class ModelBakery {
                 }
             }
         }
+    }
+
+    private void registerItemVariants() {
+        this.itemVariants
+            .put(
+                Item.byBlock(Blocks.STONE),
+                Lists.newArrayList("stone", "granite", "granite_smooth", "diorite", "diorite_smooth", "andesite", "andesite_smooth")
+            );
+        this.itemVariants.put(Item.byBlock(Blocks.DIRT), Lists.newArrayList("dirt", "coarse_dirt", "podzol"));
+        this.itemVariants
+            .put(
+                Item.byBlock(Blocks.PLANKS),
+                Lists.newArrayList("oak_planks", "spruce_planks", "birch_planks", "jungle_planks", "acacia_planks", "dark_oak_planks")
+            );
+        this.itemVariants
+            .put(
+                Item.byBlock(Blocks.SAPLING),
+                Lists.newArrayList("oak_sapling", "spruce_sapling", "birch_sapling", "jungle_sapling", "acacia_sapling", "dark_oak_sapling")
+            );
+        this.itemVariants.put(Item.byBlock(Blocks.SAND), Lists.newArrayList("sand", "red_sand"));
+        this.itemVariants.put(Item.byBlock(Blocks.LOG), Lists.newArrayList("oak_log", "spruce_log", "birch_log", "jungle_log"));
+        this.itemVariants.put(Item.byBlock(Blocks.LEAVES), Lists.newArrayList("oak_leaves", "spruce_leaves", "birch_leaves", "jungle_leaves"));
+        this.itemVariants.put(Item.byBlock(Blocks.SPONGE), Lists.newArrayList("sponge", "sponge_wet"));
+        this.itemVariants.put(Item.byBlock(Blocks.SANDSTONE), Lists.newArrayList("sandstone", "chiseled_sandstone", "smooth_sandstone"));
+        this.itemVariants.put(Item.byBlock(Blocks.TALLGRASS), Lists.newArrayList("dead_bush", "tall_grass", "fern"));
+        this.itemVariants.put(Item.byBlock(Blocks.DEADBUSH), Lists.newArrayList("dead_bush"));
+        this.itemVariants
+            .put(
+                Item.byBlock(Blocks.WOOL),
+                Lists.newArrayList(
+                    "black_wool",
+                    "red_wool",
+                    "green_wool",
+                    "brown_wool",
+                    "blue_wool",
+                    "purple_wool",
+                    "cyan_wool",
+                    "silver_wool",
+                    "gray_wool",
+                    "pink_wool",
+                    "lime_wool",
+                    "yellow_wool",
+                    "light_blue_wool",
+                    "magenta_wool",
+                    "orange_wool",
+                    "white_wool"
+                )
+            );
+        this.itemVariants.put(Item.byBlock(Blocks.YELLOW_FLOWER), Lists.newArrayList("dandelion"));
+        this.itemVariants
+            .put(
+                Item.byBlock(Blocks.RED_FLOWER),
+                Lists.newArrayList("poppy", "orchid", "allium", "houstonia", "red_tulip", "orange_tulip", "white_tulip", "pink_tulip", "daisy")
+            );
+        this.itemVariants
+            .put(
+                Item.byBlock(Blocks.STONE_SLAB),
+                Lists.newArrayList("stone_slab", "sandstone_slab", "cobble_slab", "brick_slab", "stone_brick_slab", "nether_brick_slab", "quartz_slab")
+            );
+        this.itemVariants
+            .put(
+                Item.byBlock(Blocks.STAINED_GLASS),
+                Lists.newArrayList(
+                    "black_stained_glass",
+                    "red_stained_glass",
+                    "green_stained_glass",
+                    "brown_stained_glass",
+                    "blue_stained_glass",
+                    "purple_stained_glass",
+                    "cyan_stained_glass",
+                    "silver_stained_glass",
+                    "gray_stained_glass",
+                    "pink_stained_glass",
+                    "lime_stained_glass",
+                    "yellow_stained_glass",
+                    "light_blue_stained_glass",
+                    "magenta_stained_glass",
+                    "orange_stained_glass",
+                    "white_stained_glass"
+                )
+            );
+        this.itemVariants
+            .put(
+                Item.byBlock(Blocks.MONSTER_EGG),
+                Lists.newArrayList(
+                    "stone_monster_egg",
+                    "cobblestone_monster_egg",
+                    "stone_brick_monster_egg",
+                    "mossy_brick_monster_egg",
+                    "cracked_monster_egg",
+                    "chiseled_monster_egg"
+                )
+            );
+        this.itemVariants
+            .put(Item.byBlock(Blocks.STONE_BRICKS), Lists.newArrayList("stonebrick", "mossy_stonebrick", "cracked_stonebrick", "chiseled_stonebrick"));
+        this.itemVariants
+            .put(Item.byBlock(Blocks.WOODEN_SLAB), Lists.newArrayList("oak_slab", "spruce_slab", "birch_slab", "jungle_slab", "acacia_slab", "dark_oak_slab"));
+        this.itemVariants.put(Item.byBlock(Blocks.COBBLESTONE_WALL), Lists.newArrayList("cobblestone_wall", "cobblestone_wall_mossy"));
+        this.itemVariants.put(Item.byBlock(Blocks.ANVIL), Lists.newArrayList("anvil_intact", "anvil_slightly_damaged", "anvil_very_damaged"));
+        this.itemVariants.put(Item.byBlock(Blocks.QUARTZ_BLOCK), Lists.newArrayList("quartz_block", "quartz_block_chiseled", "quartz_block_column"));
+        this.itemVariants
+            .put(
+                Item.byBlock(Blocks.STAINED_HARDENED_CLAY),
+                Lists.newArrayList(
+                    "black_stained_hardened_clay",
+                    "red_stained_hardened_clay",
+                    "green_stained_hardened_clay",
+                    "brown_stained_hardened_clay",
+                    "blue_stained_hardened_clay",
+                    "purple_stained_hardened_clay",
+                    "cyan_stained_hardened_clay",
+                    "silver_stained_hardened_clay",
+                    "gray_stained_hardened_clay",
+                    "pink_stained_hardened_clay",
+                    "lime_stained_hardened_clay",
+                    "yellow_stained_hardened_clay",
+                    "light_blue_stained_hardened_clay",
+                    "magenta_stained_hardened_clay",
+                    "orange_stained_hardened_clay",
+                    "white_stained_hardened_clay"
+                )
+            );
+        this.itemVariants
+            .put(
+                Item.byBlock(Blocks.STAINED_GLASS_PANE),
+                Lists.newArrayList(
+                    "black_stained_glass_pane",
+                    "red_stained_glass_pane",
+                    "green_stained_glass_pane",
+                    "brown_stained_glass_pane",
+                    "blue_stained_glass_pane",
+                    "purple_stained_glass_pane",
+                    "cyan_stained_glass_pane",
+                    "silver_stained_glass_pane",
+                    "gray_stained_glass_pane",
+                    "pink_stained_glass_pane",
+                    "lime_stained_glass_pane",
+                    "yellow_stained_glass_pane",
+                    "light_blue_stained_glass_pane",
+                    "magenta_stained_glass_pane",
+                    "orange_stained_glass_pane",
+                    "white_stained_glass_pane"
+                )
+            );
+        this.itemVariants.put(Item.byBlock(Blocks.LEAVES2), Lists.newArrayList("acacia_leaves", "dark_oak_leaves"));
+        this.itemVariants.put(Item.byBlock(Blocks.LOG2), Lists.newArrayList("acacia_log", "dark_oak_log"));
+        this.itemVariants.put(Item.byBlock(Blocks.PRISMARINE), Lists.newArrayList("prismarine_rough", "prismarine_bricks", "prismarine_dark"));
+        this.itemVariants
+            .put(
+                Item.byBlock(Blocks.CARPET),
+                Lists.newArrayList(
+                    "black_carpet",
+                    "red_carpet",
+                    "green_carpet",
+                    "brown_carpet",
+                    "blue_carpet",
+                    "purple_carpet",
+                    "cyan_carpet",
+                    "silver_carpet",
+                    "gray_carpet",
+                    "pink_carpet",
+                    "lime_carpet",
+                    "yellow_carpet",
+                    "light_blue_carpet",
+                    "magenta_carpet",
+                    "orange_carpet",
+                    "white_carpet"
+                )
+            );
+        this.itemVariants
+            .put(Item.byBlock(Blocks.DOUBLE_PLANT), Lists.newArrayList("sunflower", "syringa", "double_grass", "double_fern", "double_rose", "paeonia"));
+        this.itemVariants.put(Items.BOW, Lists.newArrayList("bow", "bow_pulling_0", "bow_pulling_1", "bow_pulling_2"));
+        this.itemVariants.put(Items.COAL, Lists.newArrayList("coal", "charcoal"));
+        this.itemVariants.put(Items.FISHING_ROD, Lists.newArrayList("fishing_rod", "fishing_rod_cast"));
+        this.itemVariants.put(Items.FISH, Lists.newArrayList("cod", "salmon", "clownfish", "pufferfish"));
+        this.itemVariants.put(Items.COOKED_FISH, Lists.newArrayList("cooked_cod", "cooked_salmon"));
+        this.itemVariants
+            .put(
+                Items.DYE,
+                Lists.newArrayList(
+                    "dye_black",
+                    "dye_red",
+                    "dye_green",
+                    "dye_brown",
+                    "dye_blue",
+                    "dye_purple",
+                    "dye_cyan",
+                    "dye_silver",
+                    "dye_gray",
+                    "dye_pink",
+                    "dye_lime",
+                    "dye_yellow",
+                    "dye_light_blue",
+                    "dye_magenta",
+                    "dye_orange",
+                    "dye_white"
+                )
+            );
+        this.itemVariants.put(Items.POTION, Lists.newArrayList("bottle_drinkable", "bottle_splash"));
+        this.itemVariants.put(Items.SKULL, Lists.newArrayList("skull_skeleton", "skull_wither", "skull_zombie", "skull_char", "skull_creeper"));
+    }
+
+    private List getItemVariants(Item var1) {
+        List var2 = (List)this.itemVariants.get(var1);
+        if (var2 == null) {
+            var2 = Collections.singletonList(((Identifier)Item.REGISTRY.getKey(var1)).toString());
+        }
+
+        return var2;
     }
 
     private Identifier getItemModelLocation(String var1) {

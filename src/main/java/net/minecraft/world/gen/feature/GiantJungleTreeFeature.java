@@ -44,7 +44,7 @@ public class GiantJungleTreeFeature extends GiantTreeFeature {
 
         for (int var13 = 0; var13 < var4; var13++) {
             BlockPos var14 = var3.up(var13);
-            if (this.canReplace(var1.getBlock(var14).getMaterial())) {
+            if (this.canReplace(var1.getBlockState(var14).getBlock().getMaterial())) {
                 this.setBlockWithMetadata(var1, var14, Blocks.LOG, this.logVariant);
                 if (var13 > 0) {
                     this.placeVine(var1, var2, var14.west(), VineBlock.EAST_METADATA);
@@ -54,7 +54,7 @@ public class GiantJungleTreeFeature extends GiantTreeFeature {
 
             if (var13 < var4 - 1) {
                 BlockPos var15 = var14.east();
-                if (this.canReplace(var1.getBlock(var15).getMaterial())) {
+                if (this.canReplace(var1.getBlockState(var15).getBlock().getMaterial())) {
                     this.setBlockWithMetadata(var1, var15, Blocks.LOG, this.logVariant);
                     if (var13 > 0) {
                         this.placeVine(var1, var2, var15.east(), VineBlock.WEST_METADATA);
@@ -63,7 +63,7 @@ public class GiantJungleTreeFeature extends GiantTreeFeature {
                 }
 
                 BlockPos var17 = var14.south().east();
-                if (this.canReplace(var1.getBlock(var17).getMaterial())) {
+                if (this.canReplace(var1.getBlockState(var17).getBlock().getMaterial())) {
                     this.setBlockWithMetadata(var1, var17, Blocks.LOG, this.logVariant);
                     if (var13 > 0) {
                         this.placeVine(var1, var2, var17.east(), VineBlock.WEST_METADATA);
@@ -72,7 +72,7 @@ public class GiantJungleTreeFeature extends GiantTreeFeature {
                 }
 
                 BlockPos var18 = var14.south();
-                if (this.canReplace(var1.getBlock(var18).getMaterial())) {
+                if (this.canReplace(var1.getBlockState(var18).getBlock().getMaterial())) {
                     this.setBlockWithMetadata(var1, var18, Blocks.LOG, this.logVariant);
                     if (var13 > 0) {
                         this.placeVine(var1, var2, var18.west(), VineBlock.EAST_METADATA);

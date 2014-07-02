@@ -60,7 +60,7 @@ public class VillagerFarmGoal extends GoToBlockGoal {
         if (this.hasReachedTarget()) {
             World var1 = this.villager.world;
             BlockPos var2 = this.target.up();
-            Block var3 = var1.getBlock(var2);
+            Block var3 = var1.getBlockState(var2).getBlock();
             int var4 = var1.getBlockMetadata(var2);
             if (this.harvestDelay == 0 && var3 instanceof WheatBlock && var4 == 7) {
                 var1.breakBlock(var2, true);
@@ -100,10 +100,10 @@ public class VillagerFarmGoal extends GoToBlockGoal {
 
     @Override
     protected boolean isValidTarget(World var1, BlockPos var2) {
-        Block var3 = var1.getBlock(var2);
+        Block var3 = var1.getBlockState(var2).getBlock();
         if (var3 == Blocks.FARMLAND) {
             var2 = var2.up();
-            var3 = var1.getBlock(var2);
+            var3 = var1.getBlockState(var2).getBlock();
             int var4 = var1.getBlockMetadata(var2);
             if (var3 instanceof WheatBlock && var4 == 7 && this.hasRoomForHarvest && (this.harvestDelay == 0 || this.harvestDelay < 0)) {
                 this.harvestDelay = 0;

@@ -78,8 +78,8 @@ public class PortalForcer {
 
                     while (var15.getY() >= 0) {
                         BlockPos var16 = var15.down();
-                        if (this.world.getBlock(var15) == Blocks.NETHER_PORTAL) {
-                            while (this.world.getBlock(var16 = var15.down()) == Blocks.NETHER_PORTAL) {
+                        if (this.world.getBlockState(var15).getBlock() == Blocks.NETHER_PORTAL) {
+                            while (this.world.getBlockState(var16 = var15.down()).getBlock() == Blocks.NETHER_PORTAL) {
                                 var15 = var16;
                             }
 
@@ -106,19 +106,19 @@ public class PortalForcer {
             double var37 = var9.getY() + 0.5;
             double var38 = var9.getZ() + 0.5;
             Direction var18 = null;
-            if (this.world.getBlock(var9.west()) == Blocks.NETHER_PORTAL) {
+            if (this.world.getBlockState(var9.west()).getBlock() == Blocks.NETHER_PORTAL) {
                 var18 = Direction.NORTH;
             }
 
-            if (this.world.getBlock(var9.east()) == Blocks.NETHER_PORTAL) {
+            if (this.world.getBlockState(var9.east()).getBlock() == Blocks.NETHER_PORTAL) {
                 var18 = Direction.SOUTH;
             }
 
-            if (this.world.getBlock(var9.north()) == Blocks.NETHER_PORTAL) {
+            if (this.world.getBlockState(var9.north()).getBlock() == Blocks.NETHER_PORTAL) {
                 var18 = Direction.EAST;
             }
 
-            if (this.world.getBlock(var9.south()) == Blocks.NETHER_PORTAL) {
+            if (this.world.getBlockState(var9.south()).getBlock() == Blocks.NETHER_PORTAL) {
                 var18 = Direction.WEST;
             }
 
@@ -229,7 +229,7 @@ public class PortalForcer {
                                         int var26 = var13 + (var24 - 1) * var21 + var23 * var22;
                                         int var27 = var19 + var25;
                                         int var28 = var16 + (var24 - 1) * var22 - var23 * var21;
-                                        if (var25 < 0 && !this.world.getBlock(new BlockPos(var26, var27, var28)).getMaterial().isSolid()
+                                        if (var25 < 0 && !this.world.getBlockState(new BlockPos(var26, var27, var28)).getBlock().getMaterial().isSolid()
                                             || var25 >= 0 && !this.world.isAir(new BlockPos(var26, var27, var28))) {
                                             continue label296;
                                         }
@@ -275,7 +275,7 @@ public class PortalForcer {
                                         int var63 = var30 + (var53 - 1) * var44;
                                         int var68 = var38 + var58;
                                         int var70 = var34 + (var53 - 1) * var48;
-                                        if (var58 < 0 && !this.world.getBlock(new BlockPos(var63, var68, var70)).getMaterial().isSolid()
+                                        if (var58 < 0 && !this.world.getBlockState(new BlockPos(var63, var68, var70)).getBlock().getMaterial().isSolid()
                                             || var58 >= 0 && !this.world.isAir(new BlockPos(var63, var68, var70))) {
                                             continue label233;
                                         }
@@ -347,7 +347,7 @@ public class PortalForcer {
                     int var57 = var33 + (var47 - 1) * var37;
                     int var61 = var15 + var51;
                     int var67 = var35 + (var47 - 1) * var18;
-                    this.world.updateNeighbors(new BlockPos(var57, var61, var67), this.world.getBlock(new BlockPos(var57, var61, var67)));
+                    this.world.updateNeighbors(new BlockPos(var57, var61, var67), this.world.getBlockState(new BlockPos(var57, var61, var67)).getBlock());
                 }
             }
         }

@@ -111,7 +111,7 @@ public class EnderEyeItem extends Item {
     @Override
     public ItemStack startUsing(ItemStack var1, World var2, PlayerEntity var3) {
         HitResult var4 = this.getUseTarget(var2, var3, false);
-        if (var4 != null && var4.type == HitResult__Type.BLOCK && var2.getBlock(var4.getPos()) == Blocks.END_PORTAL_FRAME) {
+        if (var4 != null && var4.type == HitResult__Type.BLOCK && var2.getBlockState(var4.getPos()).getBlock() == Blocks.END_PORTAL_FRAME) {
             return var1;
         }
 

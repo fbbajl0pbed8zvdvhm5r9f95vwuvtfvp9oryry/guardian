@@ -5,7 +5,7 @@ import java.net.URLConnection;
 import java.net.URLStreamHandler;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.resource.Identifier;
+import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 final class SoundEngine__5160525 extends URLStreamHandler {

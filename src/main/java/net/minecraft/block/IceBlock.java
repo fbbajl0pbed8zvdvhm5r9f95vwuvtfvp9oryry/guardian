@@ -54,7 +54,7 @@ public class IceBlock extends TransparentBlock {
 
             int var5 = EnchantmentHelper.getFortuneLevel(var2);
             this.dropItems(var1, var3, var4, var5);
-            Material var6 = var1.getBlock(var3.down()).getMaterial();
+            Material var6 = var1.getBlockState(var3.down()).getBlock().getMaterial();
             if (var6.blocksMovement() || var6.isLiquid()) {
                 var1.setBlock(var3, Blocks.FLOWING_WATER);
             }

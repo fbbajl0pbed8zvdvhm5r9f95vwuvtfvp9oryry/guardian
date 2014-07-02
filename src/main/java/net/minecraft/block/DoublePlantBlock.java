@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -25,45 +24,20 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class DoublePlantBlock extends PlantBlock implements Fertilizable {
-    private static final List MODEL_VARIANTS = Lists.newArrayList("bottom", "top");
-    private static final List MODEL_DEFINITIONS = Lists.newArrayList("sunflower", "syringa", "double_grass", "double_fern", "double_rose", "paeonia");
-    public static EnumProperty VARIANT = EnumProperty.of("variant", DoublePlantBlock__Variant.class);
-    public static EnumProperty HALF = EnumProperty.of("half", DoublePlantBlock__Half.class);
-    public static DirectionProperty FACING = DirectionProperty.of("facing", Direction__Plane.HORIZONTAL);
+    public static final EnumProperty VARIANT = EnumProperty.of("variant", DoublePlantBlock__Variant.class);
+    public static final EnumProperty HALF = EnumProperty.of("half", DoublePlantBlock__Half.class);
+    public static final DirectionProperty FACING = DirectionProperty.of("facing", Direction__Plane.HORIZONTAL);
 
     public DoublePlantBlock() {
-        super(Material.PLANT);
+        super(Material.REPLACEABLE_PLANT);
         this.setStrength(0.0F);
         this.setSounds(GRASS_SOUNDS);
         this.setKey("doublePlant");
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getItemModelDefinitions(String var1) {
-        return MODEL_DEFINITIONS;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelDefinitions() {
-        return MODEL_DEFINITIONS;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelVariants(String var1) {
-        return MODEL_VARIANTS;
-    }
-
     @Override
     public void updateShape(WorldView var1, BlockPos var2) {
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-    }
-
-    @Override
-    public boolean canBePlaced(World var1, BlockPos var2) {
-        return super.canBePlaced(var1, var2) && var1.isAir(var2.up());
     }
 
     @Environment(EnvType.CLIENT)
@@ -73,13 +47,23 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
+    public boolean canBePlaced(World var1, BlockPos var2) {
+        return super.canBePlaced(var1, var2) && var1.isAir(var2.up());
+    }
+
+    @Override
+    public boolean canBeReplaced() {
+        return true;
+    }
+
+    @Override
     protected void canSurviveOrBreak(World var1, BlockPos var2, BlockState var3) {
         if (!this.canSurvive(var1, var2, var3)) {
             boolean var4 = var3.get(HALF) == DoublePlantBlock__Half.UPPER;
             BlockPos var5 = var4 ? var2 : var2.up();
             BlockPos var6 = var4 ? var2.down() : var2;
-            Block var7 = var4 ? this : var1.getBlock(var5);
-            Block var8 = var4 ? var1.getBlock(var6) : this;
+            Block var7 = var4 ? this : var1.getBlockState(var5).getBlock();
+            Block var8 = var4 ? var1.getBlockState(var6).getBlock() : this;
             if (var7 == this) {
                 var1.setBlockState(var5, Blocks.AIR.defaultState(), 3);
             }
@@ -96,7 +80,7 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
     @Override
     public boolean canSurvive(World var1, BlockPos var2, BlockState var3) {
         if (var3.get(HALF) == DoublePlantBlock__Half.UPPER) {
-            return var1.getBlock(var2.down()) == this;
+            return var1.getBlockState(var2.down()).getBlock() == this;
         }
 
         BlockState var4 = var1.getBlockState(var2.up());
@@ -179,7 +163,7 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
     @Override
     public void beforeMinedByPlayer(World var1, BlockPos var2, BlockState var3, PlayerEntity var4) {
         if (var3.get(HALF) == DoublePlantBlock__Half.UPPER) {
-            if (var1.getBlock(var2.down()) == this) {
+            if (var1.getBlockState(var2.down()).getBlock() == this) {
                 if (!var4.abilities.creativeMode) {
                     BlockState var5 = var1.getBlockState(var2.down());
                     DoublePlantBlock__Variant var6 = (DoublePlantBlock__Variant)var5.get(VARIANT);
@@ -196,7 +180,7 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
                     var1.removeBlock(var2.down());
                 }
             }
-        } else if (var4.abilities.creativeMode && var1.getBlock(var2.up()) == this) {
+        } else if (var4.abilities.creativeMode && var1.getBlockState(var2.up()).getBlock() == this) {
             var1.setBlockState(var2.up(), Blocks.AIR.defaultState(), 2);
         }
 
@@ -256,6 +240,14 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
         return (var1 & 8) > 0
             ? this.defaultState().set(HALF, DoublePlantBlock__Half.UPPER).set(FACING, Direction.byIdHorizontal(var1 & 7))
             : this.defaultState().set(HALF, DoublePlantBlock__Half.LOWER).set(VARIANT, DoublePlantBlock__Variant.byId(getVariant(var1)));
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
+        return var1.get(HALF) == DoublePlantBlock__Half.UPPER
+            ? var1.set(VARIANT, var2.getBlockState(var3.down()).get(VARIANT))
+            : var1.set(FACING, var2.getBlockState(var3.up()).get(FACING));
     }
 
     @Override

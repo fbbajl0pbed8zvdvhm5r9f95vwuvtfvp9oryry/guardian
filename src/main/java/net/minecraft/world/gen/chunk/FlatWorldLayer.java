@@ -1,6 +1,7 @@
 package net.minecraft.world.gen.chunk;
 
 import net.minecraft.block.Block;
+import net.minecraft.resource.Identifier;
 
 public class FlatWorldLayer {
     private final int biomeId;
@@ -48,7 +49,8 @@ public class FlatWorldLayer {
     public String toString() {
         String var1;
         if (this.biomeId >= 3) {
-            var1 = Block.REGISTRY.getKey(this.block);
+            Identifier var2 = (Identifier)Block.REGISTRY.getKey(this.block);
+            var1 = var2 == null ? "null" : var2.toString();
             if (this.size > 1) {
                 var1 = this.size + "*" + var1;
             }

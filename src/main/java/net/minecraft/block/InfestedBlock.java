@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -18,27 +17,12 @@ import net.minecraft.world.World;
 import org.apache.commons.lang3.tuple.ImmutablePair;
 
 public class InfestedBlock extends Block {
-    private static final List MODEL_VARIANTS = Lists.newArrayList(
-        "stone_monster_egg", "cobblestone_monster_egg", "stone_brick_monster_egg", "mossy_brick_monster_egg", "cracked_monster_egg", "chiseled_monster_egg"
-    );
     public static final EnumProperty VARIANT = EnumProperty.of("variant", InfestedBlock__Variant.class);
 
     public InfestedBlock() {
         super(Material.CLAY);
         this.setStrength(0.0F);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getItemModelDefinitions(String var1) {
-        return MODEL_VARIANTS;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelDefinitions() {
-        return MODEL_VARIANTS;
     }
 
     @Override
@@ -124,17 +108,17 @@ public class InfestedBlock extends Block {
         return var1.getBlockMetadata(var2);
     }
 
-    @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(VARIANT, InfestedBlock__Variant.byId(var1));
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
         for (InfestedBlock__Variant var7 : InfestedBlock__Variant.values()) {
             var3.add(new ItemStack(var1, 1, var7.getId()));
         }
+    }
+
+    @Override
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(VARIANT, InfestedBlock__Variant.byId(var1));
     }
 
     @Override

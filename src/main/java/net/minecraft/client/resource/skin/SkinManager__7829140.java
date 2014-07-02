@@ -5,7 +5,7 @@ import java.awt.image.BufferedImage;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.texture.HttpImageProcessor;
-import net.minecraft.client.resource.Identifier;
+import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 class SkinManager__7829140 implements HttpImageProcessor {

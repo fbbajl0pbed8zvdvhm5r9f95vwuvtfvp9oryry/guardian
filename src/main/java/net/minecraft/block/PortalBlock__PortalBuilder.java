@@ -29,7 +29,7 @@ public class PortalBlock__PortalBuilder {
 
         BlockPos var4 = var2;
 
-        while (var2.getY() > var4.getY() - 21 && var2.getY() > 0 && this.canBeReplacedByPortal(var1.getBlock(var2.down()))) {
+        while (var2.getY() > var4.getY() - 21 && var2.getY() > 0 && this.canBeReplacedByPortal(var1.getBlockState(var2.down()).getBlock())) {
             var2 = var2.down();
         }
 
@@ -52,12 +52,12 @@ public class PortalBlock__PortalBuilder {
         int var3;
         for (var3 = 0; var3 < 22; var3++) {
             BlockPos var4 = var1.offset(var2, var3);
-            if (!this.canBeReplacedByPortal(this.world.getBlock(var4)) || this.world.getBlock(var4.down()) != Blocks.OBSIDIAN) {
+            if (!this.canBeReplacedByPortal(this.world.getBlockState(var4).getBlock()) || this.world.getBlockState(var4.down()).getBlock() != Blocks.OBSIDIAN) {
                 break;
             }
         }
 
-        Block var5 = this.world.getBlock(var1.offset(var2, var3));
+        Block var5 = this.world.getBlockState(var1.offset(var2, var3)).getBlock();
         return var5 == Blocks.OBSIDIAN ? var3 : 0;
     }
 
@@ -66,7 +66,7 @@ public class PortalBlock__PortalBuilder {
         for (this.height = 0; this.height < 21; this.height++) {
             for (int var1 = 0; var1 < this.width; var1++) {
                 BlockPos var2 = this.bottomLeft.offset(this.right, var1).up(this.height);
-                Block var3 = this.world.getBlock(var2);
+                Block var3 = this.world.getBlockState(var2).getBlock();
                 if (!this.canBeReplacedByPortal(var3)) {
                     break label56;
                 }
@@ -76,12 +76,12 @@ public class PortalBlock__PortalBuilder {
                 }
 
                 if (var1 == 0) {
-                    var3 = this.world.getBlock(var2.offset(this.left));
+                    var3 = this.world.getBlockState(var2.offset(this.left)).getBlock();
                     if (var3 != Blocks.OBSIDIAN) {
                         break label56;
                     }
                 } else if (var1 == this.width - 1) {
-                    var3 = this.world.getBlock(var2.offset(this.right));
+                    var3 = this.world.getBlockState(var2.offset(this.right)).getBlock();
                     if (var3 != Blocks.OBSIDIAN) {
                         break label56;
                     }
@@ -90,7 +90,7 @@ public class PortalBlock__PortalBuilder {
         }
 
         for (int var4 = 0; var4 < this.width; var4++) {
-            if (this.world.getBlock(this.bottomLeft.offset(this.right, var4).up(this.height)) != Blocks.OBSIDIAN) {
+            if (this.world.getBlockState(this.bottomLeft.offset(this.right, var4).up(this.height)).getBlock() != Blocks.OBSIDIAN) {
                 this.height = 0;
                 break;
             }

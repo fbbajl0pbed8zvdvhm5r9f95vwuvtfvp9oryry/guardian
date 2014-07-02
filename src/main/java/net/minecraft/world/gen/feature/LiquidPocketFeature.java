@@ -18,32 +18,32 @@ public class LiquidPocketFeature extends Feature {
 
     @Override
     public boolean place(World var1, Random var2, BlockPos var3) {
-        if (var1.getBlock(var3.up()) != Blocks.NETHERRACK) {
+        if (var1.getBlockState(var3.up()).getBlock() != Blocks.NETHERRACK) {
             return false;
         }
 
-        if (var1.getBlock(var3).getMaterial() != Material.AIR && var1.getBlock(var3) != Blocks.NETHERRACK) {
+        if (var1.getBlockState(var3).getBlock().getMaterial() != Material.AIR && var1.getBlockState(var3).getBlock() != Blocks.NETHERRACK) {
             return false;
         }
 
         int var4 = 0;
-        if (var1.getBlock(var3.west()) == Blocks.NETHERRACK) {
+        if (var1.getBlockState(var3.west()).getBlock() == Blocks.NETHERRACK) {
             var4++;
         }
 
-        if (var1.getBlock(var3.east()) == Blocks.NETHERRACK) {
+        if (var1.getBlockState(var3.east()).getBlock() == Blocks.NETHERRACK) {
             var4++;
         }
 
-        if (var1.getBlock(var3.north()) == Blocks.NETHERRACK) {
+        if (var1.getBlockState(var3.north()).getBlock() == Blocks.NETHERRACK) {
             var4++;
         }
 
-        if (var1.getBlock(var3.south()) == Blocks.NETHERRACK) {
+        if (var1.getBlockState(var3.south()).getBlock() == Blocks.NETHERRACK) {
             var4++;
         }
 
-        if (var1.getBlock(var3.down()) == Blocks.NETHERRACK) {
+        if (var1.getBlockState(var3.down()).getBlock() == Blocks.NETHERRACK) {
             var4++;
         }
 

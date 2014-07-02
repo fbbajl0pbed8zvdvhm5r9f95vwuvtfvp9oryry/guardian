@@ -20,7 +20,7 @@ public class TallPlantFeature extends Feature {
     @Override
     public boolean place(World var1, Random var2, BlockPos var3) {
         Block var4;
-        while (((var4 = var1.getBlock(var3)).getMaterial() == Material.AIR || var4.getMaterial() == Material.LEAVES) && var3.getY() > 0) {
+        while (((var4 = var1.getBlockState(var3).getBlock()).getMaterial() == Material.AIR || var4.getMaterial() == Material.LEAVES) && var3.getY() > 0) {
             var3 = var3.down();
         }
 

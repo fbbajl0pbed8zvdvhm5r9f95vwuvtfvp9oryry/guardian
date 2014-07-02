@@ -4,6 +4,7 @@ import net.minecraft.item.Item;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
+import net.minecraft.resource.Identifier;
 
 public class FlowerPotBlockEntity extends BlockEntity {
     private Item plant;
@@ -20,8 +21,8 @@ public class FlowerPotBlockEntity extends BlockEntity {
     @Override
     public void writeNbt(NbtCompound var1) {
         super.writeNbt(var1);
-        String var2 = Item.REGISTRY.getKey(this.plant);
-        var1.putString("Item", var2 == null ? "" : var2);
+        Identifier var2 = (Identifier)Item.REGISTRY.getKey(this.plant);
+        var1.putString("Item", var2 == null ? "" : var2.toString());
         var1.putInt("Data", this.metadata);
     }
 

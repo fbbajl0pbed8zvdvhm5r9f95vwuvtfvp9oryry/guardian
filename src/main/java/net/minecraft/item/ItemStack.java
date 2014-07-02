@@ -26,6 +26,7 @@ import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.resource.Identifier;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.HoverEvent;
@@ -123,8 +124,8 @@ public final class ItemStack {
     }
 
     public NbtCompound writeNbt(NbtCompound var1) {
-        String var2 = Item.REGISTRY.getKey(this.item);
-        var1.putString("id", var2 == null ? "minecraft:air" : var2);
+        Identifier var2 = (Identifier)Item.REGISTRY.getKey(this.item);
+        var1.putString("id", var2 == null ? "minecraft:air" : var2.toString());
         var1.putByte("Count", (byte)this.size);
         var1.putShort("Damage", (short)this.metadata);
         if (this.nbt != null) {
@@ -578,7 +579,7 @@ public final class ItemStack {
                 var3.add("Durability: " + (this.getMaxDamage() - this.getDamage()) + " / " + this.getMaxDamage());
             }
 
-            var3.add(Formatting.DARK_GRAY + Item.REGISTRY.getKey(this.item));
+            var3.add(Formatting.DARK_GRAY + ((Identifier)Item.REGISTRY.getKey(this.item)).toString());
         }
 
         return var3;

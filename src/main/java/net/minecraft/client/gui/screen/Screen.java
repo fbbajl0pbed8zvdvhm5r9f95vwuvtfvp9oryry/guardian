@@ -66,6 +66,10 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
     private int multiTouch;
     private URI link;
 
+    public void resize(Minecraft var1, int var2, int var3) {
+        this.init(var1, var2, var3);
+    }
+
     public void render(int var1, int var2, float var3) {
         for (int var4 = 0; var4 < this.buttons.size(); var4++) {
             ((ButtonWidget)this.buttons.get(var4)).render(this.minecraft, var1, var2);
@@ -426,7 +430,7 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
     public void drawBackgroundTexture(int var1) {
         GlStateManager.disableLighting();
         GlStateManager.disableFog();
-        Tesselator var2 = Tesselator.INSTANCE;
+        Tesselator var2 = Tesselator.getInstance();
         this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         float var3 = 32.0F;

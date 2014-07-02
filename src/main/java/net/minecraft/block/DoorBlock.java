@@ -1,7 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
-import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -25,44 +23,10 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class DoorBlock extends Block {
-    private static final List MODEL_VARIANTS = Lists.newArrayList(
-        "bottom_lh_closed_east",
-        "bottom_lh_closed_south",
-        "bottom_lh_closed_west",
-        "bottom_lh_closed_north",
-        "bottom_rh_closed_east",
-        "bottom_rh_closed_south",
-        "bottom_rh_closed_west",
-        "bottom_rh_closed_north",
-        "bottom_lh_open_east",
-        "bottom_lh_open_south",
-        "bottom_lh_open_west",
-        "bottom_lh_open_north",
-        "bottom_rh_open_east",
-        "bottom_rh_open_south",
-        "bottom_rh_open_west",
-        "bottom_rh_open_north",
-        "top_lh_closed_east",
-        "top_lh_closed_south",
-        "top_lh_closed_west",
-        "top_lh_closed_north",
-        "top_rh_closed_east",
-        "top_rh_closed_south",
-        "top_rh_closed_west",
-        "top_rh_closed_north",
-        "top_lh_open_east",
-        "top_lh_open_south",
-        "top_lh_open_west",
-        "top_lh_open_north",
-        "top_rh_open_east",
-        "top_rh_open_south",
-        "top_rh_open_west",
-        "top_rh_open_north"
-    );
     private static final DirectionProperty FACING = DirectionProperty.of("facing", Direction__Plane.HORIZONTAL);
     private static final BooleanProperty OPEN = BooleanProperty.of("open");
     private static final EnumProperty HINGE = EnumProperty.of("hinge", DoorBlock__Hinge.class);
-    private static final BooleanProperty POWERED = BooleanProperty.of("powered");
+    public static final BooleanProperty POWERED = BooleanProperty.of("powered");
     private static final EnumProperty HALF = EnumProperty.of("half", DoorBlock__Half.class);
 
     protected DoorBlock(Material var1) {
@@ -82,12 +46,6 @@ public class DoorBlock extends Block {
     @Override
     public boolean isCube() {
         return false;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelVariants(String var1) {
-        return MODEL_VARIANTS;
     }
 
     @Environment(EnvType.CLIENT)
@@ -261,7 +219,7 @@ public class DoorBlock extends Block {
     @Override
     public void beforeMinedByPlayer(World var1, BlockPos var2, BlockState var3, PlayerEntity var4) {
         BlockPos var5 = var2.down();
-        if (var4.abilities.creativeMode && var3.get(HALF) == DoorBlock__Half.UPPER && var1.getBlock(var5) == this) {
+        if (var4.abilities.creativeMode && var3.get(HALF) == DoorBlock__Half.UPPER && var1.getBlockState(var5).getBlock() == this) {
             var1.removeBlock(var5);
         }
     }
@@ -293,6 +251,24 @@ public class DoorBlock extends Block {
                 .set(HALF, DoorBlock__Half.LOWER)
                 .set(FACING, Direction.byIdHorizontal(var1 & 3).counterClockwiseY())
                 .set(OPEN, (var1 & 4) > 0);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
+        if (var1.get(HALF) == DoorBlock__Half.LOWER) {
+            BlockState var4 = var2.getBlockState(var3.up());
+            if (var4.getBlock() == this) {
+                var1 = var1.set(HINGE, var4.get(HINGE)).set(POWERED, var4.get(POWERED));
+            }
+        } else {
+            BlockState var5 = var2.getBlockState(var3.down());
+            if (var5.getBlock() == this) {
+                var1 = var1.set(FACING, var5.get(FACING)).set(OPEN, var5.get(OPEN));
+            }
+        }
+
+        return var1;
     }
 
     @Override

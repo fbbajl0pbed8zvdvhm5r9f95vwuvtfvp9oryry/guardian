@@ -1,10 +1,7 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
@@ -20,18 +17,11 @@ import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.world.World;
 
 public class EndPortalFrameBlock extends Block {
-    private static final List MODEL_VARIANTS = Lists.newArrayList("empty_s", "empty_w", "empty_n", "empty_e", "filled_s", "filled_w", "filled_n", "filled_e");
     public static final DirectionProperty FACING = DirectionProperty.of("facing", Direction__Plane.HORIZONTAL);
     public static final BooleanProperty EYE = BooleanProperty.of("eye");
 
     public EndPortalFrameBlock() {
         super(Material.STONE);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelVariants(String var1) {
-        return MODEL_VARIANTS;
     }
 
     @Override

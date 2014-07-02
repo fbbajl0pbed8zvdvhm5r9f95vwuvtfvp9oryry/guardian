@@ -2,17 +2,19 @@ package net.minecraft.server.command;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.command.source.CommandResults__Type;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 class ExecuteCommand__9697597 implements CommandSource {
-    ExecuteCommand__9697597(ExecuteCommand var1, Entity var2, CommandSource var3, BlockPos var4) {
+    ExecuteCommand__9697597(ExecuteCommand var1, Entity var2, CommandSource var3, BlockPos var4, CommandSource var5) {
         this.f_2344733 = var1;
         this.f_1201508 = var2;
         this.f_0123421 = var3;
         this.f_2416844 = var4;
+        this.f_2660053 = var5;
     }
 
     @Override
@@ -54,6 +56,12 @@ class ExecuteCommand__9697597 implements CommandSource {
     public boolean sendCommandSuccessToOps() {
         MinecraftServer var1 = MinecraftServer.getInstance();
         return var1 == null || var1.worlds[0].getGameRules().getBoolean("commandBlockOutput");
+    }
+
+    @Override
+    public void addResult(CommandResults__Type var1, int var2) {
+        this.f_1201508.addResult(var1, var2);
+        this.f_2660053.addResult(var1, var2);
     }
 }
 

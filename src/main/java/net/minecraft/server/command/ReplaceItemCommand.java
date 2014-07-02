@@ -16,6 +16,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.exception.InvalidNumberException;
+import net.minecraft.server.command.source.CommandResults__Type;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -120,6 +121,7 @@ public class ReplaceItemCommand extends AbstractCommand {
             }
         }
 
+        var1.addResult(CommandResults__Type.AFFECTED_ITEMS, var7);
         sendSuccess(var1, this, "commands.replaceitem.success", var5, var7, var9 == null ? "Air" : var9.getDisplayName());
     }
 

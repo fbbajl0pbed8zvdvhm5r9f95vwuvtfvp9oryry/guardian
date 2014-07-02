@@ -11,9 +11,9 @@ public class IdRegistry extends MappedRegistry implements IdObjectIterable {
     protected final CrudeIncrementalIntIdentityHashMap ids = new CrudeIncrementalIntIdentityHashMap();
     protected final Map keys = ((BiMap)this.entries).inverse();
 
-    public void register(int var1, String var2, Object var3) {
+    public void register(int var1, Object var2, Object var3) {
         this.ids.put(var3, var1);
-        this.put(validateKey(var2), var3);
+        this.put(var2, var3);
     }
 
     @Override
@@ -21,16 +21,18 @@ public class IdRegistry extends MappedRegistry implements IdObjectIterable {
         return HashBiMap.create();
     }
 
-    public Object get(String var1) {
-        return super.get(validateKey(var1));
+    @Override
+    public Object get(Object var1) {
+        return super.get(var1);
     }
 
-    public String getKey(Object var1) {
-        return (String)this.keys.get(var1);
+    public Object getKey(Object var1) {
+        return this.keys.get(var1);
     }
 
-    public boolean containsKey(String var1) {
-        return super.containsKey(validateKey(var1));
+    @Override
+    public boolean containsKey(Object var1) {
+        return super.containsKey(var1);
     }
 
     public int getId(Object var1) {
@@ -44,10 +46,6 @@ public class IdRegistry extends MappedRegistry implements IdObjectIterable {
     @Override
     public Iterator iterator() {
         return this.ids.iterator();
-    }
-
-    private static String validateKey(String var0) {
-        return var0.indexOf(58) == -1 ? "minecraft:" + var0 : var0;
     }
 }
 

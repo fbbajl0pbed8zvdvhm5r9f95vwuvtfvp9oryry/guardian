@@ -30,6 +30,8 @@ import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeSource;
+import net.minecraft.world.gen.WorldGeneratorType;
+import net.minecraft.world.gen.chunk.DebugChunkGenerator;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -211,14 +213,14 @@ public class WorldChunk {
                         int var6 = this.chunkZ * 16 + var3;
                         int var7 = Integer.MAX_VALUE;
 
-                        for (Direction var11 : Direction__Plane.HORIZONTAL.get()) {
-                            var7 = Math.min(var7, this.world.getLowestHeight(var5 + var11.getOffsetX(), var6 + var11.getOffsetZ()));
+                        for (Direction var9 : Direction__Plane.HORIZONTAL) {
+                            var7 = Math.min(var7, this.world.getLowestHeight(var5 + var9.getOffsetX(), var6 + var9.getOffsetZ()));
                         }
 
                         this.lightGap(var5, var6, var7);
 
-                        for (Direction var15 : Direction__Plane.HORIZONTAL.get()) {
-                            this.lightGap(var5 + var15.getOffsetX(), var6 + var15.getOffsetZ(), var4);
+                        for (Direction var11 : Direction__Plane.HORIZONTAL) {
+                            this.lightGap(var5 + var11.getOffsetX(), var6 + var11.getOffsetZ(), var4);
                         }
 
                         if (var1) {
@@ -272,11 +274,11 @@ public class WorldChunk {
             int var7 = this.chunkZ * 16 + var3;
             if (!this.world.dimension.hasNoSky()) {
                 if (var5 < var4) {
-                    for (int var15 = var5; var15 < var4; var15++) {
-                        WorldChunkSection var18 = this.sections[var15 >> 4];
-                        if (var18 != null) {
-                            var18.setSkyLight(var1, var15 & 15, var3, 15);
-                            this.world.notifyLightChanged(new BlockPos((this.chunkX << 4) + var1, var15, (this.chunkZ << 4) + var3));
+                    for (int var13 = var5; var13 < var4; var13++) {
+                        WorldChunkSection var16 = this.sections[var13 >> 4];
+                        if (var16 != null) {
+                            var16.setSkyLight(var1, var13 & 15, var3, 15);
+                            this.world.notifyLightChanged(new BlockPos((this.chunkX << 4) + var1, var13, (this.chunkZ << 4) + var3));
                         }
                     }
                 } else {
@@ -289,45 +291,45 @@ public class WorldChunk {
                     }
                 }
 
-                int var16 = 15;
+                int var14 = 15;
 
-                while (var5 > 0 && var16 > 0) {
-                    int var19 = this.getOpacityAt(var1, --var5, var3);
-                    if (var19 == 0) {
-                        var19 = 1;
+                while (var5 > 0 && var14 > 0) {
+                    int var17 = this.getOpacityAt(var1, --var5, var3);
+                    if (var17 == 0) {
+                        var17 = 1;
                     }
 
-                    var16 -= var19;
-                    if (var16 < 0) {
-                        var16 = 0;
+                    var14 -= var17;
+                    if (var14 < 0) {
+                        var14 = 0;
                     }
 
                     WorldChunkSection var10 = this.sections[var5 >> 4];
                     if (var10 != null) {
-                        var10.setSkyLight(var1, var5 & 15, var3, var16);
+                        var10.setSkyLight(var1, var5 & 15, var3, var14);
                     }
                 }
             }
 
-            int var17 = this.heightMap[var3 << 4 | var1];
-            int var20 = var4;
-            int var21 = var17;
-            if (var21 < var20) {
-                int var11 = var20;
-                var20 = var21;
-                var21 = var11;
+            int var15 = this.heightMap[var3 << 4 | var1];
+            int var18 = var4;
+            int var19 = var15;
+            if (var19 < var18) {
+                int var11 = var18;
+                var18 = var19;
+                var19 = var11;
             }
 
-            if (var17 < this.lowestHeight) {
-                this.lowestHeight = var17;
+            if (var15 < this.lowestHeight) {
+                this.lowestHeight = var15;
             }
 
             if (!this.world.dimension.hasNoSky()) {
-                for (Direction var14 : Direction__Plane.HORIZONTAL.get()) {
-                    this.updateSkyLight(var6 + var14.getOffsetX(), var7 + var14.getOffsetZ(), var20, var21);
+                for (Direction var12 : Direction__Plane.HORIZONTAL) {
+                    this.updateSkyLight(var6 + var12.getOffsetX(), var7 + var12.getOffsetZ(), var18, var19);
                 }
 
-                this.updateSkyLight(var6, var7, var20, var21);
+                this.updateSkyLight(var6, var7, var18, var19);
             }
 
             this.dirty = true;
@@ -380,25 +382,36 @@ public class WorldChunk {
     }
 
     public BlockState getBlockState(BlockPos var1) {
-        try {
-            if (var1.getY() >= 0 && var1.getY() >> 4 < this.sections.length) {
-                WorldChunkSection var2 = this.sections[var1.getY() >> 4];
-                if (var2 != null) {
-                    int var9 = var1.getX() & 15;
-                    int var10 = var1.getY() & 15;
-                    int var5 = var1.getZ() & 15;
-                    Block var6 = var2.getBlock(var9, var10, var5);
-                    int var7 = var2.getBlockMetadata(var9, var10, var5);
-                    return var6.getStateFromMetadata(var7);
-                }
+        if (this.world.getGeneratorType() == WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
+            BlockState var7 = null;
+            if (var1.getY() == 60) {
+                var7 = Blocks.BARRIER.defaultState();
             }
 
-            return Blocks.AIR.getStateFromMetadata(0);
-        } catch (Throwable var8) {
-            CrashReport var3 = CrashReport.of(var8, "Getting block state");
-            CrashReportCategory var4 = var3.addCategory("Block being got");
-            var4.add("Location", new WorldChunk__2577635(this, var1));
-            throw new CrashException(var3);
+            if (var1.getY() == 70) {
+                var7 = DebugChunkGenerator.getBlockState(var1.getX(), var1.getZ());
+            }
+
+            return var7 == null ? Blocks.AIR.defaultState() : var7;
+        } else {
+            try {
+                if (var1.getY() >= 0 && var1.getY() >> 4 < this.sections.length) {
+                    WorldChunkSection var2 = this.sections[var1.getY() >> 4];
+                    if (var2 != null) {
+                        int var8 = var1.getX() & 15;
+                        int var9 = var1.getY() & 15;
+                        int var5 = var1.getZ() & 15;
+                        return var2.getBlockState(var8, var9, var5);
+                    }
+                }
+
+                return Blocks.AIR.getStateFromMetadata(0);
+            } catch (Throwable var6) {
+                CrashReport var3 = CrashReport.of(var6, "Getting block state");
+                CrashReportCategory var4 = var3.addCategory("Block being got");
+                var4.add("Location", new WorldChunk__2577635(this, var1));
+                throw new CrashException(var3);
+            }
         }
     }
 
@@ -1002,7 +1015,7 @@ public class WorldChunk {
                     || this.sections[var3] != null && this.sections[var3].getBlock(var4, var6, var5).getMaterial() == Material.AIR) {
                     for (Direction var12 : Direction.values()) {
                         BlockPos var13 = var7.offset(var12);
-                        if (this.world.getBlock(var13).getLight() > 0) {
+                        if (this.world.getBlockState(var13).getBlock().getLight() > 0) {
                             this.world.checkLight(var13);
                         }
                     }
@@ -1029,9 +1042,9 @@ public class WorldChunk {
                 }
 
                 if (this.lightPopulated) {
-                    for (Direction var5 : Direction__Plane.HORIZONTAL.get()) {
-                        int var6 = var5.getAxisDirection() == Direction__AxisDirection.POSITIVE ? 16 : 1;
-                        this.world.getChunk(var1.offset(var5, var6)).checkBorderLight(var5.getOpposite());
+                    for (Direction var6 : Direction__Plane.HORIZONTAL) {
+                        int var4 = var6.getAxisDirection() == Direction__AxisDirection.POSITIVE ? 16 : 1;
+                        this.world.getChunk(var1.offset(var6, var4)).checkBorderLight(var6.getOpposite());
                     }
                 }
             } else {

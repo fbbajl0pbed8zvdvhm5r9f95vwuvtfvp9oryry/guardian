@@ -26,7 +26,7 @@ public class PlantBlock extends Block {
 
     @Override
     public boolean canBePlaced(World var1, BlockPos var2) {
-        return super.canBePlaced(var1, var2) && this.canBePlacedOn(var1.getBlock(var2.down()));
+        return super.canBePlaced(var1, var2) && this.canBePlacedOn(var1.getBlockState(var2.down()).getBlock());
     }
 
     protected boolean canBePlacedOn(Block var1) {
@@ -52,7 +52,7 @@ public class PlantBlock extends Block {
     }
 
     public boolean canSurvive(World var1, BlockPos var2, BlockState var3) {
-        return this.canBePlacedOn(var1.getBlock(var2.down()));
+        return this.canBePlacedOn(var1.getBlockState(var2.down()).getBlock());
     }
 
     @Override

@@ -155,7 +155,7 @@ public class Explosion {
 
         if (this.destructive) {
             for (BlockPos var3 : this.damagedBlocks) {
-                Block var4 = this.world.getBlock(var3);
+                Block var4 = this.world.getBlockState(var3).getBlock();
                 if (var1) {
                     double var5 = var3.getX() + this.world.random.nextFloat();
                     double var7 = var3.getY() + this.world.random.nextFloat();
@@ -198,7 +198,9 @@ public class Explosion {
 
         if (this.createFire) {
             for (BlockPos var22 : this.damagedBlocks) {
-                if (this.world.getBlock(var22).getMaterial() == Material.AIR && this.world.getBlock(var22.down()).isOpaque() && this.random.nextInt(3) == 0) {
+                if (this.world.getBlockState(var22).getBlock().getMaterial() == Material.AIR
+                    && this.world.getBlockState(var22.down()).getBlock().isOpaque()
+                    && this.random.nextInt(3) == 0) {
                     this.world.setBlock(var22, Blocks.FIRE);
                 }
             }

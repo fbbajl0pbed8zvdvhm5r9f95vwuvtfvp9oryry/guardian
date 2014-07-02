@@ -5,8 +5,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.FishingBobberEntity;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import org.lwjgl.opengl.GL11;
@@ -25,7 +25,7 @@ public class FishingBobberRenderer extends EntityRenderer {
         GlStateManager.enableRescaleNormal();
         GL11.glScalef(0.5F, 0.5F, 0.5F);
         this.bindTexture(var1);
-        Tesselator var10 = Tesselator.INSTANCE;
+        Tesselator var10 = Tesselator.getInstance();
         byte var11 = 1;
         byte var12 = 2;
         float var13 = (var11 * 8 + 0) / 128.0F;

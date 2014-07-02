@@ -68,7 +68,7 @@ public class FallingBlock extends Block {
     }
 
     public static boolean canFallThrough(World var0, BlockPos var1) {
-        Block var2 = var0.getBlock(var1);
+        Block var2 = var0.getBlockState(var1).getBlock();
         Material var3 = var2.material;
         return var2 == Blocks.FIRE || var3 == Material.AIR || var3 == Material.WATER || var3 == Material.LAVA;
     }
