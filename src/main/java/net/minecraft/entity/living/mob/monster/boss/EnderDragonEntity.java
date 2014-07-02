@@ -28,7 +28,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 @EnvironmentInterfaces(@EnvironmentInterface(value = EnvType.CLIENT, itf = Boss.class))
-public class EnderDragonEntity extends MobEntity implements Monster, Boss, EnderDragon {
+public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon, Monster {
     public double targetX;
     public double targetY;
     public double targetZ;
@@ -403,7 +403,7 @@ public class EnderDragonEntity extends MobEntity implements Monster, Boss, Ender
         for (int var10 = var2; var10 <= var5; var10++) {
             for (int var11 = var3; var11 <= var6; var11++) {
                 for (int var12 = var4; var12 <= var7; var12++) {
-                    Block var13 = this.world.getBlock(new BlockPos(var10, var11, var12));
+                    Block var13 = this.world.getBlockState(new BlockPos(var10, var11, var12)).getBlock();
                     if (var13.getMaterial() != Material.AIR) {
                         if (var13 != Blocks.BARRIER
                             && var13 != Blocks.OBSIDIAN

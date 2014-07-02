@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -19,24 +18,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class CarpetBlock extends Block {
-    private static final List MODEL_VARIANTS = Lists.newArrayList(
-        "black_carpet",
-        "red_carpet",
-        "green_carpet",
-        "brown_carpet",
-        "blue_carpet",
-        "purple_carpet",
-        "cyan_carpet",
-        "silver_carpet",
-        "gray_carpet",
-        "pink_carpet",
-        "lime_carpet",
-        "yellow_carpet",
-        "light_blue_carpet",
-        "magenta_carpet",
-        "orange_carpet",
-        "white_carpet"
-    );
     private static final EnumProperty COLOR = EnumProperty.of("color", DyeColor.class);
 
     protected CarpetBlock() {
@@ -45,18 +26,6 @@ public class CarpetBlock extends Block {
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
         this.updateShape(0);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getItemModelDefinitions(String var1) {
-        return MODEL_VARIANTS;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelDefinitions() {
-        return MODEL_VARIANTS;
     }
 
     @Override

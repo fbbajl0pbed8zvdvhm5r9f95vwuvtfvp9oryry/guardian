@@ -24,6 +24,7 @@ public class CreateWorldScreen extends Screen {
     private TextFieldWidget seedField;
     private String worldSaveName;
     private String gameModeName = "survival";
+    private String savedGameModeName;
     private boolean structures = true;
     private boolean allowCommands;
     private boolean cheatsEnabled;
@@ -301,16 +302,39 @@ public class CreateWorldScreen extends Screen {
 
     private void setScreen(boolean var1) {
         this.moreOptionsOpen = var1;
-        this.gameMode.visible = !this.moreOptionsOpen;
-        this.generateStructures.visible = this.moreOptionsOpen && WorldGeneratorType.BY_ID[this.generatorType] != WorldGeneratorType.CUSTOMIZED;
-        this.bonusChestButton.visible = this.moreOptionsOpen;
-        this.mapTypeButton.visible = this.moreOptionsOpen;
-        this.allowCommandsButton.visible = this.moreOptionsOpen;
-        this.customizeButton.visible = this.moreOptionsOpen
-            && (
-                WorldGeneratorType.BY_ID[this.generatorType] == WorldGeneratorType.FLAT
-                    || WorldGeneratorType.BY_ID[this.generatorType] == WorldGeneratorType.CUSTOMIZED
-            );
+        if (WorldGeneratorType.BY_ID[this.generatorType] == WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
+            this.gameMode.visible = !this.moreOptionsOpen;
+            this.gameMode.active = false;
+            if (this.savedGameModeName == null) {
+                this.savedGameModeName = this.gameModeName;
+            }
+
+            this.gameModeName = "spectator";
+            this.generateStructures.visible = false;
+            this.bonusChestButton.visible = false;
+            this.mapTypeButton.visible = this.moreOptionsOpen;
+            this.allowCommandsButton.visible = false;
+            this.customizeButton.visible = false;
+        } else {
+            this.gameMode.visible = !this.moreOptionsOpen;
+            this.gameMode.active = true;
+            if (this.savedGameModeName != null) {
+                this.gameModeName = this.savedGameModeName;
+                this.savedGameModeName = null;
+            }
+
+            this.generateStructures.visible = this.moreOptionsOpen && WorldGeneratorType.BY_ID[this.generatorType] != WorldGeneratorType.CUSTOMIZED;
+            this.bonusChestButton.visible = this.moreOptionsOpen;
+            this.mapTypeButton.visible = this.moreOptionsOpen;
+            this.allowCommandsButton.visible = this.moreOptionsOpen;
+            this.customizeButton.visible = this.moreOptionsOpen
+                && (
+                    WorldGeneratorType.BY_ID[this.generatorType] == WorldGeneratorType.FLAT
+                        || WorldGeneratorType.BY_ID[this.generatorType] == WorldGeneratorType.CUSTOMIZED
+                );
+        }
+
+        this.updateSettingsLabels();
         if (this.moreOptionsOpen) {
             this.moreWorldOptions.message = I18n.translate("gui.done");
         } else {
@@ -353,11 +377,14 @@ public class CreateWorldScreen extends Screen {
         if (this.moreOptionsOpen) {
             this.drawString(this.textRenderer, I18n.translate("selectWorld.enterSeed"), this.width / 2 - 100, 47, -6250336);
             this.drawString(this.textRenderer, I18n.translate("selectWorld.seedInfo"), this.width / 2 - 100, 85, -6250336);
-            if (WorldGeneratorType.BY_ID[this.generatorType] != WorldGeneratorType.CUSTOMIZED) {
+            if (this.generateStructures.visible) {
                 this.drawString(this.textRenderer, I18n.translate("selectWorld.mapFeatures.info"), this.width / 2 - 150, 122, -6250336);
             }
 
-            this.drawString(this.textRenderer, I18n.translate("selectWorld.allowCommands.info"), this.width / 2 - 150, 172, -6250336);
+            if (this.allowCommandsButton.visible) {
+                this.drawString(this.textRenderer, I18n.translate("selectWorld.allowCommands.info"), this.width / 2 - 150, 172, -6250336);
+            }
+
             this.seedField.render();
             if (WorldGeneratorType.BY_ID[this.generatorType].hasInfo()) {
                 this.textRenderer

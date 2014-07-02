@@ -21,12 +21,12 @@ final class Bootstrap__44668523 extends DispenseItemBehavior {
         double var7 = var1.getY() + var3.getOffsetY() * 1.125F;
         double var9 = var1.getZ() + var3.getOffsetZ() * 1.125F;
         BlockPos var11 = var1.getPos().offset(var3);
-        Material var12 = var4.getBlock(var11).getMaterial();
+        Material var12 = var4.getBlockState(var11).getBlock().getMaterial();
         double var13;
         if (Material.WATER.equals(var12)) {
             var13 = 1.0;
         } else {
-            if (!Material.AIR.equals(var12) || !Material.WATER.equals(var4.getBlock(var11.down()).getMaterial())) {
+            if (!Material.AIR.equals(var12) || !Material.WATER.equals(var4.getBlockState(var11.down()).getBlock().getMaterial())) {
                 return this.fallback.dispense(var1, var2);
             }
 

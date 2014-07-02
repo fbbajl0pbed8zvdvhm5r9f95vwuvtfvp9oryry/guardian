@@ -7,9 +7,9 @@ import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.item.Items;
+import net.minecraft.resource.Identifier;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -29,7 +29,7 @@ public class ProjectileRenderer extends EntityRenderer {
         float var10 = this.speed;
         GL11.glScalef(var10 / 1.0F, var10 / 1.0F, var10 / 1.0F);
         TextureAtlasSprite var11 = Minecraft.getInstance().getItemRenderer().getModelShaper().getParticleIcon(Items.FIRE_CHARGE, 0);
-        Tesselator var12 = Tesselator.INSTANCE;
+        Tesselator var12 = Tesselator.getInstance();
         float var13 = var11.getUMin();
         float var14 = var11.getUMax();
         float var15 = var11.getVMin();

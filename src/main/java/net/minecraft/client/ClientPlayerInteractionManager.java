@@ -7,7 +7,6 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
@@ -25,6 +24,7 @@ import net.minecraft.network.packet.c2s.play.PlayerInteractEntityC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInteractEntityC2SPacket__Action;
 import net.minecraft.network.packet.c2s.play.PlayerUseC2SPacket;
 import net.minecraft.network.packet.c2s.play.SelectSlotC2SPacket;
+import net.minecraft.resource.Identifier;
 import net.minecraft.stat.PlayerStats;
 import net.minecraft.text.LiteralText;
 import net.minecraft.util.math.BlockPos;
@@ -85,7 +85,7 @@ public class ClientPlayerInteractionManager {
             }
 
             if (!this.minecraft.player.canModifyWorld()) {
-                Block var3 = this.minecraft.world.getBlock(var1);
+                Block var3 = this.minecraft.world.getBlockState(var1).getBlock();
                 int var4 = this.minecraft.world.getBlockMetadata(var1);
                 ItemStack var5 = this.minecraft.player.getItemInHand();
                 if (var5 == null) {
@@ -105,7 +105,7 @@ public class ClientPlayerInteractionManager {
         }
 
         ClientWorld var8 = this.minecraft.world;
-        Block var9 = var8.getBlock(var1);
+        Block var9 = var8.getBlockState(var1).getBlock();
         if (var9.getMaterial() == Material.AIR) {
             return false;
         }
@@ -138,7 +138,7 @@ public class ClientPlayerInteractionManager {
             }
 
             if (!this.minecraft.player.canModifyWorld()) {
-                Block var3 = this.minecraft.world.getBlock(var1);
+                Block var3 = this.minecraft.world.getBlockState(var1).getBlock();
                 int var4 = this.minecraft.world.getBlockMetadata(var1);
                 ItemStack var5 = this.minecraft.player.getItemInHand();
                 if (var5 == null) {
@@ -165,7 +165,7 @@ public class ClientPlayerInteractionManager {
             }
 
             this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(PlayerHandActionC2SPacket__Action.START_DESTROY_BLOCK, var1, var2));
-            Block var6 = this.minecraft.world.getBlock(var1);
+            Block var6 = this.minecraft.world.getBlockState(var1).getBlock();
             boolean var7 = var6.getMaterial() != Material.AIR;
             if (var7 && this.miningProgress == 0.0F) {
                 var6.startMining(this.minecraft.world, var1, this.minecraft.player);
@@ -211,7 +211,7 @@ public class ClientPlayerInteractionManager {
         }
 
         if (this.isMiningBlock(var1)) {
-            Block var3 = this.minecraft.world.getBlock(var1);
+            Block var3 = this.minecraft.world.getBlockState(var1).getBlock();
             if (var3.getMaterial() == Material.AIR) {
                 this.isMiningBlock = false;
                 return false;

@@ -1,5 +1,6 @@
 package net.minecraft.world.gen.structure;
 
+import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Blocks;
@@ -11,7 +12,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class StrongholdPieces__ChestCorridor extends StrongholdPieces__StrongholdPiece {
-    private static final LootEntry[] LOOT_ENTRIES = new LootEntry[]{
+    private static final List LOOT_ENTRIES = Lists.newArrayList(
         new LootEntry(Items.ENDER_PEARL, 0, 1, 1, 10),
         new LootEntry(Items.DIAMOND, 0, 1, 3, 3),
         new LootEntry(Items.IRON_INGOT, 0, 1, 5, 10),
@@ -30,7 +31,7 @@ public class StrongholdPieces__ChestCorridor extends StrongholdPieces__Stronghol
         new LootEntry(Items.IRON_HORSE_ARMOR, 0, 1, 1, 1),
         new LootEntry(Items.GOLDEN_HORSE_ARMOR, 0, 1, 1, 1),
         new LootEntry(Items.DIAMOND_HORSE_ARMOR, 0, 1, 1, 1)
-    };
+    );
     private boolean hasChest;
 
     public StrongholdPieces__ChestCorridor() {
@@ -76,14 +77,14 @@ public class StrongholdPieces__ChestCorridor extends StrongholdPieces__Stronghol
         this.fill(var1, var3, 0, 0, 0, 4, 4, 6, true, var2, StrongholdPieces.m_89238063());
         this.generateEntrance(var1, var2, var3, this.entranceType, 1, 1, 0);
         this.generateEntrance(var1, var2, var3, StrongholdPieces__StrongholdPiece__EntranceType.OPENING, 1, 1, 6);
-        this.fillWithOutline(var1, var3, 3, 1, 2, 3, 1, 4, Blocks.STONE_BRICKS, Blocks.STONE_BRICKS, false);
-        this.setBlockWithMetadata(var1, Blocks.STONE_SLAB, StoneSlabBlock__Variant.SMOOTHBRICK.getId(), 3, 1, 1, var3);
-        this.setBlockWithMetadata(var1, Blocks.STONE_SLAB, StoneSlabBlock__Variant.SMOOTHBRICK.getId(), 3, 1, 5, var3);
-        this.setBlockWithMetadata(var1, Blocks.STONE_SLAB, StoneSlabBlock__Variant.SMOOTHBRICK.getId(), 3, 2, 2, var3);
-        this.setBlockWithMetadata(var1, Blocks.STONE_SLAB, StoneSlabBlock__Variant.SMOOTHBRICK.getId(), 3, 2, 4, var3);
+        this.fillWithOutline(var1, var3, 3, 1, 2, 3, 1, 4, Blocks.STONE_BRICKS.defaultState(), Blocks.STONE_BRICKS.defaultState(), false);
+        this.setBlockState(var1, Blocks.STONE_SLAB.getStateFromMetadata(StoneSlabBlock__Variant.SMOOTHBRICK.getId()), 3, 1, 1, var3);
+        this.setBlockState(var1, Blocks.STONE_SLAB.getStateFromMetadata(StoneSlabBlock__Variant.SMOOTHBRICK.getId()), 3, 1, 5, var3);
+        this.setBlockState(var1, Blocks.STONE_SLAB.getStateFromMetadata(StoneSlabBlock__Variant.SMOOTHBRICK.getId()), 3, 2, 2, var3);
+        this.setBlockState(var1, Blocks.STONE_SLAB.getStateFromMetadata(StoneSlabBlock__Variant.SMOOTHBRICK.getId()), 3, 2, 4, var3);
 
         for (int var4 = 2; var4 <= 4; var4++) {
-            this.setBlockWithMetadata(var1, Blocks.STONE_SLAB, StoneSlabBlock__Variant.SMOOTHBRICK.getId(), 2, 1, var4, var3);
+            this.setBlockState(var1, Blocks.STONE_SLAB.getStateFromMetadata(StoneSlabBlock__Variant.SMOOTHBRICK.getId()), 2, 1, var4, var3);
         }
 
         if (!this.hasChest && var3.contains(new BlockPos(this.transformX(3, 3), this.transformY(2), this.transformZ(3, 3)))) {

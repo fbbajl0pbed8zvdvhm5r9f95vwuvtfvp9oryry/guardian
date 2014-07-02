@@ -55,51 +55,52 @@ public class VillagePieces__FarmerHouse extends VillagePieces__VillagePiece {
             this.bounds.move(0, this.hpos - this.bounds.maxY + 6 - 1, 0);
         }
 
-        this.fillWithOutline(var1, var3, 1, 1, 1, 3, 5, 4, Blocks.AIR, Blocks.AIR, false);
-        this.fillWithOutline(var1, var3, 0, 0, 0, 3, 0, 4, Blocks.COBBLESTONE, Blocks.COBBLESTONE, false);
-        this.fillWithOutline(var1, var3, 1, 0, 1, 2, 0, 3, Blocks.DIRT, Blocks.DIRT, false);
+        this.fillWithOutline(var1, var3, 1, 1, 1, 3, 5, 4, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
+        this.fillWithOutline(var1, var3, 0, 0, 0, 3, 0, 4, Blocks.COBBLESTONE.defaultState(), Blocks.COBBLESTONE.defaultState(), false);
+        this.fillWithOutline(var1, var3, 1, 0, 1, 2, 0, 3, Blocks.DIRT.defaultState(), Blocks.DIRT.defaultState(), false);
         if (this.lowCeiling) {
-            this.fillWithOutline(var1, var3, 1, 4, 1, 2, 4, 3, Blocks.LOG, Blocks.LOG, false);
+            this.fillWithOutline(var1, var3, 1, 4, 1, 2, 4, 3, Blocks.LOG.defaultState(), Blocks.LOG.defaultState(), false);
         } else {
-            this.fillWithOutline(var1, var3, 1, 5, 1, 2, 5, 3, Blocks.LOG, Blocks.LOG, false);
+            this.fillWithOutline(var1, var3, 1, 5, 1, 2, 5, 3, Blocks.LOG.defaultState(), Blocks.LOG.defaultState(), false);
         }
 
-        this.setBlockWithMetadata(var1, Blocks.LOG, 0, 1, 4, 0, var3);
-        this.setBlockWithMetadata(var1, Blocks.LOG, 0, 2, 4, 0, var3);
-        this.setBlockWithMetadata(var1, Blocks.LOG, 0, 1, 4, 4, var3);
-        this.setBlockWithMetadata(var1, Blocks.LOG, 0, 2, 4, 4, var3);
-        this.setBlockWithMetadata(var1, Blocks.LOG, 0, 0, 4, 1, var3);
-        this.setBlockWithMetadata(var1, Blocks.LOG, 0, 0, 4, 2, var3);
-        this.setBlockWithMetadata(var1, Blocks.LOG, 0, 0, 4, 3, var3);
-        this.setBlockWithMetadata(var1, Blocks.LOG, 0, 3, 4, 1, var3);
-        this.setBlockWithMetadata(var1, Blocks.LOG, 0, 3, 4, 2, var3);
-        this.setBlockWithMetadata(var1, Blocks.LOG, 0, 3, 4, 3, var3);
-        this.fillWithOutline(var1, var3, 0, 1, 0, 0, 3, 0, Blocks.LOG, Blocks.LOG, false);
-        this.fillWithOutline(var1, var3, 3, 1, 0, 3, 3, 0, Blocks.LOG, Blocks.LOG, false);
-        this.fillWithOutline(var1, var3, 0, 1, 4, 0, 3, 4, Blocks.LOG, Blocks.LOG, false);
-        this.fillWithOutline(var1, var3, 3, 1, 4, 3, 3, 4, Blocks.LOG, Blocks.LOG, false);
-        this.fillWithOutline(var1, var3, 0, 1, 1, 0, 3, 3, Blocks.PLANKS, Blocks.PLANKS, false);
-        this.fillWithOutline(var1, var3, 3, 1, 1, 3, 3, 3, Blocks.PLANKS, Blocks.PLANKS, false);
-        this.fillWithOutline(var1, var3, 1, 1, 0, 2, 3, 0, Blocks.PLANKS, Blocks.PLANKS, false);
-        this.fillWithOutline(var1, var3, 1, 1, 4, 2, 3, 4, Blocks.PLANKS, Blocks.PLANKS, false);
-        this.setBlockWithMetadata(var1, Blocks.GLASS_PANE, 0, 0, 2, 2, var3);
-        this.setBlockWithMetadata(var1, Blocks.GLASS_PANE, 0, 3, 2, 2, var3);
+        this.setBlockState(var1, Blocks.LOG.defaultState(), 1, 4, 0, var3);
+        this.setBlockState(var1, Blocks.LOG.defaultState(), 2, 4, 0, var3);
+        this.setBlockState(var1, Blocks.LOG.defaultState(), 1, 4, 4, var3);
+        this.setBlockState(var1, Blocks.LOG.defaultState(), 2, 4, 4, var3);
+        this.setBlockState(var1, Blocks.LOG.defaultState(), 0, 4, 1, var3);
+        this.setBlockState(var1, Blocks.LOG.defaultState(), 0, 4, 2, var3);
+        this.setBlockState(var1, Blocks.LOG.defaultState(), 0, 4, 3, var3);
+        this.setBlockState(var1, Blocks.LOG.defaultState(), 3, 4, 1, var3);
+        this.setBlockState(var1, Blocks.LOG.defaultState(), 3, 4, 2, var3);
+        this.setBlockState(var1, Blocks.LOG.defaultState(), 3, 4, 3, var3);
+        this.fillWithOutline(var1, var3, 0, 1, 0, 0, 3, 0, Blocks.LOG.defaultState(), Blocks.LOG.defaultState(), false);
+        this.fillWithOutline(var1, var3, 3, 1, 0, 3, 3, 0, Blocks.LOG.defaultState(), Blocks.LOG.defaultState(), false);
+        this.fillWithOutline(var1, var3, 0, 1, 4, 0, 3, 4, Blocks.LOG.defaultState(), Blocks.LOG.defaultState(), false);
+        this.fillWithOutline(var1, var3, 3, 1, 4, 3, 3, 4, Blocks.LOG.defaultState(), Blocks.LOG.defaultState(), false);
+        this.fillWithOutline(var1, var3, 0, 1, 1, 0, 3, 3, Blocks.PLANKS.defaultState(), Blocks.PLANKS.defaultState(), false);
+        this.fillWithOutline(var1, var3, 3, 1, 1, 3, 3, 3, Blocks.PLANKS.defaultState(), Blocks.PLANKS.defaultState(), false);
+        this.fillWithOutline(var1, var3, 1, 1, 0, 2, 3, 0, Blocks.PLANKS.defaultState(), Blocks.PLANKS.defaultState(), false);
+        this.fillWithOutline(var1, var3, 1, 1, 4, 2, 3, 4, Blocks.PLANKS.defaultState(), Blocks.PLANKS.defaultState(), false);
+        this.setBlockState(var1, Blocks.GLASS_PANE.defaultState(), 0, 2, 2, var3);
+        this.setBlockState(var1, Blocks.GLASS_PANE.defaultState(), 3, 2, 2, var3);
         if (this.tablePosition > 0) {
-            this.setBlockWithMetadata(var1, Blocks.FENCE, 0, this.tablePosition, 1, 3, var3);
-            this.setBlockWithMetadata(var1, Blocks.WOODEN_PRESSURE_PLATE, 0, this.tablePosition, 2, 3, var3);
+            this.setBlockState(var1, Blocks.FENCE.defaultState(), this.tablePosition, 1, 3, var3);
+            this.setBlockState(var1, Blocks.WOODEN_PRESSURE_PLATE.defaultState(), this.tablePosition, 2, 3, var3);
         }
 
-        this.setBlockWithMetadata(var1, Blocks.AIR, 0, 1, 1, 0, var3);
-        this.setBlockWithMetadata(var1, Blocks.AIR, 0, 1, 2, 0, var3);
+        this.setBlockState(var1, Blocks.AIR.defaultState(), 1, 1, 0, var3);
+        this.setBlockState(var1, Blocks.AIR.defaultState(), 1, 2, 0, var3);
         this.placeWoodenDoor(var1, var3, var2, 1, 1, 0, Direction.byIdHorizontal(this.postProcessBlockMetadata(Blocks.WOODEN_DOOR, 1)));
-        if (this.getBlock(var1, 1, 0, -1, var3).getMaterial() == Material.AIR && this.getBlock(var1, 1, -1, -1, var3).getMaterial() != Material.AIR) {
-            this.setBlockWithMetadata(var1, Blocks.STONE_STAIRS, this.postProcessBlockMetadata(Blocks.STONE_STAIRS, 3), 1, 0, -1, var3);
+        if (this.getBlockState(var1, 1, 0, -1, var3).getBlock().getMaterial() == Material.AIR
+            && this.getBlockState(var1, 1, -1, -1, var3).getBlock().getMaterial() != Material.AIR) {
+            this.setBlockState(var1, Blocks.STONE_STAIRS.getStateFromMetadata(this.postProcessBlockMetadata(Blocks.STONE_STAIRS, 3)), 1, 0, -1, var3);
         }
 
         for (int var4 = 0; var4 < 5; var4++) {
             for (int var5 = 0; var5 < 4; var5++) {
                 this.fillAirColumnUp(var1, var5, 6, var4, var3);
-                this.fillColumnDown(var1, Blocks.COBBLESTONE, 0, var5, -1, var4, var3);
+                this.fillColumnDown(var1, Blocks.COBBLESTONE.defaultState(), var5, -1, var4, var3);
             }
         }
 

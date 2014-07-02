@@ -69,7 +69,7 @@ public class ServerPlayerInteractionManager {
         this.ticks++;
         if (this.wasMiningBlock) {
             int var1 = this.ticks - this.prevMiningStartTime;
-            Block var2 = this.world.getBlock(this.prevTarget);
+            Block var2 = this.world.getBlockState(this.prevTarget).getBlock();
             if (var2.getMaterial() == Material.AIR) {
                 this.wasMiningBlock = false;
             } else {
@@ -86,7 +86,7 @@ public class ServerPlayerInteractionManager {
                 }
             }
         } else if (this.isMiningBlock) {
-            Block var5 = this.world.getBlock(this.target);
+            Block var5 = this.world.getBlockState(this.target).getBlock();
             if (var5.getMaterial() == Material.AIR) {
                 this.world.updateBlockMiningProgress(this.player.getNetworkId(), this.target, -1);
                 this.prevMiningProgress = -1;
@@ -109,7 +109,7 @@ public class ServerPlayerInteractionManager {
                 this.tryMineBlock(var1);
             }
         } else {
-            Block var3 = this.world.getBlock(var1);
+            Block var3 = this.world.getBlockState(var1).getBlock();
             int var4 = this.world.getBlockMetadata(var1);
             if (this.gameMode.restrictsWorldModification()) {
                 if (this.gameMode == WorldSettings__GameMode.SPECTATOR) {
@@ -151,7 +151,7 @@ public class ServerPlayerInteractionManager {
     public void finishMiningBlock(BlockPos var1) {
         if (var1.equals(this.target)) {
             int var2 = this.ticks - this.miningStartTime;
-            Block var3 = this.world.getBlock(var1);
+            Block var3 = this.world.getBlockState(var1).getBlock();
             if (var3.getMaterial() != Material.AIR) {
                 float var4 = var3.getMiningSpeed(this.player, this.player.world, var1) * (var2 + 1);
                 if (var4 >= 0.7F) {
@@ -264,7 +264,7 @@ public class ServerPlayerInteractionManager {
         if (this.gameMode == WorldSettings__GameMode.SPECTATOR) {
             BlockEntity var13 = var2.getBlockEntity(var4);
             if (var13 instanceof LockableMenuProvider) {
-                Block var14 = var2.getBlock(var4);
+                Block var14 = var2.getBlockState(var4).getBlock();
                 LockableMenuProvider var15 = (LockableMenuProvider)var13;
                 if (var15 instanceof ChestBlockEntity && var14 instanceof ChestBlock) {
                     var15 = ((ChestBlock)var14).getInventory(var2, var4);

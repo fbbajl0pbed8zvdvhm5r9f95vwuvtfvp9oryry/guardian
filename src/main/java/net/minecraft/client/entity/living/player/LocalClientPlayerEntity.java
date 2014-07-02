@@ -22,7 +22,6 @@ import net.minecraft.client.gui.screen.inventory.menu.HorseScreen;
 import net.minecraft.client.gui.screen.inventory.menu.SignEditScreen;
 import net.minecraft.client.gui.screen.inventory.menu.VillagerScreen;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.sound.instance.MinecartWithPlayerSoundInstance;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.entity.Entity;
@@ -52,6 +51,7 @@ import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket__Position;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket__PositionAndAngles;
 import net.minecraft.network.packet.c2s.play.PlayerMovementActionC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerMovementActionC2SPacket__Action;
+import net.minecraft.resource.Identifier;
 import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.stat.PlayerStats;
 import net.minecraft.stat.Stat;
@@ -356,7 +356,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     }
 
     private boolean canSurvive(BlockPos var1) {
-        return !this.world.getBlock(var1).isSolid() && !this.world.getBlock(var1.up()).isSolid();
+        return !this.world.getBlockState(var1).getBlock().isSolid() && !this.world.getBlockState(var1.up()).getBlock().isSolid();
     }
 
     @Override

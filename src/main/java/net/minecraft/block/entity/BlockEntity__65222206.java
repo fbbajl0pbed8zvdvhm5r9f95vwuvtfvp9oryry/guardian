@@ -9,7 +9,7 @@ class BlockEntity__65222206 implements Callable {
     }
 
     public String call() {
-        int var1 = Block.getId(this.anonBlockEntity.world.getBlock(this.anonBlockEntity.pos));
+        int var1 = Block.getId(this.anonBlockEntity.world.getBlockState(this.anonBlockEntity.pos).getBlock());
 
         try {
             return String.format("ID #%d (%s // %s)", var1, Block.byId(var1).getTranslationKey(), Block.byId(var1).getClass().getCanonicalName());

@@ -68,14 +68,14 @@ public class DragonEggBlock extends Block {
     }
 
     private void tryTeleport(World var1, BlockPos var2) {
-        if (var1.getBlock(var2) == this) {
+        if (var1.getBlockState(var2).getBlock() == this) {
             for (int var3 = 0; var3 < 1000; var3++) {
                 BlockPos var4 = var2.add(
                     var1.random.nextInt(16) - var1.random.nextInt(16),
                     var1.random.nextInt(8) - var1.random.nextInt(8),
                     var1.random.nextInt(16) - var1.random.nextInt(16)
                 );
-                if (var1.getBlock(var4).material == Material.AIR) {
+                if (var1.getBlockState(var4).getBlock().material == Material.AIR) {
                     if (!var1.isClient) {
                         var1.setBlockWithMetadata(var4, this, var1.getBlockMetadata(var2), 2);
                         var1.removeBlock(var2);

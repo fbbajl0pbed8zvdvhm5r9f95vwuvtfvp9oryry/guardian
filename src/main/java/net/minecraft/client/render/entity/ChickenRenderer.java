@@ -3,8 +3,8 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)

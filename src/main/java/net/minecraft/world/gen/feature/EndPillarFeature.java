@@ -16,7 +16,7 @@ public class EndPillarFeature extends Feature {
 
     @Override
     public boolean place(World var1, Random var2, BlockPos var3) {
-        if (var1.isAir(var3) && var1.getBlock(var3.down()) == this.block) {
+        if (var1.isAir(var3) && var1.getBlockState(var3.down()).getBlock() == this.block) {
             int var4 = var2.nextInt(32) + 6;
             int var5 = var2.nextInt(4) + 1;
 
@@ -24,7 +24,7 @@ public class EndPillarFeature extends Feature {
                 for (int var7 = var3.getZ() - var5; var7 <= var3.getZ() + var5; var7++) {
                     int var8 = var6 - var3.getX();
                     int var9 = var7 - var3.getZ();
-                    if (var8 * var8 + var9 * var9 <= var5 * var5 + 1 && var1.getBlock(new BlockPos(var6, var3.getY() - 1, var7)) != this.block) {
+                    if (var8 * var8 + var9 * var9 <= var5 * var5 + 1 && var1.getBlockState(new BlockPos(var6, var3.getY() - 1, var7)).getBlock() != this.block) {
                         return false;
                     }
                 }

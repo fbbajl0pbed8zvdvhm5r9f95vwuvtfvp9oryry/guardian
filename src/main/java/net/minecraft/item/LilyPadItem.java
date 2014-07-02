@@ -35,7 +35,7 @@ public class LilyPadItem extends PlantBlockItem {
             }
 
             BlockPos var6 = var5.up();
-            if (var2.getBlock(var5).getMaterial() == Material.WATER && var2.getBlockMetadata(var5) == 0 && var2.isAir(var6)) {
+            if (var2.getBlockState(var5).getBlock().getMaterial() == Material.WATER && var2.getBlockMetadata(var5) == 0 && var2.isAir(var6)) {
                 var2.setBlock(var6, Blocks.LILY_PAD);
                 if (!var3.abilities.creativeMode) {
                     var1.size--;

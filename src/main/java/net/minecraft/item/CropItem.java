@@ -22,7 +22,7 @@ public class CropItem extends FoodItem {
             return false;
         } else if (!var2.canUseItemOn(var4, var5, var1)) {
             return false;
-        } else if (var3.getBlock(var4) == this.soil && var3.isAir(var4.up())) {
+        } else if (var3.getBlockState(var4).getBlock() == this.soil && var3.isAir(var4.up())) {
             var3.setBlock(var4.up(), this.plant);
             var1.size--;
             return true;

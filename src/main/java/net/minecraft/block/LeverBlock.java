@@ -1,9 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
-import java.util.List;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
@@ -20,36 +16,12 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class LeverBlock extends Block {
-    private static final List MODEL_VARIANTS = Lists.newArrayList(
-        "off_ceil_e",
-        "off_wall_e",
-        "off_wall_w",
-        "off_wall_s",
-        "off_wall_n",
-        "off_floor_n",
-        "off_floor_e",
-        "off_ceil_n",
-        "on_ceil_e",
-        "on_wall_e",
-        "on_wall_w",
-        "on_wall_s",
-        "on_wall_n",
-        "on_floor_n",
-        "on_floor_e",
-        "on_ceil_n"
-    );
     public static final EnumProperty FACING = EnumProperty.of("facing", LeverBlock__Facing.class);
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
 
     protected LeverBlock() {
         super(Material.DECORATION);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelVariants(String var1) {
-        return MODEL_VARIANTS;
     }
 
     @Override
@@ -69,33 +41,33 @@ public class LeverBlock extends Block {
 
     @Override
     public boolean canBePlaced(World var1, BlockPos var2, Direction var3) {
-        return var3 == Direction.UP && World.hasSolidTop(var1, var2.down()) ? true : var1.getBlock(var2.offset(var3.getOpposite())).isSolid();
+        return var3 == Direction.UP && World.hasSolidTop(var1, var2.down()) ? true : var1.getBlockState(var2.offset(var3.getOpposite())).getBlock().isSolid();
     }
 
     @Override
     public boolean canBePlaced(World var1, BlockPos var2) {
-        if (var1.getBlock(var2.west()).isSolid()) {
+        if (var1.getBlockState(var2.west()).getBlock().isSolid()) {
             return true;
-        } else if (var1.getBlock(var2.east()).isSolid()) {
+        } else if (var1.getBlockState(var2.east()).getBlock().isSolid()) {
             return true;
-        } else if (var1.getBlock(var2.north()).isSolid()) {
+        } else if (var1.getBlockState(var2.north()).getBlock().isSolid()) {
             return true;
-        } else if (var1.getBlock(var2.south()).isSolid()) {
+        } else if (var1.getBlockState(var2.south()).getBlock().isSolid()) {
             return true;
         } else {
-            return World.hasSolidTop(var1, var2.down()) ? true : var1.getBlock(var2.up()).isSolid();
+            return World.hasSolidTop(var1, var2.down()) ? true : var1.getBlockState(var2.up()).getBlock().isSolid();
         }
     }
 
     @Override
     public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        if (var1.getBlock(var2.offset(var3.getOpposite())).isSolid()) {
+        if (var1.getBlockState(var2.offset(var3.getOpposite())).getBlock().isSolid()) {
             return this.defaultState().set(FACING, LeverBlock__Facing.byAttachmentAndFacing(var3, var8.getHorizontalFacing()));
         }
 
-        for (Direction var12 : Direction__Plane.HORIZONTAL.get()) {
-            if (var1.getBlock(var2.offset(var12.getOpposite())).isSolid()) {
-                return this.defaultState().set(FACING, LeverBlock__Facing.byAttachmentAndFacing(var12, var8.getHorizontalFacing()));
+        for (Direction var10 : Direction__Plane.HORIZONTAL) {
+            if (var1.getBlockState(var2.offset(var10.getOpposite())).getBlock().isSolid()) {
+                return this.defaultState().set(FACING, LeverBlock__Facing.byAttachmentAndFacing(var10, var8.getHorizontalFacing()));
             }
         }
 
@@ -126,7 +98,7 @@ public class LeverBlock extends Block {
     @Override
     public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
         if (this.canSurviveOrBreak(var1, var2)
-            && !var1.getBlock(var2.offset(((LeverBlock__Facing)var3.get(FACING)).getAttachmentDirection().getOpposite())).isSolid()) {
+            && !var1.getBlockState(var2.offset(((LeverBlock__Facing)var3.get(FACING)).getAttachmentDirection().getOpposite())).getBlock().isSolid()) {
             this.dropItems(var1, var2, var3, 0);
             var1.removeBlock(var2);
         }

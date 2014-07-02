@@ -41,13 +41,13 @@ public class StrongholdPieces__StraightStairs extends StrongholdPieces__Strongho
         int var4 = this.postProcessBlockMetadata(Blocks.STONE_STAIRS, 2);
 
         for (int var5 = 0; var5 < 6; var5++) {
-            this.setBlockWithMetadata(var1, Blocks.STONE_STAIRS, var4, 1, 6 - var5, 1 + var5, var3);
-            this.setBlockWithMetadata(var1, Blocks.STONE_STAIRS, var4, 2, 6 - var5, 1 + var5, var3);
-            this.setBlockWithMetadata(var1, Blocks.STONE_STAIRS, var4, 3, 6 - var5, 1 + var5, var3);
+            this.setBlockState(var1, Blocks.STONE_STAIRS.getStateFromMetadata(var4), 1, 6 - var5, 1 + var5, var3);
+            this.setBlockState(var1, Blocks.STONE_STAIRS.getStateFromMetadata(var4), 2, 6 - var5, 1 + var5, var3);
+            this.setBlockState(var1, Blocks.STONE_STAIRS.getStateFromMetadata(var4), 3, 6 - var5, 1 + var5, var3);
             if (var5 < 5) {
-                this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, 1, 5 - var5, 1 + var5, var3);
-                this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, 2, 5 - var5, 1 + var5, var3);
-                this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, 3, 5 - var5, 1 + var5, var3);
+                this.setBlockState(var1, Blocks.STONE_BRICKS.defaultState(), 1, 5 - var5, 1 + var5, var3);
+                this.setBlockState(var1, Blocks.STONE_BRICKS.defaultState(), 2, 5 - var5, 1 + var5, var3);
+                this.setBlockState(var1, Blocks.STONE_BRICKS.defaultState(), 3, 5 - var5, 1 + var5, var3);
             }
         }
 

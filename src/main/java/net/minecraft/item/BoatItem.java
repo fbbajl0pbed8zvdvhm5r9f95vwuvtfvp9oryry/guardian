@@ -65,7 +65,7 @@ public class BoatItem extends Item {
 
         if (var24.type == HitResult__Type.BLOCK) {
             BlockPos var33 = var24.getPos();
-            if (var2.getBlock(var33) == Blocks.SNOW_LAYER) {
+            if (var2.getBlockState(var33).getBlock() == Blocks.SNOW_LAYER) {
                 var33 = var33.down();
             }
 

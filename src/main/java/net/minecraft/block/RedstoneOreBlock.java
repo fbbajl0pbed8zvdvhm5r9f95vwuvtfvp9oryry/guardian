@@ -104,27 +104,27 @@ public class RedstoneOreBlock extends Block {
             double var7 = var2.getX() + var3.nextFloat();
             double var9 = var2.getY() + var3.nextFloat();
             double var11 = var2.getZ() + var3.nextFloat();
-            if (var6 == 0 && !var1.getBlock(var2.up()).isSolidRender()) {
+            if (var6 == 0 && !var1.getBlockState(var2.up()).getBlock().isSolidRender()) {
                 var9 = var2.getY() + 1 + var4;
             }
 
-            if (var6 == 1 && !var1.getBlock(var2.down()).isSolidRender()) {
+            if (var6 == 1 && !var1.getBlockState(var2.down()).getBlock().isSolidRender()) {
                 var9 = var2.getY() + 0 - var4;
             }
 
-            if (var6 == 2 && !var1.getBlock(var2.south()).isSolidRender()) {
+            if (var6 == 2 && !var1.getBlockState(var2.south()).getBlock().isSolidRender()) {
                 var11 = var2.getZ() + 1 + var4;
             }
 
-            if (var6 == 3 && !var1.getBlock(var2.north()).isSolidRender()) {
+            if (var6 == 3 && !var1.getBlockState(var2.north()).getBlock().isSolidRender()) {
                 var11 = var2.getZ() + 0 - var4;
             }
 
-            if (var6 == 4 && !var1.getBlock(var2.east()).isSolidRender()) {
+            if (var6 == 4 && !var1.getBlockState(var2.east()).getBlock().isSolidRender()) {
                 var7 = var2.getX() + 1 + var4;
             }
 
-            if (var6 == 5 && !var1.getBlock(var2.west()).isSolidRender()) {
+            if (var6 == 5 && !var1.getBlockState(var2.west()).getBlock().isSolidRender()) {
                 var7 = var2.getX() + 0 - var4;
             }
 

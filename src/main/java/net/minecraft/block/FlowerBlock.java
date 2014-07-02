@@ -1,7 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
-import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -15,49 +13,15 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
 public abstract class FlowerBlock extends PlantBlock {
-    private static final List RED_MODEL_VARIANTS = Lists.newArrayList(
-        "poppy", "orchid", "allium", "houstonia", "red_tulip", "orange_tulip", "white_tulip", "pink_tulip", "daisy"
-    );
-    private static final List YELLOW_MODEL_VARIANTS = Lists.newArrayList("dandelion");
     protected EnumProperty type;
 
     protected FlowerBlock() {
         super(Material.PLANT);
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getItemModelDefinitions(String var1) {
-        ArrayList var2 = Lists.newArrayList();
-        if (this == Blocks.RED_FLOWER) {
-            for (String var4 : RED_MODEL_VARIANTS) {
-                var2.add(var4);
-            }
-        }
-
-        if (this == Blocks.YELLOW_FLOWER) {
-            for (String var6 : YELLOW_MODEL_VARIANTS) {
-                var2.add(var6);
-            }
-        }
-
-        return var2;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelDefinitions() {
-        return this.getFlowerGroup() == FlowerBlock__Group.RED ? RED_MODEL_VARIANTS : YELLOW_MODEL_VARIANTS;
-    }
-
     @Override
     public int getDropItemMetadata(BlockState var1) {
         return ((FlowerBlock__Type)var1.get(this.getTypeProperty())).getId();
-    }
-
-    @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(this.getTypeProperty(), FlowerBlock__Type.byId(this.getFlowerGroup(), var1));
     }
 
     @Environment(EnvType.CLIENT)
@@ -66,6 +30,11 @@ public abstract class FlowerBlock extends PlantBlock {
         for (FlowerBlock__Type var7 : FlowerBlock__Type.byGroup(this.getFlowerGroup())) {
             var3.add(new ItemStack(var1, 1, var7.getId()));
         }
+    }
+
+    @Override
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(this.getTypeProperty(), FlowerBlock__Type.byId(this.getFlowerGroup(), var1));
     }
 
     public abstract FlowerBlock__Group getFlowerGroup();

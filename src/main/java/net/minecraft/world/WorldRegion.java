@@ -2,7 +2,6 @@ package net.minecraft.world;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
@@ -11,6 +10,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.world.gen.WorldGeneratorType;
 
 public class WorldRegion implements WorldView {
     private int chunkX;
@@ -54,39 +54,10 @@ public class WorldRegion implements WorldView {
     }
 
     @Override
-    public Block getBlock(BlockPos var1) {
-        Block var2 = Blocks.AIR;
-        if (var1.getY() >= 0 && var1.getY() < 256) {
-            int var3 = (var1.getX() >> 4) - this.chunkX;
-            int var4 = (var1.getZ() >> 4) - this.chunkZ;
-            if (var3 >= 0 && var3 < this.chunks.length && var4 >= 0 && var4 < this.chunks[var3].length) {
-                WorldChunk var5 = this.chunks[var3][var4];
-                if (var5 != null) {
-                    var2 = var5.getBlock(var1);
-                }
-            }
-        }
-
-        return var2;
-    }
-
-    @Override
     public BlockEntity getBlockEntity(BlockPos var1) {
         int var2 = (var1.getX() >> 4) - this.chunkX;
         int var3 = (var1.getZ() >> 4) - this.chunkZ;
         return this.chunks[var2][var3].getBlockEntity(var1);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getLightColor(BlockPos var1, int var2) {
-        int var3 = this.getBrightness(LightType.SKY, var1);
-        int var4 = this.getBrightness(LightType.BLOCK, var1);
-        if (var4 < var2) {
-            var4 = var2;
-        }
-
-        return var3 << 20 | var4 << 4;
     }
 
     @Override
@@ -105,6 +76,18 @@ public class WorldRegion implements WorldView {
         return Blocks.AIR.getStateFromMetadata(0);
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getLightColor(BlockPos var1, int var2) {
+        int var3 = this.getBrightness(LightType.SKY, var1);
+        int var4 = this.getBrightness(LightType.BLOCK, var1);
+        if (var4 < var2) {
+            var4 = var2;
+        }
+
+        return var3 << 20 | var4 << 4;
+    }
+
     @Override
     public int getBlockMetadata(BlockPos var1) {
         if (var1.getY() < 0) {
@@ -118,6 +101,12 @@ public class WorldRegion implements WorldView {
         int var2 = (var1.getX() >> 4) - this.chunkX;
         int var3 = (var1.getZ() >> 4) - this.chunkZ;
         return this.chunks[var2][var3].getBlockMetadata(var1);
+    }
+
+    @Override
+    public int getDirectSignal(BlockPos var1, Direction var2) {
+        BlockState var3 = this.getBlockState(var1);
+        return var3.getBlock().getDirectSignal(this, var1, var3, var2);
     }
 
     @Environment(EnvType.CLIENT)
@@ -141,7 +130,7 @@ public class WorldRegion implements WorldView {
         }
 
         if (var2.getX() >= -30000000 && var2.getZ() >= -30000000 && var2.getX() < 30000000 && var2.getZ() <= 30000000) {
-            if (this.getBlock(var2).usesNeighborLight()) {
+            if (this.getBlockState(var2).getBlock().usesNeighborLight()) {
                 int var9 = 0;
 
                 for (Direction var7 : Direction.values()) {
@@ -169,7 +158,7 @@ public class WorldRegion implements WorldView {
     @Environment(EnvType.CLIENT)
     @Override
     public boolean isAir(BlockPos var1) {
-        return this.getBlock(var1).getMaterial() == Material.AIR;
+        return this.getBlockState(var1).getBlock().getMaterial() == Material.AIR;
     }
 
     @Environment(EnvType.CLIENT)
@@ -187,10 +176,10 @@ public class WorldRegion implements WorldView {
         }
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getDirectSignal(BlockPos var1, Direction var2) {
-        BlockState var3 = this.getBlockState(var1);
-        return var3.getBlock().getDirectSignal(this, var1, var3, var2);
+    public WorldGeneratorType getGeneratorType() {
+        return this.world.getGeneratorType();
     }
 }
 

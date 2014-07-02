@@ -28,23 +28,23 @@ public class GiantSpruceTreeFeature extends GiantTreeFeature {
         this.placeLeaves(var1, var3.getX(), var3.getZ(), var3.getY() + var4, 0, var2);
 
         for (int var5 = 0; var5 < var4; var5++) {
-            Block var6 = var1.getBlock(var3.up(var5));
+            Block var6 = var1.getBlockState(var3.up(var5)).getBlock();
             if (var6.getMaterial() == Material.AIR || var6.getMaterial() == Material.LEAVES) {
                 this.setBlockWithMetadata(var1, var3.up(var5), Blocks.LOG, this.logVariant);
             }
 
             if (var5 < var4 - 1) {
-                var6 = var1.getBlock(var3.add(1, var5, 0));
+                var6 = var1.getBlockState(var3.add(1, var5, 0)).getBlock();
                 if (var6.getMaterial() == Material.AIR || var6.getMaterial() == Material.LEAVES) {
                     this.setBlockWithMetadata(var1, var3.add(1, var5, 0), Blocks.LOG, this.logVariant);
                 }
 
-                var6 = var1.getBlock(var3.add(1, var5, 1));
+                var6 = var1.getBlockState(var3.add(1, var5, 1)).getBlock();
                 if (var6.getMaterial() == Material.AIR || var6.getMaterial() == Material.LEAVES) {
                     this.setBlockWithMetadata(var1, var3.add(1, var5, 1), Blocks.LOG, this.logVariant);
                 }
 
-                var6 = var1.getBlock(var3.add(0, var5, 1));
+                var6 = var1.getBlockState(var3.add(0, var5, 1)).getBlock();
                 if (var6.getMaterial() == Material.AIR || var6.getMaterial() == Material.LEAVES) {
                     this.setBlockWithMetadata(var1, var3.add(0, var5, 1), Blocks.LOG, this.logVariant);
                 }
@@ -96,7 +96,7 @@ public class GiantSpruceTreeFeature extends GiantTreeFeature {
     private void placePodzol(World var1, BlockPos var2) {
         for (int var3 = 2; var3 >= -3; var3--) {
             BlockPos var4 = var2.up(var3);
-            Block var5 = var1.getBlock(var4);
+            Block var5 = var1.getBlockState(var4).getBlock();
             if (var5 == Blocks.GRASS || var5 == Blocks.DIRT) {
                 this.setBlockWithMetadata(var1, var4, Blocks.DIRT, DirtBlock__Variant.PODZOL.getId());
                 break;

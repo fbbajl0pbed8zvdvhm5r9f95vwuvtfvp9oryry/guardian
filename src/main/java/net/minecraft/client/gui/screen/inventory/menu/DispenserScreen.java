@@ -2,10 +2,10 @@ package net.minecraft.client.gui.screen.inventory.menu;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.DispenserMenu;
+import net.minecraft.resource.Identifier;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)

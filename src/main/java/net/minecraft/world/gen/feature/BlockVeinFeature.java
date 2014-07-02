@@ -20,7 +20,7 @@ public class BlockVeinFeature extends Feature {
     public boolean place(World var1, Random var2, BlockPos var3) {
         while (var3.getY() > 3) {
             if (!var1.isAir(var3.down())) {
-                Block var4 = var1.getBlock(var3.down());
+                Block var4 = var1.getBlockState(var3.down()).getBlock();
                 if (var4 == Blocks.GRASS || var4 == Blocks.DIRT || var4 == Blocks.STONE) {
                     break;
                 }

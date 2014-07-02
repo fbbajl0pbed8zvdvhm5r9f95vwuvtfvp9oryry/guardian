@@ -15,7 +15,7 @@ public class IceSpikeFeature extends Feature {
             var3 = var3.down();
         }
 
-        if (var1.getBlock(var3) != Blocks.SNOW) {
+        if (var1.getBlockState(var3).getBlock() != Blocks.SNOW) {
             return false;
         }
 
@@ -37,13 +37,13 @@ public class IceSpikeFeature extends Feature {
                     float var12 = MathHelper.abs(var11) - 0.25F;
                     if ((var9 == 0 && var11 == 0 || !(var10 * var10 + var12 * var12 > var7 * var7))
                         && (var9 != -var8 && var9 != var8 && var11 != -var8 && var11 != var8 || !(var2.nextFloat() > 0.75F))) {
-                        Block var13 = var1.getBlock(var3.add(var9, var6, var11));
+                        Block var13 = var1.getBlockState(var3.add(var9, var6, var11)).getBlock();
                         if (var13.getMaterial() == Material.AIR || var13 == Blocks.DIRT || var13 == Blocks.SNOW || var13 == Blocks.ICE) {
                             this.setBlock(var1, var3.add(var9, var6, var11), Blocks.PACKED_ICE);
                         }
 
                         if (var6 != 0 && var8 > 1) {
-                            var13 = var1.getBlock(var3.add(var9, -var6, var11));
+                            var13 = var1.getBlockState(var3.add(var9, -var6, var11)).getBlock();
                             if (var13.getMaterial() == Material.AIR || var13 == Blocks.DIRT || var13 == Blocks.SNOW || var13 == Blocks.ICE) {
                                 this.setBlock(var1, var3.add(var9, -var6, var11), Blocks.PACKED_ICE);
                             }
@@ -69,7 +69,7 @@ public class IceSpikeFeature extends Feature {
                 }
 
                 while (var18.getY() > 50) {
-                    Block var20 = var1.getBlock(var18);
+                    Block var20 = var1.getBlockState(var18).getBlock();
                     if (var20.getMaterial() != Material.AIR
                         && var20 != Blocks.DIRT
                         && var20 != Blocks.SNOW

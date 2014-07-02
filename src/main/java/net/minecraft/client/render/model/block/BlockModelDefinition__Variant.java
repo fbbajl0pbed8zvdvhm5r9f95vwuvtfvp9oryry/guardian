@@ -2,8 +2,8 @@ package net.minecraft.client.render.model.block;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.model.ModelRotation;
+import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class BlockModelDefinition__Variant {

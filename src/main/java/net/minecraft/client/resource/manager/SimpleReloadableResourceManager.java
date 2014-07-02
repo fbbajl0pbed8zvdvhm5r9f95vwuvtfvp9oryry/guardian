@@ -11,10 +11,10 @@ import java.util.Map;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.Resource;
 import net.minecraft.client.resource.metadata.ResourceMetadataSerializerRegistry;
 import net.minecraft.client.resource.pack.ResourcePack;
+import net.minecraft.resource.Identifier;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 

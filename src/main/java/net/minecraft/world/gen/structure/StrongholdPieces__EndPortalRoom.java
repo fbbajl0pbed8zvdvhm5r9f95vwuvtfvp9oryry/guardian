@@ -60,18 +60,18 @@ public class StrongholdPieces__EndPortalRoom extends StrongholdPieces__Stronghol
         this.fill(var1, var3, 2, var4, 14, 8, var4, 14, false, var2, StrongholdPieces.m_89238063());
         this.fill(var1, var3, 1, 1, 1, 2, 1, 4, false, var2, StrongholdPieces.m_89238063());
         this.fill(var1, var3, 8, 1, 1, 9, 1, 4, false, var2, StrongholdPieces.m_89238063());
-        this.fillWithOutline(var1, var3, 1, 1, 1, 1, 1, 3, Blocks.FLOWING_LAVA, Blocks.FLOWING_LAVA, false);
-        this.fillWithOutline(var1, var3, 9, 1, 1, 9, 1, 3, Blocks.FLOWING_LAVA, Blocks.FLOWING_LAVA, false);
+        this.fillWithOutline(var1, var3, 1, 1, 1, 1, 1, 3, Blocks.FLOWING_LAVA.defaultState(), Blocks.FLOWING_LAVA.defaultState(), false);
+        this.fillWithOutline(var1, var3, 9, 1, 1, 9, 1, 3, Blocks.FLOWING_LAVA.defaultState(), Blocks.FLOWING_LAVA.defaultState(), false);
         this.fill(var1, var3, 3, 1, 8, 7, 1, 12, false, var2, StrongholdPieces.m_89238063());
-        this.fillWithOutline(var1, var3, 4, 1, 9, 6, 1, 11, Blocks.FLOWING_LAVA, Blocks.FLOWING_LAVA, false);
+        this.fillWithOutline(var1, var3, 4, 1, 9, 6, 1, 11, Blocks.FLOWING_LAVA.defaultState(), Blocks.FLOWING_LAVA.defaultState(), false);
 
         for (byte var5 = 3; var5 < 14; var5 += 2) {
-            this.fillWithOutline(var1, var3, 0, 3, var5, 0, 4, var5, Blocks.IRON_BARS, Blocks.IRON_BARS, false);
-            this.fillWithOutline(var1, var3, 10, 3, var5, 10, 4, var5, Blocks.IRON_BARS, Blocks.IRON_BARS, false);
+            this.fillWithOutline(var1, var3, 0, 3, var5, 0, 4, var5, Blocks.IRON_BARS.defaultState(), Blocks.IRON_BARS.defaultState(), false);
+            this.fillWithOutline(var1, var3, 10, 3, var5, 10, 4, var5, Blocks.IRON_BARS.defaultState(), Blocks.IRON_BARS.defaultState(), false);
         }
 
         for (byte var13 = 2; var13 < 9; var13 += 2) {
-            this.fillWithOutline(var1, var3, var13, 3, 15, var13, 4, 15, Blocks.IRON_BARS, Blocks.IRON_BARS, false);
+            this.fillWithOutline(var1, var3, var13, 3, 15, var13, 4, 15, Blocks.IRON_BARS.defaultState(), Blocks.IRON_BARS.defaultState(), false);
         }
 
         int var14 = this.postProcessBlockMetadata(Blocks.STONE_BRICK_STAIRS, 3);
@@ -80,9 +80,9 @@ public class StrongholdPieces__EndPortalRoom extends StrongholdPieces__Stronghol
         this.fill(var1, var3, 4, 3, 7, 6, 3, 7, false, var2, StrongholdPieces.m_89238063());
 
         for (int var6 = 4; var6 <= 6; var6++) {
-            this.setBlockWithMetadata(var1, Blocks.STONE_BRICK_STAIRS, var14, var6, 1, 4, var3);
-            this.setBlockWithMetadata(var1, Blocks.STONE_BRICK_STAIRS, var14, var6, 2, 5, var3);
-            this.setBlockWithMetadata(var1, Blocks.STONE_BRICK_STAIRS, var14, var6, 3, 6, var3);
+            this.setBlockState(var1, Blocks.STONE_BRICK_STAIRS.getStateFromMetadata(var14), var6, 1, 4, var3);
+            this.setBlockState(var1, Blocks.STONE_BRICK_STAIRS.getStateFromMetadata(var14), var6, 2, 5, var3);
+            this.setBlockState(var1, Blocks.STONE_BRICK_STAIRS.getStateFromMetadata(var14), var6, 3, 6, var3);
         }
 
         int var15 = Direction.NORTH.getIdHorizontal();
@@ -109,18 +109,18 @@ public class StrongholdPieces__EndPortalRoom extends StrongholdPieces__Stronghol
             }
         }
 
-        this.setBlockWithMetadata(var1, Blocks.END_PORTAL_FRAME, var15 + (var2.nextFloat() > 0.9F ? 4 : 0), 4, 3, 8, var3);
-        this.setBlockWithMetadata(var1, Blocks.END_PORTAL_FRAME, var15 + (var2.nextFloat() > 0.9F ? 4 : 0), 5, 3, 8, var3);
-        this.setBlockWithMetadata(var1, Blocks.END_PORTAL_FRAME, var15 + (var2.nextFloat() > 0.9F ? 4 : 0), 6, 3, 8, var3);
-        this.setBlockWithMetadata(var1, Blocks.END_PORTAL_FRAME, var7 + (var2.nextFloat() > 0.9F ? 4 : 0), 4, 3, 12, var3);
-        this.setBlockWithMetadata(var1, Blocks.END_PORTAL_FRAME, var7 + (var2.nextFloat() > 0.9F ? 4 : 0), 5, 3, 12, var3);
-        this.setBlockWithMetadata(var1, Blocks.END_PORTAL_FRAME, var7 + (var2.nextFloat() > 0.9F ? 4 : 0), 6, 3, 12, var3);
-        this.setBlockWithMetadata(var1, Blocks.END_PORTAL_FRAME, var8 + (var2.nextFloat() > 0.9F ? 4 : 0), 3, 3, 9, var3);
-        this.setBlockWithMetadata(var1, Blocks.END_PORTAL_FRAME, var8 + (var2.nextFloat() > 0.9F ? 4 : 0), 3, 3, 10, var3);
-        this.setBlockWithMetadata(var1, Blocks.END_PORTAL_FRAME, var8 + (var2.nextFloat() > 0.9F ? 4 : 0), 3, 3, 11, var3);
-        this.setBlockWithMetadata(var1, Blocks.END_PORTAL_FRAME, var9 + (var2.nextFloat() > 0.9F ? 4 : 0), 7, 3, 9, var3);
-        this.setBlockWithMetadata(var1, Blocks.END_PORTAL_FRAME, var9 + (var2.nextFloat() > 0.9F ? 4 : 0), 7, 3, 10, var3);
-        this.setBlockWithMetadata(var1, Blocks.END_PORTAL_FRAME, var9 + (var2.nextFloat() > 0.9F ? 4 : 0), 7, 3, 11, var3);
+        this.setBlockState(var1, Blocks.END_PORTAL_FRAME.getStateFromMetadata(var15 + (var2.nextFloat() > 0.9F ? 4 : 0)), 4, 3, 8, var3);
+        this.setBlockState(var1, Blocks.END_PORTAL_FRAME.getStateFromMetadata(var15 + (var2.nextFloat() > 0.9F ? 4 : 0)), 5, 3, 8, var3);
+        this.setBlockState(var1, Blocks.END_PORTAL_FRAME.getStateFromMetadata(var15 + (var2.nextFloat() > 0.9F ? 4 : 0)), 6, 3, 8, var3);
+        this.setBlockState(var1, Blocks.END_PORTAL_FRAME.getStateFromMetadata(var7 + (var2.nextFloat() > 0.9F ? 4 : 0)), 4, 3, 12, var3);
+        this.setBlockState(var1, Blocks.END_PORTAL_FRAME.getStateFromMetadata(var7 + (var2.nextFloat() > 0.9F ? 4 : 0)), 5, 3, 12, var3);
+        this.setBlockState(var1, Blocks.END_PORTAL_FRAME.getStateFromMetadata(var7 + (var2.nextFloat() > 0.9F ? 4 : 0)), 6, 3, 12, var3);
+        this.setBlockState(var1, Blocks.END_PORTAL_FRAME.getStateFromMetadata(var8 + (var2.nextFloat() > 0.9F ? 4 : 0)), 3, 3, 9, var3);
+        this.setBlockState(var1, Blocks.END_PORTAL_FRAME.getStateFromMetadata(var8 + (var2.nextFloat() > 0.9F ? 4 : 0)), 3, 3, 10, var3);
+        this.setBlockState(var1, Blocks.END_PORTAL_FRAME.getStateFromMetadata(var8 + (var2.nextFloat() > 0.9F ? 4 : 0)), 3, 3, 11, var3);
+        this.setBlockState(var1, Blocks.END_PORTAL_FRAME.getStateFromMetadata(var9 + (var2.nextFloat() > 0.9F ? 4 : 0)), 7, 3, 9, var3);
+        this.setBlockState(var1, Blocks.END_PORTAL_FRAME.getStateFromMetadata(var9 + (var2.nextFloat() > 0.9F ? 4 : 0)), 7, 3, 10, var3);
+        this.setBlockState(var1, Blocks.END_PORTAL_FRAME.getStateFromMetadata(var9 + (var2.nextFloat() > 0.9F ? 4 : 0)), 7, 3, 11, var3);
         if (!this.hasSpawner) {
             var4 = this.transformY(3);
             BlockPos var10 = new BlockPos(this.transformX(5, 6), var4, this.transformZ(5, 6));

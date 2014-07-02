@@ -5,8 +5,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.global.LightningBoltEntity;
+import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class LightningBoltRenderer extends EntityRenderer {
@@ -15,7 +15,7 @@ public class LightningBoltRenderer extends EntityRenderer {
     }
 
     public void render(LightningBoltEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        Tesselator var10 = Tesselator.INSTANCE;
+        Tesselator var10 = Tesselator.getInstance();
         GlStateManager.disableTexture();
         GlStateManager.disableLighting();
         GlStateManager.enableBlend();

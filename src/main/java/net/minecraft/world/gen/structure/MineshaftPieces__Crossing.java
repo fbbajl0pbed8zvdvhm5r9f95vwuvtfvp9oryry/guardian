@@ -129,8 +129,8 @@ public class MineshaftPieces__Crossing extends StructurePiece {
                 this.bounds.maxX - 1,
                 this.bounds.minY + 3 - 1,
                 this.bounds.maxZ,
-                Blocks.AIR,
-                Blocks.AIR,
+                Blocks.AIR.defaultState(),
+                Blocks.AIR.defaultState(),
                 false
             );
             this.fillWithOutline(
@@ -142,8 +142,8 @@ public class MineshaftPieces__Crossing extends StructurePiece {
                 this.bounds.maxX,
                 this.bounds.minY + 3 - 1,
                 this.bounds.maxZ - 1,
-                Blocks.AIR,
-                Blocks.AIR,
+                Blocks.AIR.defaultState(),
+                Blocks.AIR.defaultState(),
                 false
             );
             this.fillWithOutline(
@@ -155,8 +155,8 @@ public class MineshaftPieces__Crossing extends StructurePiece {
                 this.bounds.maxX - 1,
                 this.bounds.maxY,
                 this.bounds.maxZ,
-                Blocks.AIR,
-                Blocks.AIR,
+                Blocks.AIR.defaultState(),
+                Blocks.AIR.defaultState(),
                 false
             );
             this.fillWithOutline(
@@ -168,8 +168,8 @@ public class MineshaftPieces__Crossing extends StructurePiece {
                 this.bounds.maxX,
                 this.bounds.maxY,
                 this.bounds.maxZ - 1,
-                Blocks.AIR,
-                Blocks.AIR,
+                Blocks.AIR.defaultState(),
+                Blocks.AIR.defaultState(),
                 false
             );
             this.fillWithOutline(
@@ -181,8 +181,8 @@ public class MineshaftPieces__Crossing extends StructurePiece {
                 this.bounds.maxX - 1,
                 this.bounds.minY + 3,
                 this.bounds.maxZ - 1,
-                Blocks.AIR,
-                Blocks.AIR,
+                Blocks.AIR.defaultState(),
+                Blocks.AIR.defaultState(),
                 false
             );
         } else {
@@ -195,8 +195,8 @@ public class MineshaftPieces__Crossing extends StructurePiece {
                 this.bounds.maxX - 1,
                 this.bounds.maxY,
                 this.bounds.maxZ,
-                Blocks.AIR,
-                Blocks.AIR,
+                Blocks.AIR.defaultState(),
+                Blocks.AIR.defaultState(),
                 false
             );
             this.fillWithOutline(
@@ -208,8 +208,8 @@ public class MineshaftPieces__Crossing extends StructurePiece {
                 this.bounds.maxX,
                 this.bounds.maxY,
                 this.bounds.maxZ - 1,
-                Blocks.AIR,
-                Blocks.AIR,
+                Blocks.AIR.defaultState(),
+                Blocks.AIR.defaultState(),
                 false
             );
         }
@@ -223,8 +223,8 @@ public class MineshaftPieces__Crossing extends StructurePiece {
             this.bounds.minX + 1,
             this.bounds.maxY,
             this.bounds.minZ + 1,
-            Blocks.PLANKS,
-            Blocks.AIR,
+            Blocks.PLANKS.defaultState(),
+            Blocks.AIR.defaultState(),
             false
         );
         this.fillWithOutline(
@@ -236,8 +236,8 @@ public class MineshaftPieces__Crossing extends StructurePiece {
             this.bounds.minX + 1,
             this.bounds.maxY,
             this.bounds.maxZ - 1,
-            Blocks.PLANKS,
-            Blocks.AIR,
+            Blocks.PLANKS.defaultState(),
+            Blocks.AIR.defaultState(),
             false
         );
         this.fillWithOutline(
@@ -249,8 +249,8 @@ public class MineshaftPieces__Crossing extends StructurePiece {
             this.bounds.maxX - 1,
             this.bounds.maxY,
             this.bounds.minZ + 1,
-            Blocks.PLANKS,
-            Blocks.AIR,
+            Blocks.PLANKS.defaultState(),
+            Blocks.AIR.defaultState(),
             false
         );
         this.fillWithOutline(
@@ -262,15 +262,15 @@ public class MineshaftPieces__Crossing extends StructurePiece {
             this.bounds.maxX - 1,
             this.bounds.maxY,
             this.bounds.maxZ - 1,
-            Blocks.PLANKS,
-            Blocks.AIR,
+            Blocks.PLANKS.defaultState(),
+            Blocks.AIR.defaultState(),
             false
         );
 
         for (int var4 = this.bounds.minX; var4 <= this.bounds.maxX; var4++) {
             for (int var5 = this.bounds.minZ; var5 <= this.bounds.maxZ; var5++) {
-                if (this.getBlock(var1, var4, this.bounds.minY - 1, var5, var3).getMaterial() == Material.AIR) {
-                    this.setBlockWithMetadata(var1, Blocks.PLANKS, 0, var4, this.bounds.minY - 1, var5, var3);
+                if (this.getBlockState(var1, var4, this.bounds.minY - 1, var5, var3).getBlock().getMaterial() == Material.AIR) {
+                    this.setBlockState(var1, Blocks.PLANKS.defaultState(), var4, this.bounds.minY - 1, var5, var3);
                 }
             }
         }

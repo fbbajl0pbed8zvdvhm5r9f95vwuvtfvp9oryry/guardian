@@ -162,7 +162,7 @@ public abstract class ListWidget {
             this.capScrolling();
             GlStateManager.disableLighting();
             GlStateManager.disableFog();
-            Tesselator var6 = Tesselator.INSTANCE;
+            Tesselator var6 = Tesselator.getInstance();
             this.minecraft.getTextureManager().bind(GuiElement.BACKGROUND_LOCATION);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             float var7 = 32.0F;
@@ -322,7 +322,7 @@ public abstract class ListWidget {
 
     protected void renderList(int var1, int var2, int var3, int var4) {
         int var5 = this.size();
-        Tesselator var6 = Tesselator.INSTANCE;
+        Tesselator var6 = Tesselator.getInstance();
 
         for (int var7 = 0; var7 < var5; var7++) {
             int var8 = var2 + var7 * this.entryHeight + this.headerHeight;
@@ -360,7 +360,7 @@ public abstract class ListWidget {
     }
 
     private void renderHoleBackground(int var1, int var2, int var3, int var4) {
-        Tesselator var5 = Tesselator.INSTANCE;
+        Tesselator var5 = Tesselator.getInstance();
         this.minecraft.getTextureManager().bind(GuiElement.BACKGROUND_LOCATION);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         float var6 = 32.0F;

@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.resource.Identifier;
+import net.minecraft.resource.Identifier;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -32,7 +32,7 @@ public class StreamOverlay {
                 int var9 = var1;
                 int var10 = var2 + 20 + this.minecraft.textRenderer.fontHeight - 1;
                 GlStateManager.disableTexture();
-                Tesselator var11 = Tesselator.INSTANCE;
+                Tesselator var11 = Tesselator.getInstance();
                 GL11.glColor4f(0.0F, 0.0F, 0.0F, (0.65F + 0.35000002F * this.f_38568307) / 2.0F);
                 var11.begin();
                 var11.vertex(var7, var10, 0.0);
@@ -57,7 +57,7 @@ public class StreamOverlay {
         float var7 = var3 * 0.015625F;
         float var8 = 1.0F;
         float var9 = (var3 + 16) * 0.015625F;
-        Tesselator var10 = Tesselator.INSTANCE;
+        Tesselator var10 = Tesselator.getInstance();
         var10.begin();
         var10.vertex(var1 - 16 - var4, var2 + 16, var5, var6, var9);
         var10.vertex(var1 - var4, var2 + 16, var5, var8, var9);

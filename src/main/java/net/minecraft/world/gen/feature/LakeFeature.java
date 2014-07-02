@@ -68,12 +68,12 @@ public class LakeFeature extends Feature {
                                 || var8 > 0 && var4[(var32 * 16 + var37) * 8 + (var8 - 1)]
                         );
                     if (var46) {
-                        Material var10 = var1.getBlock(var3.add(var32, var8, var37)).getMaterial();
+                        Material var10 = var1.getBlockState(var3.add(var32, var8, var37)).getBlock().getMaterial();
                         if (var8 >= 4 && var10.isLiquid()) {
                             return false;
                         }
 
-                        if (var8 < 4 && !var10.isSolid() && var1.getBlock(var3.add(var32, var8, var37)) != this.liquid) {
+                        if (var8 < 4 && !var10.isSolid() && var1.getBlockState(var3.add(var32, var8, var37)).getBlock() != this.liquid) {
                             return false;
                         }
                     }
@@ -96,7 +96,7 @@ public class LakeFeature extends Feature {
                 for (int var43 = 4; var43 < 8; var43++) {
                     if (var4[(var34 * 16 + var39) * 8 + var43]) {
                         BlockPos var47 = var3.add(var34, var43 - 1, var39);
-                        if (var1.getBlock(var47) == Blocks.DIRT && var1.getLight(LightType.SKY, var3.add(var34, var43, var39)) > 0) {
+                        if (var1.getBlockState(var47).getBlock() == Blocks.DIRT && var1.getLight(LightType.SKY, var3.add(var34, var43, var39)) > 0) {
                             Biome var49 = var1.getBiome(var47);
                             if (var49.surfaceBlock == Blocks.MYCELIUM) {
                                 var1.setBlockState(var47, Blocks.MYCELIUM.defaultState(), 2);
@@ -122,7 +122,9 @@ public class LakeFeature extends Feature {
                                     || var44 < 7 && var4[(var35 * 16 + var40) * 8 + var44 + 1]
                                     || var44 > 0 && var4[(var35 * 16 + var40) * 8 + (var44 - 1)]
                             );
-                        if (var48 && (var44 < 4 || var2.nextInt(2) != 0) && var1.getBlock(var3.add(var35, var44, var40)).getMaterial().isSolid()) {
+                        if (var48
+                            && (var44 < 4 || var2.nextInt(2) != 0)
+                            && var1.getBlockState(var3.add(var35, var44, var40)).getBlock().getMaterial().isSolid()) {
                             var1.setBlockState(var3.add(var35, var44, var40), Blocks.STONE.defaultState(), 2);
                         }
                     }

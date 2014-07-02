@@ -49,7 +49,7 @@ class CustomizeFlatWorldScreen__LayerListWidget extends ListWidget {
         float var6 = 0.0078125F;
         byte var7 = 18;
         byte var8 = 18;
-        Tesselator var9 = Tesselator.INSTANCE;
+        Tesselator var9 = Tesselator.getInstance();
         var9.begin();
         var9.vertex(var1 + 0, var2 + 18, CustomizeFlatWorldScreen.getZOffset1(this.parent), (var3 + 0) * 0.0078125F, (var4 + 18) * 0.0078125F);
         var9.vertex(var1 + 18, var2 + 18, CustomizeFlatWorldScreen.getZOffset2(this.parent), (var3 + 18) * 0.0078125F, (var4 + 18) * 0.0078125F);

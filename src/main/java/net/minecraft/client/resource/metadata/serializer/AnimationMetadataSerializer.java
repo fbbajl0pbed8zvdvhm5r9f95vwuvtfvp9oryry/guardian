@@ -25,7 +25,7 @@ public class AnimationMetadataSerializer extends AbstractResourceMetadataSeriali
         JsonObject var5 = JsonUtils.asJsonObject(var1, "metadata section");
         int var6 = JsonUtils.getIntegerOrDefault(var5, "frametime", 1);
         if (var6 != 1) {
-            Validate.inclusiveBetween(1, Integer.MAX_VALUE, var6, "Invalid default frame time");
+            Validate.inclusiveBetween(1L, 2147483647L, var6, "Invalid default frame time");
         }
 
         if (var5.has("frames")) {
@@ -47,11 +47,11 @@ public class AnimationMetadataSerializer extends AbstractResourceMetadataSeriali
         int var12 = JsonUtils.getIntegerOrDefault(var5, "width", -1);
         int var13 = JsonUtils.getIntegerOrDefault(var5, "height", -1);
         if (var12 != -1) {
-            Validate.inclusiveBetween(1, Integer.MAX_VALUE, var12, "Invalid width");
+            Validate.inclusiveBetween(1L, 2147483647L, var12, "Invalid width");
         }
 
         if (var13 != -1) {
-            Validate.inclusiveBetween(1, Integer.MAX_VALUE, var13, "Invalid height");
+            Validate.inclusiveBetween(1L, 2147483647L, var13, "Invalid height");
         }
 
         boolean var14 = JsonUtils.getBooleanOrDefault(var5, "interpolate", false);
@@ -67,11 +67,11 @@ public class AnimationMetadataSerializer extends AbstractResourceMetadataSeriali
             JsonObject var3 = JsonUtils.asJsonObject(var2, "frames[" + var1 + "]");
             int var4 = JsonUtils.getIntegerOrDefault(var3, "time", -1);
             if (var3.has("time")) {
-                Validate.inclusiveBetween(1, Integer.MAX_VALUE, var4, "Invalid frame time");
+                Validate.inclusiveBetween(1L, 2147483647L, var4, "Invalid frame time");
             }
 
             int var5 = JsonUtils.getInteger(var3, "index");
-            Validate.inclusiveBetween(0, Integer.MAX_VALUE, var5, "Invalid frame index");
+            Validate.inclusiveBetween(0L, 2147483647L, var5, "Invalid frame index");
             return new AnimationFrame(var5, var4);
         } else {
             return null;

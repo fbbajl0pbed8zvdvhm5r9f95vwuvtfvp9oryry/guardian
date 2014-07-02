@@ -1,6 +1,6 @@
 package net.minecraft.world.gen.structure;
 
-import java.util.LinkedList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Blocks;
@@ -10,7 +10,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class MineshaftPieces__Room extends StructurePiece {
-    private List entrances = new LinkedList();
+    private List entrances = Lists.newLinkedList();
 
     public MineshaftPieces__Room() {
     }
@@ -120,8 +120,8 @@ public class MineshaftPieces__Room extends StructurePiece {
             this.bounds.maxX,
             this.bounds.minY,
             this.bounds.maxZ,
-            Blocks.DIRT,
-            Blocks.AIR,
+            Blocks.DIRT.defaultState(),
+            Blocks.AIR.defaultState(),
             true
         );
         this.fillWithOutline(
@@ -133,17 +133,28 @@ public class MineshaftPieces__Room extends StructurePiece {
             this.bounds.maxX,
             Math.min(this.bounds.minY + 3, this.bounds.maxY),
             this.bounds.maxZ,
-            Blocks.AIR,
-            Blocks.AIR,
+            Blocks.AIR.defaultState(),
+            Blocks.AIR.defaultState(),
             false
         );
 
         for (StructureBox var5 : this.entrances) {
-            this.fillWithOutline(var1, var3, var5.minX, var5.maxY - 2, var5.minZ, var5.maxX, var5.maxY, var5.maxZ, Blocks.AIR, Blocks.AIR, false);
+            this.fillWithOutline(
+                var1, var3, var5.minX, var5.maxY - 2, var5.minZ, var5.maxX, var5.maxY, var5.maxZ, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false
+            );
         }
 
         this.placeUpperHemisphere(
-            var1, var3, this.bounds.minX, this.bounds.minY + 4, this.bounds.minZ, this.bounds.maxX, this.bounds.maxY, this.bounds.maxZ, Blocks.AIR, false
+            var1,
+            var3,
+            this.bounds.minX,
+            this.bounds.minY + 4,
+            this.bounds.minZ,
+            this.bounds.maxX,
+            this.bounds.maxY,
+            this.bounds.maxZ,
+            Blocks.AIR.defaultState(),
+            false
         );
         return true;
     }

@@ -1,7 +1,5 @@
 package net.minecraft.item;
 
-import com.google.common.collect.Lists;
-import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -31,19 +29,6 @@ public class DyeItem extends Item {
         this.setCreativeModeTab(CreativeModeTab.MATERIALS);
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelDefinitions() {
-        String var1 = REGISTRY.getKey(this);
-        ArrayList var2 = Lists.newArrayList();
-
-        for (int var3 = 0; var3 < DyeColor.values().length; var3++) {
-            var2.add(var1 + "_" + DyeColor.byMetadata(var3).getKey());
-        }
-
-        return var2;
-    }
-
     @Override
     public String getTranslationKey(ItemStack var1) {
         int var2 = var1.getMetadata();
@@ -66,7 +51,7 @@ public class DyeItem extends Item {
                 return true;
             }
         } else if (var9 == DyeColor.BROWN) {
-            Block var10 = var3.getBlock(var4);
+            Block var10 = var3.getBlockState(var4).getBlock();
             int var11 = var3.getBlockMetadata(var4);
             if (var10 == Blocks.LOG && AbstractLogBlock.getLogAxis(var11) == PlanksBlock__Variant.JUNGLE.getId()) {
                 if (var5 == Direction.DOWN) {
@@ -113,29 +98,13 @@ public class DyeItem extends Item {
         return false;
     }
 
-    @Override
-    public boolean interact(ItemStack var1, PlayerEntity var2, LivingEntity var3) {
-        if (var3 instanceof SheepEntity) {
-            SheepEntity var4 = (SheepEntity)var3;
-            DyeColor var5 = DyeColor.byMetadata(var1.getMetadata());
-            if (!var4.isSheared() && var4.getColor() != var5) {
-                var4.setColor(var5);
-                var1.size--;
-            }
-
-            return true;
-        } else {
-            return false;
-        }
-    }
-
     @Environment(EnvType.CLIENT)
     public static void spawnParticles(World var0, BlockPos var1, int var2) {
         if (var2 == 0) {
             var2 = 15;
         }
 
-        Block var3 = var0.getBlock(var1);
+        Block var3 = var0.getBlockState(var1).getBlock();
         if (var3.getMaterial() != Material.AIR) {
             var3.updateShape(var0, var1);
 
@@ -153,6 +122,22 @@ public class DyeItem extends Item {
                     var9
                 );
             }
+        }
+    }
+
+    @Override
+    public boolean interact(ItemStack var1, PlayerEntity var2, LivingEntity var3) {
+        if (var3 instanceof SheepEntity) {
+            SheepEntity var4 = (SheepEntity)var3;
+            DyeColor var5 = DyeColor.byMetadata(var1.getMetadata());
+            if (!var4.isSheared() && var4.getColor() != var5) {
+                var4.setColor(var5);
+                var1.size--;
+            }
+
+            return true;
+        } else {
+            return false;
         }
     }
 

@@ -22,7 +22,7 @@ public class WheatSeedsItem extends Item {
             return false;
         } else if (!var2.canUseItemOn(var4, var5, var1)) {
             return false;
-        } else if (var3.getBlock(var4) == this.soilBlock && var3.isAir(var4.up())) {
+        } else if (var3.getBlockState(var4).getBlock() == this.soilBlock && var3.isAir(var4.up())) {
             var3.setBlock(var4.up(), this.plantBlock);
             var1.size--;
             return true;

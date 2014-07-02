@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -14,11 +13,11 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class DirtBlock extends Block {
-    private static final List MODEL_VARIANTS = Lists.newArrayList("dirt", "coarse_dirt", "podzol");
     public static final EnumProperty VARIANT = EnumProperty.of("variant", DirtBlock__Variant.class);
-    private static final BooleanProperty SNOWY = BooleanProperty.of("snowy");
+    public static final BooleanProperty SNOWY = BooleanProperty.of("snowy");
 
     protected DirtBlock() {
         super(Material.DIRT);
@@ -27,20 +26,13 @@ public class DirtBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getItemModelDefinitions(String var1) {
-        return MODEL_VARIANTS;
-    }
+    public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
+        if (var1.get(VARIANT) == DirtBlock__Variant.PODZOL) {
+            Block var4 = var2.getBlockState(var3.up()).getBlock();
+            var1 = var1.set(SNOWY, var4 == Blocks.SNOW || var4 == Blocks.SNOW_LAYER);
+        }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelDefinitions() {
-        return MODEL_VARIANTS;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelVariants(String var1) {
-        return var1.equals("podzol") ? Lists.newArrayList("normal", "snowed") : Lists.newArrayList("normal");
+        return var1;
     }
 
     @Environment(EnvType.CLIENT)

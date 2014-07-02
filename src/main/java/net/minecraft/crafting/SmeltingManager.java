@@ -29,6 +29,8 @@ public class SmeltingManager {
         this.register(Items.PORKCHOP, new ItemStack(Items.COOKED_PORKCHOP), 0.35F);
         this.register(Items.BEEF, new ItemStack(Items.COOKED_BEEF), 0.35F);
         this.register(Items.CHICKEN, new ItemStack(Items.COOKED_CHICKEN), 0.35F);
+        this.register(Items.RABBIT, new ItemStack(Items.COOKED_RABBIT), 0.35F);
+        this.register(Items.MUTTON, new ItemStack(Items.COOKED_MUTTON), 0.35F);
         this.register(Blocks.COBBLESTONE, new ItemStack(Blocks.STONE), 0.1F);
         this.register(
             new ItemStack(Blocks.STONE_BRICKS, 1, StonebrickBlock.DEFAULT_ID), new ItemStack(Blocks.STONE_BRICKS, 1, StonebrickBlock.CRACKED_ID), 0.1F

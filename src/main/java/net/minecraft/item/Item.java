@@ -1,7 +1,6 @@
 package net.minecraft.item;
 
 import com.google.common.collect.HashMultimap;
-import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Multimap;
 import java.util.List;
@@ -23,6 +22,7 @@ import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.vehicle.MinecartEntity__Type;
 import net.minecraft.locale.I18n;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -58,7 +58,7 @@ public class Item {
     }
 
     public static Item byKey(String var0) {
-        Item var1 = (Item)REGISTRY.get(var0);
+        Item var1 = (Item)REGISTRY.get(new Identifier(var0));
         if (var1 == null) {
             try {
                 return byId(Integer.parseInt(var0));
@@ -67,11 +67,6 @@ public class Item {
         }
 
         return var1;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public List getModelDefinitions() {
-        return Lists.newArrayList(REGISTRY.getKey(this));
     }
 
     public Item setMaxStackSize(int var1) {
@@ -146,11 +141,6 @@ public class Item {
         return this;
     }
 
-    public Item setKey(String var1) {
-        this.key = var1;
-        return this;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isHandheld() {
         return this.handheld;
@@ -159,6 +149,11 @@ public class Item {
     @Environment(EnvType.CLIENT)
     public boolean shouldRotate() {
         return false;
+    }
+
+    public Item setKey(String var1) {
+        this.key = var1;
+        return this;
     }
 
     public String getDescription(ItemStack var1) {
@@ -191,12 +186,12 @@ public class Item {
         return this.recipeRemainder != null;
     }
 
-    public void tick(ItemStack var1, World var2, Entity var3, int var4, boolean var5) {
-    }
-
     @Environment(EnvType.CLIENT)
     public int getDisplayColor(ItemStack var1, int var2) {
         return 16777215;
+    }
+
+    public void tick(ItemStack var1, World var2, Entity var3, int var4, boolean var5) {
     }
 
     public void onResult(ItemStack var1, World var2, PlayerEntity var3) {
@@ -230,21 +225,21 @@ public class Item {
         return this.asPotionIngredient(var1) != null;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void addHoverText(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
-    }
-
     public String getName(ItemStack var1) {
         return ("" + I18n.translate(this.getDescription(var1) + ".name")).trim();
     }
 
-    public Rarity getRarity(ItemStack var1) {
-        return var1.hasEnchantments() ? Rarity.RARE : Rarity.COMMON;
+    @Environment(EnvType.CLIENT)
+    public void addHoverText(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
     }
 
     @Environment(EnvType.CLIENT)
     public boolean hasEnchantmentGlint(ItemStack var1) {
         return var1.hasEnchantments();
+    }
+
+    public Rarity getRarity(ItemStack var1) {
+        return var1.hasEnchantments() ? Rarity.RARE : Rarity.COMMON;
     }
 
     public boolean isEnchantable(ItemStack var1) {
@@ -274,11 +269,6 @@ public class Item {
         return 0;
     }
 
-    public Item setCreativeModeTab(CreativeModeTab var1) {
-        this.creativeModeTab = var1;
-        return this;
-    }
-
     @Environment(EnvType.CLIENT)
     public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
         var3.add(new ItemStack(var1, 1, 0));
@@ -287,6 +277,11 @@ public class Item {
     @Environment(EnvType.CLIENT)
     public CreativeModeTab getCreativeModeTab() {
         return this.creativeModeTab;
+    }
+
+    public Item setCreativeModeTab(CreativeModeTab var1) {
+        this.creativeModeTab = var1;
+        return this;
     }
 
     public boolean canUseOnBlockInAdventureMode() {
@@ -616,12 +611,19 @@ public class Item {
         register(408, "hopper_minecart", new MinecartItem(MinecartEntity__Type.HOPPER).setKey("minecartHopper"));
         register(409, "prismarine_shard", new Item().setKey("prismarineShard").setCreativeModeTab(CreativeModeTab.MATERIALS));
         register(410, "prismarine_crystals", new Item().setKey("prismarineCrystals").setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register(411, "rabbit", new FoodItem(3, 0.3F, true).setKey("rabbitRaw"));
+        register(412, "cooked_rabbit", new FoodItem(5, 0.6F, true).setKey("rabbitCooked"));
+        register(413, "rabbit_stew", new StewItem(10).setKey("rabbitStew"));
+        register(414, "rabbit_foot", new Item().setKey("rabbitFoot").setPotionIngredient(PotionHelper.JUMP_BOOST).setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register(415, "rabbit_hide", new Item().setKey("rabbitHide").setCreativeModeTab(CreativeModeTab.MATERIALS));
         register(417, "iron_horse_armor", new Item().setKey("horsearmormetal").setMaxStackSize(1).setCreativeModeTab(CreativeModeTab.MISC));
         register(418, "golden_horse_armor", new Item().setKey("horsearmorgold").setMaxStackSize(1).setCreativeModeTab(CreativeModeTab.MISC));
         register(419, "diamond_horse_armor", new Item().setKey("horsearmordiamond").setMaxStackSize(1).setCreativeModeTab(CreativeModeTab.MISC));
         register(420, "lead", new LeadItem().setKey("leash"));
         register(421, "name_tag", new NameTagItem().setKey("nameTag"));
         register(422, "command_block_minecart", new MinecartItem(MinecartEntity__Type.COMMAND_BLOCK).setKey("minecartCommandBlock").setCreativeModeTab(null));
+        register(423, "mutton", new FoodItem(2, 0.3F, true).setKey("muttonRaw"));
+        register(424, "cooked_mutton", new FoodItem(6, 0.8F, true).setKey("muttonCooked"));
         register(2256, "record_13", new MusicDiscItem("13").setKey("record"));
         register(2257, "record_cat", new MusicDiscItem("cat").setKey("record"));
         register(2258, "record_blocks", new MusicDiscItem("blocks").setKey("record"));
@@ -641,11 +643,15 @@ public class Item {
     }
 
     protected static void register(Block var0, Item var1) {
-        register(Block.getId(var0), Block.REGISTRY.getKey(var0), var1);
+        register(Block.getId(var0), (Identifier)Block.REGISTRY.getKey(var0), var1);
         BLOCK_ITEMS.put(var0, var1);
     }
 
     private static void register(int var0, String var1, Item var2) {
+        register(var0, new Identifier(var1), var2);
+    }
+
+    private static void register(int var0, Identifier var1, Item var2) {
         REGISTRY.register(var0, var1, var2);
     }
 }

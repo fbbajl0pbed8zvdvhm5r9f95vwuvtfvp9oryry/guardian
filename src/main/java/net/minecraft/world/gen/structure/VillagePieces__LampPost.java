@@ -33,15 +33,15 @@ public class VillagePieces__LampPost extends VillagePieces__VillagePiece {
             this.bounds.move(0, this.hpos - this.bounds.maxY + 4 - 1, 0);
         }
 
-        this.fillWithOutline(var1, var3, 0, 0, 0, 2, 3, 1, Blocks.AIR, Blocks.AIR, false);
-        this.setBlockWithMetadata(var1, Blocks.FENCE, 0, 1, 0, 0, var3);
-        this.setBlockWithMetadata(var1, Blocks.FENCE, 0, 1, 1, 0, var3);
-        this.setBlockWithMetadata(var1, Blocks.FENCE, 0, 1, 2, 0, var3);
-        this.setBlockWithMetadata(var1, Blocks.WOOL, DyeColor.WHITE.getMetadata(), 1, 3, 0, var3);
-        this.setBlockWithMetadata(var1, Blocks.TORCH, 0, 0, 3, 0, var3);
-        this.setBlockWithMetadata(var1, Blocks.TORCH, 0, 1, 3, 1, var3);
-        this.setBlockWithMetadata(var1, Blocks.TORCH, 0, 2, 3, 0, var3);
-        this.setBlockWithMetadata(var1, Blocks.TORCH, 0, 1, 3, -1, var3);
+        this.fillWithOutline(var1, var3, 0, 0, 0, 2, 3, 1, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
+        this.setBlockState(var1, Blocks.FENCE.defaultState(), 1, 0, 0, var3);
+        this.setBlockState(var1, Blocks.FENCE.defaultState(), 1, 1, 0, var3);
+        this.setBlockState(var1, Blocks.FENCE.defaultState(), 1, 2, 0, var3);
+        this.setBlockState(var1, Blocks.WOOL.getStateFromMetadata(DyeColor.WHITE.getMetadata()), 1, 3, 0, var3);
+        this.setBlockState(var1, Blocks.TORCH.defaultState(), 0, 3, 0, var3);
+        this.setBlockState(var1, Blocks.TORCH.defaultState(), 1, 3, 1, var3);
+        this.setBlockState(var1, Blocks.TORCH.defaultState(), 2, 3, 0, var3);
+        this.setBlockState(var1, Blocks.TORCH.defaultState(), 1, 3, -1, var3);
         return true;
     }
 }

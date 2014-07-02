@@ -2,11 +2,11 @@ package net.minecraft.client.sound.system;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.sound.Sound;
 import net.minecraft.client.sound.SoundContainer;
 import net.minecraft.client.sound.SoundList__Sound;
 import net.minecraft.client.sound.SoundPool;
+import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 class SoundManager__38726288 implements SoundContainer {

@@ -1,7 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
-import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -16,10 +14,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
 public class ColoredBlock extends Block {
-    private static final List MODEL_VARIANTS = Lists.newArrayList(
-        "black", "red", "green", "brown", "blue", "purple", "cyan", "silver", "gray", "pink", "lime", "yellow", "light_blue", "magenta", "orange", "white"
-    );
-    private static final EnumProperty COLOR = EnumProperty.of("color", DyeColor.class);
+    public static final EnumProperty COLOR = EnumProperty.of("color", DyeColor.class);
     private final String model;
 
     public ColoredBlock(Material var1, String var2) {
@@ -28,38 +23,9 @@ public class ColoredBlock extends Block {
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getItemModelDefinitions(String var1) {
-        ArrayList var2 = Lists.newArrayList();
-
-        for (String var4 : MODEL_VARIANTS) {
-            var2.add(var4 + "_" + this.model);
-        }
-
-        return var2;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelDefinitions() {
-        ArrayList var1 = Lists.newArrayList();
-
-        for (String var3 : MODEL_VARIANTS) {
-            var1.add(var3 + "_" + this.model);
-        }
-
-        return var1;
-    }
-
     @Override
     public int getDropItemMetadata(BlockState var1) {
         return ((DyeColor)var1.get(COLOR)).getId();
-    }
-
-    @Override
-    public MapColor getMapColor(BlockState var1) {
-        return ((DyeColor)var1.get(COLOR)).getMapColor();
     }
 
     @Environment(EnvType.CLIENT)
@@ -68,6 +34,11 @@ public class ColoredBlock extends Block {
         for (DyeColor var7 : DyeColor.values()) {
             var3.add(new ItemStack(var1, 1, var7.getId()));
         }
+    }
+
+    @Override
+    public MapColor getMapColor(BlockState var1) {
+        return ((DyeColor)var1.get(COLOR)).getMapColor();
     }
 
     @Override

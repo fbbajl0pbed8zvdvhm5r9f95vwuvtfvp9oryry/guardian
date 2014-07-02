@@ -31,7 +31,7 @@ public class EatGrassGoal extends Goal {
         }
 
         BlockPos var1 = new BlockPos(this.mob.x, this.mob.y, this.mob.z);
-        return IS_TALLGRASS.apply(this.world.getBlockState(var1)) ? true : this.world.getBlock(var1.down()) == Blocks.GRASS;
+        return IS_TALLGRASS.apply(this.world.getBlockState(var1)) ? true : this.world.getBlockState(var1.down()).getBlock() == Blocks.GRASS;
     }
 
     @Override
@@ -68,7 +68,7 @@ public class EatGrassGoal extends Goal {
                 this.mob.onEatingGrass();
             } else {
                 BlockPos var2 = var1.down();
-                if (this.world.getBlock(var2) == Blocks.GRASS) {
+                if (this.world.getBlockState(var2).getBlock() == Blocks.GRASS) {
                     if (this.world.getGameRules().getBoolean("mobGriefing")) {
                         this.world.doEvent(2001, var2, Block.getId(Blocks.GRASS));
                         this.world.setBlockState(var2, Blocks.DIRT.defaultState(), 2);

@@ -13,10 +13,10 @@ import net.minecraft.util.math.Vec3d;
 
 public class FleeEntityGoal extends Goal {
     public final Predicate entityFilter = new FleeEntityGoal__08596603(this);
-    private PathFinderMobEntity mob;
+    protected PathFinderMobEntity mob;
     private double speedWhenFar;
     private double speedWhenClose;
-    private Entity target;
+    protected Entity target;
     private float range;
     private Path path;
     private PathNavigation navigation;

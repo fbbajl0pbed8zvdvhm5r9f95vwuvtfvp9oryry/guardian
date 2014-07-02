@@ -33,8 +33,8 @@ class EndermanEntity__PlaceBlockGoal extends Goal {
         int var4 = MathHelper.floor(this.enderman.y + var1.nextDouble() * 2.0);
         int var5 = MathHelper.floor(this.enderman.z - 1.0 + var1.nextDouble() * 2.0);
         BlockPos var6 = new BlockPos(var3, var4, var5);
-        Block var7 = var2.getBlock(var6);
-        Block var8 = var2.getBlock(var6.down());
+        Block var7 = var2.getBlockState(var6).getBlock();
+        Block var8 = var2.getBlockState(var6.down()).getBlock();
         if (var7.getMaterial() == Material.AIR && var8.getMaterial() != Material.AIR && var8.isCube()) {
             var2.setBlockWithMetadata(var6, this.enderman.getCarriedBlock(), this.enderman.getCarriedBlockMetadata(), 3);
             this.enderman.setCarriedBlock(Blocks.AIR);

@@ -65,26 +65,26 @@ public class VillagePieces__Farm extends VillagePieces__VillagePiece {
             this.bounds.move(0, this.hpos - this.bounds.maxY + 4 - 1, 0);
         }
 
-        this.fillWithOutline(var1, var3, 0, 1, 0, 6, 4, 8, Blocks.AIR, Blocks.AIR, false);
-        this.fillWithOutline(var1, var3, 1, 0, 1, 2, 0, 7, Blocks.FARMLAND, Blocks.FARMLAND, false);
-        this.fillWithOutline(var1, var3, 4, 0, 1, 5, 0, 7, Blocks.FARMLAND, Blocks.FARMLAND, false);
-        this.fillWithOutline(var1, var3, 0, 0, 0, 0, 0, 8, Blocks.LOG, Blocks.LOG, false);
-        this.fillWithOutline(var1, var3, 6, 0, 0, 6, 0, 8, Blocks.LOG, Blocks.LOG, false);
-        this.fillWithOutline(var1, var3, 1, 0, 0, 5, 0, 0, Blocks.LOG, Blocks.LOG, false);
-        this.fillWithOutline(var1, var3, 1, 0, 8, 5, 0, 8, Blocks.LOG, Blocks.LOG, false);
-        this.fillWithOutline(var1, var3, 3, 0, 1, 3, 0, 7, Blocks.WATER, Blocks.WATER, false);
+        this.fillWithOutline(var1, var3, 0, 1, 0, 6, 4, 8, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
+        this.fillWithOutline(var1, var3, 1, 0, 1, 2, 0, 7, Blocks.FARMLAND.defaultState(), Blocks.FARMLAND.defaultState(), false);
+        this.fillWithOutline(var1, var3, 4, 0, 1, 5, 0, 7, Blocks.FARMLAND.defaultState(), Blocks.FARMLAND.defaultState(), false);
+        this.fillWithOutline(var1, var3, 0, 0, 0, 0, 0, 8, Blocks.LOG.defaultState(), Blocks.LOG.defaultState(), false);
+        this.fillWithOutline(var1, var3, 6, 0, 0, 6, 0, 8, Blocks.LOG.defaultState(), Blocks.LOG.defaultState(), false);
+        this.fillWithOutline(var1, var3, 1, 0, 0, 5, 0, 0, Blocks.LOG.defaultState(), Blocks.LOG.defaultState(), false);
+        this.fillWithOutline(var1, var3, 1, 0, 8, 5, 0, 8, Blocks.LOG.defaultState(), Blocks.LOG.defaultState(), false);
+        this.fillWithOutline(var1, var3, 3, 0, 1, 3, 0, 7, Blocks.WATER.defaultState(), Blocks.WATER.defaultState(), false);
 
         for (int var4 = 1; var4 <= 7; var4++) {
-            this.setBlockWithMetadata(var1, this.crop1, MathHelper.nextInt(var2, 2, 7), 1, 1, var4, var3);
-            this.setBlockWithMetadata(var1, this.crop1, MathHelper.nextInt(var2, 2, 7), 2, 1, var4, var3);
-            this.setBlockWithMetadata(var1, this.crop2, MathHelper.nextInt(var2, 2, 7), 4, 1, var4, var3);
-            this.setBlockWithMetadata(var1, this.crop2, MathHelper.nextInt(var2, 2, 7), 5, 1, var4, var3);
+            this.setBlockState(var1, this.crop1.getStateFromMetadata(MathHelper.nextInt(var2, 2, 7)), 1, 1, var4, var3);
+            this.setBlockState(var1, this.crop1.getStateFromMetadata(MathHelper.nextInt(var2, 2, 7)), 2, 1, var4, var3);
+            this.setBlockState(var1, this.crop2.getStateFromMetadata(MathHelper.nextInt(var2, 2, 7)), 4, 1, var4, var3);
+            this.setBlockState(var1, this.crop2.getStateFromMetadata(MathHelper.nextInt(var2, 2, 7)), 5, 1, var4, var3);
         }
 
         for (int var6 = 0; var6 < 9; var6++) {
             for (int var5 = 0; var5 < 7; var5++) {
                 this.fillAirColumnUp(var1, var5, 4, var6, var3);
-                this.fillColumnDown(var1, Blocks.DIRT, 0, var5, -1, var6, var3);
+                this.fillColumnDown(var1, Blocks.DIRT.defaultState(), var5, -1, var6, var3);
             }
         }
 

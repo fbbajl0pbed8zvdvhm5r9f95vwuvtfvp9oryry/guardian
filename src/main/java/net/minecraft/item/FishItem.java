@@ -1,7 +1,5 @@
 package net.minecraft.item;
 
-import com.google.common.collect.Lists;
-import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -36,22 +34,6 @@ public class FishItem extends FoodItem {
         return FishItem__Type.byItem(var1) == FishItem__Type.PUFFERFISH ? PotionHelper.PUFFERFISH : null;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelDefinitions() {
-        if (this.cooked) {
-            return Lists.newArrayList("cooked_cod", "cooked_salmon");
-        }
-
-        ArrayList var1 = Lists.newArrayList();
-
-        for (FishItem__Type var5 : FishItem__Type.values()) {
-            var1.add(var5.getKey());
-        }
-
-        return var1;
-    }
-
     @Override
     protected void addEatEffects(ItemStack var1, World var2, PlayerEntity var3) {
         FishItem__Type var4 = FishItem__Type.byItem(var1);
@@ -64,12 +46,6 @@ public class FishItem extends FoodItem {
         super.addEatEffects(var1, var2, var3);
     }
 
-    @Override
-    public String getTranslationKey(ItemStack var1) {
-        FishItem__Type var2 = FishItem__Type.byItem(var1);
-        return this.getTranslationKey() + "." + var2.getKey() + "." + (this.cooked && var2.canBeCooked() ? "cooked" : "raw");
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
@@ -78,6 +54,12 @@ public class FishItem extends FoodItem {
                 var3.add(new ItemStack(this, 1, var7.getId()));
             }
         }
+    }
+
+    @Override
+    public String getTranslationKey(ItemStack var1) {
+        FishItem__Type var2 = FishItem__Type.byItem(var1);
+        return this.getTranslationKey() + "." + var2.getKey() + "." + (this.cooked && var2.canBeCooked() ? "cooked" : "raw");
     }
 }
 

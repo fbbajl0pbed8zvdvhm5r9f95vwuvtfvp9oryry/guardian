@@ -3,10 +3,10 @@ package net.minecraft.block.state.property;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Sets;
 import java.util.Collection;
-import java.util.Set;
+import java.util.HashSet;
 
 public class IntegerProperty extends AbstractProperty {
-    private final Set values = Sets.newHashSet();
+    private final ImmutableSet values;
 
     protected IntegerProperty(String var1, int var2, int var3) {
         super(var1, Integer.class);
@@ -18,14 +18,18 @@ public class IntegerProperty extends AbstractProperty {
             throw new IllegalArgumentException("Max value of " + var1 + " must be greater than min (" + var2 + ")");
         }
 
-        for (int var4 = var2; var4 <= var3; var4++) {
-            this.values.add(var4);
+        HashSet var4 = Sets.newHashSet();
+
+        for (int var5 = var2; var5 <= var3; var5++) {
+            var4.add(var5);
         }
+
+        this.values = ImmutableSet.copyOf(var4);
     }
 
     @Override
     public Collection values() {
-        return ImmutableSet.copyOf(this.values);
+        return this.values;
     }
 
     @Override

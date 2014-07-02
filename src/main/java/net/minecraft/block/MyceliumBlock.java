@@ -1,7 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
-import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -14,9 +12,9 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class MyceliumBlock extends Block {
-    private static final List MODEL_VARIANTS = Lists.newArrayList("normal", "snowed");
     private static final BooleanProperty SNOWY = BooleanProperty.of("snowy");
 
     protected MyceliumBlock() {
@@ -27,20 +25,21 @@ public class MyceliumBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants(String var1) {
-        return MODEL_VARIANTS;
+    public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
+        Block var4 = var2.getBlockState(var3.up()).getBlock();
+        return var1.set(SNOWY, var4 == Blocks.SNOW || var4 == Blocks.SNOW_LAYER);
     }
 
     @Override
     public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
         if (!var1.isClient) {
-            if (var1.getRawBrightness(var2.up()) < 4 && var1.getBlock(var2.up()).getOpacity() > 2) {
+            if (var1.getRawBrightness(var2.up()) < 4 && var1.getBlockState(var2.up()).getBlock().getOpacity() > 2) {
                 var1.setBlock(var2, Blocks.DIRT);
             } else if (var1.getRawBrightness(var2.up()) >= 9) {
                 for (int var5 = 0; var5 < 4; var5++) {
                     BlockPos var6 = var2.add(var4.nextInt(3) - 1, var4.nextInt(5) - 3, var4.nextInt(3) - 1);
-                    Block var7 = var1.getBlock(var6.up());
-                    if (var1.getBlock(var6) == Blocks.DIRT
+                    Block var7 = var1.getBlockState(var6.up()).getBlock();
+                    if (var1.getBlockState(var6).getBlock() == Blocks.DIRT
                         && var1.getBlockMetadata(var6) == 0
                         && var1.getRawBrightness(var6.up()) >= 4
                         && var7.getOpacity() <= 2) {

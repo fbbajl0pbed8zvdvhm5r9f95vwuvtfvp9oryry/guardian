@@ -10,12 +10,12 @@ import net.minecraft.client.render.Window;
 import net.minecraft.client.render.model.block.entity.EnchantingTableBookModel;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.EnchantingTableMenu;
 import net.minecraft.item.ItemStack;
+import net.minecraft.resource.Identifier;
 import net.minecraft.text.Formatting;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Nameable;
@@ -138,14 +138,14 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
         GL11.glPopMatrix();
         Lighting.turnOff();
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        EnchantingPhrases.INSTANCE.setSeed(this.menu.seed);
+        EnchantingPhrases.getInstance().setSeed(this.menu.seed);
         int var12 = this.menu.getLapisCount();
 
         for (int var13 = 0; var13 < 3; var13++) {
             int var14 = var4 + 60;
             int var15 = var14 + 20;
             byte var16 = 86;
-            String var17 = EnchantingPhrases.INSTANCE.getRandomPhrase();
+            String var17 = EnchantingPhrases.getInstance().getRandomPhrase();
             this.drawOffset = 0.0F;
             this.minecraft.getTextureManager().bind(MENU_LOCATION);
             int var18 = this.menu.enchantingCosts[var13];

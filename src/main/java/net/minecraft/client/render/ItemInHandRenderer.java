@@ -19,12 +19,12 @@ import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.UseAction;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.map.SavedMapData;
@@ -168,7 +168,7 @@ public class ItemInHandRenderer {
         GL11.glTranslatef(-1.0F, -1.0F, 0.0F);
         GL11.glScalef(0.015625F, 0.015625F, 0.015625F);
         this.minecraft.getTextureManager().bind(MAP_BACKGROUND_LOCATION);
-        Tesselator var11 = Tesselator.INSTANCE;
+        Tesselator var11 = Tesselator.getInstance();
         GL11.glNormal3f(0.0F, 0.0F, -1.0F);
         var11.begin();
         var11.vertex(-7.0, 135.0, 0.0, 0.0, 1.0);
@@ -322,7 +322,7 @@ public class ItemInHandRenderer {
     public void renderScreenEffects(float var1) {
         GlStateManager.disableAlphaTest();
         if (this.minecraft.player.isInWall()) {
-            Block var2 = this.minecraft.world.getBlock(new BlockPos(this.minecraft.player));
+            Block var2 = this.minecraft.world.getBlockState(new BlockPos(this.minecraft.player)).getBlock();
             int var3 = 0;
             LocalClientPlayerEntity var4 = this.minecraft.player;
 
@@ -331,7 +331,7 @@ public class ItemInHandRenderer {
                 double var8 = var4.y + ((var5 >> 1) % 2 - 0.5F) * 0.1F;
                 double var10 = var4.z + ((var5 >> 2) % 2 - 0.5F) * var4.width * 0.8F;
                 BlockPos var12 = new BlockPos(var6, var8 + var4.getEyeHeight(), var10);
-                Block var13 = this.minecraft.world.getBlock(var12);
+                Block var13 = this.minecraft.world.getBlockState(var12).getBlock();
                 if (var13.isViewBlocking()) {
                     var2 = var13;
                     var3 = this.minecraft.world.getBlockMetadata(var12);
@@ -358,7 +358,7 @@ public class ItemInHandRenderer {
 
     private void renderInWallEffect(float var1, TextureAtlasSprite var2) {
         this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
-        Tesselator var3 = Tesselator.INSTANCE;
+        Tesselator var3 = Tesselator.getInstance();
         float var4 = 0.1F;
         GL11.glColor4f(var4, var4, var4, 0.5F);
         GL11.glPushMatrix();
@@ -383,7 +383,7 @@ public class ItemInHandRenderer {
 
     private void renderInWaterEffect(float var1) {
         this.minecraft.getTextureManager().bind(UNDERWATER_LOCATION);
-        Tesselator var2 = Tesselator.INSTANCE;
+        Tesselator var2 = Tesselator.getInstance();
         float var3 = this.minecraft.player.getBrightness(var1);
         GL11.glColor4f(var3, var3, var3, 0.5F);
         GlStateManager.enableBlend();
@@ -409,7 +409,7 @@ public class ItemInHandRenderer {
     }
 
     private void renderOnFireEffect(float var1) {
-        Tesselator var2 = Tesselator.INSTANCE;
+        Tesselator var2 = Tesselator.getInstance();
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 0.9F);
         GlStateManager.depthFunc(519);
         GlStateManager.depthMask(false);

@@ -123,7 +123,7 @@ public class BlockEntity {
 
     public Block getBlock() {
         if (this.block == null) {
-            this.block = this.world.getBlock(this.pos);
+            this.block = this.world.getBlockState(this.pos).getBlock();
         }
 
         return this.block;

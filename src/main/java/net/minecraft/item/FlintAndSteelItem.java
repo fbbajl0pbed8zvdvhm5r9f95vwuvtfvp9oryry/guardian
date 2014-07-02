@@ -21,7 +21,7 @@ public class FlintAndSteelItem extends Item {
             return false;
         }
 
-        if (var3.getBlock(var4).getMaterial() == Material.AIR) {
+        if (var3.getBlockState(var4).getBlock().getMaterial() == Material.AIR) {
             var3.playSound(var4.getX() + 0.5, var4.getY() + 0.5, var4.getZ() + 0.5, "fire.ignite", 1.0F, random.nextFloat() * 0.4F + 0.8F);
             var3.setBlock(var4, Blocks.FIRE);
         }

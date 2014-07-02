@@ -48,7 +48,7 @@ public class EnderCrystalEntity extends Entity {
         int var1 = MathHelper.floor(this.x);
         int var2 = MathHelper.floor(this.y);
         int var3 = MathHelper.floor(this.z);
-        if (this.world.dimension instanceof TheEndDimension && this.world.getBlock(new BlockPos(var1, var2, var3)) != Blocks.FIRE) {
+        if (this.world.dimension instanceof TheEndDimension && this.world.getBlockState(new BlockPos(var1, var2, var3)).getBlock() != Blocks.FIRE) {
             this.world.setBlock(new BlockPos(var1, var2, var3), Blocks.FIRE);
         }
     }

@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -13,20 +12,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
 public class SandstoneBlock extends Block {
-    private static final List MODEL_VARIANTS = Lists.newArrayList("sandstone", "chiseled_sandstone", "smooth_sandstone");
     public static final EnumProperty TYPE = EnumProperty.of("type", SandstoneBlock__Type.class);
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getItemModelDefinitions(String var1) {
-        return MODEL_VARIANTS;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelDefinitions() {
-        return MODEL_VARIANTS;
-    }
 
     public SandstoneBlock() {
         super(Material.STONE);

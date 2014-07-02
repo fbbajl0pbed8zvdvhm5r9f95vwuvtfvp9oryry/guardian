@@ -5,8 +5,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.texture.SpriteSource;
+import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 class ModelBakery__97597470 implements SpriteSource {

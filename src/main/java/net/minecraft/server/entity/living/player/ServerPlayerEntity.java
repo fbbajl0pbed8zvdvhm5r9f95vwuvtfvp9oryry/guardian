@@ -528,12 +528,12 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         int var5 = MathHelper.floor(this.y - 0.2F);
         int var6 = MathHelper.floor(this.z);
         BlockPos var7 = new BlockPos(var4, var5, var6);
-        Block var8 = this.world.getBlock(var7);
+        Block var8 = this.world.getBlockState(var7).getBlock();
         if (var8.getMaterial() == Material.AIR) {
-            Block var9 = this.world.getBlock(var7.down());
+            Block var9 = this.world.getBlockState(var7.down()).getBlock();
             if (var9 instanceof FenceBlock || var9 instanceof WallBlock || var9 instanceof FenceGateBlock) {
                 var7 = var7.down();
-                var8 = this.world.getBlock(var7);
+                var8 = this.world.getBlockState(var7).getBlock();
             }
         }
 

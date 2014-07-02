@@ -3,8 +3,8 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.entity.SilverfishModel;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.mob.monster.SilverfishEntity;
+import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class SilverfishRenderer extends MobRenderer {

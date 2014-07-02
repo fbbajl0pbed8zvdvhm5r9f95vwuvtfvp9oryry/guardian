@@ -128,8 +128,8 @@ public class AbstractRailBlock__RailNode {
     protected int countConnections() {
         int var1 = 0;
 
-        for (Direction var5 : Direction__Plane.HORIZONTAL.get()) {
-            if (this.couldConnectTo(this.pos.offset(var5))) {
+        for (Direction var3 : Direction__Plane.HORIZONTAL) {
+            if (this.couldConnectTo(this.pos.offset(var3))) {
                 var1++;
             }
         }

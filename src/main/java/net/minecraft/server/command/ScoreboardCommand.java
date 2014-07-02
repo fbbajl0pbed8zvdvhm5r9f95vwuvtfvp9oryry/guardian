@@ -24,6 +24,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.CommandSyntaxException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
+import net.minecraft.server.command.source.CommandResults__Type;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.LiteralText;
@@ -216,6 +217,7 @@ public class ScoreboardCommand extends AbstractCommand {
         ArrayList var12 = Lists.newArrayList(this.getScoreboard().getScoreOwners());
         String var5 = var2[var3];
         ArrayList var6 = Lists.newArrayList();
+        var1.addResult(CommandResults__Type.AFFECTED_ENTITIES, var12.size());
 
         for (String var8 : var12) {
             var2[var3] = var8;
@@ -231,6 +233,7 @@ public class ScoreboardCommand extends AbstractCommand {
         }
 
         var2[var3] = var5;
+        var1.addResult(CommandResults__Type.SUCCESS_COUNT, var6.size());
         if (var6.size() == 0) {
             throw new IncorrectUsageException("commands.scoreboard.allMatchesFailed");
         } else {

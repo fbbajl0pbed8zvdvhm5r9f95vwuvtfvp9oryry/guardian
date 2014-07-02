@@ -2,9 +2,9 @@ package net.minecraft.client.sound.instance;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)

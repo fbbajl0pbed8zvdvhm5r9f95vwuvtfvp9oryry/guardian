@@ -76,7 +76,7 @@ public class ItemEntity extends Entity {
             this.move(this.velocityX, this.velocityY, this.velocityZ);
             boolean var1 = (int)this.lastX != (int)this.x || (int)this.lastY != (int)this.y || (int)this.lastZ != (int)this.z;
             if (var1 || this.ticks % 25 == 0) {
-                if (this.world.getBlock(new BlockPos(this)).getMaterial() == Material.LAVA) {
+                if (this.world.getBlockState(new BlockPos(this)).getBlock().getMaterial() == Material.LAVA) {
                     this.velocityY = 0.2F;
                     this.velocityX = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
                     this.velocityZ = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
@@ -90,7 +90,10 @@ public class ItemEntity extends Entity {
 
             float var2 = 0.98F;
             if (this.onGround) {
-                var2 = this.world.getBlock(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.getShape().minY) - 1, MathHelper.floor(this.z))).slipperiness
+                var2 = this.world
+                        .getBlockState(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.getShape().minY) - 1, MathHelper.floor(this.z)))
+                        .getBlock()
+                        .slipperiness
                     * 0.98F;
             }
 

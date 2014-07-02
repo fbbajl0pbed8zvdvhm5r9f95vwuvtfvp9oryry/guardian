@@ -11,6 +11,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -111,7 +112,7 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         }
 
         if (this.inGround) {
-            if (this.world.getBlock(new BlockPos(this.blockX, this.blockY, this.blockZ)) == this.inBlock) {
+            if (this.world.getBlockState(new BlockPos(this.blockX, this.blockY, this.blockZ)).getBlock() == this.inBlock) {
                 this.ticksInBlock++;
                 if (this.ticksInBlock == 1200) {
                     this.remove();
@@ -167,7 +168,7 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         }
 
         if (var3 != null) {
-            if (var3.type == HitResult__Type.BLOCK && this.world.getBlock(var3.getPos()) == Blocks.NETHER_PORTAL) {
+            if (var3.type == HitResult__Type.BLOCK && this.world.getBlockState(var3.getPos()).getBlock() == Blocks.NETHER_PORTAL) {
                 this.onPortalCollision();
             } else {
                 this.onCollision(var3);
@@ -250,8 +251,8 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         var1.putShort("xTile", (short)this.blockX);
         var1.putShort("yTile", (short)this.blockY);
         var1.putShort("zTile", (short)this.blockZ);
-        String var2 = Block.REGISTRY.getKey(this.inBlock);
-        var1.putString("inTile", var2 == null ? "" : var2);
+        Identifier var2 = (Identifier)Block.REGISTRY.getKey(this.inBlock);
+        var1.putString("inTile", var2 == null ? "" : var2.toString());
         var1.putByte("shake", (byte)this.shake);
         var1.putByte("inGround", (byte)(this.inGround ? 1 : 0));
         if ((this.throwerName == null || this.throwerName.length() == 0) && this.thrower != null && this.thrower instanceof PlayerEntity) {

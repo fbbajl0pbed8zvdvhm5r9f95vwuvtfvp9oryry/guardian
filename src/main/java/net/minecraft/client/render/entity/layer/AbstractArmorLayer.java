@@ -7,10 +7,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.platform.GlStateManager;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ItemStack;
+import net.minecraft.resource.Identifier;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)

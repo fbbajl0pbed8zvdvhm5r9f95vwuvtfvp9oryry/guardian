@@ -1,7 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
-import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -19,40 +17,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class RepeaterBlock extends DiodeBlock {
-    private static final List MODEL_VARIANTS = Lists.newArrayList(
-        "1tick_north",
-        "1tick_east",
-        "1tick_south",
-        "1tick_west",
-        "2tick_north",
-        "2tick_east",
-        "2tick_south",
-        "2tick_west",
-        "3tick_north",
-        "3tick_east",
-        "3tick_south",
-        "3tick_west",
-        "4tick_north",
-        "4tick_east",
-        "4tick_south",
-        "4tick_west",
-        "1tick_locked_north",
-        "1tick_locked_east",
-        "1tick_locked_south",
-        "1tick_locked_west",
-        "2tick_locked_north",
-        "2tick_locked_east",
-        "2tick_locked_south",
-        "2tick_locked_west",
-        "3tick_locked_north",
-        "3tick_locked_east",
-        "3tick_locked_south",
-        "3tick_locked_west",
-        "4tick_locked_north",
-        "4tick_locked_east",
-        "4tick_locked_south",
-        "4tick_locked_west"
-    );
     private static final int[] DELAY_SETTINGS = new int[]{1, 2, 3, 4};
     private static final BooleanProperty LOCKED = BooleanProperty.of("locked");
     private static final IntegerProperty DELAY = IntegerProperty.of("delay", 1, 4);
@@ -63,8 +27,8 @@ public class RepeaterBlock extends DiodeBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getModelVariants(String var1) {
-        return MODEL_VARIANTS;
+    public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
+        return var1.set(LOCKED, this.isLocked(var2, var3, var1));
     }
 
     @Override
@@ -147,8 +111,6 @@ public class RepeaterBlock extends DiodeBlock {
     @Override
     public BlockState getStateFromMetadata(int var1) {
         Direction var2 = getFacing(var1);
-        Direction var3 = var2.clockwiseY();
-        Direction var4 = var2.counterClockwiseY();
         return this.defaultState().set(FACING, var2).set(LOCKED, false).set(DELAY, DELAY_SETTINGS[(var1 & 12) >> 2]);
     }
 

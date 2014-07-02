@@ -1,7 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
-import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -15,7 +13,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class NetherWartBlock extends PlantBlock {
-    private static final List MODEL_VARIANTS = Lists.newArrayList("growth_stage0", "growth_stage1", "growth_stage2", "grown");
     protected static final IntegerProperty AGE = IntegerProperty.of("age", 0, 3);
 
     protected NetherWartBlock() {
@@ -32,7 +29,7 @@ public class NetherWartBlock extends PlantBlock {
 
     @Override
     public boolean canSurvive(World var1, BlockPos var2, BlockState var3) {
-        return this.canBePlacedOn(var1.getBlock(var2.down()));
+        return this.canBePlacedOn(var1.getBlockState(var2.down()).getBlock());
     }
 
     @Override
@@ -44,12 +41,6 @@ public class NetherWartBlock extends PlantBlock {
         }
 
         super.tick(var1, var2, var3, var4);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelVariants(String var1) {
-        return MODEL_VARIANTS;
     }
 
     @Override
@@ -79,15 +70,15 @@ public class NetherWartBlock extends PlantBlock {
         return 0;
     }
 
-    @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(AGE, var1);
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public Item getPickItem(World var1, BlockPos var2) {
         return Items.NETHER_WART;
+    }
+
+    @Override
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(AGE, var1);
     }
 
     @Override

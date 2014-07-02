@@ -11,6 +11,7 @@ import net.minecraft.nbt.SnbtParser;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.exception.InvalidNumberException;
+import net.minecraft.server.command.source.CommandResults__Type;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -37,6 +38,7 @@ public class TestForBlockCommand extends AbstractCommand {
             throw new IncorrectUsageException("commands.testforblock.usage");
         }
 
+        var1.addResult(CommandResults__Type.AFFECTED_BLOCKS, 0);
         BlockPos var3 = parseBlockPos(var1, var2, 0, false);
         Block var4 = Block.byKey(var2[3]);
         if (var4 == null) {
@@ -66,7 +68,7 @@ public class TestForBlockCommand extends AbstractCommand {
             }
         }
 
-        Block var13 = var6.getBlock(var3);
+        Block var13 = var6.getBlockState(var3).getBlock();
         if (var13 != var4) {
             throw new CommandException("commands.testforblock.failed.tile", var3.getX(), var3.getY(), var3.getZ(), var13.getName(), var4.getName());
         }
@@ -91,6 +93,7 @@ public class TestForBlockCommand extends AbstractCommand {
             }
         }
 
+        var1.addResult(CommandResults__Type.AFFECTED_BLOCKS, 1);
         sendSuccess(var1, this, "commands.testforblock.success", var3.getX(), var3.getY(), var3.getZ());
     }
 

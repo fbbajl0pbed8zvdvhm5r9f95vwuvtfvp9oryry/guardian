@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.resource.Identifier;
+import net.minecraft.resource.Identifier;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -55,7 +55,7 @@ class CustomizeWorldPresetsScreen__PresetsWidget extends ListWidget {
         this.minecraft.getTextureManager().bind(var3);
         byte var6 = 32;
         byte var7 = 32;
-        Tesselator var8 = Tesselator.INSTANCE;
+        Tesselator var8 = Tesselator.getInstance();
         var8.begin();
         var8.vertex(var4 + 0, var5 + 32, 0.0, 0.0, 1.0);
         var8.vertex(var4 + 32, var5 + 32, 0.0, 1.0, 1.0);

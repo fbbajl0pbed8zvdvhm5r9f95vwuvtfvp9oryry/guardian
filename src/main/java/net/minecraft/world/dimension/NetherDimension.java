@@ -36,7 +36,7 @@ public class NetherDimension extends Dimension {
 
     @Override
     public ChunkSource createChunkGenerator() {
-        return new NetherChunkGenerator(this.world, this.world.getSeed());
+        return new NetherChunkGenerator(this.world, this.world.getData().allowStructures(), this.world.getSeed());
     }
 
     @Override

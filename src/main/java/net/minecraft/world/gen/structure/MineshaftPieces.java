@@ -1,5 +1,6 @@
 package net.minecraft.world.gen.structure;
 
+import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Blocks;
@@ -9,7 +10,7 @@ import net.minecraft.item.Items;
 import net.minecraft.util.math.Direction;
 
 public class MineshaftPieces {
-    private static final LootEntry[] LOOT_ENTRIES = new LootEntry[]{
+    private static final List LOOT_ENTRIES = Lists.newArrayList(
         new LootEntry(Items.IRON_INGOT, 0, 1, 5, 10),
         new LootEntry(Items.GOLD_INGOT, 0, 1, 3, 5),
         new LootEntry(Items.REDSTONE, 0, 4, 9, 5),
@@ -23,7 +24,7 @@ public class MineshaftPieces {
         new LootEntry(Items.PUMPKIN_SEEDS, 0, 2, 4, 10),
         new LootEntry(Items.SADDLE, 0, 1, 1, 3),
         new LootEntry(Items.IRON_HORSE_ARMOR, 0, 1, 1, 1)
-    };
+    );
 
     public static void register() {
         StructureRegistry.registerPiece(MineshaftPieces__Corridor.class, "MSCorridor");

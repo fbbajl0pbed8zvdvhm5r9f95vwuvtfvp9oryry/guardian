@@ -104,7 +104,7 @@ public abstract class DecorationEntity extends Entity {
         for (int var5 = 0; var5 < var1; var5++) {
             for (int var6 = 0; var6 < var2; var6++) {
                 BlockPos var7 = var3.offset(var4, var5).up(var6);
-                Block var8 = this.world.getBlock(var7);
+                Block var8 = this.world.getBlockState(var7).getBlock();
                 if (!var8.getMaterial().isSolid() && !DiodeBlock.isDiode(var8)) {
                     return false;
                 }

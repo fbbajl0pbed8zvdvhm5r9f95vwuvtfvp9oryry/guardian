@@ -18,7 +18,7 @@ import net.minecraft.client.render.texture.HttpTexture;
 import net.minecraft.client.render.texture.SkinImageProcessor;
 import net.minecraft.client.render.texture.Texture;
 import net.minecraft.client.render.texture.TextureManager;
-import net.minecraft.client.resource.Identifier;
+import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class SkinManager {

@@ -41,7 +41,7 @@ public class AnvilWorldStorage extends AlphaWorldStorage {
     @Override
     public void forceSave() {
         try {
-            ChunkIo.INSTANCE.waitUntilFinished();
+            ChunkIo.getInstance().waitUntilFinished();
         } catch (InterruptedException var2) {
             var2.printStackTrace();
         }

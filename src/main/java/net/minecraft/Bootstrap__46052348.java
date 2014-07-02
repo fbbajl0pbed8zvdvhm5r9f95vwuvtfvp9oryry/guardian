@@ -21,7 +21,7 @@ final class Bootstrap__46052348 extends DispenseItemBehavior {
             if (var2.takeDamage(1, var3.random)) {
                 var2.size = 0;
             }
-        } else if (var3.getBlock(var4) == Blocks.TNT) {
+        } else if (var3.getBlockState(var4).getBlock() == Blocks.TNT) {
             Blocks.TNT.onBroken(var3, var4, Blocks.TNT.defaultState().set(TntBlock.EXPLODE, true));
             var3.removeBlock(var4);
         } else {

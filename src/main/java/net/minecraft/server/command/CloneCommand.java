@@ -12,6 +12,7 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
+import net.minecraft.server.command.source.CommandResults__Type;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.world.ScheduledTick;
 import net.minecraft.util.math.BlockPos;
@@ -40,6 +41,7 @@ public class CloneCommand extends AbstractCommand {
             throw new IncorrectUsageException("commands.clone.usage");
         }
 
+        var1.addResult(CommandResults__Type.AFFECTED_BLOCKS, 0);
         BlockPos var3 = parseBlockPos(var1, var2, 0, false);
         BlockPos var4 = parseBlockPos(var1, var2, 3, false);
         BlockPos var5 = parseBlockPos(var1, var2, 6, false);
@@ -181,6 +183,7 @@ public class CloneCommand extends AbstractCommand {
                     throw new CommandException("commands.clone.failed");
                 }
 
+                var1.addResult(CommandResults__Type.AFFECTED_BLOCKS, var8);
                 sendSuccess(var1, this, "commands.clone.success", var8);
             } else {
                 throw new CommandException("commands.clone.outOfWorld");

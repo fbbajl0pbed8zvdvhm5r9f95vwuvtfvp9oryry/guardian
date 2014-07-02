@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
+import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -23,6 +24,8 @@ public class MappedRegistry implements Registry {
 
     @Override
     public void put(Object var1, Object var2) {
+        Validate.notNull(var1);
+        Validate.notNull(var2);
         if (this.entries.containsKey(var1)) {
             LOGGER.debug("Adding duplicate key '" + var1 + "' to registry");
         }

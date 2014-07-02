@@ -18,6 +18,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.GameEventS2CPacket;
+import net.minecraft.resource.Identifier;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -392,8 +393,8 @@ public class ArrowEntity extends Entity implements Dispensable {
         var1.putShort("yTile", (short)this.blockY);
         var1.putShort("zTile", (short)this.blockZ);
         var1.putShort("life", (short)this.inBlockTicks);
-        String var2 = Block.REGISTRY.getKey(this.block);
-        var1.putString("inTile", var2 == null ? "" : var2);
+        Identifier var2 = (Identifier)Block.REGISTRY.getKey(this.block);
+        var1.putString("inTile", var2 == null ? "" : var2.toString());
         var1.putByte("inData", (byte)this.blockData);
         var1.putByte("shake", (byte)this.shake);
         var1.putByte("inGround", (byte)(this.inGround ? 1 : 0));

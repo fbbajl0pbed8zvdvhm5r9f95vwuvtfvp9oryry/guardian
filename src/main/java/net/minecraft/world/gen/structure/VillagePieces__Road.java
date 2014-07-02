@@ -2,8 +2,8 @@ package net.minecraft.world.gen.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -175,16 +175,16 @@ public class VillagePieces__Road extends VillagePieces__RoadPiece {
 
     @Override
     public boolean postProcess(World var1, Random var2, StructureBox var3) {
-        Block var4 = this.getBlockForVariant(Blocks.GRAVEL, 0);
-        Block var5 = this.getBlockForVariant(Blocks.COBBLESTONE, 0);
+        BlockState var4 = this.getBlockForVariant(Blocks.GRAVEL.defaultState());
+        BlockState var5 = this.getBlockForVariant(Blocks.COBBLESTONE.defaultState());
 
         for (int var6 = this.bounds.minX; var6 <= this.bounds.maxX; var6++) {
             for (int var7 = this.bounds.minZ; var7 <= this.bounds.maxZ; var7++) {
                 BlockPos var8 = new BlockPos(var6, 64, var7);
                 if (var3.contains(var8)) {
                     var8 = var1.getSurfaceHeight(var8).down();
-                    var1.setBlockState(var8, var4.defaultState(), 2);
-                    var1.setBlockState(var8.down(), var5.defaultState(), 2);
+                    var1.setBlockState(var8, var4, 2);
+                    var1.setBlockState(var8.down(), var5, 2);
                 }
             }
         }

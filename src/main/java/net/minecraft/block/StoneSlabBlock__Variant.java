@@ -4,12 +4,12 @@ import net.minecraft.util.StringSerializable;
 
 public enum StoneSlabBlock__Variant implements StringSerializable {
     STONE(0, "stone"),
-    SAND(1, "sand"),
-    WOOD(2, "wood"),
-    COBBLESTONE(3, "cobble"),
+    SAND(1, "sandstone"),
+    WOOD(2, "wood_old"),
+    COBBLESTONE(3, "cobblestone"),
     BRICK(4, "brick"),
-    SMOOTHBRICK(5, "smoothStoneBrick"),
-    NETHERBRICK(6, "netherBrick"),
+    SMOOTHBRICK(5, "stone_brick"),
+    NETHERBRICK(6, "nether_brick"),
     QUARTZ(7, "quartz");
 
     private static final StoneSlabBlock__Variant[] BY_ID = new StoneSlabBlock__Variant[values().length];

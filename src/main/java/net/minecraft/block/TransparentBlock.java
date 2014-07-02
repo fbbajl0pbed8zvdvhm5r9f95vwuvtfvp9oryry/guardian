@@ -23,7 +23,7 @@ public class TransparentBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
-        Block var4 = var1.getBlock(var2);
+        Block var4 = var1.getBlockState(var2).getBlock();
         if (this == Blocks.GLASS || this == Blocks.STAINED_GLASS) {
             if (!var1.getBlockState(var2.offset(var3.getOpposite())).equals(var1.getBlockState(var2))) {
                 return true;

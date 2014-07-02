@@ -11,7 +11,11 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public class Tesselator {
     private BufferBuilder bufferBuilder;
-    public static final Tesselator INSTANCE = new Tesselator(2097152);
+    private static final Tesselator INSTANCE = new Tesselator(2097152);
+
+    public static Tesselator getInstance() {
+        return INSTANCE;
+    }
 
     public Tesselator(int var1) {
         this.bufferBuilder = new BufferBuilder(var1);

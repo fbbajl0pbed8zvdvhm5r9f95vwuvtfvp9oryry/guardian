@@ -44,7 +44,7 @@ public abstract class MobRenderer extends LivingEntityRenderer {
         Entity var10 = var1.getLeashHolder();
         if (var10 != null) {
             var4 -= (1.6 - var1.height) * 0.5;
-            Tesselator var11 = Tesselator.INSTANCE;
+            Tesselator var11 = Tesselator.getInstance();
             double var12 = this.lerp(var10.lastYaw, var10.yaw, var9 * 0.5F) * (float) (Math.PI / 180.0);
             double var14 = this.lerp(var10.lastPitch, var10.pitch, var9 * 0.5F) * (float) (Math.PI / 180.0);
             double var16 = Math.cos(var12);

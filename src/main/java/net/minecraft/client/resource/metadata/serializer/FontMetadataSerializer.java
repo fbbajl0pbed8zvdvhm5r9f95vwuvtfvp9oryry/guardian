@@ -34,11 +34,11 @@ public class FontMetadataSerializer extends AbstractResourceMetadataSerializer {
 
                 JsonObject var12 = var11.getAsJsonObject("default");
                 var8 = JsonUtils.getFloatOrDefault(var12, "width", var8);
-                Validate.inclusiveBetween(0.0F, Float.MAX_VALUE, var8, "Invalid default width");
+                Validate.inclusiveBetween(0.0, Float.MAX_VALUE, var8, "Invalid default width");
                 var9 = JsonUtils.getFloatOrDefault(var12, "spacing", var9);
-                Validate.inclusiveBetween(0.0F, Float.MAX_VALUE, var9, "Invalid default spacing");
+                Validate.inclusiveBetween(0.0, Float.MAX_VALUE, var9, "Invalid default spacing");
                 var10 = JsonUtils.getFloatOrDefault(var12, "left", var9);
-                Validate.inclusiveBetween(0.0F, Float.MAX_VALUE, var10, "Invalid default left");
+                Validate.inclusiveBetween(0.0, Float.MAX_VALUE, var10, "Invalid default left");
             }
 
             for (int var18 = 0; var18 < 256; var18++) {
@@ -49,11 +49,11 @@ public class FontMetadataSerializer extends AbstractResourceMetadataSerializer {
                 if (var13 != null) {
                     JsonObject var17 = JsonUtils.asJsonObject(var13, "characters[" + var18 + "]");
                     var14 = JsonUtils.getFloatOrDefault(var17, "width", var8);
-                    Validate.inclusiveBetween(0.0F, Float.MAX_VALUE, var14, "Invalid width");
+                    Validate.inclusiveBetween(0.0, Float.MAX_VALUE, var14, "Invalid width");
                     var15 = JsonUtils.getFloatOrDefault(var17, "spacing", var9);
-                    Validate.inclusiveBetween(0.0F, Float.MAX_VALUE, var15, "Invalid spacing");
+                    Validate.inclusiveBetween(0.0, Float.MAX_VALUE, var15, "Invalid spacing");
                     var16 = JsonUtils.getFloatOrDefault(var17, "left", var10);
-                    Validate.inclusiveBetween(0.0F, Float.MAX_VALUE, var16, "Invalid left");
+                    Validate.inclusiveBetween(0.0, Float.MAX_VALUE, var16, "Invalid left");
                 }
 
                 var5[var18] = var14;

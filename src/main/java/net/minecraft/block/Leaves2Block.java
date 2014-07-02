@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -17,20 +16,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class Leaves2Block extends AbstractLeavesBlock {
-    private static final List MODEL_DEFINITIONS = Lists.newArrayList("acacia_leaves", "dark_oak_leaves");
     public static final EnumProperty VARIANT = EnumProperty.of("variant", PlanksBlock__Variant.class, new Leaves2Block__84491018());
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getItemModelDefinitions(String var1) {
-        return MODEL_DEFINITIONS;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelDefinitions() {
-        return MODEL_DEFINITIONS;
-    }
 
     @Override
     protected void dropAppleWithChance(World var1, BlockPos var2, BlockState var3, int var4) {
@@ -49,16 +35,16 @@ public class Leaves2Block extends AbstractLeavesBlock {
         return var1.getBlockMetadata(var2) & 3;
     }
 
-    @Override
-    protected ItemStack getSilkTouchDrop(BlockState var1) {
-        return new ItemStack(Item.byBlock(this), 1, ((PlanksBlock__Variant)var1.get(VARIANT)).getId() + 4);
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
         var3.add(new ItemStack(var1, 1, 0));
         var3.add(new ItemStack(var1, 1, 1));
+    }
+
+    @Override
+    protected ItemStack getSilkTouchDrop(BlockState var1) {
+        return new ItemStack(Item.byBlock(this), 1, ((PlanksBlock__Variant)var1.get(VARIANT)).getId() + 4);
     }
 
     @Override

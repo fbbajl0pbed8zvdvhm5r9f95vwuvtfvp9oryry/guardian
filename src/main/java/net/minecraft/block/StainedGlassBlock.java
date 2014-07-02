@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -17,24 +16,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
 public class StainedGlassBlock extends TransparentBlock {
-    private static final List MODEL_VARIANTS = Lists.newArrayList(
-        "black_stained_glass",
-        "red_stained_glass",
-        "green_stained_glass",
-        "brown_stained_glass",
-        "blue_stained_glass",
-        "purple_stained_glass",
-        "cyan_stained_glass",
-        "silver_stained_glass",
-        "gray_stained_glass",
-        "pink_stained_glass",
-        "lime_stained_glass",
-        "yellow_stained_glass",
-        "light_blue_stained_glass",
-        "magenta_stained_glass",
-        "orange_stained_glass",
-        "white_stained_glass"
-    );
     public static final EnumProperty COLOR = EnumProperty.of("color", DyeColor.class);
 
     public StainedGlassBlock(Material var1) {
@@ -42,26 +23,9 @@ public class StainedGlassBlock extends TransparentBlock {
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getItemModelDefinitions(String var1) {
-        return MODEL_VARIANTS;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelDefinitions() {
-        return MODEL_VARIANTS;
-    }
-
     @Override
     public int getDropItemMetadata(BlockState var1) {
         return ((DyeColor)var1.get(COLOR)).getId();
-    }
-
-    @Override
-    public MapColor getMapColor(BlockState var1) {
-        return ((DyeColor)var1.get(COLOR)).getMapColor();
     }
 
     @Environment(EnvType.CLIENT)
@@ -72,15 +36,20 @@ public class StainedGlassBlock extends TransparentBlock {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public BlockLayer getRenderLayer() {
-        return BlockLayer.TRANSLUCENT;
+    public MapColor getMapColor(BlockState var1) {
+        return ((DyeColor)var1.get(COLOR)).getMapColor();
     }
 
     @Override
     public int getBaseDropCount(Random var1) {
         return 0;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.TRANSLUCENT;
     }
 
     @Override

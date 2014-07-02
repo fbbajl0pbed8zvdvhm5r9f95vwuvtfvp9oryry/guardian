@@ -13,10 +13,10 @@ public class SugarcaneFeature extends Feature {
             BlockPos var5 = var3.add(var2.nextInt(4) - var2.nextInt(4), 0, var2.nextInt(4) - var2.nextInt(4));
             if (var1.isAir(var5)) {
                 BlockPos var6 = var5.down();
-                if (var1.getBlock(var6.west()).getMaterial() == Material.WATER
-                    || var1.getBlock(var6.east()).getMaterial() == Material.WATER
-                    || var1.getBlock(var6.north()).getMaterial() == Material.WATER
-                    || var1.getBlock(var6.south()).getMaterial() == Material.WATER) {
+                if (var1.getBlockState(var6.west()).getBlock().getMaterial() == Material.WATER
+                    || var1.getBlockState(var6.east()).getBlock().getMaterial() == Material.WATER
+                    || var1.getBlockState(var6.north()).getBlock().getMaterial() == Material.WATER
+                    || var1.getBlockState(var6.south()).getBlock().getMaterial() == Material.WATER) {
                     int var7 = 2 + var2.nextInt(var2.nextInt(3) + 1);
 
                     for (int var8 = 0; var8 < var7; var8++) {

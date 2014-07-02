@@ -20,7 +20,7 @@ public class AttributeModifier {
         this.value = var3;
         this.operation = var5;
         Validate.notEmpty(var2, "Modifier name cannot be empty");
-        Validate.inclusiveBetween(0, 2, var5, "Invalid operation");
+        Validate.inclusiveBetween(0L, 2L, var5, "Invalid operation");
     }
 
     public UUID getId() {

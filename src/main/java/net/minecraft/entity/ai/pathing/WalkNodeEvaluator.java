@@ -35,10 +35,10 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         int var2;
         if (this.canFloat && var1.isInWater()) {
             var2 = (int)var1.getShape().minY;
-            Block var3 = this.world.getBlock(new BlockPos(MathHelper.floor(var1.x), var2, MathHelper.floor(var1.z)));
+            Block var3 = this.world.getBlockState(new BlockPos(MathHelper.floor(var1.x), var2, MathHelper.floor(var1.z))).getBlock();
 
             while (var3 == Blocks.FLOWING_WATER || var3 == Blocks.WATER) {
-                var3 = this.world.getBlock(new BlockPos(MathHelper.floor(var1.x), ++var2, MathHelper.floor(var1.z)));
+                var3 = this.world.getBlockState(new BlockPos(MathHelper.floor(var1.x), ++var2, MathHelper.floor(var1.z))).getBlock();
             }
 
             this.canSwim = false;
@@ -160,7 +160,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             for (int var14 = var3; var14 < var3 + var6; var14++) {
                 for (int var15 = var4; var15 < var4 + var7; var15++) {
                     BlockPos var16 = new BlockPos(var13, var14, var15);
-                    Block var17 = var0.getBlock(var16);
+                    Block var17 = var0.getBlockState(var16).getBlock();
                     if (var17.getMaterial() != Material.AIR) {
                         if (var17 == Blocks.TRAPDOOR || var17 == Blocks.IRON_TRAPDOOR) {
                             var11 = true;
@@ -176,10 +176,9 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                             var11 = true;
                         }
 
-                        if (var1.world.getBlock(var16) instanceof AbstractRailBlock) {
-                            if (!(var1.world.getBlock(var12) instanceof AbstractRailBlock) && !(var1.world.getBlock(var12.down()) instanceof AbstractRailBlock)
-                                )
-                             {
+                        if (var1.world.getBlockState(var16).getBlock() instanceof AbstractRailBlock) {
+                            if (!(var1.world.getBlockState(var12).getBlock() instanceof AbstractRailBlock)
+                                && !(var1.world.getBlockState(var12.down()).getBlock() instanceof AbstractRailBlock)) {
                                 return -3;
                             }
                         } else if (!var17.canWalkThrough(var0, var16) && (!var9 || var17 != Blocks.WOODEN_DOOR)) {

@@ -5,7 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 public class MathHelper {
-    private static float[] SINE_TABLE = new float[65536];
+    private static final float[] SINE_TABLE = new float[65536];
     private static final int[] MULTIPLY_DE_BRUIJN_BIT_POSITION;
 
     public static float sin(float var0) {

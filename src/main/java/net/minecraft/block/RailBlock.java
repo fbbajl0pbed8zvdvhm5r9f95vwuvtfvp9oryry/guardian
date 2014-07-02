@@ -1,9 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
-import java.util.List;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.EnumProperty;
@@ -12,19 +8,10 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class RailBlock extends AbstractRailBlock {
-    private static final List MODEL_VARIANTS = Lists.newArrayList(
-        "flat_ns", "flat_ew", "raised_e", "raised_w", "raised_n", "raised_s", "corner_se", "corner_sw", "corner_nw", "corner_ne"
-    );
     protected static final EnumProperty SHAPE = EnumProperty.of("shape", AbstractRailBlock__Shape.class);
 
     protected RailBlock() {
         super(false);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelVariants(String var1) {
-        return MODEL_VARIANTS;
     }
 
     @Override

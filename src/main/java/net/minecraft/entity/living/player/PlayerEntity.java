@@ -61,7 +61,6 @@ import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandExecutor;
-import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
@@ -81,7 +80,7 @@ import net.minecraft.world.WorldSettings__GameMode;
 import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.village.trade.Trader;
 
-public abstract class PlayerEntity extends LivingEntity implements CommandSource {
+public abstract class PlayerEntity extends LivingEntity {
     public PlayerInventory inventory = new PlayerInventory(this);
     private EnderChestInventory enderchest = new EnderChestInventory();
     public InventoryMenu playerMenu;
@@ -1180,7 +1179,7 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
     }
 
     private boolean checkSleepingPosition() {
-        return this.world.getBlock(this.sleepingPos) == Blocks.BED;
+        return this.world.getBlockState(this.sleepingPos).getBlock() == Blocks.BED;
     }
 
     public static BlockPos loadSpawnPoint(World var0, BlockPos var1, boolean var2) {
@@ -1189,12 +1188,12 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         var3.loadChunk(var1.getX() + 3 >> 4, var1.getZ() - 3 >> 4);
         var3.loadChunk(var1.getX() - 3 >> 4, var1.getZ() + 3 >> 4);
         var3.loadChunk(var1.getX() + 3 >> 4, var1.getZ() + 3 >> 4);
-        if (var0.getBlock(var1) == Blocks.BED) {
+        if (var0.getBlockState(var1).getBlock() == Blocks.BED) {
             return BedBlock.getSpawnPoint(var0, var1, 0);
         }
 
-        Material var4 = var0.getBlock(var1).getMaterial();
-        Material var5 = var0.getBlock(var1.up()).getMaterial();
+        Material var4 = var0.getBlockState(var1).getBlock().getMaterial();
+        Material var5 = var0.getBlockState(var1.up()).getBlock().getMaterial();
         boolean var6 = !var4.isSolid() && !var4.isLiquid();
         boolean var7 = !var5.isSolid() && !var5.isLiquid();
         return var2 && var6 && var7 ? var1 : null;
@@ -1504,7 +1503,7 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         }
 
         BlockPos var4 = var1.offset(var2.getOpposite());
-        Block var5 = this.world.getBlock(var4);
+        Block var5 = this.world.getBlockState(var4).getBlock();
         return var3.hasPlaceOnBlockOverride(var5) || var3.canUseOnBlockInAdventureMode();
     }
 
@@ -1565,16 +1564,6 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
     @Override
     public String getName() {
         return this.profile.getName();
-    }
-
-    @Override
-    public World getCommandSourceWorld() {
-        return this.world;
-    }
-
-    @Override
-    public Entity asEntity() {
-        return this;
     }
 
     public EnderChestInventory getEnderChestInventory() {

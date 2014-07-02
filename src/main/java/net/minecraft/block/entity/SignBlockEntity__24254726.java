@@ -2,6 +2,7 @@ package net.minecraft.block.entity;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.server.command.source.CommandResults__Type;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
@@ -50,6 +51,11 @@ class SignBlockEntity__24254726 implements CommandSource {
     @Override
     public boolean sendCommandSuccessToOps() {
         return false;
+    }
+
+    @Override
+    public void addResult(CommandResults__Type var1, int var2) {
+        SignBlockEntity.m_09542759(this.f_72237281).add(this.f_84207635, var1, var2);
     }
 }
 

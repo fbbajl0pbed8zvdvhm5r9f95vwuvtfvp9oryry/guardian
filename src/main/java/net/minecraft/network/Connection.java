@@ -1,16 +1,15 @@
 package net.minecraft.network;
 
 import com.google.common.collect.Queues;
-import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.EventLoopGroup;
 import io.netty.channel.SimpleChannelInboundHandler;
 import io.netty.channel.local.LocalChannel;
 import io.netty.channel.local.LocalServerChannel;
-import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.channel.socket.nio.NioSocketChannel;
 import io.netty.util.AttributeKey;
 import io.netty.util.concurrent.GenericFutureListener;
@@ -27,6 +26,7 @@ import net.minecraft.network.handler.PacketHandler;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.LazySupplier;
 import net.minecraft.util.Tickable;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.Validate;
@@ -38,20 +38,19 @@ import org.apache.logging.log4j.MarkerManager;
 public class Connection extends SimpleChannelInboundHandler {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final Marker MARKER_NETWORK = MarkerManager.getMarker("NETWORK");
-    public static final Marker MARKER_NETWORK_PACKETS = MarkerManager.getMarker("NETWORK_PACKETS", MARKER_NETWORK);
+    public static final Marker MARKER_NETWORK_PACKETS = MarkerManager.getMarker("NETWORK_PACKETS").addParents(MARKER_NETWORK);
     public static final AttributeKey PROTOCOL = AttributeKey.valueOf("protocol");
-    public static final NioEventLoopGroup NETWORK_GROUP = new NioEventLoopGroup(
-        0, new ThreadFactoryBuilder().setNameFormat("Netty Client IO #%d").setDaemon(true).build()
-    );
-    private final boolean isClient;
+    public static final LazySupplier NETWORK_GROUP = new Connection__46881599();
+    public static final LazySupplier LOCAL_NETWORK_GROUP = new Connection__25289945();
+    private final PacketFlow flow;
     private final Queue sendQueue = Queues.newConcurrentLinkedQueue();
     private Channel channel;
     private SocketAddress address;
     private PacketHandler listener;
     private Text disconnectReason;
 
-    public Connection(boolean var1) {
-        this.isClient = var1;
+    public Connection(PacketFlow var1) {
+        this.flow = var1;
     }
 
     @Override
@@ -176,15 +175,25 @@ public class Connection extends SimpleChannelInboundHandler {
 
     @Environment(EnvType.CLIENT)
     public static Connection connect(InetAddress var0, int var1) {
-        Connection var2 = new Connection(true);
-        new Bootstrap().group(NETWORK_GROUP).handler(new Connection__01284321(var2)).channel(NioSocketChannel.class).connect(var0, var1).syncUninterruptibly();
+        Connection var2 = new Connection(PacketFlow.CLIENTBOUND);
+        new Bootstrap()
+            .group((EventLoopGroup)NETWORK_GROUP.get())
+            .handler(new Connection__01284321(var2))
+            .channel(NioSocketChannel.class)
+            .connect(var0, var1)
+            .syncUninterruptibly();
         return var2;
     }
 
     @Environment(EnvType.CLIENT)
     public static Connection connectLocal(SocketAddress var0) {
-        Connection var1 = new Connection(true);
-        new Bootstrap().group(NETWORK_GROUP).handler(new Connection__71639194(var1)).channel(LocalChannel.class).connect(var0).syncUninterruptibly();
+        Connection var1 = new Connection(PacketFlow.CLIENTBOUND);
+        new Bootstrap()
+            .group((EventLoopGroup)LOCAL_NETWORK_GROUP.get())
+            .handler(new Connection__71639194(var1))
+            .channel(LocalChannel.class)
+            .connect(var0)
+            .syncUninterruptibly();
         return var1;
     }
 

@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.spectator;
 
 import com.google.common.collect.Lists;
-import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -10,7 +9,7 @@ import net.minecraft.text.Text;
 
 @Environment(EnvType.CLIENT)
 public class RootCategory implements SpectatorMenuCategory {
-    private final ArrayList items = Lists.newArrayList();
+    private final List items = Lists.newArrayList();
 
     public RootCategory() {
         this.items.add(new TeleportToPlayerCategory());

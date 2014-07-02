@@ -4,31 +4,29 @@ import net.minecraft.block.material.MapColor;
 import net.minecraft.util.StringSerializable;
 
 public enum SandBlock__Variant implements StringSerializable {
-    SAND(0, "default", MapColor.SAND),
-    RED_SAND(1, "red", MapColor.DIRT);
+    SAND(0, "sand", "default", MapColor.SAND),
+    RED_SAND(1, "red_sand", "red", MapColor.DIRT);
 
     private static final SandBlock__Variant[] BY_ID = new SandBlock__Variant[values().length];
     private final int id;
-    private final String name;
+    private final String key;
     private final MapColor color;
+    private final String name;
 
-    SandBlock__Variant(int var3, String var4, MapColor var5) {
+    SandBlock__Variant(int var3, String var4, String var5, MapColor var6) {
         this.id = var3;
-        this.name = var4;
-        this.color = var5;
+        this.key = var4;
+        this.color = var6;
+        this.name = var5;
     }
 
     public int getId() {
         return this.id;
     }
 
-    public String getName() {
-        return this.name;
-    }
-
     @Override
     public String toString() {
-        return this.name;
+        return this.key;
     }
 
     public MapColor getColor() {
@@ -45,6 +43,10 @@ public enum SandBlock__Variant implements StringSerializable {
 
     @Override
     public String serializeToString() {
+        return this.key;
+    }
+
+    public String getName() {
         return this.name;
     }
 

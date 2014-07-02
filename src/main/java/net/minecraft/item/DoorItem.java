@@ -41,10 +41,10 @@ public class DoorItem extends Item {
     public static void place(World var0, BlockPos var1, Direction var2, Block var3) {
         BlockPos var4 = var1.offset(var2.clockwiseY());
         BlockPos var5 = var1.offset(var2.counterClockwiseY());
-        int var6 = (var0.getBlock(var5).isSolid() ? 1 : 0) + (var0.getBlock(var5.up()).isSolid() ? 1 : 0);
-        int var7 = (var0.getBlock(var4).isSolid() ? 1 : 0) + (var0.getBlock(var4.up()).isSolid() ? 1 : 0);
-        boolean var8 = var0.getBlock(var5) == var3 || var0.getBlock(var5.up()) == var3;
-        boolean var9 = var0.getBlock(var4) == var3 || var0.getBlock(var4.up()) == var3;
+        int var6 = (var0.getBlockState(var5).getBlock().isSolid() ? 1 : 0) + (var0.getBlockState(var5.up()).getBlock().isSolid() ? 1 : 0);
+        int var7 = (var0.getBlockState(var4).getBlock().isSolid() ? 1 : 0) + (var0.getBlockState(var4.up()).getBlock().isSolid() ? 1 : 0);
+        boolean var8 = var0.getBlockState(var5).getBlock() == var3 || var0.getBlockState(var5.up()).getBlock() == var3;
+        boolean var9 = var0.getBlockState(var4).getBlock() == var3 || var0.getBlockState(var4.up()).getBlock() == var3;
         boolean var10 = false;
         if (var8 && !var9 || var7 > var6) {
             var10 = true;

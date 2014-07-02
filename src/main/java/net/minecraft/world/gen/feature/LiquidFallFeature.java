@@ -16,32 +16,32 @@ public class LiquidFallFeature extends Feature {
 
     @Override
     public boolean place(World var1, Random var2, BlockPos var3) {
-        if (var1.getBlock(var3.up()) != Blocks.STONE) {
+        if (var1.getBlockState(var3.up()).getBlock() != Blocks.STONE) {
             return false;
         }
 
-        if (var1.getBlock(var3.down()) != Blocks.STONE) {
+        if (var1.getBlockState(var3.down()).getBlock() != Blocks.STONE) {
             return false;
         }
 
-        if (var1.getBlock(var3).getMaterial() != Material.AIR && var1.getBlock(var3) != Blocks.STONE) {
+        if (var1.getBlockState(var3).getBlock().getMaterial() != Material.AIR && var1.getBlockState(var3).getBlock() != Blocks.STONE) {
             return false;
         }
 
         int var4 = 0;
-        if (var1.getBlock(var3.west()) == Blocks.STONE) {
+        if (var1.getBlockState(var3.west()).getBlock() == Blocks.STONE) {
             var4++;
         }
 
-        if (var1.getBlock(var3.east()) == Blocks.STONE) {
+        if (var1.getBlockState(var3.east()).getBlock() == Blocks.STONE) {
             var4++;
         }
 
-        if (var1.getBlock(var3.north()) == Blocks.STONE) {
+        if (var1.getBlockState(var3.north()).getBlock() == Blocks.STONE) {
             var4++;
         }
 
-        if (var1.getBlock(var3.south()) == Blocks.STONE) {
+        if (var1.getBlockState(var3.south()).getBlock() == Blocks.STONE) {
             var4++;
         }
 

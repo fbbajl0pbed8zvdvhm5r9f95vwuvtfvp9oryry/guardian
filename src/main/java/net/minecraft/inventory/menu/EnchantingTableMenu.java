@@ -88,28 +88,28 @@ public class EnchantingTableMenu extends InventoryMenu {
                     for (int var4 = -1; var4 <= 1; var4++) {
                         for (int var5 = -1; var5 <= 1; var5++) {
                             if ((var4 != 0 || var5 != 0) && this.world.isAir(this.pos.add(var5, 0, var4)) && this.world.isAir(this.pos.add(var5, 1, var4))) {
-                                if (this.world.getBlock(this.pos.add(var5 * 2, 0, var4 * 2)) == Blocks.BOOKSHELF) {
+                                if (this.world.getBlockState(this.pos.add(var5 * 2, 0, var4 * 2)).getBlock() == Blocks.BOOKSHELF) {
                                     var7++;
                                 }
 
-                                if (this.world.getBlock(this.pos.add(var5 * 2, 1, var4 * 2)) == Blocks.BOOKSHELF) {
+                                if (this.world.getBlockState(this.pos.add(var5 * 2, 1, var4 * 2)).getBlock() == Blocks.BOOKSHELF) {
                                     var7++;
                                 }
 
                                 if (var5 != 0 && var4 != 0) {
-                                    if (this.world.getBlock(this.pos.add(var5 * 2, 0, var4)) == Blocks.BOOKSHELF) {
+                                    if (this.world.getBlockState(this.pos.add(var5 * 2, 0, var4)).getBlock() == Blocks.BOOKSHELF) {
                                         var7++;
                                     }
 
-                                    if (this.world.getBlock(this.pos.add(var5 * 2, 1, var4)) == Blocks.BOOKSHELF) {
+                                    if (this.world.getBlockState(this.pos.add(var5 * 2, 1, var4)).getBlock() == Blocks.BOOKSHELF) {
                                         var7++;
                                     }
 
-                                    if (this.world.getBlock(this.pos.add(var5, 0, var4 * 2)) == Blocks.BOOKSHELF) {
+                                    if (this.world.getBlockState(this.pos.add(var5, 0, var4 * 2)).getBlock() == Blocks.BOOKSHELF) {
                                         var7++;
                                     }
 
-                                    if (this.world.getBlock(this.pos.add(var5, 1, var4 * 2)) == Blocks.BOOKSHELF) {
+                                    if (this.world.getBlockState(this.pos.add(var5, 1, var4 * 2)).getBlock() == Blocks.BOOKSHELF) {
                                         var7++;
                                     }
                                 }
@@ -242,7 +242,7 @@ public class EnchantingTableMenu extends InventoryMenu {
 
     @Override
     public boolean isValid(PlayerEntity var1) {
-        return this.world.getBlock(this.pos) != Blocks.ENCHANTING_TABLE
+        return this.world.getBlockState(this.pos).getBlock() != Blocks.ENCHANTING_TABLE
             ? false
             : !(var1.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
     }

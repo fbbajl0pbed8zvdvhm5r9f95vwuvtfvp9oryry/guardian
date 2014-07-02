@@ -71,7 +71,7 @@ public class ExperienceOrbEntity extends Entity {
         this.lastY = this.y;
         this.lastZ = this.z;
         this.velocityY -= 0.03F;
-        if (this.world.getBlock(new BlockPos(this)).getMaterial() == Material.LAVA) {
+        if (this.world.getBlockState(new BlockPos(this)).getBlock().getMaterial() == Material.LAVA) {
             this.velocityY = 0.2F;
             this.velocityX = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
             this.velocityZ = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
@@ -105,7 +105,10 @@ public class ExperienceOrbEntity extends Entity {
         this.move(this.velocityX, this.velocityY, this.velocityZ);
         float var13 = 0.98F;
         if (this.onGround) {
-            var13 = this.world.getBlock(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.getShape().minY) - 1, MathHelper.floor(this.z))).slipperiness
+            var13 = this.world
+                    .getBlockState(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.getShape().minY) - 1, MathHelper.floor(this.z)))
+                    .getBlock()
+                    .slipperiness
                 * 0.98F;
         }
 

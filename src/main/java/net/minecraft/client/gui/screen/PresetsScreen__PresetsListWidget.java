@@ -41,7 +41,7 @@ class PresetsScreen__PresetsListWidget extends ListWidget {
         float var6 = 0.0078125F;
         byte var7 = 18;
         byte var8 = 18;
-        Tesselator var9 = Tesselator.INSTANCE;
+        Tesselator var9 = Tesselator.getInstance();
         var9.begin();
         var9.vertex(var1 + 0, var2 + 18, PresetsScreen.getZOffset1(this.screen), (var3 + 0) * 0.0078125F, (var4 + 18) * 0.0078125F);
         var9.vertex(var1 + 18, var2 + 18, PresetsScreen.getZOffset2(this.screen), (var3 + 18) * 0.0078125F, (var4 + 18) * 0.0078125F);

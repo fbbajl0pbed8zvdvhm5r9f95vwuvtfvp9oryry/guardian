@@ -185,6 +185,10 @@ public class ReadOnlyWorldData extends WorldData {
     }
 
     @Override
+    public void setAllowCommands(boolean var1) {
+    }
+
+    @Override
     public boolean isInitialized() {
         return this.properties.isInitialized();
     }
@@ -212,7 +216,6 @@ public class ReadOnlyWorldData extends WorldData {
         return this.properties.isDifficultyLocked();
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void setDifficultyLocked(boolean var1) {
     }

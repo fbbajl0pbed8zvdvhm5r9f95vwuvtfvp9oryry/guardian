@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -21,25 +20,12 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class TallPlantBlock extends PlantBlock implements Fertilizable {
-    private static final List MODEL_VARIANTS = Lists.newArrayList("dead_bush", "tall_grass", "fern");
     public static final EnumProperty TYPE = EnumProperty.of("type", TallPlantBlock__Type.class);
 
     protected TallPlantBlock() {
         super(Material.REPLACEABLE_PLANT);
         float var1 = 0.4F;
         this.setShape(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, 0.8F, 0.5F + var1);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelDefinitions() {
-        return MODEL_VARIANTS;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getItemModelDefinitions(String var1) {
-        return MODEL_VARIANTS;
     }
 
     @Environment(EnvType.CLIENT)
@@ -52,12 +38,12 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
 
     @Override
     public boolean canSurvive(World var1, BlockPos var2, BlockState var3) {
-        return this.canBePlacedOn(var1.getBlock(var2.down()));
+        return this.canBePlacedOn(var1.getBlockState(var2.down()).getBlock());
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
-        return var2.nextInt(8) == 0 ? Items.WHEAT_SEEDS : null;
+    public boolean canBeReplaced() {
+        return true;
     }
 
     @Environment(EnvType.CLIENT)
@@ -70,6 +56,11 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
     @Override
     public int getColor(WorldView var1, BlockPos var2, int var3) {
         return var1.getBiome(var2).getGrassColor(var2);
+    }
+
+    @Override
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
+        return var2.nextInt(8) == 0 ? Items.WHEAT_SEEDS : null;
     }
 
     @Override
@@ -92,17 +83,17 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
         return var1.getBlockMetadata(var2);
     }
 
-    @Override
-    public boolean canGrow(World var1, BlockPos var2, BlockState var3, boolean var4) {
-        return var3.get(TYPE) != TallPlantBlock__Type.DEAD_BUSH;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
         for (int var4 = 1; var4 < 3; var4++) {
             var3.add(new ItemStack(var1, 1, var4));
         }
+    }
+
+    @Override
+    public boolean canGrow(World var1, BlockPos var2, BlockState var3, boolean var4) {
+        return var3.get(TYPE) != TallPlantBlock__Type.DEAD_BUSH;
     }
 
     @Override

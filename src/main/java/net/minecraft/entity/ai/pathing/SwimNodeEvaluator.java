@@ -53,7 +53,7 @@ public class SwimNodeEvaluator extends NodeEvaluator {
             for (int var6 = var3; var6 < var3 + this.entityHeight; var6++) {
                 for (int var7 = var4; var7 < var4 + this.entityDepth; var7++) {
                     BlockPos var8 = new BlockPos(var5, var6, var7);
-                    Block var9 = this.world.getBlock(var8);
+                    Block var9 = this.world.getBlockState(var8).getBlock();
                     if (var9.getMaterial() != Material.WATER) {
                         return 0;
                     }

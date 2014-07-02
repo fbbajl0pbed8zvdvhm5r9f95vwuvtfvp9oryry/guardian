@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -12,27 +11,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
 public class LogBlock extends AbstractLogBlock {
-    private static final List MODEL_VARIANTS = Lists.newArrayList("upright", "side_n", "side_e", "all_bark");
-    private static final List MODEL_DEFINITIONS = Lists.newArrayList("oak_log", "spruce_log", "birch_log", "jungle_log");
     public static final EnumProperty VARIANT = EnumProperty.of("variant", PlanksBlock__Variant.class, new LogBlock__16510981());
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getItemModelDefinitions(String var1) {
-        return MODEL_DEFINITIONS;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelDefinitions() {
-        return MODEL_DEFINITIONS;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelVariants(String var1) {
-        return MODEL_VARIANTS;
-    }
 
     @Environment(EnvType.CLIENT)
     @Override

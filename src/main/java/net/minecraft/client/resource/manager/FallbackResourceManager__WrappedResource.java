@@ -5,7 +5,7 @@ import java.io.InputStream;
 import java.io.PrintStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.resource.Identifier;
+import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 class FallbackResourceManager__WrappedResource extends InputStream {

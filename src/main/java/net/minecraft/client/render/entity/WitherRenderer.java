@@ -5,8 +5,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.BossBar;
 import net.minecraft.client.render.entity.layer.WitherChargeLayer;
 import net.minecraft.client.render.model.entity.WitherModel;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.mob.monster.boss.WitherEntity;
+import net.minecraft.resource.Identifier;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)

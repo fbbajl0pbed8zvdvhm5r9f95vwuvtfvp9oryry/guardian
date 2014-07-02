@@ -18,7 +18,7 @@ final class Bootstrap__73665004 extends DispenseItemBehavior {
     public ItemStack dispenseItem(IBlockSource var1, ItemStack var2) {
         World var3 = var1.getWorld();
         BlockPos var4 = var1.getPos().offset(DispenserBlock.getDirection(var1.getBlockMetadata()));
-        Material var5 = var3.getBlock(var4).getMaterial();
+        Material var5 = var3.getBlockState(var4).getBlock().getMaterial();
         int var6 = var3.getBlockMetadata(var4);
         Item var7;
         if (Material.WATER.equals(var5) && var6 == 0) {

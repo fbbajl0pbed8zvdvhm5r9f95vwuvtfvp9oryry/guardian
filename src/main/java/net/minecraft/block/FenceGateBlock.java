@@ -1,7 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
@@ -14,40 +12,45 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Direction__Axis;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class FenceGateBlock extends HorizontalFacingBlock {
-    protected static final List MODEL_VARIANTS = Lists.newArrayList(
-        "closed_south",
-        "closed_west",
-        "closed_north",
-        "closed_east",
-        "open_south",
-        "open_west",
-        "open_north",
-        "open_east",
-        "wall_closed_south",
-        "wall_closed_west",
-        "wall_closed_north",
-        "wall_closed_east",
-        "wall_open_south",
-        "wall_open_west",
-        "wall_open_north",
-        "wall_open_east"
-    );
     private static final BooleanProperty OPEN = BooleanProperty.of("open");
-    private static final BooleanProperty POWERED = BooleanProperty.of("powered");
+    public static final BooleanProperty POWERED = BooleanProperty.of("powered");
+    private static final BooleanProperty IN_WALL = BooleanProperty.of("in_wall");
 
     public FenceGateBlock() {
         super(Material.WOOD);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
+        Direction var4 = (Direction)var1.get(FACING);
+        Direction__Axis var5 = var4.getAxis();
+        if (var5 == Direction__Axis.Z
+                && (
+                    var2.getBlockState(var3.west()).getBlock() == Blocks.COBBLESTONE_WALL
+                        || var2.getBlockState(var3.east()).getBlock() == Blocks.COBBLESTONE_WALL
+                )
+            || var5 == Direction__Axis.X
+                && (
+                    var2.getBlockState(var3.north()).getBlock() == Blocks.COBBLESTONE_WALL
+                        || var2.getBlockState(var3.south()).getBlock() == Blocks.COBBLESTONE_WALL
+                )) {
+            var1 = var1.set(IN_WALL, true);
+        }
+
+        return var1;
+    }
+
     @Override
     public boolean canBePlaced(World var1, BlockPos var2) {
-        return !var1.getBlock(var2.down()).getMaterial().isSolid() ? false : super.canBePlaced(var1, var2);
+        return !var1.getBlockState(var2.down()).getBlock().getMaterial().isSolid() ? false : super.canBePlaced(var1, var2);
     }
 
     @Override
@@ -85,12 +88,6 @@ public class FenceGateBlock extends HorizontalFacingBlock {
     @Override
     public boolean canWalkThrough(WorldView var1, BlockPos var2) {
         return isOpen(var1.getBlockMetadata(var2));
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelVariants(String var1) {
-        return MODEL_VARIANTS;
     }
 
     @Override
@@ -166,7 +163,7 @@ public class FenceGateBlock extends HorizontalFacingBlock {
 
     @Override
     protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, FACING, OPEN, POWERED);
+        return new StateDefinition(this, FACING, OPEN, POWERED, IN_WALL);
     }
 }
 

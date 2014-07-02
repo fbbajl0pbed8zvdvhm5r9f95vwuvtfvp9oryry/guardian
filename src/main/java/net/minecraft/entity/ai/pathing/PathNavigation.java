@@ -18,6 +18,7 @@ public abstract class PathNavigation {
     private int ticks;
     private int lastStuckCheckTime;
     private Vec3d lastStuckCheckPos = new Vec3d(0.0, 0.0, 0.0);
+    private float offset = 1.0F;
     private PathFinder pathFinder;
 
     public PathNavigation(MobEntity var1, World var2) {
@@ -48,6 +49,10 @@ public abstract class PathNavigation {
     public boolean moveTo(double var1, double var3, double var5, double var7) {
         Path var9 = this.findPath(MathHelper.floor(var1), (int)var3, MathHelper.floor(var5));
         return this.moveAlong(var9, var7);
+    }
+
+    public void setOffset(float var1) {
+        this.offset = var1;
     }
 
     public Path findPath(Entity var1) {
@@ -112,7 +117,7 @@ public abstract class PathNavigation {
             }
         }
 
-        float var8 = this.mob.width * this.mob.width;
+        float var8 = this.mob.width * this.mob.width * this.offset;
 
         for (int var4 = this.path.getCurrentIndex(); var4 < var2; var4++) {
             if (var1.squaredDistanceTo(this.path.getPos(this.mob, var4)) < var8) {

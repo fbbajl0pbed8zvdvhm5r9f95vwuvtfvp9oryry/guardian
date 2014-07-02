@@ -26,8 +26,8 @@ public class HoeItem extends Item {
             return false;
         }
 
-        Block var9 = var3.getBlock(var4);
-        if (var5 != Direction.DOWN && var3.getBlock(var4.up()).getMaterial() == Material.AIR && (var9 == Blocks.GRASS || var9 == Blocks.DIRT)) {
+        Block var9 = var3.getBlockState(var4).getBlock();
+        if (var5 != Direction.DOWN && var3.getBlockState(var4.up()).getBlock().getMaterial() == Material.AIR && (var9 == Blocks.GRASS || var9 == Blocks.DIRT)) {
             Block var10 = Blocks.FARMLAND;
             var3.playSound(
                 var4.getX() + 0.5F,

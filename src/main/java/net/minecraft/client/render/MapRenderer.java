@@ -5,7 +5,7 @@ import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.texture.TextureManager;
-import net.minecraft.client.resource.Identifier;
+import net.minecraft.resource.Identifier;
 import net.minecraft.world.map.SavedMapData;
 
 @Environment(EnvType.CLIENT)

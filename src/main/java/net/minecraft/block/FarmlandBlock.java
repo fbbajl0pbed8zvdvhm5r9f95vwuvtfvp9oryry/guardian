@@ -1,7 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
-import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -18,9 +16,6 @@ import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
 public class FarmlandBlock extends Block {
-    private static final List MODEL_VARIANTS = Lists.newArrayList(
-        "moisture0", "moisture1", "moisture2", "moisture3", "moisture4", "moisture5", "moisture6", "moisture7"
-    );
     public static final IntegerProperty MOISTURE = IntegerProperty.of("moisture", 0, 7);
 
     protected FarmlandBlock() {
@@ -43,12 +38,6 @@ public class FarmlandBlock extends Block {
     @Override
     public boolean isCube() {
         return false;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelVariants(String var1) {
-        return MODEL_VARIANTS;
     }
 
     @Override
@@ -81,7 +70,7 @@ public class FarmlandBlock extends Block {
     }
 
     private boolean isUnderCrop(World var1, BlockPos var2) {
-        Block var3 = var1.getBlock(var2.up());
+        Block var3 = var1.getBlockState(var2.up()).getBlock();
         return var3 instanceof WheatBlock || var3 instanceof StemBlock;
     }
 
@@ -89,7 +78,7 @@ public class FarmlandBlock extends Block {
         for (int var3 = -4; var3 <= 4; var3++) {
             for (int var4 = 0; var4 <= 1; var4++) {
                 for (int var5 = -4; var5 <= 4; var5++) {
-                    if (var1.getBlock(var2.add(var3, var4, var5)).getMaterial() == Material.WATER) {
+                    if (var1.getBlockState(var2.add(var3, var4, var5)).getBlock().getMaterial() == Material.WATER) {
                         return true;
                     }
                 }
@@ -102,7 +91,7 @@ public class FarmlandBlock extends Block {
     @Override
     public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
         super.neighborChanged(var1, var2, var3, var4);
-        Material var5 = var1.getBlock(var2.up()).getMaterial();
+        Material var5 = var1.getBlockState(var2.up()).getBlock().getMaterial();
         if (var5.isSolid()) {
             var1.setBlock(var2, Blocks.DIRT);
         }

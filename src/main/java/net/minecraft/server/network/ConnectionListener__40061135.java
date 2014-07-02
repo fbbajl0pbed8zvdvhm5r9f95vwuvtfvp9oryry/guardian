@@ -37,7 +37,7 @@ class ConnectionListener__40061135 extends ChannelInitializer {
             .addLast("decoder", new PacketDecoder(PacketFlow.SERVERBOUND))
             .addLast("prepender", new SizePrepender())
             .addLast("encoder", new PacketEncoder(PacketFlow.CLIENTBOUND));
-        Connection var2 = new Connection(false);
+        Connection var2 = new Connection(PacketFlow.SERVERBOUND);
         ConnectionListener.m_22913510(this.f_87345409).add(var2);
         var1.pipeline().addLast("packet_handler", var2);
         var2.setListener(new RemoteHandshakeNetworkHandler(ConnectionListener.m_77642299(this.f_87345409), var2));

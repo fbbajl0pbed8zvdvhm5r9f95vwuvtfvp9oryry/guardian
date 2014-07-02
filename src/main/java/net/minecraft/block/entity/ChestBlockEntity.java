@@ -237,7 +237,7 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Inventory 
             return false;
         }
 
-        Block var2 = this.world.getBlock(var1);
+        Block var2 = this.world.getBlockState(var1).getBlock();
         return var2 instanceof ChestBlock && ((ChestBlock)var2).type == this.getChestType();
     }
 

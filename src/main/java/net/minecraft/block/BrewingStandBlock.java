@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -26,11 +25,9 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class BrewingStandBlock extends BlockWithBlockEntity {
-    protected static final List MODEL_VARIANTS = Lists.newArrayList(
-        "empty", "bottles_1", "bottles_2", "bottles_3", "bottles_12", "bottles_13", "bottles_23", "bottles_123"
-    );
     public static final BooleanProperty[] HAS_BOTTLE = new BooleanProperty[]{
         BooleanProperty.of("has_bottle_0"), BooleanProperty.of("has_bottle_1"), BooleanProperty.of("has_bottle_2")
     };
@@ -38,6 +35,12 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
 
     public BrewingStandBlock() {
         super(Material.IRON);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
+        return super.resolveVirtualProperties(var1, var2, var3);
     }
 
     @Override
@@ -48,12 +51,6 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
     @Override
     public int getRenderType() {
         return 3;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelVariants(String var1) {
-        return MODEL_VARIANTS;
     }
 
     @Override

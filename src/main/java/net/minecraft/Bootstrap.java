@@ -7,9 +7,12 @@ import net.minecraft.block.FireBlock;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.stat.Stats;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class Bootstrap {
     private static boolean initialized = false;
+    private static final Logger LOGGER = LogManager.getLogger();
 
     public static boolean isInitialized() {
         return initialized;

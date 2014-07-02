@@ -43,7 +43,7 @@ public abstract class GiantTreeFeature extends AbstractTreeFeature {
 
                 for (int var7 = -var6; var7 <= var6 && var4; var7++) {
                     for (int var8 = -var6; var8 <= var6 && var4; var8++) {
-                        if (var2.getY() + var5 < 0 || var2.getY() + var5 >= 256 || !this.canReplace(var1.getBlock(var2.add(var7, var5, var8)))) {
+                        if (var2.getY() + var5 < 0 || var2.getY() + var5 >= 256 || !this.canReplace(var1.getBlockState(var2.add(var7, var5, var8)).getBlock())) {
                             var4 = false;
                         }
                     }
@@ -58,7 +58,7 @@ public abstract class GiantTreeFeature extends AbstractTreeFeature {
 
     private boolean checkAndPlaceDirtUnderneath(BlockPos var1, World var2) {
         BlockPos var3 = var1.down();
-        Block var4 = var2.getBlock(var3);
+        Block var4 = var2.getBlockState(var3).getBlock();
         if ((var4 == Blocks.GRASS || var4 == Blocks.DIRT) && var1.getY() >= 2) {
             var2.setBlockState(var3, Blocks.DIRT.defaultState(), 2);
             var2.setBlockState(var3.east(), Blocks.DIRT.defaultState(), 2);
@@ -86,7 +86,7 @@ public abstract class GiantTreeFeature extends AbstractTreeFeature {
                     || var5 * var5 + var8 * var8 <= var4
                     || var7 * var7 + var6 * var6 <= var4) {
                     BlockPos var9 = var2.add(var5, 0, var6);
-                    Material var10 = var1.getBlock(var9).getMaterial();
+                    Material var10 = var1.getBlockState(var9).getBlock().getMaterial();
                     if (var10 == Material.AIR || var10 == Material.LEAVES) {
                         this.setBlockWithMetadata(var1, var9, Blocks.LEAVES, this.leavesVariant);
                     }
@@ -102,7 +102,7 @@ public abstract class GiantTreeFeature extends AbstractTreeFeature {
             for (int var6 = -var3; var6 <= var3; var6++) {
                 if (var5 * var5 + var6 * var6 <= var4) {
                     BlockPos var7 = var2.add(var5, 0, var6);
-                    Material var8 = var1.getBlock(var7).getMaterial();
+                    Material var8 = var1.getBlockState(var7).getBlock().getMaterial();
                     if (var8 == Material.AIR || var8 == Material.LEAVES) {
                         this.setBlockWithMetadata(var1, var7, Blocks.LEAVES, this.leavesVariant);
                     }

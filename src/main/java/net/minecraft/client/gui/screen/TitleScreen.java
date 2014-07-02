@@ -28,8 +28,8 @@ import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.DemoServerWorld;
 import net.minecraft.text.Formatting;
 import net.minecraft.util.math.MathHelper;
@@ -251,7 +251,7 @@ public class TitleScreen extends Screen implements ConfirmationListener {
 
     private void openRealmsScreen() {
         Session var1 = this.minecraft.getSession();
-        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "14w26c", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "14w27a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             if (var2.clientOutdated()) {
@@ -289,7 +289,7 @@ public class TitleScreen extends Screen implements ConfirmationListener {
     }
 
     private void drawBackgroundBase(int var1, int var2, float var3) {
-        Tesselator var4 = Tesselator.INSTANCE;
+        Tesselator var4 = Tesselator.getInstance();
         GL11.glMatrixMode(5889);
         GL11.glPushMatrix();
         GL11.glLoadIdentity();
@@ -373,7 +373,7 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(770, 771, 1, 0);
         GL11.glColorMask(true, true, true, false);
-        Tesselator var2 = Tesselator.INSTANCE;
+        Tesselator var2 = Tesselator.getInstance();
         var2.begin();
         GlStateManager.disableAlphaTest();
         byte var3 = 3;
@@ -407,7 +407,7 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         this.drawBackgroundImage(var3);
         this.minecraft.getRenderTarget().bindWrite(true);
         GL11.glViewport(0, 0, this.minecraft.width, this.minecraft.height);
-        Tesselator var4 = Tesselator.INSTANCE;
+        Tesselator var4 = Tesselator.getInstance();
         var4.begin();
         float var5 = this.width > this.height ? 120.0F / this.width : 120.0F / this.height;
         float var6 = this.height * var5 / 256.0F;
@@ -427,7 +427,7 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         GlStateManager.disableAlphaTest();
         this.drawBackground(var1, var2, var3);
         GlStateManager.enableAlphaTest();
-        Tesselator var4 = Tesselator.INSTANCE;
+        Tesselator var4 = Tesselator.getInstance();
         short var5 = 274;
         int var6 = this.width / 2 - var5 / 2;
         byte var7 = 30;
@@ -455,7 +455,7 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         GL11.glScalef(var8, var8, var8);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GL11.glPopMatrix();
-        String var9 = "Minecraft 14w26c";
+        String var9 = "Minecraft 14w27a";
         if (this.minecraft.isDemo()) {
             var9 = var9 + " Demo";
         }

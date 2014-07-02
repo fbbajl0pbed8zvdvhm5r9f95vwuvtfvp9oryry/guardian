@@ -3,30 +3,28 @@ package net.minecraft.block;
 import net.minecraft.util.StringSerializable;
 
 public enum SandstoneBlock__Type implements StringSerializable {
-    DEFAULT(0, "default"),
-    CHISELED(1, "chiseled"),
-    SMOOTH(2, "smooth");
+    DEFAULT(0, "sandstone", "default"),
+    CHISELED(1, "chiseled_sandstone", "chiseled"),
+    SMOOTH(2, "smooth_sandstone", "smooth");
 
     private static final SandstoneBlock__Type[] BY_ID = new SandstoneBlock__Type[values().length];
     private final int id;
+    private final String key;
     private final String name;
 
-    SandstoneBlock__Type(int var3, String var4) {
+    SandstoneBlock__Type(int var3, String var4, String var5) {
         this.id = var3;
-        this.name = var4;
+        this.key = var4;
+        this.name = var5;
     }
 
     public int getId() {
         return this.id;
     }
 
-    public String getName() {
-        return this.name;
-    }
-
     @Override
     public String toString() {
-        return this.name;
+        return this.key;
     }
 
     public static SandstoneBlock__Type byId(int var0) {
@@ -39,6 +37,10 @@ public enum SandstoneBlock__Type implements StringSerializable {
 
     @Override
     public String serializeToString() {
+        return this.key;
+    }
+
+    public String getName() {
         return this.name;
     }
 

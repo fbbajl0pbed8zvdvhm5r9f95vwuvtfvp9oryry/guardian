@@ -10,9 +10,9 @@ import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -77,7 +77,7 @@ public abstract class EntityRenderer {
         GL11.glTranslatef((float)var2, (float)var4, (float)var6);
         float var12 = var1.width * 1.4F;
         GL11.glScalef(var12, var12, var12);
-        Tesselator var13 = Tesselator.INSTANCE;
+        Tesselator var13 = Tesselator.getInstance();
         float var14 = 0.5F;
         float var15 = 0.0F;
         float var16 = var1.height / var12;
@@ -145,11 +145,11 @@ public abstract class EntityRenderer {
         double var24 = var2 - var34;
         double var26 = var4 - var14;
         double var28 = var6 - var16;
-        Tesselator var30 = Tesselator.INSTANCE;
+        Tesselator var30 = Tesselator.getInstance();
         var30.begin();
 
         for (BlockPos var32 : BlockPos.iterateRegion(new BlockPos(var18, var20, var22), new BlockPos(var19, var21, var23))) {
-            Block var33 = var10.getBlock(var32.down());
+            Block var33 = var10.getBlockState(var32.down()).getBlock();
             if (var33.getRenderType() != -1 && var10.getRawBrightness(var32) > 3) {
                 this.renderShadowOnBlock(var33, var2, var4, var6, var32, var8, var11, var24, var26, var28);
             }
@@ -168,7 +168,7 @@ public abstract class EntityRenderer {
     private void renderShadowOnBlock(
         Block var1, double var2, double var4, double var6, BlockPos var8, float var9, float var10, double var11, double var13, double var15
     ) {
-        Tesselator var17 = Tesselator.INSTANCE;
+        Tesselator var17 = Tesselator.getInstance();
         if (var1.isCube()) {
             double var18 = (var9 - (var4 - (var8.getY() + var13)) / 2.0) * 0.5 * this.getWorld().getBrightness(var8);
             if (!(var18 < 0.0)) {
@@ -196,7 +196,7 @@ public abstract class EntityRenderer {
 
     public static void renderShape(Box var0, double var1, double var3, double var5) {
         GlStateManager.disableTexture();
-        Tesselator var7 = Tesselator.INSTANCE;
+        Tesselator var7 = Tesselator.getInstance();
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         var7.begin();
         var7.offset(var1, var3, var5);
@@ -236,7 +236,7 @@ public abstract class EntityRenderer {
     }
 
     public static void renderShapeFlat(Box var0) {
-        Tesselator var1 = Tesselator.INSTANCE;
+        Tesselator var1 = Tesselator.getInstance();
         var1.begin();
         var1.vertex(var0.minX, var0.maxY, var0.minZ);
         var1.vertex(var0.maxX, var0.maxY, var0.minZ);
@@ -300,7 +300,7 @@ public abstract class EntityRenderer {
             GlStateManager.disableDepthTest();
             GlStateManager.enableBlend();
             GlStateManager.blendFuncSeparate(770, 771, 1, 0);
-            Tesselator var15 = Tesselator.INSTANCE;
+            Tesselator var15 = Tesselator.getInstance();
             byte var16 = 0;
             if (var2.equals("deadmau5")) {
                 var16 = -10;

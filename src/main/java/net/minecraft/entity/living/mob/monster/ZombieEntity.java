@@ -519,7 +519,7 @@ public class ZombieEntity extends MonsterEntity {
             for (int var3 = (int)this.x - 4; var3 < (int)this.x + 4 && var2 < 14; var3++) {
                 for (int var4 = (int)this.y - 4; var4 < (int)this.y + 4 && var2 < 14; var4++) {
                     for (int var5 = (int)this.z - 4; var5 < (int)this.z + 4 && var2 < 14; var5++) {
-                        Block var6 = this.world.getBlock(new BlockPos(var3, var4, var5));
+                        Block var6 = this.world.getBlockState(new BlockPos(var3, var4, var5)).getBlock();
                         if (var6 == Blocks.IRON_BARS || var6 == Blocks.BED) {
                             if (this.random.nextFloat() < 0.3F) {
                                 var1++;

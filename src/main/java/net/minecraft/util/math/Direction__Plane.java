@@ -1,9 +1,11 @@
 package net.minecraft.util.math;
 
 import com.google.common.base.Predicate;
+import com.google.common.collect.Iterators;
+import java.util.Iterator;
 import java.util.Random;
 
-public enum Direction__Plane implements Predicate {
+public enum Direction__Plane implements Predicate, Iterable {
     HORIZONTAL,
     VERTICAL;
 
@@ -27,6 +29,11 @@ public enum Direction__Plane implements Predicate {
 
     public boolean apply(Direction var1) {
         return var1 != null && var1.getAxis().getPlane() == this;
+    }
+
+    @Override
+    public Iterator iterator() {
+        return Iterators.forArray(this.get());
     }
 }
 

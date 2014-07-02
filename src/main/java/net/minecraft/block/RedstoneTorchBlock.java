@@ -113,7 +113,7 @@ public class RedstoneTorchBlock extends TorchBlock {
                         var1.addParticle(ParticleType.SMOKE_NORMAL, var8, var10, var12, 0.0, 0.0, 0.0);
                     }
 
-                    var1.scheduleTick(var2, var1.getBlock(var2), 160);
+                    var1.scheduleTick(var2, var1.getBlockState(var2).getBlock(), 160);
                 }
             }
         } else if (!var5 && !this.shouldBurnOut(var1, var2, false)) {

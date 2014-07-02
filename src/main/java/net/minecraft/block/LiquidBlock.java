@@ -67,11 +67,11 @@ public abstract class LiquidBlock extends Block {
     }
 
     protected int getLiquidState(World var1, BlockPos var2) {
-        return var1.getBlock(var2).getMaterial() == this.material ? var1.getBlockMetadata(var2) : -1;
+        return var1.getBlockState(var2).getBlock().getMaterial() == this.material ? var1.getBlockMetadata(var2) : -1;
     }
 
     protected int getLiquidDepth(WorldView var1, BlockPos var2) {
-        if (var1.getBlock(var2).getMaterial() != this.material) {
+        if (var1.getBlockState(var2).getBlock().getMaterial() != this.material) {
             return -1;
         }
 
@@ -100,7 +100,7 @@ public abstract class LiquidBlock extends Block {
 
     @Override
     public boolean isFaceSolid(WorldView var1, BlockPos var2, Direction var3) {
-        Material var4 = var1.getBlock(var2).getMaterial();
+        Material var4 = var1.getBlockState(var2).getBlock().getMaterial();
         if (var4 == this.material) {
             return false;
         } else if (var3 == Direction.UP) {
@@ -118,7 +118,7 @@ public abstract class LiquidBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
-        Block var4 = var1.getBlock(var2);
+        Block var4 = var1.getBlockState(var2).getBlock();
         Material var5 = var4.getMaterial();
         if (var5 == this.material) {
             return false;
@@ -135,7 +135,7 @@ public abstract class LiquidBlock extends Block {
         for (int var6 = -1; var6 <= 1; var6++) {
             for (int var7 = -1; var7 <= 1; var7++) {
                 if (var6 != 0 || var7 != 0) {
-                    var4 = var1.getBlock(var2.add(var6, 0, var7));
+                    var4 = var1.getBlockState(var2.add(var6, 0, var7)).getBlock();
                     var5 = var4.getMaterial();
                     if (var5 != this.material && !var4.isOpaque()) {
                         return true;
@@ -166,27 +166,27 @@ public abstract class LiquidBlock extends Block {
         Vec3d var3 = new Vec3d(0.0, 0.0, 0.0);
         int var4 = this.getLiquidDepth(var1, var2);
 
-        for (Direction var8 : Direction__Plane.HORIZONTAL.get()) {
-            BlockPos var9 = var2.offset(var8);
-            int var10 = this.getLiquidDepth(var1, var9);
-            if (var10 < 0) {
-                if (!var1.getBlock(var9).getMaterial().blocksMovement()) {
-                    var10 = this.getLiquidDepth(var1, var9.down());
-                    if (var10 >= 0) {
-                        int var11 = var10 - (var4 - 8);
-                        var3 = var3.add((var9.getX() - var2.getX()) * var11, (var9.getY() - var2.getY()) * var11, (var9.getZ() - var2.getZ()) * var11);
+        for (Direction var6 : Direction__Plane.HORIZONTAL) {
+            BlockPos var7 = var2.offset(var6);
+            int var8 = this.getLiquidDepth(var1, var7);
+            if (var8 < 0) {
+                if (!var1.getBlockState(var7).getBlock().getMaterial().blocksMovement()) {
+                    var8 = this.getLiquidDepth(var1, var7.down());
+                    if (var8 >= 0) {
+                        int var9 = var8 - (var4 - 8);
+                        var3 = var3.add((var7.getX() - var2.getX()) * var9, (var7.getY() - var2.getY()) * var9, (var7.getZ() - var2.getZ()) * var9);
                     }
                 }
-            } else if (var10 >= 0) {
-                int var18 = var10 - var4;
-                var3 = var3.add((var9.getX() - var2.getX()) * var18, (var9.getY() - var2.getY()) * var18, (var9.getZ() - var2.getZ()) * var18);
+            } else if (var8 >= 0) {
+                int var14 = var8 - var4;
+                var3 = var3.add((var7.getX() - var2.getX()) * var14, (var7.getY() - var2.getY()) * var14, (var7.getZ() - var2.getZ()) * var14);
             }
         }
 
         if (var1.getBlockMetadata(var2) >= 8) {
-            for (Direction var15 : Direction__Plane.HORIZONTAL.get()) {
-                BlockPos var16 = var2.offset(var15);
-                if (this.isFaceSolid(var1, var16, var15) || this.isFaceSolid(var1, var16.up(), var15)) {
+            for (Direction var11 : Direction__Plane.HORIZONTAL) {
+                BlockPos var12 = var2.offset(var11);
+                if (this.isFaceSolid(var1, var12, var11) || this.isFaceSolid(var1, var12.up(), var11)) {
                     var3 = var3.normalize().add(0.0, -6.0, 0.0);
                     break;
                 }
@@ -250,7 +250,9 @@ public abstract class LiquidBlock extends Block {
             }
         }
 
-        if (this.material == Material.LAVA && var1.getBlock(var2.up()).getMaterial() == Material.AIR && !var1.getBlock(var2.up()).isSolidRender()) {
+        if (this.material == Material.LAVA
+            && var1.getBlockState(var2.up()).getBlock().getMaterial() == Material.AIR
+            && !var1.getBlockState(var2.up()).getBlock().isSolidRender()) {
             if (var4.nextInt(100) == 0) {
                 double var19 = var5 + var4.nextFloat();
                 double var13 = var7 + this.maxY;
@@ -265,7 +267,7 @@ public abstract class LiquidBlock extends Block {
         }
 
         if (var4.nextInt(10) == 0 && World.hasSolidTop(var1, var2.down())) {
-            Material var20 = var1.getBlock(var2.down(2)).getMaterial();
+            Material var20 = var1.getBlockState(var2.down(2)).getBlock().getMaterial();
             if (!var20.blocksMovement() && !var20.isLiquid()) {
                 double var12 = var5 + var4.nextFloat();
                 double var14 = var7 - 1.05;
@@ -300,7 +302,7 @@ public abstract class LiquidBlock extends Block {
             boolean var4 = false;
 
             for (Direction var8 : Direction.values()) {
-                if (var8 != Direction.DOWN && var1.getBlock(var2.offset(var8)).getMaterial() == Material.WATER) {
+                if (var8 != Direction.DOWN && var1.getBlockState(var2.offset(var8)).getBlock().getMaterial() == Material.WATER) {
                     var4 = true;
                     break;
                 }

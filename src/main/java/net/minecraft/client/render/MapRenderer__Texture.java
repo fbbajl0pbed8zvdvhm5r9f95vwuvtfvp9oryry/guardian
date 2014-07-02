@@ -6,7 +6,7 @@ import net.minecraft.block.material.MapColor;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.resource.Identifier;
+import net.minecraft.resource.Identifier;
 import net.minecraft.world.map.SavedMapData;
 import net.minecraft.world.map.SavedMapData__Decoration;
 import org.lwjgl.opengl.GL11;
@@ -46,7 +46,7 @@ class MapRenderer__Texture {
     private void draw(boolean var1) {
         byte var2 = 0;
         byte var3 = 0;
-        Tesselator var4 = Tesselator.INSTANCE;
+        Tesselator var4 = Tesselator.getInstance();
         float var5 = 0.0F;
         MapRenderer.getTextureManager(this.renderer).bind(this.currentTexture);
         GlStateManager.enableBlend();

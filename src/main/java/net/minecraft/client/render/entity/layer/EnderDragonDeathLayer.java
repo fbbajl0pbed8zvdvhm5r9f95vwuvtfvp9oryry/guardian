@@ -12,7 +12,7 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public class EnderDragonDeathLayer implements EntityRenderLayer {
     public void render(EnderDragonEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        Tesselator var9 = Tesselator.INSTANCE;
+        Tesselator var9 = Tesselator.getInstance();
         if (var1.ticksSinceDeath > 0) {
             Lighting.turnOff();
             float var10 = (var1.ticksSinceDeath + var4) / 200.0F;

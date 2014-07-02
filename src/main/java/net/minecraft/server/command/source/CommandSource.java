@@ -21,5 +21,7 @@ public interface CommandSource {
     Entity asEntity();
 
     boolean sendCommandSuccessToOps();
+
+    void addResult(CommandResults__Type commandResults__Type, int i);
 }
 

@@ -1,9 +1,5 @@
 package net.minecraft.item;
 
-import com.google.common.collect.Lists;
-import java.util.List;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
@@ -19,12 +15,6 @@ public class BowItem extends Item {
         this.maxStackSize = 1;
         this.setMaxDamage(384);
         this.setCreativeModeTab(CreativeModeTab.COMBAT);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelDefinitions() {
-        return Lists.newArrayList("bow", "bow_pulling_0", "bow_pulling_1", "bow_pulling_2");
     }
 
     @Override

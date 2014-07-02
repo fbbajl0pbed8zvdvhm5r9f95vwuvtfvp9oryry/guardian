@@ -250,7 +250,7 @@ public class BoatEntity extends Entity {
                 for (int var38 = 0; var38 < 2; var38++) {
                     int var12 = MathHelper.floor(this.y) + var38;
                     BlockPos var41 = new BlockPos(var33, var12, var34);
-                    Block var14 = this.world.getBlock(var41);
+                    Block var14 = this.world.getBlockState(var41).getBlock();
                     if (var14 == Blocks.SNOW_LAYER) {
                         this.world.removeBlock(var41);
                         this.collidingHorizontally = false;
@@ -405,7 +405,7 @@ public class BoatEntity extends Entity {
 
                 this.fallDistance = 0.0F;
             }
-        } else if (this.world.getBlock(new BlockPos(this).down()).getMaterial() != Material.WATER && var1 < 0.0) {
+        } else if (this.world.getBlockState(new BlockPos(this).down()).getBlock().getMaterial() != Material.WATER && var1 < 0.0) {
             this.fallDistance = (float)(this.fallDistance - var1);
         }
     }

@@ -1,35 +1,27 @@
 package net.minecraft.world.gen.feature;
 
+import com.google.common.base.Predicate;
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.predicate.BlockStatePredicate;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class VeinFeature extends Feature {
-    private final Block block;
-    private final int metadata;
+    private final BlockState state;
     private final int size;
-    private final Block replaceable;
+    private final Predicate replaceable;
 
-    public VeinFeature(Block var1, int var2) {
-        this(var1, 0, var2, Blocks.STONE);
+    public VeinFeature(BlockState var1, int var2) {
+        this(var1, var2, BlockStatePredicate.of(Blocks.STONE));
     }
 
-    public VeinFeature(Block var1, int var2, int var3) {
-        this(var1, var2, var3, Blocks.STONE);
-    }
-
-    public VeinFeature(Block var1, int var2, Block var3) {
-        this(var1, 0, var2, var3);
-    }
-
-    public VeinFeature(Block var1, int var2, int var3, Block var4) {
-        this.block = var1;
-        this.metadata = var2;
-        this.size = var3;
-        this.replaceable = var4;
+    public VeinFeature(BlockState var1, int var2, Predicate var3) {
+        this.state = var1;
+        this.size = var2;
+        this.replaceable = var3;
     }
 
     @Override
@@ -66,8 +58,8 @@ public class VeinFeature extends Feature {
                                 double var43 = (var42 + 0.5 - var22) / (var26 / 2.0);
                                 if (var37 * var37 + var40 * var40 + var43 * var43 < 1.0) {
                                     BlockPos var45 = new BlockPos(var36, var39, var42);
-                                    if (var1.getBlock(var45) == this.replaceable) {
-                                        var1.setBlockWithMetadata(var45, this.block, this.metadata, 2);
+                                    if (this.replaceable.apply(var1.getBlockState(var45))) {
+                                        var1.setBlockState(var45, this.state, 2);
                                     }
                                 }
                             }

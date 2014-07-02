@@ -29,11 +29,11 @@ public class SugarCaneBlock extends Block {
 
     @Override
     public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        if (var1.getBlock(var2.down()) == Blocks.REEDS || this.canSurviveOrBreak(var1, var2, var3)) {
+        if (var1.getBlockState(var2.down()).getBlock() == Blocks.REEDS || this.canSurviveOrBreak(var1, var2, var3)) {
             if (var1.isAir(var2.up())) {
                 int var5 = 1;
 
-                while (var1.getBlock(var2.down(var5)) == this) {
+                while (var1.getBlockState(var2.down(var5)).getBlock() == this) {
                     var5++;
                 }
 
@@ -52,7 +52,7 @@ public class SugarCaneBlock extends Block {
 
     @Override
     public boolean canBePlaced(World var1, BlockPos var2) {
-        Block var3 = var1.getBlock(var2.down());
+        Block var3 = var1.getBlockState(var2.down()).getBlock();
         if (var3 == this) {
             return true;
         }
@@ -61,8 +61,8 @@ public class SugarCaneBlock extends Block {
             return false;
         }
 
-        for (Direction var7 : Direction__Plane.HORIZONTAL.get()) {
-            if (var1.getBlock(var2.offset(var7).down()).getMaterial() == Material.WATER) {
+        for (Direction var5 : Direction__Plane.HORIZONTAL) {
+            if (var1.getBlockState(var2.offset(var5).down()).getBlock().getMaterial() == Material.WATER) {
                 return true;
             }
         }

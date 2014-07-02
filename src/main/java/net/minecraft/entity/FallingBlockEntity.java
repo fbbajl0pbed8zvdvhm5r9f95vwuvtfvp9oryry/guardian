@@ -14,6 +14,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -78,7 +79,7 @@ public class FallingBlockEntity extends Entity {
             this.lastZ = this.z;
             if (this.fallingTicks++ == 0) {
                 BlockPos var1 = new BlockPos(this);
-                if (this.world.getBlock(var1) == this.block) {
+                if (this.world.getBlockState(var1).getBlock() == this.block) {
                     this.world.removeBlock(var1);
                 } else if (!this.world.isClient) {
                     this.remove();
@@ -97,7 +98,7 @@ public class FallingBlockEntity extends Entity {
                     this.velocityX *= 0.7F;
                     this.velocityZ *= 0.7F;
                     this.velocityY *= -0.5;
-                    if (this.world.getBlock(var7) != Blocks.MOVING_BLOCK) {
+                    if (this.world.getBlockState(var7).getBlock() != Blocks.MOVING_BLOCK) {
                         this.remove();
                         if (!this.brokeAnvil
                             && this.world.canPlace(this.block, var7, true, Direction.UP, null, null)
@@ -167,8 +168,8 @@ public class FallingBlockEntity extends Entity {
 
     @Override
     protected void writeCustomNbt(NbtCompound var1) {
-        String var2 = Block.REGISTRY.getKey(this.block);
-        var1.putString("Block", var2 == null ? "" : var2);
+        Identifier var2 = (Identifier)Block.REGISTRY.getKey(this.block);
+        var1.putString("Block", var2 == null ? "" : var2.toString());
         var1.putByte("Data", (byte)this.metadata);
         var1.putByte("Time", (byte)this.fallingTicks);
         var1.putBoolean("DropItem", this.dropping);

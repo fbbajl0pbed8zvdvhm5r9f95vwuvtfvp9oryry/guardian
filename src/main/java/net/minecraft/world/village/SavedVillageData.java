@@ -189,7 +189,7 @@ public class SavedVillageData extends SavedData {
     }
 
     private boolean isWoodenDoor(BlockPos var1) {
-        return this.world.getBlock(var1) == Blocks.WOODEN_DOOR;
+        return this.world.getBlockState(var1).getBlock() == Blocks.WOODEN_DOOR;
     }
 
     @Override

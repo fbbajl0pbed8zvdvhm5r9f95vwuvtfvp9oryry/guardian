@@ -1,5 +1,7 @@
 package net.minecraft.entity.living.mob.monster;
 
+import com.google.common.collect.Sets;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -30,7 +32,7 @@ public class EndermanEntity extends MonsterEntity {
     private static final UUID ATTACK_SPEED_BOOST_UUID = UUID.fromString("020E0DFB-87AE-4653-9556-831010E291A0");
     private static final AttributeModifier ATTACK_SPEED_BOOST = new AttributeModifier(ATTACK_SPEED_BOOST_UUID, "Attacking speed boost", 0.15F, 0)
         .setSerialized(false);
-    private static final boolean[] HOLDABLE_BLOCKS = new boolean[256];
+    private static final Set HOLDABLE_BLOCKS = Sets.newIdentityHashSet();
     private boolean attackedByPlayer;
     private int endermiteCount = 0;
 
@@ -184,7 +186,7 @@ public class EndermanEntity extends MonsterEntity {
 
             while (!var15 && var14.getY() > 0) {
                 BlockPos var16 = var14.down();
-                Block var17 = this.world.getBlock(var16);
+                Block var17 = this.world.getBlockState(var16).getBlock();
                 if (var17.getMaterial().blocksMovement()) {
                     var15 = true;
                 } else {
@@ -324,20 +326,20 @@ public class EndermanEntity extends MonsterEntity {
     }
 
     static {
-        HOLDABLE_BLOCKS[Block.getId(Blocks.GRASS)] = true;
-        HOLDABLE_BLOCKS[Block.getId(Blocks.DIRT)] = true;
-        HOLDABLE_BLOCKS[Block.getId(Blocks.SAND)] = true;
-        HOLDABLE_BLOCKS[Block.getId(Blocks.GRAVEL)] = true;
-        HOLDABLE_BLOCKS[Block.getId(Blocks.YELLOW_FLOWER)] = true;
-        HOLDABLE_BLOCKS[Block.getId(Blocks.RED_FLOWER)] = true;
-        HOLDABLE_BLOCKS[Block.getId(Blocks.BROWN_MUSHROOM)] = true;
-        HOLDABLE_BLOCKS[Block.getId(Blocks.RED_MUSHROOM)] = true;
-        HOLDABLE_BLOCKS[Block.getId(Blocks.TNT)] = true;
-        HOLDABLE_BLOCKS[Block.getId(Blocks.CACTUS)] = true;
-        HOLDABLE_BLOCKS[Block.getId(Blocks.CLAY)] = true;
-        HOLDABLE_BLOCKS[Block.getId(Blocks.PUMPKIN)] = true;
-        HOLDABLE_BLOCKS[Block.getId(Blocks.MELON_BLOCK)] = true;
-        HOLDABLE_BLOCKS[Block.getId(Blocks.MYCELIUM)] = true;
+        HOLDABLE_BLOCKS.add(Blocks.GRASS);
+        HOLDABLE_BLOCKS.add(Blocks.DIRT);
+        HOLDABLE_BLOCKS.add(Blocks.SAND);
+        HOLDABLE_BLOCKS.add(Blocks.GRAVEL);
+        HOLDABLE_BLOCKS.add(Blocks.YELLOW_FLOWER);
+        HOLDABLE_BLOCKS.add(Blocks.RED_FLOWER);
+        HOLDABLE_BLOCKS.add(Blocks.BROWN_MUSHROOM);
+        HOLDABLE_BLOCKS.add(Blocks.RED_MUSHROOM);
+        HOLDABLE_BLOCKS.add(Blocks.TNT);
+        HOLDABLE_BLOCKS.add(Blocks.CACTUS);
+        HOLDABLE_BLOCKS.add(Blocks.CLAY);
+        HOLDABLE_BLOCKS.add(Blocks.PUMPKIN);
+        HOLDABLE_BLOCKS.add(Blocks.MELON_BLOCK);
+        HOLDABLE_BLOCKS.add(Blocks.MYCELIUM);
     }
 }
 

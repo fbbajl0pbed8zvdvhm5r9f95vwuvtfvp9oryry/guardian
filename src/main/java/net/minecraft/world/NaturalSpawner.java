@@ -67,7 +67,7 @@ public final class NaturalSpawner {
                         int var17 = var16.getX();
                         int var18 = var16.getY();
                         int var19 = var16.getZ();
-                        Block var20 = var1.getBlock(var16);
+                        Block var20 = var1.getBlockState(var16).getBlock();
                         if (!var20.isSolid()) {
                             int var21 = 0;
 
@@ -144,15 +144,20 @@ public final class NaturalSpawner {
             return false;
         }
 
-        Block var3 = var1.getBlock(var2);
+        Block var3 = var1.getBlockState(var2).getBlock();
         if (var0 == MobEntity__SpawnEnvironment.IN_WATER) {
-            return var3.getMaterial().isLiquid() && var1.getBlock(var2.down()).getMaterial().isLiquid() && !var1.getBlock(var2.up()).isSolid();
+            return var3.getMaterial().isLiquid()
+                && var1.getBlockState(var2.down()).getBlock().getMaterial().isLiquid()
+                && !var1.getBlockState(var2.up()).getBlock().isSolid();
         }
 
         BlockPos var4 = var2.down();
         return !World.hasSolidTop(var1, var4)
             ? false
-            : var1.getBlock(var4) != Blocks.BEDROCK && !var3.isSolid() && !var3.getMaterial().isLiquid() && !var1.getBlock(var2.up()).isSolid();
+            : var1.getBlockState(var4).getBlock() != Blocks.BEDROCK
+                && !var3.isSolid()
+                && !var3.getMaterial().isLiquid()
+                && !var1.getBlockState(var2.up()).getBlock().isSolid();
     }
 
     public static void populateChunk(World var0, Biome var1, int var2, int var3, int var4, int var5, Random var6) {

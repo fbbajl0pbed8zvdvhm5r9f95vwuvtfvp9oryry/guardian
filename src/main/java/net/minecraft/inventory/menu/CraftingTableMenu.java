@@ -63,7 +63,7 @@ public class CraftingTableMenu extends InventoryMenu {
 
     @Override
     public boolean isValid(PlayerEntity var1) {
-        return this.world.getBlock(this.pos) != Blocks.CRAFTING_TABLE
+        return this.world.getBlockState(this.pos).getBlock() != Blocks.CRAFTING_TABLE
             ? false
             : !(var1.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
     }

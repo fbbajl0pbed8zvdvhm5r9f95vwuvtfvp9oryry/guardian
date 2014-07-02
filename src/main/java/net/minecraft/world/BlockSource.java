@@ -40,7 +40,7 @@ public class BlockSource implements IBlockSource {
 
     @Override
     public Block getBlock() {
-        return this.world.getBlock(this.pos);
+        return this.world.getBlockState(this.pos).getBlock();
     }
 
     @Override

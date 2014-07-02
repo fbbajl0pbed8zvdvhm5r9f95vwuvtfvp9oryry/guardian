@@ -25,7 +25,6 @@ import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.WorldRenderer;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.client.resource.manager.ResourceReloadListener;
 import net.minecraft.client.util.SmoothUtil;
@@ -43,6 +42,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -463,7 +463,7 @@ public class GameRenderer implements ResourceReloadListener {
             GL11.glTranslatef(0.0F, 0.3F, 0.0F);
             if (!this.minecraft.options.debugCamera) {
                 BlockPos var30 = new BlockPos(var2);
-                Block var11 = this.minecraft.world.getBlock(var30);
+                Block var11 = this.minecraft.world.getBlockState(var30).getBlock();
                 if (var11 == Blocks.BED) {
                     int var32 = this.minecraft.world.getBlockMetadata(var30);
                     int var33 = var32 & 3;
@@ -913,7 +913,7 @@ public class GameRenderer implements ResourceReloadListener {
             ItemStack var3 = ((PlayerEntity)var1).getItemInHand();
             if (this.minecraft.crosshairTarget != null && this.minecraft.crosshairTarget.type == HitResult__Type.BLOCK) {
                 BlockPos var4 = this.minecraft.crosshairTarget.getPos();
-                Block var5 = this.minecraft.world.getBlock(var4);
+                Block var5 = this.minecraft.world.getBlockState(var4).getBlock();
                 if (this.minecraft.interactionManager.getGameMode() == WorldSettings__GameMode.SPECTATOR) {
                     var2 = var5.hasBlockEntity() && this.minecraft.world.getBlockEntity(var4) instanceof Inventory;
                 } else {
@@ -1056,7 +1056,7 @@ public class GameRenderer implements ResourceReloadListener {
         this.minecraft.profiler.swap("destroyProgress");
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(770, 1, 1, 0);
-        var6.renderMiningProgress(Tesselator.INSTANCE, var5, var2);
+        var6.renderMiningProgress(Tesselator.getInstance(), var5, var2);
         GlStateManager.disableBlend();
         if (!this.debugCamera) {
             this.enableLightMap();
@@ -1163,7 +1163,7 @@ public class GameRenderer implements ResourceReloadListener {
                     var4.add(this.random.nextInt(var5) - this.random.nextInt(var5), 0, this.random.nextInt(var5) - this.random.nextInt(var5))
                 );
                 Biome var16 = var3.getBiome(var15);
-                Block var17 = var3.getBlock(var15.down());
+                Block var17 = var3.getBlockState(var15.down()).getBlock();
                 if (var15.getY() <= var4.getY() + var5 && var15.getY() >= var4.getY() - var5 && var16.isRainy() && var16.getTemperature(var15) >= 0.15F) {
                     float var18 = this.random.nextFloat();
                     float var19 = this.random.nextFloat();
@@ -1209,7 +1209,7 @@ public class GameRenderer implements ResourceReloadListener {
             int var5 = MathHelper.floor(var3.x);
             int var6 = MathHelper.floor(var3.y);
             int var7 = MathHelper.floor(var3.z);
-            Tesselator var8 = Tesselator.INSTANCE;
+            Tesselator var8 = Tesselator.getInstance();
             GlStateManager.disableCull();
             GL11.glNormal3f(0.0F, 1.0F, 0.0F);
             GlStateManager.enableBlend();

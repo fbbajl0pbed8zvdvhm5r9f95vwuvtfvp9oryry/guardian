@@ -1,6 +1,7 @@
 package net.minecraft.block.entity;
 
 import net.minecraft.entity.Entity;
+import net.minecraft.server.command.source.CommandResults__Type;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
@@ -49,6 +50,10 @@ class SignBlockEntity__54078955 implements CommandSource {
     @Override
     public boolean sendCommandSuccessToOps() {
         return false;
+    }
+
+    @Override
+    public void addResult(CommandResults__Type var1, int var2) {
     }
 }
 

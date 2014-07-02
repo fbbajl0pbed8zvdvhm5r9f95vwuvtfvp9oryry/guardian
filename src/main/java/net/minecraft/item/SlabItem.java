@@ -81,7 +81,7 @@ public class SlabItem extends BlockItem {
     @Override
     public boolean onPlace(World var1, BlockPos var2, Direction var3, PlayerEntity var4, ItemStack var5) {
         BlockPos var6 = var2;
-        Block var7 = var1.getBlock(var2);
+        Block var7 = var1.getBlockState(var2).getBlock();
         int var8 = var1.getBlockMetadata(var2);
         int var9 = var8 & 7;
         boolean var10 = (var8 & 8) != 0;
@@ -90,7 +90,7 @@ public class SlabItem extends BlockItem {
         }
 
         var2 = var2.offset(var3);
-        Block var11 = var1.getBlock(var2);
+        Block var11 = var1.getBlockState(var2).getBlock();
         int var12 = var1.getBlockMetadata(var2);
         var9 = var12 & 7;
         return var11 == this.singleSlab && var9 == var5.getMetadata() ? true : super.onPlace(var1, var6, var3, var4, var5);

@@ -33,8 +33,8 @@ class EndermanEntity__PickUpBlockGoal extends Goal {
         int var4 = MathHelper.floor(this.enderman.y + var1.nextDouble() * 3.0);
         int var5 = MathHelper.floor(this.enderman.z - 2.0 + var1.nextDouble() * 4.0);
         BlockPos var6 = new BlockPos(var3, var4, var5);
-        Block var7 = var2.getBlock(var6);
-        if (EndermanEntity.m_88080007()[Block.getId(var7)]) {
+        Block var7 = var2.getBlockState(var6).getBlock();
+        if (EndermanEntity.m_88080007().contains(var7)) {
             this.enderman.setCarriedBlock(var7);
             this.enderman.setCarriedBlockMetadata(var2.getBlockMetadata(var6));
             var2.setBlock(var6, Blocks.AIR);

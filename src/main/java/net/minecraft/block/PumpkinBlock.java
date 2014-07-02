@@ -1,9 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
-import java.util.List;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.pattern.BlockPattern;
 import net.minecraft.block.pattern.BlockPatternBuilder;
@@ -22,7 +18,6 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class PumpkinBlock extends HorizontalFacingBlock {
-    private static final List MODEL_VARIANTS = Lists.newArrayList("north", "south", "west", "east");
     private BlockPattern snowGolemBodyPattern;
     private BlockPattern snowGolemPattern;
     private BlockPattern ironGolemBodyPattern;
@@ -34,12 +29,6 @@ public class PumpkinBlock extends HorizontalFacingBlock {
         this.setTicksRandomly(true);
         this.lit = var1;
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelVariants(String var1) {
-        return MODEL_VARIANTS;
     }
 
     @Override
@@ -118,7 +107,7 @@ public class PumpkinBlock extends HorizontalFacingBlock {
 
     @Override
     public boolean canBePlaced(World var1, BlockPos var2) {
-        return var1.getBlock(var2).material.isReplaceable() && World.hasSolidTop(var1, var2.down());
+        return var1.getBlockState(var2).getBlock().material.isReplaceable() && World.hasSolidTop(var1, var2.down());
     }
 
     @Override

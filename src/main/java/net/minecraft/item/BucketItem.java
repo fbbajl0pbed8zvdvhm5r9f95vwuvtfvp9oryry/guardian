@@ -39,7 +39,7 @@ public class BucketItem extends Item {
                     return var1;
                 }
 
-                Material var7 = var2.getBlock(var6).getMaterial();
+                Material var7 = var2.getBlockState(var6).getBlock().getMaterial();
                 int var8 = var2.getBlockMetadata(var6);
                 if (var7 == Material.WATER && var8 == 0) {
                     var2.removeBlock(var6);
@@ -93,7 +93,7 @@ public class BucketItem extends Item {
             return false;
         }
 
-        Material var3 = var1.getBlock(var2).getMaterial();
+        Material var3 = var1.getBlockState(var2).getBlock().getMaterial();
         boolean var4 = !var3.isSolid();
         if (!var1.isAir(var2) && !var4) {
             return false;

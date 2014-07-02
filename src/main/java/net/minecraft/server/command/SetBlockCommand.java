@@ -10,6 +10,7 @@ import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.SnbtParser;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
+import net.minecraft.server.command.source.CommandResults__Type;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -36,6 +37,7 @@ public class SetBlockCommand extends AbstractCommand {
             throw new IncorrectUsageException("commands.setblock.usage");
         }
 
+        var1.addResult(CommandResults__Type.AFFECTED_BLOCKS, 0);
         BlockPos var3 = parseBlockPos(var1, var2, 0, false);
         Block var4 = AbstractCommand.parseBlock(var1, var2[3]);
         int var5 = 0;
@@ -96,6 +98,7 @@ public class SetBlockCommand extends AbstractCommand {
             }
         }
 
+        var1.addResult(CommandResults__Type.AFFECTED_BLOCKS, 1);
         sendSuccess(var1, this, "commands.setblock.success");
     }
 

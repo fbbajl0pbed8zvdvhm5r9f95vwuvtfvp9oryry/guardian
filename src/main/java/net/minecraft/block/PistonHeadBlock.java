@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -20,9 +19,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class PistonHeadBlock extends Block {
-    private static final List MODEL_VARIANTS = Lists.newArrayList(
-        "down", "up", "north", "south", "west", "east", "sticky_down", "sticky_up", "sticky_north", "sticky_south", "sticky_west", "sticky_east"
-    );
     public static final DirectionProperty FACING = DirectionProperty.of("facing");
     public static final EnumProperty TYPE = EnumProperty.of("type", PistonHeadBlock__Type.class);
 
@@ -38,7 +34,7 @@ public class PistonHeadBlock extends Block {
             Direction var5 = (Direction)var3.get(FACING);
             if (var5 != null) {
                 BlockPos var6 = var2.offset(var5.getOpposite());
-                Block var7 = var1.getBlock(var6);
+                Block var7 = var1.getBlockState(var6).getBlock();
                 if (var7 == Blocks.PISTON || var7 == Blocks.STICKY_PISTON) {
                     var1.removeBlock(var6);
                 }
@@ -58,12 +54,6 @@ public class PistonHeadBlock extends Block {
             var5.getBlock().dropItems(var1, var2, var5, 0);
             var1.removeBlock(var2);
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelVariants(String var1) {
-        return MODEL_VARIANTS;
     }
 
     @Override
@@ -183,16 +173,16 @@ public class PistonHeadBlock extends Block {
         return var1 > 5 ? null : Direction.byId(var1);
     }
 
-    @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(FACING, getFacing(var1)).set(TYPE, (var1 & 8) > 0 ? PistonHeadBlock__Type.STICKY : PistonHeadBlock__Type.DEFAULT);
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public Item getPickItem(World var1, BlockPos var2) {
         int var3 = var1.getBlockMetadata(var2);
         return (var3 & 8) != 0 ? Item.byBlock(Blocks.STICKY_PISTON) : Item.byBlock(Blocks.PISTON);
+    }
+
+    @Override
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(FACING, getFacing(var1)).set(TYPE, (var1 & 8) > 0 ? PistonHeadBlock__Type.STICKY : PistonHeadBlock__Type.DEFAULT);
     }
 
     @Override

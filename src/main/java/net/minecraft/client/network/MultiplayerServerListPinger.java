@@ -3,6 +3,7 @@ package net.minecraft.client.network;
 import com.google.common.base.Splitter;
 import com.google.common.collect.Lists;
 import io.netty.bootstrap.Bootstrap;
+import io.netty.channel.EventLoopGroup;
 import io.netty.channel.socket.nio.NioSocketChannel;
 import java.net.InetAddress;
 import java.util.Collections;
@@ -35,7 +36,7 @@ public class MultiplayerServerListPinger {
         var3.setListener(new MultiplayerServerListPinger__64990657(this, var1, var3));
 
         try {
-            var3.send(new HandshakeC2SPacket(25, var2.getAddress(), var2.getPort(), NetworkProtocol.STATUS));
+            var3.send(new HandshakeC2SPacket(26, var2.getAddress(), var2.getPort(), NetworkProtocol.STATUS));
             var3.send(new ServerStatusC2SPacket());
         } catch (Throwable var5) {
             LOGGER.error(var5);
@@ -45,7 +46,7 @@ public class MultiplayerServerListPinger {
     private void ping(ServerListEntry var1) {
         ServerAddress var2 = ServerAddress.parse(var1.ip);
         new Bootstrap()
-            .group(Connection.NETWORK_GROUP)
+            .group((EventLoopGroup)Connection.NETWORK_GROUP.get())
             .handler(new MultiplayerServerListPinger__14188739(this, var2, var1))
             .channel(NioSocketChannel.class)
             .connect(var2.getAddress(), var2.getPort());

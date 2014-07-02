@@ -2,8 +2,8 @@ package net.minecraft.client.sound.instance;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.mob.monster.GuardianEntity;
+import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class GuardianAttackSoundInstance extends AbstractTickableSoundInstance {

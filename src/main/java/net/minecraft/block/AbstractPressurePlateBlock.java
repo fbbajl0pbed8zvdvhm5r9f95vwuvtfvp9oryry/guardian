@@ -1,10 +1,6 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
-import java.util.List;
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
@@ -16,8 +12,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public abstract class AbstractPressurePlateBlock extends Block {
-    private static final List MODEL_VARIANTS = Lists.newArrayList("up", "down");
-
     protected AbstractPressurePlateBlock(Material var1) {
         super(var1);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
@@ -59,12 +53,6 @@ public abstract class AbstractPressurePlateBlock extends Block {
         return false;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelVariants(String var1) {
-        return MODEL_VARIANTS;
-    }
-
     @Override
     public boolean canWalkThrough(WorldView var1, BlockPos var2) {
         return true;
@@ -73,13 +61,13 @@ public abstract class AbstractPressurePlateBlock extends Block {
     @Override
     public boolean canBePlaced(World var1, BlockPos var2) {
         BlockPos var3 = var2.down();
-        return World.hasSolidTop(var1, var3) || FenceBlock.isFence(var1.getBlock(var3));
+        return World.hasSolidTop(var1, var3) || FenceBlock.isFence(var1.getBlockState(var3).getBlock());
     }
 
     @Override
     public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
         BlockPos var5 = var2.down();
-        if (!World.hasSolidTop(var1, var5) && !FenceBlock.isFence(var1.getBlock(var5))) {
+        if (!World.hasSolidTop(var1, var5) && !FenceBlock.isFence(var1.getBlockState(var5).getBlock())) {
             this.dropItems(var1, var2, var3, 0);
             var1.removeBlock(var2);
         }

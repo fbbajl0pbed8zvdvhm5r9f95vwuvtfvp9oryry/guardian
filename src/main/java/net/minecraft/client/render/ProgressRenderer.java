@@ -109,7 +109,7 @@ public class ProgressRenderer implements ProgressListener {
                     GL11.glClear(16640);
                 }
 
-                Tesselator var8 = Tesselator.INSTANCE;
+                Tesselator var8 = Tesselator.getInstance();
                 this.minecraft.getTextureManager().bind(GuiElement.BACKGROUND_LOCATION);
                 float var9 = 32.0F;
                 var8.begin();

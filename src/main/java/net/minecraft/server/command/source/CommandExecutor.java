@@ -23,6 +23,7 @@ public abstract class CommandExecutor implements CommandSource {
     private Text lastOutput = null;
     private String command = "";
     private String name = "@";
+    private final CommandResults results = new CommandResults();
 
     public int getSuccessCount() {
         return this.successCount;
@@ -40,6 +41,8 @@ public abstract class CommandExecutor implements CommandSource {
         if (this.lastOutput != null && this.trackOutput) {
             var1.putString("LastOutput", Text__Serializer.toJson(this.lastOutput));
         }
+
+        this.results.writeNbt(var1);
     }
 
     public void readNbt(NbtCompound var1) {
@@ -56,6 +59,8 @@ public abstract class CommandExecutor implements CommandSource {
         if (var1.contains("LastOutput", 8) && this.trackOutput) {
             this.lastOutput = Text__Serializer.fromJson(var1.getString("LastOutput"));
         }
+
+        this.results.readNbt(var1);
     }
 
     @Override
@@ -122,6 +127,11 @@ public abstract class CommandExecutor implements CommandSource {
     public boolean sendCommandSuccessToOps() {
         MinecraftServer var1 = MinecraftServer.getInstance();
         return var1 == null || var1.worlds[0].getGameRules().getBoolean("commandBlockOutput");
+    }
+
+    @Override
+    public void addResult(CommandResults__Type var1, int var2) {
+        this.results.add(this, var1, var2);
     }
 
     public abstract void markDirty();

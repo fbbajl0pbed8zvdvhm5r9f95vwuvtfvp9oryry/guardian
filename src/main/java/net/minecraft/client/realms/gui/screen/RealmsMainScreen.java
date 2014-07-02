@@ -20,8 +20,8 @@ import net.minecraft.client.realms.RealmsServerPinger;
 import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.realms.dto.RealmsServerState;
 import net.minecraft.client.realms.task.RealmsServerLoginTask;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.resource.Identifier;
 import net.minecraft.unmapped.C_16001007;
 import net.minecraft.unmapped.C_64187860;
 import net.minecraft.util.math.MathHelper;
@@ -232,7 +232,7 @@ public class RealmsMainScreen extends Screen {
 
     private RealmsServer getOwnWorld(long var1) {
         Session var3 = this.minecraft.getSession();
-        RealmsClient var4 = new RealmsClient(var3.getSessionId(), var3.getUsername(), "14w26c", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var4 = new RealmsClient(var3.getSessionId(), var3.getUsername(), "14w27a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             return var4.createServer(var1);

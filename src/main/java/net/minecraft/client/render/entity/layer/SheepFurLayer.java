@@ -4,9 +4,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.SheepRenderer;
 import net.minecraft.client.render.model.entity.SheepFurModel;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.item.DyeColor;
+import net.minecraft.resource.Identifier;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)

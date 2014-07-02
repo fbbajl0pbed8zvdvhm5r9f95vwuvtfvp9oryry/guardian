@@ -411,7 +411,7 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
                     GlStateManager.enableBlend();
                     GlStateManager.disableTexture();
                     GlStateManager.blendFuncSeparate(770, 771, 1, 0);
-                    Tesselator var14 = Tesselator.INSTANCE;
+                    Tesselator var14 = Tesselator.getInstance();
                     var14.begin();
                     int var15 = var13.getWidth(var11) / 2;
                     var14.color(0.0F, 0.0F, 0.0F, 0.25F);

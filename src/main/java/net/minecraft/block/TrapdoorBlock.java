@@ -1,7 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
@@ -24,7 +22,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class TrapdoorBlock extends Block {
-    private static final List MODEL_VARIANTS = Lists.newArrayList("bottom", "top", "open_n", "open_s", "open_w", "open_e");
     private static final DirectionProperty FACING = DirectionProperty.of("facing", Direction__Plane.HORIZONTAL);
     private static final BooleanProperty OPEN = BooleanProperty.of("open");
     private static final EnumProperty HALF = EnumProperty.of("half", TrapdoorBlock__Half.class);
@@ -47,21 +44,9 @@ public class TrapdoorBlock extends Block {
         return false;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelVariants(String var1) {
-        return MODEL_VARIANTS;
-    }
-
     @Override
     public boolean canWalkThrough(WorldView var1, BlockPos var2) {
         return !isOpen(var1.getBlockMetadata(var2));
-    }
-
-    @Override
-    public Box getCollisionShape(World var1, BlockPos var2, BlockState var3) {
-        this.updateShape(var1, var2);
-        return super.getCollisionShape(var1, var2, var3);
     }
 
     @Environment(EnvType.CLIENT)
@@ -69,6 +54,12 @@ public class TrapdoorBlock extends Block {
     public Box getOutlineShape(World var1, BlockPos var2) {
         this.updateShape(var1, var2);
         return super.getOutlineShape(var1, var2);
+    }
+
+    @Override
+    public Box getCollisionShape(World var1, BlockPos var2, BlockState var3) {
+        this.updateShape(var1, var2);
+        return super.getCollisionShape(var1, var2, var3);
     }
 
     @Override
@@ -124,7 +115,7 @@ public class TrapdoorBlock extends Block {
     public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
         if (!var1.isClient) {
             BlockPos var5 = var2.offset(((Direction)var3.get(FACING)).getOpposite());
-            if (!canBePlacedOn(var1.getBlock(var5))) {
+            if (!canBePlacedOn(var1.getBlockState(var5).getBlock())) {
                 var1.removeBlock(var2);
                 this.dropItems(var1, var2, var3, 0);
             } else {
@@ -159,7 +150,7 @@ public class TrapdoorBlock extends Block {
 
     @Override
     public boolean canBePlaced(World var1, BlockPos var2, Direction var3) {
-        return !var3.getAxis().isVertical() && canBePlacedOn(var1.getBlock(var2.offset(var3.getOpposite())));
+        return !var3.getAxis().isVertical() && canBePlacedOn(var1.getBlockState(var2.offset(var3.getOpposite())).getBlock());
     }
 
     public static boolean isOpen(int var0) {
@@ -198,18 +189,18 @@ public class TrapdoorBlock extends Block {
         return var0.material.isSolidBlocking() && var0.isCube() || var0 == Blocks.GLOWSTONE || var0 instanceof SlabBlock || var0 instanceof StairsBlock;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public BlockLayer getRenderLayer() {
-        return BlockLayer.CUTOUT;
-    }
-
     @Override
     public BlockState getStateFromMetadata(int var1) {
         return this.defaultState()
             .set(FACING, getFacing(var1))
             .set(OPEN, isOpen(var1))
             .set(HALF, (var1 & 8) == 0 ? TrapdoorBlock__Half.BOTTOM : TrapdoorBlock__Half.TOP);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.CUTOUT;
     }
 
     @Override

@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -22,20 +21,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class AnvilBlock extends FallingBlock {
-    private static final List MODEL_VARIANTS = Lists.newArrayList(
-        "undamaged_s",
-        "undamaged_w",
-        "undamaged_n",
-        "undamaged_e",
-        "slightly_damaged_s",
-        "slightly_damaged_w",
-        "slightly_damaged_n",
-        "slightly_damaged_e",
-        "very_damaged_s",
-        "very_damaged_w",
-        "very_damaged_n",
-        "very_damaged_e"
-    );
     protected static final DirectionProperty FACING = DirectionProperty.of("facing", Direction__Plane.HORIZONTAL);
     public static final IntegerProperty DAMAGE = IntegerProperty.of("damage", 0, 2);
     public static final String[] VARIANTS = new String[]{"intact", "slightlyDamaged", "veryDamaged"};
@@ -46,12 +31,6 @@ public class AnvilBlock extends FallingBlock {
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getItemModelDefinitions(String var1) {
-        return Lists.newArrayList(var1 + "_intact", var1 + "_slightly_damaged", var1 + "_very_damaged");
-    }
-
     @Override
     public boolean isCube() {
         return false;
@@ -60,12 +39,6 @@ public class AnvilBlock extends FallingBlock {
     @Override
     public boolean isSolidRender() {
         return false;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelVariants(String var1) {
-        return MODEL_VARIANTS;
     }
 
     @Override
@@ -111,11 +84,6 @@ public class AnvilBlock extends FallingBlock {
         return Direction.byIdHorizontal(var0 & 3);
     }
 
-    @Override
-    protected void beforeStartFalling(FallingBlockEntity var1) {
-        var1.setHurtingEntities(true);
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
@@ -125,13 +93,13 @@ public class AnvilBlock extends FallingBlock {
     }
 
     @Override
-    public void onTickFallingBlockEntity(World var1, BlockPos var2, int var3) {
-        var1.doEvent(1022, var2, 0);
+    protected void beforeStartFalling(FallingBlockEntity var1) {
+        var1.setHurtingEntities(true);
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(FACING, getFacing(var1)).set(DAMAGE, getDamage(var1));
+    public void onTickFallingBlockEntity(World var1, BlockPos var2, int var3) {
+        var1.doEvent(1022, var2, 0);
     }
 
     @Environment(EnvType.CLIENT)
@@ -144,6 +112,11 @@ public class AnvilBlock extends FallingBlock {
     @Override
     public int getMetadataForRendering(int var1) {
         return var1 << 2;
+    }
+
+    @Override
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(FACING, getFacing(var1)).set(DAMAGE, getDamage(var1));
     }
 
     @Override

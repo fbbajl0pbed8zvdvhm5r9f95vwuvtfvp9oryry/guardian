@@ -1,7 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
@@ -19,7 +17,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class LadderBlock extends Block {
-    private static final List MODEL_VARIANTS = Lists.newArrayList("north", "south", "west", "east");
     public static final DirectionProperty FACING = DirectionProperty.of("facing", Direction__Plane.HORIZONTAL);
 
     protected LadderBlock() {
@@ -75,32 +72,26 @@ public class LadderBlock extends Block {
         return false;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelVariants(String var1) {
-        return MODEL_VARIANTS;
-    }
-
     @Override
     public boolean canBePlaced(World var1, BlockPos var2) {
-        if (var1.getBlock(var2.west()).isSolid()) {
+        if (var1.getBlockState(var2.west()).getBlock().isSolid()) {
             return true;
-        } else if (var1.getBlock(var2.east()).isSolid()) {
+        } else if (var1.getBlockState(var2.east()).getBlock().isSolid()) {
             return true;
         } else {
-            return var1.getBlock(var2.north()).isSolid() ? true : var1.getBlock(var2.south()).isSolid();
+            return var1.getBlockState(var2.north()).getBlock().isSolid() ? true : var1.getBlockState(var2.south()).getBlock().isSolid();
         }
     }
 
     @Override
     public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        if (var3.getAxis().isHorizontal() && var1.getBlock(var2.offset(var3.getOpposite())).isSolid()) {
+        if (var3.getAxis().isHorizontal() && var1.getBlockState(var2.offset(var3.getOpposite())).getBlock().isSolid()) {
             return this.defaultState().set(FACING, var3);
         }
 
-        for (Direction var12 : Direction__Plane.HORIZONTAL.get()) {
-            if (var1.getBlock(var2.offset(var12.getOpposite())).isSolid()) {
-                return this.defaultState().set(FACING, var12);
+        for (Direction var10 : Direction__Plane.HORIZONTAL) {
+            if (var1.getBlockState(var2.offset(var10.getOpposite())).getBlock().isSolid()) {
+                return this.defaultState().set(FACING, var10);
             }
         }
 
@@ -109,7 +100,7 @@ public class LadderBlock extends Block {
 
     @Override
     public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
-        if (!var1.getBlock(var2.offset(((Direction)var3.get(FACING)).getOpposite())).isSolid()) {
+        if (!var1.getBlockState(var2.offset(((Direction)var3.get(FACING)).getOpposite())).getBlock().isSolid()) {
             this.dropItems(var1, var2, var3, 0);
             var1.removeBlock(var2);
         }

@@ -41,11 +41,11 @@ public class GroundPathNavigation extends PathNavigation {
     private int getSurfaceY() {
         if (this.mob.isInWater() && this.canFloat()) {
             int var1 = (int)this.mob.getShape().minY;
-            Block var2 = this.world.getBlock(new BlockPos(MathHelper.floor(this.mob.x), var1, MathHelper.floor(this.mob.z)));
+            Block var2 = this.world.getBlockState(new BlockPos(MathHelper.floor(this.mob.x), var1, MathHelper.floor(this.mob.z))).getBlock();
             int var3 = 0;
 
             while (var2 == Blocks.FLOWING_WATER || var2 == Blocks.WATER) {
-                var2 = this.world.getBlock(new BlockPos(MathHelper.floor(this.mob.x), ++var1, MathHelper.floor(this.mob.z)));
+                var2 = this.world.getBlockState(new BlockPos(MathHelper.floor(this.mob.x), ++var1, MathHelper.floor(this.mob.z))).getBlock();
                 if (++var3 > 16) {
                     return (int)this.mob.getShape().minY;
                 }
@@ -149,7 +149,7 @@ public class GroundPathNavigation extends PathNavigation {
                 double var16 = var14 + 0.5 - var7.x;
                 double var18 = var15 + 0.5 - var7.z;
                 if (!(var16 * var8 + var18 * var10 < 0.0)) {
-                    Block var20 = this.world.getBlock(new BlockPos(var14, var2 - 1, var15));
+                    Block var20 = this.world.getBlockState(new BlockPos(var14, var2 - 1, var15)).getBlock();
                     Material var21 = var20.getMaterial();
                     if (var21 == Material.AIR) {
                         return false;
@@ -174,7 +174,7 @@ public class GroundPathNavigation extends PathNavigation {
             double var14 = var13.getX() + 0.5 - var7.x;
             double var16 = var13.getZ() + 0.5 - var7.z;
             if (!(var14 * var8 + var16 * var10 < 0.0)) {
-                Block var18 = this.world.getBlock(var13);
+                Block var18 = this.world.getBlockState(var13).getBlock();
                 if (!var18.canWalkThrough(this.world, var13)) {
                     return false;
                 }

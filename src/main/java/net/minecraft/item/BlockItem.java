@@ -20,12 +20,6 @@ public class BlockItem extends Item {
         this.block = var1;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelDefinitions() {
-        return this.block.getItemModelDefinitions(REGISTRY.getKey(this));
-    }
-
     public BlockItem setKey(String var1) {
         super.setKey(var1);
         return this;
@@ -33,10 +27,10 @@ public class BlockItem extends Item {
 
     @Override
     public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
-        Block var9 = var3.getBlock(var4);
+        Block var9 = var3.getBlockState(var4).getBlock();
         if (var9 == Blocks.SNOW_LAYER && (var3.getBlockMetadata(var4) & 7) < 1) {
             var5 = Direction.UP;
-        } else if (var9 != Blocks.VINE && var9 != Blocks.TALLGRASS && var9 != Blocks.DEADBUSH) {
+        } else if (!var9.canBeReplaced()) {
             var4 = var4.offset(var5);
         }
 
@@ -102,17 +96,12 @@ public class BlockItem extends Item {
         return false;
     }
 
-    @Override
-    public String getTranslationKey(ItemStack var1) {
-        return this.block.getTranslationKey();
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean onPlace(World var1, BlockPos var2, Direction var3, PlayerEntity var4, ItemStack var5) {
-        Block var6 = var1.getBlock(var2);
+        Block var6 = var1.getBlockState(var2).getBlock();
         if (var6 == Blocks.SNOW_LAYER) {
             var3 = Direction.UP;
-        } else if (var6 != Blocks.VINE && var6 != Blocks.TALLGRASS && var6 != Blocks.DEADBUSH) {
+        } else if (!var6.canBeReplaced()) {
             var2 = var2.offset(var3);
         }
 
@@ -120,12 +109,13 @@ public class BlockItem extends Item {
     }
 
     @Override
-    public String getTranslationKey() {
+    public String getTranslationKey(ItemStack var1) {
         return this.block.getTranslationKey();
     }
 
-    public Block getBlock() {
-        return this.block;
+    @Override
+    public String getTranslationKey() {
+        return this.block.getTranslationKey();
     }
 
     @Environment(EnvType.CLIENT)
@@ -138,6 +128,10 @@ public class BlockItem extends Item {
     @Override
     public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
         this.block.addToCreativeMenu(var1, var2, var3);
+    }
+
+    public Block getBlock() {
+        return this.block;
     }
 }
 

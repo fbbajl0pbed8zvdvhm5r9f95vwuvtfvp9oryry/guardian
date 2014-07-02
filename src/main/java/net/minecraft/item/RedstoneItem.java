@@ -13,7 +13,7 @@ public class RedstoneItem extends Item {
 
     @Override
     public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
-        if (var3.getBlock(var4) != Blocks.SNOW_LAYER) {
+        if (var3.getBlockState(var4).getBlock() != Blocks.SNOW_LAYER) {
             var4 = var4.offset(var5);
             if (!var3.isAir(var4)) {
                 return false;

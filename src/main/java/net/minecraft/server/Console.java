@@ -3,6 +3,7 @@ package net.minecraft.server;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
+import net.minecraft.server.command.source.CommandResults__Type;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
@@ -11,8 +12,12 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.SERVER)
 public class Console implements CommandSource {
-    public static final Console INSTANCE = new Console();
+    private static final Console INSTANCE = new Console();
     private StringBuffer text = new StringBuffer();
+
+    public static Console getInstance() {
+        return INSTANCE;
+    }
 
     public void destroy() {
         this.text.setLength(0);
@@ -60,6 +65,10 @@ public class Console implements CommandSource {
     @Override
     public boolean sendCommandSuccessToOps() {
         return true;
+    }
+
+    @Override
+    public void addResult(CommandResults__Type var1, int var2) {
     }
 }
 

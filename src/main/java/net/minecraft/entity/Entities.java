@@ -38,6 +38,7 @@ import net.minecraft.entity.living.mob.passive.animal.CowEntity;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.mob.passive.animal.MooshroomEntity;
 import net.minecraft.entity.living.mob.passive.animal.PigEntity;
+import net.minecraft.entity.living.mob.passive.animal.RabbitEntity;
 import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
@@ -242,6 +243,7 @@ public class Entities {
         registerWithSpawnEgg(OcelotEntity.class, "Ozelot", 98, 15720061, 5653556);
         register(IronGolemEntity.class, "VillagerGolem", 99);
         registerWithSpawnEgg(HorseBaseEntity.class, "EntityHorse", 100, 12623485, 15656192);
+        registerWithSpawnEgg(RabbitEntity.class, "Rabbit", 101, 10051392, 7555121);
         registerWithSpawnEgg(VillagerEntity.class, "Villager", 120, 5651507, 12422002);
         register(EnderCrystalEntity.class, "EnderCrystal", 200);
     }

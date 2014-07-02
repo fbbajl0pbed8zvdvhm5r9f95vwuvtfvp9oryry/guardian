@@ -163,7 +163,7 @@ public class Twitch implements BroadcastController__Listener, TwitchChat__Listen
                 var9.bindRead();
                 GL11.glTexParameterf(3553, 10241, 9729.0F);
                 GL11.glTexParameterf(3553, 10240, 9729.0F);
-                Tesselator var14 = Tesselator.INSTANCE;
+                Tesselator var14 = Tesselator.getInstance();
                 var14.begin();
                 var14.vertex(0.0, var11, 0.0, 0.0, var13);
                 var14.vertex(var10, var11, 0.0, var12, var13);

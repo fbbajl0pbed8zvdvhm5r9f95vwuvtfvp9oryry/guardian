@@ -1,7 +1,8 @@
 package net.minecraft.world.gen.structure;
 
-import java.util.HashSet;
+import com.google.common.collect.Sets;
 import java.util.Random;
+import java.util.Set;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.math.ChunkPos;
@@ -10,7 +11,7 @@ import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.world.World;
 
 public class OceanMonumentStructure__Start extends StructureStart {
-    private HashSet placedMonuments = new HashSet();
+    private Set placedMonuments = Sets.newHashSet();
     private boolean initialized;
 
     public OceanMonumentStructure__Start() {

@@ -22,7 +22,7 @@ public class MushroomPlantBlock extends PlantBlock implements Fertilizable {
             for (int var7 = -var5; var7 <= var5; var7++) {
                 for (int var8 = -var5; var8 <= var5; var8++) {
                     for (int var9 = -1; var9 <= 1; var9++) {
-                        if (var1.getBlock(var2.add(var7, var9, var8)) == this && --var6 <= 0) {
+                        if (var1.getBlockState(var2.add(var7, var9, var8)).getBlock() == this && --var6 <= 0) {
                             return;
                         }
                     }

@@ -38,7 +38,7 @@ public class HugeMushroomFeature extends Feature {
                 for (int var9 = var3.getX() - var8; var9 <= var3.getX() + var8 && var6; var9++) {
                     for (int var10 = var3.getZ() - var8; var10 <= var3.getZ() + var8 && var6; var10++) {
                         if (var7 >= 0 && var7 < 256) {
-                            Block var11 = var1.getBlock(new BlockPos(var9, var7, var10));
+                            Block var11 = var1.getBlockState(new BlockPos(var9, var7, var10)).getBlock();
                             if (var11.getMaterial() != Material.AIR && var11.getMaterial() != Material.LEAVES) {
                                 var6 = false;
                             }
@@ -53,7 +53,7 @@ public class HugeMushroomFeature extends Feature {
                 return false;
             }
 
-            Block var15 = var1.getBlock(var3.down());
+            Block var15 = var1.getBlockState(var3.down()).getBlock();
             if (var15 != Blocks.DIRT && var15 != Blocks.GRASS && var15 != Blocks.MYCELIUM) {
                 return false;
             }
@@ -137,7 +137,7 @@ public class HugeMushroomFeature extends Feature {
 
                         if (var13 != 0 || var3.getY() >= var3.getY() + var5 - 1) {
                             BlockPos var14 = new BlockPos(var21, var17, var12);
-                            if (!var1.getBlock(var14).isOpaque()) {
+                            if (!var1.getBlockState(var14).getBlock().isOpaque()) {
                                 this.setBlockWithMetadata(var1, var14, Block.byId(Block.getId(Blocks.BROWN_MUSHROOM_BLOCK) + var4), var13);
                             }
                         }
@@ -146,7 +146,7 @@ public class HugeMushroomFeature extends Feature {
             }
 
             for (int var18 = 0; var18 < var5; var18++) {
-                Block var20 = var1.getBlock(var3.up(var18));
+                Block var20 = var1.getBlockState(var3.up(var18)).getBlock();
                 if (!var20.isOpaque()) {
                     this.setBlockWithMetadata(var1, var3.up(var18), Block.byId(Block.getId(Blocks.BROWN_MUSHROOM_BLOCK) + var4), 10);
                 }

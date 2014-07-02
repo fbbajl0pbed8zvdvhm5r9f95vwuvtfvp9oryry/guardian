@@ -46,18 +46,22 @@ public class StateDefinition {
             this.states.put(StateDefinition__BlockStateImpl.m_61803836(var11), var11);
         }
 
-        for (BlockState var13 : this.states.values()) {
+        for (BlockState var14 : this.states.values()) {
             for (Property var6 : this.properties) {
                 for (Object var8 : var6.values()) {
-                    if (var8 != var13.get(var6)) {
-                        HashMap var9 = Maps.newHashMap(var13.values());
+                    if (var8 != var14.get(var6)) {
+                        HashMap var9 = Maps.newHashMap(var14.values());
                         var9.put(var6, (Comparable)var8);
                         StateDefinition__BlockStateImpl.m_34553002(
-                            (StateDefinition__BlockStateImpl)var13, var6, (Comparable)var8, (BlockState)this.states.get(var9)
+                            (StateDefinition__BlockStateImpl)var14, var6, (Comparable)var8, (BlockState)this.states.get(var9)
                         );
                     }
                 }
             }
+        }
+
+        for (BlockState var15 : this.states.values()) {
+            StateDefinition__BlockStateImpl.m_96102574((StateDefinition__BlockStateImpl)var15);
         }
     }
 

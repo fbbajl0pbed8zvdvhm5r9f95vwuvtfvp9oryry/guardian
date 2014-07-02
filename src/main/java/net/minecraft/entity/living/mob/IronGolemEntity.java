@@ -114,7 +114,7 @@ public class IronGolemEntity extends GolemEntity {
             int var1 = MathHelper.floor(this.x);
             int var2 = MathHelper.floor(this.y - 0.2F);
             int var3 = MathHelper.floor(this.z);
-            Block var4 = this.world.getBlock(new BlockPos(var1, var2, var3));
+            Block var4 = this.world.getBlockState(new BlockPos(var1, var2, var3)).getBlock();
             if (var4.getMaterial() != Material.AIR) {
                 this.world
                     .addParticle(

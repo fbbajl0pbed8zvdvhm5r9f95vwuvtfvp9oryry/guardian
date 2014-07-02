@@ -10,7 +10,6 @@ import net.minecraft.client.render.texture.CompassSprite;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.ModelIdentifier;
 import net.minecraft.client.resource.model.BakedModel;
 import net.minecraft.client.resource.model.ModelManager;
@@ -19,6 +18,7 @@ import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.map.SavedMapData;
@@ -86,7 +86,7 @@ public class ItemFrameRenderer extends EntityRenderer {
             GL11.glRotatef(var5 * 360.0F / 8.0F, 0.0F, 0.0F, 1.0F);
             if (var4 == Items.FILLED_MAP) {
                 this.dispatcher.textureManager.bind(MAP_BACKGROUND_LOCATION);
-                Tesselator var6 = Tesselator.INSTANCE;
+                Tesselator var6 = Tesselator.getInstance();
                 GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
                 float var7 = 0.0078125F;
                 GL11.glScalef(var7, var7, var7);
@@ -152,7 +152,7 @@ public class ItemFrameRenderer extends EntityRenderer {
                     GlStateManager.depthMask(false);
                     GlStateManager.enableBlend();
                     GlStateManager.blendFunc(770, 771);
-                    Tesselator var15 = Tesselator.INSTANCE;
+                    Tesselator var15 = Tesselator.getInstance();
                     GlStateManager.disableTexture();
                     var15.begin();
                     int var16 = var14.getWidth(var13) / 2;

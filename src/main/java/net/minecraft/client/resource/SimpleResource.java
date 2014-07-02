@@ -11,6 +11,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.metadata.ResourceMetadataSection;
 import net.minecraft.client.resource.metadata.ResourceMetadataSerializerRegistry;
+import net.minecraft.resource.Identifier;
 import org.apache.commons.io.IOUtils;
 
 @Environment(EnvType.CLIENT)

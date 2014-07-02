@@ -33,7 +33,7 @@ public class AcaciaTreeFeature extends AbstractTreeFeature {
                 for (int var8 = var3.getX() - var7; var8 <= var3.getX() + var7 && var5; var8++) {
                     for (int var9 = var3.getZ() - var7; var9 <= var3.getZ() + var7 && var5; var9++) {
                         if (var6 >= 0 && var6 < 256) {
-                            if (!this.canReplace(var1.getBlock(new BlockPos(var8, var6, var9)))) {
+                            if (!this.canReplace(var1.getBlockState(new BlockPos(var8, var6, var9)).getBlock())) {
                                 var5 = false;
                             }
                         } else {
@@ -47,7 +47,7 @@ public class AcaciaTreeFeature extends AbstractTreeFeature {
                 return false;
             }
 
-            Block var20 = var1.getBlock(var3.down());
+            Block var20 = var1.getBlockState(var3.down()).getBlock();
             if ((var20 == Blocks.GRASS || var20 == Blocks.DIRT) && var3.getY() < 256 - var4 - 1) {
                 this.setBlock(var1, var3.down(), Blocks.DIRT);
                 Direction var21 = Direction__Plane.HORIZONTAL.pick(var2);
@@ -66,7 +66,7 @@ public class AcaciaTreeFeature extends AbstractTreeFeature {
                     }
 
                     BlockPos var15 = new BlockPos(var10, var14, var11);
-                    Material var16 = var1.getBlock(var15).getMaterial();
+                    Material var16 = var1.getBlockState(var15).getBlock().getMaterial();
                     if (var16 == Material.AIR || var16 == Material.LEAVES) {
                         this.setBlockWithMetadata(var1, var15, Blocks.LOG2, PlanksBlock__Variant.ACACIA.getId() - 4);
                         var12 = var14;
@@ -109,7 +109,7 @@ public class AcaciaTreeFeature extends AbstractTreeFeature {
                             var10 += var29.getOffsetX();
                             var11 += var29.getOffsetZ();
                             BlockPos var18 = new BlockPos(var10, var17, var11);
-                            Material var19 = var1.getBlock(var18).getMaterial();
+                            Material var19 = var1.getBlockState(var18).getBlock().getMaterial();
                             if (var19 == Material.AIR || var19 == Material.LEAVES) {
                                 this.setBlockWithMetadata(var1, var18, Blocks.LOG2, PlanksBlock__Variant.ACACIA.getId() - 4);
                                 var12 = var17;
@@ -150,7 +150,7 @@ public class AcaciaTreeFeature extends AbstractTreeFeature {
     }
 
     private void placeLeaves(World var1, BlockPos var2) {
-        Material var3 = var1.getBlock(var2).getMaterial();
+        Material var3 = var1.getBlockState(var2).getBlock().getMaterial();
         if (var3 == Material.AIR || var3 == Material.LEAVES) {
             this.setBlockWithMetadata(var1, var2, Blocks.LEAVES2, 0);
         }

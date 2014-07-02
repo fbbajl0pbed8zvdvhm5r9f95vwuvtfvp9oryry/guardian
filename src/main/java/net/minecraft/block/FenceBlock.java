@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -19,9 +18,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class FenceBlock extends Block {
-    protected static final List MODEL_VARIANTS = Lists.newArrayList(
-        "none", "n", "e", "s", "w", "ne", "es", "sw", "nw", "ns", "ew", "nse", "sew", "swn", "new", "nsew"
-    );
     private static final BooleanProperty NORTH = BooleanProperty.of("north");
     private static final BooleanProperty EAST = BooleanProperty.of("east");
     private static final BooleanProperty SOUTH = BooleanProperty.of("south");
@@ -125,14 +121,8 @@ public class FenceBlock extends Block {
         return false;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelVariants(String var1) {
-        return MODEL_VARIANTS;
-    }
-
     public boolean shouldConnectTo(WorldView var1, BlockPos var2) {
-        Block var3 = var1.getBlock(var2);
+        Block var3 = var1.getBlockState(var2).getBlock();
         if (var3 == Blocks.BARRIER) {
             return false;
         } else if (var3 == this || var3 == Blocks.FENCE_GATE) {
@@ -160,6 +150,15 @@ public class FenceBlock extends Block {
     @Override
     public int getMetadataFromState(BlockState var1) {
         return 0;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
+        return var1.set(NORTH, this.shouldConnectTo(var2, var3.north()))
+            .set(EAST, this.shouldConnectTo(var2, var3.east()))
+            .set(SOUTH, this.shouldConnectTo(var2, var3.south()))
+            .set(WEST, this.shouldConnectTo(var2, var3.west()));
     }
 
     @Override

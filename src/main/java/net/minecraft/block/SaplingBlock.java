@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -25,35 +24,13 @@ import net.minecraft.world.gen.feature.SpruceTreeFeature;
 import net.minecraft.world.gen.feature.TreeFeature;
 
 public class SaplingBlock extends PlantBlock implements Fertilizable {
-    private static final List MODEL_VARIANTS = Lists.newArrayList("stage0", "stage1");
-    private static final List MODEL_DEFINITIONS = Lists.newArrayList(
-        "oak_sapling", "spruce_sapling", "birch_sapling", "jungle_sapling", "acacia_sapling", "dark_oak_sapling"
-    );
-    private static final EnumProperty TYPE = EnumProperty.of("type", PlanksBlock__Variant.class);
+    public static final EnumProperty TYPE = EnumProperty.of("type", PlanksBlock__Variant.class);
     private static final IntegerProperty STAGE = IntegerProperty.of("stage", 0, 1);
 
     protected SaplingBlock() {
         float var1 = 0.4F;
         this.setShape(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, var1 * 2.0F, 0.5F + var1);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getItemModelDefinitions(String var1) {
-        return MODEL_DEFINITIONS;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelDefinitions() {
-        return MODEL_DEFINITIONS;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List getModelVariants(String var1) {
-        return MODEL_VARIANTS;
     }
 
     @Override
@@ -172,17 +149,12 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
     }
 
     public boolean isSapling(World var1, BlockPos var2, PlanksBlock__Variant var3) {
-        return var1.getBlock(var2) == this && (var1.getBlockMetadata(var2) & 7) == var3.getId();
+        return var1.getBlockState(var2).getBlock() == this && (var1.getBlockMetadata(var2) & 7) == var3.getId();
     }
 
     @Override
     public int getDropItemMetadata(BlockState var1) {
         return ((PlanksBlock__Variant)var1.get(TYPE)).getId();
-    }
-
-    @Override
-    public boolean canGrow(World var1, BlockPos var2, BlockState var3, boolean var4) {
-        return true;
     }
 
     @Environment(EnvType.CLIENT)
@@ -191,6 +163,11 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
         for (PlanksBlock__Variant var7 : PlanksBlock__Variant.values()) {
             var3.add(new ItemStack(var1, 1, var7.getId()));
         }
+    }
+
+    @Override
+    public boolean canGrow(World var1, BlockPos var2, BlockState var3, boolean var4) {
+        return true;
     }
 
     @Override

@@ -42,7 +42,7 @@ public class LiquidSourceBlock extends LiquidBlock {
 
                 for (int var7 = 0; var7 < var5; var7++) {
                     var6 = var6.add(var4.nextInt(3) - 1, 1, var4.nextInt(3) - 1);
-                    Block var8 = var1.getBlock(var6);
+                    Block var8 = var1.getBlockState(var6).getBlock();
                     if (var8.material == Material.AIR) {
                         if (this.hasFlammableNeighbor(var1, var6)) {
                             var1.setBlock(var6, Blocks.FIRE);
@@ -74,7 +74,7 @@ public class LiquidSourceBlock extends LiquidBlock {
     }
 
     private boolean isFlammable(World var1, BlockPos var2) {
-        return var1.getBlock(var2).getMaterial().isFlammable();
+        return var1.getBlockState(var2).getBlock().getMaterial().isFlammable();
     }
 }
 

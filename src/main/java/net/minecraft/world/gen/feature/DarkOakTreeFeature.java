@@ -33,7 +33,7 @@ public class DarkOakTreeFeature extends AbstractTreeFeature {
                 for (int var8 = var3.getX() - var7; var8 <= var3.getX() + var7 && var5; var8++) {
                     for (int var9 = var3.getZ() - var7; var9 <= var3.getZ() + var7 && var5; var9++) {
                         if (var6 >= 0 && var6 < 256) {
-                            if (!this.canReplace(var1.getBlock(new BlockPos(var8, var6, var9)))) {
+                            if (!this.canReplace(var1.getBlockState(new BlockPos(var8, var6, var9)).getBlock())) {
                                 var5 = false;
                             }
                         } else {
@@ -47,7 +47,7 @@ public class DarkOakTreeFeature extends AbstractTreeFeature {
                 return false;
             }
 
-            Block var18 = var1.getBlock(var3.down());
+            Block var18 = var1.getBlockState(var3.down()).getBlock();
             if ((var18 == Blocks.GRASS || var18 == Blocks.DIRT) && var3.getY() < 256 - var4 - 1) {
                 this.setBlock(var1, var3.down(), Blocks.DIRT);
                 this.setBlock(var1, var3.add(1, -1, 0), Blocks.DIRT);
@@ -69,7 +69,7 @@ public class DarkOakTreeFeature extends AbstractTreeFeature {
                     }
 
                     BlockPos var15 = new BlockPos(var10, var14, var11);
-                    Material var16 = var1.getBlock(var15).getMaterial();
+                    Material var16 = var1.getBlockState(var15).getBlock().getMaterial();
                     if (var16 == Material.AIR || var16 == Material.LEAVES) {
                         this.setBlockWithMetadata(var1, var15, Blocks.LOG2, PlanksBlock__Variant.DARK_OAK.getId() - 4);
                         this.setBlockWithMetadata(var1, var15.east(), Blocks.LOG2, PlanksBlock__Variant.DARK_OAK.getId() - 4);
@@ -156,7 +156,7 @@ public class DarkOakTreeFeature extends AbstractTreeFeature {
     }
 
     private void placeLeaves(World var1, int var2, int var3, int var4) {
-        Block var5 = var1.getBlock(new BlockPos(var2, var3, var4));
+        Block var5 = var1.getBlockState(new BlockPos(var2, var3, var4)).getBlock();
         if (var5.getMaterial() == Material.AIR) {
             this.setBlockWithMetadata(var1, new BlockPos(var2, var3, var4), Blocks.LEAVES2, 1);
         }
