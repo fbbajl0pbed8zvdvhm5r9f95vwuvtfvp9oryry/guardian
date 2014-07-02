@@ -30,6 +30,7 @@ import net.minecraft.client.render.model.block.BlockElement;
 import net.minecraft.client.render.model.block.BlockElementFace;
 import net.minecraft.client.render.model.block.BlockModel;
 import net.minecraft.client.render.model.block.BlockModelDefinition;
+import net.minecraft.client.render.model.block.BlockModelDefinition__MultiVariant;
 import net.minecraft.client.render.model.block.BlockModelDefinition__Variant;
 import net.minecraft.client.render.model.block.FaceBakery;
 import net.minecraft.client.render.model.block.ItemModelGenerator;
@@ -113,7 +114,14 @@ public class ModelBakery {
 
     private void loadBuiltIn() {
         this.registerVariants(this.modelShaper.getModels().provide().values());
-        this.variants.put(MISSING, new BlockModelDefinition__Variant(MISSING.getVariant(), new Identifier(MISSING.getPath()), ModelRotation.X0_Y0, false));
+        this.variants
+            .put(
+                MISSING,
+                new BlockModelDefinition__MultiVariant(
+                    MISSING.getVariant(),
+                    Lists.newArrayList(new BlockModelDefinition__Variant(new Identifier(MISSING.getPath()), ModelRotation.X0_Y0, false, 1))
+                )
+            );
         Identifier var1 = new Identifier("item_frame");
         BlockModelDefinition var2 = this.loadDefinition(var1);
         this.registerVariant(var2, new ModelIdentifier(var1, "normal"));
@@ -188,14 +196,15 @@ public class ModelBakery {
 
     private void loadBlockModels() {
         for (ModelIdentifier var2 : this.variants.keySet()) {
-            BlockModelDefinition__Variant var3 = (BlockModelDefinition__Variant)this.variants.get(var2);
-            Identifier var4 = var3.getLocation();
-            if (this.blockModels.get(var4) == null) {
-                try {
-                    BlockModel var5 = this.loadBlockModel(var4);
-                    this.blockModels.put(var4, var5);
-                } catch (Exception var6) {
-                    LOGGER.warn("Unable to load block model: '" + var4 + "' for variant: '" + var2 + "'", var6);
+            for (BlockModelDefinition__Variant var4 : ((BlockModelDefinition__MultiVariant)this.variants.get(var2)).getVariants()) {
+                Identifier var5 = var4.getLocation();
+                if (this.blockModels.get(var5) == null) {
+                    try {
+                        BlockModel var6 = this.loadBlockModel(var5);
+                        this.blockModels.put(var5, var6);
+                    } catch (Exception var7) {
+                        LOGGER.warn("Unable to load block model: '" + var5 + "' for variant: '" + var2 + "'", var7);
+                    }
                 }
             }
         }
@@ -482,23 +491,28 @@ public class ModelBakery {
 
     private void bakeModels() {
         for (ModelIdentifier var2 : this.variants.keySet()) {
-            BlockModelDefinition__Variant var3 = (BlockModelDefinition__Variant)this.variants.get(var2);
-            BlockModel var4 = (BlockModel)this.blockModels.get(var3.getLocation());
-            if (var4 != null && var4.isComplete()) {
-                this.bakedRegistry.put(var2, this.bake(var4, var3.getRotation(), var3.isUvLocked()));
-            } else {
-                LOGGER.warn("Missing model for: " + var2);
+            WeightedBakedModel__Builder var3 = new WeightedBakedModel__Builder();
+
+            for (BlockModelDefinition__Variant var5 : ((BlockModelDefinition__MultiVariant)this.variants.get(var2)).getVariants()) {
+                BlockModel var6 = (BlockModel)this.blockModels.get(var5.getLocation());
+                if (var6 != null && var6.isComplete()) {
+                    var3.add(this.bake(var6, var5.getRotation(), var5.isUvLocked()), var5.getWeight());
+                } else {
+                    LOGGER.warn("Missing model for: " + var2);
+                }
             }
+
+            this.bakedRegistry.put(var2, var3.build());
         }
 
-        for (Entry var7 : this.itemModels.entrySet()) {
-            Identifier var8 = (Identifier)var7.getValue();
-            ModelIdentifier var9 = new ModelIdentifier((String)var7.getKey(), "inventory");
-            BlockModel var5 = (BlockModel)this.blockModels.get(var8);
-            if (var5 != null && var5.isComplete()) {
-                this.bakedRegistry.put(var9, this.bake(var5, ModelRotation.X0_Y0, false));
+        for (Entry var8 : this.itemModels.entrySet()) {
+            Identifier var9 = (Identifier)var8.getValue();
+            ModelIdentifier var10 = new ModelIdentifier((String)var8.getKey(), "inventory");
+            BlockModel var11 = (BlockModel)this.blockModels.get(var9);
+            if (var11 != null && var11.isComplete()) {
+                this.bakedRegistry.put(var10, this.bake(var11, ModelRotation.X0_Y0, false));
             } else {
-                LOGGER.warn("Missing model for: " + var8);
+                LOGGER.warn("Missing model for: " + var9);
             }
         }
     }
@@ -509,12 +523,15 @@ public class ModelBakery {
         Collections.sort(var2, new ModelBakery__7918736(this));
 
         for (ModelIdentifier var4 : var2) {
-            BlockModelDefinition__Variant var5 = (BlockModelDefinition__Variant)this.variants.get(var4);
-            BlockModel var6 = (BlockModel)this.blockModels.get(var5.getLocation());
-            if (var6 == null) {
-                LOGGER.warn("Missing model for: " + var4);
-            } else {
-                var1.addAll(this.getTextures(var6));
+            BlockModelDefinition__MultiVariant var5 = (BlockModelDefinition__MultiVariant)this.variants.get(var4);
+
+            for (BlockModelDefinition__Variant var7 : var5.getVariants()) {
+                BlockModel var8 = (BlockModel)this.blockModels.get(var7.getLocation());
+                if (var8 == null) {
+                    LOGGER.warn("Missing model for: " + var4);
+                } else {
+                    var1.addAll(this.getTextures(var8));
+                }
             }
         }
 
@@ -524,7 +541,7 @@ public class ModelBakery {
 
     private BakedModel bake(BlockModel var1, ModelRotation var2, boolean var3) {
         TextureAtlasSprite var4 = (TextureAtlasSprite)this.sprites.get(new Identifier(var1.getTexture("particle")));
-        BakedModel__Builder var5 = new BakedModel__Builder(var1).particleIcon(var4);
+        BasicBakedModel__Builder var5 = new BasicBakedModel__Builder(var1).particleIcon(var4);
 
         for (BlockElement var7 : var1.getElements()) {
             for (Direction var9 : var7.faces.keySet()) {

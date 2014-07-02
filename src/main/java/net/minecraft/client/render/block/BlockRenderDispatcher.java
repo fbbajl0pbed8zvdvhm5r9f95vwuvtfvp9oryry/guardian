@@ -10,11 +10,13 @@ import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.client.resource.manager.ResourceReloadListener;
 import net.minecraft.client.resource.model.BakedModel;
-import net.minecraft.client.resource.model.BakedModel__Builder;
+import net.minecraft.client.resource.model.BasicBakedModel__Builder;
+import net.minecraft.client.resource.model.WeightedBakedModel;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.gen.WorldGeneratorType;
 
@@ -50,8 +52,8 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         int var6 = var5.getRenderType();
         if (var6 == 3) {
             var1 = var5.resolveVirtualProperties(var1, var4, var2);
-            BakedModel var7 = this.modelShaper.getModel(var1, var4, var2);
-            BakedModel var8 = new BakedModel__Builder(var7, var3).build();
+            BakedModel var7 = this.modelShaper.getModel(var1);
+            BakedModel var8 = new BasicBakedModel__Builder(var7, var3).build();
             this.modelRenderer.setModel(var8);
             this.modelRenderer.setWorld(var4);
             this.modelRenderer.tesselateInWorld(var1, var2);
@@ -83,14 +85,18 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         Block var4 = var1.getBlock();
         int var5 = var4.getRenderType();
         if (var5 == 3) {
-            if (var2 != null && var2.getGeneratorType() != WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
+            if (var2 != null && var3 != null && var2.getGeneratorType() != WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
                 try {
                     var1 = var4.resolveVirtualProperties(var1, var2, var3);
                 } catch (Exception var7) {
                 }
             }
 
-            BakedModel var6 = this.modelShaper.getModel(var1, var2, var3);
+            BakedModel var6 = this.modelShaper.getModel(var1);
+            if (var3 != null && var6 instanceof WeightedBakedModel) {
+                var6 = ((WeightedBakedModel)var6).pick(MathHelper.hashCode(var3));
+            }
+
             this.modelRenderer.setModel(var6);
             return this.modelRenderer;
         } else {

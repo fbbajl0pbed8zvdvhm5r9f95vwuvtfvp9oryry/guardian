@@ -65,7 +65,7 @@ public class PistonBaseBlock extends Block {
 
     @Override
     public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        return this.defaultState().set(FACING, getFacingForPlacement(var1, var2, var8));
+        return this.defaultState().set(FACING, getFacingForPlacement(var1, var2, var8)).set(EXTENDED, false);
     }
 
     private void checkExtended(World var1, BlockPos var2, BlockState var3) {

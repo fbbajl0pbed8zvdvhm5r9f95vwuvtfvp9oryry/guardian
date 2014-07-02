@@ -12,7 +12,10 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class BlockModelDefinition {
-    static final Gson GSON = new GsonBuilder().registerTypeAdapter(BlockModelDefinition.class, new BlockModelDefinition__Serializer()).create();
+    static final Gson GSON = new GsonBuilder()
+        .registerTypeAdapter(BlockModelDefinition.class, new BlockModelDefinition__Serializer())
+        .registerTypeAdapter(BlockModelDefinition__Variant.class, new BlockModelDefinition__Variant__Serializer())
+        .create();
     private final Map variants = Maps.newHashMap();
 
     public static BlockModelDefinition fromJson(Reader var0) {
@@ -20,8 +23,8 @@ public class BlockModelDefinition {
     }
 
     public BlockModelDefinition(Collection var1) {
-        for (BlockModelDefinition__Variant var3 : var1) {
-            this.variants.put(BlockModelDefinition__Variant.m_9386794(var3), var3);
+        for (BlockModelDefinition__MultiVariant var3 : var1) {
+            this.variants.put(BlockModelDefinition__MultiVariant.m_7142756(var3), var3);
         }
     }
 
@@ -31,8 +34,8 @@ public class BlockModelDefinition {
         }
     }
 
-    public BlockModelDefinition__Variant getVariant(String var1) {
-        BlockModelDefinition__Variant var2 = (BlockModelDefinition__Variant)this.variants.get(var1);
+    public BlockModelDefinition__MultiVariant getVariant(String var1) {
+        BlockModelDefinition__MultiVariant var2 = (BlockModelDefinition__MultiVariant)this.variants.get(var1);
         if (var2 == null) {
             throw new BlockModelDefinition__NoSuchVariantException(this);
         } else {

@@ -8,6 +8,7 @@ import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.ChestMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.Item;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class ChestMinecartEntity extends InventoryMinecartEntity {
@@ -38,6 +39,11 @@ public class ChestMinecartEntity extends InventoryMinecartEntity {
     @Override
     public Block getDefaultDisplayBlock() {
         return Blocks.CHEST;
+    }
+
+    @Override
+    public int getDefaultDisplayBlockMetadata() {
+        return Direction.NORTH.getId();
     }
 
     @Override

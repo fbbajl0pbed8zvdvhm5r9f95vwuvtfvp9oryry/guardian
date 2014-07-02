@@ -19,6 +19,7 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
 import org.lwjgl.opengl.GL11;
 
@@ -112,29 +113,26 @@ public class BlockModelRenderer extends BlockRenderer {
         double var9 = var2.getZ();
         Block__OffsetType var11 = var1.getOffsetType();
         if (var11 != Block__OffsetType.NONE) {
-            int var12 = var2.getX();
-            int var13 = var2.getZ();
-            long var14 = var12 * 3129871 ^ var13 * 116129781L;
-            var14 = var14 * var14 * 42317861L + var14 * 11L;
-            var5 += ((float)(var14 >> 16 & 15L) / 15.0F - 0.5) * 0.5;
-            var9 += ((float)(var14 >> 24 & 15L) / 15.0F - 0.5) * 0.5;
+            long var12 = MathHelper.hashCode(var2);
+            var5 += ((float)(var12 >> 16 & 15L) / 15.0F - 0.5) * 0.5;
+            var9 += ((float)(var12 >> 24 & 15L) / 15.0F - 0.5) * 0.5;
             if (var11 == Block__OffsetType.XYZ) {
-                var7 += ((float)(var14 >> 20 & 15L) / 15.0F - 1.0) * 0.2;
+                var7 += ((float)(var12 >> 20 & 15L) / 15.0F - 1.0) * 0.2;
             }
         }
 
-        for (BakedQuad var22 : this.model.getQuads(var3)) {
-            this.computeFaceShape(var1, var22.getVertices(), var22.getFace());
-            this.ambientOcclusionFace.compute(var1, var2, var22.getFace());
-            var4.vertices(var22.getVertices());
+        for (BakedQuad var14 : this.model.getQuads(var3)) {
+            this.computeFaceShape(var1, var14.getVertices(), var14.getFace());
+            this.ambientOcclusionFace.compute(var1, var2, var14.getFace());
+            var4.vertices(var14.getVertices());
             var4.position(
                 BlockModelRenderer__AmbientOcclusionFace.m_1090676(this.ambientOcclusionFace)[0],
                 BlockModelRenderer__AmbientOcclusionFace.m_1090676(this.ambientOcclusionFace)[1],
                 BlockModelRenderer__AmbientOcclusionFace.m_1090676(this.ambientOcclusionFace)[2],
                 BlockModelRenderer__AmbientOcclusionFace.m_1090676(this.ambientOcclusionFace)[3]
             );
-            if (var22.hasTint()) {
-                int var15 = var1.getColor(this.world, var2, var22.getTintIndex());
+            if (var14.hasTint()) {
+                int var15 = var1.getColor(this.world, var2, var14.getTintIndex());
                 if (GameRenderer.anaglyphEnabled) {
                     var15 = TextureUtil.getAnaglyphColor(var15);
                 }

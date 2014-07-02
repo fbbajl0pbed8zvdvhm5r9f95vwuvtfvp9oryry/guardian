@@ -47,8 +47,6 @@ import net.minecraft.client.resource.model.BlockModelProvider;
 import net.minecraft.client.resource.model.BlockModels;
 import net.minecraft.client.resource.model.ModelManager;
 import net.minecraft.client.resource.model.VariantBlockModelProvider__Builder;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.WorldView;
 
 @Environment(EnvType.CLIENT)
 public class BlockModelShaper {
@@ -66,7 +64,7 @@ public class BlockModelShaper {
     }
 
     public TextureAtlasSprite getParticleIcon(Block var1, int var2) {
-        BakedModel var3 = this.getModel(var1.getStateFromMetadata(var2), null, null);
+        BakedModel var3 = this.getModel(var1.getStateFromMetadata(var2));
         if (var3 == null || var3 == this.manager.getMissingModel()) {
             if (var1 == Blocks.WALL_SIGN || var1 == Blocks.STANDING_SIGN || var1 == Blocks.CHEST || var1 == Blocks.TRAPPED_CHEST) {
                 return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/planks_oak");
@@ -100,13 +98,13 @@ public class BlockModelShaper {
         return var3.getParticleIcon();
     }
 
-    public BakedModel getModel(BlockState var1, WorldView var2, BlockPos var3) {
-        BakedModel var4 = (BakedModel)this.modelCache.get(var1);
-        if (var4 == null) {
-            var4 = this.manager.getMissingModel();
+    public BakedModel getModel(BlockState var1) {
+        BakedModel var2 = (BakedModel)this.modelCache.get(var1);
+        if (var2 == null) {
+            var2 = this.manager.getMissingModel();
         }
 
-        return var4;
+        return var2;
     }
 
     public ModelManager getManager() {

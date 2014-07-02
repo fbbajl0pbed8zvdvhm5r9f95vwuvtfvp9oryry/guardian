@@ -279,6 +279,17 @@ public class MathHelper {
         return (var3 << 8) + var2;
     }
 
+    @Environment(EnvType.CLIENT)
+    public static long hashCode(Vec3i var0) {
+        return hashCode(var0.getX(), var0.getY(), var0.getZ());
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static long hashCode(int var0, int var1, int var2) {
+        long var3 = var0 * 3129871 ^ var2 * 116129781L ^ var1;
+        return var3 * var3 * 42317861L + var3 * 11L;
+    }
+
     static {
         for (int var0 = 0; var0 < 65536; var0++) {
             SINE_TABLE[var0] = (float)Math.sin(var0 * Math.PI * 2.0 / 65536.0);
