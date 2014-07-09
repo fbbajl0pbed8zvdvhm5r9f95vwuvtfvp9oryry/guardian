@@ -36,14 +36,26 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(VARIANT, DoublePlantBlock__Variant.SUNFLOWER).set(HALF, DoublePlantBlock__Half.LOWER).set(FACING, Direction.NORTH);
+    }
+
+    @Override
     public void updateShape(WorldView var1, BlockPos var2) {
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
     }
 
     @Environment(EnvType.CLIENT)
     public int getVariant(WorldView var1, BlockPos var2) {
-        int var3 = var1.getBlockMetadata(var2);
-        return !isBottomHalf(var3) ? var3 & 7 : var1.getBlockMetadata(var2.down()) & 7;
+        BlockState var3 = var1.getBlockState(var2);
+        int var4 = var3.getBlock().getMetadataFromState(var3);
+        if (!isBottomHalf(var4)) {
+            return var4 & 7;
+        }
+
+        BlockState var5 = var1.getBlockState(var2.down());
+        return var5.getBlock().getMetadataFromState(var5) & 7;
     }
 
     @Override
@@ -52,7 +64,7 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public boolean canBeReplaced() {
+    public boolean canBeReplaced(World var1, BlockPos var2) {
         return true;
     }
 
@@ -146,7 +158,7 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
     @Override
     public void onPlaced(World var1, BlockPos var2, BlockState var3, LivingEntity var4, ItemStack var5) {
         int var6 = ((MathHelper.floor(var4.yaw * 4.0F / 360.0F + 0.5) & 3) + 2) % 4;
-        var1.setBlockWithMetadata(var2.up(), this, 8 | var6, 2);
+        var1.setBlockState(var2.up(), this.defaultState().set(HALF, DoublePlantBlock__Half.UPPER).set(FACING, Direction.byIdHorizontal(var6)), 2);
     }
 
     @Override
@@ -205,8 +217,14 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
 
     @Override
     public int getPickItemMetadata(World var1, BlockPos var2) {
-        int var3 = var1.getBlockMetadata(var2);
-        return isBottomHalf(var3) ? getVariant(var1.getBlockMetadata(var2.down())) : getVariant(var3);
+        BlockState var3 = var1.getBlockState(var2);
+        int var4 = var3.getBlock().getMetadataFromState(var3);
+        if (isBottomHalf(var4)) {
+            BlockState var5 = var1.getBlockState(var2.down());
+            return getVariant(var5.getBlock().getMetadataFromState(var5));
+        } else {
+            return getVariant(var4);
+        }
     }
 
     @Environment(EnvType.CLIENT)

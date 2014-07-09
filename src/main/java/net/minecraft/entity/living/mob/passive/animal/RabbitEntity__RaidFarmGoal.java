@@ -3,6 +3,7 @@ package net.minecraft.entity.living.mob.passive.animal;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CarrotsBlock;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.ai.goal.GoToBlockGoal;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -53,9 +54,9 @@ class RabbitEntity__RaidFarmGoal extends GoToBlockGoal {
         if (this.hasReachedTarget()) {
             World var1 = this.rabbit.world;
             BlockPos var2 = this.target.up();
-            Block var3 = var1.getBlockState(var2).getBlock();
-            int var4 = var1.getBlockMetadata(var2);
-            if (this.hasTarget && var3 instanceof CarrotsBlock && var4 == 7) {
+            BlockState var3 = var1.getBlockState(var2);
+            Block var4 = var3.getBlock();
+            if (this.hasTarget && var4 instanceof CarrotsBlock && (Integer)var3.get(CarrotsBlock.AGE) == 7) {
                 var1.setBlockState(var2, Blocks.AIR.defaultState(), 2);
                 var1.breakBlock(var2, true);
                 this.rabbit.onEatFromGarden();
@@ -71,9 +72,9 @@ class RabbitEntity__RaidFarmGoal extends GoToBlockGoal {
         Block var3 = var1.getBlockState(var2).getBlock();
         if (var3 == Blocks.FARMLAND) {
             var2 = var2.up();
-            var3 = var1.getBlockState(var2).getBlock();
-            int var4 = var1.getBlockMetadata(var2);
-            if (var3 instanceof CarrotsBlock && var4 == 7 && this.hungry && !this.hasTarget) {
+            BlockState var4 = var1.getBlockState(var2);
+            var3 = var4.getBlock();
+            if (var3 instanceof CarrotsBlock && (Integer)var4.get(CarrotsBlock.AGE) == 7 && this.hungry && !this.hasTarget) {
                 this.hasTarget = true;
                 return true;
             }

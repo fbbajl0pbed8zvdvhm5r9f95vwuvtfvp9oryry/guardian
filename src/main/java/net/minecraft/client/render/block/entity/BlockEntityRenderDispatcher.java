@@ -16,6 +16,7 @@ import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.crash.CrashException;
@@ -23,7 +24,6 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class BlockEntityRenderDispatcher {
@@ -97,7 +97,7 @@ public class BlockEntityRenderDispatcher {
             int var4 = var3 % 65536;
             int var5 = var3 / 65536;
             GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var4 / 1.0F, var5 / 1.0F);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             BlockPos var6 = var1.getPos();
             this.render(var1, var6.getX() - offsetX, var6.getY() - offsetY, var6.getZ() - offsetZ, var2);
         }

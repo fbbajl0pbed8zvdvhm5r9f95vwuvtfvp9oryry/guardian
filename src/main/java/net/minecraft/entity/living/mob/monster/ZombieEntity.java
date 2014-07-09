@@ -31,6 +31,7 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.attribute.RangedEntityAttribute;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
+import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
@@ -72,10 +73,12 @@ public class ZombieEntity extends MonsterEntity {
 
     protected void initMoveGoals() {
         this.goalSelector.addGoal(4, new MeleeAttackGoal(this, VillagerEntity.class, 1.0, true));
+        this.goalSelector.addGoal(4, new MeleeAttackGoal(this, IronGolemEntity.class, 1.0, true));
         this.goalSelector.addGoal(6, new WanderThroughVillageAtNightGoal(this, 1.0, false));
         this.targetSelector.addGoal(1, new RevengeGoal(this, true, ZombiePigmanEntity.class));
         this.targetSelector.addGoal(2, new ActiveTargetGoal(this, PlayerEntity.class, true));
         this.targetSelector.addGoal(2, new ActiveTargetGoal(this, VillagerEntity.class, false));
+        this.targetSelector.addGoal(2, new ActiveTargetGoal(this, IronGolemEntity.class, true));
     }
 
     @Override

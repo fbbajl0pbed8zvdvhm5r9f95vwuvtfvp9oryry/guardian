@@ -1,9 +1,9 @@
 package net.minecraft.entity.living.mob.monster;
 
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.InfestedBlock;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -35,9 +35,8 @@ class SilverfishEntity__InfestStoneGoal extends WanderAroundGoal {
             World var2 = this.silverfish.world;
             this.dir = Direction.pick(var1);
             BlockPos var3 = new BlockPos(this.silverfish.x, this.silverfish.y + 0.5, this.silverfish.z).offset(this.dir);
-            Block var4 = var2.getBlockState(var3).getBlock();
-            int var5 = var2.getBlockMetadata(var3);
-            if (InfestedBlock.canBeInfested(var4, var5)) {
+            BlockState var4 = var2.getBlockState(var3);
+            if (InfestedBlock.canBeInfested(var4)) {
                 this.infest = true;
                 return true;
             }
@@ -56,12 +55,10 @@ class SilverfishEntity__InfestStoneGoal extends WanderAroundGoal {
     public void start() {
         if (this.infest) {
             World var1 = this.silverfish.world;
-            Random var2 = this.silverfish.getRandom();
-            BlockPos var3 = new BlockPos(this.silverfish.x, this.silverfish.y + 0.5, this.silverfish.z).offset(this.dir);
-            Block var4 = var1.getBlockState(var3).getBlock();
-            int var5 = var1.getBlockMetadata(var3);
-            if (InfestedBlock.canBeInfested(var4, var5)) {
-                var1.setBlockWithMetadata(var3, Blocks.MONSTER_EGG, InfestedBlock.getVariant(var4, var5), 3);
+            BlockPos var2 = new BlockPos(this.silverfish.x, this.silverfish.y + 0.5, this.silverfish.z).offset(this.dir);
+            BlockState var3 = var1.getBlockState(var2);
+            if (InfestedBlock.canBeInfested(var3)) {
+                var1.setBlockState(var2, Blocks.MONSTER_EGG.getStateFromMetadata(InfestedBlock.getVariant(var3)), 3);
                 this.silverfish.animateSpawn();
                 this.silverfish.remove();
             }

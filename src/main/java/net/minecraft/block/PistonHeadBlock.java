@@ -29,6 +29,12 @@ public class PistonHeadBlock extends Block {
     }
 
     @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(FACING, Direction.NORTH).set(TYPE, PistonHeadBlock__Type.DEFAULT);
+    }
+
+    @Override
     public void beforeMinedByPlayer(World var1, BlockPos var2, BlockState var3, PlayerEntity var4) {
         if (var4.abilities.creativeMode) {
             Direction var5 = (Direction)var3.get(FACING);
@@ -132,7 +138,7 @@ public class PistonHeadBlock extends Block {
     @Override
     public void updateShape(WorldView var1, BlockPos var2) {
         float var3 = 0.25F;
-        Direction var4 = getFacing(var1.getBlockMetadata(var2));
+        Direction var4 = (Direction)var1.getBlockState(var2).get(FACING);
         if (var4 != null) {
             switch (var4) {
                 case DOWN:
@@ -176,8 +182,7 @@ public class PistonHeadBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public Item getPickItem(World var1, BlockPos var2) {
-        int var3 = var1.getBlockMetadata(var2);
-        return (var3 & 8) != 0 ? Item.byBlock(Blocks.STICKY_PISTON) : Item.byBlock(Blocks.PISTON);
+        return var1.getBlockState(var2).get(TYPE) == PistonHeadBlock__Type.STICKY ? Item.byBlock(Blocks.STICKY_PISTON) : Item.byBlock(Blocks.PISTON);
     }
 
     @Override

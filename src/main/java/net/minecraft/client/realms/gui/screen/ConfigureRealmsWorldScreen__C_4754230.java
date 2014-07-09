@@ -4,9 +4,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.gui.GuiElement;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.resource.Identifier;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 class ConfigureRealmsWorldScreen__C_4754230 extends AbstractRealmsWorldScreen {
@@ -63,7 +63,7 @@ class ConfigureRealmsWorldScreen__C_4754230 extends AbstractRealmsWorldScreen {
         Identifier var7 = ClientPlayerEntity.getSkinTextureLocation(var6);
         ClientPlayerEntity.loadSkinTexture(var7, var6);
         ConfigureRealmsWorldScreen.m_2160561(this.f_4066839).getTextureManager().bind(var7);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         GuiElement.drawTexture(var2 + 2, var3 + 1, 8.0F, 8.0F, 8, 8, 8, 8, 64.0F, 64.0F);
     }
 }

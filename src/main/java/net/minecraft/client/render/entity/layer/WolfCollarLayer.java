@@ -3,11 +3,11 @@ package net.minecraft.client.render.entity.layer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.WolfRenderer;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.item.DyeColor;
 import net.minecraft.resource.Identifier;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class WolfCollarLayer implements EntityRenderLayer {
@@ -23,7 +23,7 @@ public class WolfCollarLayer implements EntityRenderLayer {
             this.parent.bindTexture(WOLF_COLLAR_LOCATION);
             DyeColor var9 = DyeColor.byId(var1.getCollarColor().getId());
             float[] var10 = SheepEntity.getColorRgb(var9);
-            GL11.glColor3f(var10[0], var10[1], var10[2]);
+            GlStateManager.color3f(var10[0], var10[1], var10[2]);
             this.parent.getModel().render(var1, var2, var3, var5, var6, var7, var8);
         }
     }

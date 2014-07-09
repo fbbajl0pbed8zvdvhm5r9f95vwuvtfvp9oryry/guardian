@@ -6,10 +6,10 @@ import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
+import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 class PresetsScreen__PresetsListWidget extends ListWidget {
@@ -35,18 +35,19 @@ class PresetsScreen__PresetsListWidget extends ListWidget {
     }
 
     private void render(int var1, int var2, int var3, int var4) {
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(GuiElement.STATS_ICONS_LOCATION);
         float var5 = 0.0078125F;
         float var6 = 0.0078125F;
         byte var7 = 18;
         byte var8 = 18;
         Tesselator var9 = Tesselator.getInstance();
-        var9.begin();
-        var9.vertex(var1 + 0, var2 + 18, PresetsScreen.getZOffset1(this.screen), (var3 + 0) * 0.0078125F, (var4 + 18) * 0.0078125F);
-        var9.vertex(var1 + 18, var2 + 18, PresetsScreen.getZOffset2(this.screen), (var3 + 18) * 0.0078125F, (var4 + 18) * 0.0078125F);
-        var9.vertex(var1 + 18, var2 + 0, PresetsScreen.getZOffset3(this.screen), (var3 + 18) * 0.0078125F, (var4 + 0) * 0.0078125F);
-        var9.vertex(var1 + 0, var2 + 0, PresetsScreen.getZOffset4(this.screen), (var3 + 0) * 0.0078125F, (var4 + 0) * 0.0078125F);
+        BufferBuilder var10 = var9.getBuffer();
+        var10.begin();
+        var10.vertex(var1 + 0, var2 + 18, PresetsScreen.getZOffset1(this.screen), (var3 + 0) * 0.0078125F, (var4 + 18) * 0.0078125F);
+        var10.vertex(var1 + 18, var2 + 18, PresetsScreen.getZOffset2(this.screen), (var3 + 18) * 0.0078125F, (var4 + 18) * 0.0078125F);
+        var10.vertex(var1 + 18, var2 + 0, PresetsScreen.getZOffset3(this.screen), (var3 + 18) * 0.0078125F, (var4 + 0) * 0.0078125F);
+        var10.vertex(var1 + 0, var2 + 0, PresetsScreen.getZOffset4(this.screen), (var3 + 0) * 0.0078125F, (var4 + 0) * 0.0078125F);
         var9.end();
     }
 
@@ -75,10 +76,10 @@ class PresetsScreen__PresetsListWidget extends ListWidget {
     }
 
     @Override
-    protected void renderEntry(int var1, int var2, int var3, int var4, Tesselator var5, int var6, int var7) {
-        PresetsScreen__FlatWorldPreset var8 = (PresetsScreen__FlatWorldPreset)PresetsScreen.getPresetsList().get(var1);
-        this.renderEntry(var2, var3, var8.presetItem, var8.presetItemMetadata);
-        this.screen.textRenderer.draw(var8.presetName, var2 + 18 + 5, var3 + 6, 16777215);
+    protected void renderEntry(int var1, int var2, int var3, int var4, int var5, int var6) {
+        PresetsScreen__FlatWorldPreset var7 = (PresetsScreen__FlatWorldPreset)PresetsScreen.getPresetsList().get(var1);
+        this.renderEntry(var2, var3, var7.presetItem, var7.presetItemMetadata);
+        this.screen.textRenderer.draw(var7.presetName, var2 + 18 + 5, var3 + 6, 16777215);
     }
 }
 

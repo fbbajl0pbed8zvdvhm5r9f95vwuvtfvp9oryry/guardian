@@ -11,8 +11,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class CraftingTableBlock__MenuProvider implements MenuProvider {
-    private World world;
-    private BlockPos pos;
+    private final World world;
+    private final BlockPos pos;
 
     public CraftingTableBlock__MenuProvider(World var1, BlockPos var2) {
         this.world = var1;

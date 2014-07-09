@@ -39,7 +39,7 @@ public class OreBlock extends Block {
 
     @Override
     public int getDropCount(int var1, Random var2) {
-        if (var1 > 0 && Item.byBlock(this) != this.getDropItem((BlockState)this.stateDefinition().all().values().iterator().next(), var2, var1)) {
+        if (var1 > 0 && Item.byBlock(this) != this.getDropItem((BlockState)this.stateDefinition().all().iterator().next(), var2, var1)) {
             int var3 = var2.nextInt(var1 + 2) - 1;
             if (var3 < 0) {
                 var3 = 0;

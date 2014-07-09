@@ -4,9 +4,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class ChickenModel extends Model {
@@ -52,21 +52,21 @@ public class ChickenModel extends Model {
         this.setupAnimation(var2, var3, var4, var5, var6, var7, var1);
         if (this.isBaby) {
             float var8 = 2.0F;
-            GL11.glPushMatrix();
-            GL11.glTranslatef(0.0F, 5.0F * var7, 2.0F * var7);
+            GlStateManager.pushMatrix();
+            GlStateManager.translatef(0.0F, 5.0F * var7, 2.0F * var7);
             this.head.render(var7);
             this.beak.render(var7);
             this.waddle.render(var7);
-            GL11.glPopMatrix();
-            GL11.glPushMatrix();
-            GL11.glScalef(1.0F / var8, 1.0F / var8, 1.0F / var8);
-            GL11.glTranslatef(0.0F, 24.0F * var7, 0.0F);
+            GlStateManager.popMatrix();
+            GlStateManager.pushMatrix();
+            GlStateManager.scalef(1.0F / var8, 1.0F / var8, 1.0F / var8);
+            GlStateManager.translatef(0.0F, 24.0F * var7, 0.0F);
             this.body.render(var7);
             this.rightLeg.render(var7);
             this.leftLeg.render(var7);
             this.rightWing.render(var7);
             this.leftWing.render(var7);
-            GL11.glPopMatrix();
+            GlStateManager.popMatrix();
         } else {
             this.head.render(var7);
             this.beak.render(var7);

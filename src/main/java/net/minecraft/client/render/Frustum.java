@@ -4,9 +4,9 @@ import java.nio.Buffer;
 import java.nio.FloatBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.util.math.MathHelper;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class Frustum extends FrustumData {
@@ -32,8 +32,8 @@ public class Frustum extends FrustumData {
         ((Buffer)this.projectionBuffer).clear();
         ((Buffer)this.modelBuffer).clear();
         ((Buffer)this.clipBuffer).clear();
-        GL11.glGetFloat(2983, this.projectionBuffer);
-        GL11.glGetFloat(2982, this.modelBuffer);
+        GlStateManager.getFloat(2983, this.projectionBuffer);
+        GlStateManager.getFloat(2982, this.modelBuffer);
         ((Buffer)this.projectionBuffer).flip().limit(16);
         this.projectionBuffer.get(this.projectionMatrix);
         ((Buffer)this.modelBuffer).flip().limit(16);

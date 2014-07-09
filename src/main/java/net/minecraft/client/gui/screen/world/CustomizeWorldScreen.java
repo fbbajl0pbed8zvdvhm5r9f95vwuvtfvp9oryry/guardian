@@ -10,12 +10,12 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.chunk.OverworldGeneratorOptions__Builder;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlider__ValueFormatter, OverworldGeneratorOptionsWidget__Controller {
@@ -1246,15 +1246,16 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
             GlStateManager.disableLighting();
             GlStateManager.disableFog();
             Tesselator var6 = Tesselator.getInstance();
+            BufferBuilder var7 = var6.getBuffer();
             this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            float var7 = 32.0F;
-            var6.begin();
-            var6.color(4210752);
-            var6.vertex(this.width / 2 - 90, 185.0, 0.0, 0.0, 2.65625);
-            var6.vertex(this.width / 2 + 90, 185.0, 0.0, 5.625, 2.65625);
-            var6.vertex(this.width / 2 + 90, 100.0, 0.0, 5.625, 0.0);
-            var6.vertex(this.width / 2 - 90, 100.0, 0.0, 0.0, 0.0);
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            float var8 = 32.0F;
+            var7.begin();
+            var7.color(4210752);
+            var7.vertex(this.width / 2 - 90, 185.0, 0.0, 0.0, 2.65625);
+            var7.vertex(this.width / 2 + 90, 185.0, 0.0, 5.625, 2.65625);
+            var7.vertex(this.width / 2 + 90, 100.0, 0.0, 5.625, 0.0);
+            var7.vertex(this.width / 2 - 90, 100.0, 0.0, 0.0, 0.0);
             var6.end();
             this.drawCenteredString(this.textRenderer, I18n.translate("createWorld.customize.custom.confirmTitle"), this.width / 2, 105, 16777215);
             this.drawCenteredString(this.textRenderer, I18n.translate("createWorld.customize.custom.confirm1"), this.width / 2, 125, 16777215);

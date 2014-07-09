@@ -6,10 +6,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.model.entity.HorseModel;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.LayeredTexture;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.resource.Identifier;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class HorseRenderer extends MobRenderer {
@@ -33,7 +33,7 @@ public class HorseRenderer extends MobRenderer {
             var3 *= 0.92F;
         }
 
-        GL11.glScalef(var3, var3, var3);
+        GlStateManager.scalef(var3, var3, var3);
         super.applyScale(var1, var2);
     }
 

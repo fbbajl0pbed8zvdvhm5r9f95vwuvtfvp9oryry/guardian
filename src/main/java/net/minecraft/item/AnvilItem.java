@@ -1,11 +1,10 @@
 package net.minecraft.item;
 
-import net.minecraft.block.AnvilBlock;
 import net.minecraft.block.Block;
 
 public class AnvilItem extends VariantBlockItem {
     public AnvilItem(Block var1) {
-        super(var1, var1, AnvilBlock.VARIANTS);
+        super(var1, var1, new String[]{"intact", "slightlyDamaged", "veryDamaged"});
     }
 
     @Override

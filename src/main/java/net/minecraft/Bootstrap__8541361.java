@@ -23,11 +23,11 @@ final class Bootstrap__8541361 extends DispenseItemBehavior {
         World var3 = var1.getWorld();
         Direction var4 = DispenserBlock.getDirection(var1.getBlockMetadata());
         BlockPos var5 = var1.getPos().offset(var4);
-        SkullBlock var6 = (SkullBlock)Blocks.SKULL;
+        SkullBlock var6 = Blocks.SKULL;
         if (!var3.isAir(var5) || !var6.canSpawn(var3, var5, var2)) {
             this.spawnedWither = false;
         } else if (!var3.isClient) {
-            var3.setBlockWithMetadata(var5, var6, Direction.UP.getId(), 3);
+            var3.setBlockState(var5, var6.defaultState().set(SkullBlock.FACING, Direction.UP), 3);
             BlockEntity var7 = var3.getBlockEntity(var5);
             if (var7 != null && var7 instanceof SkullBlockEntity) {
                 if (var2.getMetadata() == 3) {
@@ -47,7 +47,7 @@ final class Bootstrap__8541361 extends DispenseItemBehavior {
                 }
 
                 ((SkullBlockEntity)var7).setRotation(var4.getOpposite().getIdHorizontal() * 4);
-                ((SkullBlock)Blocks.SKULL).trySpawn(var3, var5, (SkullBlockEntity)var7);
+                Blocks.SKULL.trySpawn(var3, var5, (SkullBlockEntity)var7);
             }
 
             var2.size--;

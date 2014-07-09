@@ -1,6 +1,7 @@
 package net.minecraft.block.entity;
 
 import java.util.concurrent.Callable;
+import net.minecraft.block.state.BlockState;
 
 class BlockEntity__6805889 implements Callable {
     BlockEntity__6805889(BlockEntity var1) {
@@ -8,13 +9,14 @@ class BlockEntity__6805889 implements Callable {
     }
 
     public String call() {
-        int var1 = this.f_4302471.world.getBlockMetadata(this.f_4302471.pos);
-        if (var1 < 0) {
-            return "Unknown? (Got " + var1 + ")";
+        BlockState var1 = this.f_4302471.world.getBlockState(this.f_4302471.pos);
+        int var2 = var1.getBlock().getMetadataFromState(var1);
+        if (var2 < 0) {
+            return "Unknown? (Got " + var2 + ")";
         }
 
-        String var2 = String.format("%4s", Integer.toBinaryString(var1)).replace(" ", "0");
-        return String.format("%1$d / 0x%1$X / 0b%2$s", var1, var2);
+        String var3 = String.format("%4s", Integer.toBinaryString(var2)).replace(" ", "0");
+        return String.format("%1$d / 0x%1$X / 0b%2$s", var2, var3);
     }
 }
 

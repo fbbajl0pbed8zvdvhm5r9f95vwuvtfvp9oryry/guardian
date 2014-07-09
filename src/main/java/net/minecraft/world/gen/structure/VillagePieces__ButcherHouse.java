@@ -3,6 +3,7 @@ package net.minecraft.world.gen.structure;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.TorchBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -88,7 +89,7 @@ public class VillagePieces__ButcherHouse extends VillagePieces__VillagePiece {
         this.setBlockState(var1, Blocks.DOUBLE_STONE_SLAB.defaultState(), 6, 1, 2, var3);
         this.setBlockState(var1, Blocks.AIR.defaultState(), 2, 1, 0, var3);
         this.setBlockState(var1, Blocks.AIR.defaultState(), 2, 2, 0, var3);
-        this.setBlockState(var1, Blocks.TORCH.defaultState(), 2, 3, 1, var3);
+        this.setBlockState(var1, Blocks.TORCH.defaultState().set(TorchBlock.FACING, this.facing), 2, 3, 1, var3);
         this.placeWoodenDoor(var1, var3, var2, 2, 1, 0, Direction.byIdHorizontal(this.postProcessBlockMetadata(Blocks.WOODEN_DOOR, 1)));
         if (this.getBlockState(var1, 2, 0, -1, var3).getBlock().getMaterial() == Material.AIR
             && this.getBlockState(var1, 2, -1, -1, var3).getBlock().getMaterial() != Material.AIR) {
@@ -97,7 +98,7 @@ public class VillagePieces__ButcherHouse extends VillagePieces__VillagePiece {
 
         this.setBlockState(var1, Blocks.AIR.defaultState(), 6, 1, 5, var3);
         this.setBlockState(var1, Blocks.AIR.defaultState(), 6, 2, 5, var3);
-        this.setBlockState(var1, Blocks.TORCH.getStateFromMetadata(Direction.UP.getId()), 6, 3, 4, var3);
+        this.setBlockState(var1, Blocks.TORCH.defaultState().set(TorchBlock.FACING, this.facing.getOpposite()), 6, 3, 4, var3);
         this.placeWoodenDoor(var1, var3, var2, 6, 1, 5, Direction.byIdHorizontal(this.postProcessBlockMetadata(Blocks.WOODEN_DOOR, 1)));
 
         for (int var8 = 0; var8 < 5; var8++) {

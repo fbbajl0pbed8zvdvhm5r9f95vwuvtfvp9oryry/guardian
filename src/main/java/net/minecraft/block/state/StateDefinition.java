@@ -1,92 +1,62 @@
 package net.minecraft.block.state;
 
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
-import java.util.Collections;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.property.Property;
+import net.minecraft.util.IterableBuilder;
+import net.minecraft.util.MapBuilder;
 
 public class StateDefinition {
     private final Block block;
-    private final List properties;
-    private final Map states = Maps.newLinkedHashMap();
+    private final ImmutableList properties;
+    private final ImmutableList states;
 
     public StateDefinition(Block var1, Property... var2) {
         this.block = var1;
-        this.properties = Lists.newArrayList(var2);
-        Collections.sort(this.properties, new StateDefinition__2290435(this));
-        this.build();
+        Arrays.sort(var2, new StateDefinition__2290435(this));
+        this.properties = ImmutableList.copyOf(var2);
+        LinkedHashMap var3 = Maps.newLinkedHashMap();
+        ArrayList var4 = Lists.newArrayList();
+
+        for (List var7 : IterableBuilder.iterableIterableToListIterable(this.collectValues())) {
+            Map var8 = MapBuilder.linkedHashMap(this.properties, var7);
+            StateDefinition__BlockStateImpl var9 = new StateDefinition__BlockStateImpl(var1, ImmutableMap.copyOf(var8), null);
+            var3.put(var8, var9);
+            var4.add(var9);
+        }
+
+        for (StateDefinition__BlockStateImpl var11 : var4) {
+            var11.findNeighbors(var3);
+        }
+
+        this.states = ImmutableList.copyOf(var4);
     }
 
-    public Map all() {
+    public ImmutableList all() {
         return this.states;
     }
 
-    protected void build() {
-        int[] var1 = new int[this.properties.size()];
-        Comparable[][] var2 = new Comparable[this.properties.size()][];
+    private List collectValues() {
+        ArrayList var1 = Lists.newArrayList();
 
-        for (int var3 = 0; var3 < this.properties.size(); var3++) {
-            Collection var4 = ((Property)this.properties.get(var3)).values();
-            var2[var3] = var4.toArray(new Comparable[var4.size()]);
+        for (int var2 = 0; var2 < this.properties.size(); var2++) {
+            var1.add(((Property)this.properties.get(var2)).values());
         }
 
-        if (var1.length > 0) {
-            do {
-                StateDefinition__BlockStateImpl var10 = this.buildState(var1, var2);
-                this.states.put(StateDefinition__BlockStateImpl.m_3306142(var10), var10);
-            } while (this.cycleState(0, var1, var2));
-        } else {
-            StateDefinition__BlockStateImpl var11 = new StateDefinition__BlockStateImpl(this.block, Collections.emptyMap(), null);
-            this.states.put(StateDefinition__BlockStateImpl.m_3306142(var11), var11);
-        }
-
-        for (BlockState var14 : this.states.values()) {
-            for (Property var6 : this.properties) {
-                for (Object var8 : var6.values()) {
-                    if (var8 != var14.get(var6)) {
-                        HashMap var9 = Maps.newHashMap(var14.values());
-                        var9.put(var6, (Comparable)var8);
-                        StateDefinition__BlockStateImpl.m_0914346(
-                            (StateDefinition__BlockStateImpl)var14, var6, (Comparable)var8, (BlockState)this.states.get(var9)
-                        );
-                    }
-                }
-            }
-        }
-
-        for (BlockState var15 : this.states.values()) {
-            StateDefinition__BlockStateImpl.m_6382493((StateDefinition__BlockStateImpl)var15);
-        }
-    }
-
-    protected StateDefinition__BlockStateImpl buildState(int[] var1, Comparable[][] var2) {
-        LinkedHashMap var3 = Maps.newLinkedHashMap();
-
-        for (int var4 = 0; var4 < this.properties.size(); var4++) {
-            var3.put(this.properties.get(var4), var2[var4][var1[var4]]);
-        }
-
-        return new StateDefinition__BlockStateImpl(this.block, var3, null);
-    }
-
-    protected boolean cycleState(int var1, int[] var2, Object[][] var3) {
-        var2[var1]++;
-        if (var2[var1] < var3[var1].length) {
-            return true;
-        }
-
-        var2[var1] = 0;
-        return var1 + 1 < var2.length && this.cycleState(var1 + 1, var2, var3);
+        return var1;
     }
 
     public BlockState any() {
-        return (BlockState)this.states.values().iterator().next();
+        return (BlockState)this.states.get(0);
     }
 
     public Block getBlock() {
@@ -94,7 +64,7 @@ public class StateDefinition {
     }
 
     public Collection properties() {
-        return Collections.unmodifiableCollection(this.properties);
+        return this.properties;
     }
 }
 

@@ -19,6 +19,12 @@ public class HayBlock extends AxisBlock {
     }
 
     @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(AXIS, Direction__Axis.Y);
+    }
+
+    @Override
     public BlockState getStateFromMetadata(int var1) {
         return this.defaultState().set(AXIS, getAxis(var1));
     }

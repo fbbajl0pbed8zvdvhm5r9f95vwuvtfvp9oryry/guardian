@@ -4,6 +4,7 @@ import com.google.common.collect.ComparisonChain;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.WeightedPicker__Entry;
+import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
 class WeightedBakedModel__ModelEntry extends WeightedPicker__Entry implements Comparable {
@@ -15,7 +16,22 @@ class WeightedBakedModel__ModelEntry extends WeightedPicker__Entry implements Co
     }
 
     public int compareTo(WeightedBakedModel__ModelEntry var1) {
-        return ComparisonChain.start().compare(this.weight, var1.weight).result();
+        return ComparisonChain.start().compare(var1.weight, this.weight).compare(this.size(), var1.size()).result();
+    }
+
+    protected int size() {
+        int var1 = this.model.getQuads(null).size();
+
+        for (Direction var5 : Direction.values()) {
+            var1 += this.model.getQuads(var5).size();
+        }
+
+        return var1;
+    }
+
+    @Override
+    public String toString() {
+        return "MyWeighedRandomItem{weight=" + this.weight + ", model=" + this.model + '}';
     }
 }
 

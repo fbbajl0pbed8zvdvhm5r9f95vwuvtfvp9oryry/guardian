@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureUtil;
+import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.Tesselator;
 import org.lwjgl.opengl.GL11;
 
@@ -148,7 +149,7 @@ public class RenderTarget {
         if (GLX.useFbo()) {
             GLX.bindFramebuffer(GLX.GL_FRAMEBUFFER, this.frameBufferId);
             if (var1) {
-                GL11.glViewport(0, 0, this.viewWidth, this.viewHeight);
+                GlStateManager.viewport(0, 0, this.viewWidth, this.viewHeight);
             }
         }
     }
@@ -172,16 +173,16 @@ public class RenderTarget {
 
     public void draw(int var1, int var2, boolean var3) {
         if (GLX.useFbo()) {
-            GL11.glColorMask(true, true, true, false);
+            GlStateManager.colorMask(true, true, true, false);
             GlStateManager.disableDepthTest();
             GlStateManager.depthMask(false);
-            GL11.glMatrixMode(5889);
-            GL11.glLoadIdentity();
-            GL11.glOrtho(0.0, var1, var2, 0.0, 1000.0, 3000.0);
-            GL11.glMatrixMode(5888);
-            GL11.glLoadIdentity();
-            GL11.glTranslatef(0.0F, 0.0F, -2000.0F);
-            GL11.glViewport(0, 0, var1, var2);
+            GlStateManager.matrixMode(5889);
+            GlStateManager.loadIdentity();
+            GlStateManager.ortho(0.0, var1, var2, 0.0, 1000.0, 3000.0);
+            GlStateManager.matrixMode(5888);
+            GlStateManager.loadIdentity();
+            GlStateManager.translatef(0.0F, 0.0F, -2000.0F);
+            GlStateManager.viewport(0, 0, var1, var2);
             GlStateManager.enableTexture();
             GlStateManager.disableLighting();
             GlStateManager.disableAlphaTest();
@@ -190,36 +191,37 @@ public class RenderTarget {
                 GlStateManager.enableColorMaterial();
             }
 
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.bindRead();
             float var4 = var1;
             float var5 = var2;
             float var6 = (float)this.viewWidth / this.width;
             float var7 = (float)this.viewHeight / this.height;
             Tesselator var8 = Tesselator.getInstance();
-            var8.begin();
-            var8.color(-1);
-            var8.vertex(0.0, var5, 0.0, 0.0, 0.0);
-            var8.vertex(var4, var5, 0.0, var6, 0.0);
-            var8.vertex(var4, 0.0, 0.0, var6, var7);
-            var8.vertex(0.0, 0.0, 0.0, 0.0, var7);
+            BufferBuilder var9 = var8.getBuffer();
+            var9.begin();
+            var9.color(-1);
+            var9.vertex(0.0, var5, 0.0, 0.0, 0.0);
+            var9.vertex(var4, var5, 0.0, var6, 0.0);
+            var9.vertex(var4, 0.0, 0.0, var6, var7);
+            var9.vertex(0.0, 0.0, 0.0, 0.0, var7);
             var8.end();
             this.unbindRead();
             GlStateManager.depthMask(true);
-            GL11.glColorMask(true, true, true, true);
+            GlStateManager.colorMask(true, true, true, true);
         }
     }
 
     public void clear() {
         this.bindWrite(true);
-        GL11.glClearColor(this.clearChannels[0], this.clearChannels[1], this.clearChannels[2], this.clearChannels[3]);
+        GlStateManager.clearColor(this.clearChannels[0], this.clearChannels[1], this.clearChannels[2], this.clearChannels[3]);
         short var1 = 16384;
         if (this.useDepth) {
-            GL11.glClearDepth(1.0);
+            GlStateManager.clearDepth(1.0);
             var1 |= 256;
         }
 
-        GL11.glClear(var1);
+        GlStateManager.clear(var1);
         this.unbindWrite();
     }
 }

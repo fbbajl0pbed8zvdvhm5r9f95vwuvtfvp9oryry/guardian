@@ -16,12 +16,18 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class GrassBlock extends Block implements Fertilizable {
-    private static final BooleanProperty SNOWY = BooleanProperty.of("snowy");
+    public static final BooleanProperty SNOWY = BooleanProperty.of("snowy");
 
     protected GrassBlock() {
         super(Material.GRASS);
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+    }
+
+    @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(SNOWY, false);
     }
 
     @Environment(EnvType.CLIENT)
@@ -73,8 +79,9 @@ public class GrassBlock extends Block implements Fertilizable {
                 for (int var5 = 0; var5 < 4; var5++) {
                     BlockPos var6 = var2.add(var4.nextInt(3) - 1, var4.nextInt(5) - 3, var4.nextInt(3) - 1);
                     Block var7 = var1.getBlockState(var6.up()).getBlock();
-                    if (var1.getBlockState(var6).getBlock() == Blocks.DIRT
-                        && var1.getBlockMetadata(var6) == 0
+                    BlockState var8 = var1.getBlockState(var6);
+                    if (var8.getBlock() == Blocks.DIRT
+                        && var8.get(DirtBlock.VARIANT) == DirtBlock__Variant.DIRT
                         && var1.getRawBrightness(var6.up()) >= 4
                         && var7.getOpacity() <= 2) {
                         var1.setBlock(var6, Blocks.GRASS);

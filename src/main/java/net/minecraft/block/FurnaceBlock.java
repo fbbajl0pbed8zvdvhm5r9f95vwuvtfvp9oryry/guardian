@@ -9,22 +9,20 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.DirectionProperty;
-import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
-import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.InventoryUtils;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.world.World;
 
 public class FurnaceBlock extends BlockWithBlockEntity {
-    protected static final DirectionProperty FACING = DirectionProperty.of("facing", Direction__Plane.HORIZONTAL);
+    public static final DirectionProperty FACING = DirectionProperty.of("facing", Direction__Plane.HORIZONTAL);
     private final Random random = new Random();
     private final boolean lit;
     private static boolean ignoreBlockRemoval;
@@ -32,6 +30,12 @@ public class FurnaceBlock extends BlockWithBlockEntity {
     protected FurnaceBlock(boolean var1) {
         super(Material.STONE);
         this.lit = var1;
+    }
+
+    @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(FACING, Direction.NORTH);
     }
 
     @Override
@@ -149,38 +153,9 @@ public class FurnaceBlock extends BlockWithBlockEntity {
     @Override
     public void onRemoved(World var1, BlockPos var2, BlockState var3) {
         if (!ignoreBlockRemoval) {
-            FurnaceBlockEntity var4 = (FurnaceBlockEntity)var1.getBlockEntity(var2);
-            if (var4 != null) {
-                for (int var5 = 0; var5 < var4.getSize(); var5++) {
-                    ItemStack var6 = var4.getItem(var5);
-                    if (var6 != null) {
-                        float var7 = this.random.nextFloat() * 0.8F + 0.1F;
-                        float var8 = this.random.nextFloat() * 0.8F + 0.1F;
-                        float var9 = this.random.nextFloat() * 0.8F + 0.1F;
-
-                        while (var6.size > 0) {
-                            int var10 = this.random.nextInt(21) + 10;
-                            if (var10 > var6.size) {
-                                var10 = var6.size;
-                            }
-
-                            var6.size -= var10;
-                            ItemEntity var11 = new ItemEntity(
-                                var1, var2.getX() + var7, var2.getY() + var8, var2.getZ() + var9, new ItemStack(var6.getItem(), var10, var6.getMetadata())
-                            );
-                            if (var6.hasNbt()) {
-                                var11.getItem().setNbt((NbtCompound)var6.getNbt().copy());
-                            }
-
-                            float var12 = 0.05F;
-                            var11.velocityX = this.random.nextGaussian() * var12;
-                            var11.velocityY = this.random.nextGaussian() * var12 + 0.2F;
-                            var11.velocityZ = this.random.nextGaussian() * var12;
-                            var1.addEntity(var11);
-                        }
-                    }
-                }
-
+            BlockEntity var4 = var1.getBlockEntity(var2);
+            if (var4 instanceof FurnaceBlockEntity) {
+                InventoryUtils.dropItems(var1, var2, (FurnaceBlockEntity)var4);
                 var1.updateNeighborComparators(var2, this);
             }
         }
@@ -195,7 +170,7 @@ public class FurnaceBlock extends BlockWithBlockEntity {
 
     @Override
     public int getAnalogSignal(World var1, BlockPos var2) {
-        return InventoryMenu.getAnalogSignal((Inventory)var1.getBlockEntity(var2));
+        return InventoryMenu.getAnalogSignal(var1.getBlockEntity(var2));
     }
 
     @Environment(EnvType.CLIENT)

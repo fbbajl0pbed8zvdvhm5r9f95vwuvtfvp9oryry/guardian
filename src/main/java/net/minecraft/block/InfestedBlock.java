@@ -26,26 +26,35 @@ public class InfestedBlock extends Block {
     }
 
     @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(VARIANT, InfestedBlock__Variant.STONE);
+    }
+
+    @Override
     public int getBaseDropCount(Random var1) {
         return 0;
     }
 
-    public static boolean canBeInfested(Block var0, int var1) {
-        boolean var2 = var0 == Blocks.STONE && var1 == 0;
-        return var2 || var0 == Blocks.COBBLESTONE || var0 == Blocks.STONE_BRICKS;
+    public static boolean canBeInfested(BlockState var0) {
+        Block var1 = var0.getBlock();
+        boolean var2 = var0 == Blocks.STONE.getStateFromMetadata(0);
+        return var2 || var1 == Blocks.COBBLESTONE || var1 == Blocks.STONE_BRICKS;
     }
 
-    public static int getVariant(Block var0, int var1) {
-        if (var1 == 0) {
-            if (var0 == Blocks.COBBLESTONE) {
+    public static int getVariant(BlockState var0) {
+        Block var1 = var0.getBlock();
+        int var2 = var1.getMetadataFromState(var0);
+        if (var2 == 0) {
+            if (var1 == Blocks.COBBLESTONE) {
                 return InfestedBlock__Variant.COBBLESTONE.getId();
             }
 
-            if (var0 == Blocks.STONE_BRICKS) {
+            if (var1 == Blocks.STONE_BRICKS) {
                 return InfestedBlock__Variant.STONEBRICK.getId();
             }
-        } else if (var0 == Blocks.STONE_BRICKS) {
-            switch (StonebrickBlock__Variant.byId(var1)) {
+        } else if (var1 == Blocks.STONE_BRICKS) {
+            switch (StonebrickBlock__Variant.byId(var2)) {
                 case MOSSY:
                     return InfestedBlock__Variant.MOSSY_STONEBRICK.getId();
                 case CRACKED:
@@ -105,7 +114,8 @@ public class InfestedBlock extends Block {
 
     @Override
     public int getPickItemMetadata(World var1, BlockPos var2) {
-        return var1.getBlockMetadata(var2);
+        BlockState var3 = var1.getBlockState(var2);
+        return var3.getBlock().getMetadataFromState(var3);
     }
 
     @Environment(EnvType.CLIENT)

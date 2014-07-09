@@ -3,9 +3,9 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.entity.MagmaCubeModel;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.living.mob.monster.MagmaCubeEntity;
 import net.minecraft.resource.Identifier;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class MagmaCubeRenderer extends MobRenderer {
@@ -24,7 +24,7 @@ public class MagmaCubeRenderer extends MobRenderer {
         float var4 = (var1.lastStretch + (var1.stretch - var1.lastStretch) * var2) / (var3 * 0.5F + 1.0F);
         float var5 = 1.0F / (var4 + 1.0F);
         float var6 = var3;
-        GL11.glScalef(var5 * var6, 1.0F / var5 * var6, var5 * var6);
+        GlStateManager.scalef(var5 * var6, 1.0F / var5 * var6, var5 * var6);
     }
 }
 

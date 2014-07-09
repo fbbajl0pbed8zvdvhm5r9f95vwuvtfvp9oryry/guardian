@@ -19,6 +19,12 @@ public class WeightedPressurePlateBlock extends AbstractPressurePlateBlock {
     }
 
     @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(POWER, 0);
+    }
+
+    @Override
     protected int calculateOutputSignal(World var1, BlockPos var2) {
         int var3 = Math.min(var1.getEntitiesOfType(Entity.class, this.getActivationBounds(var2)).size(), this.weight);
         if (var3 <= 0) {

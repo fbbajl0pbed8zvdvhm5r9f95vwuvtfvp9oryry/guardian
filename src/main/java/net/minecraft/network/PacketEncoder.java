@@ -13,7 +13,7 @@ import org.apache.logging.log4j.MarkerManager;
 
 public class PacketEncoder extends MessageToByteEncoder {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final Marker MARKER = MarkerManager.getMarker("PACKET_SENT").addParents(Connection.MARKER_NETWORK_PACKETS);
+    private static final Marker MARKER = MarkerManager.getMarker("PACKET_SENT", Connection.MARKER_NETWORK_PACKETS);
     private final PacketFlow flow;
 
     public PacketEncoder(PacketFlow var1) {

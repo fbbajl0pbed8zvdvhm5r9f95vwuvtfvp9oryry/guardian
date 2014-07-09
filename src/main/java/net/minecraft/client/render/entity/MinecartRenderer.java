@@ -6,12 +6,12 @@ import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.entity.MinecartModel;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class MinecartRenderer extends EntityRenderer {
@@ -24,14 +24,14 @@ public class MinecartRenderer extends EntityRenderer {
     }
 
     public void render(MinecartEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        GL11.glPushMatrix();
+        GlStateManager.pushMatrix();
         this.bindTexture(var1);
         long var10 = var1.getNetworkId() * 493286711L;
         var10 = var10 * var10 * 4392167121L + var10 * 98761L;
         float var12 = (((float)(var10 >> 16 & 7L) + 0.5F) / 8.0F - 0.5F) * 0.004F;
         float var13 = (((float)(var10 >> 20 & 7L) + 0.5F) / 8.0F - 0.5F) * 0.004F;
         float var14 = (((float)(var10 >> 24 & 7L) + 0.5F) / 8.0F - 0.5F) * 0.004F;
-        GL11.glTranslatef(var12, var13, var14);
+        GlStateManager.translatef(var12, var13, var14);
         double var15 = var1.prevX + (var1.x - var1.prevX) * var9;
         double var17 = var1.prevY + (var1.y - var1.prevY) * var9;
         double var19 = var1.prevZ + (var1.z - var1.prevZ) * var9;
@@ -60,9 +60,9 @@ public class MinecartRenderer extends EntityRenderer {
             }
         }
 
-        GL11.glTranslatef((float)var2, (float)var4 + 0.375F, (float)var6);
-        GL11.glRotatef(180.0F - var8, 0.0F, 1.0F, 0.0F);
-        GL11.glRotatef(-var24, 0.0F, 0.0F, 1.0F);
+        GlStateManager.translatef((float)var2, (float)var4 + 0.375F, (float)var6);
+        GlStateManager.rotatef(180.0F - var8, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotatef(-var24, 0.0F, 0.0F, 1.0F);
         float var32 = var1.getDamagedTimer() - var9;
         float var33 = var1.getDamage() - var9;
         if (var33 < 0.0F) {
@@ -70,27 +70,27 @@ public class MinecartRenderer extends EntityRenderer {
         }
 
         if (var32 > 0.0F) {
-            GL11.glRotatef(MathHelper.sin(var32) * var32 * var33 / 10.0F * var1.getDamagedSwingDirection(), 1.0F, 0.0F, 0.0F);
+            GlStateManager.rotatef(MathHelper.sin(var32) * var32 * var33 / 10.0F * var1.getDamagedSwingDirection(), 1.0F, 0.0F, 0.0F);
         }
 
         int var35 = var1.getDisplayBlockOffset();
         Block var28 = var1.getDisplayBlock();
         int var29 = var1.getDisplayBlockMetadata();
         if (var28.getRenderType() != -1) {
-            GL11.glPushMatrix();
+            GlStateManager.pushMatrix();
             this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
             float var30 = 0.75F;
-            GL11.glScalef(var30, var30, var30);
-            GL11.glTranslatef(-0.5F, (var35 - 8) / 16.0F, 0.5F);
+            GlStateManager.scalef(var30, var30, var30);
+            GlStateManager.translatef(-0.5F, (var35 - 8) / 16.0F, 0.5F);
             this.renderBlockInMinecart(var1, var9, var28, var29);
-            GL11.glPopMatrix();
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.popMatrix();
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.bindTexture(var1);
         }
 
-        GL11.glScalef(-1.0F, -1.0F, 1.0F);
+        GlStateManager.scalef(-1.0F, -1.0F, 1.0F);
         this.model.render(var1, 0.0F, 0.0F, -0.1F, 0.0F, 0.0F, 0.0625F);
-        GL11.glPopMatrix();
+        GlStateManager.popMatrix();
         super.render(var1, var2, var4, var6, var8, var9);
     }
 
@@ -99,9 +99,9 @@ public class MinecartRenderer extends EntityRenderer {
     }
 
     protected void renderBlockInMinecart(MinecartEntity var1, float var2, Block var3, int var4) {
-        GL11.glPushMatrix();
+        GlStateManager.pushMatrix();
         Minecraft.getInstance().getBlockRenderDispatcher().renderAsItem(var3, var4, var1.getBrightness(var2));
-        GL11.glPopMatrix();
+        GlStateManager.popMatrix();
     }
 }
 

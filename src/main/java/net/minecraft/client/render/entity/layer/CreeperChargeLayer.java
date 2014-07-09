@@ -7,7 +7,6 @@ import net.minecraft.client.render.model.entity.CreeperModel;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.living.mob.monster.CreeperEntity;
 import net.minecraft.resource.Identifier;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class CreeperChargeLayer implements EntityRenderLayer {
@@ -23,21 +22,21 @@ public class CreeperChargeLayer implements EntityRenderLayer {
         if (var1.isCharged()) {
             GlStateManager.depthMask(!var1.isInvisible());
             this.parent.bindTexture(CREEPER_CHARGE_LOCATION);
-            GL11.glMatrixMode(5890);
-            GL11.glLoadIdentity();
+            GlStateManager.matrixMode(5890);
+            GlStateManager.loadIdentity();
             float var9 = var1.ticks + var4;
-            GL11.glTranslatef(var9 * 0.01F, var9 * 0.01F, 0.0F);
-            GL11.glMatrixMode(5888);
+            GlStateManager.translatef(var9 * 0.01F, var9 * 0.01F, 0.0F);
+            GlStateManager.matrixMode(5888);
             GlStateManager.enableBlend();
             float var10 = 0.5F;
-            GL11.glColor4f(var10, var10, var10, 1.0F);
+            GlStateManager.color4f(var10, var10, var10, 1.0F);
             GlStateManager.disableLighting();
             GlStateManager.blendFunc(1, 1);
             this.model.copyPropertiesFrom(this.parent.getModel());
             this.model.render(var1, var2, var3, var5, var6, var7, var8);
-            GL11.glMatrixMode(5890);
-            GL11.glLoadIdentity();
-            GL11.glMatrixMode(5888);
+            GlStateManager.matrixMode(5890);
+            GlStateManager.loadIdentity();
+            GlStateManager.matrixMode(5888);
             GlStateManager.enableLighting();
             GlStateManager.disableBlend();
         }

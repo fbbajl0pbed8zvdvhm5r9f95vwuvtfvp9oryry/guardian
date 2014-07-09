@@ -25,6 +25,12 @@ public class TntBlock extends Block {
     }
 
     @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(EXPLODE, false);
+    }
+
+    @Override
     public void onAdded(World var1, BlockPos var2, BlockState var3) {
         super.onAdded(var1, var2, var3);
         if (var1.hasNeighborSignal(var2)) {

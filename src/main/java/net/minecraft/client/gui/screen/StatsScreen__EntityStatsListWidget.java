@@ -6,7 +6,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ListWidget;
-import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entities__SpawnEggData;
@@ -53,37 +52,37 @@ class StatsScreen__EntityStatsListWidget extends ListWidget {
     }
 
     @Override
-    protected void renderEntry(int var1, int var2, int var3, int var4, Tesselator var5, int var6, int var7) {
-        Entities__SpawnEggData var8 = (Entities__SpawnEggData)this.entries.get(var1);
-        String var9 = I18n.translate("entity." + Entities.getKey(var8.id) + ".name");
-        int var10 = StatsScreen.m_1540510(this.f_5723317).get(var8.killEntityStat);
-        int var11 = StatsScreen.m_1540510(this.f_5723317).get(var8.entityKilledByStat);
-        String var12 = I18n.translate("stat.entityKills", var10, var9);
-        String var13 = I18n.translate("stat.entityKilledBy", var9, var11);
+    protected void renderEntry(int var1, int var2, int var3, int var4, int var5, int var6) {
+        Entities__SpawnEggData var7 = (Entities__SpawnEggData)this.entries.get(var1);
+        String var8 = I18n.translate("entity." + Entities.getKey(var7.id) + ".name");
+        int var9 = StatsScreen.m_1540510(this.f_5723317).get(var7.killEntityStat);
+        int var10 = StatsScreen.m_1540510(this.f_5723317).get(var7.entityKilledByStat);
+        String var11 = I18n.translate("stat.entityKills", var9, var8);
+        String var12 = I18n.translate("stat.entityKilledBy", var8, var10);
+        if (var9 == 0) {
+            var11 = I18n.translate("stat.entityKills.none", var8);
+        }
+
         if (var10 == 0) {
-            var12 = I18n.translate("stat.entityKills.none", var9);
+            var12 = I18n.translate("stat.entityKilledBy.none", var8);
         }
 
-        if (var11 == 0) {
-            var13 = I18n.translate("stat.entityKilledBy.none", var9);
-        }
-
-        this.f_5723317.drawString(StatsScreen.m_0599387(this.f_5723317), var9, var2 + 2 - 10, var3 + 1, 16777215);
+        this.f_5723317.drawString(StatsScreen.m_0599387(this.f_5723317), var8, var2 + 2 - 10, var3 + 1, 16777215);
         this.f_5723317
             .drawString(
                 StatsScreen.m_8668248(this.f_5723317),
-                var12,
+                var11,
                 var2 + 2,
                 var3 + 1 + StatsScreen.m_0034353(this.f_5723317).fontHeight,
-                var10 == 0 ? 6316128 : 9474192
+                var9 == 0 ? 6316128 : 9474192
             );
         this.f_5723317
             .drawString(
                 StatsScreen.m_2584941(this.f_5723317),
-                var13,
+                var12,
                 var2 + 2,
                 var3 + 1 + StatsScreen.m_9165269(this.f_5723317).fontHeight * 2,
-                var11 == 0 ? 6316128 : 9474192
+                var10 == 0 ? 6316128 : 9474192
             );
     }
 }

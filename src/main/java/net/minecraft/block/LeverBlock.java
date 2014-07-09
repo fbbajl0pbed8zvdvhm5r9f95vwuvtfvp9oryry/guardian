@@ -25,6 +25,12 @@ public class LeverBlock extends Block {
     }
 
     @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(FACING, LeverBlock__Facing.NORTH).set(POWERED, false);
+    }
+
+    @Override
     public Box getCollisionShape(World var1, BlockPos var2, BlockState var3) {
         return null;
     }
@@ -116,7 +122,7 @@ public class LeverBlock extends Block {
 
     @Override
     public void updateShape(WorldView var1, BlockPos var2) {
-        int var3 = var1.getBlockMetadata(var2) & 7;
+        int var3 = ((LeverBlock__Facing)var1.getBlockState(var2).get(FACING)).getId();
         float var4 = 0.1875F;
         if (var3 == 1) {
             this.setShape(0.0F, 0.2F, 0.5F - var4, var4 * 2.0F, 0.8F, 0.5F + var4);

@@ -24,10 +24,16 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class CauldronBlock extends Block {
-    private static final IntegerProperty LEVEL = IntegerProperty.of("level", 0, 3);
+    public static final IntegerProperty LEVEL = IntegerProperty.of("level", 0, 3);
 
     public CauldronBlock() {
         super(Material.IRON);
+    }
+
+    @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(LEVEL, 0);
     }
 
     @Override
@@ -83,7 +89,8 @@ public class CauldronBlock extends Block {
         }
 
         int var10 = (Integer)var3.get(LEVEL);
-        if (var9.getItem() == Items.WATER_BUCKET) {
+        Item var11 = var9.getItem();
+        if (var11 == Items.WATER_BUCKET) {
             if (var10 < 3) {
                 if (!var4.abilities.creativeMode) {
                     var4.inventory.setItem(var4.inventory.selectedSlot, new ItemStack(Items.BUCKET));
@@ -93,33 +100,34 @@ public class CauldronBlock extends Block {
             }
 
             return true;
-        } else {
-            if (var9.getItem() == Items.GLASS_BOTTLE) {
-                if (var10 > 0) {
-                    if (!var4.abilities.creativeMode) {
-                        ItemStack var11 = new ItemStack(Items.POTION, 1, 0);
-                        if (!var4.inventory.addItem(var11)) {
-                            var1.addEntity(new ItemEntity(var1, var2.getX() + 0.5, var2.getY() + 1.5, var2.getZ() + 0.5, var11));
-                        } else if (var4 instanceof ServerPlayerEntity) {
-                            ((ServerPlayerEntity)var4).setMenu(var4.playerMenu);
-                        }
-
-                        var9.size--;
-                        if (var9.size <= 0) {
-                            var4.inventory.setItem(var4.inventory.selectedSlot, null);
-                        }
+        } else if (var11 == Items.GLASS_BOTTLE) {
+            if (var10 > 0) {
+                if (!var4.abilities.creativeMode) {
+                    ItemStack var13 = new ItemStack(Items.POTION, 1, 0);
+                    if (!var4.inventory.addItem(var13)) {
+                        var1.addEntity(new ItemEntity(var1, var2.getX() + 0.5, var2.getY() + 1.5, var2.getZ() + 0.5, var13));
+                    } else if (var4 instanceof ServerPlayerEntity) {
+                        ((ServerPlayerEntity)var4).setMenu(var4.playerMenu);
                     }
 
-                    this.setLevel(var1, var2, var3, var10 - 1);
+                    var9.size--;
+                    if (var9.size <= 0) {
+                        var4.inventory.setItem(var4.inventory.selectedSlot, null);
+                    }
                 }
-            } else if (var10 > 0
-                && var9.getItem() instanceof ArmorItem
-                && ((ArmorItem)var9.getItem()).getTier() == ArmorItem__Tier.CLOTH
-                && ((ArmorItem)var9.getItem()).hasColor(var9)) {
-                ArmorItem var12 = (ArmorItem)var9.getItem();
-                var12.removeColor(var9);
+
                 this.setLevel(var1, var2, var3, var10 - 1);
-                return true;
+            }
+
+            return true;
+        } else {
+            if (var10 > 0 && var11 instanceof ArmorItem) {
+                ArmorItem var12 = (ArmorItem)var11;
+                if (var12.getTier() == ArmorItem__Tier.CLOTH && var12.hasColor(var9)) {
+                    var12.removeColor(var9);
+                    this.setLevel(var1, var2, var3, var10 - 1);
+                    return true;
+                }
             }
 
             return false;
@@ -159,22 +167,17 @@ public class CauldronBlock extends Block {
 
     @Override
     public int getAnalogSignal(World var1, BlockPos var2) {
-        int var3 = var1.getBlockMetadata(var2);
-        return getLevel(var3);
+        return (Integer)var1.getBlockState(var2).get(LEVEL);
     }
 
     @Override
     public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(LEVEL, getLevel(var1));
+        return this.defaultState().set(LEVEL, var1);
     }
 
     @Override
     public int getMetadataFromState(BlockState var1) {
         return (Integer)var1.get(LEVEL);
-    }
-
-    public static int getLevel(int var0) {
-        return var0;
     }
 
     @Override

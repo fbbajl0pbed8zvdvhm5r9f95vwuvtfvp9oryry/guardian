@@ -9,11 +9,17 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class PoweredRailBlock extends AbstractRailBlock {
-    protected static final EnumProperty SHAPE = EnumProperty.of("shape", AbstractRailBlock__Shape.class, new PoweredRailBlock__0884517());
+    public static final EnumProperty SHAPE = EnumProperty.of("shape", AbstractRailBlock__Shape.class, new PoweredRailBlock__0884517());
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
 
     protected PoweredRailBlock() {
         super(true);
+    }
+
+    @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(SHAPE, AbstractRailBlock__Shape.NORTH_SOUTH).set(POWERED, false);
     }
 
     protected boolean isPoweredByConnectedRails(World var1, BlockPos var2, BlockState var3, boolean var4, int var5) {

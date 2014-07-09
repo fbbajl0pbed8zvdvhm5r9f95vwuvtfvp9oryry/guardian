@@ -3,6 +3,7 @@ package net.minecraft.world.gen.structure;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.TorchBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -119,7 +120,7 @@ public class VillagePieces__LargeHouse extends VillagePieces__VillagePiece {
         this.setBlockState(var1, Blocks.PLANKS.defaultState(), 5, 5, 10, var3);
         this.setBlockState(var1, Blocks.AIR.defaultState(), 2, 1, 0, var3);
         this.setBlockState(var1, Blocks.AIR.defaultState(), 2, 2, 0, var3);
-        this.setBlockState(var1, Blocks.TORCH.defaultState(), 2, 3, 1, var3);
+        this.setBlockState(var1, Blocks.TORCH.defaultState().set(TorchBlock.FACING, this.facing), 2, 3, 1, var3);
         this.placeWoodenDoor(var1, var3, var2, 2, 1, 0, Direction.byIdHorizontal(this.postProcessBlockMetadata(Blocks.WOODEN_DOOR, 1)));
         this.fillWithOutline(var1, var3, 1, 0, -1, 3, 2, -1, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
         if (this.getBlockState(var1, 2, 0, -1, var3).getBlock().getMaterial() == Material.AIR

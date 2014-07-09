@@ -19,16 +19,22 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class PaneBlock extends Block {
-    protected static final BooleanProperty NORTH = BooleanProperty.of("north");
-    protected static final BooleanProperty EAST = BooleanProperty.of("east");
-    protected static final BooleanProperty SOUTH = BooleanProperty.of("south");
-    protected static final BooleanProperty WEST = BooleanProperty.of("west");
+    public static final BooleanProperty NORTH = BooleanProperty.of("north");
+    public static final BooleanProperty EAST = BooleanProperty.of("east");
+    public static final BooleanProperty SOUTH = BooleanProperty.of("south");
+    public static final BooleanProperty WEST = BooleanProperty.of("west");
     private final boolean hasDrops;
 
     protected PaneBlock(Material var1, boolean var2) {
         super(var1);
         this.hasDrops = var2;
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
+    }
+
+    @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false);
     }
 
     @Environment(EnvType.CLIENT)

@@ -77,7 +77,6 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldSettings__GameMode;
-import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.village.trade.Trader;
 
 public abstract class PlayerEntity extends LivingEntity {
@@ -1095,26 +1094,25 @@ public abstract class PlayerEntity extends LivingEntity {
 
         this.setSize(0.2F, 0.2F);
         if (this.world.isChunkLoaded(var1)) {
-            int var7 = this.world.getBlockMetadata(var1);
-            Direction var3 = HorizontalFacingBlock.getFacing(var7);
+            Direction var7 = (Direction)this.world.getBlockState(var1).get(HorizontalFacingBlock.FACING);
+            float var3 = 0.5F;
             float var8 = 0.5F;
-            float var5 = 0.5F;
-            switch (var3) {
+            switch (var7) {
                 case SOUTH:
-                    var5 = 0.9F;
+                    var8 = 0.9F;
                     break;
                 case NORTH:
-                    var5 = 0.1F;
-                    break;
-                case WEST:
                     var8 = 0.1F;
                     break;
+                case WEST:
+                    var3 = 0.1F;
+                    break;
                 case EAST:
-                    var8 = 0.9F;
+                    var3 = 0.9F;
             }
 
-            this.setSleepingCameraOffset(var3);
-            this.setPosition(var1.getX() + var8, var1.getY() + 0.6875F, var1.getZ() + var5);
+            this.setSleepingCameraOffset(var7);
+            this.setPosition(var1.getX() + var3, var1.getY() + 0.6875F, var1.getZ() + var8);
         } else {
             this.setPosition(var1.getX() + 0.5F, var1.getY() + 0.6875F, var1.getZ() + 0.5F);
         }
@@ -1150,13 +1148,12 @@ public abstract class PlayerEntity extends LivingEntity {
 
     public void wakeUp(boolean var1, boolean var2, boolean var3) {
         this.setSize(0.6F, 1.8F);
-        BlockPos var4 = this.sleepingPos;
-        BlockState var6 = this.world.getBlockState(var4);
-        if (var4 != null && var6.getBlock() == Blocks.BED) {
-            this.world.setBlockState(var4, var6.set(BedBlock.OCCUPIED, false), 4);
-            BlockPos var5 = BedBlock.getSpawnPoint(this.world, var4, 0);
+        BlockState var4 = this.world.getBlockState(this.sleepingPos);
+        if (this.sleepingPos != null && var4.getBlock() == Blocks.BED) {
+            this.world.setBlockState(this.sleepingPos, var4.set(BedBlock.OCCUPIED, false), 4);
+            BlockPos var5 = BedBlock.getSpawnPoint(this.world, this.sleepingPos, 0);
             if (var5 == null) {
-                var5 = var4.up();
+                var5 = this.sleepingPos.up();
             }
 
             this.setPosition(var5.getX() + 0.5F, var5.getY() + 0.1F, var5.getZ() + 0.5F);
@@ -1167,12 +1164,7 @@ public abstract class PlayerEntity extends LivingEntity {
             this.world.updatePlayersSleepingStatus();
         }
 
-        if (var1) {
-            this.sleepingTime = 0;
-        } else {
-            this.sleepingTime = 100;
-        }
-
+        this.sleepingTime = var1 ? 0 : 100;
         if (var3) {
             this.setSpawnPoint(this.sleepingPos, false);
         }
@@ -1183,28 +1175,26 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     public static BlockPos loadSpawnPoint(World var0, BlockPos var1, boolean var2) {
-        ChunkSource var3 = var0.getChunkSource();
-        var3.loadChunk(var1.getX() - 3 >> 4, var1.getZ() - 3 >> 4);
-        var3.loadChunk(var1.getX() + 3 >> 4, var1.getZ() - 3 >> 4);
-        var3.loadChunk(var1.getX() - 3 >> 4, var1.getZ() + 3 >> 4);
-        var3.loadChunk(var1.getX() + 3 >> 4, var1.getZ() + 3 >> 4);
-        if (var0.getBlockState(var1).getBlock() == Blocks.BED) {
+        if (var0.getBlockState(var1).getBlock() != Blocks.BED) {
+            if (!var2) {
+                return null;
+            }
+
+            Material var3 = var0.getBlockState(var1).getBlock().getMaterial();
+            Material var4 = var0.getBlockState(var1.up()).getBlock().getMaterial();
+            boolean var5 = !var3.isSolid() && !var3.isLiquid();
+            boolean var6 = !var4.isSolid() && !var4.isLiquid();
+            return var5 && var6 ? var1 : null;
+        } else {
             return BedBlock.getSpawnPoint(var0, var1, 0);
         }
-
-        Material var4 = var0.getBlockState(var1).getBlock().getMaterial();
-        Material var5 = var0.getBlockState(var1.up()).getBlock().getMaterial();
-        boolean var6 = !var4.isSolid() && !var4.isLiquid();
-        boolean var7 = !var5.isSolid() && !var5.isLiquid();
-        return var2 && var6 && var7 ? var1 : null;
     }
 
     @Environment(EnvType.CLIENT)
     public float getSleepingCameraAngle() {
         if (this.sleepingPos != null) {
-            int var1 = this.world.getBlockMetadata(this.sleepingPos);
-            Direction var2 = HorizontalFacingBlock.getFacing(var1);
-            switch (var2) {
+            Direction var1 = (Direction)this.world.getBlockState(this.sleepingPos).get(HorizontalFacingBlock.FACING);
+            switch (var1) {
                 case SOUTH:
                     return 90.0F;
                 case NORTH:

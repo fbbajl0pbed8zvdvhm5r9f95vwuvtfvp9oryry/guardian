@@ -17,6 +17,7 @@ import net.minecraft.network.packet.s2c.play.CameraS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChatMessageS2CPacket;
 import net.minecraft.network.packet.s2c.play.CloseInventoryMenuS2CPacket;
 import net.minecraft.network.packet.s2c.play.CommandSuggestionsS2CPacket;
+import net.minecraft.network.packet.s2c.play.CompressionThresholdS2CPacket;
 import net.minecraft.network.packet.s2c.play.CustomPayloadS2CPacket;
 import net.minecraft.network.packet.s2c.play.DifficultyS2CPacket;
 import net.minecraft.network.packet.s2c.play.DisconnectS2CPacket;
@@ -203,5 +204,7 @@ public interface ClientPlayPacketHandler extends PacketHandler {
     void handleWorldBorder(WorldBorderS2CPacket worldBorderS2CPacket);
 
     void handleTitles(TitlesS2CPacket titlesS2CPacket);
+
+    void handleCompressionThreshold(CompressionThresholdS2CPacket compressionThresholdS2CPacket);
 }
 

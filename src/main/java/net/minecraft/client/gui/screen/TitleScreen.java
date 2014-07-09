@@ -27,6 +27,7 @@ import net.minecraft.client.realms.gui.screen.RealmsMainScreen;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.DynamicTexture;
+import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.resource.Identifier;
@@ -251,7 +252,7 @@ public class TitleScreen extends Screen implements ConfirmationListener {
 
     private void openRealmsScreen() {
         Session var1 = this.minecraft.getSession();
-        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "14w27b", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "14w28a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             if (var2.clientOutdated()) {
@@ -290,76 +291,77 @@ public class TitleScreen extends Screen implements ConfirmationListener {
 
     private void drawBackgroundBase(int var1, int var2, float var3) {
         Tesselator var4 = Tesselator.getInstance();
-        GL11.glMatrixMode(5889);
-        GL11.glPushMatrix();
-        GL11.glLoadIdentity();
+        BufferBuilder var5 = var4.getBuffer();
+        GlStateManager.matrixMode(5889);
+        GlStateManager.pushMatrix();
+        GlStateManager.loadIdentity();
         Project.gluPerspective(120.0F, 1.0F, 0.05F, 10.0F);
-        GL11.glMatrixMode(5888);
-        GL11.glPushMatrix();
-        GL11.glLoadIdentity();
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glRotatef(180.0F, 1.0F, 0.0F, 0.0F);
-        GL11.glRotatef(90.0F, 0.0F, 0.0F, 1.0F);
+        GlStateManager.matrixMode(5888);
+        GlStateManager.pushMatrix();
+        GlStateManager.loadIdentity();
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.rotatef(180.0F, 1.0F, 0.0F, 0.0F);
+        GlStateManager.rotatef(90.0F, 0.0F, 0.0F, 1.0F);
         GlStateManager.enableBlend();
         GlStateManager.disableAlphaTest();
         GlStateManager.disableCull();
         GlStateManager.depthMask(false);
         GlStateManager.blendFuncSeparate(770, 771, 1, 0);
-        byte var5 = 8;
+        byte var6 = 8;
 
-        for (int var6 = 0; var6 < var5 * var5; var6++) {
-            GL11.glPushMatrix();
-            float var7 = ((float)(var6 % var5) / var5 - 0.5F) / 64.0F;
-            float var8 = ((float)(var6 / var5) / var5 - 0.5F) / 64.0F;
-            float var9 = 0.0F;
-            GL11.glTranslatef(var7, var8, var9);
-            GL11.glRotatef(MathHelper.sin((this.time + var3) / 400.0F) * 25.0F + 20.0F, 1.0F, 0.0F, 0.0F);
-            GL11.glRotatef(-(this.time + var3) * 0.1F, 0.0F, 1.0F, 0.0F);
+        for (int var7 = 0; var7 < var6 * var6; var7++) {
+            GlStateManager.pushMatrix();
+            float var8 = ((float)(var7 % var6) / var6 - 0.5F) / 64.0F;
+            float var9 = ((float)(var7 / var6) / var6 - 0.5F) / 64.0F;
+            float var10 = 0.0F;
+            GlStateManager.translatef(var8, var9, var10);
+            GlStateManager.rotatef(MathHelper.sin((this.time + var3) / 400.0F) * 25.0F + 20.0F, 1.0F, 0.0F, 0.0F);
+            GlStateManager.rotatef(-(this.time + var3) * 0.1F, 0.0F, 1.0F, 0.0F);
 
-            for (int var10 = 0; var10 < 6; var10++) {
-                GL11.glPushMatrix();
-                if (var10 == 1) {
-                    GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
+            for (int var11 = 0; var11 < 6; var11++) {
+                GlStateManager.pushMatrix();
+                if (var11 == 1) {
+                    GlStateManager.rotatef(90.0F, 0.0F, 1.0F, 0.0F);
                 }
 
-                if (var10 == 2) {
-                    GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
+                if (var11 == 2) {
+                    GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
                 }
 
-                if (var10 == 3) {
-                    GL11.glRotatef(-90.0F, 0.0F, 1.0F, 0.0F);
+                if (var11 == 3) {
+                    GlStateManager.rotatef(-90.0F, 0.0F, 1.0F, 0.0F);
                 }
 
-                if (var10 == 4) {
-                    GL11.glRotatef(90.0F, 1.0F, 0.0F, 0.0F);
+                if (var11 == 4) {
+                    GlStateManager.rotatef(90.0F, 1.0F, 0.0F, 0.0F);
                 }
 
-                if (var10 == 5) {
-                    GL11.glRotatef(-90.0F, 1.0F, 0.0F, 0.0F);
+                if (var11 == 5) {
+                    GlStateManager.rotatef(-90.0F, 1.0F, 0.0F, 0.0F);
                 }
 
-                this.minecraft.getTextureManager().bind(PANORAMA_LOCATIONS[var10]);
-                var4.begin();
-                var4.color(16777215, 255 / (var6 + 1));
-                float var11 = 0.0F;
-                var4.vertex(-1.0, -1.0, 1.0, 0.0F + var11, 0.0F + var11);
-                var4.vertex(1.0, -1.0, 1.0, 1.0F - var11, 0.0F + var11);
-                var4.vertex(1.0, 1.0, 1.0, 1.0F - var11, 1.0F - var11);
-                var4.vertex(-1.0, 1.0, 1.0, 0.0F + var11, 1.0F - var11);
+                this.minecraft.getTextureManager().bind(PANORAMA_LOCATIONS[var11]);
+                var5.begin();
+                var5.color(16777215, 255 / (var7 + 1));
+                float var12 = 0.0F;
+                var5.vertex(-1.0, -1.0, 1.0, 0.0F + var12, 0.0F + var12);
+                var5.vertex(1.0, -1.0, 1.0, 1.0F - var12, 0.0F + var12);
+                var5.vertex(1.0, 1.0, 1.0, 1.0F - var12, 1.0F - var12);
+                var5.vertex(-1.0, 1.0, 1.0, 0.0F + var12, 1.0F - var12);
                 var4.end();
-                GL11.glPopMatrix();
+                GlStateManager.popMatrix();
             }
 
-            GL11.glPopMatrix();
-            GL11.glColorMask(true, true, true, false);
+            GlStateManager.popMatrix();
+            GlStateManager.colorMask(true, true, true, false);
         }
 
-        var4.offset(0.0, 0.0, 0.0);
-        GL11.glColorMask(true, true, true, true);
-        GL11.glMatrixMode(5889);
-        GL11.glPopMatrix();
-        GL11.glMatrixMode(5888);
-        GL11.glPopMatrix();
+        var5.offset(0.0, 0.0, 0.0);
+        GlStateManager.colorMask(true, true, true, true);
+        GlStateManager.matrixMode(5889);
+        GlStateManager.popMatrix();
+        GlStateManager.matrixMode(5888);
+        GlStateManager.popMatrix();
         GlStateManager.depthMask(true);
         GlStateManager.enableCull();
         GlStateManager.enableDepthTest();
@@ -372,31 +374,32 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         GL11.glCopyTexSubImage2D(3553, 0, 0, 0, 0, 0, 256, 256);
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(770, 771, 1, 0);
-        GL11.glColorMask(true, true, true, false);
+        GlStateManager.colorMask(true, true, true, false);
         Tesselator var2 = Tesselator.getInstance();
-        var2.begin();
+        BufferBuilder var3 = var2.getBuffer();
+        var3.begin();
         GlStateManager.disableAlphaTest();
-        byte var3 = 3;
+        byte var4 = 3;
 
-        for (int var4 = 0; var4 < var3; var4++) {
-            var2.color(1.0F, 1.0F, 1.0F, 1.0F / (var4 + 1));
-            int var5 = this.width;
-            int var6 = this.height;
-            float var7 = (var4 - var3 / 2) / 256.0F;
-            var2.vertex(var5, var6, this.drawOffset, 0.0F + var7, 1.0);
-            var2.vertex(var5, 0.0, this.drawOffset, 1.0F + var7, 1.0);
-            var2.vertex(0.0, 0.0, this.drawOffset, 1.0F + var7, 0.0);
-            var2.vertex(0.0, var6, this.drawOffset, 0.0F + var7, 0.0);
+        for (int var5 = 0; var5 < var4; var5++) {
+            var3.color(1.0F, 1.0F, 1.0F, 1.0F / (var5 + 1));
+            int var6 = this.width;
+            int var7 = this.height;
+            float var8 = (var5 - var4 / 2) / 256.0F;
+            var3.vertex(var6, var7, this.drawOffset, 0.0F + var8, 1.0);
+            var3.vertex(var6, 0.0, this.drawOffset, 1.0F + var8, 1.0);
+            var3.vertex(0.0, 0.0, this.drawOffset, 1.0F + var8, 0.0);
+            var3.vertex(0.0, var7, this.drawOffset, 0.0F + var8, 0.0);
         }
 
         var2.end();
         GlStateManager.enableAlphaTest();
-        GL11.glColorMask(true, true, true, true);
+        GlStateManager.colorMask(true, true, true, true);
     }
 
     private void drawBackground(int var1, int var2, float var3) {
         this.minecraft.getRenderTarget().unbindWrite();
-        GL11.glViewport(0, 0, 256, 256);
+        GlStateManager.viewport(0, 0, 256, 256);
         this.drawBackgroundBase(var1, var2, var3);
         this.drawBackgroundImage(var3);
         this.drawBackgroundImage(var3);
@@ -406,19 +409,20 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         this.drawBackgroundImage(var3);
         this.drawBackgroundImage(var3);
         this.minecraft.getRenderTarget().bindWrite(true);
-        GL11.glViewport(0, 0, this.minecraft.width, this.minecraft.height);
+        GlStateManager.viewport(0, 0, this.minecraft.width, this.minecraft.height);
         Tesselator var4 = Tesselator.getInstance();
-        var4.begin();
-        float var5 = this.width > this.height ? 120.0F / this.width : 120.0F / this.height;
-        float var6 = this.height * var5 / 256.0F;
-        float var7 = this.width * var5 / 256.0F;
-        var4.color(1.0F, 1.0F, 1.0F, 1.0F);
-        int var8 = this.width;
-        int var9 = this.height;
-        var4.vertex(0.0, var9, this.drawOffset, 0.5F - var6, 0.5F + var7);
-        var4.vertex(var8, var9, this.drawOffset, 0.5F - var6, 0.5F - var7);
-        var4.vertex(var8, 0.0, this.drawOffset, 0.5F + var6, 0.5F - var7);
-        var4.vertex(0.0, 0.0, this.drawOffset, 0.5F + var6, 0.5F + var7);
+        BufferBuilder var5 = var4.getBuffer();
+        var5.begin();
+        float var6 = this.width > this.height ? 120.0F / this.width : 120.0F / this.height;
+        float var7 = this.height * var6 / 256.0F;
+        float var8 = this.width * var6 / 256.0F;
+        var5.color(1.0F, 1.0F, 1.0F, 1.0F);
+        int var9 = this.width;
+        int var10 = this.height;
+        var5.vertex(0.0, var10, this.drawOffset, 0.5F - var7, 0.5F + var8);
+        var5.vertex(var9, var10, this.drawOffset, 0.5F - var7, 0.5F - var8);
+        var5.vertex(var9, 0.0, this.drawOffset, 0.5F + var7, 0.5F - var8);
+        var5.vertex(0.0, 0.0, this.drawOffset, 0.5F + var7, 0.5F + var8);
         var4.end();
     }
 
@@ -428,41 +432,42 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         this.drawBackground(var1, var2, var3);
         GlStateManager.enableAlphaTest();
         Tesselator var4 = Tesselator.getInstance();
-        short var5 = 274;
-        int var6 = this.width / 2 - var5 / 2;
-        byte var7 = 30;
+        BufferBuilder var5 = var4.getBuffer();
+        short var6 = 274;
+        int var7 = this.width / 2 - var6 / 2;
+        byte var8 = 30;
         this.fillGradient(0, 0, this.width, this.height, -2130706433, 16777215);
         this.fillGradient(0, 0, this.width, this.height, 0, Integer.MIN_VALUE);
         this.minecraft.getTextureManager().bind(TITLE_LOCATION);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         if (this.ticks < 1.0E-4) {
-            this.drawTexture(var6 + 0, var7 + 0, 0, 0, 99, 44);
-            this.drawTexture(var6 + 99, var7 + 0, 129, 0, 27, 44);
-            this.drawTexture(var6 + 99 + 26, var7 + 0, 126, 0, 3, 44);
-            this.drawTexture(var6 + 99 + 26 + 3, var7 + 0, 99, 0, 26, 44);
-            this.drawTexture(var6 + 155, var7 + 0, 0, 45, 155, 44);
+            this.drawTexture(var7 + 0, var8 + 0, 0, 0, 99, 44);
+            this.drawTexture(var7 + 99, var8 + 0, 129, 0, 27, 44);
+            this.drawTexture(var7 + 99 + 26, var8 + 0, 126, 0, 3, 44);
+            this.drawTexture(var7 + 99 + 26 + 3, var8 + 0, 99, 0, 26, 44);
+            this.drawTexture(var7 + 155, var8 + 0, 0, 45, 155, 44);
         } else {
-            this.drawTexture(var6 + 0, var7 + 0, 0, 0, 155, 44);
-            this.drawTexture(var6 + 155, var7 + 0, 0, 45, 155, 44);
+            this.drawTexture(var7 + 0, var8 + 0, 0, 0, 155, 44);
+            this.drawTexture(var7 + 155, var8 + 0, 0, 45, 155, 44);
         }
 
-        var4.color(-1);
-        GL11.glPushMatrix();
-        GL11.glTranslatef(this.width / 2 + 90, 70.0F, 0.0F);
-        GL11.glRotatef(-20.0F, 0.0F, 0.0F, 1.0F);
-        float var8 = 1.8F - MathHelper.abs(MathHelper.sin((float)(Minecraft.getTime() % 1000L) / 1000.0F * (float) Math.PI * 2.0F) * 0.1F);
-        var8 = var8 * 100.0F / (this.textRenderer.getWidth(this.splashText) + 32);
-        GL11.glScalef(var8, var8, var8);
+        var5.color(-1);
+        GlStateManager.pushMatrix();
+        GlStateManager.translatef(this.width / 2 + 90, 70.0F, 0.0F);
+        GlStateManager.rotatef(-20.0F, 0.0F, 0.0F, 1.0F);
+        float var9 = 1.8F - MathHelper.abs(MathHelper.sin((float)(Minecraft.getTime() % 1000L) / 1000.0F * (float) Math.PI * 2.0F) * 0.1F);
+        var9 = var9 * 100.0F / (this.textRenderer.getWidth(this.splashText) + 32);
+        GlStateManager.scalef(var9, var9, var9);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
-        GL11.glPopMatrix();
-        String var9 = "Minecraft 14w27b";
+        GlStateManager.popMatrix();
+        String var10 = "Minecraft 14w28a";
         if (this.minecraft.isDemo()) {
-            var9 = var9 + " Demo";
+            var10 = var10 + " Demo";
         }
 
-        this.drawString(this.textRenderer, var9, 2, this.height - 10, -1);
-        String var10 = "Copyright Mojang AB. Do not distribute!";
-        this.drawString(this.textRenderer, var10, this.width - this.textRenderer.getWidth(var10) - 2, this.height - 10, -1);
+        this.drawString(this.textRenderer, var10, 2, this.height - 10, -1);
+        String var11 = "Copyright Mojang AB. Do not distribute!";
+        this.drawString(this.textRenderer, var11, this.width - this.textRenderer.getWidth(var11) - 2, this.height - 10, -1);
         if (this.outdatedGpuWarning != null && this.outdatedGpuWarning.length() > 0) {
             fill(this.x1 - 2, this.y1 - 2, this.x2 + 2, this.y2 - 1, 1428160512);
             this.drawString(this.textRenderer, this.outdatedGpuWarning, this.x1, this.y1, -1);

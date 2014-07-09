@@ -7,7 +7,6 @@ import net.minecraft.client.render.model.block.entity.EnchantingTableBookModel;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class EnchantingTableRenderer extends BlockEntityRenderer {
@@ -15,10 +14,10 @@ public class EnchantingTableRenderer extends BlockEntityRenderer {
     private EnchantingTableBookModel bookModel = new EnchantingTableBookModel();
 
     public void render(EnchantingTableBlockEntity var1, double var2, double var4, double var6, float var8) {
-        GL11.glPushMatrix();
-        GL11.glTranslatef((float)var2 + 0.5F, (float)var4 + 0.75F, (float)var6 + 0.5F);
+        GlStateManager.pushMatrix();
+        GlStateManager.translatef((float)var2 + 0.5F, (float)var4 + 0.75F, (float)var6 + 0.5F);
         float var9 = var1.ticks + var8;
-        GL11.glTranslatef(0.0F, 0.1F + MathHelper.sin(var9 * 0.1F) * 0.01F, 0.0F);
+        GlStateManager.translatef(0.0F, 0.1F + MathHelper.sin(var9 * 0.1F) * 0.01F, 0.0F);
         float var10 = var1.pageRotation - var1.lastPageRotation;
 
         while (var10 >= (float) Math.PI) {
@@ -30,8 +29,8 @@ public class EnchantingTableRenderer extends BlockEntityRenderer {
         }
 
         float var11 = var1.lastPageRotation + var10 * var8;
-        GL11.glRotatef(-var11 * 180.0F / (float) Math.PI, 0.0F, 1.0F, 0.0F);
-        GL11.glRotatef(80.0F, 0.0F, 0.0F, 1.0F);
+        GlStateManager.rotatef(-var11 * 180.0F / (float) Math.PI, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotatef(80.0F, 0.0F, 0.0F, 1.0F);
         this.bindTexture(BOOK_LOCATION);
         float var12 = var1.lastPageAngle + (var1.pageAngle - var1.lastPageAngle) * var8 + 0.25F;
         float var13 = var1.lastPageAngle + (var1.pageAngle - var1.lastPageAngle) * var8 + 0.75F;
@@ -56,7 +55,7 @@ public class EnchantingTableRenderer extends BlockEntityRenderer {
         float var14 = var1.lastPageTurningSpeed + (var1.pageTurningSpeed - var1.lastPageTurningSpeed) * var8;
         GlStateManager.enableCull();
         this.bookModel.render(null, var9, var12, var13, var14, 0.0F, 0.0625F);
-        GL11.glPopMatrix();
+        GlStateManager.popMatrix();
     }
 }
 

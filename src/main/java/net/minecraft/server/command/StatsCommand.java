@@ -1,0 +1,155 @@
+package net.minecraft.server.command;
+
+import java.util.List;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.CommandBlockBlockEntity;
+import net.minecraft.block.entity.SignBlockEntity;
+import net.minecraft.entity.Entity;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.command.exception.CommandException;
+import net.minecraft.server.command.exception.IncorrectUsageException;
+import net.minecraft.server.command.source.CommandResults;
+import net.minecraft.server.command.source.CommandResults__Type;
+import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
+
+public class StatsCommand extends AbstractCommand {
+    @Override
+    public String getName() {
+        return "stats";
+    }
+
+    @Override
+    public int getRequiredPermissionLevel() {
+        return 2;
+    }
+
+    @Override
+    public String getUsage(CommandSource var1) {
+        return "commands.stats.usage";
+    }
+
+    @Override
+    public void run(CommandSource var1, String[] var2) {
+        if (var2.length < 1) {
+            throw new IncorrectUsageException("commands.stats.usage");
+        }
+
+        boolean var3;
+        if (var2[0].equals("entity")) {
+            var3 = false;
+        } else {
+            if (!var2[0].equals("block")) {
+                throw new IncorrectUsageException("commands.stats.usage");
+            }
+
+            var3 = true;
+        }
+
+        int var4;
+        if (var3) {
+            if (var2.length < 5) {
+                throw new IncorrectUsageException("commands.stats.block.usage");
+            }
+
+            var4 = 4;
+        } else {
+            if (var2.length < 3) {
+                throw new IncorrectUsageException("commands.stats.entity.usage");
+            }
+
+            var4 = 2;
+        }
+
+        String var5 = var2[var4++];
+        if ("set".equals(var5)) {
+            if (var2.length < var4 + 3) {
+                if (var4 == 5) {
+                    throw new IncorrectUsageException("commands.stats.block.set.usage");
+                }
+
+                throw new IncorrectUsageException("commands.stats.entity.set.usage");
+            }
+        } else {
+            if (!"clear".equals(var5)) {
+                throw new IncorrectUsageException("commands.stats.usage");
+            }
+
+            if (var2.length < var4 + 1) {
+                if (var4 == 5) {
+                    throw new IncorrectUsageException("commands.stats.block.clear.usage");
+                }
+
+                throw new IncorrectUsageException("commands.stats.entity.clear.usage");
+            }
+        }
+
+        CommandResults__Type var6 = CommandResults__Type.byName(var2[var4++]);
+        if (var6 == null) {
+            throw new CommandException("commands.stats.failed");
+        }
+
+        CommandResults var7;
+        if (var3) {
+            BlockPos var8 = parseBlockPos(var1, var2, 1, false);
+            World var9 = var1.getCommandSourceWorld();
+            BlockEntity var10 = var9.getBlockEntity(var8);
+            if (var10 == null) {
+                throw new CommandException("commands.stats.noCompatibleBlock", var8.getX(), var8.getY(), var8.getZ());
+            }
+
+            if (var10 instanceof CommandBlockBlockEntity) {
+                var7 = ((CommandBlockBlockEntity)var10).getCommandResults();
+            } else {
+                if (!(var10 instanceof SignBlockEntity)) {
+                    throw new CommandException("commands.stats.noCompatibleBlock", var8.getX(), var8.getY(), var8.getZ());
+                }
+
+                var7 = ((SignBlockEntity)var10).getCommandResults();
+            }
+        } else {
+            Entity var14 = parseEntity(var1, var2[1]);
+            var7 = var14.getCommandResults();
+        }
+
+        if ("set".equals(var5)) {
+            String var15 = var2[var4++];
+            String var16 = var2[var4];
+            if (var15.length() == 0 || var16.length() == 0) {
+                throw new CommandException("commands.stats.failed");
+            }
+
+            CommandResults.updateSourceAndObjective(var7, var6, var15, var16);
+            sendSuccess(var1, this, "commands.stats.success", var6.getName(), var16, var15);
+        } else if ("clear".equals(var5)) {
+            CommandResults.updateSourceAndObjective(var7, var6, null, null);
+            sendSuccess(var1, this, "commands.stats.cleared", var6.getName());
+        }
+    }
+
+    @Override
+    public List getSuggestions(CommandSource var1, String[] var2) {
+        if (var2.length == 1) {
+            return suggestMatching(var2, "entity", "block");
+        } else if (var2.length == 2 && var2[0].equals("entity")) {
+            return suggestMatching(var2, this.getPlayerNames());
+        } else if ((var2.length != 3 || !var2[0].equals("entity")) && (var2.length != 5 || !var2[0].equals("block"))) {
+            return (var2.length != 4 || !var2[0].equals("entity")) && (var2.length != 6 || !var2[0].equals("block"))
+                ? null
+                : suggestMatching(var2, CommandResults__Type.getNames());
+        } else {
+            return suggestMatching(var2, "set", "clear");
+        }
+    }
+
+    protected String[] getPlayerNames() {
+        return MinecraftServer.getInstance().getPlayerNames();
+    }
+
+    @Override
+    public boolean hasTargetSelectorAt(String[] var1, int var2) {
+        return var1.length > 0 && var1[0].equals("entity") && var2 == 1;
+    }
+}
+

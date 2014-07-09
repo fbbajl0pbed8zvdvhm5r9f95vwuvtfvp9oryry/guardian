@@ -1,6 +1,8 @@
 package net.minecraft.entity.living.attribute;
 
+import io.netty.util.internal.ThreadLocalRandom;
 import java.util.UUID;
+import net.minecraft.util.math.MathHelper;
 import org.apache.commons.lang3.Validate;
 
 public class AttributeModifier {
@@ -11,7 +13,7 @@ public class AttributeModifier {
     private boolean serialized = true;
 
     public AttributeModifier(String var1, double var2, int var4) {
-        this(UUID.randomUUID(), var1, var2, var4);
+        this(MathHelper.nextUuid(ThreadLocalRandom.current()), var1, var2, var4);
     }
 
     public AttributeModifier(UUID var1, String var2, double var3, int var5) {

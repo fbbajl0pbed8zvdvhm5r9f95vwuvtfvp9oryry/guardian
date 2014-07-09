@@ -13,8 +13,14 @@ public class WallSignBlock extends SignBlock {
     public static final DirectionProperty FACING = DirectionProperty.of("facing", Direction__Plane.HORIZONTAL);
 
     @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(FACING, Direction.NORTH);
+    }
+
+    @Override
     public void updateShape(WorldView var1, BlockPos var2) {
-        Direction var3 = Direction.byId(var1.getBlockMetadata(var2));
+        Direction var3 = (Direction)var1.getBlockState(var2).get(FACING);
         float var4 = 0.28125F;
         float var5 = 0.78125F;
         float var6 = 0.0F;

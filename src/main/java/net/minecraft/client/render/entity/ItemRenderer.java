@@ -30,6 +30,7 @@ import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.texture.TextureUtil;
+import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.ModelIdentifier;
@@ -51,7 +52,6 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3i;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class ItemRenderer implements ResourceReloadListener {
@@ -100,24 +100,24 @@ public class ItemRenderer implements ResourceReloadListener {
     }
 
     public void renderItem(ItemStack var1, BakedModel var2) {
-        GL11.glPushMatrix();
-        GL11.glScalef(0.5F, 0.5F, 0.5F);
+        GlStateManager.pushMatrix();
+        GlStateManager.scalef(0.5F, 0.5F, 0.5F);
         Block var3 = Block.byItem(var1.getItem());
         if (var3 != null && var3.getRenderType() == 2) {
-            GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
-            GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
+            GlStateManager.translatef(-0.5F, -0.5F, -0.5F);
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateManager.enableRescaleNormal();
             BlockEntityItemRenderer.INSTANCE.render(var3);
         } else {
-            GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
+            GlStateManager.translatef(-0.5F, -0.5F, -0.5F);
             this.render(var2, var1, 1.0F, 1.0F, 1.0F);
             if (var1.hasEnchantmentGlint()) {
                 this.renderEnchantmentGlint(var1, var2);
             }
         }
 
-        GL11.glPopMatrix();
+        GlStateManager.popMatrix();
     }
 
     private void renderEnchantmentGlint(ItemStack var1, BakedModel var2) {
@@ -130,23 +130,23 @@ public class ItemRenderer implements ResourceReloadListener {
         float var4 = 0.6F;
         float var5 = 0.3F;
         float var6 = 0.96000004F;
-        GL11.glMatrixMode(5890);
-        GL11.glPushMatrix();
+        GlStateManager.matrixMode(5890);
+        GlStateManager.pushMatrix();
         float var7 = 8.0F;
-        GL11.glScalef(var7, var7, var7);
+        GlStateManager.scalef(var7, var7, var7);
         float var8 = (float)(Minecraft.getTime() % 3000L) / 3000.0F / 8.0F;
-        GL11.glTranslatef(var8, 0.0F, 0.0F);
-        GL11.glRotatef(-50.0F, 0.0F, 0.0F, 1.0F);
+        GlStateManager.translatef(var8, 0.0F, 0.0F);
+        GlStateManager.rotatef(-50.0F, 0.0F, 0.0F, 1.0F);
         this.render(var2, var1, 0.6F, 0.3F, 0.96000004F);
-        GL11.glPopMatrix();
-        GL11.glPushMatrix();
-        GL11.glScalef(var7, var7, var7);
+        GlStateManager.popMatrix();
+        GlStateManager.pushMatrix();
+        GlStateManager.scalef(var7, var7, var7);
         var8 = (float)(Minecraft.getTime() % 4873L) / 4873.0F / 8.0F;
-        GL11.glTranslatef(-var8, 0.0F, 0.0F);
-        GL11.glRotatef(10.0F, 0.0F, 0.0F, 1.0F);
+        GlStateManager.translatef(-var8, 0.0F, 0.0F);
+        GlStateManager.rotatef(10.0F, 0.0F, 0.0F, 1.0F);
         this.render(var2, var1, 0.6F, 0.3F, 0.96000004F);
-        GL11.glPopMatrix();
-        GL11.glMatrixMode(5888);
+        GlStateManager.popMatrix();
+        GlStateManager.matrixMode(5888);
         GlStateManager.blendFunc(770, 771);
         GlStateManager.enableLighting();
         GlStateManager.depthFunc(515);
@@ -156,42 +156,43 @@ public class ItemRenderer implements ResourceReloadListener {
 
     private void renderQuads(List var1, ItemStack var2, float var3, float var4, float var5) {
         Tesselator var6 = Tesselator.getInstance();
+        BufferBuilder var7 = var6.getBuffer();
         if (this.useCustomDisplayColor) {
-            GL11.glColor4f(var3, var4, var5, 1.0F);
+            GlStateManager.color4f(var3, var4, var5, 1.0F);
         }
 
-        for (BakedQuad var8 : var1) {
-            var6.begin();
-            var6.format(DefaultVertexFormat.BLOCK_NORMALS);
-            var6.vertices(var8.getVertices());
-            float var9 = 1.0F;
+        for (BakedQuad var9 : var1) {
+            var7.begin();
+            var7.format(DefaultVertexFormat.BLOCK_NORMALS);
+            var7.vertices(var9.getVertices());
             float var10 = 1.0F;
             float var11 = 1.0F;
-            if (var8.hasTint()) {
-                int var12 = var2.getItem().getDisplayColor(var2, var8.getTintIndex());
+            float var12 = 1.0F;
+            if (var9.hasTint()) {
+                int var13 = var2.getItem().getDisplayColor(var2, var9.getTintIndex());
                 if (GameRenderer.anaglyphEnabled) {
-                    var12 = TextureUtil.getAnaglyphColor(var12);
+                    var13 = TextureUtil.getAnaglyphColor(var13);
                 }
 
-                var9 = (var12 >> 16 & 0xFF) / 255.0F;
-                var10 = (var12 >> 8 & 0xFF) / 255.0F;
-                var11 = (var12 & 0xFF) / 255.0F;
+                var10 = (var13 >> 16 & 0xFF) / 255.0F;
+                var11 = (var13 >> 8 & 0xFF) / 255.0F;
+                var12 = (var13 & 0xFF) / 255.0F;
             }
 
-            var9 *= var3;
-            var10 *= var4;
-            var11 *= var5;
-            var6.setColor(var9, var10, var11, 1.0F, 4);
-            var6.setColor(var9, var10, var11, 1.0F, 3);
-            var6.setColor(var9, var10, var11, 1.0F, 2);
-            var6.setColor(var9, var10, var11, 1.0F, 1);
-            Vec3i var16 = var8.getFace().getNormal();
-            var6.postNormal(var16.getX(), var16.getY(), var16.getZ());
+            var10 *= var3;
+            var11 *= var4;
+            var12 *= var5;
+            var7.setColor(var10, var11, var12, 1.0F, 4);
+            var7.setColor(var10, var11, var12, 1.0F, 3);
+            var7.setColor(var10, var11, var12, 1.0F, 2);
+            var7.setColor(var10, var11, var12, 1.0F, 1);
+            Vec3i var17 = var9.getFace().getNormal();
+            var7.postNormal(var17.getX(), var17.getY(), var17.getZ());
             var6.end();
         }
 
         if (this.useCustomDisplayColor) {
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         }
     }
 
@@ -206,10 +207,10 @@ public class ItemRenderer implements ResourceReloadListener {
         if (var3 != null) {
             boolean var4 = var2.isGui3d();
             if (!var4) {
-                GL11.glScalef(2.0F, 2.0F, 2.0F);
+                GlStateManager.scalef(2.0F, 2.0F, 2.0F);
             }
 
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         }
     }
 
@@ -247,23 +248,23 @@ public class ItemRenderer implements ResourceReloadListener {
 
     protected void applyTransformation(ModelTransformation var1) {
         if (var1 != ModelTransformation.NONE) {
-            GL11.glTranslatef(var1.translation.x, var1.translation.y, var1.translation.z);
-            GL11.glRotatef(var1.rotation.y, 0.0F, 1.0F, 0.0F);
-            GL11.glRotatef(var1.rotation.x, 1.0F, 0.0F, 0.0F);
-            GL11.glRotatef(var1.rotation.z, 0.0F, 0.0F, 1.0F);
-            GL11.glScalef(var1.scale.x, var1.scale.y, var1.scale.z);
+            GlStateManager.translatef(var1.translation.x, var1.translation.y, var1.translation.z);
+            GlStateManager.rotatef(var1.rotation.y, 0.0F, 1.0F, 0.0F);
+            GlStateManager.rotatef(var1.rotation.x, 1.0F, 0.0F, 0.0F);
+            GlStateManager.rotatef(var1.rotation.z, 0.0F, 0.0F, 1.0F);
+            GlStateManager.scalef(var1.scale.x, var1.scale.y, var1.scale.z);
         }
     }
 
     protected void renderItemInHand(ItemStack var1, BakedModel var2, ModelTransformations__Type var3) {
         this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
-        TextureUtil.updateTextureFilter(false, false);
+        this.textureManager.get(TextureAtlas.BLOCKS_LOCATION).pushFilter(false, false);
         this.prepareInHand(var1);
         GlStateManager.enableRescaleNormal();
         GlStateManager.alphaFunc(516, 0.1F);
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(770, 771, 1, 0);
-        GL11.glPushMatrix();
+        GlStateManager.pushMatrix();
         switch (var3) {
             case NONE:
             default:
@@ -282,45 +283,45 @@ public class ItemRenderer implements ResourceReloadListener {
         }
 
         this.renderItem(var1, var2);
-        GL11.glPopMatrix();
+        GlStateManager.popMatrix();
         GlStateManager.disableRescaleNormal();
         GlStateManager.disableBlend();
         this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
-        TextureUtil.resetTextureFilter();
+        this.textureManager.get(TextureAtlas.BLOCKS_LOCATION).popFilter();
     }
 
     public void renderGuiItemModel(ItemStack var1, int var2, int var3) {
         BakedModel var4 = this.modelShaper.getModel(var1);
-        GL11.glPushMatrix();
+        GlStateManager.pushMatrix();
         this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
         GlStateManager.enableRescaleNormal();
         GlStateManager.enableAlphaTest();
         GlStateManager.alphaFunc(516, 0.1F);
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(770, 771);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.prepareGuiItemRender(var2, var3, var4.isGui3d());
         this.applyTransformation(var4.getTransformations().gui);
         this.renderItem(var1, var4);
         GlStateManager.disableAlphaTest();
         GlStateManager.disableRescaleNormal();
         GlStateManager.disableLighting();
-        GL11.glPopMatrix();
+        GlStateManager.popMatrix();
     }
 
     private void prepareGuiItemRender(int var1, int var2, boolean var3) {
-        GL11.glTranslatef(var1, var2, 100.0F + this.zOffset);
-        GL11.glTranslatef(8.0F, 8.0F, 0.0F);
-        GL11.glScalef(1.0F, 1.0F, -1.0F);
-        GL11.glScalef(0.5F, 0.5F, 0.5F);
+        GlStateManager.translatef(var1, var2, 100.0F + this.zOffset);
+        GlStateManager.translatef(8.0F, 8.0F, 0.0F);
+        GlStateManager.scalef(1.0F, 1.0F, -1.0F);
+        GlStateManager.scalef(0.5F, 0.5F, 0.5F);
         if (var3) {
-            GL11.glScalef(40.0F, 40.0F, 40.0F);
-            GL11.glRotatef(210.0F, 1.0F, 0.0F, 0.0F);
-            GL11.glRotatef(-135.0F, 0.0F, 1.0F, 0.0F);
+            GlStateManager.scalef(40.0F, 40.0F, 40.0F);
+            GlStateManager.rotatef(210.0F, 1.0F, 0.0F, 0.0F);
+            GlStateManager.rotatef(-135.0F, 0.0F, 1.0F, 0.0F);
             GlStateManager.enableLighting();
         } else {
-            GL11.glScalef(64.0F, 64.0F, 64.0F);
-            GL11.glRotatef(180.0F, 1.0F, 0.0F, 0.0F);
+            GlStateManager.scalef(64.0F, 64.0F, 64.0F);
+            GlStateManager.rotatef(180.0F, 1.0F, 0.0F, 0.0F);
             GlStateManager.disableLighting();
         }
     }
@@ -362,7 +363,7 @@ public class ItemRenderer implements ResourceReloadListener {
             }
 
             if (var2.isDamaged()) {
-                int var11 = (int)Math.round(13.0 - var2.getDamage() * 13.0 / var2.getMaxDamage());
+                int var12 = (int)Math.round(13.0 - var2.getDamage() * 13.0 / var2.getMaxDamage());
                 int var7 = (int)Math.round(255.0 - var2.getDamage() * 255.0 / var2.getMaxDamage());
                 GlStateManager.disableLighting();
                 GlStateManager.disableDepthTest();
@@ -370,11 +371,12 @@ public class ItemRenderer implements ResourceReloadListener {
                 GlStateManager.disableAlphaTest();
                 GlStateManager.disableBlend();
                 Tesselator var8 = Tesselator.getInstance();
-                int var9 = 255 - var7 << 16 | var7 << 8;
-                int var10 = (255 - var7) / 4 << 16 | 16128;
-                this.fillRect(var8, var3 + 2, var4 + 13, 13, 2, 0);
-                this.fillRect(var8, var3 + 2, var4 + 13, 12, 1, var10);
-                this.fillRect(var8, var3 + 2, var4 + 13, var11, 1, var9);
+                BufferBuilder var9 = var8.getBuffer();
+                int var10 = 255 - var7 << 16 | var7 << 8;
+                int var11 = (255 - var7) / 4 << 16 | 16128;
+                this.fillRect(var9, var3 + 2, var4 + 13, 13, 2, 0);
+                this.fillRect(var9, var3 + 2, var4 + 13, 12, 1, var11);
+                this.fillRect(var9, var3 + 2, var4 + 13, var12, 1, var10);
                 GlStateManager.enableBlend();
                 GlStateManager.enableAlphaTest();
                 GlStateManager.enableTexture();
@@ -384,291 +386,290 @@ public class ItemRenderer implements ResourceReloadListener {
         }
     }
 
-    private void fillRect(Tesselator var1, int var2, int var3, int var4, int var5, int var6) {
+    private void fillRect(BufferBuilder var1, int var2, int var3, int var4, int var5, int var6) {
         var1.begin();
         var1.color(var6);
         var1.vertex(var2 + 0, var3 + 0, 0.0);
         var1.vertex(var2 + 0, var3 + var5, 0.0);
         var1.vertex(var2 + var4, var3 + var5, 0.0);
         var1.vertex(var2 + var4, var3 + 0, 0.0);
-        var1.end();
+        Tesselator.getInstance().end();
     }
 
     private void registerGuiModels() {
-        this.registerModel(Blocks.STONE, StoneBlock__Variant.STONE.getId(), "stone");
-        this.registerModel(Blocks.STONE, StoneBlock__Variant.GRANITE.getId(), "granite");
-        this.registerModel(Blocks.STONE, StoneBlock__Variant.GRANITE_SMOOTH.getId(), "granite_smooth");
-        this.registerModel(Blocks.STONE, StoneBlock__Variant.DIORITE.getId(), "diorite");
-        this.registerModel(Blocks.STONE, StoneBlock__Variant.DIORITE_SMOOTH.getId(), "diorite_smooth");
-        this.registerModel(Blocks.STONE, StoneBlock__Variant.ANDESITE.getId(), "andesite");
-        this.registerModel(Blocks.STONE, StoneBlock__Variant.ANDESITE_SMOOTH.getId(), "andesite_smooth");
-        this.registerModel(Blocks.GRASS, "grass");
-        this.registerModel(Blocks.DIRT, DirtBlock__Variant.DIRT.getId(), "dirt");
-        this.registerModel(Blocks.DIRT, DirtBlock__Variant.COARSE_DIRT.getId(), "coarse_dirt");
-        this.registerModel(Blocks.DIRT, DirtBlock__Variant.PODZOL.getId(), "podzol");
-        this.registerModel(Blocks.COBBLESTONE, "cobblestone");
-        this.registerModel(Blocks.PLANKS, PlanksBlock__Variant.OAK.getId(), "oak_planks");
-        this.registerModel(Blocks.PLANKS, PlanksBlock__Variant.SPRUCE.getId(), "spruce_planks");
-        this.registerModel(Blocks.PLANKS, PlanksBlock__Variant.BIRCH.getId(), "birch_planks");
-        this.registerModel(Blocks.PLANKS, PlanksBlock__Variant.JUNGLE.getId(), "jungle_planks");
-        this.registerModel(Blocks.PLANKS, PlanksBlock__Variant.ACACIA.getId(), "acacia_planks");
-        this.registerModel(Blocks.PLANKS, PlanksBlock__Variant.DARK_OAK.getId(), "dark_oak_planks");
-        this.registerModel(Blocks.SAPLING, PlanksBlock__Variant.OAK.getId(), "oak_sapling");
-        this.registerModel(Blocks.SAPLING, PlanksBlock__Variant.SPRUCE.getId(), "spruce_sapling");
-        this.registerModel(Blocks.SAPLING, PlanksBlock__Variant.BIRCH.getId(), "birch_sapling");
-        this.registerModel(Blocks.SAPLING, PlanksBlock__Variant.JUNGLE.getId(), "jungle_sapling");
-        this.registerModel(Blocks.SAPLING, PlanksBlock__Variant.ACACIA.getId(), "acacia_sapling");
-        this.registerModel(Blocks.SAPLING, PlanksBlock__Variant.DARK_OAK.getId(), "dark_oak_sapling");
-        this.registerModel(Blocks.BEDROCK, "bedrock");
-        this.registerModel(Blocks.SAND, SandBlock__Variant.SAND.getId(), "sand");
-        this.registerModel(Blocks.SAND, SandBlock__Variant.RED_SAND.getId(), "red_sand");
-        this.registerModel(Blocks.GRAVEL, "gravel");
-        this.registerModel(Blocks.GOLD_ORE, "gold_ore");
-        this.registerModel(Blocks.IRON_ORE, "iron_ore");
-        this.registerModel(Blocks.COAL_ORE, "coal_ore");
-        this.registerModel(Blocks.LOG, PlanksBlock__Variant.OAK.getId(), "oak_log");
-        this.registerModel(Blocks.LOG, PlanksBlock__Variant.SPRUCE.getId(), "spruce_log");
-        this.registerModel(Blocks.LOG, PlanksBlock__Variant.BIRCH.getId(), "birch_log");
-        this.registerModel(Blocks.LOG, PlanksBlock__Variant.JUNGLE.getId(), "jungle_log");
-        this.registerModel(Blocks.LEAVES, PlanksBlock__Variant.OAK.getId(), "oak_leaves");
-        this.registerModel(Blocks.LEAVES, PlanksBlock__Variant.SPRUCE.getId(), "spruce_leaves");
-        this.registerModel(Blocks.LEAVES, PlanksBlock__Variant.BIRCH.getId(), "birch_leaves");
-        this.registerModel(Blocks.LEAVES, PlanksBlock__Variant.JUNGLE.getId(), "jungle_leaves");
-        this.registerModel(Blocks.SPONGE, 0, "sponge");
-        this.registerModel(Blocks.SPONGE, 1, "sponge_wet");
-        this.registerModel(Blocks.GLASS, "glass");
-        this.registerModel(Blocks.LAPIS_ORE, "lapis_ore");
-        this.registerModel(Blocks.LAPIS_ORE, DyeColor.BLUE.getMetadata(), "lapis_ore");
-        this.registerModel(Blocks.LAPIS_BLOCK, "lapis_block");
-        this.registerModel(Blocks.DISPENSER, "dispenser");
-        this.registerModel(Blocks.SANDSTONE, SandstoneBlock__Type.DEFAULT.getId(), "sandstone");
-        this.registerModel(Blocks.SANDSTONE, SandstoneBlock__Type.CHISELED.getId(), "chiseled_sandstone");
-        this.registerModel(Blocks.SANDSTONE, SandstoneBlock__Type.SMOOTH.getId(), "smooth_sandstone");
-        this.registerModel(Blocks.NOTEBLOCK, "noteblock");
-        this.registerModel(Blocks.POWERED_RAIL, "golden_rail");
-        this.registerModel(Blocks.DETECTOR_RAIL, "detector_rail");
-        this.registerModel(Blocks.STICKY_PISTON, "sticky_piston");
-        this.registerModel(Blocks.WEB, "web");
-        this.registerModel(Blocks.TALLGRASS, TallPlantBlock__Type.DEAD_BUSH.getId(), "dead_bush");
-        this.registerModel(Blocks.TALLGRASS, TallPlantBlock__Type.GRASS.getId(), "tall_grass");
-        this.registerModel(Blocks.TALLGRASS, TallPlantBlock__Type.FERN.getId(), "fern");
-        this.registerModel(Blocks.DEADBUSH, "dead_bush");
-        this.registerModel(Blocks.PISTON, "piston");
-        this.registerModel(Blocks.WOOL, DyeColor.WHITE.getId(), "white_wool");
-        this.registerModel(Blocks.WOOL, DyeColor.ORANGE.getId(), "orange_wool");
-        this.registerModel(Blocks.WOOL, DyeColor.MAGENTA.getId(), "magenta_wool");
-        this.registerModel(Blocks.WOOL, DyeColor.LIGHT_BLUE.getId(), "light_blue_wool");
-        this.registerModel(Blocks.WOOL, DyeColor.YELLOW.getId(), "yellow_wool");
-        this.registerModel(Blocks.WOOL, DyeColor.LIME.getId(), "lime_wool");
-        this.registerModel(Blocks.WOOL, DyeColor.PINK.getId(), "pink_wool");
-        this.registerModel(Blocks.WOOL, DyeColor.GRAY.getId(), "gray_wool");
-        this.registerModel(Blocks.WOOL, DyeColor.SILVER.getId(), "silver_wool");
-        this.registerModel(Blocks.WOOL, DyeColor.CYAN.getId(), "cyan_wool");
-        this.registerModel(Blocks.WOOL, DyeColor.PURPLE.getId(), "purple_wool");
-        this.registerModel(Blocks.WOOL, DyeColor.BLUE.getId(), "blue_wool");
-        this.registerModel(Blocks.WOOL, DyeColor.BROWN.getId(), "brown_wool");
-        this.registerModel(Blocks.WOOL, DyeColor.GREEN.getId(), "green_wool");
-        this.registerModel(Blocks.WOOL, DyeColor.RED.getId(), "red_wool");
-        this.registerModel(Blocks.WOOL, DyeColor.BLACK.getId(), "black_wool");
-        this.registerModel(Blocks.YELLOW_FLOWER, FlowerBlock__Type.DANDELION.getId(), "dandelion");
-        this.registerModel(Blocks.RED_FLOWER, FlowerBlock__Type.POPPY.getId(), "poppy");
-        this.registerModel(Blocks.RED_FLOWER, FlowerBlock__Type.BLUE_ORCHID.getId(), "orchid");
-        this.registerModel(Blocks.RED_FLOWER, FlowerBlock__Type.ALLIUM.getId(), "allium");
-        this.registerModel(Blocks.RED_FLOWER, FlowerBlock__Type.HOUSTONIA.getId(), "houstonia");
-        this.registerModel(Blocks.RED_FLOWER, FlowerBlock__Type.RED_TULIP.getId(), "red_tulip");
-        this.registerModel(Blocks.RED_FLOWER, FlowerBlock__Type.ORANGE_TULIP.getId(), "orange_tulip");
-        this.registerModel(Blocks.RED_FLOWER, FlowerBlock__Type.WHITE_TULIP.getId(), "white_tulip");
-        this.registerModel(Blocks.RED_FLOWER, FlowerBlock__Type.PINK_TULIP.getId(), "pink_tulip");
-        this.registerModel(Blocks.RED_FLOWER, FlowerBlock__Type.OXEY_DAISY.getId(), "daisy");
-        this.registerModel(Blocks.RED_MUSHROOM, "red_mushroom");
-        this.registerModel(Blocks.BROWN_MUSHROOM, "brown_mushroom");
-        this.registerModel(Blocks.GOLD_BLOCK, "gold_block");
-        this.registerModel(Blocks.IRON_BLOCK, "iron_block");
-        this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock__Variant.STONE.getId(), "stone_slab");
-        this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock__Variant.SAND.getId(), "sandstone_slab");
-        this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock__Variant.COBBLESTONE.getId(), "cobble_slab");
-        this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock__Variant.BRICK.getId(), "brick_slab");
-        this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock__Variant.SMOOTHBRICK.getId(), "stone_brick_slab");
-        this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock__Variant.NETHERBRICK.getId(), "nether_brick_slab");
-        this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock__Variant.QUARTZ.getId(), "quartz_slab");
-        this.registerModel(Blocks.BRICKS, "brick_block");
-        this.registerModel(Blocks.TNT, "tnt");
-        this.registerModel(Blocks.BOOKSHELF, "bookshelf");
-        this.registerModel(Blocks.BRICKS, "brick_block");
-        this.registerModel(Blocks.MOSSY_COBBLESTONE, "mossy_cobblestone");
-        this.registerModel(Blocks.OBSIDIAN, "obsidian");
-        this.registerModel(Blocks.TORCH, "torch");
-        this.registerModel(Blocks.OAK_STAIRS, "oak_stairs");
-        this.registerModel(Blocks.ENCHANTING_TABLE, "enchanting_table");
-        this.registerModel(Blocks.DIAMOND_ORE, "diamond_ore");
-        this.registerModel(Blocks.DIAMOND_BLOCK, "diamond_block");
-        this.registerModel(Blocks.CRAFTING_TABLE, "crafting_table");
-        this.registerModel(Blocks.FURNACE, "furnace");
-        this.registerModel(Blocks.LADDER, "ladder");
-        this.registerModel(Blocks.RAIL, "rail");
-        this.registerModel(Blocks.STONE_STAIRS, "stone_stairs");
-        this.registerModel(Blocks.LEVER, "lever");
-        this.registerModel(Blocks.STONE_PRESSURE_PLATE, "stone_pressure_plate");
-        this.registerModel(Blocks.WOODEN_PRESSURE_PLATE, "wooden_pressure_plate");
-        this.registerModel(Blocks.REDSTONE_ORE, "redstone_ore");
-        this.registerModel(Blocks.REDSTONE_TORCH, "redstone_torch");
-        this.registerModel(Blocks.STONE_BUTTON, "stone_button");
-        this.registerModel(Blocks.SNOW_LAYER, "snow_layer");
-        this.registerModel(Blocks.ICE, "ice");
-        this.registerModel(Blocks.SNOW, "snow");
-        this.registerModel(Blocks.CACTUS, "cactus");
-        this.registerModel(Blocks.CLAY, "clay");
-        this.registerModel(Blocks.JUKEBOX, "jukebox");
-        this.registerModel(Blocks.FENCE, "fence");
-        this.registerModel(Blocks.PUMPKIN, "pumpkin");
-        this.registerModel(Blocks.NETHERRACK, "netherrack");
-        this.registerModel(Blocks.SOUL_SAND, "soul_sand");
-        this.registerModel(Blocks.GLOWSTONE, "glowstone");
-        this.registerModel(Blocks.LIT_PUMPKIN, "lit_pumpkin");
-        this.registerModel(Blocks.STAINED_GLASS, DyeColor.WHITE.getId(), "white_stained_glass");
-        this.registerModel(Blocks.STAINED_GLASS, DyeColor.ORANGE.getId(), "orange_stained_glass");
-        this.registerModel(Blocks.STAINED_GLASS, DyeColor.MAGENTA.getId(), "magenta_stained_glass");
-        this.registerModel(Blocks.STAINED_GLASS, DyeColor.LIGHT_BLUE.getId(), "light_blue_stained_glass");
-        this.registerModel(Blocks.STAINED_GLASS, DyeColor.YELLOW.getId(), "yellow_stained_glass");
-        this.registerModel(Blocks.STAINED_GLASS, DyeColor.LIME.getId(), "lime_stained_glass");
-        this.registerModel(Blocks.STAINED_GLASS, DyeColor.PINK.getId(), "pink_stained_glass");
-        this.registerModel(Blocks.STAINED_GLASS, DyeColor.GRAY.getId(), "gray_stained_glass");
-        this.registerModel(Blocks.STAINED_GLASS, DyeColor.SILVER.getId(), "silver_stained_glass");
-        this.registerModel(Blocks.STAINED_GLASS, DyeColor.CYAN.getId(), "cyan_stained_glass");
-        this.registerModel(Blocks.STAINED_GLASS, DyeColor.PURPLE.getId(), "purple_stained_glass");
-        this.registerModel(Blocks.STAINED_GLASS, DyeColor.BLUE.getId(), "blue_stained_glass");
-        this.registerModel(Blocks.STAINED_GLASS, DyeColor.BROWN.getId(), "brown_stained_glass");
-        this.registerModel(Blocks.STAINED_GLASS, DyeColor.GREEN.getId(), "green_stained_glass");
-        this.registerModel(Blocks.STAINED_GLASS, DyeColor.RED.getId(), "red_stained_glass");
-        this.registerModel(Blocks.STAINED_GLASS, DyeColor.BLACK.getId(), "black_stained_glass");
-        this.registerModel(Blocks.TRAPDOOR, "trapdoor");
-        this.registerModel(Blocks.MONSTER_EGG, InfestedBlock__Variant.STONE.getId(), "stone_monster_egg");
-        this.registerModel(Blocks.MONSTER_EGG, InfestedBlock__Variant.COBBLESTONE.getId(), "cobblestone_monster_egg");
-        this.registerModel(Blocks.MONSTER_EGG, InfestedBlock__Variant.STONEBRICK.getId(), "stone_brick_monster_egg");
-        this.registerModel(Blocks.MONSTER_EGG, InfestedBlock__Variant.MOSSY_STONEBRICK.getId(), "mossy_brick_monster_egg");
-        this.registerModel(Blocks.MONSTER_EGG, InfestedBlock__Variant.CRACKED_STONEBRICK.getId(), "cracked_monster_egg");
-        this.registerModel(Blocks.MONSTER_EGG, InfestedBlock__Variant.CHISELED_STONEBRICK.getId(), "chiseled_monster_egg");
-        this.registerModel(Blocks.STONE_BRICKS, StonebrickBlock__Variant.DEFAULT.getId(), "stonebrick");
-        this.registerModel(Blocks.STONE_BRICKS, StonebrickBlock__Variant.MOSSY.getId(), "mossy_stonebrick");
-        this.registerModel(Blocks.STONE_BRICKS, StonebrickBlock__Variant.CRACKED.getId(), "cracked_stonebrick");
-        this.registerModel(Blocks.STONE_BRICKS, StonebrickBlock__Variant.CHISELED.getId(), "chiseled_stonebrick");
-        this.registerModel(Blocks.IRON_BARS, "iron_bars");
-        this.registerModel(Blocks.GLASS_PANE, "glass_pane");
-        this.registerModel(Blocks.MELON_BLOCK, "melon_block");
-        this.registerModel(Blocks.VINE, "vine");
-        this.registerModel(Blocks.FENCE_GATE, "fence_gate");
-        this.registerModel(Blocks.BRICK_STAIRS, "brick_stairs");
-        this.registerModel(Blocks.STONE_BRICK_STAIRS, "stone_brick_stairs");
-        this.registerModel(Blocks.MYCELIUM, "mycelium");
-        this.registerModel(Blocks.LILY_PAD, "waterlily");
-        this.registerModel(Blocks.NETHER_BRICKS, "nether_brick");
-        this.registerModel(Blocks.NETHER_BRICK_FENCE, "nether_brick_fence");
-        this.registerModel(Blocks.NETHER_BRICK_STAIRS, "nether_brick_stairs");
-        this.registerModel(Blocks.END_PORTAL_FRAME, "end_portal_frame");
-        this.registerModel(Blocks.END_STONE, "end_stone");
-        this.registerModel(Blocks.REDSTONE_LAMP, "redstone_lamp");
-        this.registerModel(Blocks.WOODEN_SLAB, PlanksBlock__Variant.OAK.getId(), "oak_slab");
-        this.registerModel(Blocks.WOODEN_SLAB, PlanksBlock__Variant.SPRUCE.getId(), "spruce_slab");
-        this.registerModel(Blocks.WOODEN_SLAB, PlanksBlock__Variant.BIRCH.getId(), "birch_slab");
-        this.registerModel(Blocks.WOODEN_SLAB, PlanksBlock__Variant.JUNGLE.getId(), "jungle_slab");
-        this.registerModel(Blocks.WOODEN_SLAB, PlanksBlock__Variant.ACACIA.getId(), "acacia_slab");
-        this.registerModel(Blocks.WOODEN_SLAB, PlanksBlock__Variant.DARK_OAK.getId(), "dark_oak_slab");
-        this.registerModel(Blocks.SANDSTONE_STAIRS, "sandstone_stairs");
-        this.registerModel(Blocks.EMERALD_ORE, "emerald_ore");
-        this.registerModel(Blocks.TRIPWIRE_HOOK, "tripwire_hook");
-        this.registerModel(Blocks.EMERALD_BLOCK, "emerald_block");
-        this.registerModel(Blocks.SPRUCE_STAIRS, "spruce_stairs");
-        this.registerModel(Blocks.BIRCH_STAIRS, "birch_stairs");
-        this.registerModel(Blocks.JUNGLE_STAIRS, "jungle_stairs");
-        this.registerModel(Blocks.BEACON, "beacon");
-        this.registerModel(Blocks.COBBLESTONE_WALL, WallBlock__Variant.NORMAL.getId(), "cobblestone_wall");
-        this.registerModel(Blocks.COBBLESTONE_WALL, WallBlock__Variant.MOSSY.getId(), "cobblestone_wall_mossy");
-        this.registerModel(Blocks.WOODEN_BUTTON, "wooden_button");
         this.registerModel(Blocks.ANVIL, "anvil_intact");
         this.registerModel(Blocks.ANVIL, 1, "anvil_slightly_damaged");
         this.registerModel(Blocks.ANVIL, 2, "anvil_very_damaged");
-        this.registerModel(Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE, "light_weighted_pressure_plate");
-        this.registerModel(Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE, "heavy_weighted_pressure_plate");
-        this.registerModel(Blocks.DAYLIGHT_DETECTOR, "daylight_detector");
-        this.registerModel(Blocks.REDSTONE_BLOCK, "redstone_block");
-        this.registerModel(Blocks.QUARTZ_ORE, "quartz_ore");
-        this.registerModel(Blocks.HOPPER, "hopper");
-        this.registerModel(Blocks.QUARTZ_BLOCK, QuartzBlock__Variant.DEFAULT.getId(), "quartz_block");
-        this.registerModel(Blocks.QUARTZ_BLOCK, QuartzBlock__Variant.CHISELED.getId(), "quartz_block_chiseled");
-        this.registerModel(Blocks.QUARTZ_BLOCK, QuartzBlock__Variant.LINES_Y.getId(), "quartz_block_column");
-        this.registerModel(Blocks.QUARTZ_STAIRS, "quartz_stairs");
-        this.registerModel(Blocks.ACTIVATOR_RAIL, "activator_rail");
-        this.registerModel(Blocks.DROPPER, "dropper");
-        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.WHITE.getId(), "white_stained_hardened_clay");
-        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.ORANGE.getId(), "orange_stained_hardened_clay");
-        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.MAGENTA.getId(), "magenta_stained_hardened_clay");
-        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.LIGHT_BLUE.getId(), "light_blue_stained_hardened_clay");
-        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.YELLOW.getId(), "yellow_stained_hardened_clay");
-        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.LIME.getId(), "lime_stained_hardened_clay");
-        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.PINK.getId(), "pink_stained_hardened_clay");
-        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.GRAY.getId(), "gray_stained_hardened_clay");
-        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.SILVER.getId(), "silver_stained_hardened_clay");
-        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.CYAN.getId(), "cyan_stained_hardened_clay");
-        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.PURPLE.getId(), "purple_stained_hardened_clay");
-        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.BLUE.getId(), "blue_stained_hardened_clay");
-        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.BROWN.getId(), "brown_stained_hardened_clay");
-        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.GREEN.getId(), "green_stained_hardened_clay");
-        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.RED.getId(), "red_stained_hardened_clay");
-        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.BLACK.getId(), "black_stained_hardened_clay");
-        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.WHITE.getId(), "white_stained_glass_pane");
-        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.ORANGE.getId(), "orange_stained_glass_pane");
-        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.MAGENTA.getId(), "magenta_stained_glass_pane");
-        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.LIGHT_BLUE.getId(), "light_blue_stained_glass_pane");
-        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.YELLOW.getId(), "yellow_stained_glass_pane");
-        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.LIME.getId(), "lime_stained_glass_pane");
-        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.PINK.getId(), "pink_stained_glass_pane");
-        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.GRAY.getId(), "gray_stained_glass_pane");
-        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.SILVER.getId(), "silver_stained_glass_pane");
-        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.CYAN.getId(), "cyan_stained_glass_pane");
-        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.PURPLE.getId(), "purple_stained_glass_pane");
-        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.BLUE.getId(), "blue_stained_glass_pane");
-        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.BROWN.getId(), "brown_stained_glass_pane");
-        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.GREEN.getId(), "green_stained_glass_pane");
-        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.RED.getId(), "red_stained_glass_pane");
-        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.BLACK.getId(), "black_stained_glass_pane");
-        this.registerModel(Blocks.LOG2, PlanksBlock__Variant.ACACIA.getId() - 4, "acacia_log");
-        this.registerModel(Blocks.LOG2, PlanksBlock__Variant.DARK_OAK.getId() - 4, "dark_oak_log");
-        this.registerModel(Blocks.LEAVES2, PlanksBlock__Variant.ACACIA.getId() - 4, "acacia_leaves");
-        this.registerModel(Blocks.LEAVES2, PlanksBlock__Variant.DARK_OAK.getId() - 4, "dark_oak_leaves");
-        this.registerModel(Blocks.ACACIA_STAIRS, "acacia_stairs");
-        this.registerModel(Blocks.DARK_OAK_STAIRS, "dark_oak_stairs");
-        this.registerModel(Blocks.SLIME, "slime");
-        this.registerModel(Blocks.IRON_TRAPDOOR, "iron_trapdoor");
-        this.registerModel(Blocks.HAY, "hay_block");
-        this.registerModel(Blocks.CARPET, DyeColor.WHITE.getId(), "white_carpet");
-        this.registerModel(Blocks.CARPET, DyeColor.ORANGE.getId(), "orange_carpet");
-        this.registerModel(Blocks.CARPET, DyeColor.MAGENTA.getId(), "magenta_carpet");
-        this.registerModel(Blocks.CARPET, DyeColor.LIGHT_BLUE.getId(), "light_blue_carpet");
-        this.registerModel(Blocks.CARPET, DyeColor.YELLOW.getId(), "yellow_carpet");
-        this.registerModel(Blocks.CARPET, DyeColor.LIME.getId(), "lime_carpet");
-        this.registerModel(Blocks.CARPET, DyeColor.PINK.getId(), "pink_carpet");
-        this.registerModel(Blocks.CARPET, DyeColor.GRAY.getId(), "gray_carpet");
-        this.registerModel(Blocks.CARPET, DyeColor.SILVER.getId(), "silver_carpet");
-        this.registerModel(Blocks.CARPET, DyeColor.CYAN.getId(), "cyan_carpet");
-        this.registerModel(Blocks.CARPET, DyeColor.PURPLE.getId(), "purple_carpet");
+        this.registerModel(Blocks.CARPET, DyeColor.BLACK.getId(), "black_carpet");
         this.registerModel(Blocks.CARPET, DyeColor.BLUE.getId(), "blue_carpet");
         this.registerModel(Blocks.CARPET, DyeColor.BROWN.getId(), "brown_carpet");
+        this.registerModel(Blocks.CARPET, DyeColor.CYAN.getId(), "cyan_carpet");
+        this.registerModel(Blocks.CARPET, DyeColor.GRAY.getId(), "gray_carpet");
         this.registerModel(Blocks.CARPET, DyeColor.GREEN.getId(), "green_carpet");
+        this.registerModel(Blocks.CARPET, DyeColor.LIGHT_BLUE.getId(), "light_blue_carpet");
+        this.registerModel(Blocks.CARPET, DyeColor.LIME.getId(), "lime_carpet");
+        this.registerModel(Blocks.CARPET, DyeColor.MAGENTA.getId(), "magenta_carpet");
+        this.registerModel(Blocks.CARPET, DyeColor.ORANGE.getId(), "orange_carpet");
+        this.registerModel(Blocks.CARPET, DyeColor.PINK.getId(), "pink_carpet");
+        this.registerModel(Blocks.CARPET, DyeColor.PURPLE.getId(), "purple_carpet");
         this.registerModel(Blocks.CARPET, DyeColor.RED.getId(), "red_carpet");
-        this.registerModel(Blocks.CARPET, DyeColor.BLACK.getId(), "black_carpet");
-        this.registerModel(Blocks.HARDENED_CLAY, "hardened_clay");
-        this.registerModel(Blocks.COAL_BLOCK, "coal_block");
-        this.registerModel(Blocks.PACKED_ICE, "packed_ice");
+        this.registerModel(Blocks.CARPET, DyeColor.SILVER.getId(), "silver_carpet");
+        this.registerModel(Blocks.CARPET, DyeColor.WHITE.getId(), "white_carpet");
+        this.registerModel(Blocks.CARPET, DyeColor.YELLOW.getId(), "yellow_carpet");
+        this.registerModel(Blocks.COBBLESTONE_WALL, WallBlock__Variant.MOSSY.getId(), "mossy_cobblestone_wall");
+        this.registerModel(Blocks.COBBLESTONE_WALL, WallBlock__Variant.NORMAL.getId(), "cobblestone_wall");
+        this.registerModel(Blocks.DIRT, DirtBlock__Variant.COARSE_DIRT.getId(), "coarse_dirt");
+        this.registerModel(Blocks.DIRT, DirtBlock__Variant.DIRT.getId(), "dirt");
+        this.registerModel(Blocks.DIRT, DirtBlock__Variant.PODZOL.getId(), "podzol");
+        this.registerModel(Blocks.DOUBLE_PLANT, DoublePlantBlock__Variant.FERN.getId(), "double_fern");
+        this.registerModel(Blocks.DOUBLE_PLANT, DoublePlantBlock__Variant.GRASS.getId(), "double_grass");
+        this.registerModel(Blocks.DOUBLE_PLANT, DoublePlantBlock__Variant.PAEONIA.getId(), "paeonia");
+        this.registerModel(Blocks.DOUBLE_PLANT, DoublePlantBlock__Variant.ROSE.getId(), "double_rose");
         this.registerModel(Blocks.DOUBLE_PLANT, DoublePlantBlock__Variant.SUNFLOWER.getId(), "sunflower");
         this.registerModel(Blocks.DOUBLE_PLANT, DoublePlantBlock__Variant.SYRINGA.getId(), "syringa");
-        this.registerModel(Blocks.DOUBLE_PLANT, DoublePlantBlock__Variant.GRASS.getId(), "double_grass");
-        this.registerModel(Blocks.DOUBLE_PLANT, DoublePlantBlock__Variant.FERN.getId(), "double_fern");
-        this.registerModel(Blocks.DOUBLE_PLANT, DoublePlantBlock__Variant.ROSE.getId(), "double_rose");
-        this.registerModel(Blocks.DOUBLE_PLANT, DoublePlantBlock__Variant.PAEONIA.getId(), "paeonia");
-        this.registerModel(Blocks.PRISMARINE, PrismarineBlock__Variant.ROUGH.getId(), "prismarine_rough");
+        this.registerModel(Blocks.LEAVES, PlanksBlock__Variant.BIRCH.getId(), "birch_leaves");
+        this.registerModel(Blocks.LEAVES, PlanksBlock__Variant.JUNGLE.getId(), "jungle_leaves");
+        this.registerModel(Blocks.LEAVES, PlanksBlock__Variant.OAK.getId(), "oak_leaves");
+        this.registerModel(Blocks.LEAVES, PlanksBlock__Variant.SPRUCE.getId(), "spruce_leaves");
+        this.registerModel(Blocks.LEAVES2, PlanksBlock__Variant.ACACIA.getId() - 4, "acacia_leaves");
+        this.registerModel(Blocks.LEAVES2, PlanksBlock__Variant.DARK_OAK.getId() - 4, "dark_oak_leaves");
+        this.registerModel(Blocks.LOG, PlanksBlock__Variant.BIRCH.getId(), "birch_log");
+        this.registerModel(Blocks.LOG, PlanksBlock__Variant.JUNGLE.getId(), "jungle_log");
+        this.registerModel(Blocks.LOG, PlanksBlock__Variant.OAK.getId(), "oak_log");
+        this.registerModel(Blocks.LOG, PlanksBlock__Variant.SPRUCE.getId(), "spruce_log");
+        this.registerModel(Blocks.LOG2, PlanksBlock__Variant.ACACIA.getId() - 4, "acacia_log");
+        this.registerModel(Blocks.LOG2, PlanksBlock__Variant.DARK_OAK.getId() - 4, "dark_oak_log");
+        this.registerModel(Blocks.MONSTER_EGG, InfestedBlock__Variant.CHISELED_STONEBRICK.getId(), "chiseled_brick_monster_egg");
+        this.registerModel(Blocks.MONSTER_EGG, InfestedBlock__Variant.COBBLESTONE.getId(), "cobblestone_monster_egg");
+        this.registerModel(Blocks.MONSTER_EGG, InfestedBlock__Variant.CRACKED_STONEBRICK.getId(), "cracked_brick_monster_egg");
+        this.registerModel(Blocks.MONSTER_EGG, InfestedBlock__Variant.MOSSY_STONEBRICK.getId(), "mossy_brick_monster_egg");
+        this.registerModel(Blocks.MONSTER_EGG, InfestedBlock__Variant.STONE.getId(), "stone_monster_egg");
+        this.registerModel(Blocks.MONSTER_EGG, InfestedBlock__Variant.STONEBRICK.getId(), "stone_brick_monster_egg");
+        this.registerModel(Blocks.PLANKS, PlanksBlock__Variant.ACACIA.getId(), "acacia_planks");
+        this.registerModel(Blocks.PLANKS, PlanksBlock__Variant.BIRCH.getId(), "birch_planks");
+        this.registerModel(Blocks.PLANKS, PlanksBlock__Variant.DARK_OAK.getId(), "dark_oak_planks");
+        this.registerModel(Blocks.PLANKS, PlanksBlock__Variant.JUNGLE.getId(), "jungle_planks");
+        this.registerModel(Blocks.PLANKS, PlanksBlock__Variant.OAK.getId(), "oak_planks");
+        this.registerModel(Blocks.PLANKS, PlanksBlock__Variant.SPRUCE.getId(), "spruce_planks");
         this.registerModel(Blocks.PRISMARINE, PrismarineBlock__Variant.BRICKS.getId(), "prismarine_bricks");
-        this.registerModel(Blocks.PRISMARINE, PrismarineBlock__Variant.DARK.getId(), "prismarine_dark");
+        this.registerModel(Blocks.PRISMARINE, PrismarineBlock__Variant.DARK.getId(), "dark_prismarine");
+        this.registerModel(Blocks.PRISMARINE, PrismarineBlock__Variant.ROUGH.getId(), "prismarine");
+        this.registerModel(Blocks.QUARTZ_BLOCK, QuartzBlock__Variant.CHISELED.getId(), "chiseled_quartz_block");
+        this.registerModel(Blocks.QUARTZ_BLOCK, QuartzBlock__Variant.DEFAULT.getId(), "quartz_block");
+        this.registerModel(Blocks.QUARTZ_BLOCK, QuartzBlock__Variant.LINES_Y.getId(), "quartz_column");
+        this.registerModel(Blocks.RED_FLOWER, FlowerBlock__Type.ALLIUM.getId(), "allium");
+        this.registerModel(Blocks.RED_FLOWER, FlowerBlock__Type.BLUE_ORCHID.getId(), "blue_orchid");
+        this.registerModel(Blocks.RED_FLOWER, FlowerBlock__Type.HOUSTONIA.getId(), "houstonia");
+        this.registerModel(Blocks.RED_FLOWER, FlowerBlock__Type.ORANGE_TULIP.getId(), "orange_tulip");
+        this.registerModel(Blocks.RED_FLOWER, FlowerBlock__Type.OXEY_DAISY.getId(), "oxeye_daisy");
+        this.registerModel(Blocks.RED_FLOWER, FlowerBlock__Type.PINK_TULIP.getId(), "pink_tulip");
+        this.registerModel(Blocks.RED_FLOWER, FlowerBlock__Type.POPPY.getId(), "poppy");
+        this.registerModel(Blocks.RED_FLOWER, FlowerBlock__Type.RED_TULIP.getId(), "red_tulip");
+        this.registerModel(Blocks.RED_FLOWER, FlowerBlock__Type.WHITE_TULIP.getId(), "white_tulip");
+        this.registerModel(Blocks.SAND, SandBlock__Variant.RED_SAND.getId(), "red_sand");
+        this.registerModel(Blocks.SAND, SandBlock__Variant.SAND.getId(), "sand");
+        this.registerModel(Blocks.SANDSTONE, SandstoneBlock__Type.CHISELED.getId(), "chiseled_sandstone");
+        this.registerModel(Blocks.SANDSTONE, SandstoneBlock__Type.DEFAULT.getId(), "sandstone");
+        this.registerModel(Blocks.SANDSTONE, SandstoneBlock__Type.SMOOTH.getId(), "smooth_sandstone");
+        this.registerModel(Blocks.SAPLING, PlanksBlock__Variant.ACACIA.getId(), "acacia_sapling");
+        this.registerModel(Blocks.SAPLING, PlanksBlock__Variant.BIRCH.getId(), "birch_sapling");
+        this.registerModel(Blocks.SAPLING, PlanksBlock__Variant.DARK_OAK.getId(), "dark_oak_sapling");
+        this.registerModel(Blocks.SAPLING, PlanksBlock__Variant.JUNGLE.getId(), "jungle_sapling");
+        this.registerModel(Blocks.SAPLING, PlanksBlock__Variant.OAK.getId(), "oak_sapling");
+        this.registerModel(Blocks.SAPLING, PlanksBlock__Variant.SPRUCE.getId(), "spruce_sapling");
+        this.registerModel(Blocks.SPONGE, 0, "sponge");
+        this.registerModel(Blocks.SPONGE, 1, "sponge_wet");
+        this.registerModel(Blocks.STAINED_GLASS, DyeColor.BLACK.getId(), "black_stained_glass");
+        this.registerModel(Blocks.STAINED_GLASS, DyeColor.BLUE.getId(), "blue_stained_glass");
+        this.registerModel(Blocks.STAINED_GLASS, DyeColor.BROWN.getId(), "brown_stained_glass");
+        this.registerModel(Blocks.STAINED_GLASS, DyeColor.CYAN.getId(), "cyan_stained_glass");
+        this.registerModel(Blocks.STAINED_GLASS, DyeColor.GRAY.getId(), "gray_stained_glass");
+        this.registerModel(Blocks.STAINED_GLASS, DyeColor.GREEN.getId(), "green_stained_glass");
+        this.registerModel(Blocks.STAINED_GLASS, DyeColor.LIGHT_BLUE.getId(), "light_blue_stained_glass");
+        this.registerModel(Blocks.STAINED_GLASS, DyeColor.LIME.getId(), "lime_stained_glass");
+        this.registerModel(Blocks.STAINED_GLASS, DyeColor.MAGENTA.getId(), "magenta_stained_glass");
+        this.registerModel(Blocks.STAINED_GLASS, DyeColor.ORANGE.getId(), "orange_stained_glass");
+        this.registerModel(Blocks.STAINED_GLASS, DyeColor.PINK.getId(), "pink_stained_glass");
+        this.registerModel(Blocks.STAINED_GLASS, DyeColor.PURPLE.getId(), "purple_stained_glass");
+        this.registerModel(Blocks.STAINED_GLASS, DyeColor.RED.getId(), "red_stained_glass");
+        this.registerModel(Blocks.STAINED_GLASS, DyeColor.SILVER.getId(), "silver_stained_glass");
+        this.registerModel(Blocks.STAINED_GLASS, DyeColor.WHITE.getId(), "white_stained_glass");
+        this.registerModel(Blocks.STAINED_GLASS, DyeColor.YELLOW.getId(), "yellow_stained_glass");
+        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.BLACK.getId(), "black_stained_glass_pane");
+        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.BLUE.getId(), "blue_stained_glass_pane");
+        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.BROWN.getId(), "brown_stained_glass_pane");
+        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.CYAN.getId(), "cyan_stained_glass_pane");
+        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.GRAY.getId(), "gray_stained_glass_pane");
+        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.GREEN.getId(), "green_stained_glass_pane");
+        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.LIGHT_BLUE.getId(), "light_blue_stained_glass_pane");
+        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.LIME.getId(), "lime_stained_glass_pane");
+        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.MAGENTA.getId(), "magenta_stained_glass_pane");
+        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.ORANGE.getId(), "orange_stained_glass_pane");
+        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.PINK.getId(), "pink_stained_glass_pane");
+        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.PURPLE.getId(), "purple_stained_glass_pane");
+        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.RED.getId(), "red_stained_glass_pane");
+        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.SILVER.getId(), "silver_stained_glass_pane");
+        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.WHITE.getId(), "white_stained_glass_pane");
+        this.registerModel(Blocks.STAINED_GLASS_PANE, DyeColor.YELLOW.getId(), "yellow_stained_glass_pane");
+        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.BLACK.getId(), "black_stained_hardened_clay");
+        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.BLUE.getId(), "blue_stained_hardened_clay");
+        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.BROWN.getId(), "brown_stained_hardened_clay");
+        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.CYAN.getId(), "cyan_stained_hardened_clay");
+        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.GRAY.getId(), "gray_stained_hardened_clay");
+        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.GREEN.getId(), "green_stained_hardened_clay");
+        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.LIGHT_BLUE.getId(), "light_blue_stained_hardened_clay");
+        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.LIME.getId(), "lime_stained_hardened_clay");
+        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.MAGENTA.getId(), "magenta_stained_hardened_clay");
+        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.ORANGE.getId(), "orange_stained_hardened_clay");
+        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.PINK.getId(), "pink_stained_hardened_clay");
+        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.PURPLE.getId(), "purple_stained_hardened_clay");
+        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.RED.getId(), "red_stained_hardened_clay");
+        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.SILVER.getId(), "silver_stained_hardened_clay");
+        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.WHITE.getId(), "white_stained_hardened_clay");
+        this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.YELLOW.getId(), "yellow_stained_hardened_clay");
+        this.registerModel(Blocks.STONE, StoneBlock__Variant.ANDESITE.getId(), "andesite");
+        this.registerModel(Blocks.STONE, StoneBlock__Variant.ANDESITE_SMOOTH.getId(), "andesite_smooth");
+        this.registerModel(Blocks.STONE, StoneBlock__Variant.DIORITE.getId(), "diorite");
+        this.registerModel(Blocks.STONE, StoneBlock__Variant.DIORITE_SMOOTH.getId(), "diorite_smooth");
+        this.registerModel(Blocks.STONE, StoneBlock__Variant.GRANITE.getId(), "granite");
+        this.registerModel(Blocks.STONE, StoneBlock__Variant.GRANITE_SMOOTH.getId(), "granite_smooth");
+        this.registerModel(Blocks.STONE, StoneBlock__Variant.STONE.getId(), "stone");
+        this.registerModel(Blocks.STONE_BRICKS, StonebrickBlock__Variant.CRACKED.getId(), "cracked_stonebrick");
+        this.registerModel(Blocks.STONE_BRICKS, StonebrickBlock__Variant.DEFAULT.getId(), "stonebrick");
+        this.registerModel(Blocks.STONE_BRICKS, StonebrickBlock__Variant.CHISELED.getId(), "chiseled_stonebrick");
+        this.registerModel(Blocks.STONE_BRICKS, StonebrickBlock__Variant.MOSSY.getId(), "mossy_stonebrick");
+        this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock__Variant.BRICK.getId(), "brick_slab");
+        this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock__Variant.COBBLESTONE.getId(), "cobblestone_slab");
+        this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock__Variant.NETHERBRICK.getId(), "nether_brick_slab");
+        this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock__Variant.QUARTZ.getId(), "quartz_slab");
+        this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock__Variant.SAND.getId(), "sandstone_slab");
+        this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock__Variant.SMOOTHBRICK.getId(), "stone_brick_slab");
+        this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock__Variant.STONE.getId(), "stone_slab");
+        this.registerModel(Blocks.TALLGRASS, TallPlantBlock__Type.DEAD_BUSH.getId(), "dead_bush");
+        this.registerModel(Blocks.TALLGRASS, TallPlantBlock__Type.FERN.getId(), "fern");
+        this.registerModel(Blocks.TALLGRASS, TallPlantBlock__Type.GRASS.getId(), "tall_grass");
+        this.registerModel(Blocks.WOODEN_SLAB, PlanksBlock__Variant.ACACIA.getId(), "acacia_slab");
+        this.registerModel(Blocks.WOODEN_SLAB, PlanksBlock__Variant.BIRCH.getId(), "birch_slab");
+        this.registerModel(Blocks.WOODEN_SLAB, PlanksBlock__Variant.DARK_OAK.getId(), "dark_oak_slab");
+        this.registerModel(Blocks.WOODEN_SLAB, PlanksBlock__Variant.JUNGLE.getId(), "jungle_slab");
+        this.registerModel(Blocks.WOODEN_SLAB, PlanksBlock__Variant.OAK.getId(), "oak_slab");
+        this.registerModel(Blocks.WOODEN_SLAB, PlanksBlock__Variant.SPRUCE.getId(), "spruce_slab");
+        this.registerModel(Blocks.WOOL, DyeColor.BLACK.getId(), "black_wool");
+        this.registerModel(Blocks.WOOL, DyeColor.BLUE.getId(), "blue_wool");
+        this.registerModel(Blocks.WOOL, DyeColor.BROWN.getId(), "brown_wool");
+        this.registerModel(Blocks.WOOL, DyeColor.CYAN.getId(), "cyan_wool");
+        this.registerModel(Blocks.WOOL, DyeColor.GRAY.getId(), "gray_wool");
+        this.registerModel(Blocks.WOOL, DyeColor.GREEN.getId(), "green_wool");
+        this.registerModel(Blocks.WOOL, DyeColor.LIGHT_BLUE.getId(), "light_blue_wool");
+        this.registerModel(Blocks.WOOL, DyeColor.LIME.getId(), "lime_wool");
+        this.registerModel(Blocks.WOOL, DyeColor.MAGENTA.getId(), "magenta_wool");
+        this.registerModel(Blocks.WOOL, DyeColor.ORANGE.getId(), "orange_wool");
+        this.registerModel(Blocks.WOOL, DyeColor.PINK.getId(), "pink_wool");
+        this.registerModel(Blocks.WOOL, DyeColor.PURPLE.getId(), "purple_wool");
+        this.registerModel(Blocks.WOOL, DyeColor.RED.getId(), "red_wool");
+        this.registerModel(Blocks.WOOL, DyeColor.SILVER.getId(), "silver_wool");
+        this.registerModel(Blocks.WOOL, DyeColor.WHITE.getId(), "white_wool");
+        this.registerModel(Blocks.WOOL, DyeColor.YELLOW.getId(), "yellow_wool");
+        this.registerModel(Blocks.ACACIA_STAIRS, "acacia_stairs");
+        this.registerModel(Blocks.ACTIVATOR_RAIL, "activator_rail");
+        this.registerModel(Blocks.BEACON, "beacon");
+        this.registerModel(Blocks.BEDROCK, "bedrock");
+        this.registerModel(Blocks.BIRCH_STAIRS, "birch_stairs");
+        this.registerModel(Blocks.BOOKSHELF, "bookshelf");
+        this.registerModel(Blocks.BRICKS, "brick_block");
+        this.registerModel(Blocks.BRICKS, "brick_block");
+        this.registerModel(Blocks.BRICK_STAIRS, "brick_stairs");
+        this.registerModel(Blocks.BROWN_MUSHROOM, "brown_mushroom");
+        this.registerModel(Blocks.CACTUS, "cactus");
+        this.registerModel(Blocks.CLAY, "clay");
+        this.registerModel(Blocks.COAL_BLOCK, "coal_block");
+        this.registerModel(Blocks.COAL_ORE, "coal_ore");
+        this.registerModel(Blocks.COBBLESTONE, "cobblestone");
+        this.registerModel(Blocks.CRAFTING_TABLE, "crafting_table");
+        this.registerModel(Blocks.DARK_OAK_STAIRS, "dark_oak_stairs");
+        this.registerModel(Blocks.DAYLIGHT_DETECTOR, "daylight_detector");
+        this.registerModel(Blocks.DEADBUSH, "dead_bush");
+        this.registerModel(Blocks.DETECTOR_RAIL, "detector_rail");
+        this.registerModel(Blocks.DIAMOND_BLOCK, "diamond_block");
+        this.registerModel(Blocks.DIAMOND_ORE, "diamond_ore");
+        this.registerModel(Blocks.DISPENSER, "dispenser");
+        this.registerModel(Blocks.DROPPER, "dropper");
+        this.registerModel(Blocks.EMERALD_BLOCK, "emerald_block");
+        this.registerModel(Blocks.EMERALD_ORE, "emerald_ore");
+        this.registerModel(Blocks.ENCHANTING_TABLE, "enchanting_table");
+        this.registerModel(Blocks.END_PORTAL_FRAME, "end_portal_frame");
+        this.registerModel(Blocks.END_STONE, "end_stone");
+        this.registerModel(Blocks.FENCE, "fence");
+        this.registerModel(Blocks.FENCE_GATE, "fence_gate");
+        this.registerModel(Blocks.FURNACE, "furnace");
+        this.registerModel(Blocks.GLASS, "glass");
+        this.registerModel(Blocks.GLASS_PANE, "glass_pane");
+        this.registerModel(Blocks.GLOWSTONE, "glowstone");
+        this.registerModel(Blocks.POWERED_RAIL, "golden_rail");
+        this.registerModel(Blocks.GOLD_BLOCK, "gold_block");
+        this.registerModel(Blocks.GOLD_ORE, "gold_ore");
+        this.registerModel(Blocks.GRASS, "grass");
+        this.registerModel(Blocks.GRAVEL, "gravel");
+        this.registerModel(Blocks.HARDENED_CLAY, "hardened_clay");
+        this.registerModel(Blocks.HAY, "hay_block");
+        this.registerModel(Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE, "heavy_weighted_pressure_plate");
+        this.registerModel(Blocks.HOPPER, "hopper");
+        this.registerModel(Blocks.ICE, "ice");
+        this.registerModel(Blocks.IRON_BARS, "iron_bars");
+        this.registerModel(Blocks.IRON_BLOCK, "iron_block");
+        this.registerModel(Blocks.IRON_ORE, "iron_ore");
+        this.registerModel(Blocks.IRON_TRAPDOOR, "iron_trapdoor");
+        this.registerModel(Blocks.JUKEBOX, "jukebox");
+        this.registerModel(Blocks.JUNGLE_STAIRS, "jungle_stairs");
+        this.registerModel(Blocks.LADDER, "ladder");
+        this.registerModel(Blocks.LAPIS_BLOCK, "lapis_block");
+        this.registerModel(Blocks.LAPIS_ORE, "lapis_ore");
+        this.registerModel(Blocks.LEVER, "lever");
+        this.registerModel(Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE, "light_weighted_pressure_plate");
+        this.registerModel(Blocks.LIT_PUMPKIN, "lit_pumpkin");
+        this.registerModel(Blocks.MELON_BLOCK, "melon_block");
+        this.registerModel(Blocks.MOSSY_COBBLESTONE, "mossy_cobblestone");
+        this.registerModel(Blocks.MYCELIUM, "mycelium");
+        this.registerModel(Blocks.NETHERRACK, "netherrack");
+        this.registerModel(Blocks.NETHER_BRICKS, "nether_brick");
+        this.registerModel(Blocks.NETHER_BRICK_FENCE, "nether_brick_fence");
+        this.registerModel(Blocks.NETHER_BRICK_STAIRS, "nether_brick_stairs");
+        this.registerModel(Blocks.NOTEBLOCK, "noteblock");
+        this.registerModel(Blocks.OAK_STAIRS, "oak_stairs");
+        this.registerModel(Blocks.OBSIDIAN, "obsidian");
+        this.registerModel(Blocks.PACKED_ICE, "packed_ice");
+        this.registerModel(Blocks.PISTON, "piston");
+        this.registerModel(Blocks.PUMPKIN, "pumpkin");
+        this.registerModel(Blocks.QUARTZ_ORE, "quartz_ore");
+        this.registerModel(Blocks.QUARTZ_STAIRS, "quartz_stairs");
+        this.registerModel(Blocks.RAIL, "rail");
+        this.registerModel(Blocks.REDSTONE_BLOCK, "redstone_block");
+        this.registerModel(Blocks.REDSTONE_LAMP, "redstone_lamp");
+        this.registerModel(Blocks.REDSTONE_ORE, "redstone_ore");
+        this.registerModel(Blocks.REDSTONE_TORCH, "redstone_torch");
+        this.registerModel(Blocks.RED_MUSHROOM, "red_mushroom");
+        this.registerModel(Blocks.SANDSTONE_STAIRS, "sandstone_stairs");
         this.registerModel(Blocks.SEA_LANTERN, "sea_lantern");
+        this.registerModel(Blocks.SLIME, "slime");
+        this.registerModel(Blocks.SNOW, "snow");
+        this.registerModel(Blocks.SNOW_LAYER, "snow_layer");
+        this.registerModel(Blocks.SOUL_SAND, "soul_sand");
+        this.registerModel(Blocks.SPRUCE_STAIRS, "spruce_stairs");
+        this.registerModel(Blocks.STICKY_PISTON, "sticky_piston");
+        this.registerModel(Blocks.STONE_BRICK_STAIRS, "stone_brick_stairs");
+        this.registerModel(Blocks.STONE_BUTTON, "stone_button");
+        this.registerModel(Blocks.STONE_PRESSURE_PLATE, "stone_pressure_plate");
+        this.registerModel(Blocks.STONE_STAIRS, "stone_stairs");
+        this.registerModel(Blocks.TNT, "tnt");
+        this.registerModel(Blocks.TORCH, "torch");
+        this.registerModel(Blocks.TRAPDOOR, "trapdoor");
+        this.registerModel(Blocks.TRIPWIRE_HOOK, "tripwire_hook");
+        this.registerModel(Blocks.VINE, "vine");
+        this.registerModel(Blocks.LILY_PAD, "waterlily");
+        this.registerModel(Blocks.WEB, "web");
+        this.registerModel(Blocks.WOODEN_BUTTON, "wooden_button");
+        this.registerModel(Blocks.WOODEN_PRESSURE_PLATE, "wooden_pressure_plate");
+        this.registerModel(Blocks.YELLOW_FLOWER, FlowerBlock__Type.DANDELION.getId(), "dandelion");
         this.registerModel(Items.IRON_SHOVEL, "iron_shovel");
         this.registerModel(Items.IRON_PICKAXE, "iron_pickaxe");
         this.registerModel(Items.IRON_AXE, "iron_axe");

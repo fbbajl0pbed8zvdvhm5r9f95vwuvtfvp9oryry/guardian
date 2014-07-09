@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityProvider;
 import net.minecraft.block.entity.ComparatorBlockEntity;
+import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
@@ -23,12 +24,18 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
-    private static final BooleanProperty POWERED = BooleanProperty.of("powered");
-    private static final EnumProperty MODE = EnumProperty.of("mode", ComparatorBlock__Mode.class);
+    public static final BooleanProperty POWERED = BooleanProperty.of("powered");
+    public static final EnumProperty MODE = EnumProperty.of("mode", ComparatorBlock__Mode.class);
 
     public ComparatorBlock(boolean var1) {
         super(var1);
         this.hasBlockEntity = true;
+    }
+
+    @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(FACING, Direction.NORTH).set(POWERED, false).set(MODE, ComparatorBlock__Mode.COMPARE);
     }
 
     @Override
@@ -48,13 +55,19 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
     }
 
     @Override
-    protected DiodeBlock getPoweredBlock() {
-        return Blocks.POWERED_COMPARATOR;
+    protected BlockState setUnpowered(BlockState var1) {
+        Boolean var2 = (Boolean)var1.get(POWERED);
+        ComparatorBlock__Mode var3 = (ComparatorBlock__Mode)var1.get(MODE);
+        Direction var4 = (Direction)var1.get(FACING);
+        return Blocks.POWERED_COMPARATOR.defaultState().set(FACING, var4).set(POWERED, var2).set(MODE, var3);
     }
 
     @Override
-    protected DiodeBlock getUnpoweredBlock() {
-        return Blocks.COMPARATOR;
+    protected BlockState setPowered(BlockState var1) {
+        Boolean var2 = (Boolean)var1.get(POWERED);
+        ComparatorBlock__Mode var3 = (ComparatorBlock__Mode)var1.get(MODE);
+        Direction var4 = (Direction)var1.get(FACING);
+        return Blocks.COMPARATOR.defaultState().set(FACING, var4).set(POWERED, var2).set(MODE, var3);
     }
 
     @Override
@@ -64,13 +77,14 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
 
     @Override
     protected int getOutputSignal(WorldView var1, BlockPos var2, BlockState var3) {
-        return this.getComparatorBlockEntity(var1, var2).getOutputSignal();
+        BlockEntity var4 = var1.getBlockEntity(var2);
+        return var4 instanceof ComparatorBlockEntity ? ((ComparatorBlockEntity)var4).getOutputSignal() : 0;
     }
 
     private int calculateOutputSignal(World var1, BlockPos var2, BlockState var3) {
-        return var3.get(MODE) != ComparatorBlock__Mode.SUBTRACT
-            ? this.getInputSignal(var1, var2, var3)
-            : Math.max(this.getInputSignal(var1, var2, var3) - this.getInputSignalFromSides(var1, var2, var3), 0);
+        return var3.get(MODE) == ComparatorBlock__Mode.SUBTRACT
+            ? Math.max(this.getInputSignal(var1, var2, var3) - this.getInputSignalFromSides(var1, var2, var3), 0)
+            : this.getInputSignal(var1, var2, var3);
     }
 
     @Override
@@ -101,7 +115,7 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
             var7 = var1.getBlockState(var6).getBlock();
             if (var7.isAnalogSignalSource()) {
                 var4 = var7.getAnalogSignal(var1, var6);
-            } else if (var7 == Blocks.AIR) {
+            } else if (var7.getMaterial() == Material.AIR) {
                 ItemFrameEntity var8 = this.getItemFrame(var1, var5, var6);
                 if (var8 != null) {
                     var4 = var8.getAnalogSignal();
@@ -119,10 +133,6 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
             new ComparatorBlock__7771090(this, var2)
         );
         return var4.size() == 1 ? (ItemFrameEntity)var4.get(0) : null;
-    }
-
-    public ComparatorBlockEntity getComparatorBlockEntity(WorldView var1, BlockPos var2) {
-        return (ComparatorBlockEntity)var1.getBlockEntity(var2);
     }
 
     @Override
@@ -144,8 +154,9 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
     protected void checkOutputState(World var1, BlockPos var2, BlockState var3) {
         if (!var1.willTickThisTick(var2, this)) {
             int var4 = this.calculateOutputSignal(var1, var2, var3);
-            int var5 = this.getComparatorBlockEntity(var1, var2).getOutputSignal();
-            if (var4 != var5 || this.isPowered(var3) != this.shouldBePowered(var1, var2, var3)) {
+            BlockEntity var5 = var1.getBlockEntity(var2);
+            int var6 = var5 instanceof ComparatorBlockEntity ? ((ComparatorBlockEntity)var5).getOutputSignal() : 0;
+            if (var4 != var6 || this.isPowered(var3) != this.shouldBePowered(var1, var2, var3)) {
                 if (this.shouldPrioritize(var1, var2, var3)) {
                     var1.scheduleTick(var2, this, 2, -1);
                 } else {
@@ -157,14 +168,20 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
 
     private void updateOutputState(World var1, BlockPos var2, BlockState var3) {
         int var4 = this.calculateOutputSignal(var1, var2, var3);
-        int var5 = this.getComparatorBlockEntity(var1, var2).getOutputSignal();
-        this.getComparatorBlockEntity(var1, var2).setOutputSignal(var4);
-        if (var5 != var4 || var3.get(MODE) == ComparatorBlock__Mode.COMPARE) {
-            boolean var6 = this.shouldBePowered(var1, var2, var3);
-            boolean var7 = this.isPowered(var3);
-            if (var7 && !var6) {
+        BlockEntity var5 = var1.getBlockEntity(var2);
+        int var6 = 0;
+        if (var5 instanceof ComparatorBlockEntity) {
+            ComparatorBlockEntity var7 = (ComparatorBlockEntity)var5;
+            var6 = var7.getOutputSignal();
+            var7.setOutputSignal(var4);
+        }
+
+        if (var6 != var4 || var3.get(MODE) == ComparatorBlock__Mode.COMPARE) {
+            boolean var9 = this.shouldBePowered(var1, var2, var3);
+            boolean var8 = this.isPowered(var3);
+            if (var8 && !var9) {
                 var1.setBlockState(var2, var3.set(POWERED, false), 2);
-            } else if (!var7 && var6) {
+            } else if (!var8 && var9) {
                 var1.setBlockState(var2, var3.set(POWERED, true), 2);
             }
 
@@ -175,7 +192,7 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
     @Override
     public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
         if (this.powered) {
-            var1.setBlockWithMetadata(var2, this.getUnpoweredBlock(), this.getMetadataFromState(var3.set(POWERED, true)), 4);
+            var1.setBlockState(var2, this.setPowered(var3).set(POWERED, true), 4);
         }
 
         this.updateOutputState(var1, var2, var3);
@@ -198,7 +215,7 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
     public boolean doEvent(World var1, BlockPos var2, BlockState var3, int var4, int var5) {
         super.doEvent(var1, var2, var3, var4, var5);
         BlockEntity var6 = var1.getBlockEntity(var2);
-        return var6 != null ? var6.doEvent(var4, var5) : false;
+        return var6 == null ? false : var6.doEvent(var4, var5);
     }
 
     @Override
@@ -209,7 +226,7 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
     @Override
     public BlockState getStateFromMetadata(int var1) {
         return this.defaultState()
-            .set(FACING, getFacing(var1))
+            .set(FACING, Direction.byIdHorizontal(var1))
             .set(POWERED, (var1 & 8) > 0)
             .set(MODE, (var1 & 4) > 0 ? ComparatorBlock__Mode.SUBTRACT : ComparatorBlock__Mode.COMPARE);
     }
@@ -236,7 +253,7 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
 
     @Override
     public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        return this.defaultState().set(FACING, var8.getHorizontalFacing().getOpposite()).set(POWERED, false);
+        return this.defaultState().set(FACING, var8.getHorizontalFacing().getOpposite()).set(POWERED, false).set(MODE, ComparatorBlock__Mode.COMPARE);
     }
 }
 

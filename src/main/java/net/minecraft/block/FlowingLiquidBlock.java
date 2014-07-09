@@ -53,9 +53,10 @@ public class FlowingLiquidBlock extends LiquidBlock {
             }
 
             if (this.adjacentSources >= 2 && this.material == Material.WATER) {
-                if (var1.getBlockState(var2.down()).getBlock().getMaterial().isSolid()) {
+                BlockState var18 = var1.getBlockState(var2.down());
+                if (var18.getBlock().getMaterial().isSolid()) {
                     var15 = 0;
-                } else if (var1.getBlockState(var2.down()).getBlock().getMaterial() == this.material && var1.getBlockMetadata(var2.down()) == 0) {
+                } else if (var18.getBlock().getMaterial() == this.material && (Integer)var18.get(LEVEL) == 0) {
                     var15 = 0;
                 }
             }
@@ -96,17 +97,17 @@ public class FlowingLiquidBlock extends LiquidBlock {
             }
         } else if (var5 >= 0 && (var5 == 0 || this.isLiquidBlocking(var1, var2.down(), var14))) {
             Set var16 = this.getSpread(var1, var2);
-            int var18 = var5 + var6;
+            int var19 = var5 + var6;
             if (var5 >= 8) {
-                var18 = 1;
+                var19 = 1;
             }
 
-            if (var18 >= 8) {
+            if (var19 >= 8) {
                 return;
             }
 
             for (Direction var12 : var16) {
-                this.spreadTo(var1, var2.offset(var12), var1.getBlockState(var2.offset(var12)), var18);
+                this.spreadTo(var1, var2.offset(var12), var1.getBlockState(var2.offset(var12)), var19);
             }
         }
     }
@@ -121,7 +122,7 @@ public class FlowingLiquidBlock extends LiquidBlock {
                 }
             }
 
-            var1.setBlockWithMetadata(var2, this, var4, 3);
+            var1.setBlockState(var2, this.defaultState().set(LEVEL, var4), 3);
         }
     }
 

@@ -15,12 +15,16 @@ import net.minecraft.item.ItemStack;
 
 public class ColoredBlock extends Block {
     public static final EnumProperty COLOR = EnumProperty.of("color", DyeColor.class);
-    private final String model;
 
-    public ColoredBlock(Material var1, String var2) {
+    public ColoredBlock(Material var1) {
         super(var1);
-        this.model = var2;
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+    }
+
+    @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(COLOR, DyeColor.WHITE);
     }
 
     @Override

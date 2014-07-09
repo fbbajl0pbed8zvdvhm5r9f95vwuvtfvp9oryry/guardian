@@ -18,13 +18,19 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class FenceGateBlock extends HorizontalFacingBlock {
-    private static final BooleanProperty OPEN = BooleanProperty.of("open");
+    public static final BooleanProperty OPEN = BooleanProperty.of("open");
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
-    private static final BooleanProperty IN_WALL = BooleanProperty.of("in_wall");
+    public static final BooleanProperty IN_WALL = BooleanProperty.of("in_wall");
 
     public FenceGateBlock() {
         super(Material.WOOD);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
+    }
+
+    @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(OPEN, false).set(POWERED, false).set(IN_WALL, false);
     }
 
     @Environment(EnvType.CLIENT)
@@ -67,7 +73,7 @@ public class FenceGateBlock extends HorizontalFacingBlock {
 
     @Override
     public void updateShape(WorldView var1, BlockPos var2) {
-        Direction var3 = getFacing(var1.getBlockMetadata(var2));
+        Direction var3 = (Direction)var1.getBlockState(var2).get(FACING);
         if (var3 != Direction.NORTH && var3 != Direction.SOUTH) {
             this.setShape(0.375F, 0.0F, 0.0F, 0.625F, 1.0F, 1.0F);
         } else {
@@ -87,12 +93,12 @@ public class FenceGateBlock extends HorizontalFacingBlock {
 
     @Override
     public boolean canWalkThrough(WorldView var1, BlockPos var2) {
-        return isOpen(var1.getBlockMetadata(var2));
+        return (Boolean)var1.getBlockState(var2).get(OPEN);
     }
 
     @Override
     public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        return this.defaultState().set(FACING, var8.getHorizontalFacing());
+        return this.defaultState().set(FACING, var8.getHorizontalFacing()).set(OPEN, false).set(POWERED, false).set(IN_WALL, false);
     }
 
     @Override
@@ -131,19 +137,15 @@ public class FenceGateBlock extends HorizontalFacingBlock {
         }
     }
 
-    public static boolean isOpen(int var0) {
-        return (var0 & 4) != 0;
+    @Override
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(FACING, Direction.byIdHorizontal(var1)).set(OPEN, (var1 & 4) != 0).set(POWERED, (var1 & 8) != 0);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
         return true;
-    }
-
-    @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(FACING, getFacing(var1)).set(OPEN, (var1 & 4) != 0).set(POWERED, (var1 & 8) != 0);
     }
 
     @Override

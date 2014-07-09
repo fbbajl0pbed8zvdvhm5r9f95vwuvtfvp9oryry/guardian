@@ -13,7 +13,6 @@ import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class SurvivalInventoryScreen extends PlayerInventoryScreen {
@@ -56,7 +55,7 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen {
 
     @Override
     protected void renderMenuBackground(float var1, int var2, int var3) {
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(MENU_LOCATION);
         int var4 = this.x;
         int var5 = this.y;
@@ -66,25 +65,25 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen {
 
     public static void renderEntity(int var0, int var1, int var2, float var3, float var4, LivingEntity var5) {
         GlStateManager.enableColorMaterial();
-        GL11.glPushMatrix();
-        GL11.glTranslatef(var0, var1, 50.0F);
-        GL11.glScalef(-var2, var2, var2);
-        GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
+        GlStateManager.pushMatrix();
+        GlStateManager.translatef(var0, var1, 50.0F);
+        GlStateManager.scalef(-var2, var2, var2);
+        GlStateManager.rotatef(180.0F, 0.0F, 0.0F, 1.0F);
         float var6 = var5.bodyYaw;
         float var7 = var5.yaw;
         float var8 = var5.pitch;
         float var9 = var5.lastHeadYaw;
         float var10 = var5.headYaw;
-        GL11.glRotatef(135.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotatef(135.0F, 0.0F, 1.0F, 0.0F);
         Lighting.turnOn();
-        GL11.glRotatef(-135.0F, 0.0F, 1.0F, 0.0F);
-        GL11.glRotatef(-((float)Math.atan(var4 / 40.0F)) * 20.0F, 1.0F, 0.0F, 0.0F);
+        GlStateManager.rotatef(-135.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotatef(-((float)Math.atan(var4 / 40.0F)) * 20.0F, 1.0F, 0.0F, 0.0F);
         var5.bodyYaw = (float)Math.atan(var3 / 40.0F) * 20.0F;
         var5.yaw = (float)Math.atan(var3 / 40.0F) * 40.0F;
         var5.pitch = -((float)Math.atan(var4 / 40.0F)) * 20.0F;
         var5.headYaw = var5.yaw;
         var5.lastHeadYaw = var5.yaw;
-        GL11.glTranslatef(0.0F, 0.0F, 0.0F);
+        GlStateManager.translatef(0.0F, 0.0F, 0.0F);
         EntityRenderDispatcher var11 = Minecraft.getInstance().getEntityRenderDispatcher();
         var11.setCameraYaw(180.0F);
         var11.setRenderShadow(false);
@@ -95,7 +94,7 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen {
         var5.pitch = var8;
         var5.lastHeadYaw = var9;
         var5.headYaw = var10;
-        GL11.glPopMatrix();
+        GlStateManager.popMatrix();
         Lighting.turnOff();
         GlStateManager.disableRescaleNormal();
         GlStateManager.activeTexture(GLX.GL_TEXTURE1);

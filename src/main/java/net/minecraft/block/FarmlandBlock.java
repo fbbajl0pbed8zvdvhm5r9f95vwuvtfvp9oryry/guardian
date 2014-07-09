@@ -26,6 +26,12 @@ public class FarmlandBlock extends Block {
     }
 
     @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(MOISTURE, 0);
+    }
+
+    @Override
     public Box getCollisionShape(World var1, BlockPos var2, BlockState var3) {
         return new Box(var2.getX(), var2.getY(), var2.getZ(), var2.getX() + 1, var2.getY() + 1, var2.getZ() + 1);
     }

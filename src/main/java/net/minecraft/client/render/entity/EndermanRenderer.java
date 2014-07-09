@@ -24,7 +24,7 @@ public class EndermanRenderer extends MobRenderer {
     }
 
     public void render(EndermanEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        this.model.carryingBlock = var1.getCarriedBlock().getMaterial() != Material.AIR;
+        this.model.carryingBlock = var1.getCarriedBlock().getBlock().getMaterial() != Material.AIR;
         this.model.angry = var1.isAngry();
         if (var1.isAngry()) {
             double var10 = 0.02;

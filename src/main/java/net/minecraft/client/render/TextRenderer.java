@@ -16,6 +16,7 @@ import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.texture.TextureUtil;
+import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.client.resource.manager.ResourceReloadListener;
@@ -263,41 +264,41 @@ public class TextRenderer implements ResourceReloadListener {
         for (int var3 = 0; var3 < var1.length(); var3++) {
             char var4 = var1.charAt(var3);
             if (var4 == 167 && var3 + 1 < var1.length()) {
-                int var11 = "0123456789abcdefklmnor".indexOf(var1.toLowerCase().charAt(var3 + 1));
-                if (var11 < 16) {
+                int var12 = "0123456789abcdefklmnor".indexOf(var1.toLowerCase().charAt(var3 + 1));
+                if (var12 < 16) {
                     this.obfuscated = false;
                     this.bold = false;
                     this.strikethrough = false;
                     this.underlined = false;
                     this.italic = false;
-                    if (var11 < 0 || var11 > 15) {
-                        var11 = 15;
+                    if (var12 < 0 || var12 > 15) {
+                        var12 = 15;
                     }
 
                     if (var2) {
-                        var11 += 16;
+                        var12 += 16;
                     }
 
-                    int var13 = this.colors[var11];
-                    this.color = var13;
-                    GL11.glColor4f((var13 >> 16) / 255.0F, (var13 >> 8 & 0xFF) / 255.0F, (var13 & 0xFF) / 255.0F, this.a);
-                } else if (var11 == 16) {
+                    int var14 = this.colors[var12];
+                    this.color = var14;
+                    GlStateManager.color4f((var14 >> 16) / 255.0F, (var14 >> 8 & 0xFF) / 255.0F, (var14 & 0xFF) / 255.0F, this.a);
+                } else if (var12 == 16) {
                     this.obfuscated = true;
-                } else if (var11 == 17) {
+                } else if (var12 == 17) {
                     this.bold = true;
-                } else if (var11 == 18) {
+                } else if (var12 == 18) {
                     this.strikethrough = true;
-                } else if (var11 == 19) {
+                } else if (var12 == 19) {
                     this.underlined = true;
-                } else if (var11 == 20) {
+                } else if (var12 == 20) {
                     this.italic = true;
-                } else if (var11 == 21) {
+                } else if (var12 == 21) {
                     this.obfuscated = false;
                     this.bold = false;
                     this.strikethrough = false;
                     this.underlined = false;
                     this.italic = false;
-                    GL11.glColor4f(this.r, this.g, this.b, this.a);
+                    GlStateManager.color4f(this.r, this.g, this.b, this.a);
                 }
 
                 var3++;
@@ -313,31 +314,31 @@ public class TextRenderer implements ResourceReloadListener {
                     var5 = var6;
                 }
 
-                float var12 = this.unicode ? 0.5F : 1.0F;
+                float var13 = this.unicode ? 0.5F : 1.0F;
                 boolean var7 = (var4 == 0 || var5 == -1 || this.unicode) && var2;
                 if (var7) {
-                    this.x -= var12;
-                    this.y -= var12;
+                    this.x -= var13;
+                    this.y -= var13;
                 }
 
                 float var8 = this.drawGlyph(var5, var4, this.italic);
                 if (var7) {
-                    this.x += var12;
-                    this.y += var12;
+                    this.x += var13;
+                    this.y += var13;
                 }
 
                 if (this.bold) {
-                    this.x += var12;
+                    this.x += var13;
                     if (var7) {
-                        this.x -= var12;
-                        this.y -= var12;
+                        this.x -= var13;
+                        this.y -= var13;
                     }
 
                     this.drawGlyph(var5, var4, this.italic);
-                    this.x -= var12;
+                    this.x -= var13;
                     if (var7) {
-                        this.x += var12;
-                        this.y += var12;
+                        this.x += var13;
+                        this.y += var13;
                     }
 
                     var8++;
@@ -345,26 +346,28 @@ public class TextRenderer implements ResourceReloadListener {
 
                 if (this.strikethrough) {
                     Tesselator var9 = Tesselator.getInstance();
+                    BufferBuilder var10 = var9.getBuffer();
                     GlStateManager.disableTexture();
-                    var9.begin();
-                    var9.vertex(this.x, this.y + this.fontHeight / 2, 0.0);
-                    var9.vertex(this.x + var8, this.y + this.fontHeight / 2, 0.0);
-                    var9.vertex(this.x + var8, this.y + this.fontHeight / 2 - 1.0F, 0.0);
-                    var9.vertex(this.x, this.y + this.fontHeight / 2 - 1.0F, 0.0);
+                    var10.begin();
+                    var10.vertex(this.x, this.y + this.fontHeight / 2, 0.0);
+                    var10.vertex(this.x + var8, this.y + this.fontHeight / 2, 0.0);
+                    var10.vertex(this.x + var8, this.y + this.fontHeight / 2 - 1.0F, 0.0);
+                    var10.vertex(this.x, this.y + this.fontHeight / 2 - 1.0F, 0.0);
                     var9.end();
                     GlStateManager.enableTexture();
                 }
 
                 if (this.underlined) {
-                    Tesselator var14 = Tesselator.getInstance();
+                    Tesselator var15 = Tesselator.getInstance();
+                    BufferBuilder var16 = var15.getBuffer();
                     GlStateManager.disableTexture();
-                    var14.begin();
-                    int var10 = this.underlined ? -1 : 0;
-                    var14.vertex(this.x + var10, this.y + this.fontHeight, 0.0);
-                    var14.vertex(this.x + var8, this.y + this.fontHeight, 0.0);
-                    var14.vertex(this.x + var8, this.y + this.fontHeight - 1.0F, 0.0);
-                    var14.vertex(this.x + var10, this.y + this.fontHeight - 1.0F, 0.0);
-                    var14.end();
+                    var16.begin();
+                    int var11 = this.underlined ? -1 : 0;
+                    var16.vertex(this.x + var11, this.y + this.fontHeight, 0.0);
+                    var16.vertex(this.x + var8, this.y + this.fontHeight, 0.0);
+                    var16.vertex(this.x + var8, this.y + this.fontHeight - 1.0F, 0.0);
+                    var16.vertex(this.x + var11, this.y + this.fontHeight - 1.0F, 0.0);
+                    var15.end();
                     GlStateManager.enableTexture();
                 }
 
@@ -403,7 +406,7 @@ public class TextRenderer implements ResourceReloadListener {
         this.g = (var4 >> 8 & 0xFF) / 255.0F;
         this.b = (var4 & 0xFF) / 255.0F;
         this.a = (var4 >> 24 & 0xFF) / 255.0F;
-        GL11.glColor4f(this.r, this.g, this.b, this.a);
+        GlStateManager.color4f(this.r, this.g, this.b, this.a);
         this.x = var2;
         this.y = var3;
         this.drawLayer(var1, var5);

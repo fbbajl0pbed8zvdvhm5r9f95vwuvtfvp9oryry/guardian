@@ -24,6 +24,12 @@ public class JukeboxBlock extends BlockWithBlockEntity {
     }
 
     @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(HAS_RECORD, false);
+    }
+
+    @Override
     public boolean use(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
         if (!(Boolean)var3.get(HAS_RECORD)) {
             return false;

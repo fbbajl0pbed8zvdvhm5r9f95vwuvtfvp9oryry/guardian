@@ -1,5 +1,7 @@
 package net.minecraft.util.math;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 
 public class BlockPos extends Vec3i {
@@ -34,19 +36,24 @@ public class BlockPos extends Vec3i {
     }
 
     public BlockPos add(double var1, double var3, double var5) {
-        return new BlockPos(this.x + var1, this.y + var3, this.z + var5);
+        return new BlockPos(this.getX() + var1, this.getY() + var3, this.getZ() + var5);
     }
 
     public BlockPos add(int var1, int var2, int var3) {
-        return new BlockPos(this.x + var1, this.y + var2, this.z + var3);
+        return new BlockPos(this.getX() + var1, this.getY() + var2, this.getZ() + var3);
     }
 
     public BlockPos add(Vec3i var1) {
-        return new BlockPos(this.x + var1.getX(), this.y + var1.getY(), this.z + var1.getZ());
+        return new BlockPos(this.getX() + var1.getX(), this.getY() + var1.getY(), this.getZ() + var1.getZ());
+    }
+
+    @Environment(EnvType.CLIENT)
+    public BlockPos subtract(Vec3i var1) {
+        return new BlockPos(this.getX() - var1.getX(), this.getY() - var1.getY(), this.getZ() - var1.getZ());
     }
 
     public BlockPos scale(int var1) {
-        return new BlockPos(this.x * var1, this.y * var1, this.z * var1);
+        return new BlockPos(this.getX() * var1, this.getY() * var1, this.getZ() * var1);
     }
 
     public BlockPos up() {
@@ -114,7 +121,7 @@ public class BlockPos extends Vec3i {
     }
 
     public long toLong() {
-        return (this.x & MASK_X) << SIZE_X | (this.y & MASK_Y) << SIZE_Y | (this.z & MASK_Z) << 0;
+        return (this.getX() & MASK_X) << SIZE_X | (this.getY() & MASK_Y) << SIZE_Y | (this.getZ() & MASK_Z) << 0;
     }
 
     public static BlockPos fromLong(long var0) {
@@ -128,6 +135,13 @@ public class BlockPos extends Vec3i {
         BlockPos var2 = new BlockPos(Math.min(var0.getX(), var1.getX()), Math.min(var0.getY(), var1.getY()), Math.min(var0.getZ(), var1.getZ()));
         BlockPos var3 = new BlockPos(Math.max(var0.getX(), var1.getX()), Math.max(var0.getY(), var1.getY()), Math.max(var0.getZ(), var1.getZ()));
         return new BlockPos__8869469(var2, var3);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static Iterable iterateRegionMutable(BlockPos var0, BlockPos var1) {
+        BlockPos var2 = new BlockPos(Math.min(var0.getX(), var1.getX()), Math.min(var0.getY(), var1.getY()), Math.min(var0.getZ(), var1.getZ()));
+        BlockPos var3 = new BlockPos(Math.max(var0.getX(), var1.getX()), Math.max(var0.getY(), var1.getY()), Math.max(var0.getZ(), var1.getZ()));
+        return new BlockPos__8243028(var2, var3);
     }
 }
 

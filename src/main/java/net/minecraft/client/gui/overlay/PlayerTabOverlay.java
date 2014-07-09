@@ -16,7 +16,6 @@ import net.minecraft.scoreboard.team.Team;
 import net.minecraft.text.Formatting;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldSettings__GameMode;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class PlayerTabOverlay extends GuiElement {
@@ -74,7 +73,7 @@ public class PlayerTabOverlay extends GuiElement {
             int var18 = var13 + var16 * var30 + var16 * 5;
             int var19 = var14 + var17 * 9;
             fill(var18, var19, var18 + var30 - 1, var19 + 8, 553648127);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateManager.enableAlphaTest();
             GlStateManager.enableBlend();
             GlStateManager.blendFuncSeparate(770, 771, 1, 0);
@@ -107,7 +106,7 @@ public class PlayerTabOverlay extends GuiElement {
     }
 
     protected void renderPing(int var1, int var2, int var3, PlayerInfo var4) {
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(ICONS_LOCATION);
         byte var5 = 0;
         byte var6 = 0;

@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.Item;
 import net.minecraft.world.World;
@@ -13,14 +13,6 @@ import net.minecraft.world.World;
 public class ItemParticle extends Particle {
     protected ItemParticle(World var1, double var2, double var4, double var6, Item var8) {
         this(var1, var2, var4, var6, var8, 0);
-    }
-
-    protected ItemParticle(World var1, double var2, double var4, double var6, Item var8, int var9) {
-        super(var1, var2, var4, var6, 0.0, 0.0, 0.0);
-        this.setTexture(Minecraft.getInstance().getItemRenderer().getModelShaper().getParticleIcon(var8, var9));
-        this.red = this.green = this.blue = 1.0F;
-        this.gravity = Blocks.SNOW.gravity;
-        this.size /= 2.0F;
     }
 
     protected ItemParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12, Item var14, int var15) {
@@ -33,13 +25,21 @@ public class ItemParticle extends Particle {
         this.velocityZ += var12;
     }
 
+    protected ItemParticle(World var1, double var2, double var4, double var6, Item var8, int var9) {
+        super(var1, var2, var4, var6, 0.0, 0.0, 0.0);
+        this.setTexture(Minecraft.getInstance().getItemRenderer().getModelShaper().getParticleIcon(var8, var9));
+        this.red = this.green = this.blue = 1.0F;
+        this.gravity = Blocks.SNOW.gravity;
+        this.size /= 2.0F;
+    }
+
     @Override
     public int getAtlasType() {
         return 1;
     }
 
     @Override
-    public void render(Tesselator var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
+    public void render(BufferBuilder var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
         float var9 = (this.spriteRow + this.offsetU / 4.0F) / 16.0F;
         float var10 = var9 + 0.015609375F;
         float var11 = (this.spriteColumn + this.offsetV / 4.0F) / 16.0F;

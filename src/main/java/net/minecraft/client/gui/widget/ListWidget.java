@@ -5,10 +5,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.input.Mouse;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public abstract class ListWidget {
@@ -83,7 +83,7 @@ public abstract class ListWidget {
     protected void renderEntryOutOfBounds(int var1, int var2, int var3) {
     }
 
-    protected abstract void renderEntry(int i, int j, int k, int l, Tesselator tesselator, int m, int n);
+    protected abstract void renderEntry(int i, int j, int k, int l, int m, int n);
 
     protected void renderHeader(int var1, int var2, Tesselator var3) {
     }
@@ -163,25 +163,26 @@ public abstract class ListWidget {
             GlStateManager.disableLighting();
             GlStateManager.disableFog();
             Tesselator var6 = Tesselator.getInstance();
+            BufferBuilder var7 = var6.getBuffer();
             this.minecraft.getTextureManager().bind(GuiElement.BACKGROUND_LOCATION);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            float var7 = 32.0F;
-            var6.begin();
-            var6.color(2105376);
-            var6.vertex(this.minX, this.maxY, 0.0, this.minX / var7, (this.maxY + (int)this.scrollAmount) / var7);
-            var6.vertex(this.maxX, this.maxY, 0.0, this.maxX / var7, (this.maxY + (int)this.scrollAmount) / var7);
-            var6.vertex(this.maxX, this.minY, 0.0, this.maxX / var7, (this.minY + (int)this.scrollAmount) / var7);
-            var6.vertex(this.minX, this.minY, 0.0, this.minX / var7, (this.minY + (int)this.scrollAmount) / var7);
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            float var8 = 32.0F;
+            var7.begin();
+            var7.color(2105376);
+            var7.vertex(this.minX, this.maxY, 0.0, this.minX / var8, (this.maxY + (int)this.scrollAmount) / var8);
+            var7.vertex(this.maxX, this.maxY, 0.0, this.maxX / var8, (this.maxY + (int)this.scrollAmount) / var8);
+            var7.vertex(this.maxX, this.minY, 0.0, this.maxX / var8, (this.minY + (int)this.scrollAmount) / var8);
+            var7.vertex(this.minX, this.minY, 0.0, this.minX / var8, (this.minY + (int)this.scrollAmount) / var8);
             var6.end();
-            int var8 = this.minX + this.width / 2 - this.getRowWidth() / 2 + 2;
-            int var9 = this.minY + 4 - (int)this.scrollAmount;
+            int var9 = this.minX + this.width / 2 - this.getRowWidth() / 2 + 2;
+            int var10 = this.minY + 4 - (int)this.scrollAmount;
             if (this.renderHeader) {
-                this.renderHeader(var8, var9, var6);
+                this.renderHeader(var9, var10, var6);
             }
 
-            this.renderList(var8, var9, var1, var2);
+            this.renderList(var9, var10, var1, var2);
             GlStateManager.disableDepthTest();
-            byte var10 = 4;
+            byte var11 = 4;
             this.renderHoleBackground(0, this.minY, 255, 255);
             this.renderHoleBackground(this.maxY, this.height, 255, 255);
             GlStateManager.enableBlend();
@@ -189,51 +190,51 @@ public abstract class ListWidget {
             GlStateManager.disableAlphaTest();
             GlStateManager.shadeModel(7425);
             GlStateManager.disableTexture();
-            var6.begin();
-            var6.color(0, 0);
-            var6.vertex(this.minX, this.minY + var10, 0.0, 0.0, 1.0);
-            var6.vertex(this.maxX, this.minY + var10, 0.0, 1.0, 1.0);
-            var6.color(0, 255);
-            var6.vertex(this.maxX, this.minY, 0.0, 1.0, 0.0);
-            var6.vertex(this.minX, this.minY, 0.0, 0.0, 0.0);
+            var7.begin();
+            var7.color(0, 0);
+            var7.vertex(this.minX, this.minY + var11, 0.0, 0.0, 1.0);
+            var7.vertex(this.maxX, this.minY + var11, 0.0, 1.0, 1.0);
+            var7.color(0, 255);
+            var7.vertex(this.maxX, this.minY, 0.0, 1.0, 0.0);
+            var7.vertex(this.minX, this.minY, 0.0, 0.0, 0.0);
             var6.end();
-            var6.begin();
-            var6.color(0, 255);
-            var6.vertex(this.minX, this.maxY, 0.0, 0.0, 1.0);
-            var6.vertex(this.maxX, this.maxY, 0.0, 1.0, 1.0);
-            var6.color(0, 0);
-            var6.vertex(this.maxX, this.maxY - var10, 0.0, 1.0, 0.0);
-            var6.vertex(this.minX, this.maxY - var10, 0.0, 0.0, 0.0);
+            var7.begin();
+            var7.color(0, 255);
+            var7.vertex(this.minX, this.maxY, 0.0, 0.0, 1.0);
+            var7.vertex(this.maxX, this.maxY, 0.0, 1.0, 1.0);
+            var7.color(0, 0);
+            var7.vertex(this.maxX, this.maxY - var11, 0.0, 1.0, 0.0);
+            var7.vertex(this.minX, this.maxY - var11, 0.0, 0.0, 0.0);
             var6.end();
-            int var11 = this.getMaxScroll();
-            if (var11 > 0) {
-                int var12 = (this.maxY - this.minY) * (this.maxY - this.minY) / this.getHeight();
-                var12 = MathHelper.clamp(var12, 32, this.maxY - this.minY - 8);
-                int var13 = (int)this.scrollAmount * (this.maxY - this.minY - var12) / var11 + this.minY;
-                if (var13 < this.minY) {
-                    var13 = this.minY;
+            int var12 = this.getMaxScroll();
+            if (var12 > 0) {
+                int var13 = (this.maxY - this.minY) * (this.maxY - this.minY) / this.getHeight();
+                var13 = MathHelper.clamp(var13, 32, this.maxY - this.minY - 8);
+                int var14 = (int)this.scrollAmount * (this.maxY - this.minY - var13) / var12 + this.minY;
+                if (var14 < this.minY) {
+                    var14 = this.minY;
                 }
 
-                var6.begin();
-                var6.color(0, 255);
-                var6.vertex(var4, this.maxY, 0.0, 0.0, 1.0);
-                var6.vertex(var5, this.maxY, 0.0, 1.0, 1.0);
-                var6.vertex(var5, this.minY, 0.0, 1.0, 0.0);
-                var6.vertex(var4, this.minY, 0.0, 0.0, 0.0);
+                var7.begin();
+                var7.color(0, 255);
+                var7.vertex(var4, this.maxY, 0.0, 0.0, 1.0);
+                var7.vertex(var5, this.maxY, 0.0, 1.0, 1.0);
+                var7.vertex(var5, this.minY, 0.0, 1.0, 0.0);
+                var7.vertex(var4, this.minY, 0.0, 0.0, 0.0);
                 var6.end();
-                var6.begin();
-                var6.color(8421504, 255);
-                var6.vertex(var4, var13 + var12, 0.0, 0.0, 1.0);
-                var6.vertex(var5, var13 + var12, 0.0, 1.0, 1.0);
-                var6.vertex(var5, var13, 0.0, 1.0, 0.0);
-                var6.vertex(var4, var13, 0.0, 0.0, 0.0);
+                var7.begin();
+                var7.color(8421504, 255);
+                var7.vertex(var4, var14 + var13, 0.0, 0.0, 1.0);
+                var7.vertex(var5, var14 + var13, 0.0, 1.0, 1.0);
+                var7.vertex(var5, var14, 0.0, 1.0, 0.0);
+                var7.vertex(var4, var14, 0.0, 0.0, 0.0);
                 var6.end();
-                var6.begin();
-                var6.color(12632256, 255);
-                var6.vertex(var4, var13 + var12 - 1, 0.0, 0.0, 1.0);
-                var6.vertex(var5 - 1, var13 + var12 - 1, 0.0, 1.0, 1.0);
-                var6.vertex(var5 - 1, var13, 0.0, 1.0, 0.0);
-                var6.vertex(var4, var13, 0.0, 0.0, 0.0);
+                var7.begin();
+                var7.color(12632256, 255);
+                var7.vertex(var4, var14 + var13 - 1, 0.0, 0.0, 1.0);
+                var7.vertex(var5 - 1, var14 + var13 - 1, 0.0, 1.0, 1.0);
+                var7.vertex(var5 - 1, var14, 0.0, 1.0, 0.0);
+                var7.vertex(var4, var14, 0.0, 0.0, 0.0);
                 var6.end();
             }
 
@@ -323,35 +324,36 @@ public abstract class ListWidget {
     protected void renderList(int var1, int var2, int var3, int var4) {
         int var5 = this.size();
         Tesselator var6 = Tesselator.getInstance();
+        BufferBuilder var7 = var6.getBuffer();
 
-        for (int var7 = 0; var7 < var5; var7++) {
-            int var8 = var2 + var7 * this.entryHeight + this.headerHeight;
-            int var9 = this.entryHeight - 4;
-            if (var8 > this.maxY || var8 + var9 < this.minY) {
-                this.renderEntryOutOfBounds(var7, var1, var8);
+        for (int var8 = 0; var8 < var5; var8++) {
+            int var9 = var2 + var8 * this.entryHeight + this.headerHeight;
+            int var10 = this.entryHeight - 4;
+            if (var9 > this.maxY || var9 + var10 < this.minY) {
+                this.renderEntryOutOfBounds(var8, var1, var9);
             }
 
-            if (this.renderSelectionHighlight && this.isEntrySelected(var7)) {
-                int var10 = this.minX + (this.width / 2 - this.getRowWidth() / 2);
-                int var11 = this.minX + this.width / 2 + this.getRowWidth() / 2;
-                GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            if (this.renderSelectionHighlight && this.isEntrySelected(var8)) {
+                int var11 = this.minX + (this.width / 2 - this.getRowWidth() / 2);
+                int var12 = this.minX + this.width / 2 + this.getRowWidth() / 2;
+                GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
                 GlStateManager.disableTexture();
-                var6.begin();
-                var6.color(8421504);
-                var6.vertex(var10, var8 + var9 + 2, 0.0, 0.0, 1.0);
-                var6.vertex(var11, var8 + var9 + 2, 0.0, 1.0, 1.0);
-                var6.vertex(var11, var8 - 2, 0.0, 1.0, 0.0);
-                var6.vertex(var10, var8 - 2, 0.0, 0.0, 0.0);
-                var6.color(0);
-                var6.vertex(var10 + 1, var8 + var9 + 1, 0.0, 0.0, 1.0);
-                var6.vertex(var11 - 1, var8 + var9 + 1, 0.0, 1.0, 1.0);
-                var6.vertex(var11 - 1, var8 - 1, 0.0, 1.0, 0.0);
-                var6.vertex(var10 + 1, var8 - 1, 0.0, 0.0, 0.0);
+                var7.begin();
+                var7.color(8421504);
+                var7.vertex(var11, var9 + var10 + 2, 0.0, 0.0, 1.0);
+                var7.vertex(var12, var9 + var10 + 2, 0.0, 1.0, 1.0);
+                var7.vertex(var12, var9 - 2, 0.0, 1.0, 0.0);
+                var7.vertex(var11, var9 - 2, 0.0, 0.0, 0.0);
+                var7.color(0);
+                var7.vertex(var11 + 1, var9 + var10 + 1, 0.0, 0.0, 1.0);
+                var7.vertex(var12 - 1, var9 + var10 + 1, 0.0, 1.0, 1.0);
+                var7.vertex(var12 - 1, var9 - 1, 0.0, 1.0, 0.0);
+                var7.vertex(var11 + 1, var9 - 1, 0.0, 0.0, 0.0);
                 var6.end();
                 GlStateManager.enableTexture();
             }
 
-            this.renderEntry(var7, var1, var8, var9, var6, var3, var4);
+            this.renderEntry(var8, var1, var9, var10, var3, var4);
         }
     }
 
@@ -361,16 +363,17 @@ public abstract class ListWidget {
 
     private void renderHoleBackground(int var1, int var2, int var3, int var4) {
         Tesselator var5 = Tesselator.getInstance();
+        BufferBuilder var6 = var5.getBuffer();
         this.minecraft.getTextureManager().bind(GuiElement.BACKGROUND_LOCATION);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        float var6 = 32.0F;
-        var5.begin();
-        var5.color(4210752, var4);
-        var5.vertex(this.minX, var2, 0.0, 0.0, var2 / var6);
-        var5.vertex(this.minX + this.width, var2, 0.0, this.width / var6, var2 / var6);
-        var5.color(4210752, var3);
-        var5.vertex(this.minX + this.width, var1, 0.0, this.width / var6, var1 / var6);
-        var5.vertex(this.minX, var1, 0.0, 0.0, var1 / var6);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        float var7 = 32.0F;
+        var6.begin();
+        var6.color(4210752, var4);
+        var6.vertex(this.minX, var2, 0.0, 0.0, var2 / var7);
+        var6.vertex(this.minX + this.width, var2, 0.0, this.width / var7, var2 / var7);
+        var6.color(4210752, var3);
+        var6.vertex(this.minX + this.width, var1, 0.0, this.width / var7, var1 / var7);
+        var6.vertex(this.minX, var1, 0.0, 0.0, var1 / var7);
         var5.end();
     }
 

@@ -38,7 +38,7 @@ public abstract class AbstractBlockModelProvider implements BlockModelProvider {
 
     @Override
     public Map provide(Block var1) {
-        for (BlockState var3 : var1.stateDefinition().all().values()) {
+        for (BlockState var3 : var1.stateDefinition().all()) {
             this.models.put(var3, this.provide(var3));
         }
 

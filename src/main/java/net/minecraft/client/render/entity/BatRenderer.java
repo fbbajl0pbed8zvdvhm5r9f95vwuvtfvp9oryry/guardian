@@ -3,10 +3,10 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.entity.BatModel;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.living.mob.ambient.BatEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class BatRenderer extends MobRenderer {
@@ -21,14 +21,14 @@ public class BatRenderer extends MobRenderer {
     }
 
     protected void applyScale(BatEntity var1, float var2) {
-        GL11.glScalef(0.35F, 0.35F, 0.35F);
+        GlStateManager.scalef(0.35F, 0.35F, 0.35F);
     }
 
     protected void applyRotation(BatEntity var1, float var2, float var3, float var4) {
         if (!var1.isRoosting()) {
-            GL11.glTranslatef(0.0F, MathHelper.cos(var2 * 0.3F) * 0.1F, 0.0F);
+            GlStateManager.translatef(0.0F, MathHelper.cos(var2 * 0.3F) * 0.1F, 0.0F);
         } else {
-            GL11.glTranslatef(0.0F, -0.1F, 0.0F);
+            GlStateManager.translatef(0.0F, -0.1F, 0.0F);
         }
 
         super.applyRotation(var1, var2, var3, var4);

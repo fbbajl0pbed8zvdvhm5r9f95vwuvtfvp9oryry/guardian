@@ -72,6 +72,7 @@ public class GameOptions {
     public boolean snooperEnabled = true;
     public boolean fullscreen;
     public boolean vsync = true;
+    public boolean allowBlockAlternatives = true;
     public boolean hideServerAddress;
     public boolean advancedItemTooltips;
     public boolean pauseOnUnfocus = true;
@@ -255,8 +256,14 @@ public class GameOptions {
             this.mipmapLevels = (int)var2;
             if (var3 != var2) {
                 this.minecraft.getBlocksAtlas().setMaxMipLevel(this.mipmapLevels);
+                this.minecraft.getBlocksAtlas().setFilter(false, this.mipmapLevels > 0);
                 this.minecraft.onApplyServerResourcePack();
             }
+        }
+
+        if (var1 == GameOptions__Option.BLOCK_ALTERNATIVES) {
+            this.allowBlockAlternatives = !this.allowBlockAlternatives;
+            this.minecraft.worldRenderer.reload();
         }
 
         if (var1 == GameOptions__Option.RENDER_DISTANCE) {
@@ -392,6 +399,11 @@ public class GameOptions {
             Display.setVSyncEnabled(this.vsync);
         }
 
+        if (var1 == GameOptions__Option.BLOCK_ALTERNATIVES) {
+            this.allowBlockAlternatives = !this.allowBlockAlternatives;
+            this.minecraft.worldRenderer.reload();
+        }
+
         this.save();
     }
 
@@ -465,6 +477,8 @@ public class GameOptions {
                 return this.streamSendMetadata;
             case FORCE_UNICODE_FONT:
                 return this.forceUnicodeFont;
+            case BLOCK_ALTERNATIVES:
+                return this.allowBlockAlternatives;
             default:
                 return false;
         }
@@ -819,6 +833,10 @@ public class GameOptions {
                         this.forceUnicodeFont = var3[1].equals("true");
                     }
 
+                    if (var3[0].equals("allowBlockAlternatives")) {
+                        this.allowBlockAlternatives = var3[1].equals("true");
+                    }
+
                     for (KeyBinding var7 : this.keyBindings) {
                         if (var3[0].equals("key_" + var7.getName())) {
                             var7.setKeyCode(Integer.parseInt(var3[1]));
@@ -912,6 +930,7 @@ public class GameOptions {
             var1.println("streamChatUserFilter:" + this.streamChatUserFilter);
             var1.println("streamMicToggleBehavior:" + this.streamMicToggleBehavior);
             var1.println("forceUnicodeFont:" + this.forceUnicodeFont);
+            var1.println("allowBlockAlternatives:" + this.allowBlockAlternatives);
 
             for (KeyBinding var5 : this.keyBindings) {
                 var1.println("key_" + var5.getName() + ":" + var5.getKeyCode());

@@ -471,7 +471,7 @@ public class TrackedEntity {
             return new AddEntityS2CPacket(this.entity, 51);
         } else if (this.entity instanceof FallingBlockEntity) {
             FallingBlockEntity var5 = (FallingBlockEntity)this.entity;
-            return new AddEntityS2CPacket(this.entity, 70, Block.getId(var5.getBlock()) | var5.metadata << 16);
+            return new AddEntityS2CPacket(this.entity, 70, Block.serialize(var5.getBlock()));
         } else if (this.entity instanceof PaintingEntity) {
             return new AddPaintingS2CPacket((PaintingEntity)this.entity);
         } else if (this.entity instanceof ItemFrameEntity) {

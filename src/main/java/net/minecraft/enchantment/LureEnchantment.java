@@ -1,8 +1,10 @@
 package net.minecraft.enchantment;
 
+import net.minecraft.resource.Identifier;
+
 public class LureEnchantment extends Enchantment {
-    protected LureEnchantment(int var1, int var2, EnchantmentCategory var3) {
-        super(var1, var2, var3);
+    protected LureEnchantment(int var1, Identifier var2, int var3, EnchantmentCategory var4) {
+        super(var1, var2, var3, var4);
         this.setKey("fishingSpeed");
     }
 

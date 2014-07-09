@@ -4,6 +4,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.server.command.source.CommandExecutor;
+import net.minecraft.server.command.source.CommandResults;
 
 public class CommandBlockBlockEntity extends BlockEntity {
     private final CommandExecutor executor = new CommandBlockBlockEntity__5773788(this);
@@ -29,6 +30,10 @@ public class CommandBlockBlockEntity extends BlockEntity {
 
     public CommandExecutor getCommandExecutor() {
         return this.executor;
+    }
+
+    public CommandResults getCommandResults() {
+        return this.executor.getResults();
     }
 }
 

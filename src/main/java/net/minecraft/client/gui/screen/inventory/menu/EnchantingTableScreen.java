@@ -20,7 +20,6 @@ import net.minecraft.text.Formatting;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Nameable;
 import net.minecraft.world.World;
-import org.lwjgl.opengl.GL11;
 import org.lwjgl.util.glu.Project;
 
 @Environment(EnvType.CLIENT)
@@ -77,36 +76,36 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
 
     @Override
     protected void renderMenuBackground(float var1, int var2, int var3) {
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(MENU_LOCATION);
         int var4 = (this.width - this.backgroundWidth) / 2;
         int var5 = (this.height - this.backgroundHeight) / 2;
         this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
-        GL11.glPushMatrix();
-        GL11.glMatrixMode(5889);
-        GL11.glPushMatrix();
-        GL11.glLoadIdentity();
+        GlStateManager.pushMatrix();
+        GlStateManager.matrixMode(5889);
+        GlStateManager.pushMatrix();
+        GlStateManager.loadIdentity();
         Window var6 = new Window(this.minecraft, this.minecraft.width, this.minecraft.height);
-        GL11.glViewport(
+        GlStateManager.viewport(
             (var6.getWidth() - 320) / 2 * var6.getScale(), (var6.getHeight() - 240) / 2 * var6.getScale(), 320 * var6.getScale(), 240 * var6.getScale()
         );
-        GL11.glTranslatef(-0.34F, 0.23F, 0.0F);
+        GlStateManager.translatef(-0.34F, 0.23F, 0.0F);
         Project.gluPerspective(90.0F, 1.3333334F, 9.0F, 80.0F);
         float var7 = 1.0F;
-        GL11.glMatrixMode(5888);
-        GL11.glLoadIdentity();
+        GlStateManager.matrixMode(5888);
+        GlStateManager.loadIdentity();
         Lighting.turnOn();
-        GL11.glTranslatef(0.0F, 3.3F, -16.0F);
-        GL11.glScalef(var7, var7, var7);
+        GlStateManager.translatef(0.0F, 3.3F, -16.0F);
+        GlStateManager.scalef(var7, var7, var7);
         float var8 = 5.0F;
-        GL11.glScalef(var8, var8, var8);
-        GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
+        GlStateManager.scalef(var8, var8, var8);
+        GlStateManager.rotatef(180.0F, 0.0F, 0.0F, 1.0F);
         this.minecraft.getTextureManager().bind(BOOK_LOCATION);
-        GL11.glRotatef(20.0F, 1.0F, 0.0F, 0.0F);
+        GlStateManager.rotatef(20.0F, 1.0F, 0.0F, 0.0F);
         float var9 = this.turningSpeed + (this.nextTurningSpeed - this.turningSpeed) * var1;
-        GL11.glTranslatef((1.0F - var9) * 0.2F, (1.0F - var9) * 0.1F, (1.0F - var9) * 0.25F);
-        GL11.glRotatef(-(1.0F - var9) * 90.0F - 90.0F, 0.0F, 1.0F, 0.0F);
-        GL11.glRotatef(180.0F, 1.0F, 0.0F, 0.0F);
+        GlStateManager.translatef((1.0F - var9) * 0.2F, (1.0F - var9) * 0.1F, (1.0F - var9) * 0.25F);
+        GlStateManager.rotatef(-(1.0F - var9) * 90.0F - 90.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotatef(180.0F, 1.0F, 0.0F, 0.0F);
         float var10 = this.pageAngle + (this.nextPageAngle - this.pageAngle) * var1 + 0.25F;
         float var11 = this.pageAngle + (this.nextPageAngle - this.pageAngle) * var1 + 0.75F;
         var10 = (var10 - MathHelper.fastFloor(var10)) * 1.6F - 0.3F;
@@ -131,13 +130,13 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
         BOOK_MODEL.render(null, 0.0F, var10, var11, var9, 0.0F, 0.0625F);
         GlStateManager.disableRescaleNormal();
         Lighting.turnOff();
-        GL11.glMatrixMode(5889);
-        GL11.glViewport(0, 0, this.minecraft.width, this.minecraft.height);
-        GL11.glPopMatrix();
-        GL11.glMatrixMode(5888);
-        GL11.glPopMatrix();
+        GlStateManager.matrixMode(5889);
+        GlStateManager.viewport(0, 0, this.minecraft.width, this.minecraft.height);
+        GlStateManager.popMatrix();
+        GlStateManager.matrixMode(5888);
+        GlStateManager.popMatrix();
         Lighting.turnOff();
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         EnchantingPhrases.getInstance().setSeed(this.menu.seed);
         int var12 = this.menu.getLapisCount();
 
@@ -149,7 +148,7 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
             this.drawOffset = 0.0F;
             this.minecraft.getTextureManager().bind(MENU_LOCATION);
             int var18 = this.menu.enchantingCosts[var13];
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             if (var18 == 0) {
                 this.drawTexture(var14, var5 + 14 + 19 * var13, 0, 185, 108, 19);
             } else {

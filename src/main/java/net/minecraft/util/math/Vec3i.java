@@ -4,9 +4,9 @@ import com.google.common.base.Objects;
 
 public class Vec3i implements Comparable {
     public static final Vec3i ZERO = new Vec3i(0, 0, 0);
-    protected final int x;
-    protected final int y;
-    protected final int z;
+    private final int x;
+    private final int y;
+    private final int z;
 
     public Vec3i(int var1, int var2, int var3) {
         this.x = var1;
@@ -22,30 +22,28 @@ public class Vec3i implements Comparable {
     public boolean equals(Object var1) {
         if (this == var1) {
             return true;
-        }
-
-        if (var1 != null && this.getClass() == var1.getClass()) {
+        } else if (!(var1 instanceof Vec3i)) {
+            return false;
+        } else {
             Vec3i var2 = (Vec3i)var1;
-            if (this.x != var2.x) {
+            if (this.getX() != var2.getX()) {
                 return false;
             } else {
-                return this.y != var2.y ? false : this.z == var2.z;
+                return this.getY() != var2.getY() ? false : this.getZ() == var2.getZ();
             }
-        } else {
-            return false;
         }
     }
 
     @Override
     public int hashCode() {
-        return (this.y + this.z * 31) * 31 + this.x;
+        return (this.getY() + this.getZ() * 31) * 31 + this.getX();
     }
 
     public int compareTo(Vec3i var1) {
-        if (this.y == var1.y) {
-            return this.z == var1.z ? this.x - var1.x : this.z - var1.z;
+        if (this.getY() == var1.getY()) {
+            return this.getZ() == var1.getZ() ? this.getX() - var1.getX() : this.getZ() - var1.getZ();
         } else {
-            return this.y - var1.y;
+            return this.getY() - var1.getY();
         }
     }
 
@@ -70,26 +68,26 @@ public class Vec3i implements Comparable {
     }
 
     public double squaredDistanceTo(double var1, double var3, double var5) {
-        double var7 = this.x - var1;
-        double var9 = this.y - var3;
-        double var11 = this.z - var5;
+        double var7 = this.getX() - var1;
+        double var9 = this.getY() - var3;
+        double var11 = this.getZ() - var5;
         return var7 * var7 + var9 * var9 + var11 * var11;
     }
 
     public double squaredDistanceToCenter(double var1, double var3, double var5) {
-        double var7 = this.x + 0.5 - var1;
-        double var9 = this.y + 0.5 - var3;
-        double var11 = this.z + 0.5 - var5;
+        double var7 = this.getX() + 0.5 - var1;
+        double var9 = this.getY() + 0.5 - var3;
+        double var11 = this.getZ() + 0.5 - var5;
         return var7 * var7 + var9 * var9 + var11 * var11;
     }
 
     public double squaredDistanceTo(Vec3i var1) {
-        return this.squaredDistanceTo(var1.x, var1.y, var1.z);
+        return this.squaredDistanceTo(var1.getX(), var1.getY(), var1.getZ());
     }
 
     @Override
     public String toString() {
-        return Objects.toStringHelper(this).add("x", this.x).add("y", this.y).add("z", this.z).toString();
+        return Objects.toStringHelper(this).add("x", this.getX()).add("y", this.getY()).add("z", this.getZ()).toString();
     }
 }
 

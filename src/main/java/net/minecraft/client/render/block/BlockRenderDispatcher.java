@@ -6,7 +6,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
+import net.minecraft.client.render.vertex.BufferBuilder;
+import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.client.resource.manager.ResourceReloadListener;
 import net.minecraft.client.resource.model.BakedModel;
@@ -26,9 +29,11 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
     private final LiquidRenderer liquidRenderer = new LiquidRenderer();
     private final BlockModelRenderer modelRenderer = new BlockModelRenderer();
     private BlockModelShaper modelShaper;
+    private final GameOptions options;
 
-    public BlockRenderDispatcher(BlockModelShaper var1) {
+    public BlockRenderDispatcher(BlockModelShaper var1, GameOptions var2) {
         this.modelShaper = var1;
+        this.options = var2;
         this.register(2, new AnimatedBlockEntityRenderer());
         this.register(1, this.liquidRenderer);
     }
@@ -56,20 +61,20 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
             BakedModel var8 = new BasicBakedModel__Builder(var7, var3).build();
             this.modelRenderer.setModel(var8);
             this.modelRenderer.setWorld(var4);
-            this.modelRenderer.tesselateInWorld(var1, var2);
+            this.modelRenderer.tesselateInWorld(var1, var2, Tesselator.getInstance().getBuffer());
         }
     }
 
-    public boolean render(BlockState var1, BlockPos var2, WorldView var3) {
+    public boolean render(BlockState var1, BlockPos var2, WorldView var3, BufferBuilder var4) {
         try {
-            BlockRenderer var4 = this.getRenderer(var1, var3, var2);
-            var4.setWorld(var3);
-            return var4.tesselateInWorld(var1, var2);
-        } catch (Throwable var7) {
-            CrashReport var5 = CrashReport.of(var7, "Tesselating block in world");
-            CrashReportCategory var6 = var5.addCategory("Block being tesselated");
-            CrashReportCategory.addBlockDetails(var6, var2, var1.getBlock(), var1.getBlock().getMetadataFromState(var1));
-            throw new CrashException(var5);
+            BlockRenderer var5 = this.getRenderer(var1, var3, var2);
+            var5.setWorld(var3);
+            return var5.tesselateInWorld(var1, var2, var4);
+        } catch (Throwable var8) {
+            CrashReport var6 = CrashReport.of(var8, "Tesselating block in world");
+            CrashReportCategory var7 = var6.addCategory("Block being tesselated");
+            CrashReportCategory.addBlockDetails(var7, var2, var1.getBlock(), var1.getBlock().getMetadataFromState(var1));
+            throw new CrashException(var6);
         }
     }
 
@@ -93,7 +98,7 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
             }
 
             BakedModel var6 = this.modelShaper.getModel(var1);
-            if (var3 != null && var6 instanceof WeightedBakedModel) {
+            if (var3 != null && this.options.allowBlockAlternatives && var6 instanceof WeightedBakedModel) {
                 var6 = ((WeightedBakedModel)var6).pick(MathHelper.hashCode(var3));
             }
 

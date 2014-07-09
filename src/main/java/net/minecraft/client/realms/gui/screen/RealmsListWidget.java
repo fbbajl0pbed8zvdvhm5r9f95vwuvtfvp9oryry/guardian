@@ -6,10 +6,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.input.Mouse;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public abstract class RealmsListWidget {
@@ -115,7 +115,7 @@ public abstract class RealmsListWidget {
         int var6 = var5 + 6;
         if (Mouse.isButtonDown(0)) {
             if (this.upButtonId == -1.0F) {
-                boolean var16 = true;
+                boolean var17 = true;
                 if (var2 >= this.yStart && var2 <= this.yEnd) {
                     int var8 = this.width / 2 - 110;
                     int var9 = this.width / 2 + 110;
@@ -128,7 +128,7 @@ public abstract class RealmsListWidget {
                         this.clickTimestamp = Minecraft.getTime();
                     } else if (var1 >= var8 && var1 <= var9 && var10 < 0) {
                         this.method_11005(var1 - var8, var2 - this.yStart + (int)this.scrollAmount - 4);
-                        var16 = false;
+                        var17 = false;
                     }
 
                     if (var1 >= var5 && var1 <= var6) {
@@ -145,7 +145,7 @@ public abstract class RealmsListWidget {
                         this.downButtonId = 1.0F;
                     }
 
-                    if (var16) {
+                    if (var17) {
                         this.upButtonId = var2;
                     } else {
                         this.upButtonId = -2.0F;
@@ -177,68 +177,69 @@ public abstract class RealmsListWidget {
         this.setScrollAmount();
         GlStateManager.disableLighting();
         GlStateManager.disableFog();
-        Tesselator var17 = Tesselator.getInstance();
+        Tesselator var18 = Tesselator.getInstance();
+        BufferBuilder var19 = var18.getBuffer();
         this.minecraft.getTextureManager().bind(GuiElement.BACKGROUND_LOCATION);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        float var18 = 32.0F;
-        var17.begin();
-        var17.color(2105376);
-        var17.vertex(this.xStart, this.yEnd, 0.0, this.xStart / var18, (this.yEnd + (int)this.scrollAmount) / var18);
-        var17.vertex(this.xEnd, this.yEnd, 0.0, this.xEnd / var18, (this.yEnd + (int)this.scrollAmount) / var18);
-        var17.vertex(this.xEnd, this.yStart, 0.0, this.xEnd / var18, (this.yStart + (int)this.scrollAmount) / var18);
-        var17.vertex(this.xStart, this.yStart, 0.0, this.xStart / var18, (this.yStart + (int)this.scrollAmount) / var18);
-        var17.end();
-        int var19 = this.width / 2 - 92 - 16;
-        int var20 = this.yStart + 4 - (int)this.scrollAmount;
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        float var20 = 32.0F;
+        var19.begin();
+        var19.color(2105376);
+        var19.vertex(this.xStart, this.yEnd, 0.0, this.xStart / var20, (this.yEnd + (int)this.scrollAmount) / var20);
+        var19.vertex(this.xEnd, this.yEnd, 0.0, this.xEnd / var20, (this.yEnd + (int)this.scrollAmount) / var20);
+        var19.vertex(this.xEnd, this.yStart, 0.0, this.xEnd / var20, (this.yStart + (int)this.scrollAmount) / var20);
+        var19.vertex(this.xStart, this.yStart, 0.0, this.xStart / var20, (this.yStart + (int)this.scrollAmount) / var20);
+        var18.end();
+        int var21 = this.width / 2 - 92 - 16;
+        int var22 = this.yStart + 4 - (int)this.scrollAmount;
         if (this.renderHeader) {
-            this.renderHeader(var19, var20, var17);
+            this.renderHeader(var21, var22, var18);
         }
 
-        for (int var21 = 0; var21 < var4; var21++) {
-            int var24 = var20 + var21 * this.entryHeight + this.headerHeight;
-            int var27 = this.entryHeight - 4;
-            if (var24 <= this.yEnd && var24 + var27 >= this.yStart) {
-                if (this.renderSelection && this.m_9702198(var21)) {
-                    int var14 = this.width / 2 - 110;
-                    int var15 = this.width / 2 + 110;
-                    GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        for (int var24 = 0; var24 < var4; var24++) {
+            int var27 = var22 + var24 * this.entryHeight + this.headerHeight;
+            int var14 = this.entryHeight - 4;
+            if (var27 <= this.yEnd && var27 + var14 >= this.yStart) {
+                if (this.renderSelection && this.m_9702198(var24)) {
+                    int var15 = this.width / 2 - 110;
+                    int var16 = this.width / 2 + 110;
+                    GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
                     GlStateManager.disableTexture();
-                    var17.begin();
-                    var17.color(0);
-                    var17.vertex(var14, var24 + var27 + 2, 0.0, 0.0, 1.0);
-                    var17.vertex(var15, var24 + var27 + 2, 0.0, 1.0, 1.0);
-                    var17.vertex(var15, var24 - 2, 0.0, 1.0, 0.0);
-                    var17.vertex(var14, var24 - 2, 0.0, 0.0, 0.0);
-                    var17.end();
+                    var19.begin();
+                    var19.color(0);
+                    var19.vertex(var15, var27 + var14 + 2, 0.0, 0.0, 1.0);
+                    var19.vertex(var16, var27 + var14 + 2, 0.0, 1.0, 1.0);
+                    var19.vertex(var16, var27 - 2, 0.0, 1.0, 0.0);
+                    var19.vertex(var15, var27 - 2, 0.0, 0.0, 0.0);
+                    var18.end();
                     GlStateManager.enableTexture();
                 }
 
-                if (this.renderSelection && this.m_8048603(var21)) {
-                    int var30 = this.width / 2 - 110;
-                    int var32 = this.width / 2 + 110;
-                    GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+                if (this.renderSelection && this.m_8048603(var24)) {
+                    int var31 = this.width / 2 - 110;
+                    int var33 = this.width / 2 + 110;
+                    GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
                     GlStateManager.disableTexture();
-                    var17.begin();
-                    var17.color(8421504);
-                    var17.vertex(var30, var24 + var27 + 2, 0.0, 0.0, 1.0);
-                    var17.vertex(var32, var24 + var27 + 2, 0.0, 1.0, 1.0);
-                    var17.vertex(var32, var24 - 2, 0.0, 1.0, 0.0);
-                    var17.vertex(var30, var24 - 2, 0.0, 0.0, 0.0);
-                    var17.color(0);
-                    var17.vertex(var30 + 1, var24 + var27 + 1, 0.0, 0.0, 1.0);
-                    var17.vertex(var32 - 1, var24 + var27 + 1, 0.0, 1.0, 1.0);
-                    var17.vertex(var32 - 1, var24 - 1, 0.0, 1.0, 0.0);
-                    var17.vertex(var30 + 1, var24 - 1, 0.0, 0.0, 0.0);
-                    var17.end();
+                    var19.begin();
+                    var19.color(8421504);
+                    var19.vertex(var31, var27 + var14 + 2, 0.0, 0.0, 1.0);
+                    var19.vertex(var33, var27 + var14 + 2, 0.0, 1.0, 1.0);
+                    var19.vertex(var33, var27 - 2, 0.0, 1.0, 0.0);
+                    var19.vertex(var31, var27 - 2, 0.0, 0.0, 0.0);
+                    var19.color(0);
+                    var19.vertex(var31 + 1, var27 + var14 + 1, 0.0, 0.0, 1.0);
+                    var19.vertex(var33 - 1, var27 + var14 + 1, 0.0, 1.0, 1.0);
+                    var19.vertex(var33 - 1, var27 - 1, 0.0, 1.0, 0.0);
+                    var19.vertex(var31 + 1, var27 - 1, 0.0, 0.0, 0.0);
+                    var18.end();
                     GlStateManager.enableTexture();
                 }
 
-                this.m_6859405(var21, var19, var24, var27, var17);
+                this.m_6859405(var24, var21, var27, var14, var18);
             }
         }
 
         GlStateManager.disableDepthTest();
-        byte var22 = 4;
+        byte var25 = 4;
         this.method_11015(0, this.yStart, 255, 255);
         this.method_11015(this.yEnd, this.height, 255, 255);
         GlStateManager.enableBlend();
@@ -246,52 +247,52 @@ public abstract class RealmsListWidget {
         GlStateManager.disableAlphaTest();
         GlStateManager.shadeModel(7425);
         GlStateManager.disableTexture();
-        var17.begin();
-        var17.color(0, 0);
-        var17.vertex(this.xStart, this.yStart + var22, 0.0, 0.0, 1.0);
-        var17.vertex(this.xEnd, this.yStart + var22, 0.0, 1.0, 1.0);
-        var17.color(0, 255);
-        var17.vertex(this.xEnd, this.yStart, 0.0, 1.0, 0.0);
-        var17.vertex(this.xStart, this.yStart, 0.0, 0.0, 0.0);
-        var17.end();
-        var17.begin();
-        var17.color(0, 255);
-        var17.vertex(this.xStart, this.yEnd, 0.0, 0.0, 1.0);
-        var17.vertex(this.xEnd, this.yEnd, 0.0, 1.0, 1.0);
-        var17.color(0, 0);
-        var17.vertex(this.xEnd, this.yEnd - var22, 0.0, 1.0, 0.0);
-        var17.vertex(this.xStart, this.yEnd - var22, 0.0, 0.0, 0.0);
-        var17.end();
-        int var25 = this.getMaxScroll();
-        if (var25 > 0) {
-            int var28 = (this.yEnd - this.yStart) * (this.yEnd - this.yStart) / this.getListSize();
-            var28 = MathHelper.clamp(var28, 32, this.yEnd - this.yStart - 8);
-            int var31 = (int)this.scrollAmount * (this.yEnd - this.yStart - var28) / var25 + this.yStart;
-            if (var31 < this.yStart) {
-                var31 = this.yStart;
+        var19.begin();
+        var19.color(0, 0);
+        var19.vertex(this.xStart, this.yStart + var25, 0.0, 0.0, 1.0);
+        var19.vertex(this.xEnd, this.yStart + var25, 0.0, 1.0, 1.0);
+        var19.color(0, 255);
+        var19.vertex(this.xEnd, this.yStart, 0.0, 1.0, 0.0);
+        var19.vertex(this.xStart, this.yStart, 0.0, 0.0, 0.0);
+        var18.end();
+        var19.begin();
+        var19.color(0, 255);
+        var19.vertex(this.xStart, this.yEnd, 0.0, 0.0, 1.0);
+        var19.vertex(this.xEnd, this.yEnd, 0.0, 1.0, 1.0);
+        var19.color(0, 0);
+        var19.vertex(this.xEnd, this.yEnd - var25, 0.0, 1.0, 0.0);
+        var19.vertex(this.xStart, this.yEnd - var25, 0.0, 0.0, 0.0);
+        var18.end();
+        int var28 = this.getMaxScroll();
+        if (var28 > 0) {
+            int var29 = (this.yEnd - this.yStart) * (this.yEnd - this.yStart) / this.getListSize();
+            var29 = MathHelper.clamp(var29, 32, this.yEnd - this.yStart - 8);
+            int var32 = (int)this.scrollAmount * (this.yEnd - this.yStart - var29) / var28 + this.yStart;
+            if (var32 < this.yStart) {
+                var32 = this.yStart;
             }
 
-            var17.begin();
-            var17.color(0, 255);
-            var17.vertex(var5, this.yEnd, 0.0, 0.0, 1.0);
-            var17.vertex(var6, this.yEnd, 0.0, 1.0, 1.0);
-            var17.vertex(var6, this.yStart, 0.0, 1.0, 0.0);
-            var17.vertex(var5, this.yStart, 0.0, 0.0, 0.0);
-            var17.end();
-            var17.begin();
-            var17.color(8421504, 255);
-            var17.vertex(var5, var31 + var28, 0.0, 0.0, 1.0);
-            var17.vertex(var6, var31 + var28, 0.0, 1.0, 1.0);
-            var17.vertex(var6, var31, 0.0, 1.0, 0.0);
-            var17.vertex(var5, var31, 0.0, 0.0, 0.0);
-            var17.end();
-            var17.begin();
-            var17.color(12632256, 255);
-            var17.vertex(var5, var31 + var28 - 1, 0.0, 0.0, 1.0);
-            var17.vertex(var6 - 1, var31 + var28 - 1, 0.0, 1.0, 1.0);
-            var17.vertex(var6 - 1, var31, 0.0, 1.0, 0.0);
-            var17.vertex(var5, var31, 0.0, 0.0, 0.0);
-            var17.end();
+            var19.begin();
+            var19.color(0, 255);
+            var19.vertex(var5, this.yEnd, 0.0, 0.0, 1.0);
+            var19.vertex(var6, this.yEnd, 0.0, 1.0, 1.0);
+            var19.vertex(var6, this.yStart, 0.0, 1.0, 0.0);
+            var19.vertex(var5, this.yStart, 0.0, 0.0, 0.0);
+            var18.end();
+            var19.begin();
+            var19.color(8421504, 255);
+            var19.vertex(var5, var32 + var29, 0.0, 0.0, 1.0);
+            var19.vertex(var6, var32 + var29, 0.0, 1.0, 1.0);
+            var19.vertex(var6, var32, 0.0, 1.0, 0.0);
+            var19.vertex(var5, var32, 0.0, 0.0, 0.0);
+            var18.end();
+            var19.begin();
+            var19.color(12632256, 255);
+            var19.vertex(var5, var32 + var29 - 1, 0.0, 0.0, 1.0);
+            var19.vertex(var6 - 1, var32 + var29 - 1, 0.0, 1.0, 1.0);
+            var19.vertex(var6 - 1, var32, 0.0, 1.0, 0.0);
+            var19.vertex(var5, var32, 0.0, 0.0, 0.0);
+            var18.end();
         }
 
         this.method_11014(var1, var2);
@@ -307,16 +308,17 @@ public abstract class RealmsListWidget {
 
     private void method_11015(int var1, int var2, int var3, int var4) {
         Tesselator var5 = Tesselator.getInstance();
+        BufferBuilder var6 = var5.getBuffer();
         this.minecraft.getTextureManager().bind(GuiElement.BACKGROUND_LOCATION);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        float var6 = 32.0F;
-        var5.begin();
-        var5.color(4210752, var4);
-        var5.vertex(0.0, var2, 0.0, 0.0, var2 / var6);
-        var5.vertex(this.width, var2, 0.0, this.width / var6, var2 / var6);
-        var5.color(4210752, var3);
-        var5.vertex(this.width, var1, 0.0, this.width / var6, var1 / var6);
-        var5.vertex(0.0, var1, 0.0, 0.0, var1 / var6);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        float var7 = 32.0F;
+        var6.begin();
+        var6.color(4210752, var4);
+        var6.vertex(0.0, var2, 0.0, 0.0, var2 / var7);
+        var6.vertex(this.width, var2, 0.0, this.width / var7, var2 / var7);
+        var6.color(4210752, var3);
+        var6.vertex(this.width, var1, 0.0, this.width / var7, var1 / var7);
+        var6.vertex(0.0, var1, 0.0, 0.0, var1 / var7);
         var5.end();
     }
 }

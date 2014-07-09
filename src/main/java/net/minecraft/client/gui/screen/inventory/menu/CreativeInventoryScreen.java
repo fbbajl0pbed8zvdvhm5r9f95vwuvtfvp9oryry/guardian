@@ -30,7 +30,6 @@ import net.minecraft.text.Formatting;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class CreativeInventoryScreen extends PlayerInventoryScreen {
@@ -448,7 +447,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
             this.renderTooltip(I18n.translate("inventory.binSlot"), var1, var2);
         }
 
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.disableLighting();
     }
 
@@ -491,7 +490,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
 
     @Override
     protected void renderMenuBackground(float var1, int var2, int var3) {
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         Lighting.turnOnGui();
         CreativeModeTab var4 = CreativeModeTab.ALL[selectedTab];
 
@@ -505,7 +504,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         this.minecraft.getTextureManager().bind(new Identifier("textures/gui/container/creative_inventory/tab_" + var4.getTexture()));
         this.drawTexture(this.x, this.y, 0, 0, this.backgroundWidth, this.backgroundHeight);
         this.searchField.render();
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         int var9 = this.x + 175;
         int var10 = this.y + 18;
         int var11 = var10 + 112;

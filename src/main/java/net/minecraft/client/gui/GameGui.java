@@ -22,6 +22,7 @@ import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
+import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.Entity;
@@ -46,7 +47,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.HitResult__Type;
 import net.minecraft.world.border.WorldBorder;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class GameGui extends GuiElement {
@@ -122,11 +122,12 @@ public class GameGui extends GuiElement {
             this.renderHotbar(var2, var1);
         }
 
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(ICONS_LOCATION);
         GlStateManager.enableBlend();
         if (this.hasCrosshair()) {
             GlStateManager.blendFuncSeparate(775, 769, 1, 0);
+            GlStateManager.enableAlphaTest();
             this.drawTexture(var3 / 2 - 7, var4 / 2 - 7, 0, 0, 16, 16);
         }
 
@@ -156,7 +157,7 @@ public class GameGui extends GuiElement {
             this.minecraft.profiler.pop();
         }
 
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         int var12 = var3 / 2 - 91;
         if (this.minecraft.player.isRidingRideableMob()) {
             this.renderJumpBar(var2, var12);
@@ -187,8 +188,8 @@ public class GameGui extends GuiElement {
             }
 
             if (var16 > 8) {
-                GL11.glPushMatrix();
-                GL11.glTranslatef(var3 / 2, var4 - 68, 0.0F);
+                GlStateManager.pushMatrix();
+                GlStateManager.translatef(var3 / 2, var4 - 68, 0.0F);
                 GlStateManager.enableBlend();
                 GlStateManager.blendFuncSeparate(770, 771, 1, 0);
                 int var9 = 16777215;
@@ -199,7 +200,7 @@ public class GameGui extends GuiElement {
                 this.getTextRenderer()
                     .draw(this.overlayMessage, -this.getTextRenderer().getWidth(this.overlayMessage) / 2, -4, var9 + (var16 << 24 & 0xFF000000));
                 GlStateManager.disableBlend();
-                GL11.glPopMatrix();
+                GlStateManager.popMatrix();
             }
 
             this.minecraft.profiler.pop();
@@ -221,21 +222,21 @@ public class GameGui extends GuiElement {
 
             var17 = MathHelper.clamp(var17, 0, 255);
             if (var17 > 8) {
-                GL11.glPushMatrix();
-                GL11.glTranslatef(var3 / 2, var4 / 2, 0.0F);
+                GlStateManager.pushMatrix();
+                GlStateManager.translatef(var3 / 2, var4 / 2, 0.0F);
                 GlStateManager.enableBlend();
                 GlStateManager.blendFuncSeparate(770, 771, 1, 0);
-                GL11.glPushMatrix();
-                GL11.glScalef(4.0F, 4.0F, 4.0F);
+                GlStateManager.pushMatrix();
+                GlStateManager.scalef(4.0F, 4.0F, 4.0F);
                 int var22 = var17 << 24 & 0xFF000000;
                 this.getTextRenderer().draw(this.title, -this.getTextRenderer().getWidth(this.title) / 2, -10.0F, 16777215 | var22, true);
-                GL11.glPopMatrix();
-                GL11.glPushMatrix();
-                GL11.glScalef(2.0F, 2.0F, 2.0F);
+                GlStateManager.popMatrix();
+                GlStateManager.pushMatrix();
+                GlStateManager.scalef(2.0F, 2.0F, 2.0F);
                 this.getTextRenderer().draw(this.subtitle, -this.getTextRenderer().getWidth(this.subtitle) / 2, 5.0F, 16777215 | var22, true);
-                GL11.glPopMatrix();
+                GlStateManager.popMatrix();
                 GlStateManager.disableBlend();
-                GL11.glPopMatrix();
+                GlStateManager.popMatrix();
             }
 
             this.minecraft.profiler.pop();
@@ -259,26 +260,26 @@ public class GameGui extends GuiElement {
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(770, 771, 1, 0);
         GlStateManager.disableAlphaTest();
-        GL11.glPushMatrix();
-        GL11.glTranslatef(0.0F, var4 - 48, 0.0F);
+        GlStateManager.pushMatrix();
+        GlStateManager.translatef(0.0F, var4 - 48, 0.0F);
         this.minecraft.profiler.push("chat");
         this.chat.render(this.ticks);
         this.minecraft.profiler.pop();
-        GL11.glPopMatrix();
+        GlStateManager.popMatrix();
         var24 = var15.getDisplayObjective(0);
         if (this.minecraft.options.playerListKey.isPressed()
             && (!this.minecraft.isIntegratedServerRunning() || this.minecraft.player.networkHandler.getOnlinePlayers().size() > 1 || var24 != null)) {
             this.playerTabOverlay.render(var3, var15, var24);
         }
 
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.disableLighting();
         GlStateManager.enableAlphaTest();
     }
 
     protected void renderHotbar(Window var1, float var2) {
         if (this.minecraft.getCamera() instanceof PlayerEntity) {
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
             PlayerEntity var3 = (PlayerEntity)this.minecraft.getCamera();
             int var4 = var1.getWidth() / 2;
@@ -366,12 +367,12 @@ public class GameGui extends GuiElement {
             }
 
             if (var5 > 0) {
-                GL11.glPushMatrix();
+                GlStateManager.pushMatrix();
                 GlStateManager.enableBlend();
                 GlStateManager.blendFuncSeparate(770, 771, 1, 0);
                 this.getTextRenderer().drawWithShadow(var2, var3, var4, 16777215 + (var5 << 24));
                 GlStateManager.disableBlend();
-                GL11.glPopMatrix();
+                GlStateManager.popMatrix();
             }
         }
 
@@ -686,7 +687,7 @@ public class GameGui extends GuiElement {
 
             String var8 = BossBar.name;
             this.getTextRenderer().drawWithShadow(var8, var3 / 2 - this.getTextRenderer().getWidth(var8) / 2, var7 - 10, 16777215);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.minecraft.getTextureManager().bind(ICONS_LOCATION);
         }
     }
@@ -695,20 +696,21 @@ public class GameGui extends GuiElement {
         GlStateManager.disableDepthTest();
         GlStateManager.depthMask(false);
         GlStateManager.blendFuncSeparate(770, 771, 1, 0);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.disableAlphaTest();
         this.minecraft.getTextureManager().bind(PUMPKIN_BLUR_LOCATION);
         Tesselator var2 = Tesselator.getInstance();
-        var2.begin();
-        var2.vertex(0.0, var1.getHeight(), -90.0, 0.0, 1.0);
-        var2.vertex(var1.getWidth(), var1.getHeight(), -90.0, 1.0, 1.0);
-        var2.vertex(var1.getWidth(), 0.0, -90.0, 1.0, 0.0);
-        var2.vertex(0.0, 0.0, -90.0, 0.0, 0.0);
+        BufferBuilder var3 = var2.getBuffer();
+        var3.begin();
+        var3.vertex(0.0, var1.getHeight(), -90.0, 0.0, 1.0);
+        var3.vertex(var1.getWidth(), var1.getHeight(), -90.0, 1.0, 1.0);
+        var3.vertex(var1.getWidth(), 0.0, -90.0, 1.0, 0.0);
+        var3.vertex(0.0, 0.0, -90.0, 0.0, 0.0);
         var2.end();
         GlStateManager.depthMask(true);
         GlStateManager.enableDepthTest();
         GlStateManager.enableAlphaTest();
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     private void renderVignette(float var1, Window var2) {
@@ -729,22 +731,23 @@ public class GameGui extends GuiElement {
         GlStateManager.depthMask(false);
         GlStateManager.blendFuncSeparate(0, 769, 1, 0);
         if (var4 > 0.0F) {
-            GL11.glColor4f(0.0F, var4, var4, 1.0F);
+            GlStateManager.color4f(0.0F, var4, var4, 1.0F);
         } else {
-            GL11.glColor4f(this.vignetteBrightness, this.vignetteBrightness, this.vignetteBrightness, 1.0F);
+            GlStateManager.color4f(this.vignetteBrightness, this.vignetteBrightness, this.vignetteBrightness, 1.0F);
         }
 
         this.minecraft.getTextureManager().bind(VIGNETTE_LOCATION);
         Tesselator var9 = Tesselator.getInstance();
-        var9.begin();
-        var9.vertex(0.0, var2.getHeight(), -90.0, 0.0, 1.0);
-        var9.vertex(var2.getWidth(), var2.getHeight(), -90.0, 1.0, 1.0);
-        var9.vertex(var2.getWidth(), 0.0, -90.0, 1.0, 0.0);
-        var9.vertex(0.0, 0.0, -90.0, 0.0, 0.0);
+        BufferBuilder var10 = var9.getBuffer();
+        var10.begin();
+        var10.vertex(0.0, var2.getHeight(), -90.0, 0.0, 1.0);
+        var10.vertex(var2.getWidth(), var2.getHeight(), -90.0, 1.0, 1.0);
+        var10.vertex(var2.getWidth(), 0.0, -90.0, 1.0, 0.0);
+        var10.vertex(0.0, 0.0, -90.0, 0.0, 0.0);
         var9.end();
         GlStateManager.depthMask(true);
         GlStateManager.enableDepthTest();
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.blendFuncSeparate(770, 771, 1, 0);
     }
 
@@ -759,24 +762,25 @@ public class GameGui extends GuiElement {
         GlStateManager.disableDepthTest();
         GlStateManager.depthMask(false);
         GlStateManager.blendFuncSeparate(770, 771, 1, 0);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, var1);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, var1);
         this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
-        TextureAtlasSprite var3 = this.minecraft.getBlockRenderDispatcher().getModelShaper().getParticleIcon(Blocks.NETHER_PORTAL, 0);
+        TextureAtlasSprite var3 = this.minecraft.getBlockRenderDispatcher().getModelShaper().getParticleIcon(Blocks.NETHER_PORTAL.defaultState());
         float var4 = var3.getUMin();
         float var5 = var3.getVMin();
         float var6 = var3.getUMax();
         float var7 = var3.getVMax();
         Tesselator var8 = Tesselator.getInstance();
-        var8.begin();
-        var8.vertex(0.0, var2.getHeight(), -90.0, var4, var7);
-        var8.vertex(var2.getWidth(), var2.getHeight(), -90.0, var6, var7);
-        var8.vertex(var2.getWidth(), 0.0, -90.0, var6, var5);
-        var8.vertex(0.0, 0.0, -90.0, var4, var5);
+        BufferBuilder var9 = var8.getBuffer();
+        var9.begin();
+        var9.vertex(0.0, var2.getHeight(), -90.0, var4, var7);
+        var9.vertex(var2.getWidth(), var2.getHeight(), -90.0, var6, var7);
+        var9.vertex(var2.getWidth(), 0.0, -90.0, var6, var5);
+        var9.vertex(0.0, 0.0, -90.0, var4, var5);
         var8.end();
         GlStateManager.depthMask(true);
         GlStateManager.enableDepthTest();
         GlStateManager.enableAlphaTest();
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     private void renderItemSlot(int var1, int var2, int var3, float var4, PlayerEntity var5) {
@@ -784,16 +788,16 @@ public class GameGui extends GuiElement {
         if (var6 != null) {
             float var7 = var6.popAnimationTime - var4;
             if (var7 > 0.0F) {
-                GL11.glPushMatrix();
+                GlStateManager.pushMatrix();
                 float var8 = 1.0F + var7 / 5.0F;
-                GL11.glTranslatef(var2 + 8, var3 + 12, 0.0F);
-                GL11.glScalef(1.0F / var8, (var8 + 1.0F) / 2.0F, 1.0F);
-                GL11.glTranslatef(-(var2 + 8), -(var3 + 12), 0.0F);
+                GlStateManager.translatef(var2 + 8, var3 + 12, 0.0F);
+                GlStateManager.scalef(1.0F / var8, (var8 + 1.0F) / 2.0F, 1.0F);
+                GlStateManager.translatef(-(var2 + 8), -(var3 + 12), 0.0F);
             }
 
             this.itemRenderer.renderGuiItem(var6, var2, var3);
             if (var7 > 0.0F) {
-                GL11.glPopMatrix();
+                GlStateManager.popMatrix();
             }
 
             this.itemRenderer.renderGuiItemDecoration(this.minecraft.textRenderer, var6, var2, var3);

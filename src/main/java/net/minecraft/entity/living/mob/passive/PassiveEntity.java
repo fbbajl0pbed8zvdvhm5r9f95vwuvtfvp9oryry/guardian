@@ -27,7 +27,7 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
         if (var2 != null && var2.getItem() == Items.SPAWN_EGG) {
             if (!this.world.isClient) {
                 Class var3 = Entities.getType(var2.getMetadata());
-                if (var3 != null && var3.isAssignableFrom(this.getClass())) {
+                if (var3 != null && this.getClass() == var3) {
                     PassiveEntity var4 = this.makeChild(this);
                     if (var4 != null) {
                         var4.setBreedingAge(-24000);

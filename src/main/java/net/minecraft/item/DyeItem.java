@@ -3,10 +3,10 @@ package net.minecraft.item;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.AbstractLogBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.Fertilizable;
+import net.minecraft.block.PlanksBlock;
 import net.minecraft.block.PlanksBlock__Variant;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
@@ -51,9 +51,9 @@ public class DyeItem extends Item {
                 return true;
             }
         } else if (var9 == DyeColor.BROWN) {
-            Block var10 = var3.getBlockState(var4).getBlock();
-            int var11 = var3.getBlockMetadata(var4);
-            if (var10 == Blocks.LOG && AbstractLogBlock.getLogAxis(var11) == PlanksBlock__Variant.JUNGLE.getId()) {
+            BlockState var10 = var3.getBlockState(var4);
+            Block var11 = var10.getBlock();
+            if (var11 == Blocks.LOG && var10.get(PlanksBlock.VARIANT) == PlanksBlock__Variant.JUNGLE) {
                 if (var5 == Direction.DOWN) {
                     return false;
                 }

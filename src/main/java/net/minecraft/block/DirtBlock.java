@@ -24,6 +24,12 @@ public class DirtBlock extends Block {
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
+    @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(VARIANT, DirtBlock__Variant.DIRT).set(SNOWY, false);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
@@ -45,12 +51,7 @@ public class DirtBlock extends Block {
 
     @Override
     public int getPickItemMetadata(World var1, BlockPos var2) {
-        int var3 = var1.getBlockMetadata(var2);
-        if (var3 == DirtBlock__Variant.PODZOL.getId()) {
-            return DirtBlock__Variant.PODZOL.getId();
-        } else {
-            return var3 == DirtBlock__Variant.COARSE_DIRT.getId() ? DirtBlock__Variant.COARSE_DIRT.getId() : DirtBlock__Variant.DIRT.getId();
-        }
+        return ((DirtBlock__Variant)var1.getBlockState(var2).get(VARIANT)).getId();
     }
 
     @Override
@@ -70,7 +71,12 @@ public class DirtBlock extends Block {
 
     @Override
     public int getDropItemMetadata(BlockState var1) {
-        return var1.get(VARIANT) == DirtBlock__Variant.PODZOL ? DirtBlock__Variant.DIRT.getId() : ((DirtBlock__Variant)var1.get(VARIANT)).getId();
+        DirtBlock__Variant var2 = (DirtBlock__Variant)var1.get(VARIANT);
+        if (var2 == DirtBlock__Variant.PODZOL) {
+            var2 = DirtBlock__Variant.DIRT;
+        }
+
+        return var2.getId();
     }
 }
 

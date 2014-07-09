@@ -2,9 +2,9 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.living.mob.monster.CaveSpiderEntity;
 import net.minecraft.resource.Identifier;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class CaveSpiderRenderer extends SpiderRenderer {
@@ -16,7 +16,7 @@ public class CaveSpiderRenderer extends SpiderRenderer {
     }
 
     protected void applyScale(CaveSpiderEntity var1, float var2) {
-        GL11.glScalef(0.7F, 0.7F, 0.7F);
+        GlStateManager.scalef(0.7F, 0.7F, 0.7F);
     }
 
     protected Identifier getTextureLocation(CaveSpiderEntity var1) {

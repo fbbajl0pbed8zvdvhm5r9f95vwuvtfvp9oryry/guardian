@@ -35,14 +35,26 @@ public class TripwireBlock extends Block {
         this.setTicksRandomly(true);
     }
 
+    @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(POWERED, false)
+            .set(SUSPENDED, false)
+            .set(ATTACHED, false)
+            .set(DISARMED, false)
+            .set(NORTH, false)
+            .set(EAST, false)
+            .set(SOUTH, false)
+            .set(WEST, false);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
-        int var4 = var1.getBlock().getMetadataFromState(var1);
-        return var1.set(NORTH, shouldConnectTo(var2, var3, var4, Direction.NORTH))
-            .set(EAST, shouldConnectTo(var2, var3, var4, Direction.EAST))
-            .set(SOUTH, shouldConnectTo(var2, var3, var4, Direction.SOUTH))
-            .set(WEST, shouldConnectTo(var2, var3, var4, Direction.WEST));
+        return var1.set(NORTH, shouldConnectTo(var2, var3, var1, Direction.NORTH))
+            .set(EAST, shouldConnectTo(var2, var3, var1, Direction.EAST))
+            .set(SOUTH, shouldConnectTo(var2, var3, var1, Direction.SOUTH))
+            .set(WEST, shouldConnectTo(var2, var3, var1, Direction.WEST));
     }
 
     @Override
@@ -89,9 +101,9 @@ public class TripwireBlock extends Block {
 
     @Override
     public void updateShape(WorldView var1, BlockPos var2) {
-        int var3 = var1.getBlockMetadata(var2);
-        boolean var4 = (var3 & 4) == 4;
-        boolean var5 = (var3 & 2) == 2;
+        BlockState var3 = var1.getBlockState(var2);
+        boolean var4 = (Boolean)var3.get(ATTACHED);
+        boolean var5 = (Boolean)var3.get(SUSPENDED);
         if (!var5) {
             this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.09375F, 1.0F);
         } else if (!var4) {
@@ -157,7 +169,7 @@ public class TripwireBlock extends Block {
     @Override
     public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
         if (!var1.isClient) {
-            if ((var1.getBlockMetadata(var2) & 1) == 1) {
+            if (!(Boolean)var1.getBlockState(var2).get(POWERED)) {
                 this.updateOutputState(var1, var2);
             }
         }
@@ -199,18 +211,24 @@ public class TripwireBlock extends Block {
     }
 
     @Environment(EnvType.CLIENT)
-    public static boolean shouldConnectTo(WorldView var0, BlockPos var1, int var2, Direction var3) {
+    public static boolean shouldConnectTo(WorldView var0, BlockPos var1, BlockState var2, Direction var3) {
         BlockPos var4 = var1.offset(var3);
-        Block var5 = var0.getBlockState(var4).getBlock();
-        boolean var6 = (var2 & 2) == 2;
-        if (var5 == Blocks.TRIPWIRE_HOOK) {
-            return Direction.byIdHorizontal(var0.getBlockMetadata(var4) & 3) == var3.getOpposite();
-        } else if (var5 == Blocks.TRIPWIRE) {
-            int var7 = var0.getBlockMetadata(var4);
-            boolean var8 = (var7 & 2) == 2;
-            return var6 == var8;
+        BlockState var5 = var0.getBlockState(var4);
+        Block var6 = var5.getBlock();
+        if (var6 != Blocks.TRIPWIRE_HOOK) {
+            if (var6 == Blocks.TRIPWIRE) {
+                boolean var9 = (Boolean)var2.get(SUSPENDED);
+                boolean var12 = (Boolean)var5.get(SUSPENDED);
+                return var9 == var12;
+            } else {
+                return false;
+            }
         } else {
-            return false;
+            Direction var7 = var3.getOpposite();
+            boolean var8 = (Boolean)var5.get(NORTH) && Direction.NORTH == var7;
+            var8 |= var5.get(WEST) && Direction.WEST == var7;
+            var8 |= var5.get(SOUTH) && Direction.SOUTH == var7;
+            return var8 | ((Boolean)var5.get(EAST) && Direction.EAST == var7);
         }
     }
 

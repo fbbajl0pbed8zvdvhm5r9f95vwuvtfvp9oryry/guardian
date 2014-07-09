@@ -23,7 +23,6 @@ import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.input.Mouse;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class AchievementsScreen extends Screen implements StatsListener {
@@ -220,9 +219,9 @@ public class AchievementsScreen extends Screen implements StatsListener {
         int var9 = var7 + 17;
         this.drawOffset = 0.0F;
         GlStateManager.depthFunc(518);
-        GL11.glPushMatrix();
-        GL11.glTranslatef(var8, var9, -200.0F);
-        GL11.glScalef(1.0F / this.scale, 1.0F / this.scale, 0.0F);
+        GlStateManager.pushMatrix();
+        GlStateManager.translatef(var8, var9, -200.0F);
+        GlStateManager.scalef(1.0F / this.scale, 1.0F / this.scale, 0.0F);
         GlStateManager.enableTexture();
         GlStateManager.disableLighting();
         GlStateManager.enableRescaleNormal();
@@ -242,7 +241,7 @@ public class AchievementsScreen extends Screen implements StatsListener {
 
         for (int var22 = 0; var22 * var20 - var13 < 155.0F; var22++) {
             float var23 = 0.6F - (var11 + var22) / 25.0F * 0.3F;
-            GL11.glColor4f(var23, var23, var23, 1.0F);
+            GlStateManager.color4f(var23, var23, var23, 1.0F);
 
             for (int var24 = 0; var24 * var21 - var12 < 224.0F; var24++) {
                 var19.setSeed(this.minecraft.getSession().getUuid().hashCode() + var10 + var24 + (var11 + var22) * 16);
@@ -325,23 +324,23 @@ public class AchievementsScreen extends Screen implements StatsListener {
                 int var50 = this.stats.get(var43);
                 if (this.stats.hasAchievement(var43)) {
                     float var52 = 0.75F;
-                    GL11.glColor4f(var52, var52, var52, 1.0F);
+                    GlStateManager.color4f(var52, var52, var52, 1.0F);
                 } else if (this.stats.hasParentAchievement(var43)) {
                     float var53 = 1.0F;
-                    GL11.glColor4f(var53, var53, var53, 1.0F);
+                    GlStateManager.color4f(var53, var53, var53, 1.0F);
                 } else if (var50 < 3) {
                     float var54 = 0.3F;
-                    GL11.glColor4f(var54, var54, var54, 1.0F);
+                    GlStateManager.color4f(var54, var54, var54, 1.0F);
                 } else if (var50 == 3) {
                     float var55 = 0.2F;
-                    GL11.glColor4f(var55, var55, var55, 1.0F);
+                    GlStateManager.color4f(var55, var55, var55, 1.0F);
                 } else {
                     if (var50 != 4) {
                         continue;
                     }
 
                     float var56 = 0.1F;
-                    GL11.glColor4f(var56, var56, var56, 1.0F);
+                    GlStateManager.color4f(var56, var56, var56, 1.0F);
                 }
 
                 this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);
@@ -353,7 +352,7 @@ public class AchievementsScreen extends Screen implements StatsListener {
 
                 if (!this.stats.hasParentAchievement(var43)) {
                     float var57 = 0.1F;
-                    GL11.glColor4f(var57, var57, var57, 1.0F);
+                    GlStateManager.color4f(var57, var57, var57, 1.0F);
                     this.itemRenderer.setUseCustomDisplayColor(false);
                 }
 
@@ -366,7 +365,7 @@ public class AchievementsScreen extends Screen implements StatsListener {
                     this.itemRenderer.setUseCustomDisplayColor(true);
                 }
 
-                GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+                GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
                 if (var36 >= var46 && var36 <= var46 + 22 && var38 >= var48 && var38 <= var48 + 22) {
                     var34 = var43;
                 }
@@ -375,8 +374,8 @@ public class AchievementsScreen extends Screen implements StatsListener {
 
         GlStateManager.disableDepthTest();
         GlStateManager.enableBlend();
-        GL11.glPopMatrix();
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.popMatrix();
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);
         this.drawTexture(var6, var7, 0, 0, this.iconWidth, this.iconHeight);
         this.drawOffset = 0.0F;
@@ -438,7 +437,7 @@ public class AchievementsScreen extends Screen implements StatsListener {
     }
 
     private TextureAtlasSprite getParticleIcon(Block var1) {
-        return Minecraft.getInstance().getBlockRenderDispatcher().getModelShaper().getParticleIcon(var1, 0);
+        return Minecraft.getInstance().getBlockRenderDispatcher().getModelShaper().getParticleIcon(var1.defaultState());
     }
 
     @Override

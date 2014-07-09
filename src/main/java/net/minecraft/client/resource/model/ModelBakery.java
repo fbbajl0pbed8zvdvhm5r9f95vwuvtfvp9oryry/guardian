@@ -325,12 +325,12 @@ public class ModelBakery {
         this.itemVariants
             .put(
                 Item.byBlock(Blocks.RED_FLOWER),
-                Lists.newArrayList("poppy", "orchid", "allium", "houstonia", "red_tulip", "orange_tulip", "white_tulip", "pink_tulip", "daisy")
+                Lists.newArrayList("poppy", "blue_orchid", "allium", "houstonia", "red_tulip", "orange_tulip", "white_tulip", "pink_tulip", "oxeye_daisy")
             );
         this.itemVariants
             .put(
                 Item.byBlock(Blocks.STONE_SLAB),
-                Lists.newArrayList("stone_slab", "sandstone_slab", "cobble_slab", "brick_slab", "stone_brick_slab", "nether_brick_slab", "quartz_slab")
+                Lists.newArrayList("stone_slab", "sandstone_slab", "cobblestone_slab", "brick_slab", "stone_brick_slab", "nether_brick_slab", "quartz_slab")
             );
         this.itemVariants
             .put(
@@ -362,17 +362,17 @@ public class ModelBakery {
                     "cobblestone_monster_egg",
                     "stone_brick_monster_egg",
                     "mossy_brick_monster_egg",
-                    "cracked_monster_egg",
-                    "chiseled_monster_egg"
+                    "cracked_brick_monster_egg",
+                    "chiseled_brick_monster_egg"
                 )
             );
         this.itemVariants
             .put(Item.byBlock(Blocks.STONE_BRICKS), Lists.newArrayList("stonebrick", "mossy_stonebrick", "cracked_stonebrick", "chiseled_stonebrick"));
         this.itemVariants
             .put(Item.byBlock(Blocks.WOODEN_SLAB), Lists.newArrayList("oak_slab", "spruce_slab", "birch_slab", "jungle_slab", "acacia_slab", "dark_oak_slab"));
-        this.itemVariants.put(Item.byBlock(Blocks.COBBLESTONE_WALL), Lists.newArrayList("cobblestone_wall", "cobblestone_wall_mossy"));
+        this.itemVariants.put(Item.byBlock(Blocks.COBBLESTONE_WALL), Lists.newArrayList("cobblestone_wall", "mossy_cobblestone_wall"));
         this.itemVariants.put(Item.byBlock(Blocks.ANVIL), Lists.newArrayList("anvil_intact", "anvil_slightly_damaged", "anvil_very_damaged"));
-        this.itemVariants.put(Item.byBlock(Blocks.QUARTZ_BLOCK), Lists.newArrayList("quartz_block", "quartz_block_chiseled", "quartz_block_column"));
+        this.itemVariants.put(Item.byBlock(Blocks.QUARTZ_BLOCK), Lists.newArrayList("quartz_block", "chiseled_quartz_block", "quartz_column"));
         this.itemVariants
             .put(
                 Item.byBlock(Blocks.STAINED_HARDENED_CLAY),
@@ -419,7 +419,7 @@ public class ModelBakery {
             );
         this.itemVariants.put(Item.byBlock(Blocks.LEAVES2), Lists.newArrayList("acacia_leaves", "dark_oak_leaves"));
         this.itemVariants.put(Item.byBlock(Blocks.LOG2), Lists.newArrayList("acacia_log", "dark_oak_log"));
-        this.itemVariants.put(Item.byBlock(Blocks.PRISMARINE), Lists.newArrayList("prismarine_rough", "prismarine_bricks", "prismarine_dark"));
+        this.itemVariants.put(Item.byBlock(Blocks.PRISMARINE), Lists.newArrayList("prismarine", "prismarine_bricks", "dark_prismarine"));
         this.itemVariants
             .put(
                 Item.byBlock(Blocks.CARPET),
@@ -492,27 +492,33 @@ public class ModelBakery {
     private void bakeModels() {
         for (ModelIdentifier var2 : this.variants.keySet()) {
             WeightedBakedModel__Builder var3 = new WeightedBakedModel__Builder();
+            int var4 = 0;
 
-            for (BlockModelDefinition__Variant var5 : ((BlockModelDefinition__MultiVariant)this.variants.get(var2)).getVariants()) {
-                BlockModel var6 = (BlockModel)this.blockModels.get(var5.getLocation());
-                if (var6 != null && var6.isComplete()) {
-                    var3.add(this.bake(var6, var5.getRotation(), var5.isUvLocked()), var5.getWeight());
+            for (BlockModelDefinition__Variant var6 : ((BlockModelDefinition__MultiVariant)this.variants.get(var2)).getVariants()) {
+                BlockModel var7 = (BlockModel)this.blockModels.get(var6.getLocation());
+                if (var7 != null && var7.isComplete()) {
+                    var4++;
+                    var3.add(this.bake(var7, var6.getRotation(), var6.isUvLocked()), var6.getWeight());
                 } else {
                     LOGGER.warn("Missing model for: " + var2);
                 }
             }
 
-            this.bakedRegistry.put(var2, var3.build());
+            if (var4 == 1) {
+                this.bakedRegistry.put(var2, var3.first());
+            } else {
+                this.bakedRegistry.put(var2, var3.build());
+            }
         }
 
-        for (Entry var8 : this.itemModels.entrySet()) {
-            Identifier var9 = (Identifier)var8.getValue();
-            ModelIdentifier var10 = new ModelIdentifier((String)var8.getKey(), "inventory");
-            BlockModel var11 = (BlockModel)this.blockModels.get(var9);
-            if (var11 != null && var11.isComplete()) {
-                this.bakedRegistry.put(var10, this.bake(var11, ModelRotation.X0_Y0, false));
+        for (Entry var9 : this.itemModels.entrySet()) {
+            Identifier var10 = (Identifier)var9.getValue();
+            ModelIdentifier var11 = new ModelIdentifier((String)var9.getKey(), "inventory");
+            BlockModel var12 = (BlockModel)this.blockModels.get(var10);
+            if (var12 != null && var12.isComplete()) {
+                this.bakedRegistry.put(var11, this.bake(var12, ModelRotation.X0_Y0, false));
             } else {
-                LOGGER.warn("Missing model for: " + var9);
+                LOGGER.warn("Missing model for: " + var10);
             }
         }
     }

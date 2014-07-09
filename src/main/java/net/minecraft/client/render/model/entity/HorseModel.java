@@ -4,11 +4,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.util.math.MathHelper;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class HorseModel extends Model {
@@ -222,9 +222,9 @@ public class HorseModel extends Model {
         }
 
         if (!var11) {
-            GL11.glPushMatrix();
-            GL11.glScalef(var15, 0.5F + var15 * 0.5F, var15);
-            GL11.glTranslatef(0.0F, 0.95F * (1.0F - var15), 0.0F);
+            GlStateManager.pushMatrix();
+            GlStateManager.scalef(var15, 0.5F + var15 * 0.5F, var15);
+            GlStateManager.translatef(0.0F, 0.95F * (1.0F - var15), 0.0F);
         }
 
         this.leftThigh.render(var7);
@@ -240,10 +240,10 @@ public class HorseModel extends Model {
         this.frontRightCannon.render(var7);
         this.frontRightHoof.render(var7);
         if (!var11) {
-            GL11.glPopMatrix();
-            GL11.glPushMatrix();
-            GL11.glScalef(var15, var15, var15);
-            GL11.glTranslatef(0.0F, 1.35F * (1.0F - var15), 0.0F);
+            GlStateManager.popMatrix();
+            GlStateManager.pushMatrix();
+            GlStateManager.scalef(var15, var15, var15);
+            GlStateManager.translatef(0.0F, 1.35F * (1.0F - var15), 0.0F);
         }
 
         this.mainBody.render(var7);
@@ -253,14 +253,14 @@ public class HorseModel extends Model {
         this.neck.render(var7);
         this.mane.render(var7);
         if (!var11) {
-            GL11.glPopMatrix();
-            GL11.glPushMatrix();
+            GlStateManager.popMatrix();
+            GlStateManager.pushMatrix();
             float var17 = 0.5F + var15 * var15 * 0.5F;
-            GL11.glScalef(var17, var17, var17);
+            GlStateManager.scalef(var17, var17, var17);
             if (var10 <= 0.0F) {
-                GL11.glTranslatef(0.0F, 1.35F * (1.0F - var15), 0.0F);
+                GlStateManager.translatef(0.0F, 1.35F * (1.0F - var15), 0.0F);
             } else {
-                GL11.glTranslatef(0.0F, 0.9F * (1.0F - var15) * var10 + 1.35F * (1.0F - var15) * (1.0F - var10), 0.15F * (1.0F - var15) * var10);
+                GlStateManager.translatef(0.0F, 0.9F * (1.0F - var15) * var10 + 1.35F * (1.0F - var15) * (1.0F - var10), 0.15F * (1.0F - var15) * var10);
             }
         }
 
@@ -274,7 +274,7 @@ public class HorseModel extends Model {
 
         this.head.render(var7);
         if (!var11) {
-            GL11.glPopMatrix();
+            GlStateManager.popMatrix();
         }
 
         if (var13) {

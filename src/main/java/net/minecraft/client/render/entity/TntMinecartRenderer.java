@@ -9,7 +9,6 @@ import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.vehicle.TntMinecartEntity;
 import net.minecraft.util.math.MathHelper;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class TntMinecartRenderer extends MinecartRenderer {
@@ -25,7 +24,7 @@ public class TntMinecartRenderer extends MinecartRenderer {
             var6 *= var6;
             var6 *= var6;
             float var7 = 1.0F + var6 * 0.3F;
-            GL11.glScalef(var7, var7, var7);
+            GlStateManager.scalef(var7, var7, var7);
         }
 
         super.renderBlockInMinecart(var1, var2, var3, var4);
@@ -35,11 +34,11 @@ public class TntMinecartRenderer extends MinecartRenderer {
             GlStateManager.disableLighting();
             GlStateManager.enableBlend();
             GlStateManager.blendFunc(770, 772);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, (1.0F - (var5 - var2 + 1.0F) / 100.0F) * 0.8F);
-            GL11.glPushMatrix();
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, (1.0F - (var5 - var2 + 1.0F) / 100.0F) * 0.8F);
+            GlStateManager.pushMatrix();
             var11.renderAsItem(Blocks.TNT, 0, 1.0F);
-            GL11.glPopMatrix();
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.popMatrix();
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateManager.disableBlend();
             GlStateManager.enableLighting();
             GlStateManager.enableTexture();

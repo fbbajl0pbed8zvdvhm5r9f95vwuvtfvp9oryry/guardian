@@ -17,6 +17,7 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.NetworkProtocol;
 import net.minecraft.network.encryption.EncryptionUtils;
 import net.minecraft.network.packet.c2s.login.KeyC2SPacket;
+import net.minecraft.network.packet.s2c.login.CompressionThresholdS2CPacket;
 import net.minecraft.network.packet.s2c.login.HelloS2CPacket;
 import net.minecraft.network.packet.s2c.login.LoginFailS2CPacket;
 import net.minecraft.network.packet.s2c.login.LoginSuccessS2CPacket;
@@ -82,6 +83,13 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketHandler {
     @Override
     public void handleLoginFail(LoginFailS2CPacket var1) {
         this.connection.disconnect(var1.getReason());
+    }
+
+    @Override
+    public void handleCompressionThreshold(CompressionThresholdS2CPacket var1) {
+        if (!this.connection.isLocal()) {
+            this.connection.setCompressionThreshold(var1.getCompressionThreshold());
+        }
     }
 }
 

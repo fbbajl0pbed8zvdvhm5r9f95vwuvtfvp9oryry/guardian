@@ -8,7 +8,6 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.EntryListWidget__Entry;
 import net.minecraft.client.gui.widget.LabelWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.client.render.vertex.Tesselator;
 
 @Environment(EnvType.CLIENT)
 public class OverworldGeneratorOptionsWidget__GeneratorOptionsEntry implements EntryListWidget__Entry {
@@ -31,9 +30,9 @@ public class OverworldGeneratorOptionsWidget__GeneratorOptionsEntry implements E
     }
 
     @Override
-    public void render(int var1, int var2, int var3, int var4, int var5, Tesselator var6, int var7, int var8, boolean var9) {
-        this.renderOption(this.left, var3, var7, var8, false);
-        this.renderOption(this.right, var3, var7, var8, false);
+    public void render(int var1, int var2, int var3, int var4, int var5, int var6, int var7, boolean var8) {
+        this.renderOption(this.left, var3, var6, var7, false);
+        this.renderOption(this.right, var3, var6, var7, false);
     }
 
     private void renderOption(GuiElement var1, int var2, int var3, int var4, boolean var5) {

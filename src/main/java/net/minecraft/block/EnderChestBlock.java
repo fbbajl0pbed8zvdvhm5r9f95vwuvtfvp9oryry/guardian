@@ -31,6 +31,12 @@ public class EnderChestBlock extends BlockWithBlockEntity {
     }
 
     @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(FACING, Direction.NORTH);
+    }
+
+    @Override
     public boolean isSolidRender() {
         return false;
     }

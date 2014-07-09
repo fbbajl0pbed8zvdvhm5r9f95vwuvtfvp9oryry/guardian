@@ -6,6 +6,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.LiquidBlock;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -30,8 +32,8 @@ public class Camera {
     private static float sideways;
 
     public static void setup(PlayerEntity var0, boolean var1) {
-        GL11.glGetFloat(2982, glFloatBuffer1);
-        GL11.glGetFloat(2983, glFloatBuffer2);
+        GlStateManager.getFloat(2982, glFloatBuffer1);
+        GlStateManager.getFloat(2983, glFloatBuffer2);
         GL11.glGetInteger(2978, glIntBuffer);
         float var2 = (glIntBuffer.get(0) + glIntBuffer.get(2)) / 2;
         float var3 = (glIntBuffer.get(1) + glIntBuffer.get(3)) / 2;
@@ -60,16 +62,21 @@ public class Camera {
     public static Block getBlockInside(World var0, Entity var1, float var2) {
         Vec3d var3 = getPos(var1, var2);
         BlockPos var4 = new BlockPos(var3);
-        Block var5 = var0.getBlockState(var4).getBlock();
-        if (var5.getMaterial().isLiquid()) {
-            float var6 = LiquidBlock.getHeightLoss(var0.getBlockMetadata(var4)) - 0.11111111F;
-            float var7 = var4.getY() + 1 - var6;
-            if (var3.y >= var7) {
-                var5 = var0.getBlockState(var4.up()).getBlock();
+        BlockState var5 = var0.getBlockState(var4);
+        Block var6 = var5.getBlock();
+        if (var6.getMaterial().isLiquid()) {
+            float var7 = 0.0F;
+            if (var5.getBlock() instanceof LiquidBlock) {
+                var7 = LiquidBlock.getHeightLoss((Integer)var5.get(LiquidBlock.LEVEL)) - 0.11111111F;
+            }
+
+            float var8 = var4.getY() + 1 - var7;
+            if (var3.y >= var8) {
+                var6 = var0.getBlockState(var4.up()).getBlock();
             }
         }
 
-        return var5;
+        return var6;
     }
 
     public static Vec3d offset() {

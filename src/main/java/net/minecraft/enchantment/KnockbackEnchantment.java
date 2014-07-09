@@ -1,8 +1,10 @@
 package net.minecraft.enchantment;
 
+import net.minecraft.resource.Identifier;
+
 public class KnockbackEnchantment extends Enchantment {
-    protected KnockbackEnchantment(int var1, int var2) {
-        super(var1, var2, EnchantmentCategory.WEAPON);
+    protected KnockbackEnchantment(int var1, Identifier var2, int var3) {
+        super(var1, var2, var3, EnchantmentCategory.WEAPON);
         this.setKey("knockback");
     }
 

@@ -24,6 +24,12 @@ public class StonebrickBlock extends Block {
     }
 
     @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(VARIANT, StonebrickBlock__Variant.DEFAULT);
+    }
+
+    @Override
     public int getDropItemMetadata(BlockState var1) {
         return ((StonebrickBlock__Variant)var1.get(VARIANT)).getId();
     }

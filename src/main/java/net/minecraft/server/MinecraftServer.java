@@ -360,7 +360,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                 long var1 = getTimeMillis();
                 long var51 = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus__Version("14w27b", 26));
+                this.status.setVersion(new ServerStatus__Version("14w28a", 27));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -512,16 +512,20 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         this.profiler.push("jobs");
         synchronized (this.pendingEvents) {
             while (!this.pendingEvents.isEmpty()) {
-                ((FutureTask)this.pendingEvents.poll()).run();
+                try {
+                    ((FutureTask)this.pendingEvents.poll()).run();
+                } catch (Throwable var9) {
+                    LOGGER.fatal(var9);
+                }
             }
         }
 
         this.profiler.swap("levels");
 
-        for (int var10 = 0; var10 < this.worlds.length; var10++) {
+        for (int var11 = 0; var11 < this.worlds.length; var11++) {
             long var2 = System.nanoTime();
-            if (var10 == 0 || this.isNetherAllowed()) {
-                ServerWorld var4 = this.worlds[var10];
+            if (var11 == 0 || this.isNetherAllowed()) {
+                ServerWorld var4 = this.worlds[var11];
                 this.profiler.push(var4.getData().getName());
                 if (this.ticks % 20 == 0) {
                     this.profiler.push("timeSync");
@@ -546,9 +550,9 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                 try {
                     var4.tickEntities();
                 } catch (Throwable var7) {
-                    CrashReport var12 = CrashReport.of(var7, "Exception ticking world entities");
-                    var4.populateCrashReport(var12);
-                    throw new CrashException(var12);
+                    CrashReport var13 = CrashReport.of(var7, "Exception ticking world entities");
+                    var4.populateCrashReport(var13);
+                    throw new CrashException(var13);
                 }
 
                 this.profiler.pop();
@@ -558,7 +562,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                 this.profiler.pop();
             }
 
-            this.worldTickTimes[var10][this.ticks % 100] = System.nanoTime() - var2;
+            this.worldTickTimes[var11][this.ticks % 100] = System.nanoTime() - var2;
         }
 
         this.profiler.swap("connection");
@@ -567,8 +571,8 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         this.playerManager.tick();
         this.profiler.swap("tickables");
 
-        for (int var11 = 0; var11 < this.tickables.size(); var11++) {
-            ((Tickable)this.tickables.get(var11)).tick();
+        for (int var12 = 0; var12 < this.tickables.size(); var12++) {
+            ((Tickable)this.tickables.get(var12)).tick();
         }
 
         this.profiler.pop();
@@ -693,7 +697,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     }
 
     public String getGameVersion() {
-        return "14w27b";
+        return "14w28a";
     }
 
     @Environment(EnvType.SERVER)
@@ -1208,6 +1212,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     @Override
     public boolean isOnSameThread() {
         return Thread.currentThread() == this.thread;
+    }
+
+    public int getNetworkCompressionThreshold() {
+        return 256;
     }
 }
 

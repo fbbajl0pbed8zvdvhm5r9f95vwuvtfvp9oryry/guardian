@@ -9,7 +9,6 @@ import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.client.sound.system.SoundManager;
 import net.minecraft.resource.Identifier;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class ButtonWidget extends GuiElement {
@@ -52,7 +51,7 @@ public class ButtonWidget extends GuiElement {
         if (this.visible) {
             TextRenderer var4 = var1.textRenderer;
             var1.getTextureManager().bind(WIDGETS_LOCATION);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.hovered = var2 >= this.x && var3 >= this.y && var2 < this.x + this.width && var3 < this.y + this.height;
             int var5 = this.getYImage(this.hovered);
             GlStateManager.enableBlend();

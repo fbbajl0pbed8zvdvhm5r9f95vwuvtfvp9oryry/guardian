@@ -46,7 +46,8 @@ public enum GameOptions__Option {
     STREAM_SEND_METADATA("options.stream.sendMetadata", false, true),
     STREAM_CHAT_ENABLED("options.stream.chat.enabled", false, false),
     STREAM_CHAT_USER_FILTER("options.stream.chat.userFilter", false, false),
-    STREAM_MIC_TOGGLE_BEHAVIOR("options.stream.micToggleBehavior", false, false);
+    STREAM_MIC_TOGGLE_BEHAVIOR("options.stream.micToggleBehavior", false, false),
+    BLOCK_ALTERNATIVES("options.blockAlternatives", false, true);
 
     private final boolean isFloat;
     private final boolean isBoolean;

@@ -2,6 +2,7 @@ package net.minecraft.world;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 
 public class BlockSource implements IBlockSource {
@@ -45,7 +46,8 @@ public class BlockSource implements IBlockSource {
 
     @Override
     public int getBlockMetadata() {
-        return this.world.getBlockMetadata(this.pos);
+        BlockState var1 = this.world.getBlockState(this.pos);
+        return var1.getBlock().getMetadataFromState(var1);
     }
 
     @Override

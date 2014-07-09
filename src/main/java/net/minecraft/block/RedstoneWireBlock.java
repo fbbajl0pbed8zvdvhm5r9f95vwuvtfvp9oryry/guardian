@@ -25,10 +25,10 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class RedstoneWireBlock extends Block {
-    private static final EnumProperty NORTH = EnumProperty.of("north", RedstoneWireBlock__ConnectionSide.class);
-    private static final EnumProperty EAST = EnumProperty.of("east", RedstoneWireBlock__ConnectionSide.class);
-    private static final EnumProperty SOUTH = EnumProperty.of("south", RedstoneWireBlock__ConnectionSide.class);
-    private static final EnumProperty WEST = EnumProperty.of("west", RedstoneWireBlock__ConnectionSide.class);
+    public static final EnumProperty NORTH = EnumProperty.of("north", RedstoneWireBlock__ConnectionSide.class);
+    public static final EnumProperty EAST = EnumProperty.of("east", RedstoneWireBlock__ConnectionSide.class);
+    public static final EnumProperty SOUTH = EnumProperty.of("south", RedstoneWireBlock__ConnectionSide.class);
+    public static final EnumProperty WEST = EnumProperty.of("west", RedstoneWireBlock__ConnectionSide.class);
     public static final IntegerProperty POWER = IntegerProperty.of("power", 0, 15);
     private boolean shouldSignal = true;
     private Set neighborsToUpdate = Sets.newHashSet();
@@ -36,6 +36,16 @@ public class RedstoneWireBlock extends Block {
     public RedstoneWireBlock() {
         super(Material.DECORATION);
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.0625F, 1.0F);
+    }
+
+    @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(NORTH, RedstoneWireBlock__ConnectionSide.NONE)
+            .set(EAST, RedstoneWireBlock__ConnectionSide.NONE)
+            .set(SOUTH, RedstoneWireBlock__ConnectionSide.NONE)
+            .set(WEST, RedstoneWireBlock__ConnectionSide.NONE)
+            .set(POWER, 0);
     }
 
     @Environment(EnvType.CLIENT)
@@ -116,7 +126,7 @@ public class RedstoneWireBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public int getColor(WorldView var1, BlockPos var2, int var3) {
-        return this.getColorForPower(var1.getBlockMetadata(var2));
+        return this.getColorForPower((Integer)var1.getBlockState(var2).get(POWER));
     }
 
     private BlockState updatePower(World var1, BlockPos var2, BlockState var3) {
@@ -254,7 +264,7 @@ public class RedstoneWireBlock extends Block {
             return var3;
         }
 
-        int var4 = var1.getBlockMetadata(var2);
+        int var4 = (Integer)var1.getBlockState(var2).get(POWER);
         return var4 > var3 ? var4 : var3;
     }
 
@@ -342,17 +352,17 @@ public class RedstoneWireBlock extends Block {
     }
 
     public static boolean shouldConnectTo(WorldView var0, BlockPos var1, Direction var2) {
-        Block var3 = var0.getBlockState(var1).getBlock();
-        if (var3 == Blocks.REDSTONE_WIRE) {
+        BlockState var3 = var0.getBlockState(var1);
+        Block var4 = var3.getBlock();
+        if (var4 == Blocks.REDSTONE_WIRE) {
             return true;
         }
 
-        if (!Blocks.REPEATER.isSameDiode(var3)) {
-            return var3.isSignalSource() && var2 != null;
+        if (!Blocks.REPEATER.isSameDiode(var4)) {
+            return var4.isSignalSource() && var2 != null;
         }
 
-        int var4 = var0.getBlockMetadata(var1) & 3;
-        Direction var5 = Direction.byIdHorizontal(var4);
+        Direction var5 = (Direction)var3.get(RepeaterBlock.FACING);
         return var5 == var2 || var5.getOpposite() == var2;
     }
 
@@ -420,9 +430,10 @@ public class RedstoneWireBlock extends Block {
     public static boolean connectsTo(WorldView var0, BlockPos var1, Direction var2) {
         if (shouldConnectTo(var0, var1, var2)) {
             return true;
-        } else {
-            return var0.getBlockState(var1).getBlock() == Blocks.POWERED_REPEATER ? Direction.byIdHorizontal(var0.getBlockMetadata(var1) & 3) == var2 : false;
         }
+
+        BlockState var3 = var0.getBlockState(var1);
+        return var3.getBlock() == Blocks.POWERED_REPEATER ? var3.get(DiodeBlock.FACING) == var2 : false;
     }
 
     @Environment(EnvType.CLIENT)

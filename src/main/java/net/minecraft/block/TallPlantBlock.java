@@ -28,6 +28,12 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
         this.setShape(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, 0.8F, 0.5F + var1);
     }
 
+    @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(TYPE, TallPlantBlock__Type.DEAD_BUSH);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public int getColor() {
@@ -42,7 +48,7 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public boolean canBeReplaced() {
+    public boolean canBeReplaced(World var1, BlockPos var2) {
         return true;
     }
 
@@ -80,7 +86,8 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
 
     @Override
     public int getPickItemMetadata(World var1, BlockPos var2) {
-        return var1.getBlockMetadata(var2);
+        BlockState var3 = var1.getBlockState(var2);
+        return var3.getBlock().getMetadataFromState(var3);
     }
 
     @Environment(EnvType.CLIENT)

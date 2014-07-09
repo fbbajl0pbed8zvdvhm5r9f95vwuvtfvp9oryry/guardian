@@ -21,12 +21,12 @@ public class SignRenderer extends BlockEntityRenderer {
 
     public void render(SignBlockEntity var1, double var2, double var4, double var6, float var8) {
         Block var9 = var1.getBlock();
-        GL11.glPushMatrix();
+        GlStateManager.pushMatrix();
         float var10 = 0.6666667F;
         if (var9 == Blocks.STANDING_SIGN) {
-            GL11.glTranslatef((float)var2 + 0.5F, (float)var4 + 0.75F * var10, (float)var6 + 0.5F);
+            GlStateManager.translatef((float)var2 + 0.5F, (float)var4 + 0.75F * var10, (float)var6 + 0.5F);
             float var11 = var1.getBlockMetadata() * 360 / 16.0F;
-            GL11.glRotatef(-var11, 0.0F, 1.0F, 0.0F);
+            GlStateManager.rotatef(-var11, 0.0F, 1.0F, 0.0F);
             this.model.pole.visible = true;
         } else {
             int var18 = var1.getBlockMetadata();
@@ -43,21 +43,21 @@ public class SignRenderer extends BlockEntityRenderer {
                 var12 = -90.0F;
             }
 
-            GL11.glTranslatef((float)var2 + 0.5F, (float)var4 + 0.75F * var10, (float)var6 + 0.5F);
-            GL11.glRotatef(-var12, 0.0F, 1.0F, 0.0F);
-            GL11.glTranslatef(0.0F, -0.3125F, -0.4375F);
+            GlStateManager.translatef((float)var2 + 0.5F, (float)var4 + 0.75F * var10, (float)var6 + 0.5F);
+            GlStateManager.rotatef(-var12, 0.0F, 1.0F, 0.0F);
+            GlStateManager.translatef(0.0F, -0.3125F, -0.4375F);
             this.model.pole.visible = false;
         }
 
         this.bindTexture(BACKGROUND_LOCATION);
-        GL11.glPushMatrix();
-        GL11.glScalef(var10, -var10, -var10);
+        GlStateManager.pushMatrix();
+        GlStateManager.scalef(var10, -var10, -var10);
         this.model.render();
-        GL11.glPopMatrix();
+        GlStateManager.popMatrix();
         TextRenderer var19 = this.getTextRenderer();
         float var20 = 0.015625F * var10;
-        GL11.glTranslatef(0.0F, 0.5F * var10, 0.07F * var10);
-        GL11.glScalef(var20, -var20, var20);
+        GlStateManager.translatef(0.0F, 0.5F * var10, 0.07F * var10);
+        GlStateManager.scalef(var20, -var20, var20);
         GL11.glNormal3f(0.0F, 0.0F, -1.0F * var20);
         GlStateManager.depthMask(false);
         byte var13 = 0;
@@ -77,8 +77,8 @@ public class SignRenderer extends BlockEntityRenderer {
         }
 
         GlStateManager.depthMask(true);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glPopMatrix();
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.popMatrix();
     }
 }
 

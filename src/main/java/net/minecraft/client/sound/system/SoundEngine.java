@@ -6,12 +6,12 @@ import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Multimap;
+import io.netty.util.internal.ThreadLocalRandom;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -232,7 +232,7 @@ public class SoundEngine {
                             LOGGER.debug(MARKER, "Skipped playing sound {}, volume was zero.", var10);
                         } else {
                             boolean var11 = var1.isLooping() && var1.getPeriod() == 0;
-                            String var12 = UUID.randomUUID().toString();
+                            String var12 = MathHelper.nextUuid(ThreadLocalRandom.current()).toString();
                             if (var3.isStream()) {
                                 this.system
                                     .newStreamingSource(

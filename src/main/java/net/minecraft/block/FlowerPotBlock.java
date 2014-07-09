@@ -29,6 +29,12 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
     }
 
     @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(CONTENTS, FlowerPotBlock__Contents.EMPTY);
+    }
+
+    @Override
     public void resetShape() {
         float var1 = 0.375F;
         float var2 = var1 / 2.0F;

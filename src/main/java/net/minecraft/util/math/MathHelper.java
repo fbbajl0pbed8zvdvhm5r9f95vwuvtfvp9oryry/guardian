@@ -1,6 +1,7 @@
 package net.minecraft.util.math;
 
 import java.util.Random;
+import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -288,6 +289,12 @@ public class MathHelper {
     public static long hashCode(int var0, int var1, int var2) {
         long var3 = var0 * 3129871 ^ var2 * 116129781L ^ var1;
         return var3 * var3 * 42317861L + var3 * 11L;
+    }
+
+    public static UUID nextUuid(Random var0) {
+        long var1 = var0.nextLong() & -61441L | 16384L;
+        long var3 = var0.nextLong() & 4611686018427387903L | Long.MIN_VALUE;
+        return new UUID(var1, var3);
     }
 
     static {

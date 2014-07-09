@@ -18,14 +18,20 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class FenceBlock extends Block {
-    private static final BooleanProperty NORTH = BooleanProperty.of("north");
-    private static final BooleanProperty EAST = BooleanProperty.of("east");
-    private static final BooleanProperty SOUTH = BooleanProperty.of("south");
-    private static final BooleanProperty WEST = BooleanProperty.of("west");
+    public static final BooleanProperty NORTH = BooleanProperty.of("north");
+    public static final BooleanProperty EAST = BooleanProperty.of("east");
+    public static final BooleanProperty SOUTH = BooleanProperty.of("south");
+    public static final BooleanProperty WEST = BooleanProperty.of("west");
 
     public FenceBlock(Material var1) {
         super(var1);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
+    }
+
+    @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false);
     }
 
     @Override
@@ -130,10 +136,6 @@ public class FenceBlock extends Block {
         } else {
             return var3.material.isSolidBlocking() && var3.isCube() ? var3.material != Material.PUMPKIN : false;
         }
-    }
-
-    public static boolean isFence(Block var0) {
-        return var0 == Blocks.FENCE || var0 == Blocks.NETHER_BRICK_FENCE;
     }
 
     @Environment(EnvType.CLIENT)

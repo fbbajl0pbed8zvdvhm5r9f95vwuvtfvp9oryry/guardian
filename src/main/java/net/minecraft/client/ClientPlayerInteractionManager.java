@@ -86,13 +86,12 @@ public class ClientPlayerInteractionManager {
 
             if (!this.minecraft.player.canModifyWorld()) {
                 Block var3 = this.minecraft.world.getBlockState(var1).getBlock();
-                int var4 = this.minecraft.world.getBlockMetadata(var1);
-                ItemStack var5 = this.minecraft.player.getItemInHand();
-                if (var5 == null) {
+                ItemStack var4 = this.minecraft.player.getItemInHand();
+                if (var4 == null) {
                     return false;
                 }
 
-                if (!var5.hasMineBlockOverride(var3)) {
+                if (!var4.hasMineBlockOverride(var3)) {
                     return false;
                 }
             }
@@ -105,23 +104,23 @@ public class ClientPlayerInteractionManager {
         }
 
         ClientWorld var8 = this.minecraft.world;
-        Block var9 = var8.getBlockState(var1).getBlock();
-        if (var9.getMaterial() == Material.AIR) {
+        BlockState var9 = var8.getBlockState(var1);
+        Block var5 = var9.getBlock();
+        if (var5.getMaterial() == Material.AIR) {
             return false;
         }
 
-        var8.doEvent(2001, var1, Block.getId(var9) + (var8.getBlockMetadata(var1) << 12));
-        BlockState var10 = var8.getBlockState(var1);
+        var8.doEvent(2001, var1, Block.serialize(var9));
         boolean var6 = var8.removeBlock(var1);
         if (var6) {
-            var9.onBroken(var8, var1, var10);
+            var5.onBroken(var8, var1, var9);
         }
 
         this.target = new BlockPos(this.target.getX(), -1, this.target.getZ());
         if (!this.gameMode.isCreative()) {
             ItemStack var7 = this.minecraft.player.getItemInHand();
             if (var7 != null) {
-                var7.mineBlock(var8, var9, var1, this.minecraft.player);
+                var7.mineBlock(var8, var5, var1, this.minecraft.player);
                 if (var7.size == 0) {
                     this.minecraft.player.clearItemInHand();
                 }
@@ -139,13 +138,12 @@ public class ClientPlayerInteractionManager {
 
             if (!this.minecraft.player.canModifyWorld()) {
                 Block var3 = this.minecraft.world.getBlockState(var1).getBlock();
-                int var4 = this.minecraft.world.getBlockMetadata(var1);
-                ItemStack var5 = this.minecraft.player.getItemInHand();
-                if (var5 == null) {
+                ItemStack var4 = this.minecraft.player.getItemInHand();
+                if (var4 == null) {
                     return false;
                 }
 
-                if (!var5.hasMineBlockOverride(var3)) {
+                if (!var4.hasMineBlockOverride(var3)) {
                     return false;
                 }
             }
@@ -165,13 +163,13 @@ public class ClientPlayerInteractionManager {
             }
 
             this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(PlayerHandActionC2SPacket__Action.START_DESTROY_BLOCK, var1, var2));
-            Block var6 = this.minecraft.world.getBlockState(var1).getBlock();
-            boolean var7 = var6.getMaterial() != Material.AIR;
-            if (var7 && this.miningProgress == 0.0F) {
-                var6.startMining(this.minecraft.world, var1, this.minecraft.player);
+            Block var5 = this.minecraft.world.getBlockState(var1).getBlock();
+            boolean var6 = var5.getMaterial() != Material.AIR;
+            if (var6 && this.miningProgress == 0.0F) {
+                var5.startMining(this.minecraft.world, var1, this.minecraft.player);
             }
 
-            if (var7 && var6.getMiningSpeed(this.minecraft.player, this.minecraft.player.world, var1) >= 1.0F) {
+            if (var6 && var5.getMiningSpeed(this.minecraft.player, this.minecraft.player.world, var1) >= 1.0F) {
                 this.finishMiningBlock(var1, var2);
             } else {
                 this.isMiningBlock = true;

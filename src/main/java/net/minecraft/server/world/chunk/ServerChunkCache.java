@@ -71,7 +71,6 @@ public class ServerChunkCache implements ChunkSource {
         }
     }
 
-    @Override
     public WorldChunk loadChunk(int var1, int var2) {
         long var3 = ChunkPos.toLong(var1, var2);
         this.chunksToUnload.remove(var3);

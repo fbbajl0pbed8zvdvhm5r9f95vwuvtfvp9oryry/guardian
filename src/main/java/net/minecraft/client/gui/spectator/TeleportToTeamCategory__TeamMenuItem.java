@@ -10,12 +10,12 @@ import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.network.PlayerInfo;
 import net.minecraft.client.render.TextRenderer;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.resource.Identifier;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 class TeleportToTeamCategory__TeamMenuItem implements SpectatorMenuItem {
@@ -70,7 +70,7 @@ class TeleportToTeamCategory__TeamMenuItem implements SpectatorMenuItem {
         }
 
         Minecraft.getInstance().getTextureManager().bind(this.textures);
-        GL11.glColor4f(var1, var1, var1, var2 / 255.0F);
+        GlStateManager.color4f(var1, var1, var1, var2 / 255.0F);
         GuiElement.drawTexture(2, 2, 8.0F, 8.0F, 8, 8, 12, 12, 64.0F, 64.0F);
         GuiElement.drawTexture(2, 2, 40.0F, 8.0F, 8, 8, 12, 12, 64.0F, 64.0F);
     }

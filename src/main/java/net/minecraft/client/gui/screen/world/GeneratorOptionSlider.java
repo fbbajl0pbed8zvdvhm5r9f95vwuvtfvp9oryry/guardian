@@ -4,8 +4,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class GeneratorOptionSlider extends ButtonWidget {
@@ -82,7 +82,7 @@ public class GeneratorOptionSlider extends ButtonWidget {
                 this.controller.setValue(this.id, this.getValue());
             }
 
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.drawTexture(this.x + (int)(this.amount * (this.width - 8)), this.y, 0, 66, 4, 20);
             this.drawTexture(this.x + (int)(this.amount * (this.width - 8)) + 4, this.y, 196, 66, 4, 20);
         }

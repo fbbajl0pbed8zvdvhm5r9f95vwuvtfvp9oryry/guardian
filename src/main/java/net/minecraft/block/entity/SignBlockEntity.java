@@ -104,5 +104,9 @@ public class SignBlockEntity extends BlockEntity {
 
         return true;
     }
+
+    public CommandResults getCommandResults() {
+        return this.commandResults;
+    }
 }
 

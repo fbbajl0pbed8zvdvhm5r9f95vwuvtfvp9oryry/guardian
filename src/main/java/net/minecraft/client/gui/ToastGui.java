@@ -10,7 +10,6 @@ import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.resource.Identifier;
 import net.minecraft.stat.achievement.AchievementStat;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class ToastGui extends GuiElement {
@@ -47,23 +46,23 @@ public class ToastGui extends GuiElement {
     }
 
     private void setupToastsState() {
-        GL11.glViewport(0, 0, this.minecraft.width, this.minecraft.height);
-        GL11.glMatrixMode(5889);
-        GL11.glLoadIdentity();
-        GL11.glMatrixMode(5888);
-        GL11.glLoadIdentity();
+        GlStateManager.viewport(0, 0, this.minecraft.width, this.minecraft.height);
+        GlStateManager.matrixMode(5889);
+        GlStateManager.loadIdentity();
+        GlStateManager.matrixMode(5888);
+        GlStateManager.loadIdentity();
         this.width = this.minecraft.width;
         this.height = this.minecraft.height;
         Window var1 = new Window(this.minecraft, this.minecraft.width, this.minecraft.height);
         this.width = var1.getWidth();
         this.height = var1.getHeight();
-        GL11.glClear(256);
-        GL11.glMatrixMode(5889);
-        GL11.glLoadIdentity();
-        GL11.glOrtho(0.0, this.width, this.height, 0.0, 1000.0, 3000.0);
-        GL11.glMatrixMode(5888);
-        GL11.glLoadIdentity();
-        GL11.glTranslatef(0.0F, 0.0F, -2000.0F);
+        GlStateManager.clear(256);
+        GlStateManager.matrixMode(5889);
+        GlStateManager.loadIdentity();
+        GlStateManager.ortho(0.0, this.width, this.height, 0.0, 1000.0, 3000.0);
+        GlStateManager.matrixMode(5888);
+        GlStateManager.loadIdentity();
+        GlStateManager.translatef(0.0F, 0.0F, -2000.0F);
     }
 
     public void render() {
@@ -96,7 +95,7 @@ public class ToastGui extends GuiElement {
             var3 *= var3;
             int var5 = this.width - 160;
             int var6 = 0 - (int)(var3 * 36.0);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateManager.enableTexture();
             this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);
             GlStateManager.disableLighting();

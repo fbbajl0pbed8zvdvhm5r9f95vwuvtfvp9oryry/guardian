@@ -37,6 +37,7 @@ import net.minecraft.item.Items;
 import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.server.UserConverter;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.LocalDifficulty;
@@ -1135,39 +1136,47 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
         this.setVariant(var1.getInt("Variant"));
         this.setTemper(var1.getInt("Temper"));
         this.setTame(var1.getBoolean("Tame"));
+        String var2 = "";
         if (var1.contains("OwnerUUID", 8)) {
-            this.setOwnerName(var1.getString("OwnerUUID"));
+            var2 = var1.getString("OwnerUUID");
+        } else {
+            String var3 = var1.getString("Owner");
+            var2 = UserConverter.convertMobOwner(var3);
         }
 
-        EntityAttributeInstance var2 = this.getAttributes().get("Speed");
-        if (var2 != null) {
-            this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(var2.getBase() * 0.25);
+        if (var2.length() > 0) {
+            this.setOwnerName(var2);
+        }
+
+        EntityAttributeInstance var9 = this.getAttributes().get("Speed");
+        if (var9 != null) {
+            this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(var9.getBase() * 0.25);
         }
 
         if (this.hasChest()) {
-            NbtList var3 = var1.getList("Items", 10);
+            NbtList var4 = var1.getList("Items", 10);
             this.updateInventory();
 
-            for (int var4 = 0; var4 < var3.size(); var4++) {
-                NbtCompound var5 = var3.getCompound(var4);
-                int var6 = var5.getByte("Slot") & 255;
-                if (var6 >= 2 && var6 < this.inventory.getSize()) {
-                    this.inventory.setItem(var6, ItemStack.fromNbt(var5));
+            for (int var5 = 0; var5 < var4.size(); var5++) {
+                NbtCompound var6 = var4.getCompound(var5);
+                int var7 = var6.getByte("Slot") & 255;
+                if (var7 >= 2 && var7 < this.inventory.getSize()) {
+                    this.inventory.setItem(var7, ItemStack.fromNbt(var6));
                 }
             }
         }
 
         if (var1.contains("ArmorItem", 10)) {
-            ItemStack var7 = ItemStack.fromNbt(var1.getCompound("ArmorItem"));
-            if (var7 != null && isHorseArmor(var7.getItem())) {
-                this.inventory.setItem(1, var7);
+            ItemStack var10 = ItemStack.fromNbt(var1.getCompound("ArmorItem"));
+            if (var10 != null && isHorseArmor(var10.getItem())) {
+                this.inventory.setItem(1, var10);
             }
         }
 
         if (var1.contains("SaddleItem", 10)) {
-            ItemStack var8 = ItemStack.fromNbt(var1.getCompound("SaddleItem"));
-            if (var8 != null && var8.getItem() == Items.SADDLE) {
-                this.inventory.setItem(0, var8);
+            ItemStack var11 = ItemStack.fromNbt(var1.getCompound("SaddleItem"));
+            if (var11 != null && var11.getItem() == Items.SADDLE) {
+                this.inventory.setItem(0, var11);
             }
         } else if (var1.getBoolean("Saddle")) {
             this.inventory.setItem(0, new ItemStack(Items.SADDLE));

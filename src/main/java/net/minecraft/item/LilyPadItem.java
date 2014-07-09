@@ -4,7 +4,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
@@ -35,7 +37,8 @@ public class LilyPadItem extends PlantBlockItem {
             }
 
             BlockPos var6 = var5.up();
-            if (var2.getBlockState(var5).getBlock().getMaterial() == Material.WATER && var2.getBlockMetadata(var5) == 0 && var2.isAir(var6)) {
+            BlockState var7 = var2.getBlockState(var5);
+            if (var7.getBlock().getMaterial() == Material.WATER && (Integer)var7.get(LiquidBlock.LEVEL) == 0 && var2.isAir(var6)) {
                 var2.setBlock(var6, Blocks.LILY_PAD);
                 if (!var3.abilities.creativeMode) {
                     var1.size--;

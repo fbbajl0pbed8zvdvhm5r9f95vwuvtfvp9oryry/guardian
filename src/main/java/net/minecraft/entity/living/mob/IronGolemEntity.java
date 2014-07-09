@@ -6,6 +6,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FlowerBlock__Type;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.GoToEntityTargetGoal;
@@ -53,7 +54,7 @@ public class IronGolemEntity extends GolemEntity {
         this.goalSelector.addGoal(8, new LookAroundGoal(this));
         this.targetSelector.addGoal(1, new TrackIronGolemTargetGoal(this));
         this.targetSelector.addGoal(2, new RevengeGoal(this, false));
-        this.targetSelector.addGoal(3, new ActiveTargetGoal(this, MobEntity.class, 10, false, true, Monster.FILTER));
+        this.targetSelector.addGoal(3, new ActiveTargetGoal(this, MobEntity.class, 10, false, true, Monster.VISIBLE_MONSTER_FILTER));
     }
 
     @Override
@@ -114,8 +115,9 @@ public class IronGolemEntity extends GolemEntity {
             int var1 = MathHelper.floor(this.x);
             int var2 = MathHelper.floor(this.y - 0.2F);
             int var3 = MathHelper.floor(this.z);
-            Block var4 = this.world.getBlockState(new BlockPos(var1, var2, var3)).getBlock();
-            if (var4.getMaterial() != Material.AIR) {
+            BlockState var4 = this.world.getBlockState(new BlockPos(var1, var2, var3));
+            Block var5 = var4.getBlock();
+            if (var5.getMaterial() != Material.AIR) {
                 this.world
                     .addParticle(
                         ParticleType.BLOCK_CRACK,
@@ -125,8 +127,7 @@ public class IronGolemEntity extends GolemEntity {
                         4.0 * (this.random.nextFloat() - 0.5),
                         0.5,
                         (this.random.nextFloat() - 0.5) * 4.0,
-                        Block.getId(var4),
-                        this.world.getBlockMetadata(new BlockPos(var1, var2, var3))
+                        Block.serialize(var4)
                     );
             }
         }

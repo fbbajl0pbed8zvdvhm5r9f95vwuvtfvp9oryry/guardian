@@ -70,6 +70,7 @@ import net.minecraft.network.packet.s2c.play.PlayerSleepS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerXpS2CPacket;
 import net.minecraft.network.packet.s2c.play.RemoveEntitiesS2CPacket;
 import net.minecraft.network.packet.s2c.play.SoundEventS2CPacket;
+import net.minecraft.network.packet.s2c.play.WorldChunkS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldChunksS2CPacket;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
@@ -238,7 +239,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             Iterator var8 = this.pendingChunks.iterator();
             ArrayList var9 = Lists.newArrayList();
 
-            while (var8.hasNext() && var6.size() < WorldChunksS2CPacket.getPlayerChunkUpdateLimit()) {
+            while (var8.hasNext() && var6.size() < 10) {
                 ChunkPos var10 = (ChunkPos)var8.next();
                 if (var10 != null) {
                     if (this.world.isChunkLoaded(new BlockPos(var10.x << 4, 0, var10.z << 4))) {
@@ -255,7 +256,11 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             }
 
             if (!var6.isEmpty()) {
-                this.networkHandler.sendPacket(new WorldChunksS2CPacket(var6));
+                if (var6.size() == 1) {
+                    this.networkHandler.sendPacket(new WorldChunkS2CPacket((WorldChunk)var6.get(0), true, 65535));
+                } else {
+                    this.networkHandler.sendPacket(new WorldChunksS2CPacket(var6));
+                }
 
                 for (BlockEntity var13 : var9) {
                     this.updateBlockEntity(var13);

@@ -2,7 +2,7 @@ package net.minecraft.block;
 
 import net.minecraft.util.StringSerializable;
 
-enum BedBlock__Part implements StringSerializable {
+public enum BedBlock__Part implements StringSerializable {
     HEAD("head"),
     FOOT("foot");
 

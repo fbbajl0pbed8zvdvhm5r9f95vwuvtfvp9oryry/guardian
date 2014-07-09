@@ -9,6 +9,7 @@ import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.CompassSprite;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
+import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.ModelIdentifier;
 import net.minecraft.client.resource.model.BakedModel;
@@ -38,13 +39,13 @@ public class ItemFrameRenderer extends EntityRenderer {
     }
 
     public void render(ItemFrameEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        GL11.glPushMatrix();
+        GlStateManager.pushMatrix();
         BlockPos var10 = var1.getBlockPos();
         double var11 = var10.getX() - var1.x + var2;
         double var13 = var10.getY() - var1.y + var4;
         double var15 = var10.getZ() - var1.z + var6;
-        GL11.glTranslated(var11 + 0.5, var13 + 0.5, var15 + 0.5);
-        GL11.glRotatef(180.0F - var1.yaw, 0.0F, 1.0F, 0.0F);
+        GlStateManager.translated(var11 + 0.5, var13 + 0.5, var15 + 0.5);
+        GlStateManager.rotatef(180.0F - var1.yaw, 0.0F, 1.0F, 0.0F);
         this.dispatcher.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
         BlockRenderDispatcher var17 = this.minecraft.getBlockRenderDispatcher();
         ModelManager var18 = var17.getModelShaper().getManager();
@@ -55,13 +56,13 @@ public class ItemFrameRenderer extends EntityRenderer {
             var19 = var18.getModel(this.NORMAL_ITEM_FRAME_LOCATION);
         }
 
-        GL11.glPushMatrix();
-        GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
+        GlStateManager.pushMatrix();
+        GlStateManager.translatef(-0.5F, -0.5F, -0.5F);
         var17.getModelRenderer().render(var19, 1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glPopMatrix();
-        GL11.glTranslatef(0.0F, 0.0F, 0.4375F);
+        GlStateManager.popMatrix();
+        GlStateManager.translatef(0.0F, 0.0F, 0.4375F);
         this.renderDisplayItem(var1);
-        GL11.glPopMatrix();
+        GlStateManager.popMatrix();
         this.renderNameTag(var1, var2 + var1.dir.getOffsetX() * 0.3F, var4 - 0.25, var6 + var1.dir.getOffsetZ() * 0.3F);
     }
 
@@ -76,25 +77,26 @@ public class ItemFrameRenderer extends EntityRenderer {
             Item var4 = var3.getItem().getItem();
             var3.getItem().size = 1;
             var3.bobOffset = 0.0F;
-            GL11.glPushMatrix();
+            GlStateManager.pushMatrix();
             GlStateManager.disableLighting();
             int var5 = var1.rotation();
             if (var4 == Items.FILLED_MAP) {
                 var5 = var5 % 4 * 2;
             }
 
-            GL11.glRotatef(var5 * 360.0F / 8.0F, 0.0F, 0.0F, 1.0F);
+            GlStateManager.rotatef(var5 * 360.0F / 8.0F, 0.0F, 0.0F, 1.0F);
             if (var4 == Items.FILLED_MAP) {
                 this.dispatcher.textureManager.bind(MAP_BACKGROUND_LOCATION);
                 Tesselator var6 = Tesselator.getInstance();
-                GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
-                float var7 = 0.0078125F;
-                GL11.glScalef(var7, var7, var7);
-                GL11.glTranslatef(-64.0F, -64.0F, 0.0F);
-                SavedMapData var8 = Items.FILLED_MAP.getSavedMapData(var3.getItem(), var1.world);
-                GL11.glTranslatef(0.0F, 0.0F, -1.0F);
-                if (var8 != null) {
-                    this.minecraft.gameRenderer.getMapRenderer().draw(var8, true);
+                BufferBuilder var7 = var6.getBuffer();
+                GlStateManager.rotatef(180.0F, 0.0F, 0.0F, 1.0F);
+                float var8 = 0.0078125F;
+                GlStateManager.scalef(var8, var8, var8);
+                GlStateManager.translatef(-64.0F, -64.0F, 0.0F);
+                SavedMapData var9 = Items.FILLED_MAP.getSavedMapData(var3.getItem(), var1.world);
+                GlStateManager.translatef(0.0F, 0.0F, -1.0F);
+                if (var9 != null) {
+                    this.minecraft.gameRenderer.getMapRenderer().draw(var9, true);
                 }
             } else {
                 TextureAtlasSprite var12 = null;
@@ -115,9 +117,9 @@ public class ItemFrameRenderer extends EntityRenderer {
                     }
                 }
 
-                GL11.glScalef(0.5F, 0.5F, 0.5F);
+                GlStateManager.scalef(0.5F, 0.5F, 0.5F);
                 if (!this.itemRenderer.isGui3d(var3.getItem())) {
-                    GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
+                    GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
                 }
 
                 this.itemRenderer.renderItemInHand(var3.getItem());
@@ -127,7 +129,7 @@ public class ItemFrameRenderer extends EntityRenderer {
             }
 
             GlStateManager.enableLighting();
-            GL11.glPopMatrix();
+            GlStateManager.popMatrix();
         }
     }
 
@@ -141,34 +143,35 @@ public class ItemFrameRenderer extends EntityRenderer {
                 String var13 = var1.getDisplayItem().getHoverName();
                 if (var1.isSneaking()) {
                     TextRenderer var14 = this.getTextRenderer();
-                    GL11.glPushMatrix();
-                    GL11.glTranslatef((float)var2 + 0.0F, (float)var4 + var1.height + 0.5F, (float)var6);
+                    GlStateManager.pushMatrix();
+                    GlStateManager.translatef((float)var2 + 0.0F, (float)var4 + var1.height + 0.5F, (float)var6);
                     GL11.glNormal3f(0.0F, 1.0F, 0.0F);
-                    GL11.glRotatef(-this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
-                    GL11.glRotatef(this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
-                    GL11.glScalef(-var9, -var9, var9);
+                    GlStateManager.rotatef(-this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
+                    GlStateManager.rotatef(this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
+                    GlStateManager.scalef(-var9, -var9, var9);
                     GlStateManager.disableLighting();
-                    GL11.glTranslatef(0.0F, 0.25F / var9, 0.0F);
+                    GlStateManager.translatef(0.0F, 0.25F / var9, 0.0F);
                     GlStateManager.depthMask(false);
                     GlStateManager.enableBlend();
                     GlStateManager.blendFunc(770, 771);
                     Tesselator var15 = Tesselator.getInstance();
+                    BufferBuilder var16 = var15.getBuffer();
                     GlStateManager.disableTexture();
-                    var15.begin();
-                    int var16 = var14.getWidth(var13) / 2;
-                    var15.color(0.0F, 0.0F, 0.0F, 0.25F);
-                    var15.vertex(-var16 - 1, -1.0, 0.0);
-                    var15.vertex(-var16 - 1, 8.0, 0.0);
-                    var15.vertex(var16 + 1, 8.0, 0.0);
-                    var15.vertex(var16 + 1, -1.0, 0.0);
+                    var16.begin();
+                    int var17 = var14.getWidth(var13) / 2;
+                    var16.color(0.0F, 0.0F, 0.0F, 0.25F);
+                    var16.vertex(-var17 - 1, -1.0, 0.0);
+                    var16.vertex(-var17 - 1, 8.0, 0.0);
+                    var16.vertex(var17 + 1, 8.0, 0.0);
+                    var16.vertex(var17 + 1, -1.0, 0.0);
                     var15.end();
                     GlStateManager.enableTexture();
                     GlStateManager.depthMask(true);
                     var14.draw(var13, -var14.getWidth(var13) / 2, 0, 553648127);
                     GlStateManager.enableLighting();
                     GlStateManager.disableBlend();
-                    GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-                    GL11.glPopMatrix();
+                    GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+                    GlStateManager.popMatrix();
                 } else {
                     this.renderNameTag(var1, var13, var2, var4, var6, 64);
                 }

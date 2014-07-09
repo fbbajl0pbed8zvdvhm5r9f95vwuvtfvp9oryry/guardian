@@ -4,9 +4,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.layer.SlimeOuterLayer;
 import net.minecraft.client.render.model.Model;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.living.mob.monster.SlimeEntity;
 import net.minecraft.resource.Identifier;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class SlimeRenderer extends MobRenderer {
@@ -26,7 +26,7 @@ public class SlimeRenderer extends MobRenderer {
         float var3 = var1.getSize();
         float var4 = (var1.lastStretch + (var1.stretch - var1.lastStretch) * var2) / (var3 * 0.5F + 1.0F);
         float var5 = 1.0F / (var4 + 1.0F);
-        GL11.glScalef(var5 * var3, 1.0F / var5 * var3, var5 * var3);
+        GlStateManager.scalef(var5 * var3, 1.0F / var5 * var3, var5 * var3);
     }
 
     protected Identifier getTextureLocation(SlimeEntity var1) {

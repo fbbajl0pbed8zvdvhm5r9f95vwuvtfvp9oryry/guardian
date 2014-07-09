@@ -1,9 +1,5 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.IOException;
-import java.util.zip.DataFormatException;
-import java.util.zip.Deflater;
-import java.util.zip.Inflater;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
@@ -16,12 +12,8 @@ import net.minecraft.world.chunk.WorldChunkSection;
 public class WorldChunkS2CPacket implements Packet {
     private int chunkX;
     private int chunkZ;
-    private int sectionsWithData;
-    private byte[] compressedData;
-    private byte[] data;
+    private WorldChunkS2CPacket__ChunkData data;
     private boolean full;
-    private int compressedSize;
-    private static byte[] buffer = new byte[196864];
 
     public WorldChunkS2CPacket() {
     }
@@ -30,23 +22,7 @@ public class WorldChunkS2CPacket implements Packet {
         this.chunkX = var1.chunkX;
         this.chunkZ = var1.chunkZ;
         this.full = var2;
-        WorldChunkS2CPacket__ChunkData var4 = writeChunkData(var1, var2, var3);
-        Deflater var5 = new Deflater(-1);
-        this.sectionsWithData = var4.sections;
-
-        try {
-            this.data = var4.bytes;
-            var5.setInput(var4.bytes, 0, var4.bytes.length);
-            var5.finish();
-            this.compressedData = new byte[var4.bytes.length];
-            this.compressedSize = var5.deflate(this.compressedData);
-        } finally {
-            var5.end();
-        }
-    }
-
-    public static int getFullChunkDataSize() {
-        return 196864;
+        this.data = writeChunkData(var1, var2, var3);
     }
 
     @Override
@@ -54,35 +30,9 @@ public class WorldChunkS2CPacket implements Packet {
         this.chunkX = var1.readInt();
         this.chunkZ = var1.readInt();
         this.full = var1.readBoolean();
-        this.sectionsWithData = var1.readShort();
-        this.compressedSize = var1.readInt();
-        if (buffer.length < this.compressedSize) {
-            buffer = new byte[this.compressedSize];
-        }
-
-        var1.readBytes(buffer, 0, this.compressedSize);
-        int var2 = 0;
-
-        for (int var3 = 0; var3 < 16; var3++) {
-            var2 += this.sectionsWithData >> var3 & 1;
-        }
-
-        int var15 = var2 * 8192;
-        int var4 = var2 * 4096 / 2;
-        int var5 = var2 * 4096 / 2;
-        short var6 = 256;
-        int var7 = var15 + var4 + var5 + var6;
-        this.data = new byte[var7];
-        Inflater var8 = new Inflater();
-        var8.setInput(buffer, 0, this.compressedSize);
-
-        try {
-            var8.inflate(this.data);
-        } catch (DataFormatException var13) {
-            throw new IOException("Bad compressed data format");
-        } finally {
-            var8.end();
-        }
+        this.data = new WorldChunkS2CPacket__ChunkData();
+        this.data.sections = var1.readShort();
+        this.data.bytes = var1.readByteArray();
     }
 
     @Override
@@ -90,9 +40,8 @@ public class WorldChunkS2CPacket implements Packet {
         var1.writeInt(this.chunkX);
         var1.writeInt(this.chunkZ);
         var1.writeBoolean(this.full);
-        var1.writeShort((short)(this.sectionsWithData & 65535));
-        var1.writeInt(this.compressedSize);
-        var1.writeBytes(this.compressedData, 0, this.compressedSize);
+        var1.writeShort((short)(this.data.sections & 65535));
+        var1.writeByteArray(this.data.bytes);
     }
 
     public void handle(ClientPlayPacketHandler var1) {
@@ -101,59 +50,66 @@ public class WorldChunkS2CPacket implements Packet {
 
     @Environment(EnvType.CLIENT)
     public byte[] getChunkData() {
-        return this.data;
+        return this.data.bytes;
+    }
+
+    protected static int findBufferSize(int var0, boolean var1, boolean var2) {
+        int var3 = var0 * 8192;
+        int var4 = var0 * 4096 / 2;
+        int var5 = var1 ? var0 * 4096 / 2 : 0;
+        int var6 = var2 ? 256 : 0;
+        return var3 + var4 + var5 + var6;
     }
 
     public static WorldChunkS2CPacket__ChunkData writeChunkData(WorldChunk var0, boolean var1, int var2) {
-        int var3 = 0;
-        WorldChunkSection[] var4 = var0.getSections();
-        WorldChunkS2CPacket__ChunkData var5 = new WorldChunkS2CPacket__ChunkData();
-        byte[] var6 = buffer;
+        WorldChunkSection[] var3 = var0.getSections();
+        WorldChunkS2CPacket__ChunkData var4 = new WorldChunkS2CPacket__ChunkData();
 
-        for (int var7 = 0; var7 < var4.length; var7++) {
-            if (var4[var7] != null && (!var1 || !var4[var7].isEmpty()) && (var2 & 1 << var7) != 0) {
-                var5.sections |= 1 << var7;
+        for (int var5 = 0; var5 < var3.length; var5++) {
+            if (var3[var5] != null && (!var1 || !var3[var5].isEmpty()) && (var2 & 1 << var5) != 0) {
+                var4.sections |= 1 << var5;
             }
         }
 
-        for (int var14 = 0; var14 < var4.length; var14++) {
-            if (var4[var14] != null && (!var1 || !var4[var14].isEmpty()) && (var2 & 1 << var14) != 0) {
-                char[] var8 = var4[var14].getBlockStates();
+        var4.bytes = new byte[findBufferSize(Integer.bitCount(var4.sections), true, var1)];
+        int var12 = 0;
 
-                for (char var12 : var8) {
-                    var6[var3++] = (byte)(var12 & 0xFF);
-                    var6[var3++] = (byte)(var12 >> '\b' & 0xFF);
+        for (int var6 = 0; var6 < var3.length; var6++) {
+            if (var3[var6] != null && (!var1 || !var3[var6].isEmpty()) && (var2 & 1 << var6) != 0) {
+                char[] var7 = var3[var6].getBlockStates();
+
+                for (char var11 : var7) {
+                    var4.bytes[var12++] = (byte)(var11 & 0xFF);
+                    var4.bytes[var12++] = (byte)(var11 >> '\b' & 0xFF);
                 }
             }
         }
 
-        for (int var15 = 0; var15 < var4.length; var15++) {
-            if (var4[var15] != null && (!var1 || !var4[var15].isEmpty()) && (var2 & 1 << var15) != 0) {
-                ChunkNibbleStorage var18 = var4[var15].getBlockLightStorage();
-                System.arraycopy(var18.getData(), 0, var6, var3, var18.getData().length);
-                var3 += var18.getData().length;
+        for (int var15 = 0; var15 < var3.length; var15++) {
+            if (var3[var15] != null && (!var1 || !var3[var15].isEmpty()) && (var2 & 1 << var15) != 0) {
+                ChunkNibbleStorage var18 = var3[var15].getBlockLightStorage();
+                System.arraycopy(var18.getData(), 0, var4.bytes, var12, var18.getData().length);
+                var12 += var18.getData().length;
             }
         }
 
         if (!var0.getWorld().dimension.hasNoSky()) {
-            for (int var16 = 0; var16 < var4.length; var16++) {
-                if (var4[var16] != null && (!var1 || !var4[var16].isEmpty()) && (var2 & 1 << var16) != 0) {
-                    ChunkNibbleStorage var19 = var4[var16].getSkyLightStorage();
-                    System.arraycopy(var19.getData(), 0, var6, var3, var19.getData().length);
-                    var3 += var19.getData().length;
+            for (int var16 = 0; var16 < var3.length; var16++) {
+                if (var3[var16] != null && (!var1 || !var3[var16].isEmpty()) && (var2 & 1 << var16) != 0) {
+                    ChunkNibbleStorage var19 = var3[var16].getSkyLightStorage();
+                    System.arraycopy(var19.getData(), 0, var4.bytes, var12, var19.getData().length);
+                    var12 += var19.getData().length;
                 }
             }
         }
 
         if (var1) {
             byte[] var17 = var0.getBiomes();
-            System.arraycopy(var17, 0, var6, var3, var17.length);
-            var3 += var17.length;
+            System.arraycopy(var17, 0, var4.bytes, var12, var17.length);
+            var12 += var17.length;
         }
 
-        var5.bytes = new byte[var3];
-        System.arraycopy(var6, 0, var5.bytes, 0, var3);
-        return var5;
+        return var4;
     }
 
     @Environment(EnvType.CLIENT)
@@ -168,7 +124,7 @@ public class WorldChunkS2CPacket implements Packet {
 
     @Environment(EnvType.CLIENT)
     public int getSections() {
-        return this.sectionsWithData;
+        return this.data.sections;
     }
 
     @Environment(EnvType.CLIENT)

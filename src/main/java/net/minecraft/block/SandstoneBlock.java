@@ -20,6 +20,12 @@ public class SandstoneBlock extends Block {
     }
 
     @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(TYPE, SandstoneBlock__Type.DEFAULT);
+    }
+
+    @Override
     public int getDropItemMetadata(BlockState var1) {
         return ((SandstoneBlock__Type)var1.get(TYPE)).getId();
     }

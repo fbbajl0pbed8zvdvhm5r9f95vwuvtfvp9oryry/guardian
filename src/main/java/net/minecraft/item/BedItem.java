@@ -1,6 +1,10 @@
 package net.minecraft.item;
 
+import net.minecraft.block.BedBlock;
+import net.minecraft.block.BedBlock__Part;
+import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -22,18 +26,29 @@ public class BedItem extends Item {
             return false;
         }
 
-        var4 = var4.up();
-        int var9 = MathHelper.floor(var2.yaw * 4.0F / 360.0F + 0.5) & 3;
-        Direction var10 = Direction.byIdHorizontal(var9);
-        BlockPos var11 = var4.offset(var10);
-        if (!var2.canUseItemOn(var4, var5, var1) || !var2.canUseItemOn(var11, var5, var1)) {
+        BlockState var9 = var3.getBlockState(var4);
+        Block var10 = var9.getBlock();
+        boolean var11 = var10.canBeReplaced(var3, var4);
+        if (!var11) {
+            var4 = var4.up();
+        }
+
+        int var12 = MathHelper.floor(var2.yaw * 4.0F / 360.0F + 0.5) & 3;
+        Direction var13 = Direction.byIdHorizontal(var12);
+        BlockPos var14 = var4.offset(var13);
+        boolean var15 = var10.canBeReplaced(var3, var14);
+        boolean var16 = var3.isAir(var4) || var11;
+        boolean var17 = var3.isAir(var14) || var15;
+        if (!var2.canUseItemOn(var4, var5, var1) || !var2.canUseItemOn(var14, var5, var1)) {
             return false;
         }
 
-        if (var3.isAir(var4) && var3.isAir(var11) && World.hasSolidTop(var3, var4.down()) && World.hasSolidTop(var3, var11.down())) {
-            int var12 = var10.getIdHorizontal();
-            if (var3.setBlockWithMetadata(var4, Blocks.BED, var12, 3)) {
-                var3.setBlockWithMetadata(var11, Blocks.BED, var12 | 8, 3);
+        if (var16 && var17 && World.hasSolidTop(var3, var4.down()) && World.hasSolidTop(var3, var14.down())) {
+            int var18 = var13.getIdHorizontal();
+            BlockState var19 = Blocks.BED.defaultState().set(BedBlock.OCCUPIED, false).set(BedBlock.FACING, var13).set(BedBlock.PART, BedBlock__Part.FOOT);
+            if (var3.setBlockState(var4, var19, 3)) {
+                BlockState var20 = var19.set(BedBlock.PART, BedBlock__Part.HEAD);
+                var3.setBlockState(var14, var20, 3);
             }
 
             var1.size--;

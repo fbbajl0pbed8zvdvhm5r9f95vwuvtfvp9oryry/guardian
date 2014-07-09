@@ -21,11 +21,17 @@ import net.minecraft.util.math.Direction__Axis;
 import net.minecraft.world.World;
 
 public class SpongeBlock extends Block {
-    private static final BooleanProperty WET = BooleanProperty.of("wet");
+    public static final BooleanProperty WET = BooleanProperty.of("wet");
 
     protected SpongeBlock() {
         super(Material.SPONGE);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+    }
+
+    @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(WET, false);
     }
 
     @Override

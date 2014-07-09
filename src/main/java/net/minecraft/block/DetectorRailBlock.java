@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import com.google.common.base.Predicate;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.state.BlockState;
@@ -20,12 +21,18 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class DetectorRailBlock extends AbstractRailBlock {
-    protected static final EnumProperty SHAPE = EnumProperty.of("shape", AbstractRailBlock__Shape.class, new DetectorRailBlock__7959686());
-    private static final BooleanProperty POWERED = BooleanProperty.of("powered");
+    public static final EnumProperty SHAPE = EnumProperty.of("shape", AbstractRailBlock__Shape.class, new DetectorRailBlock__7959686());
+    public static final BooleanProperty POWERED = BooleanProperty.of("powered");
 
     public DetectorRailBlock() {
         super(true);
         this.setTicksRandomly(true);
+    }
+
+    @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(POWERED, false).set(SHAPE, AbstractRailBlock__Shape.NORTH_SOUTH);
     }
 
     @Override
@@ -53,10 +60,8 @@ public class DetectorRailBlock extends AbstractRailBlock {
 
     @Override
     public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        if (!var1.isClient) {
-            if ((Boolean)var3.get(POWERED)) {
-                this.updateOutputState(var1, var2, var3);
-            }
+        if (!var1.isClient && (Boolean)var3.get(POWERED)) {
+            this.updateOutputState(var1, var2, var3);
         }
     }
 
@@ -77,12 +82,8 @@ public class DetectorRailBlock extends AbstractRailBlock {
     private void updateOutputState(World var1, BlockPos var2, BlockState var3) {
         boolean var4 = (Boolean)var3.get(POWERED);
         boolean var5 = false;
-        float var6 = 0.125F;
-        List var7 = var1.getEntitiesOfType(
-            MinecartEntity.class,
-            new Box(var2.getX() + var6, var2.getY(), var2.getZ() + var6, var2.getX() + 1 - var6, var2.getY() + 1 - var6, var2.getZ() + 1 - var6)
-        );
-        if (!var7.isEmpty()) {
+        List var6 = this.getMinecarts(var1, var2, MinecartEntity.class);
+        if (!var6.isEmpty()) {
             var5 = true;
         }
 
@@ -125,27 +126,29 @@ public class DetectorRailBlock extends AbstractRailBlock {
 
     @Override
     public int getAnalogSignal(World var1, BlockPos var2) {
-        if ((var1.getBlockMetadata(var2) & 8) > 0) {
-            float var3 = 0.125F;
-            List var4 = var1.getEntitiesOfType(
-                CommandBlockMinecartEntity.class,
-                new Box(var2.getX() + var3, var2.getY(), var2.getZ() + var3, var2.getX() + 1 - var3, var2.getY() + 1 - var3, var2.getZ() + 1 - var3)
-            );
-            if (var4.size() > 0) {
-                return ((CommandBlockMinecartEntity)var4.get(0)).getCommandExecutor().getSuccessCount();
+        if ((Boolean)var1.getBlockState(var2).get(POWERED)) {
+            List var3 = this.getMinecarts(var1, var2, CommandBlockMinecartEntity.class);
+            if (!var3.isEmpty()) {
+                return ((CommandBlockMinecartEntity)var3.get(0)).getCommandExecutor().getSuccessCount();
             }
 
-            List var5 = var1.getEntitiesOfType(
-                MinecartEntity.class,
-                new Box(var2.getX() + var3, var2.getY(), var2.getZ() + var3, var2.getX() + 1 - var3, var2.getY() + 1 - var3, var2.getZ() + 1 - var3),
-                EntityFilter.INVENTORY
-            );
-            if (var5.size() > 0) {
-                return InventoryMenu.getAnalogSignal((Inventory)var5.get(0));
+            List var4 = this.getMinecarts(var1, var2, MinecartEntity.class, EntityFilter.INVENTORY);
+            if (!var4.isEmpty()) {
+                return InventoryMenu.getAnalogSignal((Inventory)var4.get(0));
             }
         }
 
         return 0;
+    }
+
+    protected List getMinecarts(World var1, BlockPos var2, Class var3, Predicate... var4) {
+        Box var5 = this.getBoundsForMinecarts(var2);
+        return var4.length != 1 ? var1.getEntitiesOfType(var3, var5) : var1.getEntitiesOfType(var3, var5, var4[0]);
+    }
+
+    private Box getBoundsForMinecarts(BlockPos var1) {
+        float var2 = 0.2F;
+        return new Box(var1.getX() + 0.2F, var1.getY(), var1.getZ() + 0.2F, var1.getX() + 1 - 0.2F, var1.getY() + 1 - 0.2F, var1.getZ() + 1 - 0.2F);
     }
 
     @Override

@@ -78,6 +78,7 @@ import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureManager;
+import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.RenderChunk;
 import net.minecraft.client.render.world.WorldRenderer;
@@ -398,18 +399,19 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.logGlError("Pre startup");
         GlStateManager.enableTexture();
         GlStateManager.shadeModel(7425);
-        GL11.glClearDepth(1.0);
+        GlStateManager.clearDepth(1.0);
         GlStateManager.enableDepthTest();
         GlStateManager.depthFunc(515);
         GlStateManager.enableAlphaTest();
         GlStateManager.alphaFunc(516, 0.1F);
         GlStateManager.cullFace(1029);
-        GL11.glMatrixMode(5889);
-        GL11.glLoadIdentity();
-        GL11.glMatrixMode(5888);
+        GlStateManager.matrixMode(5889);
+        GlStateManager.loadIdentity();
+        GlStateManager.matrixMode(5888);
         this.logGlError("Startup");
         this.blocksAtlas = new TextureAtlas("textures");
         this.blocksAtlas.setMaxMipLevel(this.options.mipmapLevels);
+        this.blocksAtlas.setFilter(false, this.options.mipmapLevels > 0);
         this.textureManager.register(TextureAtlas.BLOCKS_LOCATION, this.blocksAtlas);
         this.modelManager = new ModelManager(this.blocksAtlas);
         this.resourceManager.addListener(this.modelManager);
@@ -419,12 +421,12 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.resourceManager.addListener(this.itemRenderer);
         this.gameRenderer = new GameRenderer(this, this.resourceManager);
         this.resourceManager.addListener(this.gameRenderer);
-        this.blockRenderer = new BlockRenderDispatcher(this.modelManager.getModelShaper());
+        this.blockRenderer = new BlockRenderDispatcher(this.modelManager.getModelShaper(), this.options);
         this.resourceManager.addListener(this.blockRenderer);
         this.worldRenderer = new WorldRenderer(this);
         this.resourceManager.addListener(this.worldRenderer);
         this.toast = new ToastGui(this);
-        GL11.glViewport(0, 0, this.width, this.height);
+        GlStateManager.viewport(0, 0, this.width, this.height);
         this.particleManager = new ParticleManager(this.world, this.textureManager);
         this.logGlError("Post startup");
         this.gui = new GameGui(this);
@@ -470,7 +472,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 14w27b");
+        Display.setTitle("Minecraft 14w28a");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -648,12 +650,12 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         int var3 = var2.getScale();
         RenderTarget var4 = new RenderTarget(var2.getWidth() * var3, var2.getHeight() * var3, true);
         var4.bindWrite(false);
-        GL11.glMatrixMode(5889);
-        GL11.glLoadIdentity();
-        GL11.glOrtho(0.0, var2.getWidth(), var2.getHeight(), 0.0, 1000.0, 3000.0);
-        GL11.glMatrixMode(5888);
-        GL11.glLoadIdentity();
-        GL11.glTranslatef(0.0F, 0.0F, -2000.0F);
+        GlStateManager.matrixMode(5889);
+        GlStateManager.loadIdentity();
+        GlStateManager.ortho(0.0, var2.getWidth(), var2.getHeight(), 0.0, 1000.0, 3000.0);
+        GlStateManager.matrixMode(5888);
+        GlStateManager.loadIdentity();
+        GlStateManager.translatef(0.0F, 0.0F, -2000.0F);
         GlStateManager.disableLighting();
         GlStateManager.disableFog();
         GlStateManager.disableDepthTest();
@@ -664,25 +666,26 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             var5 = this.defaultResourcePack.getResource(MOJANG_LOGO_LOCATION);
             this.logoLocation = var1.register("logo", new DynamicTexture(ImageIO.read(var5)));
             var1.bind(this.logoLocation);
-        } catch (IOException var11) {
-            LOGGER.error("Unable to load logo: " + MOJANG_LOGO_LOCATION, var11);
+        } catch (IOException var12) {
+            LOGGER.error("Unable to load logo: " + MOJANG_LOGO_LOCATION, var12);
         } finally {
             IOUtils.closeQuietly(var5);
         }
 
         Tesselator var6 = Tesselator.getInstance();
-        var6.begin();
-        var6.color(16777215);
-        var6.vertex(0.0, this.height, 0.0, 0.0, 0.0);
-        var6.vertex(this.width, this.height, 0.0, 0.0, 0.0);
-        var6.vertex(this.width, 0.0, 0.0, 0.0, 0.0);
-        var6.vertex(0.0, 0.0, 0.0, 0.0, 0.0);
+        BufferBuilder var7 = var6.getBuffer();
+        var7.begin();
+        var7.color(16777215);
+        var7.vertex(0.0, this.height, 0.0, 0.0, 0.0);
+        var7.vertex(this.width, this.height, 0.0, 0.0, 0.0);
+        var7.vertex(this.width, 0.0, 0.0, 0.0, 0.0);
+        var7.vertex(0.0, 0.0, 0.0, 0.0, 0.0);
         var6.end();
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        var6.color(16777215);
-        short var7 = 256;
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        var7.color(16777215);
         short var8 = 256;
-        this.draw((var2.getWidth() - var7) / 2, (var2.getHeight() - var8) / 2, 0, 0, var7, var8);
+        short var9 = 256;
+        this.draw((var2.getWidth() - var8) / 2, (var2.getHeight() - var9) / 2, 0, 0, var8, var9);
         GlStateManager.disableLighting();
         GlStateManager.disableFog();
         var4.unbindWrite();
@@ -695,13 +698,13 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     public void draw(int var1, int var2, int var3, int var4, int var5, int var6) {
         float var7 = 0.00390625F;
         float var8 = 0.00390625F;
-        Tesselator var9 = Tesselator.getInstance();
+        BufferBuilder var9 = Tesselator.getInstance().getBuffer();
         var9.begin();
         var9.vertex(var1 + 0, var2 + var6, 0.0, (var3 + 0) * var7, (var4 + var6) * var8);
         var9.vertex(var1 + var5, var2 + var6, 0.0, (var3 + var5) * var7, (var4 + var6) * var8);
         var9.vertex(var1 + var5, var2 + 0, 0.0, (var3 + var5) * var7, (var4 + 0) * var8);
         var9.vertex(var1 + 0, var2 + 0, 0.0, (var3 + 0) * var7, (var4 + 0) * var8);
-        var9.end();
+        Tesselator.getInstance().end();
     }
 
     public WorldStorageSource getWorldStorageSource() {
@@ -809,8 +812,8 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.soundManager.updateListener(this.player, this.timer.partialTick);
         this.profiler.pop();
         this.profiler.push("render");
-        GL11.glPushMatrix();
-        GL11.glClear(16640);
+        GlStateManager.pushMatrix();
+        GlStateManager.clear(16640);
         this.renderTarget.bindWrite(true);
         this.profiler.push("display");
         GlStateManager.enableTexture();
@@ -844,13 +847,13 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
         this.toast.render();
         this.renderTarget.unbindWrite();
-        GL11.glPopMatrix();
-        GL11.glPushMatrix();
+        GlStateManager.popMatrix();
+        GlStateManager.pushMatrix();
         this.renderTarget.draw(this.width, this.height);
-        GL11.glPopMatrix();
-        GL11.glPushMatrix();
+        GlStateManager.popMatrix();
+        GlStateManager.pushMatrix();
         this.gameRenderer.renderStreamOverlay(this.timer.partialTick);
-        GL11.glPopMatrix();
+        GlStateManager.popMatrix();
         this.profiler.push("root");
         this.updateDisplay();
         Thread.yield();
@@ -957,105 +960,106 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         if (this.profiler.profiling) {
             List var3 = this.profiler.getResults(this.openProfilerSection);
             Profiler__Result var4 = (Profiler__Result)var3.remove(0);
-            GL11.glClear(256);
-            GL11.glMatrixMode(5889);
+            GlStateManager.clear(256);
+            GlStateManager.matrixMode(5889);
             GlStateManager.enableColorMaterial();
-            GL11.glLoadIdentity();
-            GL11.glOrtho(0.0, this.width, this.height, 0.0, 1000.0, 3000.0);
-            GL11.glMatrixMode(5888);
-            GL11.glLoadIdentity();
-            GL11.glTranslatef(0.0F, 0.0F, -2000.0F);
+            GlStateManager.loadIdentity();
+            GlStateManager.ortho(0.0, this.width, this.height, 0.0, 1000.0, 3000.0);
+            GlStateManager.matrixMode(5888);
+            GlStateManager.loadIdentity();
+            GlStateManager.translatef(0.0F, 0.0F, -2000.0F);
             GL11.glLineWidth(1.0F);
             GlStateManager.disableTexture();
             Tesselator var5 = Tesselator.getInstance();
-            short var6 = 160;
-            int var7 = this.width - var6 - 10;
-            int var8 = this.height - var6 * 2;
+            BufferBuilder var6 = var5.getBuffer();
+            short var7 = 160;
+            int var8 = this.width - var7 - 10;
+            int var9 = this.height - var7 * 2;
             GlStateManager.enableBlend();
-            var5.begin();
-            var5.color(0, 200);
-            var5.vertex(var7 - var6 * 1.1F, var8 - var6 * 0.6F - 16.0F, 0.0);
-            var5.vertex(var7 - var6 * 1.1F, var8 + var6 * 2, 0.0);
-            var5.vertex(var7 + var6 * 1.1F, var8 + var6 * 2, 0.0);
-            var5.vertex(var7 + var6 * 1.1F, var8 - var6 * 0.6F - 16.0F, 0.0);
+            var6.begin();
+            var6.color(0, 200);
+            var6.vertex(var8 - var7 * 1.1F, var9 - var7 * 0.6F - 16.0F, 0.0);
+            var6.vertex(var8 - var7 * 1.1F, var9 + var7 * 2, 0.0);
+            var6.vertex(var8 + var7 * 1.1F, var9 + var7 * 2, 0.0);
+            var6.vertex(var8 + var7 * 1.1F, var9 - var7 * 0.6F - 16.0F, 0.0);
             var5.end();
             GlStateManager.disableBlend();
-            double var9 = 0.0;
+            double var10 = 0.0;
 
-            for (int var11 = 0; var11 < var3.size(); var11++) {
-                Profiler__Result var12 = (Profiler__Result)var3.get(var11);
-                int var13 = MathHelper.floor(var12.percentageOfParent / 4.0) + 1;
-                var5.begin(6);
-                var5.color(var12.getColor());
-                var5.vertex(var7, var8, 0.0);
+            for (int var12 = 0; var12 < var3.size(); var12++) {
+                Profiler__Result var13 = (Profiler__Result)var3.get(var12);
+                int var14 = MathHelper.floor(var13.percentageOfParent / 4.0) + 1;
+                var6.begin(6);
+                var6.color(var13.getColor());
+                var6.vertex(var8, var9, 0.0);
 
-                for (int var14 = var13; var14 >= 0; var14--) {
-                    float var15 = (float)((var9 + var12.percentageOfParent * var14 / var13) * (float) Math.PI * 2.0 / 100.0);
-                    float var16 = MathHelper.sin(var15) * var6;
-                    float var17 = MathHelper.cos(var15) * var6 * 0.5F;
-                    var5.vertex(var7 + var16, var8 - var17, 0.0);
+                for (int var15 = var14; var15 >= 0; var15--) {
+                    float var16 = (float)((var10 + var13.percentageOfParent * var15 / var14) * (float) Math.PI * 2.0 / 100.0);
+                    float var17 = MathHelper.sin(var16) * var7;
+                    float var18 = MathHelper.cos(var16) * var7 * 0.5F;
+                    var6.vertex(var8 + var17, var9 - var18, 0.0);
                 }
 
                 var5.end();
-                var5.begin(5);
-                var5.color((var12.getColor() & 16711422) >> 1);
+                var6.begin(5);
+                var6.color((var13.getColor() & 16711422) >> 1);
 
-                for (int var25 = var13; var25 >= 0; var25--) {
-                    float var31 = (float)((var9 + var12.percentageOfParent * var25 / var13) * (float) Math.PI * 2.0 / 100.0);
-                    float var32 = MathHelper.sin(var31) * var6;
-                    float var33 = MathHelper.cos(var31) * var6 * 0.5F;
-                    var5.vertex(var7 + var32, var8 - var33, 0.0);
-                    var5.vertex(var7 + var32, var8 - var33 + 10.0F, 0.0);
+                for (int var26 = var14; var26 >= 0; var26--) {
+                    float var32 = (float)((var10 + var13.percentageOfParent * var26 / var14) * (float) Math.PI * 2.0 / 100.0);
+                    float var33 = MathHelper.sin(var32) * var7;
+                    float var34 = MathHelper.cos(var32) * var7 * 0.5F;
+                    var6.vertex(var8 + var33, var9 - var34, 0.0);
+                    var6.vertex(var8 + var33, var9 - var34 + 10.0F, 0.0);
                 }
 
                 var5.end();
-                var9 += var12.percentageOfParent;
+                var10 += var13.percentageOfParent;
             }
 
-            DecimalFormat var18 = new DecimalFormat("##0.00");
+            DecimalFormat var19 = new DecimalFormat("##0.00");
             GlStateManager.enableTexture();
-            String var19 = "";
+            String var20 = "";
             if (!var4.location.equals("unspecified")) {
-                var19 = var19 + "[0] ";
+                var20 = var20 + "[0] ";
             }
 
             if (var4.location.length() == 0) {
-                var19 = var19 + "ROOT ";
+                var20 = var20 + "ROOT ";
             } else {
-                var19 = var19 + var4.location + " ";
+                var20 = var20 + var4.location + " ";
             }
 
-            int var23 = 16777215;
-            this.textRenderer.drawWithShadow(var19, var7 - var6, var8 - var6 / 2 - 16, var23);
+            int var24 = 16777215;
+            this.textRenderer.drawWithShadow(var20, var8 - var7, var9 - var7 / 2 - 16, var24);
             this.textRenderer
                 .drawWithShadow(
-                    var19 = var18.format(var4.percentageOfTotal) + "%", var7 + var6 - this.textRenderer.getWidth(var19), var8 - var6 / 2 - 16, var23
+                    var20 = var19.format(var4.percentageOfTotal) + "%", var8 + var7 - this.textRenderer.getWidth(var20), var9 - var7 / 2 - 16, var24
                 );
 
-            for (int var22 = 0; var22 < var3.size(); var22++) {
-                Profiler__Result var24 = (Profiler__Result)var3.get(var22);
-                String var26 = "";
-                if (var24.location.equals("unspecified")) {
-                    var26 = var26 + "[?] ";
+            for (int var23 = 0; var23 < var3.size(); var23++) {
+                Profiler__Result var25 = (Profiler__Result)var3.get(var23);
+                String var27 = "";
+                if (var25.location.equals("unspecified")) {
+                    var27 = var27 + "[?] ";
                 } else {
-                    var26 = var26 + "[" + (var22 + 1) + "] ";
+                    var27 = var27 + "[" + (var23 + 1) + "] ";
                 }
 
-                var26 = var26 + var24.location;
-                this.textRenderer.drawWithShadow(var26, var7 - var6, var8 + var6 / 2 + var22 * 8 + 20, var24.getColor());
+                var27 = var27 + var25.location;
+                this.textRenderer.drawWithShadow(var27, var8 - var7, var9 + var7 / 2 + var23 * 8 + 20, var25.getColor());
                 this.textRenderer
                     .drawWithShadow(
-                        var26 = var18.format(var24.percentageOfParent) + "%",
-                        var7 + var6 - 50 - this.textRenderer.getWidth(var26),
-                        var8 + var6 / 2 + var22 * 8 + 20,
-                        var24.getColor()
+                        var27 = var19.format(var25.percentageOfParent) + "%",
+                        var8 + var7 - 50 - this.textRenderer.getWidth(var27),
+                        var9 + var7 / 2 + var23 * 8 + 20,
+                        var25.getColor()
                     );
                 this.textRenderer
                     .drawWithShadow(
-                        var26 = var18.format(var24.percentageOfTotal) + "%",
-                        var7 + var6 - this.textRenderer.getWidth(var26),
-                        var8 + var6 / 2 + var22 * 8 + 20,
-                        var24.getColor()
+                        var27 = var19.format(var25.percentageOfTotal) + "%",
+                        var8 + var7 - this.textRenderer.getWidth(var27),
+                        var9 + var7 / 2 + var23 * 8 + 20,
+                        var25.getColor()
                     );
             }
         }
@@ -1650,7 +1654,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress var11 = this.server.getConnection().bindLocal();
         Connection var12 = Connection.connectLocal(var11);
         var12.setListener(new ClientLoginNetworkHandler(var12, this, null));
-        var12.send(new HandshakeC2SPacket(26, var11.toString(), 0, NetworkProtocol.LOGIN));
+        var12.send(new HandshakeC2SPacket(27, var11.toString(), 0, NetworkProtocol.LOGIN));
         var12.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = var12;
     }

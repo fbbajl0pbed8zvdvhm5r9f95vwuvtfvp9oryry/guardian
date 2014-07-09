@@ -15,6 +15,12 @@ public class SandBlock extends FallingBlock {
     public static final EnumProperty VARIANT = EnumProperty.of("variant", SandBlock__Variant.class);
 
     @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(VARIANT, SandBlock__Variant.SAND);
+    }
+
+    @Override
     public int getDropItemMetadata(BlockState var1) {
         return ((SandBlock__Variant)var1.get(VARIANT)).getId();
     }

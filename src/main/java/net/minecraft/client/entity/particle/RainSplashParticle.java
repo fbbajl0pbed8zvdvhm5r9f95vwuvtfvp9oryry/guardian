@@ -2,8 +2,10 @@ package net.minecraft.client.entity.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
 import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -48,10 +50,20 @@ public class RainSplashParticle extends Particle {
         }
 
         BlockPos var1 = new BlockPos(this);
-        Material var2 = this.world.getBlockState(var1).getBlock().getMaterial();
-        if (var2.isLiquid() || var2.isSolid()) {
-            double var3 = MathHelper.floor(this.y) + 1 - LiquidBlock.getHeightLoss(this.world.getBlockMetadata(var1));
-            if (this.y < var3) {
+        BlockState var2 = this.world.getBlockState(var1);
+        Block var3 = var2.getBlock();
+        var3.updateShape(this.world, var1);
+        Material var4 = var2.getBlock().getMaterial();
+        if (var4.isLiquid() || var4.isSolid()) {
+            double var5 = 0.0;
+            if (var2.getBlock() instanceof LiquidBlock) {
+                var5 = 1.0F - LiquidBlock.getHeightLoss((Integer)var2.get(LiquidBlock.LEVEL));
+            } else {
+                var5 = var3.getMaxY();
+            }
+
+            double var7 = MathHelper.floor(this.y) + var5;
+            if (this.y < var7) {
                 this.remove();
             }
         }

@@ -93,8 +93,7 @@ public class ReplaceItemCommand extends AbstractCommand {
             try {
                 var9.setNbt(SnbtParser.parse(var10));
             } catch (NbtException var14) {
-                sendSuccess(var1, this, "commands.replaceitem.tagError", var14.getMessage());
-                return;
+                throw new CommandException("commands.replaceitem.tagError", var14.getMessage());
             }
         }
 
@@ -107,7 +106,7 @@ public class ReplaceItemCommand extends AbstractCommand {
             World var11 = var1.getCommandSourceWorld();
             BlockEntity var12 = var11.getBlockEntity(var18);
             if (var12 == null || !(var12 instanceof Inventory)) {
-                throw new IncorrectUsageException("commands.replaceitem.noContainer", var18.getX(), var18.getY(), var18.getZ());
+                throw new CommandException("commands.replaceitem.noContainer", var18.getX(), var18.getY(), var18.getZ());
             }
 
             Inventory var13 = (Inventory)var12;
@@ -117,7 +116,7 @@ public class ReplaceItemCommand extends AbstractCommand {
         } else {
             Entity var19 = parseEntity(var1, var2[1]);
             if (!var19.replaceItem(var5, var9)) {
-                throw new IncorrectUsageException("commands.replaceitem.failed", var5, var7, var9 == null ? "Air" : var9.getDisplayName());
+                throw new CommandException("commands.replaceitem.failed", var5, var7, var9 == null ? "Air" : var9.getDisplayName());
             }
         }
 

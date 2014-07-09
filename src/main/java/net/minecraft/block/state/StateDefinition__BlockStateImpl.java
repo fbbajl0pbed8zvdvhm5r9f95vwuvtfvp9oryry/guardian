@@ -3,9 +3,10 @@ package net.minecraft.block.state;
 import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableTable;
-import com.google.common.collect.Table;
+import com.google.common.collect.Maps;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.property.Property;
@@ -13,11 +14,11 @@ import net.minecraft.block.state.property.Property;
 class StateDefinition__BlockStateImpl extends AbstractBlockState {
     private final Block block;
     private final ImmutableMap values;
-    private Table neighbors = HashBasedTable.create();
+    private ImmutableTable neighbors;
 
-    private StateDefinition__BlockStateImpl(Block var1, Map var2) {
+    private StateDefinition__BlockStateImpl(Block var1, ImmutableMap var2) {
         this.block = var1;
-        this.values = ImmutableMap.copyOf(var2);
+        this.values = var2;
     }
 
     @Override
@@ -57,14 +58,6 @@ class StateDefinition__BlockStateImpl extends AbstractBlockState {
         return this.block;
     }
 
-    private void addNeighbor(Property var1, Comparable var2, BlockState var3) {
-        this.neighbors.put(var1, var2, var3);
-    }
-
-    private void lockNeighbors() {
-        this.neighbors = ImmutableTable.copyOf(this.neighbors);
-    }
-
     @Override
     public boolean equals(Object var1) {
         if (this == var1) {
@@ -80,6 +73,30 @@ class StateDefinition__BlockStateImpl extends AbstractBlockState {
     @Override
     public int hashCode() {
         return this.values.hashCode();
+    }
+
+    public void findNeighbors(Map var1) {
+        if (this.neighbors != null) {
+            throw new IllegalStateException();
+        }
+
+        HashBasedTable var2 = HashBasedTable.create();
+
+        for (Property var4 : this.values.keySet()) {
+            for (Comparable var6 : var4.values()) {
+                if (var6 != this.values.get(var4)) {
+                    var2.put(var4, var6, var1.get(this.getNeighborValues(var4, var6)));
+                }
+            }
+        }
+
+        this.neighbors = ImmutableTable.copyOf(var2);
+    }
+
+    private Map getNeighborValues(Property var1, Comparable var2) {
+        HashMap var3 = Maps.newHashMap(this.values);
+        var3.put(var1, var2);
+        return var3;
     }
 }
 

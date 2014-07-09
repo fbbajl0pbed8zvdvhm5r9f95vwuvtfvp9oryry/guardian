@@ -18,8 +18,10 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.HopperBlock;
 import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.SlabBlock;
+import net.minecraft.block.SlabBlock__Half;
 import net.minecraft.block.SnowLayerBlock;
 import net.minecraft.block.StairsBlock;
+import net.minecraft.block.StairsBlock__Half;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
@@ -219,44 +221,6 @@ public abstract class World implements WorldView {
         return this.chunkSource.getChunk(var1, var2);
     }
 
-    public boolean setBlockWithMetadata(BlockPos var1, Block var2, int var3, int var4) {
-        if (!this.contains(var1)) {
-            return false;
-        }
-
-        if (!this.isClient && this.data.getGeneratorType() == WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
-            return false;
-        }
-
-        WorldChunk var5 = this.getChunk(var1);
-        Block var6 = Blocks.AIR;
-        if ((var4 & 1) != 0) {
-            var6 = var5.getBlock(var1);
-        }
-
-        boolean var7 = var5.setBlockWithMetadata(var1, var2, var3);
-        if (var2.getOpacity() != var6.getOpacity() || var2.getLight() != var6.getLight()) {
-            this.profiler.push("checkLight");
-            this.checkLight(var1);
-            this.profiler.pop();
-        }
-
-        if (var7) {
-            if ((var4 & 2) != 0 && (!this.isClient || (var4 & 4) == 0) && var5.isPopulated()) {
-                this.notifyBlockChanged(var1);
-            }
-
-            if (!this.isClient && (var4 & 1) != 0) {
-                this.onBlockChanged(var1, var6);
-                if (var2.isAnalogSignalSource()) {
-                    this.updateNeighborComparators(var1, var2);
-                }
-            }
-        }
-
-        return var7;
-    }
-
     public boolean setBlockState(BlockPos var1, BlockState var2, int var3) {
         if (!this.contains(var1)) {
             return false;
@@ -294,38 +258,27 @@ public abstract class World implements WorldView {
         return true;
     }
 
-    @Override
-    public int getBlockMetadata(BlockPos var1) {
-        if (!this.contains(var1)) {
-            return 0;
-        }
-
-        WorldChunk var2 = this.getChunk(var1);
-        return var2.getBlockMetadata(var1);
-    }
-
     public boolean removeBlock(BlockPos var1) {
-        return this.setBlockWithMetadata(var1, Blocks.AIR, 0, 3);
+        return this.setBlockState(var1, Blocks.AIR.defaultState(), 3);
     }
 
     public boolean breakBlock(BlockPos var1, boolean var2) {
-        Block var3 = this.getBlockState(var1).getBlock();
-        if (var3.getMaterial() == Material.AIR) {
+        BlockState var3 = this.getBlockState(var1);
+        Block var4 = var3.getBlock();
+        if (var4.getMaterial() == Material.AIR) {
             return false;
         }
 
-        int var4 = this.getBlockMetadata(var1);
-        BlockState var5 = var3.getStateFromMetadata(var4);
-        this.doEvent(2001, var1, Block.getId(var3) + (var4 << 12));
+        this.doEvent(2001, var1, Block.serialize(var3));
         if (var2) {
-            var3.dropItems(this, var1, var5, 0);
+            var4.dropItems(this, var1, var3, 0);
         }
 
-        return this.setBlockWithMetadata(var1, Blocks.AIR, 0, 3);
+        return this.setBlockState(var1, Blocks.AIR.defaultState(), 3);
     }
 
     public boolean setBlock(BlockPos var1, Block var2) {
-        return this.setBlockWithMetadata(var1, var2, 0, 3);
+        return this.setBlockState(var1, var2.defaultState());
     }
 
     public boolean setBlockState(BlockPos var1, BlockState var2) {
@@ -458,7 +411,7 @@ public abstract class World implements WorldView {
             var1 = new BlockPos(var1.getX(), 255, var1.getZ());
         }
 
-        return this.getChunk(var1).getLight(var1, this.ambientDarkness);
+        return this.getChunk(var1).getLight(var1, 0);
     }
 
     public int getRawBrightness(BlockPos var1) {
@@ -637,7 +590,7 @@ public abstract class World implements WorldView {
     @Override
     public BlockState getBlockState(BlockPos var1) {
         if (!this.contains(var1)) {
-            return Blocks.AIR.getStateFromMetadata(0);
+            return Blocks.AIR.defaultState();
         }
 
         WorldChunk var2 = this.getChunk(var1);
@@ -1516,12 +1469,13 @@ public abstract class World implements WorldView {
             for (int var13 = var6; var13 < var7; var13++) {
                 for (int var14 = var8; var14 < var9; var14++) {
                     BlockPos var15 = new BlockPos(var12, var13, var14);
-                    Block var16 = this.getBlockState(var15).getBlock();
-                    if (var16.getMaterial() == var2) {
-                        double var17 = var13 + 1 - LiquidBlock.getHeightLoss(this.getBlockMetadata(var15));
-                        if (var7 >= var17) {
+                    BlockState var16 = this.getBlockState(var15);
+                    Block var17 = var16.getBlock();
+                    if (var17.getMaterial() == var2) {
+                        double var18 = var13 + 1 - LiquidBlock.getHeightLoss((Integer)var16.get(LiquidBlock.LEVEL));
+                        if (var7 >= var18) {
                             var10 = true;
-                            var11 = var16.applyMaterialDrag(this, var15, var3, var11);
+                            var11 = var17.applyMaterialDrag(this, var15, var3, var11);
                         }
                     }
                 }
@@ -1530,10 +1484,10 @@ public abstract class World implements WorldView {
 
         if (var11.length() > 0.0 && var3.hasLiquidCollision()) {
             var11 = var11.normalize();
-            double var20 = 0.014;
-            var3.velocityX = var3.velocityX + var11.x * var20;
-            var3.velocityY = var3.velocityY + var11.y * var20;
-            var3.velocityZ = var3.velocityZ + var11.z * var20;
+            double var21 = 0.014;
+            var3.velocityX = var3.velocityX + var11.x * var21;
+            var3.velocityY = var3.velocityY + var11.y * var21;
+            var3.velocityZ = var3.velocityZ + var11.z * var21;
         }
 
         return var10;
@@ -1572,15 +1526,16 @@ public abstract class World implements WorldView {
             for (int var10 = var5; var10 < var6; var10++) {
                 for (int var11 = var7; var11 < var8; var11++) {
                     BlockPos var12 = new BlockPos(var9, var10, var11);
-                    Block var13 = this.getBlockState(var12).getBlock();
-                    if (var13.getMaterial() == var2) {
-                        int var14 = this.getBlockMetadata(var12);
-                        double var15 = var10 + 1;
-                        if (var14 < 8) {
-                            var15 = var10 + 1 - var14 / 8.0;
+                    BlockState var13 = this.getBlockState(var12);
+                    Block var14 = var13.getBlock();
+                    if (var14.getMaterial() == var2) {
+                        int var15 = (Integer)var13.get(LiquidBlock.LEVEL);
+                        double var16 = var10 + 1;
+                        if (var15 < 8) {
+                            var16 = var10 + 1 - var15 / 8.0;
                         }
 
-                        if (var15 >= var1.minY) {
+                        if (var16 >= var1.minY) {
                             return true;
                         }
                     }
@@ -1734,18 +1689,18 @@ public abstract class World implements WorldView {
     }
 
     public static boolean hasSolidTop(WorldView var0, BlockPos var1) {
-        Block var2 = var0.getBlockState(var1).getBlock();
-        int var3 = var0.getBlockMetadata(var1);
-        if (var2.getMaterial().isSolidBlocking() && var2.isCube()) {
+        BlockState var2 = var0.getBlockState(var1);
+        Block var3 = var2.getBlock();
+        if (var3.getMaterial().isSolidBlocking() && var3.isCube()) {
             return true;
-        } else if (var2 instanceof StairsBlock) {
-            return (var3 & 4) == 4;
-        } else if (var2 instanceof SlabBlock) {
-            return (var3 & 8) == 8;
-        } else if (var2 instanceof HopperBlock) {
+        } else if (var3 instanceof StairsBlock) {
+            return var2.get(StairsBlock.HALF) == StairsBlock__Half.TOP;
+        } else if (var3 instanceof SlabBlock) {
+            return var2.get(SlabBlock.HALF) == SlabBlock__Half.TOP;
+        } else if (var3 instanceof HopperBlock) {
             return true;
         } else {
-            return var2 instanceof SnowLayerBlock ? (var3 & 7) == 7 : false;
+            return var3 instanceof SnowLayerBlock ? (Integer)var2.get(SnowLayerBlock.LAYERS) == 7 : false;
         }
     }
 
@@ -1934,14 +1889,15 @@ public abstract class World implements WorldView {
         }
 
         if (var1.getY() >= 0 && var1.getY() < 256 && this.getLight(LightType.BLOCK, var1) < 10) {
-            Block var5 = this.getBlockState(var1).getBlock();
-            if ((var5 == Blocks.WATER || var5 == Blocks.FLOWING_WATER) && this.getBlockMetadata(var1) == 0) {
+            BlockState var5 = this.getBlockState(var1);
+            Block var6 = var5.getBlock();
+            if ((var6 == Blocks.WATER || var6 == Blocks.FLOWING_WATER) && (Integer)var5.get(LiquidBlock.LEVEL) == 0) {
                 if (!var2) {
                     return true;
                 }
 
-                boolean var6 = this.isWater(var1.west()) && this.isWater(var1.east()) && this.isWater(var1.north()) && this.isWater(var1.south());
-                if (!var6) {
+                boolean var7 = this.isWater(var1.west()) && this.isWater(var1.east()) && this.isWater(var1.north()) && this.isWater(var1.south());
+                if (!var7) {
                     return true;
                 }
             }

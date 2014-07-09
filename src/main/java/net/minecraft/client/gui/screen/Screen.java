@@ -24,6 +24,7 @@ import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
+import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.Entities;
 import net.minecraft.item.ItemStack;
@@ -44,7 +45,6 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
-import org.lwjgl.opengl.GL11;
 import tv.twitch.chat.ChatUserInfo;
 
 @Environment(EnvType.CLIENT)
@@ -431,15 +431,16 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
         GlStateManager.disableLighting();
         GlStateManager.disableFog();
         Tesselator var2 = Tesselator.getInstance();
+        BufferBuilder var3 = var2.getBuffer();
         this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        float var3 = 32.0F;
-        var2.begin();
-        var2.color(4210752);
-        var2.vertex(0.0, this.height, 0.0, 0.0, this.height / var3 + var1);
-        var2.vertex(this.width, this.height, 0.0, this.width / var3, this.height / var3 + var1);
-        var2.vertex(this.width, 0.0, 0.0, this.width / var3, var1);
-        var2.vertex(0.0, 0.0, 0.0, 0.0, var1);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        float var4 = 32.0F;
+        var3.begin();
+        var3.color(4210752);
+        var3.vertex(0.0, this.height, 0.0, 0.0, this.height / var4 + var1);
+        var3.vertex(this.width, this.height, 0.0, this.width / var4, this.height / var4 + var1);
+        var3.vertex(this.width, 0.0, 0.0, this.width / var4, var1);
+        var3.vertex(0.0, 0.0, 0.0, 0.0, var1);
         var2.end();
     }
 

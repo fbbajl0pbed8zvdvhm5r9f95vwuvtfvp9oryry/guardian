@@ -20,6 +20,12 @@ public abstract class FlowerBlock extends PlantBlock {
     }
 
     @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(this.getTypeProperty(), this.getFlowerGroup() == FlowerBlock__Group.RED ? FlowerBlock__Type.POPPY : FlowerBlock__Type.DANDELION);
+    }
+
+    @Override
     public int getDropItemMetadata(BlockState var1) {
         return ((FlowerBlock__Type)var1.get(this.getTypeProperty())).getId();
     }

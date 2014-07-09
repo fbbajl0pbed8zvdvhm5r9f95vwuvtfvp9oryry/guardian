@@ -5,8 +5,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.render.entity.PlayerRenderer;
 import net.minecraft.client.render.model.PlayerModelPart;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.util.math.MathHelper;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class CapeLayer implements EntityRenderLayer {
@@ -18,10 +18,10 @@ public class CapeLayer implements EntityRenderLayer {
 
     public void render(ClientPlayerEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
         if (var1.hasInfo() && !var1.isInvisible() && var1.isModelPartVisible(PlayerModelPart.CAPE) && var1.getCapeTextureLocation() != null) {
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.parent.bindTexture(var1.getCapeTextureLocation());
-            GL11.glPushMatrix();
-            GL11.glTranslatef(0.0F, 0.0F, 0.125F);
+            GlStateManager.pushMatrix();
+            GlStateManager.translatef(0.0F, 0.0F, 0.125F);
             double var9 = var1.lastCapeX + (var1.capeX - var1.lastCapeX) * var4 - (var1.lastX + (var1.x - var1.lastX) * var4);
             double var11 = var1.lastCapeY + (var1.capeY - var1.lastCapeY) * var4 - (var1.lastY + (var1.y - var1.lastY) * var4);
             double var13 = var1.lastCapeZ + (var1.capeZ - var1.lastCapeZ) * var4 - (var1.lastZ + (var1.z - var1.lastZ) * var4);
@@ -42,12 +42,12 @@ public class CapeLayer implements EntityRenderLayer {
                 var20 += 25.0F;
             }
 
-            GL11.glRotatef(6.0F + var21 / 2.0F + var20, 1.0F, 0.0F, 0.0F);
-            GL11.glRotatef(var22 / 2.0F, 0.0F, 0.0F, 1.0F);
-            GL11.glRotatef(-var22 / 2.0F, 0.0F, 1.0F, 0.0F);
-            GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
+            GlStateManager.rotatef(6.0F + var21 / 2.0F + var20, 1.0F, 0.0F, 0.0F);
+            GlStateManager.rotatef(var22 / 2.0F, 0.0F, 0.0F, 1.0F);
+            GlStateManager.rotatef(-var22 / 2.0F, 0.0F, 1.0F, 0.0F);
+            GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
             this.parent.getModel().renderCape(0.0625F);
-            GL11.glPopMatrix();
+            GlStateManager.popMatrix();
         }
     }
 

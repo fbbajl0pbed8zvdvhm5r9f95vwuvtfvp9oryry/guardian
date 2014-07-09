@@ -33,9 +33,9 @@ public class BeaconBlock extends BlockWithBlockEntity {
             return true;
         }
 
-        BeaconBlockEntity var9 = (BeaconBlockEntity)var1.getBlockEntity(var2);
-        if (var9 != null) {
-            var4.openChestMenu(var9);
+        BlockEntity var9 = var1.getBlockEntity(var2);
+        if (var9 instanceof BeaconBlockEntity) {
+            var4.openChestMenu((BeaconBlockEntity)var9);
         }
 
         return true;
@@ -60,9 +60,9 @@ public class BeaconBlock extends BlockWithBlockEntity {
     public void onPlaced(World var1, BlockPos var2, BlockState var3, LivingEntity var4, ItemStack var5) {
         super.onPlaced(var1, var2, var3, var4, var5);
         if (var5.hasCustomHoverName()) {
-            BeaconBlockEntity var6 = (BeaconBlockEntity)var1.getBlockEntity(var2);
-            if (var6 != null) {
-                var6.setCustomName(var5.getHoverName());
+            BlockEntity var6 = var1.getBlockEntity(var2);
+            if (var6 instanceof BeaconBlockEntity) {
+                ((BeaconBlockEntity)var6).setCustomName(var5.getHoverName());
             }
         }
     }

@@ -5,5 +5,6 @@ import net.minecraft.entity.SpawnableEntity;
 
 public interface Monster extends SpawnableEntity {
     Predicate FILTER = new Monster__7127389();
+    Predicate VISIBLE_MONSTER_FILTER = new Monster__7618081();
 }
 

@@ -125,6 +125,7 @@ import net.minecraft.network.packet.s2c.play.CameraS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChatMessageS2CPacket;
 import net.minecraft.network.packet.s2c.play.CloseInventoryMenuS2CPacket;
 import net.minecraft.network.packet.s2c.play.CommandSuggestionsS2CPacket;
+import net.minecraft.network.packet.s2c.play.CompressionThresholdS2CPacket;
 import net.minecraft.network.packet.s2c.play.CustomPayloadS2CPacket;
 import net.minecraft.network.packet.s2c.play.DifficultyS2CPacket;
 import net.minecraft.network.packet.s2c.play.DisconnectS2CPacket;
@@ -320,7 +321,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         } else if (var1.getType() == 2) {
             var8 = new ItemEntity(this.world, var2, var4, var6);
         } else if (var1.getType() == 70) {
-            var8 = new FallingBlockEntity(this.world, var2, var4, var6, Block.byId(var1.getData() & 65535), var1.getData() >> 16);
+            var8 = new FallingBlockEntity(this.world, var2, var4, var6, Block.deserialize(var1.getData() & 65535));
             var1.setData(0);
         }
 
@@ -990,7 +991,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             this.world.updateChunk(var3, var4, true);
             this.world.clearBlockResets(var3 << 4, 0, var4 << 4, (var3 << 4) + 15, 256, (var4 << 4) + 15);
             WorldChunk var5 = this.world.getChunkAt(var3, var4);
-            var5.update(var1.getData(var2), var1.getSections()[var2], true);
+            var5.update(var1.getData(var2), var1.getSections(var2), true);
             this.world.notifyRegionChanged(var3 << 4, 0, var4 << 4, (var3 << 4) + 15, 256, (var4 << 4) + 15);
             if (!(this.world.dimension instanceof OverworldDimension)) {
                 var5.resetBorderLightChecks();
@@ -1057,7 +1058,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     public void handleMapData(MapDataS2CPacket var1) {
         PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         SavedMapData var2 = FilledMapItem.getMapData(var1.getId(), this.minecraft.world);
-        var2.update(var1.getData());
+        var1.apply(var2);
         this.minecraft.gameRenderer.getMapRenderer().updateTexture(var2);
     }
 
@@ -1179,6 +1180,11 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         }
 
         this.minecraft.gui.setTitles(var3, var4, var1.getFadeIn(), var1.getDuration(), var1.getFadeOut());
+    }
+
+    @Override
+    public void handleCompressionThreshold(CompressionThresholdS2CPacket var1) {
+        this.connection.setCompressionThreshold(var1.getCompressionThreshold());
     }
 
     @Override

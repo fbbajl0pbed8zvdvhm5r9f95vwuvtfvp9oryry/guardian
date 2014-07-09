@@ -4,9 +4,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.layer.WolfCollarLayer;
 import net.minecraft.client.render.model.Model;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.resource.Identifier;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class WolfRenderer extends MobRenderer {
@@ -26,7 +26,7 @@ public class WolfRenderer extends MobRenderer {
     public void render(WolfEntity var1, double var2, double var4, double var6, float var8, float var9) {
         if (var1.isWet()) {
             float var10 = var1.getBrightness(var9) * var1.getShakeProgress(var9);
-            GL11.glColor3f(var10, var10, var10);
+            GlStateManager.color3f(var10, var10, var10);
         }
 
         super.render(var1, var2, var4, var6, var8, var9);

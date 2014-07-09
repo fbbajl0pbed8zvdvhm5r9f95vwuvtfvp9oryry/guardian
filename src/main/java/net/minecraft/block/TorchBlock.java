@@ -20,12 +20,18 @@ import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
 public class TorchBlock extends Block {
-    protected static final DirectionProperty FACING = DirectionProperty.of("facing", new TorchBlock__0835395());
+    public static final DirectionProperty FACING = DirectionProperty.of("facing", new TorchBlock__0835395());
 
     protected TorchBlock() {
         super(Material.DECORATION);
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
+    }
+
+    @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(FACING, Direction.UP);
     }
 
     @Override
@@ -136,7 +142,7 @@ public class TorchBlock extends Block {
 
     @Override
     public HitResult rayTrace(World var1, BlockPos var2, Vec3d var3, Vec3d var4) {
-        Direction var5 = getFacing(var1.getBlockMetadata(var2) & 7);
+        Direction var5 = (Direction)var1.getBlockState(var2).get(FACING);
         float var6 = 0.15F;
         if (var5 == Direction.EAST) {
             this.setShape(0.0F, 0.2F, 0.5F - var6, var6 * 2.0F, 0.8F, 0.5F + var6);

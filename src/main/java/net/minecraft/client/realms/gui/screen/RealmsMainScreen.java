@@ -20,6 +20,7 @@ import net.minecraft.client.realms.RealmsServerPinger;
 import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.realms.dto.RealmsServerState;
 import net.minecraft.client.realms.task.RealmsServerLoginTask;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.resource.Identifier;
 import net.minecraft.unmapped.C_2804200;
@@ -28,7 +29,6 @@ import net.minecraft.util.math.MathHelper;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.input.Keyboard;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class RealmsMainScreen extends Screen {
@@ -232,7 +232,7 @@ public class RealmsMainScreen extends Screen {
 
     private RealmsServer getOwnWorld(long var1) {
         Session var3 = this.minecraft.getSession();
-        RealmsClient var4 = new RealmsClient(var3.getSessionId(), var3.getUsername(), "14w27b", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var4 = new RealmsClient(var3.getSessionId(), var3.getUsername(), "14w28a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             return var4.createServer(var1);
@@ -274,8 +274,8 @@ public class RealmsMainScreen extends Screen {
 
     private void m_6991322(int var1, int var2) {
         String var3 = I18n.translate("mco.selectServer.whatisrealms");
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glPushMatrix();
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.pushMatrix();
         int var4 = 3368635;
         int var5 = 7107012;
         int var6 = this.textRenderer.getWidth(var3) / 2;
@@ -285,8 +285,8 @@ public class RealmsMainScreen extends Screen {
         int var10 = var9 + var6 + 1;
         byte var11 = var8;
         int var12 = var11 + this.textRenderer.fontHeight;
-        GL11.glTranslatef(var9, var11, 0.0F);
-        GL11.glScalef(0.5F, 0.5F, 0.5F);
+        GlStateManager.translatef(var9, var11, 0.0F);
+        GlStateManager.scalef(0.5F, 0.5F, 0.5F);
         if (var9 <= var1 && var1 <= var10 && var11 <= var2 && var2 <= var12) {
             this.f_9179093 = true;
             this.drawString(this.textRenderer, var3, 0, 0, var5);
@@ -295,16 +295,16 @@ public class RealmsMainScreen extends Screen {
             this.drawString(this.textRenderer, var3, 0, 0, var4);
         }
 
-        GL11.glPopMatrix();
+        GlStateManager.popMatrix();
     }
 
     private void drawTexture(int var1, int var2) {
         this.minecraft.getTextureManager().bind(TITLE_LOCATION);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glPushMatrix();
-        GL11.glScalef(0.5F, 0.5F, 0.5F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.pushMatrix();
+        GlStateManager.scalef(0.5F, 0.5F, 0.5F);
         this.drawTexture(var1 * 2, var2 * 2, 0, 97, 200, 50);
-        GL11.glPopMatrix();
+        GlStateManager.popMatrix();
     }
 
     @Override
@@ -336,18 +336,18 @@ public class RealmsMainScreen extends Screen {
         int var3 = this.f_0024312;
         boolean var4 = this.clickedButton(var1, var2);
         this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glPushMatrix();
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.pushMatrix();
         this.drawTexture(this.width / 2 + 58, 12, var4 ? 166 : 182, 22, 16, 16);
-        GL11.glPopMatrix();
+        GlStateManager.popMatrix();
         if (var3 != 0) {
             int var5 = 198 + (Math.min(var3, 6) - 1) * 8;
             int var6 = (int)(Math.max(0.0F, Math.max(MathHelper.sin((10 + this.tick) * 0.57F), MathHelper.cos(this.tick * 0.35F))) * -6.0F);
             this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            GL11.glPushMatrix();
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.pushMatrix();
             this.drawTexture(this.width / 2 + 58 + 4, 16 + var6, var5, 22, 8, 8);
-            GL11.glPopMatrix();
+            GlStateManager.popMatrix();
         }
 
         if (var4) {
@@ -386,11 +386,11 @@ public class RealmsMainScreen extends Screen {
 
     private void renderServerExpiredPrompt(int var1, int var2, int var3, int var4) {
         this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glPushMatrix();
-        GL11.glScalef(0.5F, 0.5F, 0.5F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.pushMatrix();
+        GlStateManager.scalef(0.5F, 0.5F, 0.5F);
         this.drawTexture(var1 * 2, var2 * 2, 191, 0, 16, 15);
-        GL11.glPopMatrix();
+        GlStateManager.popMatrix();
         if (var3 >= var1 && var3 <= var1 + 9 && var4 >= var2 && var4 <= var2 + 9) {
             this.textPromptText = I18n.translate("mco.selectServer.expired");
         }
@@ -399,11 +399,11 @@ public class RealmsMainScreen extends Screen {
     private void renderServerExpiresSoonPrompt(int var1, int var2, int var3, int var4, int var5) {
         if (this.tick % 20 < 10) {
             this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            GL11.glPushMatrix();
-            GL11.glScalef(0.5F, 0.5F, 0.5F);
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.pushMatrix();
+            GlStateManager.scalef(0.5F, 0.5F, 0.5F);
             this.drawTexture(var1 * 2, var2 * 2, 207, 0, 16, 15);
-            GL11.glPopMatrix();
+            GlStateManager.popMatrix();
         }
 
         if (var3 >= var1 && var3 <= var1 + 9 && var4 >= var2 && var4 <= var2 + 9) {
@@ -419,11 +419,11 @@ public class RealmsMainScreen extends Screen {
 
     private void renderServerOpenPrompt(int var1, int var2, int var3, int var4) {
         this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glPushMatrix();
-        GL11.glScalef(0.5F, 0.5F, 0.5F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.pushMatrix();
+        GlStateManager.scalef(0.5F, 0.5F, 0.5F);
         this.drawTexture(var1 * 2, var2 * 2, 207, 0, 16, 15);
-        GL11.glPopMatrix();
+        GlStateManager.popMatrix();
         if (var3 >= var1 && var3 <= var1 + 9 && var4 >= var2 && var4 <= var2 + 9) {
             this.textPromptText = I18n.translate("mco.selectServer.open");
         }
@@ -431,11 +431,11 @@ public class RealmsMainScreen extends Screen {
 
     private void renderServerClosedPrompt(int var1, int var2, int var3, int var4) {
         this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glPushMatrix();
-        GL11.glScalef(0.5F, 0.5F, 0.5F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.pushMatrix();
+        GlStateManager.scalef(0.5F, 0.5F, 0.5F);
         this.drawTexture(var1 * 2, var2 * 2, 223, 0, 16, 15);
-        GL11.glPopMatrix();
+        GlStateManager.popMatrix();
         if (var3 >= var1 && var3 <= var1 + 9 && var4 >= var2 && var4 <= var2 + 9) {
             this.textPromptText = I18n.translate("mco.selectServer.closed");
         }
@@ -443,11 +443,11 @@ public class RealmsMainScreen extends Screen {
 
     private void renderServerLockedPrompt(int var1, int var2, int var3, int var4) {
         this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glPushMatrix();
-        GL11.glScalef(0.5F, 0.5F, 0.5F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.pushMatrix();
+        GlStateManager.scalef(0.5F, 0.5F, 0.5F);
         this.drawTexture(var1 * 2, var2 * 2, 223, 0, 16, 15);
-        GL11.glPopMatrix();
+        GlStateManager.popMatrix();
         if (var3 >= var1 && var3 <= var1 + 9 && var4 >= var2 && var4 <= var2 + 9) {
             this.textPromptText = I18n.translate("mco.selectServer.locked");
         }

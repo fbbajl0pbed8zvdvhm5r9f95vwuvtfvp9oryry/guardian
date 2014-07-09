@@ -6,7 +6,6 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.EntryListWidget__Entry;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.KeyBinding;
-import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.text.Formatting;
 
@@ -26,8 +25,8 @@ public class ControlsListWidget__KeyBindingEntry implements EntryListWidget__Ent
     }
 
     @Override
-    public void render(int var1, int var2, int var3, int var4, int var5, Tesselator var6, int var7, int var8, boolean var9) {
-        boolean var10 = ControlsListWidget.getParent(this.controlListWidget).selectedKeyBinding == this.keyBinding;
+    public void render(int var1, int var2, int var3, int var4, int var5, int var6, int var7, boolean var8) {
+        boolean var9 = ControlsListWidget.getParent(this.controlListWidget).selectedKeyBinding == this.keyBinding;
         ControlsListWidget.getMinecraftClient(this.controlListWidget)
             .textRenderer
             .draw(
@@ -39,27 +38,27 @@ public class ControlsListWidget__KeyBindingEntry implements EntryListWidget__Ent
         this.resetButton.x = var2 + 190;
         this.resetButton.y = var3;
         this.resetButton.active = this.keyBinding.getKeyCode() != this.keyBinding.getDefaultKeyCode();
-        this.resetButton.render(ControlsListWidget.getMinecraftClient(this.controlListWidget), var7, var8);
+        this.resetButton.render(ControlsListWidget.getMinecraftClient(this.controlListWidget), var6, var7);
         this.keyBindingButton.x = var2 + 105;
         this.keyBindingButton.y = var3;
         this.keyBindingButton.message = GameOptions.getKeyName(this.keyBinding.getKeyCode());
-        boolean var11 = false;
+        boolean var10 = false;
         if (this.keyBinding.getKeyCode() != 0) {
-            for (KeyBinding var15 : ControlsListWidget.getMinecraftClient(this.controlListWidget).options.keyBindings) {
-                if (var15 != this.keyBinding && var15.getKeyCode() == this.keyBinding.getKeyCode()) {
-                    var11 = true;
+            for (KeyBinding var14 : ControlsListWidget.getMinecraftClient(this.controlListWidget).options.keyBindings) {
+                if (var14 != this.keyBinding && var14.getKeyCode() == this.keyBinding.getKeyCode()) {
+                    var10 = true;
                     break;
                 }
             }
         }
 
-        if (var10) {
+        if (var9) {
             this.keyBindingButton.message = Formatting.WHITE + "> " + Formatting.YELLOW + this.keyBindingButton.message + Formatting.WHITE + " <";
-        } else if (var11) {
+        } else if (var10) {
             this.keyBindingButton.message = Formatting.RED + this.keyBindingButton.message;
         }
 
-        this.keyBindingButton.render(ControlsListWidget.getMinecraftClient(this.controlListWidget), var7, var8);
+        this.keyBindingButton.render(ControlsListWidget.getMinecraftClient(this.controlListWidget), var6, var7);
     }
 
     @Override

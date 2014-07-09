@@ -91,11 +91,6 @@ public class FlatChunkGenerator implements ChunkSource {
     }
 
     @Override
-    public WorldChunk loadChunk(int var1, int var2) {
-        return this.getChunk(var1, var2);
-    }
-
-    @Override
     public WorldChunk getChunk(int var1, int var2) {
         BlockStateStorage var3 = new BlockStateStorage();
 

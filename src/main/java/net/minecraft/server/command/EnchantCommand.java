@@ -34,10 +34,22 @@ public class EnchantCommand extends AbstractCommand {
         }
 
         ServerPlayerEntity var3 = parsePlayer(var1, var2[0]);
-        int var4 = parseInt(var2[1], 0);
+
+        int var4;
+        try {
+            var4 = parseInt(var2[1], 0);
+        } catch (InvalidNumberException var12) {
+            Enchantment var6 = Enchantment.byKey(var2[1]);
+            if (var6 == null) {
+                throw var12;
+            }
+
+            var4 = var6.id;
+        }
+
         int var5 = 1;
-        ItemStack var6 = var3.getItemInHand();
-        if (var6 == null) {
+        ItemStack var13 = var3.getItemInHand();
+        if (var13 == null) {
             throw new CommandException("commands.enchant.noItem");
         }
 
@@ -46,7 +58,7 @@ public class EnchantCommand extends AbstractCommand {
             throw new InvalidNumberException("commands.enchant.notFound", var4);
         }
 
-        if (!var7.canEnchant(var6)) {
+        if (!var7.canEnchant(var13)) {
             throw new CommandException("commands.enchant.cantEnchant");
         }
 
@@ -54,8 +66,8 @@ public class EnchantCommand extends AbstractCommand {
             var5 = parseInt(var2[2], var7.getMinLevel(), var7.getMaxLevel());
         }
 
-        if (var6.hasNbt()) {
-            NbtList var8 = var6.getEnchantments();
+        if (var13.hasNbt()) {
+            NbtList var8 = var13.getEnchantments();
             if (var8 != null) {
                 for (int var9 = 0; var9 < var8.size(); var9++) {
                     short var10 = var8.getCompound(var9).getShort("id");
@@ -71,13 +83,17 @@ public class EnchantCommand extends AbstractCommand {
             }
         }
 
-        var6.addEnchantment(var7, var5);
+        var13.addEnchantment(var7, var5);
         sendSuccess(var1, this, "commands.enchant.success");
     }
 
     @Override
     public List getSuggestions(CommandSource var1, String[] var2) {
-        return var2.length == 1 ? suggestMatching(var2, this.getPlayerNames()) : null;
+        if (var2.length == 1) {
+            return suggestMatching(var2, this.getPlayerNames());
+        } else {
+            return var2.length == 2 ? suggestMatching(var2, Enchantment.getKeys()) : null;
+        }
     }
 
     protected String[] getPlayerNames() {

@@ -13,6 +13,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Block__Sounds;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ExperienceOrbEntity;
@@ -154,19 +155,17 @@ public abstract class LivingEntity extends Entity {
         }
 
         if (!this.world.isClient && this.fallDistance > 3.0F && var3) {
-            Block var6 = this.world.getBlockState(var5).getBlock();
-            float var7 = MathHelper.ceil(this.fallDistance - 3.0F);
-            if (var6.getMaterial() != Material.AIR) {
-                double var8 = Math.min(0.2F + var7 / 15.0F, 10.0F);
-                if (var8 > 2.5) {
-                    var8 = 2.5;
+            BlockState var6 = this.world.getBlockState(var5);
+            Block var7 = var6.getBlock();
+            float var8 = MathHelper.ceil(this.fallDistance - 3.0F);
+            if (var7.getMaterial() != Material.AIR) {
+                double var9 = Math.min(0.2F + var8 / 15.0F, 10.0F);
+                if (var9 > 2.5) {
+                    var9 = 2.5;
                 }
 
-                int var10 = (int)(150.0 * var8);
-                ((ServerWorld)this.world)
-                    .addParticle(
-                        ParticleType.BLOCK_DUST, this.x, this.y, this.z, var10, 0.0, 0.0, 0.0, 0.15F, Block.getId(var6), this.world.getBlockMetadata(var5)
-                    );
+                int var11 = (int)(150.0 * var9);
+                ((ServerWorld)this.world).addParticle(ParticleType.BLOCK_DUST, this.x, this.y, this.z, var11, 0.0, 0.0, 0.0, 0.15F, Block.serialize(var6));
             }
         }
 
@@ -1607,7 +1606,7 @@ public abstract class LivingEntity extends Entity {
     }
 
     public AbstractTeam getScoreboardTeam() {
-        return null;
+        return this.world.getScoreboard().getTeamOfMember(this.getUuid().toString());
     }
 
     public boolean isInSameTeam(LivingEntity var1) {

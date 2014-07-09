@@ -8,9 +8,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.pipeline.RenderTarget;
 import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.manager.ResourceManager;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class PostPass {
@@ -41,7 +41,7 @@ public class PostPass {
     }
 
     private void prepareState() {
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.disableBlend();
         GlStateManager.disableDepthTest();
         GlStateManager.disableAlphaTest();
@@ -61,7 +61,7 @@ public class PostPass {
         this.inTarget.unbindWrite();
         float var2 = this.outTarget.width;
         float var3 = this.outTarget.height;
-        GL11.glViewport(0, 0, (int)var2, (int)var3);
+        GlStateManager.viewport(0, 0, (int)var2, (int)var3);
         this.effect.setSampler("DiffuseSampler", this.inTarget);
 
         for (int var4 = 0; var4 < this.auxAssets.size(); var4++) {
@@ -73,30 +73,31 @@ public class PostPass {
         this.effect.safeGetUniform("InSize").set(this.inTarget.width, this.inTarget.height);
         this.effect.safeGetUniform("OutSize").set(var2, var3);
         this.effect.safeGetUniform("Time").set(var1);
-        Minecraft var8 = Minecraft.getInstance();
-        this.effect.safeGetUniform("ScreenSize").set(var8.width, var8.height);
+        Minecraft var9 = Minecraft.getInstance();
+        this.effect.safeGetUniform("ScreenSize").set(var9.width, var9.height);
         this.effect.apply();
         this.outTarget.clear();
         this.outTarget.bindWrite(false);
         GlStateManager.depthMask(false);
-        GL11.glColorMask(true, true, true, true);
+        GlStateManager.colorMask(true, true, true, true);
         Tesselator var5 = Tesselator.getInstance();
-        var5.begin();
-        var5.color(-1);
-        var5.vertex(0.0, var3, 500.0);
-        var5.vertex(var2, var3, 500.0);
-        var5.vertex(var2, 0.0, 500.0);
-        var5.vertex(0.0, 0.0, 500.0);
+        BufferBuilder var6 = var5.getBuffer();
+        var6.begin();
+        var6.color(-1);
+        var6.vertex(0.0, var3, 500.0);
+        var6.vertex(var2, var3, 500.0);
+        var6.vertex(var2, 0.0, 500.0);
+        var6.vertex(0.0, 0.0, 500.0);
         var5.end();
         GlStateManager.depthMask(true);
-        GL11.glColorMask(true, true, true, true);
+        GlStateManager.colorMask(true, true, true, true);
         this.effect.clear();
         this.outTarget.unbindWrite();
         this.inTarget.unbindRead();
 
-        for (Object var7 : this.auxAssets) {
-            if (var7 instanceof RenderTarget) {
-                ((RenderTarget)var7).unbindRead();
+        for (Object var8 : this.auxAssets) {
+            if (var8 instanceof RenderTarget) {
+                ((RenderTarget)var8).unbindRead();
             }
         }
     }

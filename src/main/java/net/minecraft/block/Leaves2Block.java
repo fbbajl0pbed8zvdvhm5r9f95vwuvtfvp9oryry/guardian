@@ -19,6 +19,12 @@ public class Leaves2Block extends AbstractLeavesBlock {
     public static final EnumProperty VARIANT = EnumProperty.of("variant", PlanksBlock__Variant.class, new Leaves2Block__0930778());
 
     @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(VARIANT, PlanksBlock__Variant.ACACIA).set(CHECK_DECAY, true).set(DECAYABLE, true);
+    }
+
+    @Override
     protected void dropAppleWithChance(World var1, BlockPos var2, BlockState var3, int var4) {
         if (var3.get(VARIANT) == PlanksBlock__Variant.DARK_OAK && var1.random.nextInt(var4) == 0) {
             this.dropItem(var1, var2, new ItemStack(Items.APPLE, 1, 0));
@@ -32,7 +38,8 @@ public class Leaves2Block extends AbstractLeavesBlock {
 
     @Override
     public int getPickItemMetadata(World var1, BlockPos var2) {
-        return var1.getBlockMetadata(var2) & 3;
+        BlockState var3 = var1.getBlockState(var2);
+        return var3.getBlock().getMetadataFromState(var3) & 3;
     }
 
     @Environment(EnvType.CLIENT)

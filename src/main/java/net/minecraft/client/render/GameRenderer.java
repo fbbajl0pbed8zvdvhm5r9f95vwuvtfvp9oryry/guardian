@@ -8,9 +8,11 @@ import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleManager;
 import net.minecraft.client.entity.living.player.ClientPlayerEntity;
@@ -23,6 +25,7 @@ import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.client.render.shaders.ProgramManager;
 import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.texture.TextureAtlas;
+import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.client.resource.manager.ResourceManager;
@@ -48,6 +51,7 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
@@ -422,7 +426,7 @@ public class GameRenderer implements ResourceReloadListener {
             float var3 = var2.damagedTimer - var1;
             if (var2.getHealth() <= 0.0F) {
                 float var4 = var2.deathTicks + var1;
-                GL11.glRotatef(40.0F - 8000.0F / (var4 + 200.0F), 0.0F, 0.0F, 1.0F);
+                GlStateManager.rotatef(40.0F - 8000.0F / (var4 + 200.0F), 0.0F, 0.0F, 1.0F);
             }
 
             if (var3 < 0.0F) {
@@ -432,9 +436,9 @@ public class GameRenderer implements ResourceReloadListener {
             var3 /= var2.damagedTime;
             var3 = MathHelper.sin(var3 * var3 * var3 * var3 * (float) Math.PI);
             float var7 = var2.damagedSwingDir;
-            GL11.glRotatef(-var7, 0.0F, 1.0F, 0.0F);
-            GL11.glRotatef(-var3 * 14.0F, 0.0F, 0.0F, 1.0F);
-            GL11.glRotatef(var7, 0.0F, 1.0F, 0.0F);
+            GlStateManager.rotatef(-var7, 0.0F, 1.0F, 0.0F);
+            GlStateManager.rotatef(-var3 * 14.0F, 0.0F, 0.0F, 1.0F);
+            GlStateManager.rotatef(var7, 0.0F, 1.0F, 0.0F);
         }
     }
 
@@ -445,10 +449,10 @@ public class GameRenderer implements ResourceReloadListener {
             float var4 = -(var2.walkDistance + var3 * var1);
             float var5 = var2.lastBob + (var2.bob - var2.lastBob) * var1;
             float var6 = var2.lastTilt + (var2.tilt - var2.lastTilt) * var1;
-            GL11.glTranslatef(MathHelper.sin(var4 * (float) Math.PI) * var5 * 0.5F, -Math.abs(MathHelper.cos(var4 * (float) Math.PI) * var5), 0.0F);
-            GL11.glRotatef(MathHelper.sin(var4 * (float) Math.PI) * var5 * 3.0F, 0.0F, 0.0F, 1.0F);
-            GL11.glRotatef(Math.abs(MathHelper.cos(var4 * (float) Math.PI - 0.2F) * var5) * 5.0F, 1.0F, 0.0F, 0.0F);
-            GL11.glRotatef(var6, 1.0F, 0.0F, 0.0F);
+            GlStateManager.translatef(MathHelper.sin(var4 * (float) Math.PI) * var5 * 0.5F, -Math.abs(MathHelper.cos(var4 * (float) Math.PI) * var5), 0.0F);
+            GlStateManager.rotatef(MathHelper.sin(var4 * (float) Math.PI) * var5 * 3.0F, 0.0F, 0.0F, 1.0F);
+            GlStateManager.rotatef(Math.abs(MathHelper.cos(var4 * (float) Math.PI - 0.2F) * var5) * 5.0F, 1.0F, 0.0F, 0.0F);
+            GlStateManager.rotatef(var6, 1.0F, 0.0F, 0.0F);
         }
     }
 
@@ -460,23 +464,23 @@ public class GameRenderer implements ResourceReloadListener {
         double var8 = var2.lastZ + (var2.z - var2.lastZ) * var1;
         if (var2 instanceof LivingEntity && ((LivingEntity)var2).isSleeping()) {
             var3 = (float)(var3 + 1.0);
-            GL11.glTranslatef(0.0F, 0.3F, 0.0F);
+            GlStateManager.translatef(0.0F, 0.3F, 0.0F);
             if (!this.minecraft.options.debugCamera) {
                 BlockPos var30 = new BlockPos(var2);
-                Block var11 = this.minecraft.world.getBlockState(var30).getBlock();
-                if (var11 == Blocks.BED) {
-                    int var32 = this.minecraft.world.getBlockMetadata(var30);
-                    int var33 = var32 & 3;
-                    GL11.glRotatef(var33 * 90, 0.0F, 1.0F, 0.0F);
+                BlockState var11 = this.minecraft.world.getBlockState(var30);
+                Block var32 = var11.getBlock();
+                if (var32 == Blocks.BED) {
+                    int var33 = ((Direction)var11.get(BedBlock.FACING)).getIdHorizontal();
+                    GlStateManager.rotatef(var33 * 90, 0.0F, 1.0F, 0.0F);
                 }
 
-                GL11.glRotatef(var2.lastYaw + (var2.yaw - var2.lastYaw) * var1 + 180.0F, 0.0F, -1.0F, 0.0F);
-                GL11.glRotatef(var2.lastPitch + (var2.pitch - var2.lastPitch) * var1, -1.0F, 0.0F, 0.0F);
+                GlStateManager.rotatef(var2.lastYaw + (var2.yaw - var2.lastYaw) * var1 + 180.0F, 0.0F, -1.0F, 0.0F);
+                GlStateManager.rotatef(var2.lastPitch + (var2.pitch - var2.lastPitch) * var1, -1.0F, 0.0F, 0.0F);
             }
         } else if (this.minecraft.options.perspective > 0) {
             double var10 = this.newCamPos + (this.oldCamPos - this.newCamPos) * var1;
             if (this.minecraft.options.debugCamera) {
-                GL11.glTranslatef(0.0F, 0.0F, (float)(-var10));
+                GlStateManager.translatef(0.0F, 0.0F, (float)(-var10));
             } else {
                 float var12 = var2.yaw;
                 float var13 = var2.pitch;
@@ -510,30 +514,30 @@ public class GameRenderer implements ResourceReloadListener {
                 }
 
                 if (this.minecraft.options.perspective == 2) {
-                    GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
+                    GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
                 }
 
-                GL11.glRotatef(var2.pitch - var13, 1.0F, 0.0F, 0.0F);
-                GL11.glRotatef(var2.yaw - var12, 0.0F, 1.0F, 0.0F);
-                GL11.glTranslatef(0.0F, 0.0F, (float)(-var10));
-                GL11.glRotatef(var12 - var2.yaw, 0.0F, 1.0F, 0.0F);
-                GL11.glRotatef(var13 - var2.pitch, 1.0F, 0.0F, 0.0F);
+                GlStateManager.rotatef(var2.pitch - var13, 1.0F, 0.0F, 0.0F);
+                GlStateManager.rotatef(var2.yaw - var12, 0.0F, 1.0F, 0.0F);
+                GlStateManager.translatef(0.0F, 0.0F, (float)(-var10));
+                GlStateManager.rotatef(var12 - var2.yaw, 0.0F, 1.0F, 0.0F);
+                GlStateManager.rotatef(var13 - var2.pitch, 1.0F, 0.0F, 0.0F);
             }
         } else {
-            GL11.glTranslatef(0.0F, 0.0F, -0.1F);
+            GlStateManager.translatef(0.0F, 0.0F, -0.1F);
         }
 
         if (!this.minecraft.options.debugCamera) {
-            GL11.glRotatef(var2.lastPitch + (var2.pitch - var2.lastPitch) * var1, 1.0F, 0.0F, 0.0F);
+            GlStateManager.rotatef(var2.lastPitch + (var2.pitch - var2.lastPitch) * var1, 1.0F, 0.0F, 0.0F);
             if (var2 instanceof AnimalEntity) {
                 AnimalEntity var31 = (AnimalEntity)var2;
-                GL11.glRotatef(var31.lastHeadYaw + (var31.headYaw - var31.lastHeadYaw) * var1 + 180.0F, 0.0F, 1.0F, 0.0F);
+                GlStateManager.rotatef(var31.lastHeadYaw + (var31.headYaw - var31.lastHeadYaw) * var1 + 180.0F, 0.0F, 1.0F, 0.0F);
             } else {
-                GL11.glRotatef(var2.lastYaw + (var2.yaw - var2.lastYaw) * var1 + 180.0F, 0.0F, 1.0F, 0.0F);
+                GlStateManager.rotatef(var2.lastYaw + (var2.yaw - var2.lastYaw) * var1 + 180.0F, 0.0F, 1.0F, 0.0F);
             }
         }
 
-        GL11.glTranslatef(0.0F, -var3, 0.0F);
+        GlStateManager.translatef(0.0F, -var3, 0.0F);
         var4 = var2.lastX + (var2.x - var2.lastX) * var1;
         var6 = var2.lastY + (var2.y - var2.lastY) * var1 + var3;
         var8 = var2.lastZ + (var2.z - var2.lastZ) * var1;
@@ -542,23 +546,23 @@ public class GameRenderer implements ResourceReloadListener {
 
     private void setupCamera(float var1, int var2) {
         this.renderDistance = this.minecraft.options.viewDistance * 16;
-        GL11.glMatrixMode(5889);
-        GL11.glLoadIdentity();
+        GlStateManager.matrixMode(5889);
+        GlStateManager.loadIdentity();
         float var3 = 0.07F;
         if (this.minecraft.options.anaglyph) {
-            GL11.glTranslatef(-(var2 * 2 - 1) * var3, 0.0F, 0.0F);
+            GlStateManager.translatef(-(var2 * 2 - 1) * var3, 0.0F, 0.0F);
         }
 
         if (this.zoom != 1.0) {
-            GL11.glTranslatef((float)this.zoomX, (float)(-this.zoomY), 0.0F);
-            GL11.glScaled(this.zoom, this.zoom, 1.0);
+            GlStateManager.translatef((float)this.zoomX, (float)(-this.zoomY), 0.0F);
+            GlStateManager.scaled(this.zoom, this.zoom, 1.0);
         }
 
         Project.gluPerspective(this.getFov(var1, true), (float)this.minecraft.width / this.minecraft.height, 0.05F, this.renderDistance * 2.0F);
-        GL11.glMatrixMode(5888);
-        GL11.glLoadIdentity();
+        GlStateManager.matrixMode(5888);
+        GlStateManager.loadIdentity();
         if (this.minecraft.options.anaglyph) {
-            GL11.glTranslatef((var2 * 2 - 1) * 0.1F, 0.0F, 0.0F);
+            GlStateManager.translatef((var2 * 2 - 1) * 0.1F, 0.0F, 0.0F);
         }
 
         this.applyHurtCam(var1);
@@ -575,49 +579,49 @@ public class GameRenderer implements ResourceReloadListener {
 
             float var6 = 5.0F / (var4 * var4 + 5.0F) - var4 * 0.04F;
             var6 *= var6;
-            GL11.glRotatef((this.ticks + var1) * var5, 0.0F, 1.0F, 1.0F);
-            GL11.glScalef(1.0F / var6, 1.0F, 1.0F);
-            GL11.glRotatef(-(this.ticks + var1) * var5, 0.0F, 1.0F, 1.0F);
+            GlStateManager.rotatef((this.ticks + var1) * var5, 0.0F, 1.0F, 1.0F);
+            GlStateManager.scalef(1.0F / var6, 1.0F, 1.0F);
+            GlStateManager.rotatef(-(this.ticks + var1) * var5, 0.0F, 1.0F, 1.0F);
         }
 
         this.transformCamera(var1);
         if (this.debugCamera) {
             switch (this.hasNausea) {
                 case 0:
-                    GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
+                    GlStateManager.rotatef(90.0F, 0.0F, 1.0F, 0.0F);
                     break;
                 case 1:
-                    GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
+                    GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
                     break;
                 case 2:
-                    GL11.glRotatef(-90.0F, 0.0F, 1.0F, 0.0F);
+                    GlStateManager.rotatef(-90.0F, 0.0F, 1.0F, 0.0F);
                     break;
                 case 3:
-                    GL11.glRotatef(90.0F, 1.0F, 0.0F, 0.0F);
+                    GlStateManager.rotatef(90.0F, 1.0F, 0.0F, 0.0F);
                     break;
                 case 4:
-                    GL11.glRotatef(-90.0F, 1.0F, 0.0F, 0.0F);
+                    GlStateManager.rotatef(-90.0F, 1.0F, 0.0F, 0.0F);
             }
         }
     }
 
     private void renderItemInHand(float var1, int var2) {
         if (!this.debugCamera) {
-            GL11.glMatrixMode(5889);
-            GL11.glLoadIdentity();
+            GlStateManager.matrixMode(5889);
+            GlStateManager.loadIdentity();
             float var3 = 0.07F;
             if (this.minecraft.options.anaglyph) {
-                GL11.glTranslatef(-(var2 * 2 - 1) * var3, 0.0F, 0.0F);
+                GlStateManager.translatef(-(var2 * 2 - 1) * var3, 0.0F, 0.0F);
             }
 
             Project.gluPerspective(this.getFov(var1, false), (float)this.minecraft.width / this.minecraft.height, 0.05F, this.renderDistance * 2.0F);
-            GL11.glMatrixMode(5888);
-            GL11.glLoadIdentity();
+            GlStateManager.matrixMode(5888);
+            GlStateManager.loadIdentity();
             if (this.minecraft.options.anaglyph) {
-                GL11.glTranslatef((var2 * 2 - 1) * 0.1F, 0.0F, 0.0F);
+                GlStateManager.translatef((var2 * 2 - 1) * 0.1F, 0.0F, 0.0F);
             }
 
-            GL11.glPushMatrix();
+            GlStateManager.pushMatrix();
             this.applyHurtCam(var1);
             if (this.minecraft.options.viewBobbing) {
                 this.applyViewBobbing(var1);
@@ -630,7 +634,7 @@ public class GameRenderer implements ResourceReloadListener {
                 this.disableLightMap();
             }
 
-            GL11.glPopMatrix();
+            GlStateManager.popMatrix();
             if (this.minecraft.options.perspective == 0 && !var4) {
                 this.itemInHandRenderer.renderScreenEffects(var1);
                 this.applyHurtCam(var1);
@@ -650,12 +654,12 @@ public class GameRenderer implements ResourceReloadListener {
 
     public void enableLightMap() {
         GlStateManager.activeTexture(GLX.GL_TEXTURE1);
-        GL11.glMatrixMode(5890);
-        GL11.glLoadIdentity();
+        GlStateManager.matrixMode(5890);
+        GlStateManager.loadIdentity();
         float var1 = 0.00390625F;
-        GL11.glScalef(var1, var1, var1);
-        GL11.glTranslatef(8.0F, 8.0F, 8.0F);
-        GL11.glMatrixMode(5888);
+        GlStateManager.scalef(var1, var1, var1);
+        GlStateManager.translatef(8.0F, 8.0F, 8.0F);
+        GlStateManager.matrixMode(5888);
         this.minecraft.getTextureManager().bind(this.lightMapTextureLocation);
         GL11.glTexParameteri(3553, 10241, 9729);
         GL11.glTexParameteri(3553, 10240, 9729);
@@ -663,7 +667,7 @@ public class GameRenderer implements ResourceReloadListener {
         GL11.glTexParameteri(3553, 10240, 9729);
         GL11.glTexParameteri(3553, 10242, 10496);
         GL11.glTexParameteri(3553, 10243, 10496);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.enableTexture();
         GlStateManager.activeTexture(GLX.GL_TEXTURE0);
     }
@@ -852,11 +856,11 @@ public class GameRenderer implements ResourceReloadListener {
                 if (GLX.usePostProcess) {
                     this.minecraft.worldRenderer.renderEntityOutlines();
                     if (this.shaderEffect != null && this.shadersEnabled) {
-                        GL11.glMatrixMode(5890);
-                        GL11.glPushMatrix();
-                        GL11.glLoadIdentity();
+                        GlStateManager.matrixMode(5890);
+                        GlStateManager.pushMatrix();
+                        GlStateManager.loadIdentity();
                         this.shaderEffect.process(var1);
-                        GL11.glPopMatrix();
+                        GlStateManager.popMatrix();
                     }
 
                     this.minecraft.getRenderTarget().bindWrite(true);
@@ -871,17 +875,17 @@ public class GameRenderer implements ResourceReloadListener {
 
                 this.minecraft.profiler.pop();
             } else {
-                GL11.glViewport(0, 0, this.minecraft.width, this.minecraft.height);
-                GL11.glMatrixMode(5889);
-                GL11.glLoadIdentity();
-                GL11.glMatrixMode(5888);
-                GL11.glLoadIdentity();
+                GlStateManager.viewport(0, 0, this.minecraft.width, this.minecraft.height);
+                GlStateManager.matrixMode(5889);
+                GlStateManager.loadIdentity();
+                GlStateManager.matrixMode(5888);
+                GlStateManager.loadIdentity();
                 this.setupGuiState();
                 this.lastWorldRenderTime = System.nanoTime();
             }
 
             if (this.minecraft.screen != null) {
-                GL11.glClear(256);
+                GlStateManager.clear(256);
 
                 try {
                     this.minecraft.screen.render(var18, var19, var1);
@@ -933,15 +937,15 @@ public class GameRenderer implements ResourceReloadListener {
             GL11.glLineWidth(1.0F);
             GlStateManager.disableTexture();
             GlStateManager.depthMask(false);
-            GL11.glPushMatrix();
-            GL11.glMatrixMode(5888);
-            GL11.glLoadIdentity();
+            GlStateManager.pushMatrix();
+            GlStateManager.matrixMode(5888);
+            GlStateManager.loadIdentity();
             this.transformCamera(var1);
-            GL11.glTranslatef(0.0F, var2.getEyeHeight(), 0.0F);
+            GlStateManager.translatef(0.0F, var2.getEyeHeight(), 0.0F);
             WorldRenderer.renderOutline(new Box(0.0, 0.0, 0.0, 0.005, 1.0E-4, 1.0E-4), -65536);
             WorldRenderer.renderOutline(new Box(0.0, 0.0, 0.0, 1.0E-4, 0.0033, 1.0E-4), -16711936);
             WorldRenderer.renderOutline(new Box(0.0, 0.0, 0.0, 1.0E-4, 1.0E-4, 0.005), -16776961);
-            GL11.glPopMatrix();
+            GlStateManager.popMatrix();
             GlStateManager.depthMask(true);
             GlStateManager.enableTexture();
             GlStateManager.disableBlend();
@@ -961,12 +965,12 @@ public class GameRenderer implements ResourceReloadListener {
         this.minecraft.profiler.push("center");
         if (this.minecraft.options.anaglyph) {
             anaglyphFilter = 0;
-            GL11.glColorMask(false, true, true, false);
+            GlStateManager.colorMask(false, true, true, false);
             this.render(0, var1, var2);
             anaglyphFilter = 1;
-            GL11.glColorMask(true, false, false, false);
+            GlStateManager.colorMask(true, false, false, false);
             this.render(1, var1, var2);
-            GL11.glColorMask(true, true, true, false);
+            GlStateManager.colorMask(true, true, true, false);
         } else {
             this.render(2, var1, var2);
         }
@@ -984,9 +988,9 @@ public class GameRenderer implements ResourceReloadListener {
         boolean var14 = this.shouldRenderBlockOutline();
         GlStateManager.enableCull();
         this.minecraft.profiler.swap("clear");
-        GL11.glViewport(0, 0, this.minecraft.width, this.minecraft.height);
+        GlStateManager.viewport(0, 0, this.minecraft.width, this.minecraft.height);
         this.setupClearColor(var2);
-        GL11.glClear(16640);
+        GlStateManager.clear(16640);
         this.minecraft.profiler.swap("camera");
         this.setupCamera(var2, var1);
         Camera.setup(this.minecraft.player, this.minecraft.options.perspective == 2);
@@ -1013,8 +1017,8 @@ public class GameRenderer implements ResourceReloadListener {
         this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
         Lighting.turnOff();
         this.minecraft.profiler.swap("terrain");
-        GL11.glMatrixMode(5888);
-        GL11.glPushMatrix();
+        GlStateManager.matrixMode(5888);
+        GlStateManager.pushMatrix();
         GlStateManager.disableAlphaTest();
         var6.render(var5, BlockLayer.SOLID, var2, var1);
         GlStateManager.enableAlphaTest();
@@ -1023,17 +1027,17 @@ public class GameRenderer implements ResourceReloadListener {
         GlStateManager.shadeModel(7424);
         GlStateManager.alphaFunc(516, 0.1F);
         if (!this.debugCamera) {
-            GL11.glMatrixMode(5888);
-            GL11.glPopMatrix();
-            GL11.glPushMatrix();
+            GlStateManager.matrixMode(5888);
+            GlStateManager.popMatrix();
+            GlStateManager.pushMatrix();
             Lighting.turnOn();
             this.minecraft.profiler.swap("entities");
             var6.renderEntities(var5, var15, var2);
             Lighting.turnOff();
             this.disableLightMap();
-            GL11.glMatrixMode(5888);
-            GL11.glPopMatrix();
-            GL11.glPushMatrix();
+            GlStateManager.matrixMode(5888);
+            GlStateManager.popMatrix();
+            GlStateManager.pushMatrix();
             if (this.minecraft.crosshairTarget != null && var5.isSubmergedIn(Material.WATER) && var14) {
                 PlayerEntity var16 = (PlayerEntity)var5;
                 GlStateManager.disableAlphaTest();
@@ -1043,8 +1047,8 @@ public class GameRenderer implements ResourceReloadListener {
             }
         }
 
-        GL11.glMatrixMode(5888);
-        GL11.glPopMatrix();
+        GlStateManager.matrixMode(5888);
+        GlStateManager.popMatrix();
         if (var14 && this.minecraft.crosshairTarget != null && !var5.isSubmergedIn(Material.WATER)) {
             PlayerEntity var17 = (PlayerEntity)var5;
             GlStateManager.disableAlphaTest();
@@ -1056,7 +1060,7 @@ public class GameRenderer implements ResourceReloadListener {
         this.minecraft.profiler.swap("destroyProgress");
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(770, 1, 1, 0);
-        var6.renderMiningProgress(Tesselator.getInstance(), var5, var2);
+        var6.renderMiningProgress(Tesselator.getInstance(), Tesselator.getInstance().getBuffer(), var5, var2);
         GlStateManager.disableBlend();
         if (!this.debugCamera) {
             this.enableLightMap();
@@ -1110,7 +1114,7 @@ public class GameRenderer implements ResourceReloadListener {
 
         this.minecraft.profiler.swap("hand");
         if (this.newCamPitch) {
-            GL11.glClear(256);
+            GlStateManager.clear(256);
             this.renderItemInHand(var2, var1);
             this.renderAxisIndicators(var2);
         }
@@ -1127,11 +1131,11 @@ public class GameRenderer implements ResourceReloadListener {
     private void renderClouds(WorldRenderer var1, float var2, int var3) {
         if (this.minecraft.options.renderClouds()) {
             this.minecraft.profiler.swap("clouds");
-            GL11.glPushMatrix();
+            GlStateManager.pushMatrix();
             this.setupFog(0, var2);
             var1.renderClouds(var2, var3);
             GlStateManager.disableFog();
-            GL11.glPopMatrix();
+            GlStateManager.popMatrix();
         }
     }
 
@@ -1163,27 +1167,29 @@ public class GameRenderer implements ResourceReloadListener {
                     var4.add(this.random.nextInt(var5) - this.random.nextInt(var5), 0, this.random.nextInt(var5) - this.random.nextInt(var5))
                 );
                 Biome var16 = var3.getBiome(var15);
-                Block var17 = var3.getBlockState(var15.down()).getBlock();
+                BlockPos var17 = var15.down();
+                Block var18 = var3.getBlockState(var17).getBlock();
                 if (var15.getY() <= var4.getY() + var5 && var15.getY() >= var4.getY() - var5 && var16.isRainy() && var16.getTemperature(var15) >= 0.15F) {
-                    float var18 = this.random.nextFloat();
                     float var19 = this.random.nextFloat();
-                    if (var17.getMaterial() == Material.LAVA) {
+                    float var20 = this.random.nextFloat();
+                    if (var18.getMaterial() == Material.LAVA) {
                         this.minecraft
                             .world
                             .addParticle(
-                                ParticleType.SMOKE_NORMAL, var15.getX() + var18, var15.getY() + 0.1F - var17.getMinY(), var15.getZ() + var19, 0.0, 0.0, 0.0
+                                ParticleType.SMOKE_NORMAL, var15.getX() + var19, var15.getY() + 0.1F - var18.getMinY(), var15.getZ() + var20, 0.0, 0.0, 0.0
                             );
-                    } else if (var17.getMaterial() != Material.AIR) {
+                    } else if (var18.getMaterial() != Material.AIR) {
+                        var18.updateShape(var3, var17);
                         if (this.random.nextInt(++var12) == 0) {
-                            var6 = var15.getX() + var18;
-                            var8 = var15.getY() + 0.1F - var17.getMinY();
-                            var10 = var15.getZ() + var19;
+                            var6 = var17.getX() + var19;
+                            var8 = var17.getY() + 0.1F + var18.getMaxY() - 1.0;
+                            var10 = var17.getZ() + var20;
                         }
 
                         this.minecraft
                             .world
                             .addParticle(
-                                ParticleType.WATER_DROP, var15.getX() + var18, var15.getY() + 0.1F - var17.getMinY(), var15.getZ() + var19, 0.0, 0.0, 0.0
+                                ParticleType.WATER_DROP, var17.getX() + var19, var17.getY() + 0.1F + var18.getMaxY(), var17.getZ() + var20, 0.0, 0.0, 0.0
                             );
                     }
                 }
@@ -1210,115 +1216,116 @@ public class GameRenderer implements ResourceReloadListener {
             int var6 = MathHelper.floor(var3.y);
             int var7 = MathHelper.floor(var3.z);
             Tesselator var8 = Tesselator.getInstance();
+            BufferBuilder var9 = var8.getBuffer();
             GlStateManager.disableCull();
             GL11.glNormal3f(0.0F, 1.0F, 0.0F);
             GlStateManager.enableBlend();
             GlStateManager.blendFuncSeparate(770, 771, 1, 0);
             GlStateManager.alphaFunc(516, 0.1F);
-            double var9 = var3.prevX + (var3.x - var3.prevX) * var1;
-            double var11 = var3.prevY + (var3.y - var3.prevY) * var1;
-            double var13 = var3.prevZ + (var3.z - var3.prevZ) * var1;
-            int var15 = MathHelper.floor(var11);
-            byte var16 = 5;
+            double var10 = var3.prevX + (var3.x - var3.prevX) * var1;
+            double var12 = var3.prevY + (var3.y - var3.prevY) * var1;
+            double var14 = var3.prevZ + (var3.z - var3.prevZ) * var1;
+            int var16 = MathHelper.floor(var12);
+            byte var17 = 5;
             if (this.minecraft.options.fancyGraphics) {
-                var16 = 10;
+                var17 = 10;
             }
 
-            byte var17 = -1;
-            float var18 = this.ticks + var1;
+            byte var18 = -1;
+            float var19 = this.ticks + var1;
             if (this.minecraft.options.fancyGraphics) {
-                var16 = 10;
+                var17 = 10;
             }
 
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
 
-            for (int var19 = var7 - var16; var19 <= var7 + var16; var19++) {
-                for (int var20 = var5 - var16; var20 <= var5 + var16; var20++) {
-                    int var21 = (var19 - var7 + 16) * 32 + var20 - var5 + 16;
-                    float var22 = this.rainSizeX[var21] * 0.5F;
-                    float var23 = this.rainSizeZ[var21] * 0.5F;
-                    BlockPos var24 = new BlockPos(var20, 0, var19);
-                    Biome var25 = var4.getBiome(var24);
-                    if (var25.isRainy() || var25.isSnowy()) {
-                        int var26 = var4.getPrecipitationHeight(var24).getY();
-                        int var27 = var6 - var16;
-                        int var28 = var6 + var16;
-                        if (var27 < var26) {
-                            var27 = var26;
+            for (int var20 = var7 - var17; var20 <= var7 + var17; var20++) {
+                for (int var21 = var5 - var17; var21 <= var5 + var17; var21++) {
+                    int var22 = (var20 - var7 + 16) * 32 + var21 - var5 + 16;
+                    float var23 = this.rainSizeX[var22] * 0.5F;
+                    float var24 = this.rainSizeZ[var22] * 0.5F;
+                    BlockPos var25 = new BlockPos(var21, 0, var20);
+                    Biome var26 = var4.getBiome(var25);
+                    if (var26.isRainy() || var26.isSnowy()) {
+                        int var27 = var4.getPrecipitationHeight(var25).getY();
+                        int var28 = var6 - var17;
+                        int var29 = var6 + var17;
+                        if (var28 < var27) {
+                            var28 = var27;
                         }
 
-                        if (var28 < var26) {
-                            var28 = var26;
+                        if (var29 < var27) {
+                            var29 = var27;
                         }
 
-                        float var29 = 1.0F;
-                        int var30 = var26;
-                        if (var30 < var15) {
-                            var30 = var15;
+                        float var30 = 1.0F;
+                        int var31 = var27;
+                        if (var31 < var16) {
+                            var31 = var16;
                         }
 
-                        if (var27 != var28) {
-                            this.random.setSeed(var20 * var20 * 3121 + var20 * 45238971 ^ var19 * var19 * 418711 + var19 * 13761);
-                            float var31 = var25.getTemperature(new BlockPos(var20, var27, var19));
-                            if (var4.getBiomeSource().adjustTemperatureForHeight(var31, var26) >= 0.15F) {
-                                if (var17 != 0) {
-                                    if (var17 >= 0) {
+                        if (var28 != var29) {
+                            this.random.setSeed(var21 * var21 * 3121 + var21 * 45238971 ^ var20 * var20 * 418711 + var20 * 13761);
+                            float var32 = var26.getTemperature(new BlockPos(var21, var28, var20));
+                            if (var4.getBiomeSource().adjustTemperatureForHeight(var32, var27) >= 0.15F) {
+                                if (var18 != 0) {
+                                    if (var18 >= 0) {
                                         var8.end();
                                     }
 
-                                    var17 = 0;
+                                    var18 = 0;
                                     this.minecraft.getTextureManager().bind(RAIN_TEXTURE_LOCATION);
-                                    var8.begin();
+                                    var9.begin();
                                 }
 
-                                float var32 = ((this.ticks + var20 * var20 * 3121 + var20 * 45238971 + var19 * var19 * 418711 + var19 * 13761 & 31) + var1)
+                                float var33 = ((this.ticks + var21 * var21 * 3121 + var21 * 45238971 + var20 * var20 * 418711 + var20 * 13761 & 31) + var1)
                                     / 32.0F
                                     * (3.0F + this.random.nextFloat());
-                                double var33 = var20 + 0.5F - var3.x;
-                                double var35 = var19 + 0.5F - var3.z;
-                                float var37 = MathHelper.sqrt(var33 * var33 + var35 * var35) / var16;
-                                float var38 = 1.0F;
-                                var8.brightness(var4.getLightColor(new BlockPos(var20, var30, var19), 0));
-                                var8.color(var38, var38, var38, ((1.0F - var37 * var37) * 0.5F + 0.5F) * var2);
-                                var8.offset(-var9 * 1.0, -var11 * 1.0, -var13 * 1.0);
-                                var8.vertex(var20 - var22 + 0.5, var27, var19 - var23 + 0.5, 0.0F * var29, var27 * var29 / 4.0F + var32 * var29);
-                                var8.vertex(var20 + var22 + 0.5, var27, var19 + var23 + 0.5, 1.0F * var29, var27 * var29 / 4.0F + var32 * var29);
-                                var8.vertex(var20 + var22 + 0.5, var28, var19 + var23 + 0.5, 1.0F * var29, var28 * var29 / 4.0F + var32 * var29);
-                                var8.vertex(var20 - var22 + 0.5, var28, var19 - var23 + 0.5, 0.0F * var29, var28 * var29 / 4.0F + var32 * var29);
-                                var8.offset(0.0, 0.0, 0.0);
+                                double var34 = var21 + 0.5F - var3.x;
+                                double var36 = var20 + 0.5F - var3.z;
+                                float var38 = MathHelper.sqrt(var34 * var34 + var36 * var36) / var17;
+                                float var39 = 1.0F;
+                                var9.brightness(var4.getLightColor(new BlockPos(var21, var31, var20), 0));
+                                var9.color(var39, var39, var39, ((1.0F - var38 * var38) * 0.5F + 0.5F) * var2);
+                                var9.offset(-var10 * 1.0, -var12 * 1.0, -var14 * 1.0);
+                                var9.vertex(var21 - var23 + 0.5, var28, var20 - var24 + 0.5, 0.0F * var30, var28 * var30 / 4.0F + var33 * var30);
+                                var9.vertex(var21 + var23 + 0.5, var28, var20 + var24 + 0.5, 1.0F * var30, var28 * var30 / 4.0F + var33 * var30);
+                                var9.vertex(var21 + var23 + 0.5, var29, var20 + var24 + 0.5, 1.0F * var30, var29 * var30 / 4.0F + var33 * var30);
+                                var9.vertex(var21 - var23 + 0.5, var29, var20 - var24 + 0.5, 0.0F * var30, var29 * var30 / 4.0F + var33 * var30);
+                                var9.offset(0.0, 0.0, 0.0);
                             } else {
-                                if (var17 != 1) {
-                                    if (var17 >= 0) {
+                                if (var18 != 1) {
+                                    if (var18 >= 0) {
                                         var8.end();
                                     }
 
-                                    var17 = 1;
+                                    var18 = 1;
                                     this.minecraft.getTextureManager().bind(SNOW_TEXTURE_LOCATION);
-                                    var8.begin();
+                                    var9.begin();
                                 }
 
-                                float var41 = ((this.ticks & 511) + var1) / 512.0F;
-                                float var42 = this.random.nextFloat() + var18 * 0.01F * (float)this.random.nextGaussian();
-                                float var34 = this.random.nextFloat() + var18 * (float)this.random.nextGaussian() * 0.001F;
-                                double var43 = var20 + 0.5F - var3.x;
-                                double var44 = var19 + 0.5F - var3.z;
-                                float var39 = MathHelper.sqrt(var43 * var43 + var44 * var44) / var16;
-                                float var40 = 1.0F;
-                                var8.brightness((var4.getLightColor(new BlockPos(var20, var30, var19), 0) * 3 + 15728880) / 4);
-                                var8.color(var40, var40, var40, ((1.0F - var39 * var39) * 0.3F + 0.5F) * var2);
-                                var8.offset(-var9 * 1.0, -var11 * 1.0, -var13 * 1.0);
-                                var8.vertex(var20 - var22 + 0.5, var27, var19 - var23 + 0.5, 0.0F * var29 + var42, var27 * var29 / 4.0F + var41 * var29 + var34);
-                                var8.vertex(var20 + var22 + 0.5, var27, var19 + var23 + 0.5, 1.0F * var29 + var42, var27 * var29 / 4.0F + var41 * var29 + var34);
-                                var8.vertex(var20 + var22 + 0.5, var28, var19 + var23 + 0.5, 1.0F * var29 + var42, var28 * var29 / 4.0F + var41 * var29 + var34);
-                                var8.vertex(var20 - var22 + 0.5, var28, var19 - var23 + 0.5, 0.0F * var29 + var42, var28 * var29 / 4.0F + var41 * var29 + var34);
-                                var8.offset(0.0, 0.0, 0.0);
+                                float var42 = ((this.ticks & 511) + var1) / 512.0F;
+                                float var43 = this.random.nextFloat() + var19 * 0.01F * (float)this.random.nextGaussian();
+                                float var35 = this.random.nextFloat() + var19 * (float)this.random.nextGaussian() * 0.001F;
+                                double var44 = var21 + 0.5F - var3.x;
+                                double var45 = var20 + 0.5F - var3.z;
+                                float var40 = MathHelper.sqrt(var44 * var44 + var45 * var45) / var17;
+                                float var41 = 1.0F;
+                                var9.brightness((var4.getLightColor(new BlockPos(var21, var31, var20), 0) * 3 + 15728880) / 4);
+                                var9.color(var41, var41, var41, ((1.0F - var40 * var40) * 0.3F + 0.5F) * var2);
+                                var9.offset(-var10 * 1.0, -var12 * 1.0, -var14 * 1.0);
+                                var9.vertex(var21 - var23 + 0.5, var28, var20 - var24 + 0.5, 0.0F * var30 + var43, var28 * var30 / 4.0F + var42 * var30 + var35);
+                                var9.vertex(var21 + var23 + 0.5, var28, var20 + var24 + 0.5, 1.0F * var30 + var43, var28 * var30 / 4.0F + var42 * var30 + var35);
+                                var9.vertex(var21 + var23 + 0.5, var29, var20 + var24 + 0.5, 1.0F * var30 + var43, var29 * var30 / 4.0F + var42 * var30 + var35);
+                                var9.vertex(var21 - var23 + 0.5, var29, var20 - var24 + 0.5, 0.0F * var30 + var43, var29 * var30 / 4.0F + var42 * var30 + var35);
+                                var9.offset(0.0, 0.0, 0.0);
                             }
                         }
                     }
                 }
             }
 
-            if (var17 >= 0) {
+            if (var18 >= 0) {
                 var8.end();
             }
 
@@ -1331,13 +1338,13 @@ public class GameRenderer implements ResourceReloadListener {
 
     public void setupGuiState() {
         Window var1 = new Window(this.minecraft, this.minecraft.width, this.minecraft.height);
-        GL11.glClear(256);
-        GL11.glMatrixMode(5889);
-        GL11.glLoadIdentity();
-        GL11.glOrtho(0.0, var1.getScaledWidth(), var1.getScaledHeight(), 0.0, 1000.0, 3000.0);
-        GL11.glMatrixMode(5888);
-        GL11.glLoadIdentity();
-        GL11.glTranslatef(0.0F, 0.0F, -2000.0F);
+        GlStateManager.clear(256);
+        GlStateManager.matrixMode(5889);
+        GlStateManager.loadIdentity();
+        GlStateManager.ortho(0.0, var1.getScaledWidth(), var1.getScaledHeight(), 0.0, 1000.0, 3000.0);
+        GlStateManager.matrixMode(5888);
+        GlStateManager.loadIdentity();
+        GlStateManager.translatef(0.0F, 0.0F, -2000.0F);
     }
 
     private void setupClearColor(float var1) {
@@ -1470,7 +1477,7 @@ public class GameRenderer implements ResourceReloadListener {
             this.fogBlue = var18;
         }
 
-        GL11.glClearColor(this.fogRed, this.fogGreen, this.fogBlue, 0.0F);
+        GlStateManager.clearColor(this.fogRed, this.fogGreen, this.fogBlue, 0.0F);
     }
 
     private void setupFog(int var1, float var2) {
@@ -1482,7 +1489,7 @@ public class GameRenderer implements ResourceReloadListener {
 
         GL11.glFog(2918, this.updateColorBuffer(this.fogRed, this.fogGreen, this.fogBlue, 1.0F));
         GL11.glNormal3f(0.0F, -1.0F, 0.0F);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         Block var5 = Camera.getBlockInside(this.minecraft.world, var3, var2);
         if (var3 instanceof LivingEntity && ((LivingEntity)var3).hasStatusEffect(StatusEffect.BLINDNESS)) {
             float var10 = 5.0F;

@@ -3,6 +3,7 @@ package net.minecraft.client.render.vertex;
 import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 import java.util.PriorityQueue;
 import net.fabricmc.api.EnvType;
@@ -16,7 +17,7 @@ import org.apache.logging.log4j.LogManager;
 public class BufferBuilder {
     private ByteBuffer byteBuffer;
     private IntBuffer intBuffer;
-    private int[] buffer;
+    private FloatBuffer floatBuffer;
     private int vertexCount;
     private double u;
     private double v;
@@ -29,6 +30,7 @@ public class BufferBuilder {
     private double offsetY;
     private double offsetZ;
     private int normals;
+    private int limit;
     private VertexFormat format;
     private boolean building;
     private int size;
@@ -37,7 +39,7 @@ public class BufferBuilder {
         this.size = var1;
         this.byteBuffer = MemoryTracker.createByteBuffer(var1 * 4);
         this.intBuffer = this.byteBuffer.asIntBuffer();
-        this.buffer = new int[var1];
+        this.floatBuffer = this.byteBuffer.asFloatBuffer();
         this.format = new VertexFormat();
         this.format.add(new VertexFormatElement(0, VertexFormatElement__Type.FLOAT, VertexFormatElement__Usage.POSITION, 3));
     }
@@ -46,11 +48,12 @@ public class BufferBuilder {
         LogManager.getLogger()
             .warn("Needed to grow BufferBuilder buffer: Old size " + this.size * 4 + " bytes, new size " + (this.size * 4 + var1) + " bytes.");
         this.size += var1 / 4;
-        this.byteBuffer = MemoryTracker.createByteBuffer(this.size * 4);
+        ByteBuffer var2 = MemoryTracker.createByteBuffer(this.size * 4);
+        ((Buffer)this.intBuffer).position(0);
+        var2.asIntBuffer().put(this.intBuffer);
+        this.byteBuffer = var2;
         this.intBuffer = this.byteBuffer.asIntBuffer();
-        int[] var2 = new int[this.size];
-        System.arraycopy(this.buffer, 0, var2, 0, this.index);
-        this.buffer = var2;
+        this.floatBuffer = this.byteBuffer.asFloatBuffer();
     }
 
     public BufferBuilder__State buildState(float var1, float var2, float var3) {
@@ -58,7 +61,7 @@ public class BufferBuilder {
         PriorityQueue var5 = new PriorityQueue(
             this.index,
             new BufferElementComparator(
-                this.buffer, (float)(var1 + this.offsetX), (float)(var2 + this.offsetY), (float)(var3 + this.offsetZ), this.format.getVertexSize() / 4
+                this.floatBuffer, (float)(var1 + this.offsetX), (float)(var2 + this.offsetY), (float)(var3 + this.offsetZ), this.format.getVertexSize() / 4
             )
         );
         int var6 = this.format.getVertexSize();
@@ -71,16 +74,18 @@ public class BufferBuilder {
             int var8 = (Integer)var5.remove();
 
             for (int var9 = 0; var9 < var6; var9++) {
-                var4[var10 + var9] = this.buffer[var8 + var9];
+                var4[var10 + var9] = this.intBuffer.get(var8 + var9);
             }
         }
 
-        System.arraycopy(var4, 0, this.buffer, 0, var4.length);
+        ((Buffer)this.intBuffer).clear();
+        this.intBuffer.put(var4);
         return new BufferBuilder__State(this, var4, this.index, this.vertexCount, new VertexFormat(this.format));
     }
 
     public void setState(BufferBuilder__State var1) {
-        System.arraycopy(var1.getBuffer(), 0, this.buffer, 0, var1.getBuffer().length);
+        ((Buffer)this.intBuffer).clear();
+        this.intBuffer.put(var1.getBuffer());
         this.index = var1.getIndex();
         this.vertexCount = var1.getVertexCount();
         this.format = new VertexFormat(var1.getFormat());
@@ -91,6 +96,10 @@ public class BufferBuilder {
         this.index = 0;
         this.format.clear();
         this.format.add(new VertexFormatElement(0, VertexFormatElement__Type.FLOAT, VertexFormatElement__Usage.POSITION, 3));
+    }
+
+    public void begin() {
+        this.begin(7);
     }
 
     public void begin(int var1) {
@@ -127,6 +136,14 @@ public class BufferBuilder {
         this.brightness = var1;
     }
 
+    public void color(float var1, float var2, float var3) {
+        this.color((int)(var1 * 255.0F), (int)(var2 * 255.0F), (int)(var3 * 255.0F));
+    }
+
+    public void color(float var1, float var2, float var3, float var4) {
+        this.color((int)(var1 * 255.0F), (int)(var2 * 255.0F), (int)(var3 * 255.0F), (int)(var4 * 255.0F));
+    }
+
     public void color(int var1, int var2, int var3) {
         this.color(var1, var2, var3, 255);
     }
@@ -134,13 +151,17 @@ public class BufferBuilder {
     public void lightColor(int var1, int var2, int var3, int var4) {
         int var5 = (this.vertexCount - 4) * (this.format.getVertexSize() / 4) + this.format.getUvOffset(1) / 4;
         int var6 = this.format.getVertexSize() >> 2;
-        this.buffer[var5] = var1;
-        this.buffer[var5 + var6] = var2;
-        this.buffer[var5 + var6 * 2] = var3;
-        this.buffer[var5 + var6 * 3] = var4;
+        this.intBuffer.put(var5, var1);
+        this.intBuffer.put(var5 + var6, var2);
+        this.intBuffer.put(var5 + var6 * 2, var3);
+        this.intBuffer.put(var5 + var6 * 3, var4);
     }
 
     public void postPosition(double var1, double var3, double var5) {
+        if (this.index >= this.size - this.format.getVertexSize()) {
+            this.grow(2097152);
+        }
+
         int var7 = this.format.getVertexSize() / 4;
         int var8 = (this.vertexCount - 4) * var7;
 
@@ -148,19 +169,15 @@ public class BufferBuilder {
             int var10 = var8 + var9 * var7;
             int var11 = var10 + 1;
             int var12 = var11 + 1;
-            this.buffer[var10] = Float.floatToRawIntBits((float)(var1 + this.offsetX) + Float.intBitsToFloat(this.buffer[var10]));
-            this.buffer[var11] = Float.floatToRawIntBits((float)(var3 + this.offsetY) + Float.intBitsToFloat(this.buffer[var11]));
-            this.buffer[var12] = Float.floatToRawIntBits((float)(var5 + this.offsetZ) + Float.intBitsToFloat(this.buffer[var12]));
-        }
-
-        if (this.vertexCount % 4 == 0 && this.index >= this.size - this.format.getVertexSize()) {
-            this.grow(2097152);
+            this.intBuffer.put(var10, Float.floatToRawIntBits((float)(var1 + this.offsetX) + Float.intBitsToFloat(this.intBuffer.get(var10))));
+            this.intBuffer.put(var11, Float.floatToRawIntBits((float)(var3 + this.offsetY) + Float.intBitsToFloat(this.intBuffer.get(var11))));
+            this.intBuffer.put(var12, Float.floatToRawIntBits((float)(var5 + this.offsetZ) + Float.intBitsToFloat(this.intBuffer.get(var12))));
         }
     }
 
     public void multiplyColor(float var1, float var2, float var3, int var4) {
         int var5 = ((this.vertexCount - var4) * this.format.getVertexSize() + this.format.getColorOffset()) / 4;
-        int var6 = this.buffer[var5];
+        int var6 = this.intBuffer.get(var5);
         if (ByteOrder.nativeOrder() == ByteOrder.LITTLE_ENDIAN) {
             int var7 = (int)((var6 & 0xFF) * var1);
             int var8 = (int)((var6 >> 8 & 0xFF) * var2);
@@ -179,7 +196,7 @@ public class BufferBuilder {
             var6 = -1;
         }
 
-        this.buffer[var5] = var6;
+        this.intBuffer.put(var5, var6);
     }
 
     public void setColor(float var1, float var2, float var3, float var4, int var5) {
@@ -189,9 +206,9 @@ public class BufferBuilder {
         int var9 = MathHelper.clamp((int)(var3 * 255.0F), 0, 255);
         int var10 = MathHelper.clamp((int)(var4 * 255.0F), 0, 255);
         if (ByteOrder.nativeOrder() == ByteOrder.LITTLE_ENDIAN) {
-            this.buffer[var6] = var10 << 24 | var9 << 16 | var8 << 8 | var7;
+            this.intBuffer.put(var6, var10 << 24 | var9 << 16 | var8 << 8 | var7);
         } else {
-            this.buffer[var6] = var7 << 24 | var8 << 16 | var9 << 8 | var10;
+            this.intBuffer.put(var6, var7 << 24 | var8 << 16 | var9 << 8 | var10);
         }
     }
 
@@ -254,40 +271,43 @@ public class BufferBuilder {
     public void vertices(int[] var1) {
         int var2 = this.format.getVertexSize() / 4;
         this.vertexCount += var1.length / var2;
-        System.arraycopy(var1, 0, this.buffer, this.index, var1.length);
+        ((Buffer)this.intBuffer).position(this.index);
+        this.intBuffer.put(var1);
         this.index += var1.length;
     }
 
     public void vertex(double var1, double var3, double var5) {
+        if (this.index >= this.size - this.format.getVertexSize()) {
+            this.grow(2097152);
+        }
+
         for (VertexFormatElement var9 : this.format.getElements()) {
             int var10 = var9.getFormatSize() >> 2;
+            int var11 = this.index + var10;
             switch (var9.getUsage()) {
                 case POSITION:
-                    this.buffer[this.index + var10 + 0] = Float.floatToRawIntBits((float)(var1 + this.offsetX));
-                    this.buffer[this.index + var10 + 1] = Float.floatToRawIntBits((float)(var3 + this.offsetY));
-                    this.buffer[this.index + var10 + 2] = Float.floatToRawIntBits((float)(var5 + this.offsetZ));
+                    this.intBuffer.put(var11, Float.floatToRawIntBits((float)(var1 + this.offsetX)));
+                    this.intBuffer.put(var11 + 1, Float.floatToRawIntBits((float)(var3 + this.offsetY)));
+                    this.intBuffer.put(var11 + 2, Float.floatToRawIntBits((float)(var5 + this.offsetZ)));
                     break;
                 case COLOR:
-                    this.buffer[this.index + var10 + 0] = this.color;
+                    this.intBuffer.put(var11, this.color);
                     break;
                 case UV:
                     if (var9.getIndex() == 0) {
-                        this.buffer[this.index + var10 + 0] = Float.floatToRawIntBits((float)this.u);
-                        this.buffer[this.index + var10 + 1] = Float.floatToRawIntBits((float)this.v);
+                        this.intBuffer.put(var11, Float.floatToRawIntBits((float)this.u));
+                        this.intBuffer.put(var11 + 1, Float.floatToRawIntBits((float)this.v));
                     } else {
-                        this.buffer[this.index + var10 + 0] = this.brightness;
+                        this.intBuffer.put(var11, this.brightness);
                     }
                     break;
                 case NORMAL:
-                    this.buffer[this.index + var10 + 0] = this.normals;
+                    this.intBuffer.put(var11, this.normals);
             }
         }
 
         this.index = this.index + (this.format.getVertexSize() >> 2);
         this.vertexCount++;
-        if (this.vertexCount % 4 == 0 && this.index >= this.size - this.format.getVertexSize()) {
-            this.grow(2097152);
-        }
     }
 
     public void color(int var1) {
@@ -328,10 +348,10 @@ public class BufferBuilder {
         int var7 = this.format.getVertexSize() >> 2;
         int var8 = (this.vertexCount - 4) * var7 + this.format.getNormalOffset() / 4;
         this.normals = var4 & 255 | (var5 & 255) << 8 | (var6 & 255) << 16;
-        this.buffer[var8] = this.normals;
-        this.buffer[var8 + var7] = this.normals;
-        this.buffer[var8 + var7 * 2] = this.normals;
-        this.buffer[var8 + var7 * 3] = this.normals;
+        this.intBuffer.put(var8, this.normals);
+        this.intBuffer.put(var8 + var7, this.normals);
+        this.intBuffer.put(var8 + var7 * 2, this.normals);
+        this.intBuffer.put(var8 + var7 * 3, this.normals);
     }
 
     public void offset(double var1, double var3, double var5) {
@@ -347,13 +367,16 @@ public class BufferBuilder {
 
         this.building = false;
         if (this.vertexCount > 0) {
-            ((Buffer)this.intBuffer).clear();
-            this.intBuffer.put(this.buffer, 0, this.index);
             ((Buffer)this.byteBuffer).position(0);
             ((Buffer)this.byteBuffer).limit(this.index * 4);
         }
 
-        return this.index * 4;
+        this.limit = this.index * 4;
+        return this.limit;
+    }
+
+    public int getLimit() {
+        return this.limit;
     }
 
     public ByteBuffer getBuffer() {

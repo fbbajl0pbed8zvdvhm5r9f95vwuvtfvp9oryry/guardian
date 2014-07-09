@@ -31,7 +31,8 @@ public class VideoOptionsScreen extends Screen {
         GameOptions__Option.PARTICLES,
         GameOptions__Option.USE_FULLSCREEN,
         GameOptions__Option.ENABLE_VSYNC,
-        GameOptions__Option.MAPMAP_LEVELS
+        GameOptions__Option.MAPMAP_LEVELS,
+        GameOptions__Option.BLOCK_ALTERNATIVES
     };
 
     public VideoOptionsScreen(Screen var1, GameOptions var2) {

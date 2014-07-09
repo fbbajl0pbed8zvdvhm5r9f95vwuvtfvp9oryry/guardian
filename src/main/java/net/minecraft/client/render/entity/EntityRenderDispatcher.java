@@ -4,8 +4,10 @@ import com.google.common.collect.Maps;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.TextRenderer;
@@ -23,6 +25,7 @@ import net.minecraft.client.render.model.entity.ZombieModel;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureManager;
+import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.entity.EnderCrystalEntity;
@@ -91,9 +94,9 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class EntityRenderDispatcher {
@@ -206,10 +209,10 @@ public class EntityRenderDispatcher {
         this.targetEntity = var4;
         this.textRenderer = var2;
         if (var3 instanceof LivingEntity && ((LivingEntity)var3).isSleeping()) {
-            Block var7 = var1.getBlockState(new BlockPos(var3)).getBlock();
-            if (var7 == Blocks.BED) {
-                int var8 = var1.getBlockMetadata(new BlockPos(var3));
-                int var9 = var8 & 3;
+            BlockState var7 = var1.getBlockState(new BlockPos(var3));
+            Block var8 = var7.getBlock();
+            if (var8 == Blocks.BED) {
+                int var9 = ((Direction)var7.get(BedBlock.FACING)).getIdHorizontal();
                 this.cameraYaw = var9 * 90 + 180;
                 this.cameraPitch = 0.0F;
             }
@@ -275,7 +278,7 @@ public class EntityRenderDispatcher {
         int var12 = var11 % 65536;
         int var13 = var11 / 65536;
         GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var12 / 1.0F, var13 / 1.0F);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         return this.render(var1, var4 - this.offsetX, var6 - this.offsetY, var8 - this.offsetZ, var10, var2, var3);
     }
 
@@ -289,7 +292,7 @@ public class EntityRenderDispatcher {
             int var11 = var10 % 65536;
             int var12 = var10 / 65536;
             GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var11 / 1.0F, var12 / 1.0F);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             var9.renderNameTag(var1, var3 - this.offsetX, var5 - this.offsetY, var7 - this.offsetZ);
         }
     }
@@ -372,13 +375,14 @@ public class EntityRenderDispatcher {
             );
         }
 
-        Tesselator var15 = Tesselator.getInstance();
-        Vec3d var14 = var1.getRotationVec(var9);
-        var15.begin(3);
-        var15.color(255);
-        var15.vertex(var2, var4 + var1.getEyeHeight(), var6);
-        var15.vertex(var2 + var14.x * 2.0, var4 + var1.getEyeHeight() + var14.y * 2.0, var6 + var14.z * 2.0);
-        var15.end();
+        Tesselator var16 = Tesselator.getInstance();
+        BufferBuilder var14 = var16.getBuffer();
+        Vec3d var15 = var1.getRotationVec(var9);
+        var14.begin(3);
+        var14.color(255);
+        var14.vertex(var2, var4 + var1.getEyeHeight(), var6);
+        var14.vertex(var2 + var15.x * 2.0, var4 + var1.getEyeHeight() + var15.y * 2.0, var6 + var15.z * 2.0);
+        var16.end();
         GlStateManager.enableTexture();
         GlStateManager.enableLighting();
         GlStateManager.enableCull();

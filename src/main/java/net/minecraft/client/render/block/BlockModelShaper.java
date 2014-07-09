@@ -63,30 +63,31 @@ public class BlockModelShaper {
         return this.models;
     }
 
-    public TextureAtlasSprite getParticleIcon(Block var1, int var2) {
-        BakedModel var3 = this.getModel(var1.getStateFromMetadata(var2));
+    public TextureAtlasSprite getParticleIcon(BlockState var1) {
+        Block var2 = var1.getBlock();
+        BakedModel var3 = this.getModel(var1);
         if (var3 == null || var3 == this.manager.getMissingModel()) {
-            if (var1 == Blocks.WALL_SIGN || var1 == Blocks.STANDING_SIGN || var1 == Blocks.CHEST || var1 == Blocks.TRAPPED_CHEST) {
+            if (var2 == Blocks.WALL_SIGN || var2 == Blocks.STANDING_SIGN || var2 == Blocks.CHEST || var2 == Blocks.TRAPPED_CHEST) {
                 return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/planks_oak");
             }
 
-            if (var1 == Blocks.ENDER_CHEST) {
+            if (var2 == Blocks.ENDER_CHEST) {
                 return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/obsidian");
             }
 
-            if (var1 == Blocks.FLOWING_LAVA || var1 == Blocks.LAVA) {
+            if (var2 == Blocks.FLOWING_LAVA || var2 == Blocks.LAVA) {
                 return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/lava_still");
             }
 
-            if (var1 == Blocks.FLOWING_WATER || var1 == Blocks.WATER) {
+            if (var2 == Blocks.FLOWING_WATER || var2 == Blocks.WATER) {
                 return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/water_still");
             }
 
-            if (var1 == Blocks.SKULL) {
+            if (var2 == Blocks.SKULL) {
                 return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/soul_sand");
             }
 
-            if (var1 == Blocks.BARRIER) {
+            if (var2 == Blocks.BARRIER) {
                 return this.manager.getBlocksAtlas().getSprite("minecraft:items/barrier");
             }
         }

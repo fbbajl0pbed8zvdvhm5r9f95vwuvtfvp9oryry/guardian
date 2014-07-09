@@ -1,9 +1,9 @@
 package net.minecraft.entity.vehicle;
 
-import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.InventoryLock;
+import net.minecraft.inventory.InventoryUtils;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.menu.LockableMenuProvider;
 import net.minecraft.item.ItemStack;
@@ -26,32 +26,7 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
     @Override
     public void dropItems(DamageSource var1) {
         super.dropItems(var1);
-
-        for (int var2 = 0; var2 < this.getSize(); var2++) {
-            ItemStack var3 = this.getItem(var2);
-            if (var3 != null) {
-                float var4 = this.random.nextFloat() * 0.8F + 0.1F;
-                float var5 = this.random.nextFloat() * 0.8F + 0.1F;
-                float var6 = this.random.nextFloat() * 0.8F + 0.1F;
-
-                while (var3.size > 0) {
-                    int var7 = this.random.nextInt(21) + 10;
-                    if (var7 > var3.size) {
-                        var7 = var3.size;
-                    }
-
-                    var3.size -= var7;
-                    ItemEntity var8 = new ItemEntity(
-                        this.world, this.x + var4, this.y + var5, this.z + var6, new ItemStack(var3.getItem(), var7, var3.getMetadata())
-                    );
-                    float var9 = 0.05F;
-                    var8.velocityX = this.random.nextGaussian() * var9;
-                    var8.velocityY = this.random.nextGaussian() * var9 + 0.2F;
-                    var8.velocityZ = this.random.nextGaussian() * var9;
-                    this.world.addEntity(var8);
-                }
-            }
-        }
+        InventoryUtils.dropItems(this.world, this, this);
     }
 
     @Override
@@ -139,35 +114,7 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
     @Override
     public void remove() {
         if (this.dropContents) {
-            for (int var1 = 0; var1 < this.getSize(); var1++) {
-                ItemStack var2 = this.getItem(var1);
-                if (var2 != null) {
-                    float var3 = this.random.nextFloat() * 0.8F + 0.1F;
-                    float var4 = this.random.nextFloat() * 0.8F + 0.1F;
-                    float var5 = this.random.nextFloat() * 0.8F + 0.1F;
-
-                    while (var2.size > 0) {
-                        int var6 = this.random.nextInt(21) + 10;
-                        if (var6 > var2.size) {
-                            var6 = var2.size;
-                        }
-
-                        var2.size -= var6;
-                        ItemEntity var7 = new ItemEntity(
-                            this.world, this.x + var3, this.y + var4, this.z + var5, new ItemStack(var2.getItem(), var6, var2.getMetadata())
-                        );
-                        if (var2.hasNbt()) {
-                            var7.getItem().setNbt((NbtCompound)var2.getNbt().copy());
-                        }
-
-                        float var8 = 0.05F;
-                        var7.velocityX = this.random.nextGaussian() * var8;
-                        var7.velocityY = this.random.nextGaussian() * var8 + 0.2F;
-                        var7.velocityZ = this.random.nextGaussian() * var8;
-                        this.world.addEntity(var7);
-                    }
-                }
-            }
+            InventoryUtils.dropItems(this.world, this, this);
         }
 
         super.remove();

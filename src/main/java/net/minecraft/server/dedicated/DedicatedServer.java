@@ -51,7 +51,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         DedicatedServer__1484193 var1 = new DedicatedServer__1484193(this, "Server console handler");
         var1.setDaemon(true);
         var1.start();
-        LOGGER.info("Starting minecraft server version 14w27b");
+        LOGGER.info("Starting minecraft server version 14w28a");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -152,6 +152,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         this.areCommandBlocksEnabled();
         this.getOpPermissionLevel();
         this.isSnooperEnabled();
+        this.getNetworkCompressionThreshold();
         this.setWorldHeight(this.properties.getInt("max-build-height", 256));
         this.setWorldHeight((this.getWorldHeight() + 8) / 16 * 16);
         this.setWorldHeight(MathHelper.clamp(this.getWorldHeight(), 64, 256));
@@ -376,6 +377,11 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         }
 
         return var1;
+    }
+
+    @Override
+    public int getNetworkCompressionThreshold() {
+        return this.properties.getInt("network-compression-threshold", super.getNetworkCompressionThreshold());
     }
 
     protected boolean convertUsers() {

@@ -19,5 +19,9 @@ public class WeightedBakedModel__Builder {
         Collections.sort(this.entries);
         return new WeightedBakedModel(this.entries);
     }
+
+    public BakedModel first() {
+        return ((WeightedBakedModel__ModelEntry)this.entries.get(0)).model;
+    }
 }
 

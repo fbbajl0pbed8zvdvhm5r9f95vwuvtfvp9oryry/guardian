@@ -41,6 +41,7 @@ import net.minecraft.network.packet.s2c.play.CameraS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChatMessageS2CPacket;
 import net.minecraft.network.packet.s2c.play.CloseInventoryMenuS2CPacket;
 import net.minecraft.network.packet.s2c.play.CommandSuggestionsS2CPacket;
+import net.minecraft.network.packet.s2c.play.CompressionThresholdS2CPacket;
 import net.minecraft.network.packet.s2c.play.CustomPayloadS2CPacket;
 import net.minecraft.network.packet.s2c.play.DifficultyS2CPacket;
 import net.minecraft.network.packet.s2c.play.DisconnectS2CPacket;
@@ -168,6 +169,7 @@ enum NetworkProtocol__8208686 {
         this.register(PacketFlow.CLIENTBOUND, CameraS2CPacket.class);
         this.register(PacketFlow.CLIENTBOUND, WorldBorderS2CPacket.class);
         this.register(PacketFlow.CLIENTBOUND, TitlesS2CPacket.class);
+        this.register(PacketFlow.CLIENTBOUND, CompressionThresholdS2CPacket.class);
         this.register(PacketFlow.SERVERBOUND, KeepAliveC2SPacket.class);
         this.register(PacketFlow.SERVERBOUND, ChatMessageC2SPacket.class);
         this.register(PacketFlow.SERVERBOUND, PlayerInteractEntityC2SPacket.class);

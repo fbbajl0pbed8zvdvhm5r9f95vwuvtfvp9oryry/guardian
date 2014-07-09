@@ -53,11 +53,11 @@ public class Lighting {
     }
 
     public static void turnOnGui() {
-        GL11.glPushMatrix();
-        GL11.glRotatef(-30.0F, 0.0F, 1.0F, 0.0F);
-        GL11.glRotatef(165.0F, 1.0F, 0.0F, 0.0F);
+        GlStateManager.pushMatrix();
+        GlStateManager.rotatef(-30.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotatef(165.0F, 1.0F, 0.0F, 0.0F);
         turnOn();
-        GL11.glPopMatrix();
+        GlStateManager.popMatrix();
     }
 }
 

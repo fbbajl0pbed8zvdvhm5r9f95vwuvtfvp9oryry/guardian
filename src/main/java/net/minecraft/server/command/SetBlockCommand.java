@@ -4,6 +4,7 @@ import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtException;
@@ -58,8 +59,8 @@ public class SetBlockCommand extends AbstractCommand {
             try {
                 var7 = SnbtParser.parse(var9);
                 var8 = true;
-            } catch (NbtException var11) {
-                throw new CommandException("commands.setblock.tagError", var11.getMessage());
+            } catch (NbtException var12) {
+                throw new CommandException("commands.setblock.tagError", var12.getMessage());
             }
         }
 
@@ -75,26 +76,27 @@ public class SetBlockCommand extends AbstractCommand {
             }
         }
 
-        BlockEntity var12 = var6.getBlockEntity(var3);
-        if (var12 != null) {
-            if (var12 instanceof Inventory) {
-                ((Inventory)var12).clear();
+        BlockEntity var13 = var6.getBlockEntity(var3);
+        if (var13 != null) {
+            if (var13 instanceof Inventory) {
+                ((Inventory)var13).clear();
             }
 
             var6.setBlockState(var3, Blocks.AIR.defaultState(), var4 == Blocks.AIR ? 2 : 4);
         }
 
-        if (!var6.setBlockWithMetadata(var3, var4, var5, 3)) {
+        BlockState var10 = var4.getStateFromMetadata(var5);
+        if (!var6.setBlockState(var3, var10, 3)) {
             throw new CommandException("commands.setblock.noChange");
         }
 
         if (var8) {
-            BlockEntity var10 = var6.getBlockEntity(var3);
-            if (var10 != null) {
+            BlockEntity var11 = var6.getBlockEntity(var3);
+            if (var11 != null) {
                 var7.putInt("x", var3.getX());
                 var7.putInt("y", var3.getY());
                 var7.putInt("z", var3.getZ());
-                var10.readNbt(var7);
+                var11.readNbt(var7);
             }
         }
 

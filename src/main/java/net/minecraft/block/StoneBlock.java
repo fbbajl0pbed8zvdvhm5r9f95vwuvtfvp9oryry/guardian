@@ -21,6 +21,12 @@ public class StoneBlock extends Block {
     }
 
     @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(VARIANT, StoneBlock__Variant.STONE);
+    }
+
+    @Override
     public Item getDropItem(BlockState var1, Random var2, int var3) {
         return var1.get(VARIANT) == StoneBlock__Variant.STONE ? Item.byBlock(Blocks.COBBLESTONE) : Item.byBlock(Blocks.STONE);
     }

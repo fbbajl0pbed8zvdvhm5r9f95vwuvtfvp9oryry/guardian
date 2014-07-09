@@ -3,6 +3,7 @@ package net.minecraft.server.command;
 import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtException;
@@ -63,32 +64,33 @@ public class TestForBlockCommand extends AbstractCommand {
             try {
                 var7 = SnbtParser.parse(var9);
                 var8 = true;
-            } catch (NbtException var12) {
-                throw new CommandException("commands.setblock.tagError", var12.getMessage());
+            } catch (NbtException var13) {
+                throw new CommandException("commands.setblock.tagError", var13.getMessage());
             }
         }
 
-        Block var13 = var6.getBlockState(var3).getBlock();
-        if (var13 != var4) {
-            throw new CommandException("commands.testforblock.failed.tile", var3.getX(), var3.getY(), var3.getZ(), var13.getName(), var4.getName());
+        BlockState var14 = var6.getBlockState(var3);
+        Block var10 = var14.getBlock();
+        if (var10 != var4) {
+            throw new CommandException("commands.testforblock.failed.tile", var3.getX(), var3.getY(), var3.getZ(), var10.getName(), var4.getName());
         }
 
         if (var5 > -1) {
-            int var10 = var6.getBlockMetadata(var3);
-            if (var10 != var5) {
-                throw new CommandException("commands.testforblock.failed.data", var3.getX(), var3.getY(), var3.getZ(), var10, var5);
+            int var11 = var14.getBlock().getMetadataFromState(var14);
+            if (var11 != var5) {
+                throw new CommandException("commands.testforblock.failed.data", var3.getX(), var3.getY(), var3.getZ(), var11, var5);
             }
         }
 
         if (var8) {
-            BlockEntity var14 = var6.getBlockEntity(var3);
-            if (var14 == null) {
+            BlockEntity var15 = var6.getBlockEntity(var3);
+            if (var15 == null) {
                 throw new CommandException("commands.testforblock.failed.tileEntity", var3.getX(), var3.getY(), var3.getZ());
             }
 
-            NbtCompound var11 = new NbtCompound();
-            var14.writeNbt(var11);
-            if (!matchesNbt(var7, var11, true)) {
+            NbtCompound var12 = new NbtCompound();
+            var15.writeNbt(var12);
+            if (!matchesNbt(var7, var12, true)) {
                 throw new CommandException("commands.testforblock.failed.nbt", var3.getX(), var3.getY(), var3.getZ());
             }
         }

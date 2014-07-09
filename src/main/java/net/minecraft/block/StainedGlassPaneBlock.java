@@ -22,6 +22,12 @@ public class StainedGlassPaneBlock extends PaneBlock {
     }
 
     @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false).set(COLOR, DyeColor.WHITE);
+    }
+
+    @Override
     public int getDropItemMetadata(BlockState var1) {
         return ((DyeColor)var1.get(COLOR)).getId();
     }

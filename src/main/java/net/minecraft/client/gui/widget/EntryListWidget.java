@@ -3,7 +3,6 @@ package net.minecraft.client.gui.widget;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.vertex.Tesselator;
 
 @Environment(EnvType.CLIENT)
 public abstract class EntryListWidget extends ListWidget {
@@ -25,8 +24,8 @@ public abstract class EntryListWidget extends ListWidget {
     }
 
     @Override
-    protected void renderEntry(int var1, int var2, int var3, int var4, Tesselator var5, int var6, int var7) {
-        this.getEntry(var1).render(var1, var2, var3, this.getRowWidth(), var4, var5, var6, var7, this.getEntryAt(var6, var7) == var1);
+    protected void renderEntry(int var1, int var2, int var3, int var4, int var5, int var6) {
+        this.getEntry(var1).render(var1, var2, var3, this.getRowWidth(), var4, var5, var6, this.getEntryAt(var5, var6) == var1);
     }
 
     @Override

@@ -3,9 +3,9 @@ package net.minecraft.client.gui.screen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.text.Formatting;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class DeathScreen extends Screen implements ConfirmationListener {
@@ -69,12 +69,12 @@ public class DeathScreen extends Screen implements ConfirmationListener {
     @Override
     public void render(int var1, int var2, float var3) {
         this.fillGradient(0, 0, this.width, this.height, 1615855616, -1602211792);
-        GL11.glPushMatrix();
-        GL11.glScalef(2.0F, 2.0F, 2.0F);
+        GlStateManager.pushMatrix();
+        GlStateManager.scalef(2.0F, 2.0F, 2.0F);
         boolean var4 = this.minecraft.world.getData().isHardcore();
         String var5 = var4 ? I18n.translate("deathScreen.title.hardcore") : I18n.translate("deathScreen.title");
         this.drawCenteredString(this.textRenderer, var5, this.width / 2 / 2, 30, 16777215);
-        GL11.glPopMatrix();
+        GlStateManager.popMatrix();
         if (var4) {
             this.drawCenteredString(this.textRenderer, I18n.translate("deathScreen.hardcoreInfo"), this.width / 2, 144, 16777215);
         }

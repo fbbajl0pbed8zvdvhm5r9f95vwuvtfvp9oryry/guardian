@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ListWidget;
-import net.minecraft.client.render.vertex.Tesselator;
 
 @Environment(EnvType.CLIENT)
 class SnooperScreen__SnooperListWidget extends ListWidget {
@@ -31,7 +30,7 @@ class SnooperScreen__SnooperListWidget extends ListWidget {
     }
 
     @Override
-    protected void renderEntry(int var1, int var2, int var3, int var4, Tesselator var5, int var6, int var7) {
+    protected void renderEntry(int var1, int var2, int var3, int var4, int var5, int var6) {
         this.screen.textRenderer.draw((String)SnooperScreen.m_8500871(this.screen).get(var1), 10, var3, 16777215);
         this.screen.textRenderer.draw((String)SnooperScreen.m_2581814(this.screen).get(var1), 230, var3, 16777215);
     }

@@ -20,13 +20,11 @@ import net.minecraft.client.options.ServerListEntry;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.texture.TextureUtil;
-import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.Formatting;
 import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class ServerListEntryWidget implements EntryListWidget__Entry {
@@ -53,7 +51,7 @@ public class ServerListEntryWidget implements EntryListWidget__Entry {
     }
 
     @Override
-    public void render(int var1, int var2, int var3, int var4, int var5, Tesselator var6, int var7, int var8, boolean var9) {
+    public void render(int var1, int var2, int var3, int var4, int var5, int var6, int var7, boolean var8) {
         if (!this.entry.loaded) {
             this.entry.loaded = true;
             this.entry.ping = -2L;
@@ -62,61 +60,61 @@ public class ServerListEntryWidget implements EntryListWidget__Entry {
             EXECUTOR.submit(new ServerListEntryWidget__4934812(this));
         }
 
-        boolean var10 = this.entry.protocol > 26;
-        boolean var11 = this.entry.protocol < 26;
-        boolean var12 = var10 || var11;
+        boolean var9 = this.entry.protocol > 27;
+        boolean var10 = this.entry.protocol < 27;
+        boolean var11 = var9 || var10;
         this.minecraft.textRenderer.draw(this.entry.name, var2 + 32 + 3, var3 + 1, 16777215);
-        List var13 = this.minecraft.textRenderer.split(this.entry.motd, var4 - 32 - 2);
+        List var12 = this.minecraft.textRenderer.split(this.entry.motd, var4 - 32 - 2);
 
-        for (int var14 = 0; var14 < Math.min(var13.size(), 2); var14++) {
-            this.minecraft.textRenderer.draw((String)var13.get(var14), var2 + 32 + 3, var3 + 12 + this.minecraft.textRenderer.fontHeight * var14, 8421504);
+        for (int var13 = 0; var13 < Math.min(var12.size(), 2); var13++) {
+            this.minecraft.textRenderer.draw((String)var12.get(var13), var2 + 32 + 3, var3 + 12 + this.minecraft.textRenderer.fontHeight * var13, 8421504);
         }
 
-        String var24 = var12 ? Formatting.DARK_RED + this.entry.version : this.entry.status;
-        int var15 = this.minecraft.textRenderer.getWidth(var24);
-        this.minecraft.textRenderer.draw(var24, var2 + var4 - var15 - 15 - 2, var3 + 1, 8421504);
-        byte var16 = 0;
-        String var18 = null;
-        int var17;
-        String var19;
-        if (var12) {
-            var17 = 5;
-            var19 = var10 ? "Client out of date!" : "Server out of date!";
-            var18 = this.entry.onlinePlayers;
+        String var23 = var11 ? Formatting.DARK_RED + this.entry.version : this.entry.status;
+        int var14 = this.minecraft.textRenderer.getWidth(var23);
+        this.minecraft.textRenderer.draw(var23, var2 + var4 - var14 - 15 - 2, var3 + 1, 8421504);
+        byte var15 = 0;
+        String var17 = null;
+        int var16;
+        String var18;
+        if (var11) {
+            var16 = 5;
+            var18 = var9 ? "Client out of date!" : "Server out of date!";
+            var17 = this.entry.onlinePlayers;
         } else if (this.entry.loaded && this.entry.ping != -2L) {
             if (this.entry.ping < 0L) {
-                var17 = 5;
+                var16 = 5;
             } else if (this.entry.ping < 150L) {
-                var17 = 0;
+                var16 = 0;
             } else if (this.entry.ping < 300L) {
-                var17 = 1;
+                var16 = 1;
             } else if (this.entry.ping < 600L) {
-                var17 = 2;
+                var16 = 2;
             } else if (this.entry.ping < 1000L) {
-                var17 = 3;
+                var16 = 3;
             } else {
-                var17 = 4;
+                var16 = 4;
             }
 
             if (this.entry.ping < 0L) {
-                var19 = "(no connection)";
+                var18 = "(no connection)";
             } else {
-                var19 = this.entry.ping + "ms";
-                var18 = this.entry.onlinePlayers;
+                var18 = this.entry.ping + "ms";
+                var17 = this.entry.onlinePlayers;
             }
         } else {
-            var16 = 1;
-            var17 = (int)(Minecraft.getTime() / 100L + var1 * 2 & 7L);
-            if (var17 > 4) {
-                var17 = 8 - var17;
+            var15 = 1;
+            var16 = (int)(Minecraft.getTime() / 100L + var1 * 2 & 7L);
+            if (var16 > 4) {
+                var16 = 8 - var16;
             }
 
-            var19 = "Pinging...";
+            var18 = "Pinging...";
         }
 
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(GuiElement.ICONS_LOCATION);
-        GuiElement.drawTexture(var2 + var4 - 15, var3, var16 * 10, 176 + var17 * 8, 10, 8, 256.0F, 256.0F);
+        GuiElement.drawTexture(var2 + var4 - 15, var3, var15 * 10, 176 + var16 * 8, 10, 8, 256.0F, 256.0F);
         if (this.entry.getIcon() != null && !this.entry.getIcon().equals(this.icon)) {
             this.icon = this.entry.getIcon();
             this.loadServerIcon();
@@ -129,22 +127,22 @@ public class ServerListEntryWidget implements EntryListWidget__Entry {
             this.drawIcon(var2, var3, UNKNOWN_SERVER_LOCATION);
         }
 
-        int var20 = var7 - var2;
-        int var21 = var8 - var3;
-        if (var20 >= var4 - 15 && var20 <= var4 - 5 && var21 >= 0 && var21 <= 8) {
-            this.screen.setTooltip(var19);
-        } else if (var20 >= var4 - var15 - 15 - 2 && var20 <= var4 - 15 - 2 && var21 >= 0 && var21 <= 8) {
+        int var19 = var6 - var2;
+        int var20 = var7 - var3;
+        if (var19 >= var4 - 15 && var19 <= var4 - 5 && var20 >= 0 && var20 <= 8) {
             this.screen.setTooltip(var18);
+        } else if (var19 >= var4 - var14 - 15 - 2 && var19 <= var4 - 15 - 2 && var20 >= 0 && var20 <= 8) {
+            this.screen.setTooltip(var17);
         }
 
-        if (this.minecraft.options.touchscreen || var9) {
+        if (this.minecraft.options.touchscreen || var8) {
             this.minecraft.getTextureManager().bind(SERVER_SELECTION_LOCATION);
             GuiElement.fill(var2, var3, var2 + 32, var3 + 32, -1601138544);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            int var22 = var7 - var2;
-            int var23 = var8 - var3;
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            int var21 = var6 - var2;
+            int var22 = var7 - var3;
             if (this.m_1489497()) {
-                if (var22 < 32 && var22 > 16) {
+                if (var21 < 32 && var21 > 16) {
                     GuiElement.drawTexture(var2, var3, 0.0F, 32.0F, 32, 32, 256.0F, 256.0F);
                 } else {
                     GuiElement.drawTexture(var2, var3, 0.0F, 0.0F, 32, 32, 256.0F, 256.0F);
@@ -152,7 +150,7 @@ public class ServerListEntryWidget implements EntryListWidget__Entry {
             }
 
             if (this.screen.canMoveUp(this, var1)) {
-                if (var22 < 16 && var23 < 16) {
+                if (var21 < 16 && var22 < 16) {
                     GuiElement.drawTexture(var2, var3, 96.0F, 32.0F, 32, 32, 256.0F, 256.0F);
                 } else {
                     GuiElement.drawTexture(var2, var3, 96.0F, 0.0F, 32, 32, 256.0F, 256.0F);
@@ -160,7 +158,7 @@ public class ServerListEntryWidget implements EntryListWidget__Entry {
             }
 
             if (this.screen.canMoveDown(this, var1)) {
-                if (var22 < 16 && var23 > 16) {
+                if (var21 < 16 && var22 > 16) {
                     GuiElement.drawTexture(var2, var3, 64.0F, 32.0F, 32, 32, 256.0F, 256.0F);
                 } else {
                     GuiElement.drawTexture(var2, var3, 64.0F, 0.0F, 32, 32, 256.0F, 256.0F);

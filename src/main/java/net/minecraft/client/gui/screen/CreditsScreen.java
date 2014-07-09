@@ -10,6 +10,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket__Status;
@@ -18,7 +19,6 @@ import net.minecraft.text.Formatting;
 import org.apache.commons.io.Charsets;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class CreditsScreen extends Screen {
@@ -108,31 +108,32 @@ public class CreditsScreen extends Screen {
 
     private void renderBackground(int var1, int var2, float var3) {
         Tesselator var4 = Tesselator.getInstance();
+        BufferBuilder var5 = var4.getBuffer();
         this.minecraft.getTextureManager().bind(GuiElement.BACKGROUND_LOCATION);
-        var4.begin();
-        var4.color(1.0F, 1.0F, 1.0F, 1.0F);
-        int var5 = this.width;
-        float var6 = 0.0F - (this.ticksOpen + var3) * 0.5F * this.speed;
-        float var7 = this.height - (this.ticksOpen + var3) * 0.5F * this.speed;
-        float var8 = 0.015625F;
-        float var9 = (this.ticksOpen + var3 - 0.0F) * 0.02F;
-        float var10 = (this.creditsHeight + this.height + this.height + 24) / this.speed;
-        float var11 = (var10 - 20.0F - (this.ticksOpen + var3)) * 0.005F;
-        if (var11 < var9) {
-            var9 = var11;
+        var5.begin();
+        var5.color(1.0F, 1.0F, 1.0F, 1.0F);
+        int var6 = this.width;
+        float var7 = 0.0F - (this.ticksOpen + var3) * 0.5F * this.speed;
+        float var8 = this.height - (this.ticksOpen + var3) * 0.5F * this.speed;
+        float var9 = 0.015625F;
+        float var10 = (this.ticksOpen + var3 - 0.0F) * 0.02F;
+        float var11 = (this.creditsHeight + this.height + this.height + 24) / this.speed;
+        float var12 = (var11 - 20.0F - (this.ticksOpen + var3)) * 0.005F;
+        if (var12 < var10) {
+            var10 = var12;
         }
 
-        if (var9 > 1.0F) {
-            var9 = 1.0F;
+        if (var10 > 1.0F) {
+            var10 = 1.0F;
         }
 
-        var9 *= var9;
-        var9 = var9 * 96.0F / 255.0F;
-        var4.color(var9, var9, var9);
-        var4.vertex(0.0, this.height, this.drawOffset, 0.0, var6 * var8);
-        var4.vertex(var5, this.height, this.drawOffset, var5 * var8, var6 * var8);
-        var4.vertex(var5, 0.0, this.drawOffset, var5 * var8, var7 * var8);
-        var4.vertex(0.0, 0.0, this.drawOffset, 0.0, var7 * var8);
+        var10 *= var10;
+        var10 = var10 * 96.0F / 255.0F;
+        var5.color(var10, var10, var10);
+        var5.vertex(0.0, this.height, this.drawOffset, 0.0, var7 * var9);
+        var5.vertex(var6, this.height, this.drawOffset, var6 * var9, var7 * var9);
+        var5.vertex(var6, 0.0, this.drawOffset, var6 * var9, var8 * var9);
+        var5.vertex(0.0, 0.0, this.drawOffset, 0.0, var8 * var9);
         var4.end();
     }
 
@@ -140,52 +141,53 @@ public class CreditsScreen extends Screen {
     public void render(int var1, int var2, float var3) {
         this.renderBackground(var1, var2, var3);
         Tesselator var4 = Tesselator.getInstance();
-        short var5 = 274;
-        int var6 = this.width / 2 - var5 / 2;
-        int var7 = this.height + 50;
-        float var8 = -(this.ticksOpen + var3) * this.speed;
-        GL11.glPushMatrix();
-        GL11.glTranslatef(0.0F, var8, 0.0F);
+        BufferBuilder var5 = var4.getBuffer();
+        short var6 = 274;
+        int var7 = this.width / 2 - var6 / 2;
+        int var8 = this.height + 50;
+        float var9 = -(this.ticksOpen + var3) * this.speed;
+        GlStateManager.pushMatrix();
+        GlStateManager.translatef(0.0F, var9, 0.0F);
         this.minecraft.getTextureManager().bind(TITLE_LOCATION);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.drawTexture(var6, var7, 0, 0, 155, 44);
-        this.drawTexture(var6 + 155, var7, 0, 45, 155, 44);
-        var4.color(16777215);
-        int var9 = var7 + 200;
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        this.drawTexture(var7, var8, 0, 0, 155, 44);
+        this.drawTexture(var7 + 155, var8, 0, 45, 155, 44);
+        var5.color(16777215);
+        int var10 = var8 + 200;
 
-        for (int var10 = 0; var10 < this.creditTextLines.size(); var10++) {
-            if (var10 == this.creditTextLines.size() - 1) {
-                float var11 = var9 + var8 - (this.height / 2 - 6);
-                if (var11 < 0.0F) {
-                    GL11.glTranslatef(0.0F, -var11, 0.0F);
+        for (int var11 = 0; var11 < this.creditTextLines.size(); var11++) {
+            if (var11 == this.creditTextLines.size() - 1) {
+                float var12 = var10 + var9 - (this.height / 2 - 6);
+                if (var12 < 0.0F) {
+                    GlStateManager.translatef(0.0F, -var12, 0.0F);
                 }
             }
 
-            if (var9 + var8 + 12.0F + 8.0F > 0.0F && var9 + var8 < this.height) {
-                String var13 = (String)this.creditTextLines.get(var10);
-                if (var13.startsWith("[C]")) {
-                    this.textRenderer.drawWithShadow(var13.substring(3), var6 + (var5 - this.textRenderer.getWidth(var13.substring(3))) / 2, var9, 16777215);
+            if (var10 + var9 + 12.0F + 8.0F > 0.0F && var10 + var9 < this.height) {
+                String var14 = (String)this.creditTextLines.get(var11);
+                if (var14.startsWith("[C]")) {
+                    this.textRenderer.drawWithShadow(var14.substring(3), var7 + (var6 - this.textRenderer.getWidth(var14.substring(3))) / 2, var10, 16777215);
                 } else {
-                    this.textRenderer.random.setSeed(var10 * 4238972211L + this.ticksOpen / 4);
-                    this.textRenderer.drawWithShadow(var13, var6, var9, 16777215);
+                    this.textRenderer.random.setSeed(var11 * 4238972211L + this.ticksOpen / 4);
+                    this.textRenderer.drawWithShadow(var14, var7, var10, 16777215);
                 }
             }
 
-            var9 += 12;
+            var10 += 12;
         }
 
-        GL11.glPopMatrix();
+        GlStateManager.popMatrix();
         this.minecraft.getTextureManager().bind(VIGNETTE_LOCATION);
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(0, 769);
-        var4.begin();
-        var4.color(1.0F, 1.0F, 1.0F, 1.0F);
-        int var12 = this.width;
-        int var14 = this.height;
-        var4.vertex(0.0, var14, this.drawOffset, 0.0, 1.0);
-        var4.vertex(var12, var14, this.drawOffset, 1.0, 1.0);
-        var4.vertex(var12, 0.0, this.drawOffset, 1.0, 0.0);
-        var4.vertex(0.0, 0.0, this.drawOffset, 0.0, 0.0);
+        var5.begin();
+        var5.color(1.0F, 1.0F, 1.0F, 1.0F);
+        int var13 = this.width;
+        int var15 = this.height;
+        var5.vertex(0.0, var15, this.drawOffset, 0.0, 1.0);
+        var5.vertex(var13, var15, this.drawOffset, 1.0, 1.0);
+        var5.vertex(var13, 0.0, this.drawOffset, 1.0, 0.0);
+        var5.vertex(0.0, 0.0, this.drawOffset, 0.0, 0.0);
         var4.end();
         GlStateManager.disableBlend();
         super.render(var1, var2, var3);
