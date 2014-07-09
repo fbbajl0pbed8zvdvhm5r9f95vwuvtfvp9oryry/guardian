@@ -21,6 +21,12 @@ public class MushroomBlock extends Block {
     }
 
     @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(VARIANT, MushroomBlock__Variant.ALL_OUTSIDE);
+    }
+
+    @Override
     public int getBaseDropCount(Random var1) {
         int var2 = var1.nextInt(10) - 7;
         if (var2 < 0) {

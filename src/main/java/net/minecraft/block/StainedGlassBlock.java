@@ -24,6 +24,12 @@ public class StainedGlassBlock extends TransparentBlock {
     }
 
     @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(COLOR, DyeColor.WHITE);
+    }
+
+    @Override
     public int getDropItemMetadata(BlockState var1) {
         return ((DyeColor)var1.get(COLOR)).getId();
     }

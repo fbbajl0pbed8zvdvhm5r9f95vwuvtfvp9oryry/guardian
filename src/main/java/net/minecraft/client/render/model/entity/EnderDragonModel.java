@@ -8,7 +8,6 @@ import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class EnderDragonModel extends Model {
@@ -111,14 +110,14 @@ public class EnderDragonModel extends Model {
 
     @Override
     public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        GL11.glPushMatrix();
+        GlStateManager.pushMatrix();
         EnderDragonEntity var8 = (EnderDragonEntity)var1;
         float var9 = var8.lastWingPosition + (var8.wingPosition - var8.lastWingPosition) * this.tickDelta;
         this.jaw.rotationX = (float)(Math.sin(var9 * (float) Math.PI * 2.0F) + 1.0) * 0.2F;
         float var10 = (float)(Math.sin(var9 * (float) Math.PI * 2.0F - 1.0F) + 1.0);
         var10 = (var10 * var10 * 1.0F + var10 * 2.0F) * 0.05F;
-        GL11.glTranslatef(0.0F, var10 - 2.0F, -3.0F);
-        GL11.glRotatef(var10 * 2.0F, 1.0F, 0.0F, 0.0F);
+        GlStateManager.translatef(0.0F, var10 - 2.0F, -3.0F);
+        GlStateManager.rotatef(var10 * 2.0F, 1.0F, 0.0F, 0.0F);
         float var11 = -30.0F;
         float var13 = 0.0F;
         float var14 = 1.5F;
@@ -152,10 +151,10 @@ public class EnderDragonModel extends Model {
         this.head.rotationY = this.tickRotation(var30[0] - var15[0]) * (float) Math.PI / 180.0F * 1.0F;
         this.head.rotationZ = -this.tickRotation(var30[0] - var17) * (float) Math.PI / 180.0F * 1.0F;
         this.head.render(var7);
-        GL11.glPushMatrix();
-        GL11.glTranslatef(0.0F, 1.0F, 0.0F);
-        GL11.glRotatef(-var16 * var14 * 1.0F, 0.0F, 0.0F, 1.0F);
-        GL11.glTranslatef(0.0F, -1.0F, 0.0F);
+        GlStateManager.pushMatrix();
+        GlStateManager.translatef(0.0F, 1.0F, 0.0F);
+        GlStateManager.rotatef(-var16 * var14 * 1.0F, 0.0F, 0.0F, 1.0F);
+        GlStateManager.translatef(0.0F, -1.0F, 0.0F);
         this.body.rotationZ = 0.0F;
         this.body.render(var7);
 
@@ -175,13 +174,13 @@ public class EnderDragonModel extends Model {
             this.wing.render(var7);
             this.frontLeg.render(var7);
             this.rearLeg.render(var7);
-            GL11.glScalef(-1.0F, 1.0F, 1.0F);
+            GlStateManager.scalef(-1.0F, 1.0F, 1.0F);
             if (var32 == 0) {
                 GlStateManager.cullFace(1028);
             }
         }
 
-        GL11.glPopMatrix();
+        GlStateManager.popMatrix();
         GlStateManager.cullFace(1029);
         GlStateManager.disableCull();
         float var33 = -((float)Math.sin(var9 * (float) Math.PI * 2.0F)) * 0.0F;
@@ -206,7 +205,7 @@ public class EnderDragonModel extends Model {
             this.neck.render(var7);
         }
 
-        GL11.glPopMatrix();
+        GlStateManager.popMatrix();
     }
 
     private float tickRotation(double var1) {

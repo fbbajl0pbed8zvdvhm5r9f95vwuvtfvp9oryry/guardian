@@ -11,6 +11,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.render.TextRenderUtils;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -31,7 +32,6 @@ import net.minecraft.text.Text__Serializer;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.input.Keyboard;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class BookEditScreen extends Screen {
@@ -300,7 +300,7 @@ public class BookEditScreen extends Screen {
 
     @Override
     public void render(int var1, int var2, float var3) {
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);
         int var4 = (this.width - this.widthOffset) / 2;
         byte var5 = 2;

@@ -44,7 +44,6 @@ public class ClientChunkCache implements ChunkSource {
         this.chunks.remove(var3);
     }
 
-    @Override
     public WorldChunk loadChunk(int var1, int var2) {
         WorldChunk var3 = new WorldChunk(this.world, var1, var2);
         this.chunksByPos.put(ChunkPos.toLong(var1, var2), var3);

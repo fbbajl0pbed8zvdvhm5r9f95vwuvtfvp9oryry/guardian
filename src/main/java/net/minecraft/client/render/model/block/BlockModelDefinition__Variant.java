@@ -7,16 +7,16 @@ import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class BlockModelDefinition__Variant {
-    private final String name;
     private final Identifier location;
     private final ModelRotation rotation;
     private final boolean uvLock;
+    private final int weight;
 
-    public BlockModelDefinition__Variant(String var1, Identifier var2, ModelRotation var3, boolean var4) {
-        this.name = var1;
-        this.location = var2;
-        this.rotation = var3;
-        this.uvLock = var4;
+    public BlockModelDefinition__Variant(Identifier var1, ModelRotation var2, boolean var3, int var4) {
+        this.location = var1;
+        this.rotation = var2;
+        this.uvLock = var3;
+        this.weight = var4;
     }
 
     public Identifier getLocation() {
@@ -31,6 +31,10 @@ public class BlockModelDefinition__Variant {
         return this.uvLock;
     }
 
+    public int getWeight() {
+        return this.weight;
+    }
+
     @Override
     public boolean equals(Object var1) {
         if (this == var1) {
@@ -42,13 +46,12 @@ public class BlockModelDefinition__Variant {
         }
 
         BlockModelDefinition__Variant var2 = (BlockModelDefinition__Variant)var1;
-        return this.location.equals(var2.location) && this.name.equals(var2.name) && this.rotation == var2.rotation && this.uvLock == var2.uvLock;
+        return this.location.equals(var2.location) && this.rotation == var2.rotation && this.uvLock == var2.uvLock;
     }
 
     @Override
     public int hashCode() {
-        int var1 = this.name.hashCode();
-        var1 = 31 * var1 + this.location.hashCode();
+        int var1 = this.location.hashCode();
         var1 = 31 * var1 + (this.rotation != null ? this.rotation.hashCode() : 0);
         return 31 * var1 + (this.uvLock ? 1 : 0);
     }

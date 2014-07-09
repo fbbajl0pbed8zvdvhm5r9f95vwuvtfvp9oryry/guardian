@@ -3,10 +3,11 @@ package net.minecraft.enchantment;
 import java.util.Random;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ItemStack;
+import net.minecraft.resource.Identifier;
 
 public class UnbreakingEnchantment extends Enchantment {
-    protected UnbreakingEnchantment(int var1, int var2) {
-        super(var1, var2, EnchantmentCategory.BREAKABLE);
+    protected UnbreakingEnchantment(int var1, Identifier var2, int var3) {
+        super(var1, var2, var3, EnchantmentCategory.BREAKABLE);
         this.setKey("durability");
     }
 

@@ -8,10 +8,16 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class RailBlock extends AbstractRailBlock {
-    protected static final EnumProperty SHAPE = EnumProperty.of("shape", AbstractRailBlock__Shape.class);
+    public static final EnumProperty SHAPE = EnumProperty.of("shape", AbstractRailBlock__Shape.class);
 
     protected RailBlock() {
         super(false);
+    }
+
+    @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(SHAPE, AbstractRailBlock__Shape.NORTH_SOUTH);
     }
 
     @Override

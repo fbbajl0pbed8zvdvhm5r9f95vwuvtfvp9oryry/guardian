@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldView;
@@ -51,11 +52,11 @@ public abstract class BlockRenderer {
             && (this.minX > 0.0 || this.maxX < 1.0 || this.minY > 0.0 || this.maxY < 1.0 || this.minZ > 0.0 || this.maxZ < 1.0);
     }
 
-    public boolean tesselateInWorld(BlockState var1, BlockPos var2) {
+    public boolean tesselateInWorld(BlockState var1, BlockPos var2, BufferBuilder var3) {
         return false;
     }
 
-    public boolean tesselateBlock(BlockState var1, BlockPos var2) {
+    public boolean tesselateBlock(BlockState var1, BlockPos var2, BufferBuilder var3) {
         return false;
     }
 

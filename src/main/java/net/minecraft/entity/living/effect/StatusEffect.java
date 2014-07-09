@@ -15,52 +15,81 @@ import net.minecraft.entity.living.attribute.EntityAttribute;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.resource.Identifier;
 import net.minecraft.text.StringUtils;
 
 public class StatusEffect {
     public static final StatusEffect[] BY_ID = new StatusEffect[32];
+    private static final Map REGISTRY = Maps.newHashMap();
     public static final StatusEffect UNKNOWN = null;
-    public static final StatusEffect SPEED = new StatusEffect(1, false, 8171462)
+    public static final StatusEffect SPEED = new StatusEffect(1, new Identifier("speed"), false, 8171462)
         .setKey("potion.moveSpeed")
         .setIcon(0, 0)
         .addModifier(EntityAttributes.MOVEMENT_SPEED, "91AEAA56-376B-4498-935B-2F7F68070635", 0.2F, 2);
-    public static final StatusEffect SLOWNESS = new StatusEffect(2, true, 5926017)
+    public static final StatusEffect SLOWNESS = new StatusEffect(2, new Identifier("slowness"), true, 5926017)
         .setKey("potion.moveSlowdown")
         .setIcon(1, 0)
         .addModifier(EntityAttributes.MOVEMENT_SPEED, "7107DE5E-7CE8-4030-940E-514C1F160890", -0.15F, 2);
-    public static final StatusEffect HASTE = new StatusEffect(3, false, 14270531).setKey("potion.digSpeed").setIcon(2, 0).setDurationMultiplier(1.5);
-    public static final StatusEffect MINING_FATIGUE = new StatusEffect(4, true, 4866583).setKey("potion.digSlowDown").setIcon(3, 0);
-    public static final StatusEffect STRENGTH = new CombatStatusEffect(5, false, 9643043)
+    public static final StatusEffect HASTE = new StatusEffect(3, new Identifier("haste"), false, 14270531)
+        .setKey("potion.digSpeed")
+        .setIcon(2, 0)
+        .setDurationMultiplier(1.5);
+    public static final StatusEffect MINING_FATIGUE = new StatusEffect(4, new Identifier("mining_fatigue"), true, 4866583)
+        .setKey("potion.digSlowDown")
+        .setIcon(3, 0);
+    public static final StatusEffect STRENGTH = new CombatStatusEffect(5, new Identifier("strength"), false, 9643043)
         .setKey("potion.damageBoost")
         .setIcon(4, 0)
         .addModifier(EntityAttributes.ATTACK_DAMAGE, "648D7064-6A60-4F59-8ABE-C2C23A6DD7A9", 2.5, 2);
-    public static final StatusEffect INSTANT_HEALTH = new InstantStatusEffect(6, false, 16262179).setKey("potion.heal");
-    public static final StatusEffect INSTANT_DAMAGE = new InstantStatusEffect(7, true, 4393481).setKey("potion.harm");
-    public static final StatusEffect JUMP_BOOST = new StatusEffect(8, false, 2293580).setKey("potion.jump").setIcon(2, 1);
-    public static final StatusEffect NAUSEA = new StatusEffect(9, true, 5578058).setKey("potion.confusion").setIcon(3, 1).setDurationMultiplier(0.25);
-    public static final StatusEffect REGENERATION = new StatusEffect(10, false, 13458603)
+    public static final StatusEffect INSTANT_HEALTH = new InstantStatusEffect(6, new Identifier("instant_health"), false, 16262179).setKey("potion.heal");
+    public static final StatusEffect INSTANT_DAMAGE = new InstantStatusEffect(7, new Identifier("instant_damage"), true, 4393481).setKey("potion.harm");
+    public static final StatusEffect JUMP_BOOST = new StatusEffect(8, new Identifier("jump_boost"), false, 2293580).setKey("potion.jump").setIcon(2, 1);
+    public static final StatusEffect NAUSEA = new StatusEffect(9, new Identifier("nausea"), true, 5578058)
+        .setKey("potion.confusion")
+        .setIcon(3, 1)
+        .setDurationMultiplier(0.25);
+    public static final StatusEffect REGENERATION = new StatusEffect(10, new Identifier("regeneration"), false, 13458603)
         .setKey("potion.regeneration")
         .setIcon(7, 0)
         .setDurationMultiplier(0.25);
-    public static final StatusEffect RESISTANCE = new StatusEffect(11, false, 10044730).setKey("potion.resistance").setIcon(6, 1);
-    public static final StatusEffect FIRE_RESISTANCE = new StatusEffect(12, false, 14981690).setKey("potion.fireResistance").setIcon(7, 1);
-    public static final StatusEffect WATER_BREATHING = new StatusEffect(13, false, 3035801).setKey("potion.waterBreathing").setIcon(0, 2);
-    public static final StatusEffect INVISIBILITY = new StatusEffect(14, false, 8356754).setKey("potion.invisibility").setIcon(0, 1);
-    public static final StatusEffect BLINDNESS = new StatusEffect(15, true, 2039587).setKey("potion.blindness").setIcon(5, 1).setDurationMultiplier(0.25);
-    public static final StatusEffect NIGHTVISION = new StatusEffect(16, false, 2039713).setKey("potion.nightVision").setIcon(4, 1);
-    public static final StatusEffect HUNGER = new StatusEffect(17, true, 5797459).setKey("potion.hunger").setIcon(1, 1);
-    public static final StatusEffect WEAKNESS = new CombatStatusEffect(18, true, 4738376)
+    public static final StatusEffect RESISTANCE = new StatusEffect(11, new Identifier("resistance"), false, 10044730).setKey("potion.resistance").setIcon(6, 1);
+    public static final StatusEffect FIRE_RESISTANCE = new StatusEffect(12, new Identifier("fire_resistance"), false, 14981690)
+        .setKey("potion.fireResistance")
+        .setIcon(7, 1);
+    public static final StatusEffect WATER_BREATHING = new StatusEffect(13, new Identifier("water_breathing"), false, 3035801)
+        .setKey("potion.waterBreathing")
+        .setIcon(0, 2);
+    public static final StatusEffect INVISIBILITY = new StatusEffect(14, new Identifier("invisibility"), false, 8356754)
+        .setKey("potion.invisibility")
+        .setIcon(0, 1);
+    public static final StatusEffect BLINDNESS = new StatusEffect(15, new Identifier("blindness"), true, 2039587)
+        .setKey("potion.blindness")
+        .setIcon(5, 1)
+        .setDurationMultiplier(0.25);
+    public static final StatusEffect NIGHTVISION = new StatusEffect(16, new Identifier("night_vision"), false, 2039713)
+        .setKey("potion.nightVision")
+        .setIcon(4, 1);
+    public static final StatusEffect HUNGER = new StatusEffect(17, new Identifier("hunger"), true, 5797459).setKey("potion.hunger").setIcon(1, 1);
+    public static final StatusEffect WEAKNESS = new CombatStatusEffect(18, new Identifier("weakness"), true, 4738376)
         .setKey("potion.weakness")
         .setIcon(5, 0)
         .addModifier(EntityAttributes.ATTACK_DAMAGE, "22653B89-116E-49DC-9B6B-9971489B5BE5", 2.0, 0);
-    public static final StatusEffect POISON = new StatusEffect(19, true, 5149489).setKey("potion.poison").setIcon(6, 0).setDurationMultiplier(0.25);
-    public static final StatusEffect WITHER = new StatusEffect(20, true, 3484199).setKey("potion.wither").setIcon(1, 2).setDurationMultiplier(0.25);
-    public static final StatusEffect HEALTH_BOOST = new HealthBoostStatusEffect(21, false, 16284963)
+    public static final StatusEffect POISON = new StatusEffect(19, new Identifier("poison"), true, 5149489)
+        .setKey("potion.poison")
+        .setIcon(6, 0)
+        .setDurationMultiplier(0.25);
+    public static final StatusEffect WITHER = new StatusEffect(20, new Identifier("wither"), true, 3484199)
+        .setKey("potion.wither")
+        .setIcon(1, 2)
+        .setDurationMultiplier(0.25);
+    public static final StatusEffect HEALTH_BOOST = new HealthBoostStatusEffect(21, new Identifier("health_boost"), false, 16284963)
         .setKey("potion.healthBoost")
         .setIcon(2, 2)
         .addModifier(EntityAttributes.MAX_HEALTH, "5D6F0BA2-1186-46AC-B896-C61C5CEE99CC", 4.0, 0);
-    public static final StatusEffect ABSORPTION = new AbsorptionStatusEffect(22, false, 2445989).setKey("potion.absorption").setIcon(2, 2);
-    public static final StatusEffect SATURATION = new InstantStatusEffect(23, false, 16262179).setKey("potion.saturation");
+    public static final StatusEffect ABSORPTION = new AbsorptionStatusEffect(22, new Identifier("absorption"), false, 2445989)
+        .setKey("potion.absorption")
+        .setIcon(2, 2);
+    public static final StatusEffect SATURATION = new InstantStatusEffect(23, new Identifier("saturation"), false, 16262179).setKey("potion.saturation");
     public static final StatusEffect f_41623702 = null;
     public static final StatusEffect f_24621299 = null;
     public static final StatusEffect f_86574035 = null;
@@ -78,17 +107,33 @@ public class StatusEffect {
     private double durationMultiplier;
     private boolean usable;
 
-    protected StatusEffect(int var1, boolean var2, int var3) {
+    protected StatusEffect(int var1, Identifier var2, boolean var3, int var4) {
         this.id = var1;
         BY_ID[var1] = this;
-        this.harmful = var2;
-        if (var2) {
+        REGISTRY.put(var2, this);
+        this.harmful = var3;
+        if (var3) {
             this.durationMultiplier = 0.5;
         } else {
             this.durationMultiplier = 1.0;
         }
 
-        this.potionColor = var3;
+        this.potionColor = var4;
+    }
+
+    public static StatusEffect get(String var0) {
+        return (StatusEffect)REGISTRY.get(new Identifier(var0));
+    }
+
+    public static String[] getKeys() {
+        String[] var0 = new String[REGISTRY.size()];
+        int var1 = 0;
+
+        for (Identifier var3 : REGISTRY.keySet()) {
+            var0[var1++] = var3.toString();
+        }
+
+        return var0;
     }
 
     protected StatusEffect setIcon(int var1, int var2) {

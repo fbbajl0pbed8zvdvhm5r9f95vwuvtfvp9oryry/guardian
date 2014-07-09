@@ -25,6 +25,12 @@ public class LeverBlock extends Block {
     }
 
     @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(FACING, LeverBlock__Facing.NORTH).set(POWERED, false);
+    }
+
+    @Override
     public Box getCollisionShape(World var1, BlockPos var2, BlockState var3) {
         return null;
     }
@@ -62,18 +68,18 @@ public class LeverBlock extends Block {
     @Override
     public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
         if (var1.getBlockState(var2.offset(var3.getOpposite())).getBlock().isSolid()) {
-            return this.defaultState().set(FACING, LeverBlock__Facing.byAttachmentAndFacing(var3, var8.getHorizontalFacing()));
+            return this.defaultState().set(FACING, LeverBlock__Facing.byAttachmentAndFacing(var3, var8.getHorizontalFacing())).set(POWERED, false);
         }
 
         for (Direction var10 : Direction__Plane.HORIZONTAL) {
             if (var1.getBlockState(var2.offset(var10.getOpposite())).getBlock().isSolid()) {
-                return this.defaultState().set(FACING, LeverBlock__Facing.byAttachmentAndFacing(var10, var8.getHorizontalFacing()));
+                return this.defaultState().set(FACING, LeverBlock__Facing.byAttachmentAndFacing(var10, var8.getHorizontalFacing())).set(POWERED, false);
             }
         }
 
         return World.hasSolidTop(var1, var2.down())
-            ? this.defaultState().set(FACING, LeverBlock__Facing.byAttachmentAndFacing(Direction.UP, var8.getHorizontalFacing()))
-            : this.defaultState();
+            ? this.defaultState().set(FACING, LeverBlock__Facing.byAttachmentAndFacing(Direction.UP, var8.getHorizontalFacing())).set(POWERED, false)
+            : this.defaultState().set(POWERED, false);
     }
 
     public static int getMetadataUnpowered(Direction var0) {
@@ -116,7 +122,7 @@ public class LeverBlock extends Block {
 
     @Override
     public void updateShape(WorldView var1, BlockPos var2) {
-        int var3 = var1.getBlockMetadata(var2) & 7;
+        int var3 = ((LeverBlock__Facing)var1.getBlockState(var2).get(FACING)).getId();
         float var4 = 0.1875F;
         if (var3 == 1) {
             this.setShape(0.0F, 0.2F, 0.5F - var4, var4 * 2.0F, 0.8F, 0.5F + var4);

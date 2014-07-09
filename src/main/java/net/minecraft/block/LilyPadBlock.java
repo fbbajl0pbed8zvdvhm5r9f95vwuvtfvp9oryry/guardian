@@ -5,37 +5,20 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.StateDefinition;
-import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class LilyPadBlock extends PlantBlock {
-    protected static final DirectionProperty f_41447956 = DirectionProperty.of("facing", Direction__Plane.HORIZONTAL);
-
     protected LilyPadBlock() {
         float var1 = 0.5F;
         float var2 = 0.015625F;
         this.setShape(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, var2, 0.5F + var1);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
-        int var4 = var3.getX();
-        int var5 = var3.getY();
-        int var6 = var3.getZ();
-        long var7 = var4 * 3129871 ^ var6 * 116129781L ^ var5;
-        var7 = var7 * var7 * 42317861L + var7 * 11L;
-        return var1.set(f_41447956, Direction.byIdHorizontal((int)(var7 >> 16 & 3L)));
     }
 
     @Override
@@ -93,11 +76,6 @@ public class LilyPadBlock extends PlantBlock {
     @Override
     public int getMetadataFromState(BlockState var1) {
         return 0;
-    }
-
-    @Override
-    protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, f_41447956);
     }
 }
 

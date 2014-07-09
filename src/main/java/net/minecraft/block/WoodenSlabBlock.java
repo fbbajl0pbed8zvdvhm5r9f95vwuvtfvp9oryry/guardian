@@ -14,11 +14,21 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
 public abstract class WoodenSlabBlock extends SlabBlock {
-    private static final EnumProperty VARIANT = EnumProperty.of("variant", PlanksBlock__Variant.class);
+    public static final EnumProperty VARIANT = EnumProperty.of("variant", PlanksBlock__Variant.class);
 
     public WoodenSlabBlock() {
         super(Material.WOOD);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+    }
+
+    @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        if (!this.isDouble()) {
+            var1 = var1.set(HALF, SlabBlock__Half.BOTTOM);
+        }
+
+        return var1.set(VARIANT, PlanksBlock__Variant.OAK);
     }
 
     @Override

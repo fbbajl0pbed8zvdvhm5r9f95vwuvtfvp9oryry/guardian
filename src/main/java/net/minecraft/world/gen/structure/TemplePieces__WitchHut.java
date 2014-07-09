@@ -2,6 +2,8 @@ package net.minecraft.world.gen.structure;
 
 import java.util.Random;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.FlowerPotBlock;
+import net.minecraft.block.FlowerPotBlock__Contents;
 import net.minecraft.block.PlanksBlock__Variant;
 import net.minecraft.entity.living.mob.monster.WitchEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -136,7 +138,7 @@ public class TemplePieces__WitchHut extends TemplePieces__ScatteredStructurePiec
         this.setBlockState(var1, Blocks.AIR.defaultState(), 1, 3, 4, var3);
         this.setBlockState(var1, Blocks.AIR.defaultState(), 5, 3, 4, var3);
         this.setBlockState(var1, Blocks.AIR.defaultState(), 5, 3, 5, var3);
-        this.setBlockState(var1, Blocks.FLOWER_POT.getStateFromMetadata(7), 1, 3, 5, var3);
+        this.setBlockState(var1, Blocks.FLOWER_POT.defaultState().set(FlowerPotBlock.CONTENTS, FlowerPotBlock__Contents.MUSHROOM_RED), 1, 3, 5, var3);
         this.setBlockState(var1, Blocks.CRAFTING_TABLE.defaultState(), 3, 2, 6, var3);
         this.setBlockState(var1, Blocks.CAULDRON.defaultState(), 4, 2, 6, var3);
         this.setBlockState(var1, Blocks.FENCE.defaultState(), 1, 2, 1, var3);

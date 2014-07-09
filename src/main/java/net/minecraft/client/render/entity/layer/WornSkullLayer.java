@@ -9,6 +9,7 @@ import net.minecraft.client.render.block.entity.SkullRenderer;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.client.render.model.block.ModelTransformations__Type;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.item.BlockItem;
@@ -18,7 +19,6 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.util.math.Direction;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class WornSkullLayer implements EntityRenderLayer {
@@ -36,24 +36,24 @@ public class WornSkullLayer implements EntityRenderLayer {
         if (var9 != null && var9.getItem() != null) {
             Item var10 = var9.getItem();
             Minecraft var11 = Minecraft.getInstance();
-            GL11.glPushMatrix();
+            GlStateManager.pushMatrix();
             this.model.transform(0.0625F);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             if (var10 instanceof BlockItem) {
                 float var12 = 0.625F;
-                GL11.glTranslatef(0.0F, -0.25F, 0.0F);
-                GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
-                GL11.glScalef(var12, -var12, -var12);
+                GlStateManager.translatef(0.0F, -0.25F, 0.0F);
+                GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
+                GlStateManager.scalef(var12, -var12, -var12);
                 if (var1 instanceof VillagerEntity) {
-                    GL11.glTranslatef(0.0F, 0.1875F, 0.0F);
+                    GlStateManager.translatef(0.0F, 0.1875F, 0.0F);
                 }
 
                 var11.getItemInHandRenderer().render(var1, var9, ModelTransformations__Type.HEAD);
             } else if (var10 == Items.SKULL) {
                 float var15 = 1.1875F;
-                GL11.glScalef(var15, -var15, -var15);
+                GlStateManager.scalef(var15, -var15, -var15);
                 if (var1 instanceof VillagerEntity) {
-                    GL11.glTranslatef(0.0F, 0.0625F, 0.0F);
+                    GlStateManager.translatef(0.0F, 0.0625F, 0.0F);
                 }
 
                 GameProfile var13 = null;
@@ -70,7 +70,7 @@ public class WornSkullLayer implements EntityRenderLayer {
                 SkullRenderer.INSTANCE.render(-0.5F, 0.0F, -0.5F, Direction.UP, 180.0F, var9.getMetadata(), var13);
             }
 
-            GL11.glPopMatrix();
+            GlStateManager.popMatrix();
         }
     }
 

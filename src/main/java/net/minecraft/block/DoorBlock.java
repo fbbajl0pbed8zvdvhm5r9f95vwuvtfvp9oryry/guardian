@@ -23,14 +23,20 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class DoorBlock extends Block {
-    private static final DirectionProperty FACING = DirectionProperty.of("facing", Direction__Plane.HORIZONTAL);
-    private static final BooleanProperty OPEN = BooleanProperty.of("open");
-    private static final EnumProperty HINGE = EnumProperty.of("hinge", DoorBlock__Hinge.class);
+    public static final DirectionProperty FACING = DirectionProperty.of("facing", Direction__Plane.HORIZONTAL);
+    public static final BooleanProperty OPEN = BooleanProperty.of("open");
+    public static final EnumProperty HINGE = EnumProperty.of("hinge", DoorBlock__Hinge.class);
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
-    private static final EnumProperty HALF = EnumProperty.of("half", DoorBlock__Half.class);
+    public static final EnumProperty HALF = EnumProperty.of("half", DoorBlock__Half.class);
 
     protected DoorBlock(Material var1) {
         super(var1);
+    }
+
+    @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(FACING, Direction.NORTH).set(OPEN, false).set(HINGE, DoorBlock__Hinge.LEFT).set(POWERED, false).set(HALF, DoorBlock__Half.LOWER);
     }
 
     @Override
@@ -207,13 +213,18 @@ public class DoorBlock extends Block {
     }
 
     public static int getCombinedMetadata(WorldView var0, BlockPos var1) {
-        int var2 = var0.getBlockMetadata(var1);
-        boolean var3 = isUpperHalf(var2);
-        int var4 = var3 ? var0.getBlockMetadata(var1.down()) : var2;
-        int var5 = var3 ? var2 : var0.getBlockMetadata(var1.up());
-        boolean var6 = (var5 & 1) != 0;
-        boolean var7 = (var5 & 2) != 0;
-        return getLowerHalfMetadata(var4) | (var3 ? 8 : 0) | (var6 ? 16 : 0) | (var7 ? 32 : 0);
+        BlockState var2 = var0.getBlockState(var1);
+        int var3 = var2.getBlock().getMetadataFromState(var2);
+        boolean var4 = isUpperHalf(var3);
+        BlockState var5 = var0.getBlockState(var1.down());
+        int var6 = var5.getBlock().getMetadataFromState(var5);
+        int var7 = var4 ? var6 : var3;
+        BlockState var8 = var0.getBlockState(var1.up());
+        int var9 = var8.getBlock().getMetadataFromState(var8);
+        int var10 = var4 ? var3 : var9;
+        boolean var11 = (var10 & 1) != 0;
+        boolean var12 = (var10 & 2) != 0;
+        return getLowerHalfMetadata(var7) | (var4 ? 8 : 0) | (var11 ? 16 : 0) | (var12 ? 32 : 0);
     }
 
     @Override
@@ -236,23 +247,6 @@ public class DoorBlock extends Block {
         return BlockLayer.CUTOUT;
     }
 
-    public static int getMetadataClosedLowerHalf(Direction var0) {
-        return var0.clockwiseY().getIdHorizontal();
-    }
-
-    @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return (var1 & 8) > 0
-            ? this.defaultState()
-                .set(HALF, DoorBlock__Half.UPPER)
-                .set(HINGE, (var1 & 1) > 0 ? DoorBlock__Hinge.RIGHT : DoorBlock__Hinge.LEFT)
-                .set(POWERED, (var1 & 2) > 0)
-            : this.defaultState()
-                .set(HALF, DoorBlock__Half.LOWER)
-                .set(FACING, Direction.byIdHorizontal(var1 & 3).counterClockwiseY())
-                .set(OPEN, (var1 & 4) > 0);
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
@@ -269,6 +263,19 @@ public class DoorBlock extends Block {
         }
 
         return var1;
+    }
+
+    @Override
+    public BlockState getStateFromMetadata(int var1) {
+        return (var1 & 8) > 0
+            ? this.defaultState()
+                .set(HALF, DoorBlock__Half.UPPER)
+                .set(HINGE, (var1 & 1) > 0 ? DoorBlock__Hinge.RIGHT : DoorBlock__Hinge.LEFT)
+                .set(POWERED, (var1 & 2) > 0)
+            : this.defaultState()
+                .set(HALF, DoorBlock__Half.LOWER)
+                .set(FACING, Direction.byIdHorizontal(var1 & 3).counterClockwiseY())
+                .set(OPEN, (var1 & 4) > 0);
     }
 
     @Override

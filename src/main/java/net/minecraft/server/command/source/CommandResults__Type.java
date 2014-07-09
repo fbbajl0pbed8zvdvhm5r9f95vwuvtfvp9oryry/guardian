@@ -21,5 +21,26 @@ public enum CommandResults__Type {
     public String getName() {
         return this.name;
     }
+
+    public static String[] getNames() {
+        String[] var0 = new String[values().length];
+        int var1 = 0;
+
+        for (CommandResults__Type var5 : values()) {
+            var0[var1++] = var5.getName();
+        }
+
+        return var0;
+    }
+
+    public static CommandResults__Type byName(String var0) {
+        for (CommandResults__Type var4 : values()) {
+            if (var4.getName().equals(var0)) {
+                return var4;
+            }
+        }
+
+        return null;
+    }
 }
 

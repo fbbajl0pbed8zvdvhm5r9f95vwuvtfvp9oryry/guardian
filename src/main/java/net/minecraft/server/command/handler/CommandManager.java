@@ -32,6 +32,7 @@ import net.minecraft.server.command.SetBlockCommand;
 import net.minecraft.server.command.SetWorldSpawnCommand;
 import net.minecraft.server.command.SpawnPointCommand;
 import net.minecraft.server.command.SpreadPlayersCommand;
+import net.minecraft.server.command.StatsCommand;
 import net.minecraft.server.command.SummonCommand;
 import net.minecraft.server.command.TellCommand;
 import net.minecraft.server.command.TellRawCommand;
@@ -79,6 +80,7 @@ public class CommandManager extends CommandRegistry implements CommandListener {
         this.register(new TpCommand());
         this.register(new GiveCommand());
         this.register(new ReplaceItemCommand());
+        this.register(new StatsCommand());
         this.register(new EffectCommand());
         this.register(new EnchantCommand());
         this.register(new ParticleCommand());

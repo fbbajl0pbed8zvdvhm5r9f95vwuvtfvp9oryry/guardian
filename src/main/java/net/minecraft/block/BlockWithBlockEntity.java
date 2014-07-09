@@ -28,7 +28,7 @@ public abstract class BlockWithBlockEntity extends Block implements BlockEntityP
     public boolean doEvent(World var1, BlockPos var2, BlockState var3, int var4, int var5) {
         super.doEvent(var1, var2, var3, var4, var5);
         BlockEntity var6 = var1.getBlockEntity(var2);
-        return var6 != null ? var6.doEvent(var4, var5) : false;
+        return var6 == null ? false : var6.doEvent(var4, var5);
     }
 }
 

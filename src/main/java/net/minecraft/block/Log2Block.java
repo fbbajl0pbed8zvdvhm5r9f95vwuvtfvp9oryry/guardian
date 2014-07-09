@@ -13,6 +13,12 @@ import net.minecraft.item.ItemStack;
 public class Log2Block extends AbstractLogBlock {
     public static final EnumProperty VARIANT = EnumProperty.of("variant", PlanksBlock__Variant.class, new Log2Block__13099674());
 
+    @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(VARIANT, PlanksBlock__Variant.ACACIA).set(LOG_AXIS, AbstractLogBlock__LogAxis.Y);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {

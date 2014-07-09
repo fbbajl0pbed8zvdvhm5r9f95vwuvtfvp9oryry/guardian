@@ -24,7 +24,7 @@ public class DeadBushBlock extends PlantBlock {
     }
 
     @Override
-    public boolean canBeReplaced() {
+    public boolean canBeReplaced(World var1, BlockPos var2) {
         return true;
     }
 

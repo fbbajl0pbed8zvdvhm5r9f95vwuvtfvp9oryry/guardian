@@ -9,7 +9,6 @@ import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.living.mob.monster.boss.WitherEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class WitherChargeLayer implements EntityRenderLayer {
@@ -25,23 +24,23 @@ public class WitherChargeLayer implements EntityRenderLayer {
         if (var1.isAtHalfHealth()) {
             GlStateManager.depthMask(!var1.isInvisible());
             this.parent.bindTexture(WITHER_CHARGE_LOCATION);
-            GL11.glMatrixMode(5890);
-            GL11.glLoadIdentity();
+            GlStateManager.matrixMode(5890);
+            GlStateManager.loadIdentity();
             float var9 = var1.ticks + var4;
             float var10 = MathHelper.cos(var9 * 0.02F) * 3.0F;
             float var11 = var9 * 0.01F;
-            GL11.glTranslatef(var10, var11, 0.0F);
-            GL11.glMatrixMode(5888);
+            GlStateManager.translatef(var10, var11, 0.0F);
+            GlStateManager.matrixMode(5888);
             GlStateManager.enableBlend();
             float var12 = 0.5F;
-            GL11.glColor4f(var12, var12, var12, 1.0F);
+            GlStateManager.color4f(var12, var12, var12, 1.0F);
             GlStateManager.disableLighting();
             GlStateManager.blendFunc(1, 1);
             this.model.copyPropertiesFrom(this.model);
             this.model.render(var1, var2, var3, var5, var6, var7, var8);
-            GL11.glMatrixMode(5890);
-            GL11.glLoadIdentity();
-            GL11.glMatrixMode(5888);
+            GlStateManager.matrixMode(5890);
+            GlStateManager.loadIdentity();
+            GlStateManager.matrixMode(5888);
             GlStateManager.enableLighting();
             GlStateManager.disableBlend();
         }

@@ -58,7 +58,6 @@ public class LabelWidget extends GuiElement {
         if (this.visible) {
             GlStateManager.enableBlend();
             GlStateManager.blendFuncSeparate(770, 771, 1, 0);
-            GlStateManager.blendFunc(770, 771);
             this.renderBorder(var1, var2, var3);
             int var4 = this.y + this.height / 2 + this.offset / 2;
             int var5 = var4 - this.text.size() * 10 / 2;

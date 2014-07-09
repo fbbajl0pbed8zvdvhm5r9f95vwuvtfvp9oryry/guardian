@@ -2,7 +2,9 @@ package net.minecraft.item;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.stat.Stats;
@@ -39,15 +41,16 @@ public class BucketItem extends Item {
                     return var1;
                 }
 
-                Material var7 = var2.getBlockState(var6).getBlock().getMaterial();
-                int var8 = var2.getBlockMetadata(var6);
-                if (var7 == Material.WATER && var8 == 0) {
+                BlockState var7 = var2.getBlockState(var6);
+                Material var8 = var7.getBlock().getMaterial();
+                int var9 = (Integer)var7.get(LiquidBlock.LEVEL);
+                if (var8 == Material.WATER && var9 == 0) {
                     var2.removeBlock(var6);
                     var3.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
                     return this.fill(var1, var3, Items.WATER_BUCKET);
                 }
 
-                if (var7 == Material.LAVA && var8 == 0) {
+                if (var8 == Material.LAVA && var9 == 0) {
                     var2.removeBlock(var6);
                     var3.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
                     return this.fill(var1, var3, Items.LAVA_BUCKET);
@@ -57,12 +60,12 @@ public class BucketItem extends Item {
                     return new ItemStack(Items.BUCKET);
                 }
 
-                BlockPos var9 = var6.offset(var5.face);
-                if (!var3.canUseItemOn(var9, var5.face, var1)) {
+                BlockPos var10 = var6.offset(var5.face);
+                if (!var3.canUseItemOn(var10, var5.face, var1)) {
                     return var1;
                 }
 
-                if (this.place(var2, var9) && !var3.abilities.creativeMode) {
+                if (this.place(var2, var10) && !var3.abilities.creativeMode) {
                     var3.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
                     return new ItemStack(Items.BUCKET);
                 }

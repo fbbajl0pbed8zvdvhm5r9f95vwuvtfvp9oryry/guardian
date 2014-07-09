@@ -31,6 +31,12 @@ public abstract class LiquidBlock extends Block {
     }
 
     @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(LEVEL, 0);
+    }
+
+    @Override
     public boolean canWalkThrough(WorldView var1, BlockPos var2) {
         return this.material != Material.LAVA;
     }
@@ -67,7 +73,7 @@ public abstract class LiquidBlock extends Block {
     }
 
     protected int getLiquidState(World var1, BlockPos var2) {
-        return var1.getBlockState(var2).getBlock().getMaterial() == this.material ? var1.getBlockMetadata(var2) : -1;
+        return var1.getBlockState(var2).getBlock().getMaterial() == this.material ? (Integer)var1.getBlockState(var2).get(LEVEL) : -1;
     }
 
     protected int getLiquidDepth(WorldView var1, BlockPos var2) {
@@ -75,7 +81,7 @@ public abstract class LiquidBlock extends Block {
             return -1;
         }
 
-        int var3 = var1.getBlockMetadata(var2);
+        int var3 = (Integer)var1.getBlockState(var2).get(LEVEL);
         if (var3 >= 8) {
             var3 = 0;
         }
@@ -183,7 +189,7 @@ public abstract class LiquidBlock extends Block {
             }
         }
 
-        if (var1.getBlockMetadata(var2) >= 8) {
+        if ((Integer)var1.getBlockState(var2).get(LEVEL) >= 8) {
             for (Direction var11 : Direction__Plane.HORIZONTAL) {
                 BlockPos var12 = var2.offset(var11);
                 if (this.isFaceSolid(var1, var12, var11) || this.isFaceSolid(var1, var12.up(), var11)) {

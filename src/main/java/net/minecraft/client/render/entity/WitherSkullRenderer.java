@@ -6,7 +6,6 @@ import net.minecraft.client.render.model.block.entity.SkullModel;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.resource.Identifier;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class WitherSkullRenderer extends EntityRenderer {
@@ -33,18 +32,18 @@ public class WitherSkullRenderer extends EntityRenderer {
     }
 
     public void render(WitherSkullEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        GL11.glPushMatrix();
+        GlStateManager.pushMatrix();
         GlStateManager.disableCull();
         float var10 = this.getYaw(var1.lastYaw, var1.yaw, var9);
         float var11 = var1.lastPitch + (var1.pitch - var1.lastPitch) * var9;
-        GL11.glTranslatef((float)var2, (float)var4, (float)var6);
+        GlStateManager.translatef((float)var2, (float)var4, (float)var6);
         float var12 = 0.0625F;
         GlStateManager.enableRescaleNormal();
-        GL11.glScalef(-1.0F, -1.0F, 1.0F);
+        GlStateManager.scalef(-1.0F, -1.0F, 1.0F);
         GlStateManager.enableAlphaTest();
         this.bindTexture(var1);
         this.model.render(var1, 0.0F, 0.0F, 0.0F, var10, var11, var12);
-        GL11.glPopMatrix();
+        GlStateManager.popMatrix();
         super.render(var1, var2, var4, var6, var8, var9);
     }
 

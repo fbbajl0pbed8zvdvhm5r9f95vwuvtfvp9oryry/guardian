@@ -35,15 +35,21 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class SkullBlock extends BlockWithBlockEntity {
-    private BlockPattern basePattern;
-    private BlockPattern pattern;
     public static final DirectionProperty FACING = DirectionProperty.of("facing");
     public static final BooleanProperty NODROP = BooleanProperty.of("nodrop");
     private static final Predicate WITHER_SKULL_PREDICATE = new SkullBlock__64925525();
+    private BlockPattern basePattern;
+    private BlockPattern pattern;
 
     protected SkullBlock() {
         super(Material.DECORATION);
         this.setShape(0.25F, 0.0F, 0.25F, 0.75F, 0.5F, 0.75F);
+    }
+
+    @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(FACING, Direction.NORTH).set(NODROP, false);
     }
 
     @Override
@@ -58,9 +64,8 @@ public class SkullBlock extends BlockWithBlockEntity {
 
     @Override
     public void updateShape(WorldView var1, BlockPos var2) {
-        int var3 = var1.getBlockMetadata(var2) & 7;
-        Direction var4 = Direction.byId(var3);
-        switch (var4) {
+        Direction var3 = (Direction)var1.getBlockState(var2).get(FACING);
+        switch (var3) {
             case UP:
             default:
                 this.setShape(0.25F, 0.0F, 0.25F, 0.75F, 0.5F, 0.75F);
@@ -87,7 +92,7 @@ public class SkullBlock extends BlockWithBlockEntity {
 
     @Override
     public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        return this.defaultState().set(FACING, var8.getHorizontalFacing());
+        return this.defaultState().set(FACING, var8.getHorizontalFacing()).set(NODROP, false);
     }
 
     @Override

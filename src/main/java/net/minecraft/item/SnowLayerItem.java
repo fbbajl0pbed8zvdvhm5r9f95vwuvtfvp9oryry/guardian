@@ -26,11 +26,18 @@ public class SnowLayerItem extends BlockItem {
         }
 
         BlockState var9 = var3.getBlockState(var4);
-        if (var9.getBlock() == this.block) {
-            int var10 = (Integer)var9.get(SnowLayerBlock.LAYERS);
-            if (var10 <= 7) {
-                BlockState var11 = var9.set(SnowLayerBlock.LAYERS, var10 + 1);
-                if (var3.isUnobstructed(this.block.getCollisionShape(var3, var4, var11)) && var3.setBlockState(var4, var11, 2)) {
+        Block var10 = var9.getBlock();
+        if (var10 != this.block && var5 != Direction.UP) {
+            var4 = var4.offset(var5);
+            var9 = var3.getBlockState(var4);
+            var10 = var9.getBlock();
+        }
+
+        if (var10 == this.block) {
+            int var11 = (Integer)var9.get(SnowLayerBlock.LAYERS);
+            if (var11 <= 7) {
+                BlockState var12 = var9.set(SnowLayerBlock.LAYERS, var11 + 1);
+                if (var3.isUnobstructed(this.block.getCollisionShape(var3, var4, var12)) && var3.setBlockState(var4, var12, 2)) {
                     var3.playSound(
                         var4.getX() + 0.5F,
                         var4.getY() + 0.5F,

@@ -95,7 +95,7 @@ public class CloneCommand extends AbstractCommand {
                             BlockPos var23 = var22.add(var18);
                             BlockState var24 = var12.getBlockState(var22);
                             if ((!var13 || var24.getBlock() != Blocks.AIR)
-                                && (var10 == null || var24.getBlock() == var10 && (var11 < 0 || var12.getBlockMetadata(var22) == var11))) {
+                                && (var10 == null || var24.getBlock() == var10 && (var11 < 0 || var24.getBlock().getMetadataFromState(var24) == var11))) {
                                 BlockEntity var25 = var12.getBlockEntity(var22);
                                 if (var25 != null) {
                                     NbtCompound var26 = new NbtCompound();

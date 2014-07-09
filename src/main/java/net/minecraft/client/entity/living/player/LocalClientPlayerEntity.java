@@ -3,7 +3,6 @@ package net.minecraft.client.entity.living.player;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.particle.EntityPickupParticle;
@@ -397,7 +396,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     }
 
     public boolean isRidingRideableMob() {
-        return this.vehicle != null && this.vehicle instanceof HorseBaseEntity;
+        return this.vehicle != null && this.vehicle instanceof HorseBaseEntity && ((HorseBaseEntity)this.vehicle).isSaddled();
     }
 
     public float getRidingJumpProgress() {
@@ -408,8 +407,6 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     public void openSignEditor(BlockEntity var1) {
         if (var1 instanceof SignBlockEntity) {
             this.minecraft.openScreen(new SignEditScreen((SignBlockEntity)var1));
-        } else if (var1 instanceof CommandBlockBlockEntity) {
-            this.minecraft.openScreen(new CommandBlockScreen(((CommandBlockBlockEntity)var1).getCommandExecutor()));
         }
     }
 

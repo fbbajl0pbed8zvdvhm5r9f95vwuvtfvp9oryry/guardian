@@ -9,7 +9,9 @@ import net.minecraft.block.Block__OffsetType;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.GameRenderer;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureUtil;
+import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.model.BakedModel;
@@ -19,8 +21,8 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class BlockModelRenderer extends BlockRenderer {
@@ -34,107 +36,102 @@ public class BlockModelRenderer extends BlockRenderer {
     }
 
     @Override
-    public boolean tesselateInWorld(BlockState var1, BlockPos var2) {
-        Block var3 = var1.getBlock();
-        var3.updateShape(this.world, var2);
-        this.prepare(var3);
-        return this.tesselateBlock(var1, var2);
+    public boolean tesselateInWorld(BlockState var1, BlockPos var2, BufferBuilder var3) {
+        Block var4 = var1.getBlock();
+        var4.updateShape(this.world, var2);
+        this.prepare(var4);
+        return this.tesselateBlock(var1, var2, var3);
     }
 
     @Override
-    public boolean tesselateBlock(BlockState var1, BlockPos var2) {
-        boolean var3 = Minecraft.isAmbientOcclusionEnabled() && var1.getBlock().getLight() == 0 && this.model.useAmbientOcclusion();
+    public boolean tesselateBlock(BlockState var1, BlockPos var2, BufferBuilder var3) {
+        boolean var4 = Minecraft.isAmbientOcclusionEnabled() && var1.getBlock().getLight() == 0 && this.model.useAmbientOcclusion();
 
         try {
-            Block var4 = var1.getBlock();
-            return var3 ? this.tesselateWithAmbientOcclusion(var4, var2) : this.tesselateWithoutAmbientOcclusion(var4, var2);
-        } catch (Throwable var7) {
-            CrashReport var5 = CrashReport.of(var7, "Tesselating block model");
-            CrashReportCategory var6 = var5.addCategory("Block model being tesselated");
-            CrashReportCategory.addBlockDetails(var6, var2, var1);
-            var6.add("Using AO", var3);
-            throw new CrashException(var5);
+            Block var5 = var1.getBlock();
+            return var4 ? this.tesselateWithAmbientOcclusion(var5, var2, var3) : this.tesselateWithoutAmbientOcclusion(var5, var2, var3);
+        } catch (Throwable var8) {
+            CrashReport var6 = CrashReport.of(var8, "Tesselating block model");
+            CrashReportCategory var7 = var6.addCategory("Block model being tesselated");
+            CrashReportCategory.addBlockDetails(var7, var2, var1);
+            var7.add("Using AO", var4);
+            throw new CrashException(var6);
         }
     }
 
-    public boolean tesselateWithAmbientOcclusion(Block var1, BlockPos var2) {
+    public boolean tesselateWithAmbientOcclusion(Block var1, BlockPos var2, BufferBuilder var3) {
         this.ambientOcclusion = true;
-        boolean var3 = false;
-        Tesselator var4 = Tesselator.getInstance();
-        var4.brightness(983055);
+        boolean var4 = false;
+        var3.brightness(983055);
 
         for (Direction var8 : Direction.values()) {
             if (!this.model.getQuads(var8).isEmpty()) {
                 BlockPos var9 = var2.offset(var8);
                 if (this.renderFaceAlways || var1.shouldRenderFace(this.world, var9, var8)) {
-                    this.tesselateFaceWithAmbientOcclusion(var1, var2, var8);
-                    var3 = true;
+                    this.tesselateFaceWithAmbientOcclusion(var1, var2, var8, var3);
+                    var4 = true;
                 }
             }
         }
 
         if (this.model.getQuads(null).size() > 0) {
-            this.tesselateFaceWithAmbientOcclusion(var1, var2, null);
-            var3 = true;
+            this.tesselateFaceWithAmbientOcclusion(var1, var2, null, var3);
+            var4 = true;
         }
 
         this.ambientOcclusion = false;
-        return var3;
+        return var4;
     }
 
-    public boolean tesselateWithoutAmbientOcclusion(Block var1, BlockPos var2) {
+    public boolean tesselateWithoutAmbientOcclusion(Block var1, BlockPos var2, BufferBuilder var3) {
         this.ambientOcclusion = false;
-        boolean var3 = false;
+        boolean var4 = false;
 
-        for (Direction var7 : Direction.values()) {
-            if (!this.model.getQuads(var7).isEmpty()) {
-                BlockPos var8 = var2.offset(var7);
-                if (this.renderFaceAlways || var1.shouldRenderFace(this.world, var8, var7)) {
-                    int var9 = var1.getLightColor(this.world, var8);
-                    this.tesselateFaceWithoutAmbientOcclusion(var1, var2, var7, var9, false);
-                    var3 = true;
+        for (Direction var8 : Direction.values()) {
+            if (!this.model.getQuads(var8).isEmpty()) {
+                BlockPos var9 = var2.offset(var8);
+                if (this.renderFaceAlways || var1.shouldRenderFace(this.world, var9, var8)) {
+                    int var10 = var1.getLightColor(this.world, var9);
+                    this.tesselateFaceWithoutAmbientOcclusion(var1, var2, var8, var10, false, var3);
+                    var4 = true;
                 }
             }
         }
 
         if (this.model.getQuads(null).size() > 0) {
-            this.tesselateFaceWithoutAmbientOcclusion(var1, var2, null, -1, true);
-            var3 = true;
+            this.tesselateFaceWithoutAmbientOcclusion(var1, var2, null, -1, true, var3);
+            var4 = true;
         }
 
-        return var3;
+        return var4;
     }
 
-    private void tesselateFaceWithAmbientOcclusion(Block var1, BlockPos var2, Direction var3) {
-        Tesselator var4 = Tesselator.getInstance();
+    private void tesselateFaceWithAmbientOcclusion(Block var1, BlockPos var2, Direction var3, BufferBuilder var4) {
         double var5 = var2.getX();
         double var7 = var2.getY();
         double var9 = var2.getZ();
         Block__OffsetType var11 = var1.getOffsetType();
         if (var11 != Block__OffsetType.NONE) {
-            int var12 = var2.getX();
-            int var13 = var2.getZ();
-            long var14 = var12 * 3129871 ^ var13 * 116129781L;
-            var14 = var14 * var14 * 42317861L + var14 * 11L;
-            var5 += ((float)(var14 >> 16 & 15L) / 15.0F - 0.5) * 0.5;
-            var9 += ((float)(var14 >> 24 & 15L) / 15.0F - 0.5) * 0.5;
+            long var12 = MathHelper.hashCode(var2);
+            var5 += ((float)(var12 >> 16 & 15L) / 15.0F - 0.5) * 0.5;
+            var9 += ((float)(var12 >> 24 & 15L) / 15.0F - 0.5) * 0.5;
             if (var11 == Block__OffsetType.XYZ) {
-                var7 += ((float)(var14 >> 20 & 15L) / 15.0F - 1.0) * 0.2;
+                var7 += ((float)(var12 >> 20 & 15L) / 15.0F - 1.0) * 0.2;
             }
         }
 
-        for (BakedQuad var22 : this.model.getQuads(var3)) {
-            this.computeFaceShape(var1, var22.getVertices(), var22.getFace());
-            this.ambientOcclusionFace.compute(var1, var2, var22.getFace());
-            var4.vertices(var22.getVertices());
-            var4.position(
+        for (BakedQuad var14 : this.model.getQuads(var3)) {
+            this.computeFaceShape(var1, var14.getVertices(), var14.getFace());
+            this.ambientOcclusionFace.compute(var1, var2, var14.getFace());
+            var4.vertices(var14.getVertices());
+            var4.lightColor(
                 BlockModelRenderer__AmbientOcclusionFace.m_94429572(this.ambientOcclusionFace)[0],
                 BlockModelRenderer__AmbientOcclusionFace.m_94429572(this.ambientOcclusionFace)[1],
                 BlockModelRenderer__AmbientOcclusionFace.m_94429572(this.ambientOcclusionFace)[2],
                 BlockModelRenderer__AmbientOcclusionFace.m_94429572(this.ambientOcclusionFace)[3]
             );
-            if (var22.hasTint()) {
-                int var15 = var1.getColor(this.world, var2, var22.getTintIndex());
+            if (var14.hasTint()) {
+                int var15 = var1.getColor(this.world, var2, var14.getTintIndex());
                 if (GameRenderer.anaglyphEnabled) {
                     var15 = TextureUtil.getAnaglyphColor(var15);
                 }
@@ -258,8 +255,7 @@ public class BlockModelRenderer extends BlockRenderer {
         }
     }
 
-    private void tesselateFaceWithoutAmbientOcclusion(Block var1, BlockPos var2, Direction var3, int var4, boolean var5) {
-        Tesselator var6 = Tesselator.getInstance();
+    private void tesselateFaceWithoutAmbientOcclusion(Block var1, BlockPos var2, Direction var3, int var4, boolean var5, BufferBuilder var6) {
         double var7 = var2.getX();
         double var9 = var2.getY();
         double var11 = var2.getZ();
@@ -283,7 +279,7 @@ public class BlockModelRenderer extends BlockRenderer {
             }
 
             var6.vertices(var24.getVertices());
-            var6.position(var4, var4, var4, var4);
+            var6.lightColor(var4, var4, var4, var4);
             if (var24.hasTint()) {
                 int var17 = var1.getColor(this.world, var2, var24.getTintIndex());
                 if (GameRenderer.anaglyphEnabled) {
@@ -315,7 +311,7 @@ public class BlockModelRenderer extends BlockRenderer {
     public void tesselateAsItem(Block var1, int var2, float var3) {
         this.prepare(var1);
         var1.resetShape();
-        GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotatef(90.0F, 0.0F, 1.0F, 0.0F);
         int var4 = var1.getMetadataForRendering(var2);
         if (var4 != -1) {
             var2 = var4;
@@ -330,7 +326,7 @@ public class BlockModelRenderer extends BlockRenderer {
         float var7 = (var5 >> 8 & 0xFF) / 255.0F;
         float var8 = (var5 & 0xFF) / 255.0F;
         if (!this.colored) {
-            GL11.glColor4f(var3, var3, var3, 1.0F);
+            GlStateManager.color4f(var3, var3, var3, 1.0F);
         }
 
         this.render(this.model, var3, var6, var7, var8);
@@ -338,25 +334,26 @@ public class BlockModelRenderer extends BlockRenderer {
 
     private void renderQuads(float var1, float var2, float var3, float var4, List var5) {
         Tesselator var6 = Tesselator.getInstance();
+        BufferBuilder var7 = var6.getBuffer();
 
-        for (BakedQuad var8 : var5) {
-            var6.begin();
-            var6.format(DefaultVertexFormat.BLOCK_NORMALS);
-            var6.vertices(var8.getVertices());
-            if (var8.hasTint()) {
-                var6.setColor(var2 * var1, var3 * var1, var4 * var1, 1.0F, 4);
-                var6.setColor(var2 * var1, var3 * var1, var4 * var1, 1.0F, 3);
-                var6.setColor(var2 * var1, var3 * var1, var4 * var1, 1.0F, 2);
-                var6.setColor(var2 * var1, var3 * var1, var4 * var1, 1.0F, 1);
+        for (BakedQuad var9 : var5) {
+            var7.begin();
+            var7.format(DefaultVertexFormat.BLOCK_NORMALS);
+            var7.vertices(var9.getVertices());
+            if (var9.hasTint()) {
+                var7.setColor(var2 * var1, var3 * var1, var4 * var1, 1.0F, 4);
+                var7.setColor(var2 * var1, var3 * var1, var4 * var1, 1.0F, 3);
+                var7.setColor(var2 * var1, var3 * var1, var4 * var1, 1.0F, 2);
+                var7.setColor(var2 * var1, var3 * var1, var4 * var1, 1.0F, 1);
             } else {
-                var6.setColor(var1, var1, var1, 1.0F, 4);
-                var6.setColor(var1, var1, var1, 1.0F, 3);
-                var6.setColor(var1, var1, var1, 1.0F, 2);
-                var6.setColor(var1, var1, var1, 1.0F, 1);
+                var7.setColor(var1, var1, var1, 1.0F, 4);
+                var7.setColor(var1, var1, var1, 1.0F, 3);
+                var7.setColor(var1, var1, var1, 1.0F, 2);
+                var7.setColor(var1, var1, var1, 1.0F, 1);
             }
 
-            Vec3i var9 = var8.getFace().getNormal();
-            var6.postNormal(var9.getX(), var9.getY(), var9.getZ());
+            Vec3i var10 = var9.getFace().getNormal();
+            var7.postNormal(var10.getX(), var10.getY(), var10.getZ());
             var6.end();
         }
     }

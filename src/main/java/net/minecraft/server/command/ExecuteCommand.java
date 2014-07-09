@@ -2,6 +2,7 @@ package net.minecraft.server.command;
 
 import java.util.List;
 import net.minecraft.block.Block;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
@@ -47,25 +48,26 @@ public class ExecuteCommand extends AbstractCommand {
             Block var19 = parseBlock(var1, var2[8]);
             int var20 = parseInt(var2[9], -1, 15);
             BlockPos var21 = new BlockPos(var13, var15, var17);
-            if (var12.getBlockState(var21).getBlock() != var19 || var20 >= 0 && var12.getBlockMetadata(var21) != var20) {
+            BlockState var22 = var12.getBlockState(var21);
+            if (var22.getBlock() != var19 || var20 >= 0 && var22.getBlock().getMetadataFromState(var22) != var20) {
                 throw new CommandException("commands.execute.failed", "detect", var3.getName());
             }
 
             var11 = 10;
         }
 
-        String var23 = parseString(var2, var11);
-        CommandSource var24 = var1;
-        ExecuteCommand__42526553 var14 = new ExecuteCommand__42526553(this, var3, var24, var10, var1);
-        CommandHandler var25 = MinecraftServer.getInstance().getCommandHandler();
+        String var24 = parseString(var2, var11);
+        CommandSource var25 = var1;
+        ExecuteCommand__42526553 var14 = new ExecuteCommand__42526553(this, var3, var25, var10, var1);
+        CommandHandler var26 = MinecraftServer.getInstance().getCommandHandler();
 
         try {
-            int var16 = var25.run(var14, var23);
+            int var16 = var26.run(var14, var24);
             if (var16 < 1) {
-                throw new CommandException("commands.execute.allInvocationsFailed", var23);
+                throw new CommandException("commands.execute.allInvocationsFailed", var24);
             }
-        } catch (Throwable var22) {
-            throw new CommandException("commands.execute.failed", var23, var3.getName());
+        } catch (Throwable var23) {
+            throw new CommandException("commands.execute.failed", var24, var3.getName());
         }
     }
 

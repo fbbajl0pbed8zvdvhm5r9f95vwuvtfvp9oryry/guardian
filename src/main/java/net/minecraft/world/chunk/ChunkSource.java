@@ -13,8 +13,6 @@ public interface ChunkSource {
 
     WorldChunk getChunk(BlockPos blockPos);
 
-    WorldChunk loadChunk(int i, int j);
-
     void populateChunk(ChunkSource chunkSource, int i, int j);
 
     boolean populateChunkAfterTerrain(ChunkSource chunkSource, WorldChunk worldChunk, int i, int j);

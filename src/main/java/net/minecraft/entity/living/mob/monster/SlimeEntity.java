@@ -1,9 +1,13 @@
 package net.minecraft.entity.living.mob.monster;
 
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
+import net.minecraft.entity.ai.goal.MobEntityActiveTargetGoal;
 import net.minecraft.entity.ai.goal.MobEntityPlayerTargetGoal;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
+import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
@@ -33,6 +37,7 @@ public class SlimeEntity extends MobEntity implements Monster {
         this.goalSelector.addGoal(3, new SlimeEntity__RandomDirectionGoal(this));
         this.goalSelector.addGoal(5, new SlimeEntity__JumpAroundGoal(this));
         this.targetSelector.addGoal(1, new MobEntityPlayerTargetGoal(this));
+        this.targetSelector.addGoal(3, new MobEntityActiveTargetGoal(this, IronGolemEntity.class));
     }
 
     @Override
@@ -166,14 +171,24 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     @Override
+    public void push(Entity var1) {
+        super.push(var1);
+        if (var1 instanceof IronGolemEntity && this.isBig()) {
+            this.damageTargetEntity((LivingEntity)var1);
+        }
+    }
+
+    @Override
     public void onPlayerCollision(PlayerEntity var1) {
         if (this.isBig()) {
-            int var2 = this.getSize();
-            if (this.canSee(var1)
-                && this.squaredDistanceTo(var1) < 0.6 * var2 * (0.6 * var2)
-                && var1.takeDamage(DamageSource.mob(this), this.getDamageAmount())) {
-                this.playSound("mob.attack", 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
-            }
+            this.damageTargetEntity(var1);
+        }
+    }
+
+    protected void damageTargetEntity(LivingEntity var1) {
+        int var2 = this.getSize();
+        if (this.canSee(var1) && this.squaredDistanceTo(var1) < 0.6 * var2 * (0.6 * var2) && var1.takeDamage(DamageSource.mob(this), this.getDamageAmount())) {
+            this.playSound("mob.attack", 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
         }
     }
 

@@ -3,6 +3,7 @@ package net.minecraft.world.gen.structure;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.TorchBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -77,10 +78,10 @@ public class VillagePieces__PriestHouse extends VillagePieces__VillagePiece {
         this.setBlockState(var1, Blocks.GLASS_PANE.defaultState(), 0, 3, 6, var3);
         this.setBlockState(var1, Blocks.GLASS_PANE.defaultState(), 4, 3, 6, var3);
         this.setBlockState(var1, Blocks.GLASS_PANE.defaultState(), 2, 3, 8, var3);
-        this.setBlockState(var1, Blocks.TORCH.getStateFromMetadata(Direction.UP.getId()), 2, 4, 7, var3);
-        this.setBlockState(var1, Blocks.TORCH.getStateFromMetadata(Direction.UP.getId()), 1, 4, 6, var3);
-        this.setBlockState(var1, Blocks.TORCH.getStateFromMetadata(Direction.UP.getId()), 3, 4, 6, var3);
-        this.setBlockState(var1, Blocks.TORCH.getStateFromMetadata(Direction.UP.getId()), 2, 4, 5, var3);
+        this.setBlockState(var1, Blocks.TORCH.defaultState().set(TorchBlock.FACING, this.facing.getOpposite()), 2, 4, 7, var3);
+        this.setBlockState(var1, Blocks.TORCH.defaultState().set(TorchBlock.FACING, this.facing.clockwiseY()), 1, 4, 6, var3);
+        this.setBlockState(var1, Blocks.TORCH.defaultState().set(TorchBlock.FACING, this.facing.counterClockwiseY()), 3, 4, 6, var3);
+        this.setBlockState(var1, Blocks.TORCH.defaultState().set(TorchBlock.FACING, this.facing), 2, 4, 5, var3);
         int var4 = this.postProcessBlockMetadata(Blocks.LADDER, 4);
 
         for (int var5 = 1; var5 <= 9; var5++) {

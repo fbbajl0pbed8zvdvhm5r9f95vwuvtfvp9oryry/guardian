@@ -4,9 +4,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.layer.ItemInHandLayer;
 import net.minecraft.client.render.model.entity.SkeletonModel;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.living.mob.monster.SkeletonEntity;
 import net.minecraft.resource.Identifier;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class SkeletonRenderer extends UndeadMobRenderer {
@@ -21,13 +21,13 @@ public class SkeletonRenderer extends UndeadMobRenderer {
 
     protected void applyScale(SkeletonEntity var1, float var2) {
         if (var1.getType() == 1) {
-            GL11.glScalef(1.2F, 1.2F, 1.2F);
+            GlStateManager.scalef(1.2F, 1.2F, 1.2F);
         }
     }
 
     @Override
     public void glTranslate() {
-        GL11.glTranslatef(0.09375F, 0.1875F, 0.0F);
+        GlStateManager.translatef(0.09375F, 0.1875F, 0.0F);
     }
 
     protected Identifier getTextureLocation(SkeletonEntity var1) {

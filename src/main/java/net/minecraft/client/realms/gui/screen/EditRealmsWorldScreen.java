@@ -90,7 +90,7 @@ public class EditRealmsWorldScreen extends Screen {
 
     private void applyChangesToServer() {
         Session var1 = this.minecraft.getSession();
-        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "14w27a", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "14w28a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             String var3 = this.serverMotdTextWidget.getText() != null && !this.serverMotdTextWidget.getText().trim().equals("")

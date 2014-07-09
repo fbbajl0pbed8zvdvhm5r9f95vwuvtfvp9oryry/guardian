@@ -10,17 +10,13 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public abstract class AbstractLogBlock extends AxisBlock {
-    protected static final EnumProperty LOG_AXIS = EnumProperty.of("axis", AbstractLogBlock__LogAxis.class);
+    public static final EnumProperty LOG_AXIS = EnumProperty.of("axis", AbstractLogBlock__LogAxis.class);
 
     public AbstractLogBlock() {
         super(Material.WOOD);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
         this.setStrength(2.0F);
         this.setSounds(WOOD_SOUNDS);
-    }
-
-    public static int getLogAxis(int var0) {
-        return var0 & 3;
     }
 
     @Override

@@ -4,13 +4,12 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.Map;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -153,52 +152,19 @@ public class SavedMapData extends SavedData {
             }
         }
 
-        this.decorations.put(var3, new SavedMapData__Decoration(this, (byte)var1, var13, var14, var15));
+        this.decorations.put(var3, new MapDecoration((byte)var1, var13, var14, var15));
     }
 
-    public byte[] getUpdateData(ItemStack var1, World var2, PlayerEntity var3) {
+    public Packet createUpdatePacket(ItemStack var1, World var2, PlayerEntity var3) {
         SavedMapData__Holder var4 = (SavedMapData__Holder)this.holdersByPlayer.get(var3);
-        return var4 == null ? null : var4.getUpdateData(var1);
+        return var4 == null ? null : var4.createUpdatePacket(var1);
     }
 
-    public void markDirty(int var1, int var2, int var3) {
+    public void markDirty(int var1, int var2) {
         super.markDirty();
 
-        for (int var4 = 0; var4 < this.holders.size(); var4++) {
-            SavedMapData__Holder var5 = (SavedMapData__Holder)this.holders.get(var4);
-            if (var5.dirtyMinY[var1] < 0 || var5.dirtyMinY[var1] > var2) {
-                var5.dirtyMinY[var1] = var2;
-            }
-
-            if (var5.dirtyMaxY[var1] < 0 || var5.dirtyMaxY[var1] < var3) {
-                var5.dirtyMaxY[var1] = var3;
-            }
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void update(byte[] var1) {
-        if (var1[0] == 0) {
-            int var2 = var1[1] & 255;
-            int var3 = var1[2] & 255;
-
-            for (int var4 = 0; var4 < var1.length - 3; var4++) {
-                this.colors[(var4 + var3) * 128 + var2] = var1[var4 + 3];
-            }
-
-            this.markDirty();
-        } else if (var1[0] == 1) {
-            this.decorations.clear();
-
-            for (int var7 = 0; var7 < (var1.length - 1) / 3; var7++) {
-                byte var8 = (byte)(var1[var7 * 3 + 1] >> 4);
-                byte var9 = var1[var7 * 3 + 2];
-                byte var5 = var1[var7 * 3 + 3];
-                byte var6 = (byte)(var1[var7 * 3 + 1] & 15);
-                this.decorations.put("icon-" + var7, new SavedMapData__Decoration(this, var8, var9, var5, var6));
-            }
-        } else if (var1[0] == 2) {
-            this.scale = var1[1];
+        for (SavedMapData__Holder var4 : this.holders) {
+            var4.markDirty(var1, var2);
         }
     }
 

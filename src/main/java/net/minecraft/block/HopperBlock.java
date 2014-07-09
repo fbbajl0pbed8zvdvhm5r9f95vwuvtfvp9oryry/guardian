@@ -13,13 +13,12 @@ import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.inventory.InventoryUtils;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -27,7 +26,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class HopperBlock extends BlockWithBlockEntity {
-    protected static final DirectionProperty FACING = DirectionProperty.of("facing", new HopperBlock__35666812());
+    public static final DirectionProperty FACING = DirectionProperty.of("facing", new HopperBlock__35666812());
     public static final BooleanProperty ENABLED = BooleanProperty.of("enabled");
     private final Random random = new Random();
 
@@ -35,6 +34,12 @@ public class HopperBlock extends BlockWithBlockEntity {
         super(Material.IRON);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+    }
+
+    @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(FACING, Direction.DOWN).set(ENABLED, true);
     }
 
     @Override
@@ -65,7 +70,7 @@ public class HopperBlock extends BlockWithBlockEntity {
             var9 = Direction.DOWN;
         }
 
-        return this.defaultState().set(FACING, var9);
+        return this.defaultState().set(FACING, var9).set(ENABLED, true);
     }
 
     @Override
@@ -77,8 +82,10 @@ public class HopperBlock extends BlockWithBlockEntity {
     public void onPlaced(World var1, BlockPos var2, BlockState var3, LivingEntity var4, ItemStack var5) {
         super.onPlaced(var1, var2, var3, var4, var5);
         if (var5.hasCustomHoverName()) {
-            HopperBlockEntity var6 = getHopperBlockEntity(var1, var2);
-            var6.setCustomName(var5.getHoverName());
+            BlockEntity var6 = var1.getBlockEntity(var2);
+            if (var6 instanceof HopperBlockEntity) {
+                ((HopperBlockEntity)var6).setCustomName(var5.getHoverName());
+            }
         }
     }
 
@@ -93,9 +100,9 @@ public class HopperBlock extends BlockWithBlockEntity {
             return true;
         }
 
-        HopperBlockEntity var9 = getHopperBlockEntity(var1, var2);
-        if (var9 != null) {
-            var4.openChestMenu(var9);
+        BlockEntity var9 = var1.getBlockEntity(var2);
+        if (var9 instanceof HopperBlockEntity) {
+            var4.openChestMenu((HopperBlockEntity)var9);
         }
 
         return true;
@@ -116,38 +123,9 @@ public class HopperBlock extends BlockWithBlockEntity {
 
     @Override
     public void onRemoved(World var1, BlockPos var2, BlockState var3) {
-        HopperBlockEntity var4 = (HopperBlockEntity)var1.getBlockEntity(var2);
-        if (var4 != null) {
-            for (int var5 = 0; var5 < var4.getSize(); var5++) {
-                ItemStack var6 = var4.getItem(var5);
-                if (var6 != null) {
-                    float var7 = this.random.nextFloat() * 0.8F + 0.1F;
-                    float var8 = this.random.nextFloat() * 0.8F + 0.1F;
-                    float var9 = this.random.nextFloat() * 0.8F + 0.1F;
-
-                    while (var6.size > 0) {
-                        int var10 = this.random.nextInt(21) + 10;
-                        if (var10 > var6.size) {
-                            var10 = var6.size;
-                        }
-
-                        var6.size -= var10;
-                        ItemEntity var11 = new ItemEntity(
-                            var1, var2.getX() + var7, var2.getY() + var8, var2.getZ() + var9, new ItemStack(var6.getItem(), var10, var6.getMetadata())
-                        );
-                        if (var6.hasNbt()) {
-                            var11.getItem().setNbt((NbtCompound)var6.getNbt().copy());
-                        }
-
-                        float var12 = 0.05F;
-                        var11.velocityX = this.random.nextGaussian() * var12;
-                        var11.velocityY = this.random.nextGaussian() * var12 + 0.2F;
-                        var11.velocityZ = this.random.nextGaussian() * var12;
-                        var1.addEntity(var11);
-                    }
-                }
-            }
-
+        BlockEntity var4 = var1.getBlockEntity(var2);
+        if (var4 instanceof HopperBlockEntity) {
+            InventoryUtils.dropItems(var1, var2, (HopperBlockEntity)var4);
             var1.updateNeighborComparators(var2, this);
         }
 
@@ -190,22 +168,18 @@ public class HopperBlock extends BlockWithBlockEntity {
 
     @Override
     public int getAnalogSignal(World var1, BlockPos var2) {
-        return InventoryMenu.getAnalogSignal(getHopperBlockEntity(var1, var2));
-    }
-
-    public static HopperBlockEntity getHopperBlockEntity(WorldView var0, BlockPos var1) {
-        return (HopperBlockEntity)var0.getBlockEntity(var1);
-    }
-
-    @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(FACING, getFacing(var1)).set(ENABLED, isEnabled(var1));
+        return InventoryMenu.getAnalogSignal(var1.getBlockEntity(var2));
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT_MIPPED;
+    }
+
+    @Override
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(FACING, getFacing(var1)).set(ENABLED, isEnabled(var1));
     }
 
     @Override

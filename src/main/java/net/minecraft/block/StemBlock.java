@@ -31,9 +31,17 @@ public class StemBlock extends PlantBlock implements Fertilizable {
         this.setCreativeModeTab(null);
     }
 
+    @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(AGE, 0).set(FACING, Direction.UP);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
+        var1 = var1.set(FACING, Direction.UP);
+
         for (Direction var5 : Direction__Plane.HORIZONTAL) {
             if (var2.getBlockState(var3.offset(var5)).getBlock() == this.plant) {
                 var1 = var1.set(FACING, var5);
@@ -107,7 +115,7 @@ public class StemBlock extends PlantBlock implements Fertilizable {
                 float var19 = 0.0F;
                 if (var18 == Blocks.FARMLAND) {
                     var19 = 1.0F;
-                    if (var1.getBlockMetadata(var17) > 0) {
+                    if ((Integer)var1.getBlockState(var17).get(AGE) > 0) {
                         var19 = 3.0F;
                     }
                 }
@@ -139,7 +147,7 @@ public class StemBlock extends PlantBlock implements Fertilizable {
     @Environment(EnvType.CLIENT)
     @Override
     public int getColor(WorldView var1, BlockPos var2, int var3) {
-        return this.getColor(var1.getBlockMetadata(var2));
+        return this.getColor((Integer)var1.getBlockState(var2).get(AGE));
     }
 
     @Override
@@ -150,7 +158,7 @@ public class StemBlock extends PlantBlock implements Fertilizable {
 
     @Override
     public void updateShape(WorldView var1, BlockPos var2) {
-        this.maxY = (var1.getBlockMetadata(var2) * 2 + 2) / 16.0F;
+        this.maxY = ((Integer)var1.getBlockState(var2).get(AGE) * 2 + 2) / 16.0F;
         float var3 = 0.125F;
         this.setShape(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, (float)this.maxY, 0.5F + var3);
     }

@@ -21,6 +21,12 @@ public class PressurePlateBlock extends AbstractPressurePlateBlock {
     }
 
     @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(POWERED, false);
+    }
+
+    @Override
     protected int getOutputSignal(BlockState var1) {
         return var1.get(POWERED) ? 15 : 0;
     }

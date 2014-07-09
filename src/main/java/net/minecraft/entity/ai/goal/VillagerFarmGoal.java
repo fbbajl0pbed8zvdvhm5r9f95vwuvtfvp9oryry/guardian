@@ -3,6 +3,7 @@ package net.minecraft.entity.ai.goal;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.WheatBlock;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
@@ -60,11 +61,11 @@ public class VillagerFarmGoal extends GoToBlockGoal {
         if (this.hasReachedTarget()) {
             World var1 = this.villager.world;
             BlockPos var2 = this.target.up();
-            Block var3 = var1.getBlockState(var2).getBlock();
-            int var4 = var1.getBlockMetadata(var2);
-            if (this.harvestDelay == 0 && var3 instanceof WheatBlock && var4 == 7) {
+            BlockState var3 = var1.getBlockState(var2);
+            Block var4 = var3.getBlock();
+            if (this.harvestDelay == 0 && var4 instanceof WheatBlock && (Integer)var3.get(WheatBlock.AGE) == 7) {
                 var1.breakBlock(var2, true);
-            } else if (this.harvestDelay == 1 && var3 == Blocks.AIR) {
+            } else if (this.harvestDelay == 1 && var4 == Blocks.AIR) {
                 SimpleInventory var5 = this.villager.getVillagerInventory();
 
                 for (int var6 = 0; var6 < var5.getSize(); var6++) {
@@ -103,9 +104,12 @@ public class VillagerFarmGoal extends GoToBlockGoal {
         Block var3 = var1.getBlockState(var2).getBlock();
         if (var3 == Blocks.FARMLAND) {
             var2 = var2.up();
-            var3 = var1.getBlockState(var2).getBlock();
-            int var4 = var1.getBlockMetadata(var2);
-            if (var3 instanceof WheatBlock && var4 == 7 && this.hasRoomForHarvest && (this.harvestDelay == 0 || this.harvestDelay < 0)) {
+            BlockState var4 = var1.getBlockState(var2);
+            var3 = var4.getBlock();
+            if (var3 instanceof WheatBlock
+                && (Integer)var4.get(WheatBlock.AGE) == 7
+                && this.hasRoomForHarvest
+                && (this.harvestDelay == 0 || this.harvestDelay < 0)) {
                 this.harvestDelay = 0;
                 return true;
             }

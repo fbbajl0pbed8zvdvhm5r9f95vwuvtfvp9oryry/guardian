@@ -138,11 +138,6 @@ public class TheEndChunkGenerator implements ChunkSource {
     }
 
     @Override
-    public WorldChunk loadChunk(int var1, int var2) {
-        return this.getChunk(var1, var2);
-    }
-
-    @Override
     public WorldChunk getChunk(int var1, int var2) {
         this.random.setSeed(var1 * 341873128712L + var2 * 132897987541L);
         BlockStateStorage var3 = new BlockStateStorage();

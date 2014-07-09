@@ -17,12 +17,18 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class RepeaterBlock extends DiodeBlock {
+    public static final BooleanProperty LOCKED = BooleanProperty.of("locked");
+    public static final IntegerProperty DELAY = IntegerProperty.of("delay", 1, 4);
     private static final int[] DELAY_SETTINGS = new int[]{1, 2, 3, 4};
-    private static final BooleanProperty LOCKED = BooleanProperty.of("locked");
-    private static final IntegerProperty DELAY = IntegerProperty.of("delay", 1, 4);
 
     protected RepeaterBlock(boolean var1) {
         super(var1);
+    }
+
+    @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(FACING, Direction.NORTH).set(DELAY, 1).set(LOCKED, false);
     }
 
     @Environment(EnvType.CLIENT)
@@ -47,13 +53,19 @@ public class RepeaterBlock extends DiodeBlock {
     }
 
     @Override
-    protected DiodeBlock getPoweredBlock() {
-        return Blocks.POWERED_REPEATER;
+    protected BlockState setUnpowered(BlockState var1) {
+        Integer var2 = (Integer)var1.get(DELAY);
+        Boolean var3 = (Boolean)var1.get(LOCKED);
+        Direction var4 = (Direction)var1.get(FACING);
+        return Blocks.POWERED_REPEATER.defaultState().set(FACING, var4).set(DELAY, var2).set(LOCKED, var3);
     }
 
     @Override
-    protected DiodeBlock getUnpoweredBlock() {
-        return Blocks.REPEATER;
+    protected BlockState setPowered(BlockState var1) {
+        Integer var2 = (Integer)var1.get(DELAY);
+        Boolean var3 = (Boolean)var1.get(LOCKED);
+        Direction var4 = (Direction)var1.get(FACING);
+        return Blocks.REPEATER.defaultState().set(FACING, var4).set(DELAY, var2).set(LOCKED, var3);
     }
 
     @Override
@@ -110,8 +122,8 @@ public class RepeaterBlock extends DiodeBlock {
 
     @Override
     public BlockState getStateFromMetadata(int var1) {
-        Direction var2 = getFacing(var1);
-        return this.defaultState().set(FACING, var2).set(LOCKED, false).set(DELAY, DELAY_SETTINGS[(var1 & 12) >> 2]);
+        Direction var2 = Direction.byIdHorizontal(var1);
+        return this.defaultState().set(FACING, var2).set(LOCKED, false).set(DELAY, DELAY_SETTINGS[(var1 & 15) >> 2]);
     }
 
     @Override

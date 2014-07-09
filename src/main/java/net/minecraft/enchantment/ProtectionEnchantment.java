@@ -2,6 +2,7 @@ package net.minecraft.enchantment;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 public class ProtectionEnchantment extends Enchantment {
@@ -11,10 +12,10 @@ public class ProtectionEnchantment extends Enchantment {
     private static final int[] MAX_XP = new int[]{20, 12, 10, 12, 15};
     public final int type;
 
-    public ProtectionEnchantment(int var1, int var2, int var3) {
-        super(var1, var2, EnchantmentCategory.ARMOR);
-        this.type = var3;
-        if (var3 == 2) {
+    public ProtectionEnchantment(int var1, Identifier var2, int var3, int var4) {
+        super(var1, var2, var3, EnchantmentCategory.ARMOR);
+        this.type = var4;
+        if (var4 == 2) {
             this.category = EnchantmentCategory.ARMOR_FEET;
         }
     }

@@ -6,14 +6,14 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 
 public class MovingBlockEntity extends BlockEntity {
-    private Block movedBlock;
-    private int movedMetadata;
+    private BlockState movedState;
     private Direction facing;
     private boolean extending;
     private boolean source;
@@ -24,21 +24,20 @@ public class MovingBlockEntity extends BlockEntity {
     public MovingBlockEntity() {
     }
 
-    public MovingBlockEntity(Block var1, int var2, Direction var3, boolean var4, boolean var5) {
-        this.movedBlock = var1;
-        this.movedMetadata = var2;
-        this.facing = var3;
-        this.extending = var4;
-        this.source = var5;
+    public MovingBlockEntity(BlockState var1, Direction var2, boolean var3, boolean var4) {
+        this.movedState = var1;
+        this.facing = var2;
+        this.extending = var3;
+        this.source = var4;
     }
 
-    public Block getMovedBlock() {
-        return this.movedBlock;
+    public BlockState getMovedState() {
+        return this.movedState;
     }
 
     @Override
     public int getBlockMetadata() {
-        return this.movedMetadata;
+        return 0;
     }
 
     public boolean isExtending() {
@@ -69,14 +68,14 @@ public class MovingBlockEntity extends BlockEntity {
             var1--;
         }
 
-        Box var3 = Blocks.MOVING_BLOCK.getCollisionShape(this.world, this.pos, this.movedBlock.getStateFromMetadata(this.movedMetadata), var1, this.facing);
+        Box var3 = Blocks.MOVING_BLOCK.getCollisionShape(this.world, this.pos, this.movedState, var1, this.facing);
         if (var3 != null) {
             List var4 = this.world.getEntities(null, var3);
             if (!var4.isEmpty()) {
                 this.movedEntities.addAll(var4);
 
                 for (Entity var6 : this.movedEntities) {
-                    if (this.movedBlock == Blocks.SLIME && this.extending) {
+                    if (this.movedState.getBlock() == Blocks.SLIME && this.extending) {
                         switch (this.facing.getAxis()) {
                             case X:
                                 var6.velocityX = this.facing.getOffsetX();
@@ -118,8 +117,8 @@ public class MovingBlockEntity extends BlockEntity {
             this.world.removeBlockEntity(this.pos);
             this.markRemoved();
             if (this.world.getBlockState(this.pos).getBlock() == Blocks.MOVING_BLOCK) {
-                this.world.setBlockWithMetadata(this.pos, this.movedBlock, this.movedMetadata, 3);
-                this.world.neighborChanged(this.pos, this.movedBlock);
+                this.world.setBlockState(this.pos, this.movedState, 3);
+                this.world.neighborChanged(this.pos, this.movedState.getBlock());
             }
         }
     }
@@ -132,8 +131,8 @@ public class MovingBlockEntity extends BlockEntity {
             this.world.removeBlockEntity(this.pos);
             this.markRemoved();
             if (this.world.getBlockState(this.pos).getBlock() == Blocks.MOVING_BLOCK) {
-                this.world.setBlockWithMetadata(this.pos, this.movedBlock, this.movedMetadata, 3);
-                this.world.neighborChanged(this.pos, this.movedBlock);
+                this.world.setBlockState(this.pos, this.movedState, 3);
+                this.world.neighborChanged(this.pos, this.movedState.getBlock());
             }
         } else {
             this.progress += 0.5F;
@@ -150,8 +149,7 @@ public class MovingBlockEntity extends BlockEntity {
     @Override
     public void readNbt(NbtCompound var1) {
         super.readNbt(var1);
-        this.movedBlock = Block.byId(var1.getInt("blockId"));
-        this.movedMetadata = var1.getInt("blockData");
+        this.movedState = Block.byId(var1.getInt("blockId")).getStateFromMetadata(var1.getInt("blockData"));
         this.facing = Direction.byId(var1.getInt("facing"));
         this.lastProgress = this.progress = var1.getFloat("progress");
         this.extending = var1.getBoolean("extending");
@@ -160,8 +158,8 @@ public class MovingBlockEntity extends BlockEntity {
     @Override
     public void writeNbt(NbtCompound var1) {
         super.writeNbt(var1);
-        var1.putInt("blockId", Block.getId(this.movedBlock));
-        var1.putInt("blockData", this.movedMetadata);
+        var1.putInt("blockId", Block.getId(this.movedState.getBlock()));
+        var1.putInt("blockData", this.movedState.getBlock().getMetadataFromState(this.movedState));
         var1.putInt("facing", this.facing.getId());
         var1.putFloat("progress", this.lastProgress);
         var1.putBoolean("extending", this.extending);

@@ -14,7 +14,6 @@ import net.minecraft.client.render.model.block.entity.SkullModel;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.Direction;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class SkullRenderer extends BlockEntityRenderer {
@@ -75,36 +74,36 @@ public class SkullRenderer extends BlockEntityRenderer {
                 this.bindTexture(CREEPER_LOCATION);
         }
 
-        GL11.glPushMatrix();
+        GlStateManager.pushMatrix();
         GlStateManager.disableCull();
         if (var4 != Direction.UP) {
             switch (var4) {
                 case NORTH:
-                    GL11.glTranslatef(var1 + 0.5F, var2 + 0.25F, var3 + 0.74F);
+                    GlStateManager.translatef(var1 + 0.5F, var2 + 0.25F, var3 + 0.74F);
                     break;
                 case SOUTH:
-                    GL11.glTranslatef(var1 + 0.5F, var2 + 0.25F, var3 + 0.26F);
+                    GlStateManager.translatef(var1 + 0.5F, var2 + 0.25F, var3 + 0.26F);
                     var5 = 180.0F;
                     break;
                 case WEST:
-                    GL11.glTranslatef(var1 + 0.74F, var2 + 0.25F, var3 + 0.5F);
+                    GlStateManager.translatef(var1 + 0.74F, var2 + 0.25F, var3 + 0.5F);
                     var5 = 270.0F;
                     break;
                 case EAST:
                 default:
-                    GL11.glTranslatef(var1 + 0.26F, var2 + 0.25F, var3 + 0.5F);
+                    GlStateManager.translatef(var1 + 0.26F, var2 + 0.25F, var3 + 0.5F);
                     var5 = 90.0F;
             }
         } else {
-            GL11.glTranslatef(var1 + 0.5F, var2, var3 + 0.5F);
+            GlStateManager.translatef(var1 + 0.5F, var2, var3 + 0.5F);
         }
 
         float var12 = 0.0625F;
         GlStateManager.enableRescaleNormal();
-        GL11.glScalef(-1.0F, -1.0F, 1.0F);
+        GlStateManager.scalef(-1.0F, -1.0F, 1.0F);
         GlStateManager.enableAlphaTest();
         var8.render(null, 0.0F, 0.0F, 0.0F, var5, 0.0F, var12);
-        GL11.glPopMatrix();
+        GlStateManager.popMatrix();
     }
 }
 

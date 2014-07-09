@@ -8,7 +8,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class ItemSpriteRenderer extends EntityRenderer {
@@ -29,15 +28,15 @@ public class ItemSpriteRenderer extends EntityRenderer {
 
     @Override
     public void render(Entity var1, double var2, double var4, double var6, float var8, float var9) {
-        GL11.glPushMatrix();
-        GL11.glTranslatef((float)var2, (float)var4, (float)var6);
+        GlStateManager.pushMatrix();
+        GlStateManager.translatef((float)var2, (float)var4, (float)var6);
         GlStateManager.enableRescaleNormal();
-        GL11.glScalef(0.5F, 0.5F, 0.5F);
-        GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.scalef(0.5F, 0.5F, 0.5F);
+        GlStateManager.rotatef(90.0F, 0.0F, 1.0F, 0.0F);
         this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
         this.itemRenderer.renderItemInHand(new ItemStack(this.item, 1, this.sprite));
         GlStateManager.disableRescaleNormal();
-        GL11.glPopMatrix();
+        GlStateManager.popMatrix();
         super.render(var1, var2, var4, var6, var8, var9);
     }
 

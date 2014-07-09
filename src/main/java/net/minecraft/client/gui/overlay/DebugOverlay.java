@@ -14,6 +14,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.Window;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.text.Formatting;
 import net.minecraft.util.math.BlockPos;
@@ -23,7 +24,6 @@ import net.minecraft.world.HitResult__Type;
 import net.minecraft.world.LightType;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.WorldGeneratorType;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class DebugOverlay extends GuiElement {
@@ -37,10 +37,10 @@ public class DebugOverlay extends GuiElement {
 
     public void render(Window var1) {
         this.minecraft.profiler.push("debug");
-        GL11.glPushMatrix();
+        GlStateManager.pushMatrix();
         this.drawGameInfo();
         this.drawSystemInfo(var1);
-        GL11.glPopMatrix();
+        GlStateManager.popMatrix();
         this.minecraft.profiler.pop();
     }
 
@@ -96,7 +96,7 @@ public class DebugOverlay extends GuiElement {
         }
 
         ArrayList var5 = Lists.newArrayList(
-            "Minecraft 14w27a (" + this.minecraft.fpsDebugInfo + ")",
+            "Minecraft 14w28a (" + this.minecraft.fpsDebugInfo + ")",
             this.minecraft.worldRenderer.getChunkDebugInfo(),
             this.minecraft.worldRenderer.getEntityDebugInfo(),
             "P: " + this.minecraft.particleManager.getDebugInfo() + ". T: " + this.minecraft.world.getDebugInfo(),

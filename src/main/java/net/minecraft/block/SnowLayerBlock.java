@@ -32,8 +32,14 @@ public class SnowLayerBlock extends Block {
     }
 
     @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(LAYERS, 1);
+    }
+
+    @Override
     public boolean canWalkThrough(WorldView var1, BlockPos var2) {
-        return var1.getBlockMetadata(var2) >= 5;
+        return (Integer)var1.getBlockState(var2).get(LAYERS) >= 5;
     }
 
     @Override
@@ -67,7 +73,7 @@ public class SnowLayerBlock extends Block {
 
     @Override
     public void updateShape(WorldView var1, BlockPos var2) {
-        this.updateShape(var1.getBlockMetadata(var2));
+        this.updateShape((Integer)var1.getBlockState(var2).get(LAYERS));
     }
 
     protected void updateShape(int var1) {
@@ -78,12 +84,13 @@ public class SnowLayerBlock extends Block {
 
     @Override
     public boolean canBePlaced(World var1, BlockPos var2) {
-        Block var3 = var1.getBlockState(var2.down()).getBlock();
-        if (var3 != Blocks.ICE && var3 != Blocks.PACKED_ICE) {
-            if (var3.getMaterial() == Material.LEAVES) {
+        BlockState var3 = var1.getBlockState(var2.down());
+        Block var4 = var3.getBlock();
+        if (var4 != Blocks.ICE && var4 != Blocks.PACKED_ICE) {
+            if (var4.getMaterial() == Material.LEAVES) {
                 return true;
             } else {
-                return var3 == this && (var1.getBlockMetadata(var2.down()) & 7) == 7 ? true : var3.isSolidRender() && var3.material.blocksMovement();
+                return var4 == this && var3.get(LAYERS) == 7 ? true : var4.isSolidRender() && var4.material.blocksMovement();
             }
         } else {
             return false;
@@ -140,6 +147,11 @@ public class SnowLayerBlock extends Block {
     @Override
     public BlockState getStateFromMetadata(int var1) {
         return this.defaultState().set(LAYERS, (var1 & 7) + 1);
+    }
+
+    @Override
+    public boolean canBeReplaced(World var1, BlockPos var2) {
+        return (Integer)var1.getBlockState(var2).get(LAYERS) == 1;
     }
 
     @Override

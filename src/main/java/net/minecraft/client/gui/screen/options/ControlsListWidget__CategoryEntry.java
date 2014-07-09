@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screen.options;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.EntryListWidget__Entry;
-import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)
@@ -18,7 +17,7 @@ public class ControlsListWidget__CategoryEntry implements EntryListWidget__Entry
     }
 
     @Override
-    public void render(int var1, int var2, int var3, int var4, int var5, Tesselator var6, int var7, int var8, boolean var9) {
+    public void render(int var1, int var2, int var3, int var4, int var5, int var6, int var7, boolean var8) {
         ControlsListWidget.getMinecraftClient(this.controlListWidget)
             .textRenderer
             .draw(

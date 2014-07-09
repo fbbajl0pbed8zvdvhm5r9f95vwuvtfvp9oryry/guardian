@@ -1,7 +1,9 @@
 package net.minecraft.item;
 
 import net.minecraft.block.AbstractRailBlock;
+import net.minecraft.block.AbstractRailBlock__Shape;
 import net.minecraft.block.DispenserBlock;
+import net.minecraft.block.RailBlock;
 import net.minecraft.block.dispenser.DispenseItemBehavior;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
@@ -23,10 +25,12 @@ final class MinecartItem__78919150 extends DispenseItemBehavior {
         double var9 = var1.getZ() + var3.getOffsetZ() * 1.125F;
         BlockPos var11 = var1.getPos().offset(var3);
         BlockState var12 = var4.getBlockState(var11);
-        int var13 = var4.getBlockMetadata(var11) & 7;
+        AbstractRailBlock__Shape var13 = var12.getBlock() instanceof AbstractRailBlock
+            ? (AbstractRailBlock__Shape)var12.get(((AbstractRailBlock)var12.getBlock()).getShapeProperty())
+            : AbstractRailBlock__Shape.NORTH_SOUTH;
         double var14;
         if (AbstractRailBlock.isRail(var12)) {
-            if (var13 >= 2 && var13 <= 5) {
+            if (var13.isAscending()) {
                 var14 = 0.6;
             } else {
                 var14 = 0.1;
@@ -36,20 +40,23 @@ final class MinecartItem__78919150 extends DispenseItemBehavior {
                 return this.fallback.dispense(var1, var2);
             }
 
-            int var16 = var4.getBlockMetadata(var11.down()) & 7;
-            if (var3 != Direction.DOWN && var16 >= 2 && var16 <= 5) {
+            BlockState var16 = var4.getBlockState(var11.down());
+            AbstractRailBlock__Shape var17 = var16.getBlock() instanceof AbstractRailBlock
+                ? (AbstractRailBlock__Shape)var16.get(((RailBlock)var16.getBlock()).getShapeProperty())
+                : AbstractRailBlock__Shape.NORTH_SOUTH;
+            if (var3 != Direction.DOWN && var17.isAscending()) {
                 var14 = -0.4;
             } else {
                 var14 = -0.9;
             }
         }
 
-        MinecartEntity var17 = MinecartEntity.create(var4, var5, var7 + var14, var9, MinecartItem.m_29741917((MinecartItem)var2.getItem()));
+        MinecartEntity var18 = MinecartEntity.create(var4, var5, var7 + var14, var9, MinecartItem.m_29741917((MinecartItem)var2.getItem()));
         if (var2.hasCustomHoverName()) {
-            var17.setCustomName(var2.getHoverName());
+            var18.setCustomName(var2.getHoverName());
         }
 
-        var4.addEntity(var17);
+        var4.addEntity(var18);
         var2.split(1);
         return var2;
     }

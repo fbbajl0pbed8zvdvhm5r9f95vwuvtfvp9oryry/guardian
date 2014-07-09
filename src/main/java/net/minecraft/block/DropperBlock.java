@@ -36,28 +36,30 @@ public class DropperBlock extends DispenserBlock {
                 var1.doEvent(1001, var2, 0);
             } else {
                 ItemStack var6 = var4.getItem(var5);
-                Direction var7 = Direction.byId(var1.getBlockMetadata(var2) & 7);
-                BlockPos var8 = var2.offset(var7);
-                Inventory var9 = HopperBlockEntity.getInventoryAt(var1, var8.getX(), var8.getY(), var8.getZ());
-                ItemStack var11;
-                if (var9 != null) {
-                    var11 = HopperBlockEntity.pushItem(var9, var6.copy().split(1), var7.getOpposite());
-                    if (var11 == null) {
-                        var11 = var6.copy();
-                        if (--var11.size == 0) {
-                            var11 = null;
+                if (var6 != null) {
+                    Direction var7 = (Direction)var1.getBlockState(var2).get(FACING);
+                    BlockPos var8 = var2.offset(var7);
+                    Inventory var9 = HopperBlockEntity.getInventoryAt(var1, var8.getX(), var8.getY(), var8.getZ());
+                    ItemStack var11;
+                    if (var9 != null) {
+                        var11 = HopperBlockEntity.pushItem(var9, var6.copy().split(1), var7.getOpposite());
+                        if (var11 == null) {
+                            var11 = var6.copy();
+                            if (--var11.size == 0) {
+                                var11 = null;
+                            }
+                        } else {
+                            var11 = var6.copy();
                         }
                     } else {
-                        var11 = var6.copy();
+                        var11 = this.dispenseBehavior.dispense(var3, var6);
+                        if (var11 != null && var11.size == 0) {
+                            var11 = null;
+                        }
                     }
-                } else {
-                    var11 = this.dispenseBehavior.dispense(var3, var6);
-                    if (var11 != null && var11.size == 0) {
-                        var11 = null;
-                    }
-                }
 
-                var4.setItem(var5, var11);
+                    var4.setItem(var5, var11);
+                }
             }
         }
     }

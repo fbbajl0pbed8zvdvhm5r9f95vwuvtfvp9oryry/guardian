@@ -20,6 +20,12 @@ import net.minecraft.world.WorldView;
 public class LeavesBlock extends AbstractLeavesBlock {
     public static final EnumProperty VARIANT = EnumProperty.of("variant", PlanksBlock__Variant.class, new LeavesBlock__02202833());
 
+    @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(VARIANT, PlanksBlock__Variant.OAK).set(CHECK_DECAY, true).set(DECAYABLE, true);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public int getColor(int var1) {
@@ -33,11 +39,12 @@ public class LeavesBlock extends AbstractLeavesBlock {
     @Environment(EnvType.CLIENT)
     @Override
     public int getColor(WorldView var1, BlockPos var2, int var3) {
-        int var4 = var1.getBlockMetadata(var2);
-        if ((var4 & 3) == 1) {
+        PlanksBlock__Variant var4 = (PlanksBlock__Variant)var1.getBlockState(var2).get(VARIANT);
+        int var5 = var4.getId();
+        if (var4 == PlanksBlock__Variant.SPRUCE) {
             return FoliageColors.getSpruceColor();
         } else {
-            return (var4 & 3) == 2 ? FoliageColors.getBirchColor() : super.getColor(var1, var2, var3);
+            return var4 == PlanksBlock__Variant.BIRCH ? FoliageColors.getBirchColor() : super.getColor(var1, var2, var3);
         }
     }
 

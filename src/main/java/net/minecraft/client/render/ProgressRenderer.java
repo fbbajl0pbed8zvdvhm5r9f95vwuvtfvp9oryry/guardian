@@ -7,9 +7,9 @@ import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.pipeline.RenderTarget;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.util.ProgressListener;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class ProgressRenderer implements ProgressListener {
@@ -47,20 +47,20 @@ public class ProgressRenderer implements ProgressListener {
                 throw new ProgressRenderError();
             }
         } else {
-            GL11.glClear(256);
-            GL11.glMatrixMode(5889);
-            GL11.glLoadIdentity();
+            GlStateManager.clear(256);
+            GlStateManager.matrixMode(5889);
+            GlStateManager.loadIdentity();
             if (GLX.useFbo()) {
                 int var2 = this.window.getScale();
-                GL11.glOrtho(0.0, this.window.getWidth() * var2, this.window.getHeight() * var2, 0.0, 100.0, 300.0);
+                GlStateManager.ortho(0.0, this.window.getWidth() * var2, this.window.getHeight() * var2, 0.0, 100.0, 300.0);
             } else {
                 Window var3 = new Window(this.minecraft, this.minecraft.width, this.minecraft.height);
-                GL11.glOrtho(0.0, var3.getScaledWidth(), var3.getScaledHeight(), 0.0, 100.0, 300.0);
+                GlStateManager.ortho(0.0, var3.getScaledWidth(), var3.getScaledHeight(), 0.0, 100.0, 300.0);
             }
 
-            GL11.glMatrixMode(5888);
-            GL11.glLoadIdentity();
-            GL11.glTranslatef(0.0F, 0.0F, -200.0F);
+            GlStateManager.matrixMode(5888);
+            GlStateManager.loadIdentity();
+            GlStateManager.translatef(0.0F, 0.0F, -200.0F);
         }
     }
 
@@ -95,47 +95,48 @@ public class ProgressRenderer implements ProgressListener {
                 if (GLX.useFbo()) {
                     this.target.clear();
                 } else {
-                    GL11.glClear(256);
+                    GlStateManager.clear(256);
                 }
 
                 this.target.bindWrite(false);
-                GL11.glMatrixMode(5889);
-                GL11.glLoadIdentity();
-                GL11.glOrtho(0.0, var4.getScaledWidth(), var4.getScaledHeight(), 0.0, 100.0, 300.0);
-                GL11.glMatrixMode(5888);
-                GL11.glLoadIdentity();
-                GL11.glTranslatef(0.0F, 0.0F, -200.0F);
+                GlStateManager.matrixMode(5889);
+                GlStateManager.loadIdentity();
+                GlStateManager.ortho(0.0, var4.getScaledWidth(), var4.getScaledHeight(), 0.0, 100.0, 300.0);
+                GlStateManager.matrixMode(5888);
+                GlStateManager.loadIdentity();
+                GlStateManager.translatef(0.0F, 0.0F, -200.0F);
                 if (!GLX.useFbo()) {
-                    GL11.glClear(16640);
+                    GlStateManager.clear(16640);
                 }
 
                 Tesselator var8 = Tesselator.getInstance();
+                BufferBuilder var9 = var8.getBuffer();
                 this.minecraft.getTextureManager().bind(GuiElement.BACKGROUND_LOCATION);
-                float var9 = 32.0F;
-                var8.begin();
-                var8.color(4210752);
-                var8.vertex(0.0, var7, 0.0, 0.0, var7 / var9);
-                var8.vertex(var6, var7, 0.0, var6 / var9, var7 / var9);
-                var8.vertex(var6, 0.0, 0.0, var6 / var9, 0.0);
-                var8.vertex(0.0, 0.0, 0.0, 0.0, 0.0);
+                float var10 = 32.0F;
+                var9.begin();
+                var9.color(4210752);
+                var9.vertex(0.0, var7, 0.0, 0.0, var7 / var10);
+                var9.vertex(var6, var7, 0.0, var6 / var10, var7 / var10);
+                var9.vertex(var6, 0.0, 0.0, var6 / var10, 0.0);
+                var9.vertex(0.0, 0.0, 0.0, 0.0, 0.0);
                 var8.end();
                 if (var1 >= 0) {
-                    byte var10 = 100;
-                    byte var11 = 2;
-                    int var12 = var6 / 2 - var10 / 2;
-                    int var13 = var7 / 2 + 16;
+                    byte var11 = 100;
+                    byte var12 = 2;
+                    int var13 = var6 / 2 - var11 / 2;
+                    int var14 = var7 / 2 + 16;
                     GlStateManager.disableTexture();
-                    var8.begin();
-                    var8.color(8421504);
-                    var8.vertex(var12, var13, 0.0);
-                    var8.vertex(var12, var13 + var11, 0.0);
-                    var8.vertex(var12 + var10, var13 + var11, 0.0);
-                    var8.vertex(var12 + var10, var13, 0.0);
-                    var8.color(8454016);
-                    var8.vertex(var12, var13, 0.0);
-                    var8.vertex(var12, var13 + var11, 0.0);
-                    var8.vertex(var12 + var1, var13 + var11, 0.0);
-                    var8.vertex(var12 + var1, var13, 0.0);
+                    var9.begin();
+                    var9.color(8421504);
+                    var9.vertex(var13, var14, 0.0);
+                    var9.vertex(var13, var14 + var12, 0.0);
+                    var9.vertex(var13 + var11, var14 + var12, 0.0);
+                    var9.vertex(var13 + var11, var14, 0.0);
+                    var9.color(8454016);
+                    var9.vertex(var13, var14, 0.0);
+                    var9.vertex(var13, var14 + var12, 0.0);
+                    var9.vertex(var13 + var1, var14 + var12, 0.0);
+                    var9.vertex(var13 + var1, var14, 0.0);
                     var8.end();
                     GlStateManager.enableTexture();
                 }
@@ -157,7 +158,7 @@ public class ProgressRenderer implements ProgressListener {
 
                 try {
                     Thread.yield();
-                } catch (Exception var14) {
+                } catch (Exception var15) {
                 }
             }
         }

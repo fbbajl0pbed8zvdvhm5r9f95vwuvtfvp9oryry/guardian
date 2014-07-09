@@ -12,14 +12,12 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.block.state.property.DirectionProperty;
-import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.InventoryUtils;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.IPosition;
@@ -31,7 +29,7 @@ import net.minecraft.world.IBlockSource;
 import net.minecraft.world.World;
 
 public class DispenserBlock extends BlockWithBlockEntity {
-    protected static final DirectionProperty FACING = DirectionProperty.of("facing");
+    public static final DirectionProperty FACING = DirectionProperty.of("facing");
     public static final BooleanProperty TRIGGERED = BooleanProperty.of("triggered");
     public static final Registry BEHAVIORS = new DefaultedRegistry(new DispenseItemBehavior());
     protected Random random = new Random();
@@ -39,6 +37,12 @@ public class DispenserBlock extends BlockWithBlockEntity {
     protected DispenserBlock() {
         super(Material.STONE);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
+    }
+
+    @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(FACING, Direction.NORTH).set(TRIGGERED, false);
     }
 
     @Override
@@ -75,7 +79,7 @@ public class DispenserBlock extends BlockWithBlockEntity {
                 var8 = Direction.WEST;
             }
 
-            var1.setBlockState(var2, var3.set(FACING, var8), 2);
+            var1.setBlockState(var2, var3.set(FACING, var8).set(TRIGGERED, false), 2);
         }
     }
 
@@ -141,7 +145,7 @@ public class DispenserBlock extends BlockWithBlockEntity {
 
     @Override
     public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        return this.defaultState().set(FACING, PistonBaseBlock.getFacingForPlacement(var1, var2, var8));
+        return this.defaultState().set(FACING, PistonBaseBlock.getFacingForPlacement(var1, var2, var8)).set(TRIGGERED, false);
     }
 
     @Override
@@ -154,38 +158,9 @@ public class DispenserBlock extends BlockWithBlockEntity {
 
     @Override
     public void onRemoved(World var1, BlockPos var2, BlockState var3) {
-        DispenserBlockEntity var4 = (DispenserBlockEntity)var1.getBlockEntity(var2);
-        if (var4 != null) {
-            for (int var5 = 0; var5 < var4.getSize(); var5++) {
-                ItemStack var6 = var4.getItem(var5);
-                if (var6 != null) {
-                    float var7 = this.random.nextFloat() * 0.8F + 0.1F;
-                    float var8 = this.random.nextFloat() * 0.8F + 0.1F;
-                    float var9 = this.random.nextFloat() * 0.8F + 0.1F;
-
-                    while (var6.size > 0) {
-                        int var10 = this.random.nextInt(21) + 10;
-                        if (var10 > var6.size) {
-                            var10 = var6.size;
-                        }
-
-                        var6.size -= var10;
-                        ItemEntity var11 = new ItemEntity(
-                            var1, var2.getX() + var7, var2.getY() + var8, var2.getZ() + var9, new ItemStack(var6.getItem(), var10, var6.getMetadata())
-                        );
-                        if (var6.hasNbt()) {
-                            var11.getItem().setNbt((NbtCompound)var6.getNbt().copy());
-                        }
-
-                        float var12 = 0.05F;
-                        var11.velocityX = this.random.nextGaussian() * var12;
-                        var11.velocityY = this.random.nextGaussian() * var12 + 0.2F;
-                        var11.velocityZ = this.random.nextGaussian() * var12;
-                        var1.addEntity(var11);
-                    }
-                }
-            }
-
+        BlockEntity var4 = var1.getBlockEntity(var2);
+        if (var4 instanceof DispenserBlockEntity) {
+            InventoryUtils.dropItems(var1, var2, (DispenserBlockEntity)var4);
             var1.updateNeighborComparators(var2, this);
         }
 
@@ -211,7 +186,7 @@ public class DispenserBlock extends BlockWithBlockEntity {
 
     @Override
     public int getAnalogSignal(World var1, BlockPos var2) {
-        return InventoryMenu.getAnalogSignal((Inventory)var1.getBlockEntity(var2));
+        return InventoryMenu.getAnalogSignal(var1.getBlockEntity(var2));
     }
 
     @Override

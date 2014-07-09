@@ -22,15 +22,21 @@ import net.minecraft.world.dimension.TheEndDimension;
 
 public class FireBlock extends Block {
     public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 15);
-    private static final BooleanProperty FLIP = BooleanProperty.of("flip");
-    private static final BooleanProperty ALT = BooleanProperty.of("alt");
-    private static final BooleanProperty NORTH = BooleanProperty.of("north");
-    private static final BooleanProperty EAST = BooleanProperty.of("east");
-    private static final BooleanProperty SOUTH = BooleanProperty.of("south");
-    private static final BooleanProperty WEST = BooleanProperty.of("west");
-    private static final IntegerProperty UPPER = IntegerProperty.of("upper", 0, 2);
+    public static final BooleanProperty FLIP = BooleanProperty.of("flip");
+    public static final BooleanProperty ALT = BooleanProperty.of("alt");
+    public static final BooleanProperty NORTH = BooleanProperty.of("north");
+    public static final BooleanProperty EAST = BooleanProperty.of("east");
+    public static final BooleanProperty SOUTH = BooleanProperty.of("south");
+    public static final BooleanProperty WEST = BooleanProperty.of("west");
+    public static final IntegerProperty UPPER = IntegerProperty.of("upper", 0, 2);
     private Map flammability = Maps.newIdentityHashMap();
     private Map burnChance = Maps.newIdentityHashMap();
+
+    @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(AGE, 0).set(FLIP, false).set(ALT, false).set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false).set(UPPER, 0);
+    }
 
     @Environment(EnvType.CLIENT)
     @Override
@@ -38,20 +44,24 @@ public class FireBlock extends Block {
         int var4 = var3.getX();
         int var5 = var3.getY();
         int var6 = var3.getZ();
-        boolean var7 = (var4 + var5 + var6 & 1) == 1;
-        boolean var8 = (var4 / 2 + var5 / 2 + var6 / 2 & 1) == 1;
-        byte var9 = 0;
-        if (this.isFlammable(var2, var3.up())) {
-            var9 = (byte)(var7 ? 1 : 2);
-        }
+        if (!World.hasSolidTop(var2, var3.down()) && !Blocks.FIRE.isFlammable(var2, var3.down())) {
+            boolean var7 = (var4 + var5 + var6 & 1) == 1;
+            boolean var8 = (var4 / 2 + var5 / 2 + var6 / 2 & 1) == 1;
+            byte var9 = 0;
+            if (this.isFlammable(var2, var3.up())) {
+                var9 = (byte)(var7 ? 1 : 2);
+            }
 
-        return var1.set(NORTH, this.isFlammable(var2, var3.north()))
-            .set(EAST, this.isFlammable(var2, var3.east()))
-            .set(SOUTH, this.isFlammable(var2, var3.south()))
-            .set(WEST, this.isFlammable(var2, var3.west()))
-            .set(UPPER, Integer.valueOf(var9))
-            .set(FLIP, var8)
-            .set(ALT, var7);
+            return var1.set(NORTH, this.isFlammable(var2, var3.north()))
+                .set(EAST, this.isFlammable(var2, var3.east()))
+                .set(SOUTH, this.isFlammable(var2, var3.south()))
+                .set(WEST, this.isFlammable(var2, var3.west()))
+                .set(UPPER, Integer.valueOf(var9))
+                .set(FLIP, var8)
+                .set(ALT, var7);
+        } else {
+            return this.defaultState();
+        }
     }
 
     protected FireBlock() {
@@ -230,7 +240,7 @@ public class FireBlock extends Block {
                     var8 = 15;
                 }
 
-                var1.setBlockWithMetadata(var2, this, var8, 3);
+                var1.setBlockState(var2, this.defaultState().set(AGE, var8), 3);
             } else {
                 var1.removeBlock(var2);
             }

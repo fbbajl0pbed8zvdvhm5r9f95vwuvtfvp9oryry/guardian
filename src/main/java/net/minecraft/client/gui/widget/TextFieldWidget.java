@@ -10,9 +10,9 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.world.OverworldGeneratorOptionsWidget__Controller;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.util.math.MathHelper;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class TextFieldWidget extends GuiElement {
@@ -397,9 +397,9 @@ public class TextFieldWidget extends GuiElement {
         }
 
         if (var2 < var4) {
-            int var6 = var2;
+            int var7 = var2;
             var2 = var4;
-            var4 = var6;
+            var4 = var7;
         }
 
         if (var3 > this.x + this.width) {
@@ -410,18 +410,19 @@ public class TextFieldWidget extends GuiElement {
             var1 = this.x + this.width;
         }
 
-        Tesselator var7 = Tesselator.getInstance();
-        GL11.glColor4f(0.0F, 0.0F, 255.0F, 255.0F);
+        Tesselator var8 = Tesselator.getInstance();
+        BufferBuilder var6 = var8.getBuffer();
+        GlStateManager.color4f(0.0F, 0.0F, 255.0F, 255.0F);
         GlStateManager.disableTexture();
-        GL11.glEnable(3058);
-        GL11.glLogicOp(5387);
-        var7.begin();
-        var7.vertex(var1, var4, 0.0);
-        var7.vertex(var3, var4, 0.0);
-        var7.vertex(var3, var2, 0.0);
-        var7.vertex(var1, var2, 0.0);
-        var7.end();
-        GL11.glDisable(3058);
+        GlStateManager.enableColorLogicOp();
+        GlStateManager.logicOp(5387);
+        var6.begin();
+        var6.vertex(var1, var4, 0.0);
+        var6.vertex(var3, var4, 0.0);
+        var6.vertex(var3, var2, 0.0);
+        var6.vertex(var1, var2, 0.0);
+        var8.end();
+        GlStateManager.disableColorLogicOp();
         GlStateManager.enableTexture();
     }
 

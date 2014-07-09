@@ -324,11 +324,11 @@ public class ServerWorld extends World implements BlockableEventLoop {
                     BlockPos var25 = this.getPrecipitationHeight(new BlockPos(var5 + (var23 & 15), 0, var6 + (var23 >> 8 & 15)));
                     BlockPos var10 = var25.down();
                     if (this.canFreezeNaturally(var10)) {
-                        this.setBlock(var10, Blocks.ICE);
+                        this.setBlockState(var10, Blocks.ICE.defaultState());
                     }
 
                     if (this.isRaining() && this.canSnowFall(var25, true)) {
-                        this.setBlock(var25, Blocks.SNOW_LAYER);
+                        this.setBlockState(var25, Blocks.SNOW_LAYER.defaultState());
                     }
 
                     if (this.isRaining() && this.getBiome(var10).isRainy()) {
@@ -385,7 +385,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
                 var6 = 8;
                 if (this.isAreaLoaded(var5.pos.add(-var6, -var6, -var6), var5.pos.add(var6, var6, var6))) {
                     BlockState var7 = this.getBlockState(var5.pos);
-                    if (var7.getBlock().getMaterial() != Material.AIR && var7 == var5.getBlock()) {
+                    if (var7.getBlock().getMaterial() != Material.AIR && var7.getBlock() == var5.getBlock()) {
                         var7.getBlock().tick(this, var5.pos, var7, this.random);
                     }
                 }
@@ -470,34 +470,26 @@ public class ServerWorld extends World implements BlockableEventLoop {
 
         this.profiler.pop();
         this.profiler.push("ticking");
-        Iterator var14 = this.scheduledTicksThisTick.iterator();
+        Iterator var11 = this.scheduledTicksThisTick.iterator();
 
-        while (var14.hasNext()) {
-            ScheduledTick var15 = (ScheduledTick)var14.next();
-            var14.remove();
+        while (var11.hasNext()) {
+            ScheduledTick var12 = (ScheduledTick)var11.next();
+            var11.remove();
             byte var5 = 0;
-            if (this.isAreaLoaded(var15.pos.add(-var5, -var5, -var5), var15.pos.add(var5, var5, var5))) {
-                BlockState var6 = this.getBlockState(var15.pos);
-                if (var6.getBlock().getMaterial() != Material.AIR && Block.areEqual(var6.getBlock(), var15.getBlock())) {
+            if (this.isAreaLoaded(var12.pos.add(-var5, -var5, -var5), var12.pos.add(var5, var5, var5))) {
+                BlockState var6 = this.getBlockState(var12.pos);
+                if (var6.getBlock().getMaterial() != Material.AIR && Block.areEqual(var6.getBlock(), var12.getBlock())) {
                     try {
-                        var6.getBlock().tick(this, var15.pos, var6, this.random);
-                    } catch (Throwable var13) {
-                        CrashReport var8 = CrashReport.of(var13, "Exception while ticking a block");
+                        var6.getBlock().tick(this, var12.pos, var6, this.random);
+                    } catch (Throwable var10) {
+                        CrashReport var8 = CrashReport.of(var10, "Exception while ticking a block");
                         CrashReportCategory var9 = var8.addCategory("Block being ticked");
-
-                        int var10;
-                        try {
-                            var10 = this.getBlockMetadata(var15.pos);
-                        } catch (Throwable var12) {
-                            var10 = -1;
-                        }
-
-                        CrashReportCategory.addBlockDetails(var9, var15.pos, var6.getBlock(), var10);
+                        CrashReportCategory.addBlockDetails(var9, var12.pos, var6);
                         throw new CrashException(var8);
                     }
                 }
             } else {
-                this.scheduleTick(var15.pos, var15.getBlock(), 0);
+                this.scheduleTick(var12.pos, var12.getBlock(), 0);
             }
         }
 

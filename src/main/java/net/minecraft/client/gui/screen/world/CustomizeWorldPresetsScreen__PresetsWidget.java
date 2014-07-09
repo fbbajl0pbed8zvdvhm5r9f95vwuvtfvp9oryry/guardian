@@ -3,9 +3,10 @@ package net.minecraft.client.gui.screen.world;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ListWidget;
+import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.resource.Identifier;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 class CustomizeWorldPresetsScreen__PresetsWidget extends ListWidget {
@@ -51,25 +52,26 @@ class CustomizeWorldPresetsScreen__PresetsWidget extends ListWidget {
         CustomizeWorldPresetsScreen.m_89672532(this.f_08666951, var4 - 1, var4 + 32, var5 + 32, -6250336);
         CustomizeWorldPresetsScreen.m_89620020(this.f_08666951, var4 - 1, var5 - 1, var5 + 32, -2039584);
         CustomizeWorldPresetsScreen.m_85526398(this.f_08666951, var4 + 32, var5 - 1, var5 + 32, -6250336);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(var3);
         byte var6 = 32;
         byte var7 = 32;
         Tesselator var8 = Tesselator.getInstance();
-        var8.begin();
-        var8.vertex(var4 + 0, var5 + 32, 0.0, 0.0, 1.0);
-        var8.vertex(var4 + 32, var5 + 32, 0.0, 1.0, 1.0);
-        var8.vertex(var4 + 32, var5 + 0, 0.0, 1.0, 0.0);
-        var8.vertex(var4 + 0, var5 + 0, 0.0, 0.0, 0.0);
+        BufferBuilder var9 = var8.getBuffer();
+        var9.begin();
+        var9.vertex(var4 + 0, var5 + 32, 0.0, 0.0, 1.0);
+        var9.vertex(var4 + 32, var5 + 32, 0.0, 1.0, 1.0);
+        var9.vertex(var4 + 32, var5 + 0, 0.0, 1.0, 0.0);
+        var9.vertex(var4 + 0, var5 + 0, 0.0, 0.0, 0.0);
         var8.end();
     }
 
     @Override
-    protected void renderEntry(int var1, int var2, int var3, int var4, Tesselator var5, int var6, int var7) {
-        CustomizeWorldPresetsScreen__CustomWorldPreset var8 = (CustomizeWorldPresetsScreen__CustomWorldPreset)CustomizeWorldPresetsScreen.m_24257657()
+    protected void renderEntry(int var1, int var2, int var3, int var4, int var5, int var6) {
+        CustomizeWorldPresetsScreen__CustomWorldPreset var7 = (CustomizeWorldPresetsScreen__CustomWorldPreset)CustomizeWorldPresetsScreen.m_24257657()
             .get(var1);
-        this.renderEntry(var2, var3, var8.iconLocation);
-        this.f_08666951.textRenderer.draw(var8.name, var2 + 32 + 10, var3 + 14, 16777215);
+        this.renderEntry(var2, var3, var7.iconLocation);
+        this.f_08666951.textRenderer.draw(var7.name, var2 + 32 + 10, var3 + 14, 16777215);
     }
 }
 

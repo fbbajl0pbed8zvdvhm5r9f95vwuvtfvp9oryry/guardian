@@ -98,7 +98,7 @@ public class LakeFeature extends Feature {
                         BlockPos var47 = var3.add(var34, var43 - 1, var39);
                         if (var1.getBlockState(var47).getBlock() == Blocks.DIRT && var1.getLight(LightType.SKY, var3.add(var34, var43, var39)) > 0) {
                             Biome var49 = var1.getBiome(var47);
-                            if (var49.surfaceBlock == Blocks.MYCELIUM) {
+                            if (var49.surfaceBlock.getBlock() == Blocks.MYCELIUM) {
                                 var1.setBlockState(var47, Blocks.MYCELIUM.defaultState(), 2);
                             } else {
                                 var1.setBlockState(var47, Blocks.GRASS.defaultState(), 2);

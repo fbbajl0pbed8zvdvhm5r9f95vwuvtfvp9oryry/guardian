@@ -4,8 +4,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.resource.Identifier;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 class BeaconScreen__BeaconButtonWidget extends ButtonWidget {
@@ -25,7 +25,7 @@ class BeaconScreen__BeaconButtonWidget extends ButtonWidget {
     public void render(Minecraft var1, int var2, int var3) {
         if (this.visible) {
             var1.getTextureManager().bind(BeaconScreen.getTexture());
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.hovered = var2 >= this.x && var3 >= this.y && var2 < this.x + this.width && var3 < this.y + this.height;
             short var4 = 219;
             int var5 = 0;

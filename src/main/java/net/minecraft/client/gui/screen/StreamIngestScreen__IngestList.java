@@ -5,7 +5,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ListWidget;
-import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.twitch.IngestTester;
 import net.minecraft.text.Formatting;
 import tv.twitch.broadcast.IngestServer;
@@ -39,39 +38,39 @@ class StreamIngestScreen__IngestList extends ListWidget {
     }
 
     @Override
-    protected void renderEntry(int var1, int var2, int var3, int var4, Tesselator var5, int var6, int var7) {
-        IngestServer var8 = this.minecraft.getTwitchStream().getServers()[var1];
-        Serializable var9 = var8.serverUrl.replaceAll("\\{stream_key\\}", "");
-        String var10 = (int)var8.bitrateKbps + " kbps";
-        String var11 = null;
-        IngestTester var12 = this.minecraft.getTwitchStream().getIngestTester();
-        if (var12 != null) {
-            if (var8 == var12.m_94088754()) {
-                var9 = Formatting.GREEN + var9;
-                var10 = (int)(var12.m_61103647() * 100.0F) + "%";
-            } else if (var1 < var12.m_40490042()) {
-                if (var8.bitrateKbps == 0.0F) {
-                    var10 = Formatting.RED + "Down!";
+    protected void renderEntry(int var1, int var2, int var3, int var4, int var5, int var6) {
+        IngestServer var7 = this.minecraft.getTwitchStream().getServers()[var1];
+        Serializable var8 = var7.serverUrl.replaceAll("\\{stream_key\\}", "");
+        String var9 = (int)var7.bitrateKbps + " kbps";
+        String var10 = null;
+        IngestTester var11 = this.minecraft.getTwitchStream().getIngestTester();
+        if (var11 != null) {
+            if (var7 == var11.m_94088754()) {
+                var8 = Formatting.GREEN + var8;
+                var9 = (int)(var11.m_61103647() * 100.0F) + "%";
+            } else if (var1 < var11.m_40490042()) {
+                if (var7.bitrateKbps == 0.0F) {
+                    var9 = Formatting.RED + "Down!";
                 }
             } else {
-                var10 = Formatting.OBFUSCATED + "1234" + Formatting.RESET + " kbps";
+                var9 = Formatting.OBFUSCATED + "1234" + Formatting.RESET + " kbps";
             }
-        } else if (var8.bitrateKbps == 0.0F) {
-            var10 = Formatting.RED + "Down!";
+        } else if (var7.bitrateKbps == 0.0F) {
+            var9 = Formatting.RED + "Down!";
         }
 
         var2 -= 15;
         if (this.isEntrySelected(var1)) {
-            var11 = Formatting.BLUE + "(Preferred)";
-        } else if (var8.defaultServer) {
-            var11 = Formatting.GREEN + "(Default)";
+            var10 = Formatting.BLUE + "(Preferred)";
+        } else if (var7.defaultServer) {
+            var10 = Formatting.GREEN + "(Default)";
         }
 
-        this.f_22810170.drawString(StreamIngestScreen.m_62607597(this.f_22810170), var8.serverName, var2 + 2, var3 + 5, 16777215);
+        this.f_22810170.drawString(StreamIngestScreen.m_62607597(this.f_22810170), var7.serverName, var2 + 2, var3 + 5, 16777215);
         this.f_22810170
             .drawString(
                 StreamIngestScreen.m_30482939(this.f_22810170),
-                var9,
+                var8,
                 var2 + 2,
                 var3 + StreamIngestScreen.m_78999399(this.f_22810170).fontHeight + 5 + 3,
                 3158064
@@ -79,17 +78,17 @@ class StreamIngestScreen__IngestList extends ListWidget {
         this.f_22810170
             .drawString(
                 StreamIngestScreen.m_12987548(this.f_22810170),
-                var10,
-                this.getScrollbarPosition() - 5 - StreamIngestScreen.m_83674692(this.f_22810170).getWidth(var10),
+                var9,
+                this.getScrollbarPosition() - 5 - StreamIngestScreen.m_83674692(this.f_22810170).getWidth(var9),
                 var3 + 5,
                 8421504
             );
-        if (var11 != null) {
+        if (var10 != null) {
             this.f_22810170
                 .drawString(
                     StreamIngestScreen.m_83014088(this.f_22810170),
-                    var11,
-                    this.getScrollbarPosition() - 5 - StreamIngestScreen.m_63481272(this.f_22810170).getWidth(var11),
+                    var10,
+                    this.getScrollbarPosition() - 5 - StreamIngestScreen.m_63481272(this.f_22810170).getWidth(var10),
                     var3 + 5 + 3 + StreamIngestScreen.m_59316800(this.f_22810170).fontHeight,
                     8421504
                 );

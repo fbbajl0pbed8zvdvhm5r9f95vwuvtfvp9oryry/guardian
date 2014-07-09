@@ -8,7 +8,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
-import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -31,32 +31,31 @@ public class LiquidRenderer extends BlockRenderer {
     }
 
     @Override
-    public boolean tesselateInWorld(BlockState var1, BlockPos var2) {
-        return this.tesselateLiquid(var1, var2);
+    public boolean tesselateInWorld(BlockState var1, BlockPos var2, BufferBuilder var3) {
+        return this.tesselateLiquid(var1, var2, var3);
     }
 
     @Override
-    public boolean tesselateBlock(BlockState var1, BlockPos var2) {
-        return this.tesselateLiquid(var1, var2);
+    public boolean tesselateBlock(BlockState var1, BlockPos var2, BufferBuilder var3) {
+        return this.tesselateLiquid(var1, var2, var3);
     }
 
-    public boolean tesselateLiquid(BlockState var1, BlockPos var2) {
-        LiquidBlock var3 = (LiquidBlock)var1.getBlock();
-        var3.updateShape(this.world, var2);
-        this.prepare(var3);
-        TextureAtlasSprite[] var4 = var3.getMaterial() == Material.LAVA ? this.lavaSprites : this.waterSprites;
-        Tesselator var5 = Tesselator.getInstance();
-        int var6 = var3.getColor(this.world, var2);
+    public boolean tesselateLiquid(BlockState var1, BlockPos var2, BufferBuilder var3) {
+        LiquidBlock var4 = (LiquidBlock)var1.getBlock();
+        var4.updateShape(this.world, var2);
+        this.prepare(var4);
+        TextureAtlasSprite[] var5 = var4.getMaterial() == Material.LAVA ? this.lavaSprites : this.waterSprites;
+        int var6 = var4.getColor(this.world, var2);
         float var7 = (var6 >> 16 & 0xFF) / 255.0F;
         float var8 = (var6 >> 8 & 0xFF) / 255.0F;
         float var9 = (var6 & 0xFF) / 255.0F;
-        boolean var10 = var3.shouldRenderFace(this.world, var2.up(), Direction.UP);
-        boolean var11 = var3.shouldRenderFace(this.world, var2.down(), Direction.DOWN);
+        boolean var10 = var4.shouldRenderFace(this.world, var2.up(), Direction.UP);
+        boolean var11 = var4.shouldRenderFace(this.world, var2.down(), Direction.DOWN);
         boolean[] var12 = new boolean[]{
-            var3.shouldRenderFace(this.world, var2.north(), Direction.NORTH),
-            var3.shouldRenderFace(this.world, var2.south(), Direction.SOUTH),
-            var3.shouldRenderFace(this.world, var2.west(), Direction.WEST),
-            var3.shouldRenderFace(this.world, var2.east(), Direction.EAST)
+            var4.shouldRenderFace(this.world, var2.north(), Direction.NORTH),
+            var4.shouldRenderFace(this.world, var2.south(), Direction.SOUTH),
+            var4.shouldRenderFace(this.world, var2.west(), Direction.WEST),
+            var4.shouldRenderFace(this.world, var2.east(), Direction.EAST)
         };
         if (!var10 && !var11 && !var12[0] && !var12[1] && !var12[2] && !var12[3]) {
             return false;
@@ -69,7 +68,7 @@ public class LiquidRenderer extends BlockRenderer {
         float var17 = 0.6F;
         double var18 = 0.0;
         double var20 = 1.0;
-        Material var22 = var3.getMaterial();
+        Material var22 = var4.getMaterial();
         double var23 = this.getLiquidHeight(var2, var22);
         double var25 = this.getLiquidHeight(var2.south(), var22);
         double var27 = this.getLiquidHeight(var2.east().south(), var22);
@@ -80,10 +79,10 @@ public class LiquidRenderer extends BlockRenderer {
         double var37 = 0.001F;
         if (var10) {
             var13 = true;
-            TextureAtlasSprite var39 = var4[0];
+            TextureAtlasSprite var39 = var5[0];
             float var40 = (float)LiquidBlock.getFlowAngle(this.world, var2, var22);
             if (var40 > -999.0F) {
-                var39 = var4[1];
+                var39 = var5[1];
             }
 
             var23 -= var37;
@@ -121,47 +120,47 @@ public class LiquidRenderer extends BlockRenderer {
                 var55 = var39.getV(8.0F + (-var58 - var57) * 16.0F);
             }
 
-            var5.brightness(var3.getLightColor(this.world, var2));
-            var5.color(var15 * var7, var15 * var8, var15 * var9);
-            var5.vertex(var31 + 0.0, var33 + var23, var35 + 0.0, var41, var49);
-            var5.vertex(var31 + 0.0, var33 + var25, var35 + 1.0, var43, var51);
-            var5.vertex(var31 + 1.0, var33 + var27, var35 + 1.0, var45, var53);
-            var5.vertex(var31 + 1.0, var33 + var29, var35 + 0.0, var47, var55);
-            var5.vertex(var31 + 0.0, var33 + var23, var35 + 0.0, var41, var49);
-            var5.vertex(var31 + 1.0, var33 + var29, var35 + 0.0, var47, var55);
-            var5.vertex(var31 + 1.0, var33 + var27, var35 + 1.0, var45, var53);
-            var5.vertex(var31 + 0.0, var33 + var25, var35 + 1.0, var43, var51);
+            var3.brightness(var4.getLightColor(this.world, var2));
+            var3.color(var15 * var7, var15 * var8, var15 * var9);
+            var3.vertex(var31 + 0.0, var33 + var23, var35 + 0.0, var41, var49);
+            var3.vertex(var31 + 0.0, var33 + var25, var35 + 1.0, var43, var51);
+            var3.vertex(var31 + 1.0, var33 + var27, var35 + 1.0, var45, var53);
+            var3.vertex(var31 + 1.0, var33 + var29, var35 + 0.0, var47, var55);
+            var3.vertex(var31 + 0.0, var33 + var23, var35 + 0.0, var41, var49);
+            var3.vertex(var31 + 1.0, var33 + var29, var35 + 0.0, var47, var55);
+            var3.vertex(var31 + 1.0, var33 + var27, var35 + 1.0, var45, var53);
+            var3.vertex(var31 + 0.0, var33 + var25, var35 + 1.0, var43, var51);
         }
 
         if (var11) {
-            var5.brightness(var3.getLightColor(this.world, var2.down()));
-            var5.color(var14, var14, var14);
-            float var63 = var4[0].getUMin();
-            float var65 = var4[0].getUMax();
-            float var42 = var4[0].getVMin();
-            float var68 = var4[0].getVMax();
-            var5.vertex(
+            var3.brightness(var4.getLightColor(this.world, var2.down()));
+            var3.color(var14, var14, var14);
+            float var63 = var5[0].getUMin();
+            float var65 = var5[0].getUMax();
+            float var42 = var5[0].getVMin();
+            float var68 = var5[0].getVMax();
+            var3.vertex(
                 var31 + this.faceShape[Direction.WEST.getId()],
                 var33 + this.faceShape[Direction.DOWN.getId()],
                 var35 + this.faceShape[Direction.SOUTH.getId()],
                 var63,
                 var68
             );
-            var5.vertex(
+            var3.vertex(
                 var31 + this.faceShape[Direction.WEST.getId()],
                 var33 + this.faceShape[Direction.DOWN.getId()],
                 var35 + this.faceShape[Direction.NORTH.getId()],
                 var63,
                 var42
             );
-            var5.vertex(
+            var3.vertex(
                 var31 + this.faceShape[Direction.EAST.getId()],
                 var33 + this.faceShape[Direction.DOWN.getId()],
                 var35 + this.faceShape[Direction.NORTH.getId()],
                 var65,
                 var42
             );
-            var5.vertex(
+            var3.vertex(
                 var31 + this.faceShape[Direction.EAST.getId()],
                 var33 + this.faceShape[Direction.DOWN.getId()],
                 var35 + this.faceShape[Direction.SOUTH.getId()],
@@ -191,7 +190,7 @@ public class LiquidRenderer extends BlockRenderer {
             }
 
             BlockPos var69 = var2.add(var66, 0, var67);
-            TextureAtlasSprite var62 = var4[1];
+            TextureAtlasSprite var62 = var5[1];
             if (var12[var64]) {
                 double var44;
                 double var46;
@@ -235,18 +234,18 @@ public class LiquidRenderer extends BlockRenderer {
                 float var71 = var62.getV((1.0 - var44) * 16.0 * 0.5);
                 float var72 = var62.getV((1.0 - var46) * 16.0 * 0.5);
                 float var60 = var62.getV(8.0);
-                var5.brightness(var3.getLightColor(this.world, var69));
+                var3.brightness(var4.getLightColor(this.world, var69));
                 float var61 = 1.0F;
                 var61 *= var64 < 2 ? var16 : var17;
-                var5.color(var15 * var61 * var7, var15 * var61 * var8, var15 * var61 * var9);
-                var5.vertex(var48, var33 + var44, var50, var56, var71);
-                var5.vertex(var52, var33 + var46, var54, var70, var72);
-                var5.vertex(var52, var33 + 0.0, var54, var70, var60);
-                var5.vertex(var48, var33 + 0.0, var50, var56, var60);
-                var5.vertex(var48, var33 + 0.0, var50, var56, var60);
-                var5.vertex(var52, var33 + 0.0, var54, var70, var60);
-                var5.vertex(var52, var33 + var46, var54, var70, var72);
-                var5.vertex(var48, var33 + var44, var50, var56, var71);
+                var3.color(var15 * var61 * var7, var15 * var61 * var8, var15 * var61 * var9);
+                var3.vertex(var48, var33 + var44, var50, var56, var71);
+                var3.vertex(var52, var33 + var46, var54, var70, var72);
+                var3.vertex(var52, var33 + 0.0, var54, var70, var60);
+                var3.vertex(var48, var33 + 0.0, var50, var56, var60);
+                var3.vertex(var48, var33 + 0.0, var50, var56, var60);
+                var3.vertex(var52, var33 + 0.0, var54, var70, var60);
+                var3.vertex(var52, var33 + var46, var54, var70, var72);
+                var3.vertex(var48, var33 + var44, var50, var56, var71);
             }
         }
 
@@ -269,17 +268,18 @@ public class LiquidRenderer extends BlockRenderer {
                 return 1.0F;
             }
 
-            Material var7 = this.world.getBlockState(var6).getBlock().getMaterial();
-            if (var7 == var2) {
-                int var8 = this.world.getBlockMetadata(var6);
-                if (var8 >= 8 || var8 == 0) {
-                    var4 += LiquidBlock.getHeightLoss(var8) * 10.0F;
+            BlockState var7 = this.world.getBlockState(var6);
+            Material var8 = var7.getBlock().getMaterial();
+            if (var8 == var2) {
+                int var9 = (Integer)var7.get(LiquidBlock.LEVEL);
+                if (var9 >= 8 || var9 == 0) {
+                    var4 += LiquidBlock.getHeightLoss(var9) * 10.0F;
                     var3 += 10;
                 }
 
-                var4 += LiquidBlock.getHeightLoss(var8);
+                var4 += LiquidBlock.getHeightLoss(var9);
                 var3++;
-            } else if (!var7.isSolid()) {
+            } else if (!var8.isSolid()) {
                 var4++;
                 var3++;
             }

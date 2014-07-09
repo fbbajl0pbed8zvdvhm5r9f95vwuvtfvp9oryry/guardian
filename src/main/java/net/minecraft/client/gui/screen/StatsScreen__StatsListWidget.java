@@ -58,14 +58,14 @@ class StatsScreen__StatsListWidget extends StatsScreen__AbstractStatsListWidget 
     }
 
     @Override
-    protected void renderEntry(int var1, int var2, int var3, int var4, Tesselator var5, int var6, int var7) {
-        ItemStat var8 = this.getEntry(var1);
-        Item var9 = var8.getItem();
-        StatsScreen.m_49463678(this.f_21294802, var2 + 40, var3, var9);
-        int var10 = Item.getId(var9);
-        this.renderStat(Stats.ITEMS_CRAFTED[var10], var2 + 115, var3, var1 % 2 == 0);
-        this.renderStat(Stats.ITEMS_USED[var10], var2 + 165, var3, var1 % 2 == 0);
-        this.renderStat(var8, var2 + 215, var3, var1 % 2 == 0);
+    protected void renderEntry(int var1, int var2, int var3, int var4, int var5, int var6) {
+        ItemStat var7 = this.getEntry(var1);
+        Item var8 = var7.getItem();
+        StatsScreen.m_49463678(this.f_21294802, var2 + 40, var3, var8);
+        int var9 = Item.getId(var8);
+        this.renderStat(Stats.ITEMS_CRAFTED[var9], var2 + 115, var3, var1 % 2 == 0);
+        this.renderStat(Stats.ITEMS_USED[var9], var2 + 165, var3, var1 % 2 == 0);
+        this.renderStat(var7, var2 + 215, var3, var1 % 2 == 0);
     }
 
     @Override

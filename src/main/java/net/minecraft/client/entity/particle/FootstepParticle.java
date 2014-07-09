@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureManager;
+import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.Entity;
 import net.minecraft.resource.Identifier;
@@ -25,7 +26,7 @@ public class FootstepParticle extends Particle {
     }
 
     @Override
-    public void render(Tesselator var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
+    public void render(BufferBuilder var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
         float var9 = (this.age + var3) / this.maxAge;
         var9 *= var9;
         float var10 = 2.0F - var9 * 2.0F;
@@ -49,7 +50,7 @@ public class FootstepParticle extends Particle {
         var1.vertex(var12 + var11, var13, var14 + var11, 1.0, 1.0);
         var1.vertex(var12 + var11, var13, var14 - var11, 1.0, 0.0);
         var1.vertex(var12 - var11, var13, var14 - var11, 0.0, 0.0);
-        var1.end();
+        Tesselator.getInstance().end();
         GlStateManager.disableBlend();
         GlStateManager.enableLighting();
     }

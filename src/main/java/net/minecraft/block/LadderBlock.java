@@ -25,6 +25,12 @@ public class LadderBlock extends Block {
     }
 
     @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(FACING, Direction.NORTH);
+    }
+
+    @Override
     public Box getCollisionShape(World var1, BlockPos var2, BlockState var3) {
         this.updateShape(var1, var2);
         return super.getCollisionShape(var1, var2, var3);
@@ -39,7 +45,7 @@ public class LadderBlock extends Block {
 
     @Override
     public void updateShape(WorldView var1, BlockPos var2) {
-        this.updateShape(var1.getBlockMetadata(var2));
+        this.updateShape(((Direction)var1.getBlockState(var2).get(FACING)).getIdHorizontal());
     }
 
     public void updateShape(int var1) {

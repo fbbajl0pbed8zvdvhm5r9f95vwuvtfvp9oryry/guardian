@@ -11,8 +11,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class AnvilBlock__MenuProvider implements MenuProvider {
-    private World world;
-    private BlockPos pos;
+    private final World world;
+    private final BlockPos pos;
 
     public AnvilBlock__MenuProvider(World var1, BlockPos var2) {
         this.world = var1;

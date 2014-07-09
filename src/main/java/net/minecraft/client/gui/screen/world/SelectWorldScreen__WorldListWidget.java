@@ -5,7 +5,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ListWidget;
-import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.text.Formatting;
 import net.minecraft.util.math.MathHelper;
@@ -52,33 +51,33 @@ class SelectWorldScreen__WorldListWidget extends ListWidget {
     }
 
     @Override
-    protected void renderEntry(int var1, int var2, int var3, int var4, Tesselator var5, int var6, int var7) {
-        WorldSaveInfo var8 = (WorldSaveInfo)SelectWorldScreen.getSaves(this.parent).get(var1);
-        String var9 = var8.getName();
-        if (var9 == null || MathHelper.isEmpty(var9)) {
-            var9 = SelectWorldScreen.getWorldText(this.parent) + " " + (var1 + 1);
+    protected void renderEntry(int var1, int var2, int var3, int var4, int var5, int var6) {
+        WorldSaveInfo var7 = (WorldSaveInfo)SelectWorldScreen.getSaves(this.parent).get(var1);
+        String var8 = var7.getName();
+        if (var8 == null || MathHelper.isEmpty(var8)) {
+            var8 = SelectWorldScreen.getWorldText(this.parent) + " " + (var1 + 1);
         }
 
-        String var10 = var8.getSaveName();
-        var10 = var10 + " (" + SelectWorldScreen.getDateFormat(this.parent).format(new Date(var8.getLastPlayed()));
-        var10 = var10 + ")";
-        String var11 = "";
-        if (var8.isSameVersion()) {
-            var11 = SelectWorldScreen.getConversionText(this.parent) + " " + var11;
+        String var9 = var7.getSaveName();
+        var9 = var9 + " (" + SelectWorldScreen.getDateFormat(this.parent).format(new Date(var7.getLastPlayed()));
+        var9 = var9 + ")";
+        String var10 = "";
+        if (var7.isSameVersion()) {
+            var10 = SelectWorldScreen.getConversionText(this.parent) + " " + var10;
         } else {
-            var11 = SelectWorldScreen.getGameModeTexts(this.parent)[var8.getGameMode().getId()];
-            if (var8.isHardcore()) {
-                var11 = Formatting.DARK_RED + I18n.translate("gameMode.hardcore") + Formatting.RESET;
+            var10 = SelectWorldScreen.getGameModeTexts(this.parent)[var7.getGameMode().getId()];
+            if (var7.isHardcore()) {
+                var10 = Formatting.DARK_RED + I18n.translate("gameMode.hardcore") + Formatting.RESET;
             }
 
-            if (var8.areCheatsEnabled()) {
-                var11 = var11 + ", " + I18n.translate("selectWorld.cheats");
+            if (var7.areCheatsEnabled()) {
+                var10 = var10 + ", " + I18n.translate("selectWorld.cheats");
             }
         }
 
-        this.parent.drawString(this.parent.textRenderer, var9, var2 + 2, var3 + 1, 16777215);
-        this.parent.drawString(this.parent.textRenderer, var10, var2 + 2, var3 + 12, 8421504);
-        this.parent.drawString(this.parent.textRenderer, var11, var2 + 2, var3 + 12 + 10, 8421504);
+        this.parent.drawString(this.parent.textRenderer, var8, var2 + 2, var3 + 1, 16777215);
+        this.parent.drawString(this.parent.textRenderer, var9, var2 + 2, var3 + 12, 8421504);
+        this.parent.drawString(this.parent.textRenderer, var10, var2 + 2, var3 + 12 + 10, 8421504);
     }
 }
 

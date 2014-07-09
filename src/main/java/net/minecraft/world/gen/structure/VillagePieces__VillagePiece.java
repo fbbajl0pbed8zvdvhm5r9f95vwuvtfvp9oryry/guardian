@@ -141,27 +141,27 @@ abstract class VillagePieces__VillagePiece extends StructurePiece {
 
     protected BlockState getBlockForVariant(BlockState var1) {
         if (this.desert) {
-            if (var1 == Blocks.LOG || var1 == Blocks.LOG2) {
+            if (var1.getBlock() == Blocks.LOG || var1.getBlock() == Blocks.LOG2) {
                 return Blocks.SANDSTONE.defaultState();
             }
 
-            if (var1 == Blocks.COBBLESTONE) {
+            if (var1.getBlock() == Blocks.COBBLESTONE) {
                 return Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock__Type.DEFAULT.getId());
             }
 
-            if (var1 == Blocks.PLANKS) {
+            if (var1.getBlock() == Blocks.PLANKS) {
                 return Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock__Type.SMOOTH.getId());
             }
 
-            if (var1 == Blocks.OAK_STAIRS) {
+            if (var1.getBlock() == Blocks.OAK_STAIRS) {
                 return Blocks.SANDSTONE_STAIRS.defaultState();
             }
 
-            if (var1 == Blocks.STONE_STAIRS) {
+            if (var1.getBlock() == Blocks.STONE_STAIRS) {
                 return Blocks.SANDSTONE_STAIRS.defaultState();
             }
 
-            if (var1 == Blocks.GRAVEL) {
+            if (var1.getBlock() == Blocks.GRAVEL) {
                 return Blocks.SANDSTONE.defaultState();
             }
         }

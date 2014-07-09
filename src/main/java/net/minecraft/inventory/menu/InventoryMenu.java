@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
@@ -529,6 +530,10 @@ public abstract class InventoryMenu {
 
     public boolean canClickDragInto(InventorySlot var1) {
         return true;
+    }
+
+    public static int getAnalogSignal(BlockEntity var0) {
+        return var0 instanceof Inventory ? getAnalogSignal((Inventory)var0) : 0;
     }
 
     public static int getAnalogSignal(Inventory var0) {

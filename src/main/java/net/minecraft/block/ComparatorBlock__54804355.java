@@ -11,7 +11,7 @@ class ComparatorBlock__54804355 implements Predicate {
     }
 
     public boolean apply(Entity var1) {
-        return var1.getHorizontalFacing() == this.f_29552416;
+        return var1 != null && var1.getHorizontalFacing() == this.f_29552416;
     }
 }
 

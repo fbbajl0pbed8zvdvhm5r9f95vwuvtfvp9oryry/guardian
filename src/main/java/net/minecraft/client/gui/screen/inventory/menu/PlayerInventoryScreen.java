@@ -8,7 +8,6 @@ import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.inventory.menu.InventoryMenu;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public abstract class PlayerInventoryScreen extends InventoryMenuScreen {
@@ -41,7 +40,7 @@ public abstract class PlayerInventoryScreen extends InventoryMenuScreen {
         short var3 = 166;
         Collection var4 = this.minecraft.player.getStatusEffects();
         if (!var4.isEmpty()) {
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateManager.disableLighting();
             int var5 = 33;
             if (var4.size() > 5) {
@@ -50,7 +49,7 @@ public abstract class PlayerInventoryScreen extends InventoryMenuScreen {
 
             for (StatusEffectInstance var7 : this.minecraft.player.getStatusEffects()) {
                 StatusEffect var8 = StatusEffect.BY_ID[var7.getId()];
-                GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+                GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
                 this.minecraft.getTextureManager().bind(MENU_LOCATION);
                 this.drawTexture(var1, var2, 0, 166, 140, 32);
                 if (var8.hasIcon()) {

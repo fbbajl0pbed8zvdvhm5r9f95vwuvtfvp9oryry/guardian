@@ -110,19 +110,18 @@ public class ServerPlayerInteractionManager {
             }
         } else {
             Block var3 = this.world.getBlockState(var1).getBlock();
-            int var4 = this.world.getBlockMetadata(var1);
             if (this.gameMode.restrictsWorldModification()) {
                 if (this.gameMode == WorldSettings__GameMode.SPECTATOR) {
                     return;
                 }
 
                 if (!this.player.canModifyWorld()) {
-                    ItemStack var5 = this.player.getItemInHand();
-                    if (var5 == null) {
+                    ItemStack var4 = this.player.getItemInHand();
+                    if (var4 == null) {
                         return;
                     }
 
-                    if (!var5.hasMineBlockOverride(var3)) {
+                    if (!var4.hasMineBlockOverride(var3)) {
                         return;
                     }
                 }
@@ -130,20 +129,20 @@ public class ServerPlayerInteractionManager {
 
             this.world.extinguishFire(null, var1, var2);
             this.miningStartTime = this.ticks;
-            float var7 = 1.0F;
+            float var6 = 1.0F;
             if (var3.getMaterial() != Material.AIR) {
                 var3.startMining(this.world, var1, this.player);
-                var7 = var3.getMiningSpeed(this.player, this.player.world, var1);
+                var6 = var3.getMiningSpeed(this.player, this.player.world, var1);
             }
 
-            if (var3.getMaterial() != Material.AIR && var7 >= 1.0F) {
+            if (var3.getMaterial() != Material.AIR && var6 >= 1.0F) {
                 this.tryMineBlock(var1);
             } else {
                 this.isMiningBlock = true;
                 this.target = var1;
-                int var6 = (int)(var7 * 10.0F);
-                this.world.updateBlockMiningProgress(this.player.getNetworkId(), var1, var6);
-                this.prevMiningProgress = var6;
+                int var5 = (int)(var6 * 10.0F);
+                this.world.updateBlockMiningProgress(this.player.getNetworkId(), var1, var5);
+                this.prevMiningProgress = var5;
             }
         }
     }
@@ -207,7 +206,7 @@ public class ServerPlayerInteractionManager {
             }
         }
 
-        this.world.doEvent(this.player, 2001, var1, Block.getId(var2.getBlock()) + (this.world.getBlockMetadata(var1) << 12));
+        this.world.doEvent(this.player, 2001, var1, Block.serialize(var2));
         boolean var6 = this.mineBlock(var1);
         if (this.isCreative()) {
             this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(this.world, var1));

@@ -9,7 +9,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.options.GameOptions__Option;
-import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.resource.language.Language;
 
@@ -69,7 +68,7 @@ class LanguageOptionsScreen__LanguageSelectionListWidget extends ListWidget {
     }
 
     @Override
-    protected void renderEntry(int var1, int var2, int var3, int var4, Tesselator var5, int var6, int var7) {
+    protected void renderEntry(int var1, int var2, int var3, int var4, int var5, int var6) {
         this.f_29342237.textRenderer.setBidirectional(true);
         this.f_29342237
             .drawCenteredString(

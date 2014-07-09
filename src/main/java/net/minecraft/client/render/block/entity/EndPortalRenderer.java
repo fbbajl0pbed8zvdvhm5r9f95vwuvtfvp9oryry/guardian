@@ -9,10 +9,11 @@ import net.minecraft.block.entity.EndPortalBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.render.platform.GlStateManager__TexGenMode;
 import net.minecraft.client.render.platform.MemoryTracker;
+import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.resource.Identifier;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class EndPortalRenderer extends BlockEntityRenderer {
@@ -30,7 +31,7 @@ public class EndPortalRenderer extends BlockEntityRenderer {
         float var12 = 0.75F;
 
         for (int var13 = 0; var13 < 16; var13++) {
-            GL11.glPushMatrix();
+            GlStateManager.pushMatrix();
             float var14 = 16 - var13;
             float var15 = 0.0625F;
             float var16 = 1.0F / (var14 + 1.0F);
@@ -58,57 +59,58 @@ public class EndPortalRenderer extends BlockEntityRenderer {
             float var19 = var17 + var14 + (float)Camera.offset().y;
             float var20 = var18 / var19;
             var20 = (float)(var4 + var12) + var20;
-            GL11.glTranslatef(var9, var20, var11);
-            GL11.glTexGeni(8192, 9472, 9217);
-            GL11.glTexGeni(8193, 9472, 9217);
-            GL11.glTexGeni(8194, 9472, 9217);
-            GL11.glTexGeni(8195, 9472, 9216);
-            GL11.glTexGen(8192, 9473, this.getBuffer(1.0F, 0.0F, 0.0F, 0.0F));
-            GL11.glTexGen(8193, 9473, this.getBuffer(0.0F, 0.0F, 1.0F, 0.0F));
-            GL11.glTexGen(8194, 9473, this.getBuffer(0.0F, 0.0F, 0.0F, 1.0F));
-            GL11.glTexGen(8195, 9474, this.getBuffer(0.0F, 1.0F, 0.0F, 0.0F));
-            GL11.glEnable(3168);
-            GL11.glEnable(3169);
-            GL11.glEnable(3170);
-            GL11.glEnable(3171);
-            GL11.glPopMatrix();
-            GL11.glMatrixMode(5890);
-            GL11.glPushMatrix();
-            GL11.glLoadIdentity();
-            GL11.glTranslatef(0.0F, (float)(Minecraft.getTime() % 700000L) / 700000.0F, 0.0F);
-            GL11.glScalef(var15, var15, var15);
-            GL11.glTranslatef(0.5F, 0.5F, 0.0F);
-            GL11.glRotatef((var13 * var13 * 4321 + var13 * 9) * 2.0F, 0.0F, 0.0F, 1.0F);
-            GL11.glTranslatef(-0.5F, -0.5F, 0.0F);
-            GL11.glTranslatef(-var9, -var11, -var10);
+            GlStateManager.translatef(var9, var20, var11);
+            GlStateManager.texGenMode(GlStateManager__TexGenMode.S, 9217);
+            GlStateManager.texGenMode(GlStateManager__TexGenMode.T, 9217);
+            GlStateManager.texGenMode(GlStateManager__TexGenMode.R, 9217);
+            GlStateManager.texGenMode(GlStateManager__TexGenMode.Q, 9216);
+            GlStateManager.texGenParam(GlStateManager__TexGenMode.S, 9473, this.getBuffer(1.0F, 0.0F, 0.0F, 0.0F));
+            GlStateManager.texGenParam(GlStateManager__TexGenMode.T, 9473, this.getBuffer(0.0F, 0.0F, 1.0F, 0.0F));
+            GlStateManager.texGenParam(GlStateManager__TexGenMode.R, 9473, this.getBuffer(0.0F, 0.0F, 0.0F, 1.0F));
+            GlStateManager.texGenParam(GlStateManager__TexGenMode.Q, 9474, this.getBuffer(0.0F, 1.0F, 0.0F, 0.0F));
+            GlStateManager.enableTexGen(GlStateManager__TexGenMode.S);
+            GlStateManager.enableTexGen(GlStateManager__TexGenMode.T);
+            GlStateManager.enableTexGen(GlStateManager__TexGenMode.R);
+            GlStateManager.enableTexGen(GlStateManager__TexGenMode.Q);
+            GlStateManager.popMatrix();
+            GlStateManager.matrixMode(5890);
+            GlStateManager.pushMatrix();
+            GlStateManager.loadIdentity();
+            GlStateManager.translatef(0.0F, (float)(Minecraft.getTime() % 700000L) / 700000.0F, 0.0F);
+            GlStateManager.scalef(var15, var15, var15);
+            GlStateManager.translatef(0.5F, 0.5F, 0.0F);
+            GlStateManager.rotatef((var13 * var13 * 4321 + var13 * 9) * 2.0F, 0.0F, 0.0F, 1.0F);
+            GlStateManager.translatef(-0.5F, -0.5F, 0.0F);
+            GlStateManager.translatef(-var9, -var11, -var10);
             var18 = var17 + (float)Camera.offset().y;
-            GL11.glTranslatef((float)Camera.offset().x * var14 / var18, (float)Camera.offset().z * var14 / var18, -var10);
-            Tesselator var24 = Tesselator.getInstance();
-            var24.begin();
-            var20 = RANDOM.nextFloat() * 0.5F + 0.1F;
-            float var21 = RANDOM.nextFloat() * 0.5F + 0.4F;
-            float var22 = RANDOM.nextFloat() * 0.5F + 0.5F;
+            GlStateManager.translatef((float)Camera.offset().x * var14 / var18, (float)Camera.offset().z * var14 / var18, -var10);
+            Tesselator var25 = Tesselator.getInstance();
+            BufferBuilder var27 = var25.getBuffer();
+            var27.begin();
+            float var21 = RANDOM.nextFloat() * 0.5F + 0.1F;
+            float var22 = RANDOM.nextFloat() * 0.5F + 0.4F;
+            float var23 = RANDOM.nextFloat() * 0.5F + 0.5F;
             if (var13 == 0) {
+                var23 = 1.0F;
                 var22 = 1.0F;
                 var21 = 1.0F;
-                var20 = 1.0F;
             }
 
-            var24.color(var20 * var16, var21 * var16, var22 * var16, 1.0F);
-            var24.vertex(var2, var4 + var12, var6);
-            var24.vertex(var2, var4 + var12, var6 + 1.0);
-            var24.vertex(var2 + 1.0, var4 + var12, var6 + 1.0);
-            var24.vertex(var2 + 1.0, var4 + var12, var6);
-            var24.end();
-            GL11.glPopMatrix();
-            GL11.glMatrixMode(5888);
+            var27.color(var21 * var16, var22 * var16, var23 * var16, 1.0F);
+            var27.vertex(var2, var4 + var12, var6);
+            var27.vertex(var2, var4 + var12, var6 + 1.0);
+            var27.vertex(var2 + 1.0, var4 + var12, var6 + 1.0);
+            var27.vertex(var2 + 1.0, var4 + var12, var6);
+            var25.end();
+            GlStateManager.popMatrix();
+            GlStateManager.matrixMode(5888);
         }
 
         GlStateManager.disableBlend();
-        GL11.glDisable(3168);
-        GL11.glDisable(3169);
-        GL11.glDisable(3170);
-        GL11.glDisable(3171);
+        GlStateManager.disableTexGen(GlStateManager__TexGenMode.S);
+        GlStateManager.disableTexGen(GlStateManager__TexGenMode.T);
+        GlStateManager.disableTexGen(GlStateManager__TexGenMode.R);
+        GlStateManager.disableTexGen(GlStateManager__TexGenMode.Q);
         GlStateManager.enableLighting();
     }
 

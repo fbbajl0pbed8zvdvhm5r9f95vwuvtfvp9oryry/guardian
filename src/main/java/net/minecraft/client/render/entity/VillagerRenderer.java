@@ -4,9 +4,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.layer.WornSkullLayer;
 import net.minecraft.client.render.model.entity.VillagerModel;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.resource.Identifier;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class VillagerRenderer extends MobRenderer {
@@ -52,7 +52,7 @@ public class VillagerRenderer extends MobRenderer {
             this.shadowSize = 0.5F;
         }
 
-        GL11.glScalef(var3, var3, var3);
+        GlStateManager.scalef(var3, var3, var3);
     }
 }
 

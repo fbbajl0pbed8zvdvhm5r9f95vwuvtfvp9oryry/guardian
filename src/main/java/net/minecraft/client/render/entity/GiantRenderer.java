@@ -4,9 +4,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.layer.ItemInHandLayer;
 import net.minecraft.client.render.model.Model;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.living.mob.monster.GiantEntity;
 import net.minecraft.resource.Identifier;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class GiantRenderer extends MobRenderer {
@@ -22,11 +22,11 @@ public class GiantRenderer extends MobRenderer {
 
     @Override
     public void glTranslate() {
-        GL11.glTranslatef(0.0F, 0.1875F, 0.0F);
+        GlStateManager.translatef(0.0F, 0.1875F, 0.0F);
     }
 
     protected void applyScale(GiantEntity var1, float var2) {
-        GL11.glScalef(this.scale, this.scale, this.scale);
+        GlStateManager.scalef(this.scale, this.scale, this.scale);
     }
 
     protected Identifier getTextureLocation(GiantEntity var1) {

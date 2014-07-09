@@ -2,6 +2,7 @@ package net.minecraft.client.render.model;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.util.math.Vec3d;
 
@@ -36,7 +37,7 @@ public class Polygon {
         this.vertices = var1;
     }
 
-    public void compile(Tesselator var1, float var2) {
+    public void compile(BufferBuilder var1, float var2) {
         Vec3d var3 = this.vertices[1].pos.subtractFrom(this.vertices[0].pos);
         Vec3d var4 = this.vertices[1].pos.subtractFrom(this.vertices[2].pos);
         Vec3d var5 = var4.cross(var3).normalize();
@@ -52,7 +53,7 @@ public class Polygon {
             var1.vertex(var7.pos.x * var2, var7.pos.y * var2, var7.pos.z * var2, var7.u, var7.v);
         }
 
-        var1.end();
+        Tesselator.getInstance().end();
     }
 }
 

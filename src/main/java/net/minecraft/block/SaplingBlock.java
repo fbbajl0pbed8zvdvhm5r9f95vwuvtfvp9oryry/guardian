@@ -25,12 +25,18 @@ import net.minecraft.world.gen.feature.TreeFeature;
 
 public class SaplingBlock extends PlantBlock implements Fertilizable {
     public static final EnumProperty TYPE = EnumProperty.of("type", PlanksBlock__Variant.class);
-    private static final IntegerProperty STAGE = IntegerProperty.of("stage", 0, 1);
+    public static final IntegerProperty STAGE = IntegerProperty.of("stage", 0, 1);
 
     protected SaplingBlock() {
         float var1 = 0.4F;
         this.setShape(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, var1 * 2.0F, 0.5F + var1);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
+    }
+
+    @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(TYPE, PlanksBlock__Variant.OAK).set(STAGE, 0);
     }
 
     @Override
@@ -149,7 +155,8 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
     }
 
     public boolean isSapling(World var1, BlockPos var2, PlanksBlock__Variant var3) {
-        return var1.getBlockState(var2).getBlock() == this && (var1.getBlockMetadata(var2) & 7) == var3.getId();
+        BlockState var4 = var1.getBlockState(var2);
+        return var4.getBlock() == this && var4.get(TYPE) == var3;
     }
 
     @Override

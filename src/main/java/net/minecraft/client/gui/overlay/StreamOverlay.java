@@ -4,9 +4,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.resource.Identifier;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class StreamOverlay {
@@ -33,12 +33,13 @@ public class StreamOverlay {
                 int var10 = var2 + 20 + this.minecraft.textRenderer.fontHeight - 1;
                 GlStateManager.disableTexture();
                 Tesselator var11 = Tesselator.getInstance();
-                GL11.glColor4f(0.0F, 0.0F, 0.0F, (0.65F + 0.35000002F * this.f_38568307) / 2.0F);
-                var11.begin();
-                var11.vertex(var7, var10, 0.0);
-                var11.vertex(var9, var10, 0.0);
-                var11.vertex(var9, var8, 0.0);
-                var11.vertex(var7, var8, 0.0);
+                BufferBuilder var12 = var11.getBuffer();
+                GlStateManager.color4f(0.0F, 0.0F, 0.0F, (0.65F + 0.35000002F * this.f_38568307) / 2.0F);
+                var12.begin();
+                var12.vertex(var7, var10, 0.0);
+                var12.vertex(var9, var10, 0.0);
+                var12.vertex(var9, var8, 0.0);
+                var12.vertex(var7, var8, 0.0);
                 var11.end();
                 GlStateManager.enableTexture();
                 this.minecraft.textRenderer.draw(var4, var1 - var5, var2 + 20, 16777215);
@@ -50,7 +51,7 @@ public class StreamOverlay {
     }
 
     private void m_17429747(int var1, int var2, int var3, int var4) {
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 0.65F + 0.35000002F * this.f_38568307);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 0.65F + 0.35000002F * this.f_38568307);
         this.minecraft.getTextureManager().bind(STREAM_INDICATOR_TEXTURE);
         float var5 = 150.0F;
         float var6 = 0.0F;
@@ -58,13 +59,14 @@ public class StreamOverlay {
         float var8 = 1.0F;
         float var9 = (var3 + 16) * 0.015625F;
         Tesselator var10 = Tesselator.getInstance();
-        var10.begin();
-        var10.vertex(var1 - 16 - var4, var2 + 16, var5, var6, var9);
-        var10.vertex(var1 - var4, var2 + 16, var5, var8, var9);
-        var10.vertex(var1 - var4, var2 + 0, var5, var8, var7);
-        var10.vertex(var1 - 16 - var4, var2 + 0, var5, var6, var7);
+        BufferBuilder var11 = var10.getBuffer();
+        var11.begin();
+        var11.vertex(var1 - 16 - var4, var2 + 16, var5, var6, var9);
+        var11.vertex(var1 - var4, var2 + 16, var5, var8, var9);
+        var11.vertex(var1 - var4, var2 + 0, var5, var8, var7);
+        var11.vertex(var1 - 16 - var4, var2 + 0, var5, var6, var7);
         var10.end();
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     private int m_81856840() {

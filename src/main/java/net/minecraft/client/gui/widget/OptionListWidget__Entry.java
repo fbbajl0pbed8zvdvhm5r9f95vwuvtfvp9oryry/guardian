@@ -4,7 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.options.GameOptions__Option;
-import net.minecraft.client.render.vertex.Tesselator;
 
 @Environment(EnvType.CLIENT)
 public class OptionListWidget__Entry implements EntryListWidget__Entry {
@@ -18,15 +17,15 @@ public class OptionListWidget__Entry implements EntryListWidget__Entry {
     }
 
     @Override
-    public void render(int var1, int var2, int var3, int var4, int var5, Tesselator var6, int var7, int var8, boolean var9) {
+    public void render(int var1, int var2, int var3, int var4, int var5, int var6, int var7, boolean var8) {
         if (this.left != null) {
             this.left.y = var3;
-            this.left.render(this.minecraft, var7, var8);
+            this.left.render(this.minecraft, var6, var7);
         }
 
         if (this.right != null) {
             this.right.y = var3;
-            this.right.render(this.minecraft, var7, var8);
+            this.right.render(this.minecraft, var6, var7);
         }
     }
 

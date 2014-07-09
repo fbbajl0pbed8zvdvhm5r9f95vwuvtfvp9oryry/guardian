@@ -28,6 +28,12 @@ public class SugarCaneBlock extends Block {
     }
 
     @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(AGE, 0);
+    }
+
+    @Override
     public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
         if (var1.getBlockState(var2.down()).getBlock() == Blocks.REEDS || this.canSurviveOrBreak(var1, var2, var3)) {
             if (var1.isAir(var2.up())) {

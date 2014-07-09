@@ -32,6 +32,12 @@ public class TripwireHookBlock extends Block {
         this.setTicksRandomly(true);
     }
 
+    @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(FACING, Direction.NORTH).set(POWERED, false).set(ATTACHED, false).set(SUSPENDED, false);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
@@ -71,7 +77,12 @@ public class TripwireHookBlock extends Block {
 
     @Override
     public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        return var3.getAxis().isHorizontal() ? this.defaultState().set(FACING, var3) : this.defaultState();
+        BlockState var9 = this.defaultState().set(POWERED, false).set(ATTACHED, false).set(SUSPENDED, false);
+        if (var3.getAxis().isHorizontal()) {
+            var9 = var9.set(FACING, var3);
+        }
+
+        return var9;
     }
 
     @Override
@@ -106,8 +117,7 @@ public class TripwireHookBlock extends Block {
             BlockPos var17 = var2.offset(var8, var16);
             BlockState var18 = var1.getBlockState(var17);
             if (var18.getBlock() == Blocks.TRIPWIRE_HOOK) {
-                int var29 = var1.getBlockMetadata(var17);
-                if ((var29 & 3) == var8.getOpposite().getIdHorizontal()) {
+                if (var18.get(FACING) == var8.getOpposite()) {
                     var14 = var16;
                 }
                 break;
@@ -156,9 +166,9 @@ public class TripwireHookBlock extends Block {
         if (var9 != var11) {
             for (int var26 = 1; var26 < var14; var26++) {
                 BlockPos var28 = var2.offset(var8, var26);
-                BlockState var30 = var15[var26];
-                if (var30 != null) {
-                    var1.setBlockState(var28, var30.set(ATTACHED, var11), 3);
+                BlockState var29 = var15[var26];
+                if (var29 != null) {
+                    var1.setBlockState(var28, var29.set(ATTACHED, var11), 3);
                 }
             }
         }
@@ -202,20 +212,19 @@ public class TripwireHookBlock extends Block {
 
     @Override
     public void updateShape(WorldView var1, BlockPos var2) {
-        int var3 = var1.getBlockMetadata(var2) & 3;
-        float var4 = 0.1875F;
-        switch (Direction.byIdHorizontal(var3)) {
+        float var3 = 0.1875F;
+        switch ((Direction)var1.getBlockState(var2).get(FACING)) {
             case EAST:
-                this.setShape(0.0F, 0.2F, 0.5F - var4, var4 * 2.0F, 0.8F, 0.5F + var4);
+                this.setShape(0.0F, 0.2F, 0.5F - var3, var3 * 2.0F, 0.8F, 0.5F + var3);
                 break;
             case WEST:
-                this.setShape(1.0F - var4 * 2.0F, 0.2F, 0.5F - var4, 1.0F, 0.8F, 0.5F + var4);
+                this.setShape(1.0F - var3 * 2.0F, 0.2F, 0.5F - var3, 1.0F, 0.8F, 0.5F + var3);
                 break;
             case SOUTH:
-                this.setShape(0.5F - var4, 0.2F, 0.0F, 0.5F + var4, 0.8F, var4 * 2.0F);
+                this.setShape(0.5F - var3, 0.2F, 0.0F, 0.5F + var3, 0.8F, var3 * 2.0F);
                 break;
             case NORTH:
-                this.setShape(0.5F - var4, 0.2F, 1.0F - var4 * 2.0F, 0.5F + var4, 0.8F, 1.0F);
+                this.setShape(0.5F - var3, 0.2F, 1.0F - var3 * 2.0F, 0.5F + var3, 0.8F, 1.0F);
         }
     }
 

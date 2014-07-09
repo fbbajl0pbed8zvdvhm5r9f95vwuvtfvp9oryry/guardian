@@ -4,10 +4,12 @@ import com.mojang.authlib.GameProfile;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.SkullBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
@@ -32,11 +34,17 @@ public class SkullItem extends Item {
             return false;
         }
 
-        if (!var3.getBlockState(var4).getBlock().getMaterial().isSolid()) {
-            return false;
+        BlockState var9 = var3.getBlockState(var4);
+        Block var10 = var9.getBlock();
+        boolean var11 = var10.canBeReplaced(var3, var4);
+        if (!var11) {
+            if (!var3.getBlockState(var4).getBlock().getMaterial().isSolid()) {
+                return false;
+            }
+
+            var4 = var4.offset(var5);
         }
 
-        var4 = var4.offset(var5);
         if (!var2.canUseItemOn(var4, var5, var1)) {
             return false;
         }
@@ -46,32 +54,33 @@ public class SkullItem extends Item {
         }
 
         if (!var3.isClient) {
-            var3.setBlockWithMetadata(var4, Blocks.SKULL, var5.getId(), 2);
-            int var9 = 0;
+            var3.setBlockState(var4, Blocks.SKULL.defaultState().set(SkullBlock.FACING, var5), 2);
+            int var12 = 0;
             if (var5 == Direction.UP) {
-                var9 = MathHelper.floor(var2.yaw * 16.0F / 360.0F + 0.5) & 15;
+                var12 = MathHelper.floor(var2.yaw * 16.0F / 360.0F + 0.5) & 15;
             }
 
-            BlockEntity var10 = var3.getBlockEntity(var4);
-            if (var10 != null && var10 instanceof SkullBlockEntity) {
+            BlockEntity var13 = var3.getBlockEntity(var4);
+            if (var13 instanceof SkullBlockEntity) {
+                SkullBlockEntity var14 = (SkullBlockEntity)var13;
                 if (var1.getMetadata() == 3) {
-                    GameProfile var11 = null;
+                    GameProfile var15 = null;
                     if (var1.hasNbt()) {
-                        NbtCompound var12 = var1.getNbt();
-                        if (var12.contains("SkullOwner", 10)) {
-                            var11 = NbtUtils.readProfile(var12.getCompound("SkullOwner"));
-                        } else if (var12.contains("SkullOwner", 8) && var12.getString("SkullOwner").length() > 0) {
-                            var11 = new GameProfile(null, var12.getString("SkullOwner"));
+                        NbtCompound var16 = var1.getNbt();
+                        if (var16.contains("SkullOwner", 10)) {
+                            var15 = NbtUtils.readProfile(var16.getCompound("SkullOwner"));
+                        } else if (var16.contains("SkullOwner", 8) && var16.getString("SkullOwner").length() > 0) {
+                            var15 = new GameProfile(null, var16.getString("SkullOwner"));
                         }
                     }
 
-                    ((SkullBlockEntity)var10).setProfile(var11);
+                    var14.setProfile(var15);
                 } else {
-                    ((SkullBlockEntity)var10).setSkullType(var1.getMetadata());
+                    var14.setSkullType(var1.getMetadata());
                 }
 
-                ((SkullBlockEntity)var10).setRotation(var9);
-                ((SkullBlock)Blocks.SKULL).trySpawn(var3, var4, (SkullBlockEntity)var10);
+                var14.setRotation(var12);
+                Blocks.SKULL.trySpawn(var3, var4, var14);
             }
 
             var1.size--;

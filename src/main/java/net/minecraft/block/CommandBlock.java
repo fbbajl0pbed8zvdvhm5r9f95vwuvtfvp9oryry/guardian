@@ -23,6 +23,11 @@ public class CommandBlock extends BlockWithBlockEntity {
     }
 
     @Override
+    public BlockState defaultState() {
+        return super.defaultState().set(TRIGGERED, false);
+    }
+
+    @Override
     public BlockEntity createBlockEntity(World var1, int var2) {
         return new CommandBlockBlockEntity();
     }
@@ -44,9 +49,8 @@ public class CommandBlock extends BlockWithBlockEntity {
     @Override
     public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
         BlockEntity var5 = var1.getBlockEntity(var2);
-        if (var5 != null && var5 instanceof CommandBlockBlockEntity) {
-            CommandExecutor var6 = ((CommandBlockBlockEntity)var5).getCommandExecutor();
-            var6.run(var1);
+        if (var5 instanceof CommandBlockBlockEntity) {
+            ((CommandBlockBlockEntity)var5).getCommandExecutor().run(var1);
             var1.updateNeighborComparators(var2, this);
         }
     }
@@ -58,17 +62,8 @@ public class CommandBlock extends BlockWithBlockEntity {
 
     @Override
     public boolean use(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
-        if (!var4.abilities.creativeMode) {
-            return false;
-        }
-
         BlockEntity var9 = var1.getBlockEntity(var2);
-        CommandBlockBlockEntity var10 = var9 instanceof CommandBlockBlockEntity ? (CommandBlockBlockEntity)var9 : null;
-        if (var10 != null) {
-            var4.openSignEditor(var10);
-        }
-
-        return true;
+        return var9 instanceof CommandBlockBlockEntity ? ((CommandBlockBlockEntity)var9).getCommandExecutor().openScreen(var4) : false;
     }
 
     @Override
@@ -79,19 +74,21 @@ public class CommandBlock extends BlockWithBlockEntity {
     @Override
     public int getAnalogSignal(World var1, BlockPos var2) {
         BlockEntity var3 = var1.getBlockEntity(var2);
-        return var3 != null && var3 instanceof CommandBlockBlockEntity ? ((CommandBlockBlockEntity)var3).getCommandExecutor().getSuccessCount() : 0;
+        return var3 instanceof CommandBlockBlockEntity ? ((CommandBlockBlockEntity)var3).getCommandExecutor().getSuccessCount() : 0;
     }
 
     @Override
     public void onPlaced(World var1, BlockPos var2, BlockState var3, LivingEntity var4, ItemStack var5) {
-        CommandBlockBlockEntity var6 = (CommandBlockBlockEntity)var1.getBlockEntity(var2);
-        CommandExecutor var7 = var6.getCommandExecutor();
-        if (var5.hasCustomHoverName()) {
-            var7.setName(var5.getHoverName());
-        }
+        BlockEntity var6 = var1.getBlockEntity(var2);
+        if (var6 instanceof CommandBlockBlockEntity) {
+            CommandExecutor var7 = ((CommandBlockBlockEntity)var6).getCommandExecutor();
+            if (var5.hasCustomHoverName()) {
+                var7.setName(var5.getHoverName());
+            }
 
-        if (!var1.isClient) {
-            var7.setTrackOutput(var1.getGameRules().getBoolean("sendCommandFeedback"));
+            if (!var1.isClient) {
+                var7.setTrackOutput(var1.getGameRules().getBoolean("sendCommandFeedback"));
+            }
         }
     }
 
@@ -123,6 +120,11 @@ public class CommandBlock extends BlockWithBlockEntity {
     @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, TRIGGERED);
+    }
+
+    @Override
+    public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
+        return this.defaultState().set(TRIGGERED, false);
     }
 }
 

@@ -65,11 +65,8 @@ public class CommandBlockMinecartEntity extends MinecartEntity {
 
     @Override
     public boolean interact(PlayerEntity var1) {
-        if (this.world.isClient) {
-            var1.openCommandBlockMenu(this.getCommandExecutor());
-        }
-
-        return super.interact(var1);
+        this.executor.openScreen(var1);
+        return false;
     }
 
     @Override

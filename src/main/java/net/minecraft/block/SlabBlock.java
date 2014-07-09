@@ -37,7 +37,7 @@ public abstract class SlabBlock extends Block {
         if (this.isDouble()) {
             this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
         } else {
-            boolean var3 = (var1.getBlockMetadata(var2) & 8) != 0;
+            boolean var3 = var1.getBlockState(var2).get(HALF) == SlabBlock__Half.TOP;
             if (var3) {
                 this.setShape(0.0F, 0.5F, 0.0F, 1.0F, 1.0F, 1.0F);
             } else {
@@ -68,7 +68,7 @@ public abstract class SlabBlock extends Block {
 
     @Override
     public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        BlockState var9 = super.getPlacementState(var1, var2, var3, var4, var5, var6, var7, var8);
+        BlockState var9 = super.getPlacementState(var1, var2, var3, var4, var5, var6, var7, var8).set(HALF, SlabBlock__Half.BOTTOM);
         if (this.isDouble()) {
             return var9;
         } else {
@@ -98,21 +98,18 @@ public abstract class SlabBlock extends Block {
         }
 
         BlockPos var4 = var2.offset(var3.getOpposite());
-        boolean var5 = (var1.getBlockMetadata(var4) & 8) != 0;
-        if (var5) {
+        boolean var5 = isSingleSlab(var1.getBlockState(var2).getBlock()) && var1.getBlockState(var2).get(HALF) == SlabBlock__Half.TOP;
+        boolean var6 = isSingleSlab(var1.getBlockState(var4).getBlock()) && var1.getBlockState(var4).get(HALF) == SlabBlock__Half.TOP;
+        if (var6) {
             if (var3 == Direction.DOWN) {
                 return true;
             } else {
-                return var3 == Direction.UP && super.shouldRenderFace(var1, var2, var3)
-                    ? true
-                    : !isSingleSlab(var1.getBlockState(var2).getBlock()) || (var1.getBlockMetadata(var2) & 8) == 0;
+                return var3 == Direction.UP && super.shouldRenderFace(var1, var2, var3) ? true : !isSingleSlab(var1.getBlockState(var2).getBlock()) || !var5;
             }
         } else if (var3 == Direction.UP) {
             return true;
         } else {
-            return var3 == Direction.DOWN && super.shouldRenderFace(var1, var2, var3)
-                ? true
-                : !isSingleSlab(var1.getBlockState(var2).getBlock()) || (var1.getBlockMetadata(var2) & 8) != 0;
+            return var3 == Direction.DOWN && super.shouldRenderFace(var1, var2, var3) ? true : !isSingleSlab(var1.getBlockState(var2).getBlock()) || var5;
         }
     }
 

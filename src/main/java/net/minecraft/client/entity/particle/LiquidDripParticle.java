@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -92,10 +93,16 @@ public class LiquidDripParticle extends Particle {
         }
 
         BlockPos var1 = new BlockPos(this);
-        Material var2 = this.world.getBlockState(var1).getBlock().getMaterial();
-        if (var2.isLiquid() || var2.isSolid()) {
-            double var3 = MathHelper.floor(this.y) + 1 - LiquidBlock.getHeightLoss(this.world.getBlockMetadata(var1));
-            if (this.y < var3) {
+        BlockState var2 = this.world.getBlockState(var1);
+        Material var3 = var2.getBlock().getMaterial();
+        if (var3.isLiquid() || var3.isSolid()) {
+            double var4 = 0.0;
+            if (var2.getBlock() instanceof LiquidBlock) {
+                var4 = LiquidBlock.getHeightLoss((Integer)var2.get(LiquidBlock.LEVEL));
+            }
+
+            double var6 = MathHelper.floor(this.y) + 1 - var4;
+            if (this.y < var6) {
                 this.remove();
             }
         }

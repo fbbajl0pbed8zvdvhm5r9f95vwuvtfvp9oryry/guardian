@@ -60,17 +60,19 @@ public abstract class AbstractPressurePlateBlock extends Block {
 
     @Override
     public boolean canBePlaced(World var1, BlockPos var2) {
-        BlockPos var3 = var2.down();
-        return World.hasSolidTop(var1, var3) || FenceBlock.isFence(var1.getBlockState(var3).getBlock());
+        return this.canSitOnTop(var1, var2.down());
     }
 
     @Override
     public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
-        BlockPos var5 = var2.down();
-        if (!World.hasSolidTop(var1, var5) && !FenceBlock.isFence(var1.getBlockState(var5).getBlock())) {
+        if (!this.canSitOnTop(var1, var2.down())) {
             this.dropItems(var1, var2, var3, 0);
             var1.removeBlock(var2);
         }
+    }
+
+    private boolean canSitOnTop(World var1, BlockPos var2) {
+        return World.hasSolidTop(var1, var2) || var1.getBlockState(var2).getBlock() instanceof FenceBlock;
     }
 
     @Override

@@ -5,10 +5,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.entity.Entity;
 import net.minecraft.world.World;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class EntityPickupParticle extends Particle {
@@ -28,7 +28,7 @@ public class EntityPickupParticle extends Particle {
     }
 
     @Override
-    public void render(Tesselator var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
+    public void render(BufferBuilder var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
         float var9 = (this.age + var3) / this.lifetime;
         var9 *= var9;
         double var10 = this.entity.x;
@@ -44,7 +44,7 @@ public class EntityPickupParticle extends Particle {
         int var29 = var28 % 65536;
         int var30 = var28 / 65536;
         GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var29 / 1.0F, var30 / 1.0F);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         var22 -= lerpCameraX;
         var24 -= lerpCameraY;
         var26 -= lerpCameraZ;

@@ -38,7 +38,7 @@ import org.apache.logging.log4j.MarkerManager;
 public class Connection extends SimpleChannelInboundHandler {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final Marker MARKER_NETWORK = MarkerManager.getMarker("NETWORK");
-    public static final Marker MARKER_NETWORK_PACKETS = MarkerManager.getMarker("NETWORK_PACKETS").addParents(MARKER_NETWORK);
+    public static final Marker MARKER_NETWORK_PACKETS = MarkerManager.getMarker("NETWORK_PACKETS", MARKER_NETWORK);
     public static final AttributeKey PROTOCOL = AttributeKey.valueOf("protocol");
     public static final LazySupplier NETWORK_GROUP = new Connection__46881599();
     public static final LazySupplier LOCAL_NETWORK_GROUP = new Connection__25289945();
@@ -216,6 +216,30 @@ public class Connection extends SimpleChannelInboundHandler {
 
     public void disableAutoRead() {
         this.channel.config().setAutoRead(false);
+    }
+
+    public void setCompressionThreshold(int var1) {
+        if (var1 >= 0) {
+            if (this.channel.pipeline().get("decompress") instanceof CompressionDecoder) {
+                ((CompressionDecoder)this.channel.pipeline().get("decompress")).setThreshold(var1);
+            } else {
+                this.channel.pipeline().addBefore("decoder", "decompress", new CompressionDecoder(var1));
+            }
+
+            if (this.channel.pipeline().get("compress") instanceof CompressionEncoder) {
+                ((CompressionEncoder)this.channel.pipeline().get("decompress")).setThreshold(var1);
+            } else {
+                this.channel.pipeline().addBefore("encoder", "compress", new CompressionEncoder(var1));
+            }
+        } else {
+            if (this.channel.pipeline().get("decompress") instanceof CompressionDecoder) {
+                this.channel.pipeline().remove("decompress");
+            }
+
+            if (this.channel.pipeline().get("compress") instanceof CompressionEncoder) {
+                this.channel.pipeline().remove("compress");
+            }
+        }
     }
 }
 

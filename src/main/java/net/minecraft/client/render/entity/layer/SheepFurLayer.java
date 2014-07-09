@@ -4,10 +4,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.SheepRenderer;
 import net.minecraft.client.render.model.entity.SheepFurModel;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.item.DyeColor;
 import net.minecraft.resource.Identifier;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class SheepFurLayer implements EntityRenderLayer {
@@ -31,12 +31,12 @@ public class SheepFurLayer implements EntityRenderLayer {
                 float var14 = (var1.ticks % 25 + var4) / 25.0F;
                 float[] var15 = SheepEntity.getColorRgb(DyeColor.byId(var12));
                 float[] var16 = SheepEntity.getColorRgb(DyeColor.byId(var13));
-                GL11.glColor3f(
+                GlStateManager.color3f(
                     var15[0] * (1.0F - var14) + var16[0] * var14, var15[1] * (1.0F - var14) + var16[1] * var14, var15[2] * (1.0F - var14) + var16[2] * var14
                 );
             } else {
                 float[] var9 = SheepEntity.getColorRgb(var1.getColor());
-                GL11.glColor3f(var9[0], var9[1], var9[2]);
+                GlStateManager.color3f(var9[0], var9[1], var9[2]);
             }
 
             this.model.copyPropertiesFrom(this.parent.getModel());

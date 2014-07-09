@@ -3,7 +3,7 @@ package net.minecraft.client.entity.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.Item;
 import net.minecraft.world.World;
@@ -12,7 +12,7 @@ import net.minecraft.world.World;
 public class BarrierParticle extends Particle {
     protected BarrierParticle(World var1, double var2, double var4, double var6, Item var8) {
         super(var1, var2, var4, var6, 0.0, 0.0, 0.0);
-        this.setTexture(Minecraft.getInstance().getItemRenderer().getModelShaper().getParticleIcon(var8, 0));
+        this.setTexture(Minecraft.getInstance().getItemRenderer().getModelShaper().getParticleIcon(var8));
         this.red = this.green = this.blue = 1.0F;
         this.velocityX = this.velocityY = this.velocityZ = 0.0;
         this.gravity = 0.0F;
@@ -25,7 +25,7 @@ public class BarrierParticle extends Particle {
     }
 
     @Override
-    public void render(Tesselator var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
+    public void render(BufferBuilder var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
         float var9 = this.sprite.getUMin();
         float var10 = this.sprite.getUMax();
         float var11 = this.sprite.getVMin();

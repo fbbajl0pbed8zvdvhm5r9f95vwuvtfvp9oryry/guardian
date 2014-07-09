@@ -49,11 +49,6 @@ public class EmptyChunk extends WorldChunk {
     }
 
     @Override
-    public boolean setBlockWithMetadata(BlockPos var1, Block var2, int var3) {
-        return true;
-    }
-
-    @Override
     public int getBlockMetadata(BlockPos var1) {
         return 0;
     }

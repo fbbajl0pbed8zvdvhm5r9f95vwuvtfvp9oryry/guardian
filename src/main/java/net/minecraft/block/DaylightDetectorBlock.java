@@ -24,6 +24,12 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
     }
 
     @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(POWER, 0);
+    }
+
+    @Override
     public void updateShape(WorldView var1, BlockPos var2) {
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.375F, 1.0F);
     }
@@ -38,12 +44,8 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
             BlockState var3 = var1.getBlockState(var2);
             int var4 = var1.getLight(LightType.SKY, var2) - var1.getAmbientDarkness();
             float var5 = var1.getSunAngle(1.0F);
-            if (var5 < (float) Math.PI) {
-                var5 += (0.0F - var5) * 0.2F;
-            } else {
-                var5 += ((float) (Math.PI * 2) - var5) * 0.2F;
-            }
-
+            float var6 = var5 < (float) Math.PI ? 0.0F : (float) (Math.PI * 2);
+            var5 += (var6 - var5) * 0.2F;
             var4 = Math.round(var4 * MathHelper.cos(var5));
             var4 = MathHelper.clamp(var4, 0, 15);
             if ((Integer)var3.get(POWER) != var4) {

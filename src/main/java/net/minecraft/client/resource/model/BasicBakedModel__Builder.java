@@ -11,7 +11,7 @@ import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
-public class BakedModel__Builder {
+public class BasicBakedModel__Builder {
     private final List unculledFaces = Lists.newArrayList();
     private final List culledFaces = Lists.newArrayListWithCapacity(6);
     private final boolean ambientOcclusion;
@@ -19,7 +19,7 @@ public class BakedModel__Builder {
     private boolean gui3d;
     private ModelTransformations transforms;
 
-    public BakedModel__Builder(BlockModel var1) {
+    public BasicBakedModel__Builder(BlockModel var1) {
         this(
             var1.usesAmbientOcclusion(),
             var1.isGui3d(),
@@ -29,9 +29,9 @@ public class BakedModel__Builder {
         );
     }
 
-    public BakedModel__Builder(BakedModel var1, TextureAtlasSprite var2) {
-        this(BakedModel.m_74191388(var1), var1.isGui3d(), var1.getTransformations());
-        this.particleIcon = BakedModel.m_97521290(var1);
+    public BasicBakedModel__Builder(BakedModel var1, TextureAtlasSprite var2) {
+        this(var1.useAmbientOcclusion(), var1.isGui3d(), var1.getTransformations());
+        this.particleIcon = var1.getParticleIcon();
 
         for (Direction var6 : Direction.values()) {
             this.culledMiningFaces(var1, var2, var6);
@@ -46,7 +46,7 @@ public class BakedModel__Builder {
         }
     }
 
-    private BakedModel__Builder(boolean var1, boolean var2, ModelTransformations var3) {
+    private BasicBakedModel__Builder(boolean var1, boolean var2, ModelTransformations var3) {
         for (Direction var7 : Direction.values()) {
             this.culledFaces.add(Lists.newArrayList());
         }
@@ -56,7 +56,7 @@ public class BakedModel__Builder {
         this.transforms = var3;
     }
 
-    public BakedModel__Builder culledFace(Direction var1, BakedQuad var2) {
+    public BasicBakedModel__Builder culledFace(Direction var1, BakedQuad var2) {
         if (var1 == BlockElementFace.UNCULLED) {
             this.unculledFaces.add(var2);
         } else {
@@ -66,7 +66,7 @@ public class BakedModel__Builder {
         return this;
     }
 
-    public BakedModel__Builder particleIcon(TextureAtlasSprite var1) {
+    public BasicBakedModel__Builder particleIcon(TextureAtlasSprite var1) {
         this.particleIcon = var1;
         return this;
     }
@@ -75,7 +75,7 @@ public class BakedModel__Builder {
         if (this.particleIcon == null) {
             throw new RuntimeException("Missing particle!");
         } else {
-            return new BakedModel(this.unculledFaces, this.culledFaces, this.ambientOcclusion, this.gui3d, this.particleIcon, this.transforms);
+            return new BasicBakedModel(this.unculledFaces, this.culledFaces, this.ambientOcclusion, this.gui3d, this.particleIcon, this.transforms);
         }
     }
 }

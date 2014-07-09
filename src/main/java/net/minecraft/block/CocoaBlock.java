@@ -16,16 +16,21 @@ import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
-    private static final IntegerProperty AGE = IntegerProperty.of("age", 0, 2);
+    public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 2);
 
     public CocoaBlock() {
         super(Material.PLANT);
         this.setTicksRandomly(true);
+    }
+
+    @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(FACING, Direction.NORTH).set(AGE, 0);
     }
 
     @Override
@@ -41,10 +46,9 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
     }
 
     public boolean isSupported(World var1, BlockPos var2, BlockState var3) {
-        Direction var4 = (Direction)var3.get(FACING);
-        var2 = var2.offset(var4);
-        Block var5 = var1.getBlockState(var2).getBlock();
-        return var5 == Blocks.LOG && AbstractLogBlock.getLogAxis(var1.getBlockMetadata(var2)) == PlanksBlock__Variant.JUNGLE.getId();
+        var2 = var2.offset((Direction)var3.get(FACING));
+        BlockState var4 = var1.getBlockState(var2);
+        return var4.getBlock() == Blocks.LOG && var4.get(PlanksBlock.VARIANT) == PlanksBlock__Variant.JUNGLE;
     }
 
     @Override
@@ -72,9 +76,9 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
 
     @Override
     public void updateShape(WorldView var1, BlockPos var2) {
-        int var3 = var1.getBlockMetadata(var2);
-        Direction var4 = getFacing(var3);
-        int var5 = getNextGrowthStage(var3);
+        BlockState var3 = var1.getBlockState(var2);
+        Direction var4 = (Direction)var3.get(FACING);
+        int var5 = (Integer)var3.get(AGE);
         int var6 = 4 + var5 * 2;
         int var7 = 5 + var5 * 2;
         float var8 = var6 / 2.0F;
@@ -95,8 +99,8 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
 
     @Override
     public void onPlaced(World var1, BlockPos var2, BlockState var3, LivingEntity var4, ItemStack var5) {
-        int var6 = (MathHelper.floor(var4.yaw * 4.0F / 360.0F + 0.5) & 3) % 4;
-        var1.setBlockState(var2, var3.set(FACING, Direction.byIdHorizontal(var6)), 2);
+        Direction var6 = Direction.byRotation(var4.yaw);
+        var1.setBlockState(var2, var3.set(FACING, var6), 2);
     }
 
     @Override
@@ -105,7 +109,7 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
             var3 = Direction.NORTH;
         }
 
-        return this.defaultState().set(FACING, var3.getOpposite());
+        return this.defaultState().set(FACING, var3.getOpposite()).set(AGE, 0);
     }
 
     @Override
@@ -118,10 +122,6 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
     private void breakCocao(World var1, BlockPos var2, BlockState var3) {
         var1.setBlockState(var2, Blocks.AIR.defaultState(), 3);
         this.dropItems(var1, var2, var3, 0);
-    }
-
-    public static int getNextGrowthStage(int var0) {
-        return (var0 & 12) >> 2;
     }
 
     @Override
@@ -137,15 +137,15 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
         }
     }
 
-    @Override
-    public int getPickItemMetadata(World var1, BlockPos var2) {
-        return DyeColor.BROWN.getMetadata();
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public Item getPickItem(World var1, BlockPos var2) {
         return Items.DYE;
+    }
+
+    @Override
+    public int getPickItemMetadata(World var1, BlockPos var2) {
+        return DyeColor.BROWN.getMetadata();
     }
 
     @Override
@@ -163,15 +163,15 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
         var1.setBlockState(var3, var4.set(AGE, (Integer)var4.get(AGE) + 1), 2);
     }
 
-    @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(FACING, getFacing(var1)).set(AGE, getNextGrowthStage(var1));
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;
+    }
+
+    @Override
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(FACING, Direction.byIdHorizontal(var1)).set(AGE, var1 & 3);
     }
 
     @Override

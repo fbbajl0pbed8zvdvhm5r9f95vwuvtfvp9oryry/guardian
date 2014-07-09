@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import org.lwjgl.opengl.GL11;
+import net.minecraft.client.render.platform.GlStateManager;
 
 @Environment(EnvType.CLIENT)
 class VillagerScreen__PaginationButton extends ButtonWidget {
@@ -19,7 +19,7 @@ class VillagerScreen__PaginationButton extends ButtonWidget {
     public void render(Minecraft var1, int var2, int var3) {
         if (this.visible) {
             var1.getTextureManager().bind(VillagerScreen.m_76028561());
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             boolean var4 = var2 >= this.x && var3 >= this.y && var2 < this.x + this.width && var3 < this.y + this.height;
             int var5 = 0;
             int var6 = 176;

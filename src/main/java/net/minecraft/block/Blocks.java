@@ -149,7 +149,7 @@ public class Blocks {
     public static final Block CARROTS;
     public static final Block POTATOES;
     public static final Block WOODEN_BUTTON;
-    public static final Block SKULL;
+    public static final SkullBlock SKULL;
     public static final Block ANVIL;
     public static final Block TRAPPED_CHEST;
     public static final Block LIGHT_WEIGHTED_PRESSURE_PLATE;
@@ -335,7 +335,7 @@ public class Blocks {
         CARROTS = getOrThrow("carrots");
         POTATOES = getOrThrow("potatoes");
         WOODEN_BUTTON = getOrThrow("wooden_button");
-        SKULL = getOrThrow("skull");
+        SKULL = (SkullBlock)getOrThrow("skull");
         ANVIL = getOrThrow("anvil");
         TRAPPED_CHEST = getOrThrow("trapped_chest");
         LIGHT_WEIGHTED_PRESSURE_PLATE = getOrThrow("light_weighted_pressure_plate");

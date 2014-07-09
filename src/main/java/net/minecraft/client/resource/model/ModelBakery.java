@@ -30,6 +30,7 @@ import net.minecraft.client.render.model.block.BlockElement;
 import net.minecraft.client.render.model.block.BlockElementFace;
 import net.minecraft.client.render.model.block.BlockModel;
 import net.minecraft.client.render.model.block.BlockModelDefinition;
+import net.minecraft.client.render.model.block.BlockModelDefinition__MultiVariant;
 import net.minecraft.client.render.model.block.BlockModelDefinition__Variant;
 import net.minecraft.client.render.model.block.FaceBakery;
 import net.minecraft.client.render.model.block.ItemModelGenerator;
@@ -113,7 +114,14 @@ public class ModelBakery {
 
     private void loadBuiltIn() {
         this.registerVariants(this.modelShaper.getModels().provide().values());
-        this.variants.put(MISSING, new BlockModelDefinition__Variant(MISSING.getVariant(), new Identifier(MISSING.getPath()), ModelRotation.X0_Y0, false));
+        this.variants
+            .put(
+                MISSING,
+                new BlockModelDefinition__MultiVariant(
+                    MISSING.getVariant(),
+                    Lists.newArrayList(new BlockModelDefinition__Variant(new Identifier(MISSING.getPath()), ModelRotation.X0_Y0, false, 1))
+                )
+            );
         Identifier var1 = new Identifier("item_frame");
         BlockModelDefinition var2 = this.loadDefinition(var1);
         this.registerVariant(var2, new ModelIdentifier(var1, "normal"));
@@ -188,14 +196,15 @@ public class ModelBakery {
 
     private void loadBlockModels() {
         for (ModelIdentifier var2 : this.variants.keySet()) {
-            BlockModelDefinition__Variant var3 = (BlockModelDefinition__Variant)this.variants.get(var2);
-            Identifier var4 = var3.getLocation();
-            if (this.blockModels.get(var4) == null) {
-                try {
-                    BlockModel var5 = this.loadBlockModel(var4);
-                    this.blockModels.put(var4, var5);
-                } catch (Exception var6) {
-                    LOGGER.warn("Unable to load block model: '" + var4 + "' for variant: '" + var2 + "'", var6);
+            for (BlockModelDefinition__Variant var4 : ((BlockModelDefinition__MultiVariant)this.variants.get(var2)).getVariants()) {
+                Identifier var5 = var4.getLocation();
+                if (this.blockModels.get(var5) == null) {
+                    try {
+                        BlockModel var6 = this.loadBlockModel(var5);
+                        this.blockModels.put(var5, var6);
+                    } catch (Exception var7) {
+                        LOGGER.warn("Unable to load block model: '" + var5 + "' for variant: '" + var2 + "'", var7);
+                    }
                 }
             }
         }
@@ -316,12 +325,12 @@ public class ModelBakery {
         this.itemVariants
             .put(
                 Item.byBlock(Blocks.RED_FLOWER),
-                Lists.newArrayList("poppy", "orchid", "allium", "houstonia", "red_tulip", "orange_tulip", "white_tulip", "pink_tulip", "daisy")
+                Lists.newArrayList("poppy", "blue_orchid", "allium", "houstonia", "red_tulip", "orange_tulip", "white_tulip", "pink_tulip", "oxeye_daisy")
             );
         this.itemVariants
             .put(
                 Item.byBlock(Blocks.STONE_SLAB),
-                Lists.newArrayList("stone_slab", "sandstone_slab", "cobble_slab", "brick_slab", "stone_brick_slab", "nether_brick_slab", "quartz_slab")
+                Lists.newArrayList("stone_slab", "sandstone_slab", "cobblestone_slab", "brick_slab", "stone_brick_slab", "nether_brick_slab", "quartz_slab")
             );
         this.itemVariants
             .put(
@@ -353,17 +362,17 @@ public class ModelBakery {
                     "cobblestone_monster_egg",
                     "stone_brick_monster_egg",
                     "mossy_brick_monster_egg",
-                    "cracked_monster_egg",
-                    "chiseled_monster_egg"
+                    "cracked_brick_monster_egg",
+                    "chiseled_brick_monster_egg"
                 )
             );
         this.itemVariants
             .put(Item.byBlock(Blocks.STONE_BRICKS), Lists.newArrayList("stonebrick", "mossy_stonebrick", "cracked_stonebrick", "chiseled_stonebrick"));
         this.itemVariants
             .put(Item.byBlock(Blocks.WOODEN_SLAB), Lists.newArrayList("oak_slab", "spruce_slab", "birch_slab", "jungle_slab", "acacia_slab", "dark_oak_slab"));
-        this.itemVariants.put(Item.byBlock(Blocks.COBBLESTONE_WALL), Lists.newArrayList("cobblestone_wall", "cobblestone_wall_mossy"));
+        this.itemVariants.put(Item.byBlock(Blocks.COBBLESTONE_WALL), Lists.newArrayList("cobblestone_wall", "mossy_cobblestone_wall"));
         this.itemVariants.put(Item.byBlock(Blocks.ANVIL), Lists.newArrayList("anvil_intact", "anvil_slightly_damaged", "anvil_very_damaged"));
-        this.itemVariants.put(Item.byBlock(Blocks.QUARTZ_BLOCK), Lists.newArrayList("quartz_block", "quartz_block_chiseled", "quartz_block_column"));
+        this.itemVariants.put(Item.byBlock(Blocks.QUARTZ_BLOCK), Lists.newArrayList("quartz_block", "chiseled_quartz_block", "quartz_column"));
         this.itemVariants
             .put(
                 Item.byBlock(Blocks.STAINED_HARDENED_CLAY),
@@ -410,7 +419,7 @@ public class ModelBakery {
             );
         this.itemVariants.put(Item.byBlock(Blocks.LEAVES2), Lists.newArrayList("acacia_leaves", "dark_oak_leaves"));
         this.itemVariants.put(Item.byBlock(Blocks.LOG2), Lists.newArrayList("acacia_log", "dark_oak_log"));
-        this.itemVariants.put(Item.byBlock(Blocks.PRISMARINE), Lists.newArrayList("prismarine_rough", "prismarine_bricks", "prismarine_dark"));
+        this.itemVariants.put(Item.byBlock(Blocks.PRISMARINE), Lists.newArrayList("prismarine", "prismarine_bricks", "dark_prismarine"));
         this.itemVariants
             .put(
                 Item.byBlock(Blocks.CARPET),
@@ -482,23 +491,34 @@ public class ModelBakery {
 
     private void bakeModels() {
         for (ModelIdentifier var2 : this.variants.keySet()) {
-            BlockModelDefinition__Variant var3 = (BlockModelDefinition__Variant)this.variants.get(var2);
-            BlockModel var4 = (BlockModel)this.blockModels.get(var3.getLocation());
-            if (var4 != null && var4.isComplete()) {
-                this.bakedRegistry.put(var2, this.bake(var4, var3.getRotation(), var3.isUvLocked()));
+            WeightedBakedModel__Builder var3 = new WeightedBakedModel__Builder();
+            int var4 = 0;
+
+            for (BlockModelDefinition__Variant var6 : ((BlockModelDefinition__MultiVariant)this.variants.get(var2)).getVariants()) {
+                BlockModel var7 = (BlockModel)this.blockModels.get(var6.getLocation());
+                if (var7 != null && var7.isComplete()) {
+                    var4++;
+                    var3.add(this.bake(var7, var6.getRotation(), var6.isUvLocked()), var6.getWeight());
+                } else {
+                    LOGGER.warn("Missing model for: " + var2);
+                }
+            }
+
+            if (var4 == 1) {
+                this.bakedRegistry.put(var2, var3.first());
             } else {
-                LOGGER.warn("Missing model for: " + var2);
+                this.bakedRegistry.put(var2, var3.build());
             }
         }
 
-        for (Entry var7 : this.itemModels.entrySet()) {
-            Identifier var8 = (Identifier)var7.getValue();
-            ModelIdentifier var9 = new ModelIdentifier((String)var7.getKey(), "inventory");
-            BlockModel var5 = (BlockModel)this.blockModels.get(var8);
-            if (var5 != null && var5.isComplete()) {
-                this.bakedRegistry.put(var9, this.bake(var5, ModelRotation.X0_Y0, false));
+        for (Entry var9 : this.itemModels.entrySet()) {
+            Identifier var10 = (Identifier)var9.getValue();
+            ModelIdentifier var11 = new ModelIdentifier((String)var9.getKey(), "inventory");
+            BlockModel var12 = (BlockModel)this.blockModels.get(var10);
+            if (var12 != null && var12.isComplete()) {
+                this.bakedRegistry.put(var11, this.bake(var12, ModelRotation.X0_Y0, false));
             } else {
-                LOGGER.warn("Missing model for: " + var8);
+                LOGGER.warn("Missing model for: " + var10);
             }
         }
     }
@@ -509,12 +529,15 @@ public class ModelBakery {
         Collections.sort(var2, new ModelBakery__39621667(this));
 
         for (ModelIdentifier var4 : var2) {
-            BlockModelDefinition__Variant var5 = (BlockModelDefinition__Variant)this.variants.get(var4);
-            BlockModel var6 = (BlockModel)this.blockModels.get(var5.getLocation());
-            if (var6 == null) {
-                LOGGER.warn("Missing model for: " + var4);
-            } else {
-                var1.addAll(this.getTextures(var6));
+            BlockModelDefinition__MultiVariant var5 = (BlockModelDefinition__MultiVariant)this.variants.get(var4);
+
+            for (BlockModelDefinition__Variant var7 : var5.getVariants()) {
+                BlockModel var8 = (BlockModel)this.blockModels.get(var7.getLocation());
+                if (var8 == null) {
+                    LOGGER.warn("Missing model for: " + var4);
+                } else {
+                    var1.addAll(this.getTextures(var8));
+                }
             }
         }
 
@@ -524,7 +547,7 @@ public class ModelBakery {
 
     private BakedModel bake(BlockModel var1, ModelRotation var2, boolean var3) {
         TextureAtlasSprite var4 = (TextureAtlasSprite)this.sprites.get(new Identifier(var1.getTexture("particle")));
-        BakedModel__Builder var5 = new BakedModel__Builder(var1).particleIcon(var4);
+        BasicBakedModel__Builder var5 = new BasicBakedModel__Builder(var1).particleIcon(var4);
 
         for (BlockElement var7 : var1.getElements()) {
             for (Direction var9 : var7.faces.keySet()) {

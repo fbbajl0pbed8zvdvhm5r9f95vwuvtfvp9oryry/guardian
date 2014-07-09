@@ -494,7 +494,7 @@ public abstract class Biome {
                     } else if (var11 > 0) {
                         var11--;
                         var3.set(var14, var15, var13, var10);
-                        if (var11 == 0 && var10 == Blocks.SAND) {
+                        if (var11 == 0 && var10.getBlock() == Blocks.SAND) {
                             var11 = var2.nextInt(4) + Math.max(0, var15 - 63);
                             var10 = Blocks.SANDSTONE.defaultState();
                         }

@@ -24,6 +24,18 @@ public abstract class StoneSlabBlock extends SlabBlock {
     }
 
     @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        if (this.isDouble()) {
+            var1 = var1.set(SEAMLESS, false);
+        } else {
+            var1 = var1.set(HALF, SlabBlock__Half.BOTTOM);
+        }
+
+        return var1.set(VARIANT, StoneSlabBlock__Variant.STONE);
+    }
+
+    @Override
     public Item getDropItem(BlockState var1, Random var2, int var3) {
         return Item.byBlock(Blocks.STONE_SLAB);
     }

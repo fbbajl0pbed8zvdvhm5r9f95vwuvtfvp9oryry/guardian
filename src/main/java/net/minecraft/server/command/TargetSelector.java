@@ -57,146 +57,151 @@ public class TargetSelector {
 
     public static List select(CommandSource var0, String var1, Class var2) {
         Matcher var3 = TARGET_SELECTOR_PATTERN.matcher(var1);
-        if (!var3.matches()) {
-            return Collections.emptyList();
-        }
+        if (var3.matches() && var0.canUseCommand(1, "@")) {
+            Map var4 = parseArgs(var3.group(2));
+            String var5 = var3.group(1);
+            BlockPos var6 = parsePos(var4, var0.getCommandSourceBlockPos());
+            int var7 = parseInt(var4, "rm", -1);
+            int var8 = parseInt(var4, "r", -1);
+            int var9 = parseInt(var4, "dx", -1);
+            int var10 = parseInt(var4, "dy", -1);
+            int var11 = parseInt(var4, "dz", -1);
+            int var12 = parseInt(var4, "c", !var5.equals("a") && !var5.equals("e") ? 1 : 0);
+            int var13 = parseInt(var4, "m", WorldSettings__GameMode.NOT_SET.getId());
+            int var14 = parseInt(var4, "lm", -1);
+            int var15 = parseInt(var4, "l", -1);
+            Map var16 = parseScoreboardScores(var4);
+            String var17 = getArg(var4, "type");
+            String var18 = getArg(var4, "name");
+            String var19 = getArg(var4, "team");
+            boolean var20 = var18 != null && var18.startsWith("!");
+            boolean var21 = var19 != null && var19.startsWith("!");
+            boolean var22 = var17 != null && var17.startsWith("!");
+            if (var20) {
+                var18 = var18.substring(1);
+            }
 
-        Map var4 = parseArgs(var3.group(2));
-        String var5 = var3.group(1);
-        BlockPos var6 = parsePos(var4, var0.getCommandSourceBlockPos());
-        int var7 = parseInt(var4, "rm", -1);
-        int var8 = parseInt(var4, "r", -1);
-        int var9 = parseInt(var4, "dx", -1);
-        int var10 = parseInt(var4, "dy", -1);
-        int var11 = parseInt(var4, "dz", -1);
-        int var12 = parseInt(var4, "c", !var5.equals("a") && !var5.equals("e") ? 1 : 0);
-        int var13 = parseInt(var4, "m", WorldSettings__GameMode.NOT_SET.getId());
-        int var14 = parseInt(var4, "lm", -1);
-        int var15 = parseInt(var4, "l", -1);
-        Map var16 = parseScoreboardScores(var4);
-        String var17 = getArg(var4, "type");
-        String var18 = getArg(var4, "name");
-        String var19 = getArg(var4, "team");
-        boolean var20 = var18 != null && var18.startsWith("!");
-        boolean var21 = var19 != null && var19.startsWith("!");
-        boolean var22 = var17 != null && var17.startsWith("!");
-        if (var20) {
-            var18 = var18.substring(1);
-        }
+            if (var21) {
+                var19 = var19.substring(1);
+            }
 
-        if (var21) {
-            var19 = var19.substring(1);
-        }
+            if (var22) {
+                var17 = var17.substring(1);
+            }
 
-        if (var22) {
-            var17 = var17.substring(1);
-        }
+            String var23 = var18;
+            String var24 = var19;
+            String var25 = var17;
+            ArrayList var26 = Lists.newArrayList();
+            if (hasPosArg(var4)) {
+                var26.add(var0.getCommandSourceWorld());
+            } else {
+                Collections.addAll(var26, MinecraftServer.getInstance().worlds);
+            }
 
-        String var23 = var18;
-        String var24 = var19;
-        String var25 = var17;
-        ArrayList var26 = Lists.newArrayList();
-        if (hasPosArg(var4)) {
-            var26.add(var0.getCommandSourceWorld());
-        } else {
-            Collections.addAll(var26, MinecraftServer.getInstance().worlds);
-        }
+            List var27 = Lists.newArrayList();
 
-        List var27 = Lists.newArrayList();
+            for (World var29 : var26) {
+                if (var29 != null) {
+                    ArrayList var30 = Lists.newArrayList();
+                    if (var17 != null && var5.equals("e")) {
+                        var30.add(new TargetSelector__42505900(var25, var22));
+                    } else if (!var5.equals("e")) {
+                        var30.add(new TargetSelector__83005974());
+                    }
 
-        for (World var29 : var26) {
-            if (var29 != null) {
-                ArrayList var30 = Lists.newArrayList();
-                if (var17 != null && var5.equals("e")) {
-                    var30.add(new TargetSelector__42505900(var25, var22));
-                } else if (!var5.equals("e")) {
-                    var30.add(new TargetSelector__83005974());
-                }
+                    if (var14 > -1 || var15 > -1) {
+                        var30.add(new TargetSelector__20541687(var14, var15));
+                    }
 
-                if (var14 > -1 || var15 > -1) {
-                    var30.add(new TargetSelector__20541687(var14, var15));
-                }
+                    if (var13 != WorldSettings__GameMode.NOT_SET.getId()) {
+                        var30.add(new TargetSelector__72940618(var13));
+                    }
 
-                if (var13 != WorldSettings__GameMode.NOT_SET.getId()) {
-                    var30.add(new TargetSelector__72940618(var13));
-                }
+                    if (var19 != null) {
+                        var30.add(new TargetSelector__85981806(var24, var21));
+                    }
 
-                if (var19 != null) {
-                    var30.add(new TargetSelector__85981806(var24, var21));
-                }
+                    if (var16 != null && var16.size() > 0) {
+                        var30.add(new TargetSelector__73882396(var16));
+                    }
 
-                if (var16 != null && var16.size() > 0) {
-                    var30.add(new TargetSelector__73882396(var16));
-                }
+                    if (var18 != null) {
+                        var30.add(new TargetSelector__03565308(var23, var20));
+                    }
 
-                if (var18 != null) {
-                    var30.add(new TargetSelector__03565308(var23, var20));
-                }
+                    if (var6 != null && (var7 >= 0 || var8 >= 0)) {
+                        int var31 = var7 * var7;
+                        int var32 = var8 * var8;
+                        var30.add(new TargetSelector__03332067(var6, var7, var31, var8, var32));
+                    }
 
-                if (var6 != null && (var7 >= 0 || var8 >= 0)) {
-                    int var31 = var7 * var7;
-                    int var32 = var8 * var8;
-                    var30.add(new TargetSelector__03332067(var6, var7, var31, var8, var32));
-                }
+                    if (var4.containsKey("rym") || var4.containsKey("ry")) {
+                        int var35 = wrapDegrees(parseInt(var4, "rym", 0));
+                        int var38 = wrapDegrees(parseInt(var4, "ry", 359));
+                        var30.add(new TargetSelector__81168456(var35, var38));
+                    }
 
-                if (var4.containsKey("rym") || var4.containsKey("ry")) {
-                    int var35 = wrapDegrees(parseInt(var4, "rym", 0));
-                    int var38 = wrapDegrees(parseInt(var4, "ry", 359));
-                    var30.add(new TargetSelector__81168456(var35, var38));
-                }
+                    if (var4.containsKey("rxm") || var4.containsKey("rx")) {
+                        int var36 = wrapDegrees(parseInt(var4, "rxm", 0));
+                        int var39 = wrapDegrees(parseInt(var4, "rx", 359));
+                        var30.add(new TargetSelector__72163334(var36, var39));
+                    }
 
-                if (var4.containsKey("rxm") || var4.containsKey("rx")) {
-                    int var36 = wrapDegrees(parseInt(var4, "rxm", 0));
-                    int var39 = wrapDegrees(parseInt(var4, "rx", 359));
-                    var30.add(new TargetSelector__72163334(var36, var39));
-                }
-
-                Predicate var37 = Predicates.and(var30);
-                Predicate var40 = Predicates.and(EntityFilter.ALIVE, var37);
-                if (var6 != null) {
-                    if (var9 >= 0 || var10 >= 0 || var11 >= 0) {
-                        Box var41 = new Box(var6.getX(), var6.getY(), var6.getZ(), var6.getX() + var9 + 1, var6.getY() + var10 + 1, var6.getZ() + var11 + 1);
-                        var27.addAll(var29.getEntitiesOfType(var2, var41, var40));
-                    } else if (var8 >= 0) {
-                        Box var33 = new Box(
-                            var6.getX() - var8, var6.getY() - var8, var6.getZ() - var8, var6.getX() + var8 + 1, var6.getY() + var8 + 1, var6.getZ() + var8 + 1
-                        );
-                        var27.addAll(var29.getEntitiesOfType(var2, var33, var40));
+                    Predicate var37 = Predicates.and(var30);
+                    Predicate var40 = Predicates.and(EntityFilter.ALIVE, var37);
+                    if (var6 != null) {
+                        if (var9 >= 0 || var10 >= 0 || var11 >= 0) {
+                            Box var41 = new Box(var6.getX(), var6.getY(), var6.getZ(), var6.getX() + var9 + 1, var6.getY() + var10 + 1, var6.getZ() + var11 + 1);
+                            var27.addAll(var29.getEntitiesOfType(var2, var41, var40));
+                        } else if (var8 >= 0) {
+                            Box var33 = new Box(
+                                var6.getX() - var8,
+                                var6.getY() - var8,
+                                var6.getZ() - var8,
+                                var6.getX() + var8 + 1,
+                                var6.getY() + var8 + 1,
+                                var6.getZ() + var8 + 1
+                            );
+                            var27.addAll(var29.getEntitiesOfType(var2, var33, var40));
+                        } else if (var5.equals("a")) {
+                            var27.addAll(var29.getPlayers(var2, var37));
+                        } else {
+                            var27.addAll(var29.getEntities(var2, var40));
+                        }
                     } else if (var5.equals("a")) {
                         var27.addAll(var29.getPlayers(var2, var37));
                     } else {
                         var27.addAll(var29.getEntities(var2, var40));
                     }
-                } else if (var5.equals("a")) {
-                    var27.addAll(var29.getPlayers(var2, var37));
-                } else {
-                    var27.addAll(var29.getEntities(var2, var40));
                 }
             }
-        }
 
-        if (!var5.equals("p") && !var5.equals("a") && !var5.equals("e")) {
-            if (var5.equals("r")) {
-                Collections.shuffle(var27);
-            }
-        } else if (var6 != null) {
-            Collections.sort(var27, new TargetSelector__83391232(var6));
-        }
-
-        Entity var34 = var0.asEntity();
-        if (var34 != null && var2.isAssignableFrom(var34.getClass()) && var12 == 1 && var27.contains(var34)) {
-            var27 = Lists.newArrayList(var34);
-        }
-
-        if (var12 != 0) {
-            if (var12 < 0) {
-                Collections.reverse(var27);
+            if (!var5.equals("p") && !var5.equals("a") && !var5.equals("e")) {
+                if (var5.equals("r")) {
+                    Collections.shuffle(var27);
+                }
+            } else if (var6 != null) {
+                Collections.sort(var27, new TargetSelector__83391232(var6));
             }
 
-            var27 = var27.subList(0, Math.min(Math.abs(var12), var27.size()));
-        }
+            Entity var34 = var0.asEntity();
+            if (var34 != null && var2.isAssignableFrom(var34.getClass()) && var12 == 1 && var27.contains(var34)) {
+                var27 = Lists.newArrayList(var34);
+            }
 
-        return var27;
+            if (var12 != 0) {
+                if (var12 < 0) {
+                    Collections.reverse(var27);
+                }
+
+                var27 = var27.subList(0, Math.min(Math.abs(var12), var27.size()));
+            }
+
+            return var27;
+        } else {
+            return Collections.emptyList();
+        }
     }
 
     public static int wrapDegrees(int var0) {

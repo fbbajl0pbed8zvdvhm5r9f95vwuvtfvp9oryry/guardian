@@ -4,7 +4,9 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.MemoryTracker;
+import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.Tesselator;
 import org.lwjgl.opengl.GL11;
 
@@ -98,50 +100,50 @@ public class ModelPart {
                     this.compile(var1);
                 }
 
-                GL11.glTranslatef(this.translateX, this.translateY, this.translateZ);
+                GlStateManager.translatef(this.translateX, this.translateY, this.translateZ);
                 if (this.rotationX != 0.0F || this.rotationY != 0.0F || this.rotationZ != 0.0F) {
-                    GL11.glPushMatrix();
-                    GL11.glTranslatef(this.x * var1, this.y * var1, this.z * var1);
+                    GlStateManager.pushMatrix();
+                    GlStateManager.translatef(this.x * var1, this.y * var1, this.z * var1);
                     if (this.rotationZ != 0.0F) {
-                        GL11.glRotatef(this.rotationZ * (180.0F / (float)Math.PI), 0.0F, 0.0F, 1.0F);
+                        GlStateManager.rotatef(this.rotationZ * (180.0F / (float)Math.PI), 0.0F, 0.0F, 1.0F);
                     }
 
                     if (this.rotationY != 0.0F) {
-                        GL11.glRotatef(this.rotationY * (180.0F / (float)Math.PI), 0.0F, 1.0F, 0.0F);
+                        GlStateManager.rotatef(this.rotationY * (180.0F / (float)Math.PI), 0.0F, 1.0F, 0.0F);
                     }
 
                     if (this.rotationX != 0.0F) {
-                        GL11.glRotatef(this.rotationX * (180.0F / (float)Math.PI), 1.0F, 0.0F, 0.0F);
+                        GlStateManager.rotatef(this.rotationX * (180.0F / (float)Math.PI), 1.0F, 0.0F, 0.0F);
                     }
 
-                    GL11.glCallList(this.glList);
+                    GlStateManager.callList(this.glList);
                     if (this.children != null) {
                         for (int var4 = 0; var4 < this.children.size(); var4++) {
                             ((ModelPart)this.children.get(var4)).render(var1);
                         }
                     }
 
-                    GL11.glPopMatrix();
+                    GlStateManager.popMatrix();
                 } else if (this.x == 0.0F && this.y == 0.0F && this.z == 0.0F) {
-                    GL11.glCallList(this.glList);
+                    GlStateManager.callList(this.glList);
                     if (this.children != null) {
                         for (int var3 = 0; var3 < this.children.size(); var3++) {
                             ((ModelPart)this.children.get(var3)).render(var1);
                         }
                     }
                 } else {
-                    GL11.glTranslatef(this.x * var1, this.y * var1, this.z * var1);
-                    GL11.glCallList(this.glList);
+                    GlStateManager.translatef(this.x * var1, this.y * var1, this.z * var1);
+                    GlStateManager.callList(this.glList);
                     if (this.children != null) {
                         for (int var2 = 0; var2 < this.children.size(); var2++) {
                             ((ModelPart)this.children.get(var2)).render(var1);
                         }
                     }
 
-                    GL11.glTranslatef(-this.x * var1, -this.y * var1, -this.z * var1);
+                    GlStateManager.translatef(-this.x * var1, -this.y * var1, -this.z * var1);
                 }
 
-                GL11.glTranslatef(-this.translateX, -this.translateY, -this.translateZ);
+                GlStateManager.translatef(-this.translateX, -this.translateY, -this.translateZ);
             }
         }
     }
@@ -153,22 +155,22 @@ public class ModelPart {
                     this.compile(var1);
                 }
 
-                GL11.glPushMatrix();
-                GL11.glTranslatef(this.x * var1, this.y * var1, this.z * var1);
+                GlStateManager.pushMatrix();
+                GlStateManager.translatef(this.x * var1, this.y * var1, this.z * var1);
                 if (this.rotationY != 0.0F) {
-                    GL11.glRotatef(this.rotationY * (180.0F / (float)Math.PI), 0.0F, 1.0F, 0.0F);
+                    GlStateManager.rotatef(this.rotationY * (180.0F / (float)Math.PI), 0.0F, 1.0F, 0.0F);
                 }
 
                 if (this.rotationX != 0.0F) {
-                    GL11.glRotatef(this.rotationX * (180.0F / (float)Math.PI), 1.0F, 0.0F, 0.0F);
+                    GlStateManager.rotatef(this.rotationX * (180.0F / (float)Math.PI), 1.0F, 0.0F, 0.0F);
                 }
 
                 if (this.rotationZ != 0.0F) {
-                    GL11.glRotatef(this.rotationZ * (180.0F / (float)Math.PI), 0.0F, 0.0F, 1.0F);
+                    GlStateManager.rotatef(this.rotationZ * (180.0F / (float)Math.PI), 0.0F, 0.0F, 1.0F);
                 }
 
-                GL11.glCallList(this.glList);
-                GL11.glPopMatrix();
+                GlStateManager.callList(this.glList);
+                GlStateManager.popMatrix();
             }
         }
     }
@@ -181,20 +183,20 @@ public class ModelPart {
                 }
 
                 if (this.rotationX != 0.0F || this.rotationY != 0.0F || this.rotationZ != 0.0F) {
-                    GL11.glTranslatef(this.x * var1, this.y * var1, this.z * var1);
+                    GlStateManager.translatef(this.x * var1, this.y * var1, this.z * var1);
                     if (this.rotationZ != 0.0F) {
-                        GL11.glRotatef(this.rotationZ * (180.0F / (float)Math.PI), 0.0F, 0.0F, 1.0F);
+                        GlStateManager.rotatef(this.rotationZ * (180.0F / (float)Math.PI), 0.0F, 0.0F, 1.0F);
                     }
 
                     if (this.rotationY != 0.0F) {
-                        GL11.glRotatef(this.rotationY * (180.0F / (float)Math.PI), 0.0F, 1.0F, 0.0F);
+                        GlStateManager.rotatef(this.rotationY * (180.0F / (float)Math.PI), 0.0F, 1.0F, 0.0F);
                     }
 
                     if (this.rotationX != 0.0F) {
-                        GL11.glRotatef(this.rotationX * (180.0F / (float)Math.PI), 1.0F, 0.0F, 0.0F);
+                        GlStateManager.rotatef(this.rotationX * (180.0F / (float)Math.PI), 1.0F, 0.0F, 0.0F);
                     }
                 } else if (this.x != 0.0F || this.y != 0.0F || this.z != 0.0F) {
-                    GL11.glTranslatef(this.x * var1, this.y * var1, this.z * var1);
+                    GlStateManager.translatef(this.x * var1, this.y * var1, this.z * var1);
                 }
             }
         }
@@ -203,7 +205,7 @@ public class ModelPart {
     private void compile(float var1) {
         this.glList = MemoryTracker.getLists(1);
         GL11.glNewList(this.glList, 4864);
-        Tesselator var2 = Tesselator.getInstance();
+        BufferBuilder var2 = Tesselator.getInstance().getBuffer();
 
         for (int var3 = 0; var3 < this.boxes.size(); var3++) {
             ((Box)this.boxes.get(var3)).compile(var2, var1);

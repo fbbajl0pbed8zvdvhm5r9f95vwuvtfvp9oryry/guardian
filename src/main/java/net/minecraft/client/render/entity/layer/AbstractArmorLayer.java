@@ -11,7 +11,6 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractArmorLayer implements EntityRenderLayer {
@@ -60,14 +59,14 @@ public abstract class AbstractArmorLayer implements EntityRenderLayer {
                     float var15 = (var14 >> 16 & 0xFF) / 255.0F;
                     float var16 = (var14 >> 8 & 0xFF) / 255.0F;
                     float var17 = (var14 & 0xFF) / 255.0F;
-                    GL11.glColor4f(this.red * var15, this.green * var16, this.blue * var17, this.alpha);
+                    GlStateManager.color4f(this.red * var15, this.green * var16, this.blue * var17, this.alpha);
                     var12.render(var1, var2, var3, var5, var6, var7, var8);
                     this.parent.bindTexture(this.getArmorTexture(var11, var13, "overlay"));
                 case CHAIN:
                 case IRON:
                 case GOLD:
                 case DIAMOND:
-                    GL11.glColor4f(this.red, this.green, this.blue, this.alpha);
+                    GlStateManager.color4f(this.red, this.green, this.blue, this.alpha);
                     var12.render(var1, var2, var3, var5, var6, var7, var8);
                 default:
                     if (!this.hasColor && var10.hasEnchantments()) {
@@ -96,26 +95,26 @@ public abstract class AbstractArmorLayer implements EntityRenderLayer {
         GlStateManager.depthFunc(514);
         GlStateManager.depthMask(false);
         float var11 = 0.5F;
-        GL11.glColor4f(var11, var11, var11, 1.0F);
+        GlStateManager.color4f(var11, var11, var11, 1.0F);
 
         for (int var12 = 0; var12 < 2; var12++) {
             GlStateManager.disableLighting();
             GlStateManager.blendFunc(768, 1);
             float var13 = 0.76F;
-            GL11.glColor4f(0.5F * var13, 0.25F * var13, 0.8F * var13, 1.0F);
-            GL11.glMatrixMode(5890);
-            GL11.glLoadIdentity();
+            GlStateManager.color4f(0.5F * var13, 0.25F * var13, 0.8F * var13, 1.0F);
+            GlStateManager.matrixMode(5890);
+            GlStateManager.loadIdentity();
             float var14 = 0.33333334F;
-            GL11.glScalef(var14, var14, var14);
-            GL11.glRotatef(30.0F - var12 * 60.0F, 0.0F, 0.0F, 1.0F);
-            GL11.glTranslatef(0.0F, var10 * (0.001F + var12 * 0.003F) * 20.0F, 0.0F);
-            GL11.glMatrixMode(5888);
+            GlStateManager.scalef(var14, var14, var14);
+            GlStateManager.rotatef(30.0F - var12 * 60.0F, 0.0F, 0.0F, 1.0F);
+            GlStateManager.translatef(0.0F, var10 * (0.001F + var12 * 0.003F) * 20.0F, 0.0F);
+            GlStateManager.matrixMode(5888);
             var2.render(var1, var3, var4, var6, var7, var8, var9);
         }
 
-        GL11.glMatrixMode(5890);
-        GL11.glLoadIdentity();
-        GL11.glMatrixMode(5888);
+        GlStateManager.matrixMode(5890);
+        GlStateManager.loadIdentity();
+        GlStateManager.matrixMode(5888);
         GlStateManager.enableLighting();
         GlStateManager.depthMask(true);
         GlStateManager.depthFunc(515);

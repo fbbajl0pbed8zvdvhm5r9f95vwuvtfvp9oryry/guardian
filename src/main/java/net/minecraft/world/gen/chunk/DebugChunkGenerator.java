@@ -25,11 +25,6 @@ public class DebugChunkGenerator implements ChunkSource {
     }
 
     @Override
-    public WorldChunk loadChunk(int var1, int var2) {
-        return this.getChunk(var1, var2);
-    }
-
-    @Override
     public WorldChunk getChunk(int var1, int var2) {
         BlockStateStorage var3 = new BlockStateStorage();
 
@@ -139,7 +134,7 @@ public class DebugChunkGenerator implements ChunkSource {
 
     static {
         for (Block var1 : Block.REGISTRY) {
-            BLOCK_STATES.addAll(var1.stateDefinition().all().values());
+            BLOCK_STATES.addAll(var1.stateDefinition().all());
         }
 
         GRID_LENGTH = MathHelper.ceil(MathHelper.sqrt(BLOCK_STATES.size()));

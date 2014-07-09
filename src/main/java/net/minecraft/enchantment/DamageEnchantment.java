@@ -7,6 +7,7 @@ import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.item.AxeItem;
 import net.minecraft.item.ItemStack;
+import net.minecraft.resource.Identifier;
 
 public class DamageEnchantment extends Enchantment {
     private static final String[] TARGET_NAMES = new String[]{"all", "undead", "arthropods"};
@@ -15,9 +16,9 @@ public class DamageEnchantment extends Enchantment {
     private static final int[] MAX_XP = new int[]{20, 20, 20};
     public final int target;
 
-    public DamageEnchantment(int var1, int var2, int var3) {
-        super(var1, var2, EnchantmentCategory.WEAPON);
-        this.target = var3;
+    public DamageEnchantment(int var1, Identifier var2, int var3, int var4) {
+        super(var1, var2, var3, EnchantmentCategory.WEAPON);
+        this.target = var4;
     }
 
     @Override

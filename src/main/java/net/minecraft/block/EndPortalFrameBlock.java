@@ -25,6 +25,12 @@ public class EndPortalFrameBlock extends Block {
     }
 
     @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(FACING, Direction.NORTH).set(EYE, false);
+    }
+
+    @Override
     public boolean isSolidRender() {
         return false;
     }
@@ -38,8 +44,7 @@ public class EndPortalFrameBlock extends Block {
     public void addCollisions(World var1, BlockPos var2, BlockState var3, Box var4, List var5, Entity var6) {
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.8125F, 1.0F);
         super.addCollisions(var1, var2, var3, var4, var5, var6);
-        int var7 = var1.getBlockMetadata(var2);
-        if (hasEye(var7)) {
+        if ((Boolean)var1.getBlockState(var2).get(EYE)) {
             this.setShape(0.3125F, 0.8125F, 0.3125F, 0.6875F, 1.0F, 0.6875F);
             super.addCollisions(var1, var2, var3, var4, var5, var6);
         }
@@ -58,7 +63,7 @@ public class EndPortalFrameBlock extends Block {
 
     @Override
     public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        return this.defaultState().set(FACING, var8.getHorizontalFacing().getOpposite());
+        return this.defaultState().set(FACING, var8.getHorizontalFacing().getOpposite()).set(EYE, false);
     }
 
     @Override
@@ -68,8 +73,7 @@ public class EndPortalFrameBlock extends Block {
 
     @Override
     public int getAnalogSignal(World var1, BlockPos var2) {
-        int var3 = var1.getBlockMetadata(var2);
-        return hasEye(var3) ? 15 : 0;
+        return var1.getBlockState(var2).get(EYE) ? 15 : 0;
     }
 
     @Override

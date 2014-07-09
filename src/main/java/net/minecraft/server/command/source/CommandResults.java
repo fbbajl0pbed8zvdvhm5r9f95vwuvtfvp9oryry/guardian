@@ -69,5 +69,10 @@ public class CommandResults {
             var1.put("CommandStats", var2);
         }
     }
+
+    public static void updateSourceAndObjective(CommandResults var0, CommandResults__Type var1, String var2, String var3) {
+        var0.lastSourceByType[var1.getId()] = var2;
+        var0.lastObjectiveByType[var1.getId()] = var3;
+    }
 }
 

@@ -11,6 +11,7 @@ import javax.crypto.SecretKey;
 import net.minecraft.network.Connection;
 import net.minecraft.network.packet.c2s.login.HelloC2SPacket;
 import net.minecraft.network.packet.c2s.login.KeyC2SPacket;
+import net.minecraft.network.packet.s2c.login.CompressionThresholdS2CPacket;
 import net.minecraft.network.packet.s2c.login.HelloS2CPacket;
 import net.minecraft.network.packet.s2c.login.LoginFailS2CPacket;
 import net.minecraft.network.packet.s2c.login.LoginSuccessS2CPacket;
@@ -73,6 +74,11 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler, Tick
             this.disconnect(var1);
         } else {
             this.stage = ServerLoginNetworkHandler__Stage.ACCEPTED;
+            if (this.server.getNetworkCompressionThreshold() >= 0) {
+                this.connection
+                    .send(new CompressionThresholdS2CPacket(this.server.getNetworkCompressionThreshold()), new ServerLoginNetworkHandler__99845901(this));
+            }
+
             this.connection.send(new LoginSuccessS2CPacket(this.profile));
             this.server.getPlayerManager().onLogin(this.connection, this.server.getPlayerManager().createForLogin(this.profile));
         }

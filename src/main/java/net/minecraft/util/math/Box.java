@@ -12,15 +12,6 @@ public class Box {
     public final double maxY;
     public final double maxZ;
 
-    public Box(Box var1) {
-        this.minX = var1.minX;
-        this.minY = var1.minY;
-        this.minZ = var1.minZ;
-        this.maxX = var1.maxX;
-        this.maxY = var1.maxY;
-        this.maxZ = var1.maxZ;
-    }
-
     public Box(double var1, double var3, double var5, double var7, double var9, double var11) {
         this.minX = var1;
         this.minY = var3;
@@ -28,6 +19,16 @@ public class Box {
         this.maxX = var7;
         this.maxY = var9;
         this.maxZ = var11;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Box(BlockPos var1, BlockPos var2) {
+        this.minX = var1.getX();
+        this.minY = var1.getY();
+        this.minZ = var1.getZ();
+        this.maxX = var2.getX();
+        this.maxY = var2.getY();
+        this.maxZ = var2.getZ();
     }
 
     public Box expanded(double var1, double var3, double var5) {
@@ -78,6 +79,10 @@ public class Box {
         return new Box(var2, var4, var6, var8, var10, var12);
     }
 
+    public Box moved(double var1, double var3, double var5) {
+        return new Box(this.minX + var1, this.minY + var3, this.minZ + var5, this.maxX + var1, this.maxY + var3, this.maxZ + var5);
+    }
+
     @Environment(EnvType.CLIENT)
     public static Box of(double var0, double var2, double var4, double var6, double var8, double var10) {
         double var12 = Math.min(var0, var6);
@@ -87,10 +92,6 @@ public class Box {
         double var20 = Math.max(var2, var8);
         double var22 = Math.max(var4, var10);
         return new Box(var12, var14, var16, var18, var20, var22);
-    }
-
-    public Box moved(double var1, double var3, double var5) {
-        return new Box(this.minX + var1, this.minY + var3, this.minZ + var5, this.maxX + var1, this.maxY + var3, this.maxZ + var5);
     }
 
     public double intersectX(Box var1, double var2) {

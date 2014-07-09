@@ -1,6 +1,8 @@
 package net.minecraft.item;
 
 import net.minecraft.block.Blocks;
+import net.minecraft.block.StandingSignBlock;
+import net.minecraft.block.WallSignBlock;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
@@ -39,9 +41,9 @@ public class SignItem extends Item {
 
         if (var5 == Direction.UP) {
             int var9 = MathHelper.floor((var2.yaw + 180.0F) * 16.0F / 360.0F + 0.5) & 15;
-            var3.setBlockWithMetadata(var4, Blocks.STANDING_SIGN, var9, 3);
+            var3.setBlockState(var4, Blocks.STANDING_SIGN.defaultState().set(StandingSignBlock.ROTATION, var9), 3);
         } else {
-            var3.setBlockWithMetadata(var4, Blocks.WALL_SIGN, var5.getId(), 3);
+            var3.setBlockState(var4, Blocks.WALL_SIGN.defaultState().set(WallSignBlock.FACING, var5), 3);
         }
 
         var1.size--;

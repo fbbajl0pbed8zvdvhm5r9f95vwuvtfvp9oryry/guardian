@@ -32,6 +32,12 @@ public class PumpkinBlock extends HorizontalFacingBlock {
     }
 
     @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(FACING, Direction.NORTH);
+    }
+
+    @Override
     public void onAdded(World var1, BlockPos var2, BlockState var3) {
         super.onAdded(var1, var2, var3);
         this.trySpawnGolem(var1, var2);
@@ -117,40 +123,12 @@ public class PumpkinBlock extends HorizontalFacingBlock {
 
     @Override
     public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(FACING, getFacing(var1));
+        return this.defaultState().set(FACING, Direction.byIdHorizontal(var1));
     }
 
     @Override
     public int getMetadataFromState(BlockState var1) {
-        return getMetadata((Direction)var1.get(FACING));
-    }
-
-    public static Direction getFacing(int var0) {
-        switch (var0 & 3) {
-            case 0:
-                return Direction.SOUTH;
-            case 1:
-            default:
-                return Direction.WEST;
-            case 2:
-                return Direction.NORTH;
-            case 3:
-                return Direction.EAST;
-        }
-    }
-
-    public static int getMetadata(Direction var0) {
-        switch (var0) {
-            case NORTH:
-                return 2;
-            case EAST:
-                return 3;
-            case SOUTH:
-                return 0;
-            case WEST:
-            default:
-                return 1;
-        }
+        return ((Direction)var1.get(FACING)).getIdHorizontal();
     }
 
     @Override

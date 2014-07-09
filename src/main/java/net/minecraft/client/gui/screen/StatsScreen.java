@@ -8,6 +8,7 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
+import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.item.Item;
@@ -15,7 +16,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket__Status;
 import net.minecraft.stat.PlayerStats;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class StatsScreen extends Screen implements StatsListener {
@@ -149,18 +149,19 @@ public class StatsScreen extends Screen implements StatsListener {
     }
 
     private void renderSlot(int var1, int var2, int var3, int var4) {
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(STATS_ICONS_LOCATION);
         float var5 = 0.0078125F;
         float var6 = 0.0078125F;
         byte var7 = 18;
         byte var8 = 18;
         Tesselator var9 = Tesselator.getInstance();
-        var9.begin();
-        var9.vertex(var1 + 0, var2 + 18, this.drawOffset, (var3 + 0) * 0.0078125F, (var4 + 18) * 0.0078125F);
-        var9.vertex(var1 + 18, var2 + 18, this.drawOffset, (var3 + 18) * 0.0078125F, (var4 + 18) * 0.0078125F);
-        var9.vertex(var1 + 18, var2 + 0, this.drawOffset, (var3 + 18) * 0.0078125F, (var4 + 0) * 0.0078125F);
-        var9.vertex(var1 + 0, var2 + 0, this.drawOffset, (var3 + 0) * 0.0078125F, (var4 + 0) * 0.0078125F);
+        BufferBuilder var10 = var9.getBuffer();
+        var10.begin();
+        var10.vertex(var1 + 0, var2 + 18, this.drawOffset, (var3 + 0) * 0.0078125F, (var4 + 18) * 0.0078125F);
+        var10.vertex(var1 + 18, var2 + 18, this.drawOffset, (var3 + 18) * 0.0078125F, (var4 + 18) * 0.0078125F);
+        var10.vertex(var1 + 18, var2 + 0, this.drawOffset, (var3 + 18) * 0.0078125F, (var4 + 0) * 0.0078125F);
+        var10.vertex(var1 + 0, var2 + 0, this.drawOffset, (var3 + 0) * 0.0078125F, (var4 + 0) * 0.0078125F);
         var9.end();
     }
 }

@@ -2,7 +2,7 @@ package net.minecraft.block;
 
 import net.minecraft.util.StringSerializable;
 
-enum DoorBlock__Hinge implements StringSerializable {
+public enum DoorBlock__Hinge implements StringSerializable {
     LEFT,
     RIGHT;
 

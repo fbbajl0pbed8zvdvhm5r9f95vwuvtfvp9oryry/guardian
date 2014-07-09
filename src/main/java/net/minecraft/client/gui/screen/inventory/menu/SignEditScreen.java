@@ -10,11 +10,11 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.packet.c2s.play.SignUpdateC2SPacket;
 import net.minecraft.text.LiteralText;
 import org.lwjgl.input.Keyboard;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class SignEditScreen extends Screen {
@@ -90,16 +90,17 @@ public class SignEditScreen extends Screen {
     public void render(int var1, int var2, float var3) {
         this.renderBackground();
         this.drawCenteredString(this.textRenderer, I18n.translate("sign.edit"), this.width / 2, 40, 16777215);
-        GL11.glPushMatrix();
-        GL11.glTranslatef(this.width / 2, 0.0F, 50.0F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.pushMatrix();
+        GlStateManager.translatef(this.width / 2, 0.0F, 50.0F);
         float var4 = 93.75F;
-        GL11.glScalef(-var4, -var4, -var4);
-        GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.scalef(-var4, -var4, -var4);
+        GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
         Block var5 = this.sign.getBlock();
         if (var5 == Blocks.STANDING_SIGN) {
             float var6 = this.sign.getBlockMetadata() * 360 / 16.0F;
-            GL11.glRotatef(var6, 0.0F, 1.0F, 0.0F);
-            GL11.glTranslatef(0.0F, -1.0625F, 0.0F);
+            GlStateManager.rotatef(var6, 0.0F, 1.0F, 0.0F);
+            GlStateManager.translatef(0.0F, -1.0625F, 0.0F);
         } else {
             int var8 = this.sign.getBlockMetadata();
             float var7 = 0.0F;
@@ -115,8 +116,8 @@ public class SignEditScreen extends Screen {
                 var7 = -90.0F;
             }
 
-            GL11.glRotatef(var7, 0.0F, 1.0F, 0.0F);
-            GL11.glTranslatef(0.0F, -1.0625F, 0.0F);
+            GlStateManager.rotatef(var7, 0.0F, 1.0F, 0.0F);
+            GlStateManager.translatef(0.0F, -1.0625F, 0.0F);
         }
 
         if (this.ticks / 6 % 2 == 0) {
@@ -125,7 +126,7 @@ public class SignEditScreen extends Screen {
 
         BlockEntityRenderDispatcher.INSTANCE.render(this.sign, -0.5, -0.75, -0.5, 0.0F);
         this.sign.currentRow = -1;
-        GL11.glPopMatrix();
+        GlStateManager.popMatrix();
         super.render(var1, var2, var3);
     }
 }

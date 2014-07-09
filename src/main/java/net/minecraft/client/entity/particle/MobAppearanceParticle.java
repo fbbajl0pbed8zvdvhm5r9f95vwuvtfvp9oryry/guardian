@@ -6,13 +6,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
-import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.GuardianEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class MobAppearanceParticle extends Particle {
@@ -42,7 +41,7 @@ public class MobAppearanceParticle extends Particle {
     }
 
     @Override
-    public void render(Tesselator var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
+    public void render(BufferBuilder var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
         EntityRenderDispatcher var9 = Minecraft.getInstance().getEntityRenderDispatcher();
         var9.setCameraPos(Particle.lerpCameraX, Particle.lerpCameraY, Particle.lerpCameraZ);
         float var10 = 0.42553192F;
@@ -53,18 +52,18 @@ public class MobAppearanceParticle extends Particle {
         GlStateManager.blendFunc(770, 771);
         float var12 = 240.0F;
         GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var12, var12);
-        GL11.glPushMatrix();
+        GlStateManager.pushMatrix();
         float var13 = 0.05F + 0.5F * MathHelper.sin(var11 * (float) Math.PI);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, var13);
-        GL11.glTranslatef(0.0F, 1.8F, 0.0F);
-        GL11.glRotatef(180.0F - var2.yaw, 0.0F, 1.0F, 0.0F);
-        GL11.glRotatef(60.0F - 150.0F * var11 - var2.pitch, 1.0F, 0.0F, 0.0F);
-        GL11.glTranslatef(0.0F, -0.4F, -1.5F);
-        GL11.glScalef(var10, var10, var10);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, var13);
+        GlStateManager.translatef(0.0F, 1.8F, 0.0F);
+        GlStateManager.rotatef(180.0F - var2.yaw, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotatef(60.0F - 150.0F * var11 - var2.pitch, 1.0F, 0.0F, 0.0F);
+        GlStateManager.translatef(0.0F, -0.4F, -1.5F);
+        GlStateManager.scalef(var10, var10, var10);
         this.mob.yaw = this.mob.lastYaw = 0.0F;
         this.mob.headYaw = this.mob.lastHeadYaw = 0.0F;
         var9.render(this.mob, 0.0, 0.0, 0.0, 0.0F, var3);
-        GL11.glPopMatrix();
+        GlStateManager.popMatrix();
         GlStateManager.enableDepthTest();
     }
 }

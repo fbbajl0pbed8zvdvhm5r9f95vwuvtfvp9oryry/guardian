@@ -23,6 +23,12 @@ public class PrismarineBlock extends Block {
     }
 
     @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(VARIANT, PrismarineBlock__Variant.ROUGH);
+    }
+
+    @Override
     public int getDropItemMetadata(BlockState var1) {
         return ((PrismarineBlock__Variant)var1.get(VARIANT)).getId();
     }

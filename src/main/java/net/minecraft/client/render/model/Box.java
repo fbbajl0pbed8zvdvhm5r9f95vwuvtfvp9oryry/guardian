@@ -2,7 +2,7 @@ package net.minecraft.client.render.model;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.render.vertex.BufferBuilder;
 
 @Environment(EnvType.CLIENT)
 public class Box {
@@ -97,7 +97,7 @@ public class Box {
         }
     }
 
-    public void compile(Tesselator var1, float var2) {
+    public void compile(BufferBuilder var1, float var2) {
         for (int var3 = 0; var3 < this.faces.length; var3++) {
             this.faces[var3].compile(var1, var2);
         }

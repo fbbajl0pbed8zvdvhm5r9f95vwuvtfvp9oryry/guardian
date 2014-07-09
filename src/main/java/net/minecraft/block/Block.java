@@ -77,8 +77,18 @@ public class Block {
         return REGISTRY.getId(var0);
     }
 
+    public static int serialize(BlockState var0) {
+        return getId(var0.getBlock()) + (var0.getBlock().getMetadataFromState(var0) << 12);
+    }
+
     public static Block byId(int var0) {
         return (Block)REGISTRY.get(var0);
+    }
+
+    public static BlockState deserialize(int var0) {
+        int var1 = var0 & 4095;
+        int var2 = var0 >> 12 & 15;
+        return byId(var1).getStateFromMetadata(var2);
     }
 
     public static Block byItem(Item var0) {
@@ -198,7 +208,7 @@ public class Block {
         return 3;
     }
 
-    public boolean canBeReplaced() {
+    public boolean canBeReplaced(World var1, BlockPos var2) {
         return false;
     }
 
@@ -843,7 +853,7 @@ public class Block {
         register(32, "deadbush", new DeadBushBlock().setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("deadbush"));
         register(33, "piston", new PistonBaseBlock(false).setKey("pistonBase"));
         register(34, "piston_head", new PistonHeadBlock());
-        register(35, "wool", new ColoredBlock(Material.WOOL, "wool").setStrength(0.8F).setSounds(CLOTH_SOUNDS).setKey("cloth"));
+        register(35, "wool", new ColoredBlock(Material.WOOL).setStrength(0.8F).setSounds(CLOTH_SOUNDS).setKey("cloth"));
         register(36, "piston_extension", new MovingBlock());
         register(37, "yellow_flower", new YellowFlowerBlock().setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("flower1"));
         register(38, "red_flower", new RedFlowerBlock().setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("flower2"));
@@ -1077,11 +1087,7 @@ public class Block {
         register(
             159,
             "stained_hardened_clay",
-            new ColoredBlock(Material.STONE, "stained_hardened_clay")
-                .setStrength(1.25F)
-                .setBlastResistance(7.0F)
-                .setSounds(STONE_SOUNDS)
-                .setKey("clayHardenedStained")
+            new ColoredBlock(Material.STONE).setStrength(1.25F).setBlastResistance(7.0F).setSounds(STONE_SOUNDS).setKey("clayHardenedStained")
         );
         register(160, "stained_glass_pane", new StainedGlassPaneBlock().setStrength(0.3F).setSounds(GLASS_SOUNDS).setKey("thinStainedGlass"));
         register(161, "leaves2", new Leaves2Block().setKey("leaves"));
@@ -1133,7 +1139,7 @@ public class Block {
         }
 
         for (Block var19 : REGISTRY) {
-            for (BlockState var21 : var19.stateDefinition().all().values()) {
+            for (BlockState var21 : var19.stateDefinition().all()) {
                 int var22 = REGISTRY.getId(var19) << 4 | var19.getMetadataFromState(var21);
                 STATE_REGISTRY.put(var21, var22);
             }

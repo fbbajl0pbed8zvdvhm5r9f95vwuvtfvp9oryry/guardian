@@ -5,9 +5,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.BossBar;
 import net.minecraft.client.render.entity.layer.WitherChargeLayer;
 import net.minecraft.client.render.model.entity.WitherModel;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.living.mob.monster.boss.WitherEntity;
 import net.minecraft.resource.Identifier;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class WitherRenderer extends MobRenderer {
@@ -36,7 +36,7 @@ public class WitherRenderer extends MobRenderer {
             var3 -= (var4 - var2) / 220.0F * 0.5F;
         }
 
-        GL11.glScalef(var3, var3, var3);
+        GlStateManager.scalef(var3, var3, var3);
     }
 }
 

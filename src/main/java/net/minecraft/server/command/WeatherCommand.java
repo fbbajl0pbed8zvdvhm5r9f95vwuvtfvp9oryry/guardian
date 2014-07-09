@@ -44,6 +44,7 @@ public class WeatherCommand extends AbstractCommand {
             } else if ("rain".equalsIgnoreCase(var2[0])) {
                 var5.setClearWeatherTime(0);
                 var5.setRainTime(var3);
+                var5.setThunderTime(var3);
                 var5.setRaining(true);
                 var5.setThundering(false);
                 sendSuccess(var1, this, "commands.weather.rain");

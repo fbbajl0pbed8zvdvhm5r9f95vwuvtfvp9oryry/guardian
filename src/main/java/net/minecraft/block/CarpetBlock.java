@@ -18,7 +18,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class CarpetBlock extends Block {
-    private static final EnumProperty COLOR = EnumProperty.of("color", DyeColor.class);
+    public static final EnumProperty COLOR = EnumProperty.of("color", DyeColor.class);
 
     protected CarpetBlock() {
         super(Material.CARPET);
@@ -26,6 +26,12 @@ public class CarpetBlock extends Block {
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
         this.updateShape(0);
+    }
+
+    @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(COLOR, DyeColor.WHITE);
     }
 
     @Override
@@ -59,7 +65,7 @@ public class CarpetBlock extends Block {
 
     @Override
     public void updateShape(WorldView var1, BlockPos var2) {
-        this.updateShape(var1.getBlockMetadata(var2));
+        this.updateShape(0);
     }
 
     protected void updateShape(int var1) {

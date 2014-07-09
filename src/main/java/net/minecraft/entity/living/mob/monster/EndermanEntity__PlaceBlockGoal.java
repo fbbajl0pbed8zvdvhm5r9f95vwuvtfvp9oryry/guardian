@@ -21,7 +21,7 @@ class EndermanEntity__PlaceBlockGoal extends Goal {
         if (!this.enderman.world.getGameRules().getBoolean("mobGriefing")) {
             return false;
         } else {
-            return this.enderman.getCarriedBlock().getMaterial() == Material.AIR ? false : this.enderman.getRandom().nextInt(2000) == 0;
+            return this.enderman.getCarriedBlock().getBlock().getMaterial() == Material.AIR ? false : this.enderman.getRandom().nextInt(2000) == 0;
         }
     }
 
@@ -36,8 +36,8 @@ class EndermanEntity__PlaceBlockGoal extends Goal {
         Block var7 = var2.getBlockState(var6).getBlock();
         Block var8 = var2.getBlockState(var6.down()).getBlock();
         if (var7.getMaterial() == Material.AIR && var8.getMaterial() != Material.AIR && var8.isCube()) {
-            var2.setBlockWithMetadata(var6, this.enderman.getCarriedBlock(), this.enderman.getCarriedBlockMetadata(), 3);
-            this.enderman.setCarriedBlock(Blocks.AIR);
+            var2.setBlockState(var6, this.enderman.getCarriedBlock(), 3);
+            this.enderman.setCarriedBlock(Blocks.AIR.defaultState());
         }
     }
 }

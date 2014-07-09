@@ -16,6 +16,7 @@ import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.client.render.texture.DynamicTexture;
+import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -73,7 +74,7 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
     }
 
     public void render(LivingEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        GL11.glPushMatrix();
+        GlStateManager.pushMatrix();
         GlStateManager.disableCull();
         this.model.attackAnimationProgress = this.getAttackAnimationProgress(var1, var9);
         this.model.riding = var1.isRiding();
@@ -107,10 +108,10 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
             float var22 = this.getBob(var1, var9);
             this.applyRotation(var1, var22, var10, var9);
             GlStateManager.enableRescaleNormal();
-            GL11.glScalef(-1.0F, -1.0F, 1.0F);
+            GlStateManager.scalef(-1.0F, -1.0F, 1.0F);
             this.applyScale(var1, var9);
             float var15 = 0.0625F;
-            GL11.glTranslatef(0.0F, -1.5078125F, 0.0F);
+            GlStateManager.translatef(0.0F, -1.5078125F, 0.0F);
             float var16 = var1.lastWalkAnimationSpeed + (var1.walkAnimationSpeed - var1.lastWalkAnimationSpeed) * var9;
             float var17 = var1.walkAnimationProgress - var1.walkAnimationSpeed * (1.0F - var9);
             if (var1.isBaby()) {
@@ -152,7 +153,7 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
         GlStateManager.enableTexture();
         GlStateManager.activeTexture(GLX.GL_TEXTURE0);
         GlStateManager.enableCull();
-        GL11.glPopMatrix();
+        GlStateManager.popMatrix();
         if (!this.solidRender) {
             super.render(var1, var2, var4, var6, var8, var9);
         }
@@ -175,7 +176,7 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
         float var5 = (var2 & 0xFF) / 255.0F;
         GlStateManager.disableLighting();
         GlStateManager.activeTexture(GLX.GL_TEXTURE0);
-        GL11.glColor4f(var6, var7, var5, 1.0F);
+        GlStateManager.color4f(var6, var7, var5, 1.0F);
         GlStateManager.disableTexture();
         GlStateManager.activeTexture(GLX.GL_TEXTURE1);
         GlStateManager.disableTexture();
@@ -201,8 +202,8 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
             }
 
             if (var9) {
-                GL11.glPushMatrix();
-                GL11.glColor4f(1.0F, 1.0F, 1.0F, 0.15F);
+                GlStateManager.pushMatrix();
+                GlStateManager.color4f(1.0F, 1.0F, 1.0F, 0.15F);
                 GlStateManager.depthMask(false);
                 GlStateManager.enableBlend();
                 GlStateManager.blendFunc(770, 771);
@@ -213,7 +214,7 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
             if (var9) {
                 GlStateManager.disableBlend();
                 GlStateManager.alphaFunc(516, 0.1F);
-                GL11.glPopMatrix();
+                GlStateManager.popMatrix();
                 GlStateManager.depthMask(true);
             }
         }
@@ -319,7 +320,7 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
         GL11.glTexEnvi(8960, GLX.GL_COMBINE_ALPHA, 8448);
         GL11.glTexEnvi(8960, GLX.GL_OPERAND0_ALPHA, 770);
         GL11.glTexEnvi(8960, GLX.GL_SOURCE0_ALPHA, 5890);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.activeTexture(GLX.GL_TEXTURE2);
         GlStateManager.disableTexture();
         GlStateManager.bindTexture(0);
@@ -336,11 +337,11 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
     }
 
     protected void applyTranslation(LivingEntity var1, double var2, double var4, double var6) {
-        GL11.glTranslatef((float)var2, (float)var4, (float)var6);
+        GlStateManager.translatef((float)var2, (float)var4, (float)var6);
     }
 
     protected void applyRotation(LivingEntity var1, float var2, float var3, float var4) {
-        GL11.glRotatef(180.0F - var3, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotatef(180.0F - var3, 0.0F, 1.0F, 0.0F);
         if (var1.deathTicks > 0) {
             float var5 = (var1.deathTicks + var4 - 1.0F) / 20.0F * 1.6F;
             var5 = MathHelper.sqrt(var5);
@@ -348,14 +349,14 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
                 var5 = 1.0F;
             }
 
-            GL11.glRotatef(var5 * this.getDeathYaw(var1), 0.0F, 0.0F, 1.0F);
+            GlStateManager.rotatef(var5 * this.getDeathYaw(var1), 0.0F, 0.0F, 1.0F);
         } else {
             String var7 = Formatting.strip(var1.getName());
             if (var7 != null
                 && (var7.equals("Dinnerbone") || var7.equals("Grumm"))
                 && (!(var1 instanceof PlayerEntity) || ((PlayerEntity)var1).isModelPartVisible(PlayerModelPart.CAPE))) {
-                GL11.glTranslatef(0.0F, var1.height + 0.1F, 0.0F);
-                GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
+                GlStateManager.translatef(0.0F, var1.height + 0.1F, 0.0F);
+                GlStateManager.rotatef(180.0F, 0.0F, 0.0F, 1.0F);
             }
         }
     }
@@ -399,34 +400,35 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
                 GlStateManager.alphaFunc(516, 0.1F);
                 if (var1.isSneaking()) {
                     TextRenderer var13 = this.getTextRenderer();
-                    GL11.glPushMatrix();
-                    GL11.glTranslatef((float)var2, (float)var4 + var1.height + 0.5F, (float)var6);
+                    GlStateManager.pushMatrix();
+                    GlStateManager.translatef((float)var2, (float)var4 + var1.height + 0.5F, (float)var6);
                     GL11.glNormal3f(0.0F, 1.0F, 0.0F);
-                    GL11.glRotatef(-this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
-                    GL11.glRotatef(this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
-                    GL11.glScalef(-0.02666667F, -0.02666667F, 0.02666667F);
-                    GL11.glTranslatef(0.0F, 9.374999F, 0.0F);
+                    GlStateManager.rotatef(-this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
+                    GlStateManager.rotatef(this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
+                    GlStateManager.scalef(-0.02666667F, -0.02666667F, 0.02666667F);
+                    GlStateManager.translatef(0.0F, 9.374999F, 0.0F);
                     GlStateManager.disableLighting();
                     GlStateManager.depthMask(false);
                     GlStateManager.enableBlend();
                     GlStateManager.disableTexture();
                     GlStateManager.blendFuncSeparate(770, 771, 1, 0);
                     Tesselator var14 = Tesselator.getInstance();
-                    var14.begin();
-                    int var15 = var13.getWidth(var11) / 2;
-                    var14.color(0.0F, 0.0F, 0.0F, 0.25F);
-                    var14.vertex(-var15 - 1, -1.0, 0.0);
-                    var14.vertex(-var15 - 1, 8.0, 0.0);
-                    var14.vertex(var15 + 1, 8.0, 0.0);
-                    var14.vertex(var15 + 1, -1.0, 0.0);
+                    BufferBuilder var15 = var14.getBuffer();
+                    var15.begin();
+                    int var16 = var13.getWidth(var11) / 2;
+                    var15.color(0.0F, 0.0F, 0.0F, 0.25F);
+                    var15.vertex(-var16 - 1, -1.0, 0.0);
+                    var15.vertex(-var16 - 1, 8.0, 0.0);
+                    var15.vertex(var16 + 1, 8.0, 0.0);
+                    var15.vertex(var16 + 1, -1.0, 0.0);
                     var14.end();
                     GlStateManager.enableTexture();
                     GlStateManager.depthMask(true);
                     var13.draw(var11, -var13.getWidth(var11) / 2, 0, 553648127);
                     GlStateManager.enableLighting();
                     GlStateManager.disableBlend();
-                    GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-                    GL11.glPopMatrix();
+                    GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+                    GlStateManager.popMatrix();
                 } else {
                     this.renderNameTag(var1, var2, var4, var6, var11, 0.02666667F, var8);
                 }

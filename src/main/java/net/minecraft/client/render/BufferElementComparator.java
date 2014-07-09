@@ -1,5 +1,6 @@
 package net.minecraft.client.render;
 
+import java.nio.FloatBuffer;
 import java.util.Comparator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -9,10 +10,10 @@ public class BufferElementComparator implements Comparator {
     private float x;
     private float y;
     private float z;
-    private int[] buffer;
+    private FloatBuffer buffer;
     private int vertexSize;
 
-    public BufferElementComparator(int[] var1, float var2, float var3, float var4, int var5) {
+    public BufferElementComparator(FloatBuffer var1, float var2, float var3, float var4, int var5) {
         this.buffer = var1;
         this.x = var2;
         this.y = var3;
@@ -21,30 +22,30 @@ public class BufferElementComparator implements Comparator {
     }
 
     public int compare(Integer var1, Integer var2) {
-        float var3 = Float.intBitsToFloat(this.buffer[var1 + this.vertexSize * 0 + 0]) - this.x;
-        float var4 = Float.intBitsToFloat(this.buffer[var1 + this.vertexSize * 0 + 1]) - this.y;
-        float var5 = Float.intBitsToFloat(this.buffer[var1 + this.vertexSize * 0 + 2]) - this.z;
-        float var6 = Float.intBitsToFloat(this.buffer[var1 + this.vertexSize * 1 + 0]) - this.x;
-        float var7 = Float.intBitsToFloat(this.buffer[var1 + this.vertexSize * 1 + 1]) - this.y;
-        float var8 = Float.intBitsToFloat(this.buffer[var1 + this.vertexSize * 1 + 2]) - this.z;
-        float var9 = Float.intBitsToFloat(this.buffer[var1 + this.vertexSize * 2 + 0]) - this.x;
-        float var10 = Float.intBitsToFloat(this.buffer[var1 + this.vertexSize * 2 + 1]) - this.y;
-        float var11 = Float.intBitsToFloat(this.buffer[var1 + this.vertexSize * 2 + 2]) - this.z;
-        float var12 = Float.intBitsToFloat(this.buffer[var1 + this.vertexSize * 3 + 0]) - this.x;
-        float var13 = Float.intBitsToFloat(this.buffer[var1 + this.vertexSize * 3 + 1]) - this.y;
-        float var14 = Float.intBitsToFloat(this.buffer[var1 + this.vertexSize * 3 + 2]) - this.z;
-        float var15 = Float.intBitsToFloat(this.buffer[var2 + this.vertexSize * 0 + 0]) - this.x;
-        float var16 = Float.intBitsToFloat(this.buffer[var2 + this.vertexSize * 0 + 1]) - this.y;
-        float var17 = Float.intBitsToFloat(this.buffer[var2 + this.vertexSize * 0 + 2]) - this.z;
-        float var18 = Float.intBitsToFloat(this.buffer[var2 + this.vertexSize * 1 + 0]) - this.x;
-        float var19 = Float.intBitsToFloat(this.buffer[var2 + this.vertexSize * 1 + 1]) - this.y;
-        float var20 = Float.intBitsToFloat(this.buffer[var2 + this.vertexSize * 1 + 2]) - this.z;
-        float var21 = Float.intBitsToFloat(this.buffer[var2 + this.vertexSize * 2 + 0]) - this.x;
-        float var22 = Float.intBitsToFloat(this.buffer[var2 + this.vertexSize * 2 + 1]) - this.y;
-        float var23 = Float.intBitsToFloat(this.buffer[var2 + this.vertexSize * 2 + 2]) - this.z;
-        float var24 = Float.intBitsToFloat(this.buffer[var2 + this.vertexSize * 3 + 0]) - this.x;
-        float var25 = Float.intBitsToFloat(this.buffer[var2 + this.vertexSize * 3 + 1]) - this.y;
-        float var26 = Float.intBitsToFloat(this.buffer[var2 + this.vertexSize * 3 + 2]) - this.z;
+        float var3 = this.buffer.get(var1) - this.x;
+        float var4 = this.buffer.get(var1 + 1) - this.y;
+        float var5 = this.buffer.get(var1 + 2) - this.z;
+        float var6 = this.buffer.get(var1 + this.vertexSize + 0) - this.x;
+        float var7 = this.buffer.get(var1 + this.vertexSize + 1) - this.y;
+        float var8 = this.buffer.get(var1 + this.vertexSize + 2) - this.z;
+        float var9 = this.buffer.get(var1 + this.vertexSize * 2 + 0) - this.x;
+        float var10 = this.buffer.get(var1 + this.vertexSize * 2 + 1) - this.y;
+        float var11 = this.buffer.get(var1 + this.vertexSize * 2 + 2) - this.z;
+        float var12 = this.buffer.get(var1 + this.vertexSize * 3 + 0) - this.x;
+        float var13 = this.buffer.get(var1 + this.vertexSize * 3 + 1) - this.y;
+        float var14 = this.buffer.get(var1 + this.vertexSize * 3 + 2) - this.z;
+        float var15 = this.buffer.get(var2) - this.x;
+        float var16 = this.buffer.get(var2 + 1) - this.y;
+        float var17 = this.buffer.get(var2 + 2) - this.z;
+        float var18 = this.buffer.get(var2 + this.vertexSize + 0) - this.x;
+        float var19 = this.buffer.get(var2 + this.vertexSize + 1) - this.y;
+        float var20 = this.buffer.get(var2 + this.vertexSize + 2) - this.z;
+        float var21 = this.buffer.get(var2 + this.vertexSize * 2 + 0) - this.x;
+        float var22 = this.buffer.get(var2 + this.vertexSize * 2 + 1) - this.y;
+        float var23 = this.buffer.get(var2 + this.vertexSize * 2 + 2) - this.z;
+        float var24 = this.buffer.get(var2 + this.vertexSize * 3 + 0) - this.x;
+        float var25 = this.buffer.get(var2 + this.vertexSize * 3 + 1) - this.y;
+        float var26 = this.buffer.get(var2 + this.vertexSize * 3 + 2) - this.z;
         float var27 = (var3 + var6 + var9 + var12) * 0.25F;
         float var28 = (var4 + var7 + var10 + var13) * 0.25F;
         float var29 = (var5 + var8 + var11 + var14) * 0.25F;

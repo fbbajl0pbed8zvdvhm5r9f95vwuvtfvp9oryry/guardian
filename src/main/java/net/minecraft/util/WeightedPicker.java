@@ -20,11 +20,14 @@ public class WeightedPicker {
         }
 
         int var3 = var0.nextInt(var2);
+        return pick(var1, var3);
+    }
 
-        for (WeightedPicker__Entry var5 : var1) {
-            var3 -= var5.weight;
-            if (var3 < 0) {
-                return var5;
+    public static WeightedPicker__Entry pick(Collection var0, int var1) {
+        for (WeightedPicker__Entry var3 : var0) {
+            var1 -= var3.weight;
+            if (var1 < 0) {
+                return var3;
             }
         }
 

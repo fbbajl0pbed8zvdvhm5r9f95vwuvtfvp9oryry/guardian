@@ -69,9 +69,10 @@ public class ParticleS2CPacket implements Packet {
         var1.writeFloat(this.velocityZ);
         var1.writeFloat(this.velocityScale);
         var1.writeInt(this.count);
+        int var2 = this.type.getParameterCount();
 
-        for (int var5 : this.parameters) {
-            var1.writeVarInt(var5);
+        for (int var3 = 0; var3 < var2; var3++) {
+            var1.writeVarInt(this.parameters[var3]);
         }
     }
 

@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.JukeboxBlock__JukeboxBlockEntity;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -88,7 +89,8 @@ public class BlockEntity {
 
     public int getBlockMetadata() {
         if (this.metadata == -1) {
-            this.metadata = this.world.getBlockMetadata(this.pos);
+            BlockState var1 = this.world.getBlockState(this.pos);
+            this.metadata = var1.getBlock().getMetadataFromState(var1);
         }
 
         return this.metadata;
@@ -96,7 +98,8 @@ public class BlockEntity {
 
     public void markDirty() {
         if (this.world != null) {
-            this.metadata = this.world.getBlockMetadata(this.pos);
+            BlockState var1 = this.world.getBlockState(this.pos);
+            this.metadata = var1.getBlock().getMetadataFromState(var1);
             this.world.notifyBlockEntityChanged(this.pos, this);
             if (this.getBlock() != Blocks.AIR) {
                 this.world.updateNeighborComparators(this.pos, this.getBlock());

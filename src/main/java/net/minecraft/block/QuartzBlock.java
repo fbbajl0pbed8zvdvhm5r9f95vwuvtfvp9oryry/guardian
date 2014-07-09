@@ -26,6 +26,12 @@ public class QuartzBlock extends Block {
     }
 
     @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(VARIANT, QuartzBlock__Variant.DEFAULT);
+    }
+
+    @Override
     public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
         if (var7 == QuartzBlock__Variant.LINES_Y.getId()) {
             switch (var3) {
@@ -43,7 +49,7 @@ public class QuartzBlock extends Block {
             return this.defaultState().set(VARIANT, QuartzBlock__Variant.CHISELED);
         }
 
-        return this.defaultState();
+        return this.defaultState().set(VARIANT, QuartzBlock__Variant.DEFAULT);
     }
 
     @Override

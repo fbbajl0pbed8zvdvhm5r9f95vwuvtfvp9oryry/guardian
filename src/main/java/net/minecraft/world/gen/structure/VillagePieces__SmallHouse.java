@@ -3,6 +3,7 @@ package net.minecraft.world.gen.structure;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.TorchBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.Direction;
@@ -110,7 +111,7 @@ public class VillagePieces__SmallHouse extends VillagePieces__VillagePiece {
             this.setBlockState(var1, Blocks.LADDER.getStateFromMetadata(var4), 3, 4, 3, var3);
         }
 
-        this.setBlockState(var1, Blocks.TORCH.defaultState(), 2, 3, 1, var3);
+        this.setBlockState(var1, Blocks.TORCH.defaultState().set(TorchBlock.FACING, this.facing), 2, 3, 1, var3);
 
         for (int var6 = 0; var6 < 5; var6++) {
             for (int var5 = 0; var5 < 5; var5++) {

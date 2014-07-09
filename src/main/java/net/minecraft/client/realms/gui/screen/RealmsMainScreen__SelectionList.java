@@ -7,9 +7,9 @@ import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.realms.dto.RealmsServerState;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.resource.Identifier;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 class RealmsMainScreen__SelectionList extends RealmsListWidget {
@@ -121,7 +121,7 @@ class RealmsMainScreen__SelectionList extends RealmsListWidget {
         Identifier var8 = ClientPlayerEntity.getSkinTextureLocation(var4.owner);
         ClientPlayerEntity.loadSkinTexture(var8, var4.owner);
         RealmsMainScreen.m_31149645(this.f_38363588).getTextureManager().bind(var8);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         GuiElement.drawTexture(var2 - 36, var3, 8.0F, 8.0F, 8, 8, 32, 32, 64.0F, 64.0F);
     }
 
@@ -138,7 +138,7 @@ class RealmsMainScreen__SelectionList extends RealmsListWidget {
                     );
             }
 
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             RealmsMainScreen.m_26841820(this.f_38363588).getTextureManager().bind(GuiElement.ICONS_LOCATION);
         }
     }

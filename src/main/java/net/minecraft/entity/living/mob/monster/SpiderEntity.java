@@ -14,6 +14,7 @@ import net.minecraft.entity.ai.pathing.WallClimberPathNavigation;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
+import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
@@ -29,12 +30,14 @@ public class SpiderEntity extends MonsterEntity {
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(2, this.fleeExplodingCreeperGoal);
         this.goalSelector.addGoal(3, new PounceAtTargetGoal(this, 0.4F));
-        this.goalSelector.addGoal(4, new SpiderEntity__SpiderAttackGoal(this));
+        this.goalSelector.addGoal(4, new SpiderEntity__SpiderAttackGoal(this, PlayerEntity.class));
+        this.goalSelector.addGoal(4, new SpiderEntity__SpiderAttackGoal(this, IronGolemEntity.class));
         this.goalSelector.addGoal(5, new WanderAroundGoal(this, 0.8));
         this.goalSelector.addGoal(6, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.addGoal(6, new LookAroundGoal(this));
         this.targetSelector.addGoal(1, new RevengeGoal(this, false));
-        this.targetSelector.addGoal(2, new SpiderEntity__TargetGoal(this));
+        this.targetSelector.addGoal(2, new SpiderEntity__TargetGoal(this, PlayerEntity.class));
+        this.targetSelector.addGoal(3, new SpiderEntity__TargetGoal(this, IronGolemEntity.class));
     }
 
     @Override

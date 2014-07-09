@@ -34,6 +34,12 @@ public class WallBlock extends Block {
     }
 
     @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(UP, false).set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false).set(VARIANT, WallBlock__Variant.NORMAL);
+    }
+
+    @Override
     public boolean isCube() {
         return false;
     }

@@ -5,6 +5,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.handler.CommandHandler;
@@ -152,6 +153,22 @@ public abstract class CommandExecutor implements CommandSource {
 
     public boolean trackOutput() {
         return this.trackOutput;
+    }
+
+    public boolean openScreen(PlayerEntity var1) {
+        if (!var1.abilities.creativeMode) {
+            return false;
+        }
+
+        if (var1.getCommandSourceWorld().isClient) {
+            var1.openCommandBlockMenu(this);
+        }
+
+        return true;
+    }
+
+    public CommandResults getResults() {
+        return this.results;
     }
 }
 

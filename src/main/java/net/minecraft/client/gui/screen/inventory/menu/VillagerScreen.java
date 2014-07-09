@@ -20,7 +20,6 @@ import net.minecraft.world.village.trade.TradeOffers;
 import net.minecraft.world.village.trade.Trader;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class VillagerScreen extends InventoryMenuScreen {
@@ -103,7 +102,7 @@ public class VillagerScreen extends InventoryMenuScreen {
 
     @Override
     protected void renderMenuBackground(float var1, int var2, int var3) {
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(MENU_LOCATION);
         int var4 = (this.width - this.backgroundWidth) / 2;
         int var5 = (this.height - this.backgroundHeight) / 2;
@@ -118,7 +117,7 @@ public class VillagerScreen extends InventoryMenuScreen {
             TradeOffer var8 = (TradeOffer)var6.get(var7);
             if (var8.isDisabled()) {
                 this.minecraft.getTextureManager().bind(MENU_LOCATION);
-                GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+                GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
                 GlStateManager.disableLighting();
                 this.drawTexture(this.x + 83, this.y + 21, 212, 0, 28, 21);
                 this.drawTexture(this.x + 83, this.y + 51, 212, 0, 28, 21);
@@ -138,7 +137,7 @@ public class VillagerScreen extends InventoryMenuScreen {
             ItemStack var9 = var8.getPrimaryPayment();
             ItemStack var10 = var8.getSecondaryPayment();
             ItemStack var11 = var8.getResult();
-            GL11.glPushMatrix();
+            GlStateManager.pushMatrix();
             Lighting.turnOnGui();
             GlStateManager.disableLighting();
             GlStateManager.enableRescaleNormal();
@@ -166,7 +165,7 @@ public class VillagerScreen extends InventoryMenuScreen {
                 this.renderTooltip(I18n.translate("merchant.deprecated"), var1, var2);
             }
 
-            GL11.glPopMatrix();
+            GlStateManager.popMatrix();
             GlStateManager.enableLighting();
             GlStateManager.enableDepthTest();
             Lighting.turnOn();

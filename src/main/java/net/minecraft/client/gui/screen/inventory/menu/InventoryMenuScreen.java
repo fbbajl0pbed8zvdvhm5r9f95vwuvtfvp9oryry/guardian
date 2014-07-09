@@ -19,7 +19,6 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.text.Formatting;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.input.Keyboard;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public abstract class InventoryMenuScreen extends Screen {
@@ -77,15 +76,15 @@ public abstract class InventoryMenuScreen extends Screen {
         GlStateManager.disableDepthTest();
         super.render(var1, var2, var3);
         Lighting.turnOnGui();
-        GL11.glPushMatrix();
-        GL11.glTranslatef(var4, var5, 0.0F);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.pushMatrix();
+        GlStateManager.translatef(var4, var5, 0.0F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.enableRescaleNormal();
         this.hoveredSlot = null;
         short var6 = 240;
         short var7 = 240;
         GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var6 / 1.0F, var7 / 1.0F);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
 
         for (int var8 = 0; var8 < this.menu.slots.size(); var8++) {
             InventorySlot var9 = (InventorySlot)this.menu.slots.get(var8);
@@ -96,15 +95,17 @@ public abstract class InventoryMenuScreen extends Screen {
                 GlStateManager.disableDepthTest();
                 int var10 = var9.x;
                 int var11 = var9.y;
-                GL11.glColorMask(true, true, true, false);
+                GlStateManager.colorMask(true, true, true, false);
                 this.fillGradient(var10, var11, var10 + 16, var11 + 16, -2130706433, -2130706433);
-                GL11.glColorMask(true, true, true, true);
+                GlStateManager.colorMask(true, true, true, true);
                 GlStateManager.enableLighting();
                 GlStateManager.enableDepthTest();
             }
         }
 
+        Lighting.turnOff();
         this.renderLabels(var1, var2);
+        Lighting.turnOnGui();
         PlayerInventory var15 = this.minecraft.player.inventory;
         ItemStack var16 = this.touchDraggedItem == null ? var15.getCursorItem() : this.touchDraggedItem;
         if (var16 != null) {
@@ -139,7 +140,7 @@ public abstract class InventoryMenuScreen extends Screen {
             this.drawItem(this.touchDropReturningItem, var13, var14, null);
         }
 
-        GL11.glPopMatrix();
+        GlStateManager.popMatrix();
         if (var15.getCursorItem() == null && this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
             ItemStack var19 = this.hoveredSlot.getItem();
             this.renderTooltip(var19, var1, var2);
@@ -151,7 +152,7 @@ public abstract class InventoryMenuScreen extends Screen {
     }
 
     private void drawItem(ItemStack var1, int var2, int var3, String var4) {
-        GL11.glTranslatef(0.0F, 0.0F, 32.0F);
+        GlStateManager.translatef(0.0F, 0.0F, 32.0F);
         this.drawOffset = 200.0F;
         this.itemRenderer.zOffset = 200.0F;
         this.itemRenderer.renderGuiItem(var1, var2, var3);

@@ -4,10 +4,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.layer.CreeperChargeLayer;
 import net.minecraft.client.render.model.entity.CreeperModel;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.living.mob.monster.CreeperEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class CreeperRenderer extends MobRenderer {
@@ -26,7 +26,7 @@ public class CreeperRenderer extends MobRenderer {
         var3 *= var3;
         float var5 = (1.0F + var3 * 0.4F) * var4;
         float var6 = (1.0F + var3 * 0.1F) / var4;
-        GL11.glScalef(var5, var6, var5);
+        GlStateManager.scalef(var5, var6, var5);
     }
 
     protected int getOverlayColor(CreeperEntity var1, float var2, float var3) {

@@ -514,28 +514,6 @@ public class WorldChunk {
         return var8;
     }
 
-    public boolean setBlockWithMetadata(BlockPos var1, Block var2, int var3) {
-        BlockState var4 = (BlockState)Block.STATE_REGISTRY.get(Block.REGISTRY.getId(var2) << 4 | var3);
-        if (var4 == null) {
-            var4 = var2.defaultState();
-            LOGGER.error(
-                "Tried to setBlockAndData("
-                    + Block.REGISTRY.getKey(var2)
-                    + "/"
-                    + var3
-                    + ") but it's an invalid state. Defaulting to "
-                    + var4
-                    + " instead ("
-                    + Block.REGISTRY.getKey(var2)
-                    + "/"
-                    + var2.getMetadataFromState(var4)
-                    + ")"
-            );
-        }
-
-        return this.setBlockState(var1, var4) != null;
-    }
-
     public int getLight(LightType var1, BlockPos var2) {
         int var3 = var2.getX() & 15;
         int var4 = var2.getY();
@@ -903,6 +881,20 @@ public class WorldChunk {
         }
     }
 
+    public Biome getBiome(BlockPos var1, BiomeSource var2) {
+        int var3 = var1.getX() & 15;
+        int var4 = var1.getZ() & 15;
+        int var5 = this.biomes[var4 << 4 | var3] & 255;
+        if (var5 == 255) {
+            Biome var6 = var2.getBiome(var1, Biome.PLAINS);
+            var5 = var6.id;
+            this.biomes[var4 << 4 | var3] = (byte)(var5 & 0xFF);
+        }
+
+        Biome var7 = Biome.byId(var5);
+        return var7 == null ? Biome.PLAINS : var7;
+    }
+
     @Environment(EnvType.CLIENT)
     public void update(byte[] var1, int var2, boolean var3) {
         int var4 = 0;
@@ -963,20 +955,6 @@ public class WorldChunk {
         }
     }
 
-    public Biome getBiome(BlockPos var1, BiomeSource var2) {
-        int var3 = var1.getX() & 15;
-        int var4 = var1.getZ() & 15;
-        int var5 = this.biomes[var4 << 4 | var3] & 255;
-        if (var5 == 255) {
-            Biome var6 = var2.getBiome(var1, Biome.PLAINS);
-            var5 = var6.id;
-            this.biomes[var4 << 4 | var3] = (byte)(var5 & 0xFF);
-        }
-
-        Biome var7 = Biome.byId(var5);
-        return var7 == null ? Biome.PLAINS : var7;
-    }
-
     public byte[] getBiomes() {
         return this.biomes;
     }
@@ -1032,11 +1010,12 @@ public class WorldChunk {
         BlockPos var1 = new BlockPos(this.chunkX << 4, 0, this.chunkZ << 4);
         if (!this.world.dimension.hasNoSky()) {
             if (this.world.isAreaLoaded(var1.add(-1, 0, -1), var1.add(1, 63, 1))) {
+                label43:
                 for (int var2 = 0; var2 < 16; var2++) {
                     for (int var3 = 0; var3 < 16; var3++) {
                         if (!this.checkLightAt(var2, var3)) {
                             this.lightPopulated = false;
-                            break;
+                            break label43;
                         }
                     }
                 }
@@ -1110,13 +1089,13 @@ public class WorldChunk {
         return this.loaded;
     }
 
-    public World getWorld() {
-        return this.world;
-    }
-
     @Environment(EnvType.CLIENT)
     public void setLoaded(boolean var1) {
         this.loaded = var1;
+    }
+
+    public World getWorld() {
+        return this.world;
     }
 
     public int[] getHeightMap() {

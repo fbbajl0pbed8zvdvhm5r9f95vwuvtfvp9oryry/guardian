@@ -27,6 +27,12 @@ public class CactusBlock extends Block {
     }
 
     @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(AGE, 0);
+    }
+
+    @Override
     public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
         BlockPos var5 = var2.up();
         if (var1.isAir(var5)) {
@@ -75,7 +81,7 @@ public class CactusBlock extends Block {
 
     @Override
     public boolean canBePlaced(World var1, BlockPos var2) {
-        return !super.canBePlaced(var1, var2) ? false : this.canSurvive(var1, var2);
+        return super.canBePlaced(var1, var2) ? this.canSurvive(var1, var2) : false;
     }
 
     @Override

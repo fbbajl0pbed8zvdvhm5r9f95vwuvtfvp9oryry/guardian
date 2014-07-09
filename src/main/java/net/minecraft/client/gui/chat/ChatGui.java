@@ -18,7 +18,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class ChatGui extends GuiElement {
@@ -48,9 +47,9 @@ public class ChatGui extends GuiElement {
 
                 float var7 = this.getChatScale();
                 int var8 = MathHelper.ceil(this.getWidth() / var7);
-                GL11.glPushMatrix();
-                GL11.glTranslatef(2.0F, 20.0F, 0.0F);
-                GL11.glScalef(var7, var7, 1.0F);
+                GlStateManager.pushMatrix();
+                GlStateManager.translatef(2.0F, 20.0F, 0.0F);
+                GlStateManager.scalef(var7, var7, 1.0F);
 
                 for (int var9 = 0; var9 + this.scroll < this.trimmedMessages.size() && var9 < var2; var9++) {
                     ChatMessage var10 = (ChatMessage)this.trimmedMessages.get(var9 + this.scroll);
@@ -83,7 +82,7 @@ public class ChatGui extends GuiElement {
 
                 if (var3) {
                     int var18 = this.minecraft.textRenderer.fontHeight;
-                    GL11.glTranslatef(-3.0F, 0.0F, 0.0F);
+                    GlStateManager.translatef(-3.0F, 0.0F, 0.0F);
                     int var19 = var5 * var18 + var5;
                     int var20 = var4 * var18 + var4;
                     int var25 = this.scroll * var20 / var5;
@@ -96,7 +95,7 @@ public class ChatGui extends GuiElement {
                     }
                 }
 
-                GL11.glPopMatrix();
+                GlStateManager.popMatrix();
             }
         }
     }

@@ -5,6 +5,7 @@ import java.util.Set;
 import java.util.UUID;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
@@ -34,7 +35,6 @@ public class EndermanEntity extends MonsterEntity {
         .setSerialized(false);
     private static final Set HOLDABLE_BLOCKS = Sets.newIdentityHashSet();
     private boolean attackedByPlayer;
-    private int endermiteCount = 0;
 
     public EndermanEntity(World var1) {
         super(var1);
@@ -72,24 +72,22 @@ public class EndermanEntity extends MonsterEntity {
     @Override
     public void writeCustomNbt(NbtCompound var1) {
         super.writeCustomNbt(var1);
-        var1.putShort("carried", (short)Block.getId(this.getCarriedBlock()));
-        var1.putShort("carriedData", (short)this.getCarriedBlockMetadata());
-        var1.putInt("EndermiteCount", this.endermiteCount);
+        BlockState var2 = this.getCarriedBlock();
+        var1.putShort("carried", (short)Block.getId(var2.getBlock()));
+        var1.putShort("carriedData", (short)var2.getBlock().getMetadataFromState(var2));
     }
 
     @Override
     public void readCustomNbt(NbtCompound var1) {
         super.readCustomNbt(var1);
-        Block var2 = Blocks.AIR;
+        BlockState var2 = Blocks.AIR.defaultState();
         if (var1.contains("carried", 8)) {
-            var2 = Block.byKey(var1.getString("carried"));
+            var2 = Block.byKey(var1.getString("carried")).getStateFromMetadata(var1.getShort("carriedData") & 65535);
         } else {
-            var2 = Block.byId(var1.getShort("carried"));
+            var2 = Block.byId(var1.getShort("carried")).getStateFromMetadata(var1.getShort("carriedData") & 65535);
         }
 
         this.setCarriedBlock(var2);
-        this.setCarriedBlockMetadata(var1.getShort("carriedData"));
-        this.endermiteCount = var1.getInt("EndermiteCount");
     }
 
     private boolean isLookedAtBy(PlayerEntity var1) {
@@ -211,25 +209,18 @@ public class EndermanEntity extends MonsterEntity {
         short var28 = 128;
 
         for (int var29 = 0; var29 < var28; var29++) {
-            double var31 = var29 / (var28 - 1.0);
+            double var30 = var29 / (var28 - 1.0);
             float var19 = (this.random.nextFloat() - 0.5F) * 0.2F;
             float var20 = (this.random.nextFloat() - 0.5F) * 0.2F;
             float var21 = (this.random.nextFloat() - 0.5F) * 0.2F;
-            double var22 = var7 + (this.x - var7) * var31 + (this.random.nextDouble() - 0.5) * this.width * 2.0;
-            double var24 = var9 + (this.y - var9) * var31 + this.random.nextDouble() * this.height;
-            double var26 = var11 + (this.z - var11) * var31 + (this.random.nextDouble() - 0.5) * this.width * 2.0;
+            double var22 = var7 + (this.x - var7) * var30 + (this.random.nextDouble() - 0.5) * this.width * 2.0;
+            double var24 = var9 + (this.y - var9) * var30 + this.random.nextDouble() * this.height;
+            double var26 = var11 + (this.z - var11) * var30 + (this.random.nextDouble() - 0.5) * this.width * 2.0;
             this.world.addParticle(ParticleType.PORTAL, var22, var24, var26, var19, var20, var21);
         }
 
         this.world.playSound(var7, var9, var11, "mob.endermen.portal", 1.0F, 1.0F);
         this.playSound("mob.endermen.portal", 1.0F, 1.0F);
-        if (this.random.nextFloat() < 0.15F - this.endermiteCount * 0.01F) {
-            EndermiteEntity var30 = new EndermiteEntity(this.world);
-            var30.setPositionAndAngles(var7, var9, var11, this.yaw, this.pitch);
-            this.world.addEntity(var30);
-            this.endermiteCount++;
-        }
-
         return true;
     }
 
@@ -265,20 +256,12 @@ public class EndermanEntity extends MonsterEntity {
         }
     }
 
-    public void setCarriedBlock(Block var1) {
-        this.syncedData.update(16, (short)(Block.getId(var1) & 65535));
+    public void setCarriedBlock(BlockState var1) {
+        this.syncedData.update(16, (short)(Block.serialize(var1) & 65535));
     }
 
-    public Block getCarriedBlock() {
-        return Block.byId(this.syncedData.getShort(16));
-    }
-
-    public void setCarriedBlockMetadata(int var1) {
-        this.syncedData.update(17, (byte)(var1 & 0xFF));
-    }
-
-    public int getCarriedBlockMetadata() {
-        return this.syncedData.getByte(17);
+    public BlockState getCarriedBlock() {
+        return Block.deserialize(this.syncedData.getShort(16) & 65535);
     }
 
     @Override

@@ -12,11 +12,10 @@ import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
-import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.InventoryUtils;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -25,7 +24,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class BrewingStandBlock extends BlockWithBlockEntity {
     public static final BooleanProperty[] HAS_BOTTLE = new BooleanProperty[]{
@@ -37,10 +35,10 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
         super(Material.IRON);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
-        return super.resolveVirtualProperties(var1, var2, var3);
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(HAS_BOTTLE[0], false).set(HAS_BOTTLE[1], false).set(HAS_BOTTLE[2], false);
     }
 
     @Override
@@ -82,9 +80,9 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
             return true;
         }
 
-        BrewingStandBlockEntity var9 = (BrewingStandBlockEntity)var1.getBlockEntity(var2);
-        if (var9 != null) {
-            var4.openChestMenu(var9);
+        BlockEntity var9 = var1.getBlockEntity(var2);
+        if (var9 instanceof BrewingStandBlockEntity) {
+            var4.openChestMenu((BrewingStandBlockEntity)var9);
         }
 
         return true;
@@ -93,9 +91,9 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
     @Override
     public void onPlaced(World var1, BlockPos var2, BlockState var3, LivingEntity var4, ItemStack var5) {
         if (var5.hasCustomHoverName()) {
-            BrewingStandBlockEntity var6 = (BrewingStandBlockEntity)var1.getBlockEntity(var2);
-            if (var6 != null) {
-                var6.setCustomName(var5.getHoverName());
+            BlockEntity var6 = var1.getBlockEntity(var2);
+            if (var6 instanceof BrewingStandBlockEntity) {
+                ((BrewingStandBlockEntity)var6).setCustomName(var5.getHoverName());
             }
         }
     }
@@ -113,33 +111,7 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
     public void onRemoved(World var1, BlockPos var2, BlockState var3) {
         BlockEntity var4 = var1.getBlockEntity(var2);
         if (var4 instanceof BrewingStandBlockEntity) {
-            BrewingStandBlockEntity var5 = (BrewingStandBlockEntity)var4;
-
-            for (int var6 = 0; var6 < var5.getSize(); var6++) {
-                ItemStack var7 = var5.getItem(var6);
-                if (var7 != null) {
-                    float var8 = this.random.nextFloat() * 0.8F + 0.1F;
-                    float var9 = this.random.nextFloat() * 0.8F + 0.1F;
-                    float var10 = this.random.nextFloat() * 0.8F + 0.1F;
-
-                    while (var7.size > 0) {
-                        int var11 = this.random.nextInt(21) + 10;
-                        if (var11 > var7.size) {
-                            var11 = var7.size;
-                        }
-
-                        var7.size -= var11;
-                        ItemEntity var12 = new ItemEntity(
-                            var1, var2.getX() + var8, var2.getY() + var9, var2.getZ() + var10, new ItemStack(var7.getItem(), var11, var7.getMetadata())
-                        );
-                        float var13 = 0.05F;
-                        var12.velocityX = this.random.nextGaussian() * var13;
-                        var12.velocityY = this.random.nextGaussian() * var13 + 0.2F;
-                        var12.velocityZ = this.random.nextGaussian() * var13;
-                        var1.addEntity(var12);
-                    }
-                }
-            }
+            InventoryUtils.dropItems(var1, var2, (BrewingStandBlockEntity)var4);
         }
 
         super.onRemoved(var1, var2, var3);
@@ -163,7 +135,7 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
 
     @Override
     public int getAnalogSignal(World var1, BlockPos var2) {
-        return InventoryMenu.getAnalogSignal((Inventory)var1.getBlockEntity(var2));
+        return InventoryMenu.getAnalogSignal(var1.getBlockEntity(var2));
     }
 
     @Environment(EnvType.CLIENT)

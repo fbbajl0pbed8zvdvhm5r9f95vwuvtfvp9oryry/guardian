@@ -14,7 +14,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class WheatBlock extends PlantBlock implements Fertilizable {
-    protected static final IntegerProperty AGE = IntegerProperty.of("age", 0, 7);
+    public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 7);
 
     protected WheatBlock() {
         this.setTicksRandomly(true);
@@ -24,6 +24,12 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
         this.setStrength(0.0F);
         this.setSounds(GRASS_SOUNDS);
         this.disableStats();
+    }
+
+    @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(AGE, 0);
     }
 
     @Override
@@ -56,39 +62,44 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
 
     private float getGrowthSpeed(World var1, BlockPos var2) {
         float var3 = 1.0F;
-        Block var4 = var1.getBlockState(var2.north()).getBlock();
-        Block var5 = var1.getBlockState(var2.south()).getBlock();
-        Block var6 = var1.getBlockState(var2.west()).getBlock();
-        Block var7 = var1.getBlockState(var2.east()).getBlock();
-        Block var8 = var1.getBlockState(var2.west().north()).getBlock();
-        Block var9 = var1.getBlockState(var2.east().north()).getBlock();
-        Block var10 = var1.getBlockState(var2.east().south()).getBlock();
-        Block var11 = var1.getBlockState(var2.west().south()).getBlock();
-        boolean var12 = var6 == this || var7 == this;
-        boolean var13 = var4 == this || var5 == this;
-        boolean var14 = var8 == this || var9 == this || var10 == this || var11 == this;
+        BlockPos var4 = var2.down();
 
-        for (int var15 = -1; var15 <= 1; var15++) {
-            for (int var16 = -1; var16 <= 1; var16++) {
-                float var17 = 0.0F;
-                BlockPos var18 = var2.add(var15, -1, var16);
-                if (var1.getBlockState(var18).getBlock() == Blocks.FARMLAND) {
-                    var17 = 1.0F;
-                    if (var1.getBlockMetadata(var18) > 0) {
-                        var17 = 3.0F;
+        for (int var5 = -1; var5 <= 1; var5++) {
+            for (int var6 = -1; var6 <= 1; var6++) {
+                float var7 = 0.0F;
+                BlockPos var8 = var4.add(var5, 0, var6);
+                BlockState var9 = var1.getBlockState(var8);
+                if (var9.getBlock() == Blocks.FARMLAND) {
+                    var7 = 1.0F;
+                    if ((Integer)var9.get(FarmlandBlock.MOISTURE) > 0) {
+                        var7 = 3.0F;
                     }
                 }
 
-                if (var15 != 0 || var16 != 0) {
-                    var17 /= 4.0F;
+                if (var5 != 0 || var6 != 0) {
+                    var7 /= 4.0F;
                 }
 
-                var3 += var17;
+                var3 += var7;
             }
         }
 
-        if (var14 || var12 && var13) {
+        BlockPos var12 = var2.north();
+        BlockPos var13 = var2.south();
+        BlockPos var14 = var2.west();
+        BlockPos var15 = var2.east();
+        boolean var16 = this == var1.getBlockState(var14).getBlock() || this == var1.getBlockState(var15).getBlock();
+        boolean var10 = this == var1.getBlockState(var12).getBlock() || this == var1.getBlockState(var13).getBlock();
+        if (var16 && var10) {
             var3 /= 2.0F;
+        } else {
+            boolean var11 = this == var1.getBlockState(var14.north()).getBlock()
+                || this == var1.getBlockState(var15.north()).getBlock()
+                || this == var1.getBlockState(var15.south()).getBlock()
+                || this == var1.getBlockState(var14.south()).getBlock();
+            if (var11) {
+                var3 /= 2.0F;
+            }
         }
 
         return var3;
@@ -137,7 +148,7 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
 
     @Override
     public boolean canGrow(World var1, BlockPos var2, BlockState var3, boolean var4) {
-        return (Integer)var3.get(AGE) != 7;
+        return (Integer)var3.get(AGE) <= 7;
     }
 
     @Override

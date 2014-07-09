@@ -60,8 +60,9 @@ public class RabbitEntity extends TameableEntity {
         this.goalSelector.addGoal(11, new RabbitEntity__RabbitLookAtEntityGoal(this, PlayerEntity.class, 10.0F));
         this.setSpeed(0.0);
         this.setVariant(var1.random.nextInt(6));
-        if (var1.random.nextInt(1000) == 0) {
+        if (var1.random.nextInt(2500) == 0) {
             this.setVariant(99);
+            this.setCustomName("entity.KillerBunny.name");
         }
     }
 
@@ -397,9 +398,7 @@ public class RabbitEntity extends TameableEntity {
 
     @Override
     public String getName() {
-        if (this.getSkin() == 99) {
-            return "The Killer Rabbit of Caerbannog";
-        } else if (this.hasCustomName()) {
+        if (this.hasCustomName()) {
             return this.getCustomName();
         } else {
             return this.isTamed() ? I18n.translate("entity.Rabbit.name") : super.getName();
@@ -467,8 +466,7 @@ public class RabbitEntity extends TameableEntity {
                 0.0,
                 0.0,
                 0.0,
-                Block.getId(Blocks.CARROTS),
-                7
+                Block.serialize(Blocks.CARROTS.getStateFromMetadata(7))
             );
         this.ticksBeforeHungry = 100;
     }

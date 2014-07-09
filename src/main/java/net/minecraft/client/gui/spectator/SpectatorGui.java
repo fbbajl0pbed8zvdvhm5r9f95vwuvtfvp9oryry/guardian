@@ -10,7 +10,6 @@ import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class SpectatorGui extends GuiElement implements SpectatorMenuListener {
@@ -59,7 +58,7 @@ public class SpectatorGui extends GuiElement implements SpectatorMenuListener {
         GlStateManager.enableRescaleNormal();
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(770, 771, 1, 0);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, var2);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, var2);
         this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
         this.drawTexture(var3 - 91, var4, 0, 0, 182, 22);
         if (var5.getSelectedSlot() >= 0) {
@@ -81,12 +80,12 @@ public class SpectatorGui extends GuiElement implements SpectatorMenuListener {
         this.minecraft.getTextureManager().bind(SPECTATOR_WIDGETS_LOCATION);
         if (var5 != SpectatorMenu.EMPTY_SLOT) {
             int var6 = (int)(var4 * 255.0F);
-            GL11.glPushMatrix();
-            GL11.glTranslatef(var2, var3, 0.0F);
+            GlStateManager.pushMatrix();
+            GlStateManager.translatef(var2, var3, 0.0F);
             float var7 = var5.isEnabled() ? 1.0F : 0.25F;
-            GL11.glColor4f(var7, var7, var7, var4);
+            GlStateManager.color4f(var7, var7, var7, var4);
             var5.render(var7, var6);
-            GL11.glPopMatrix();
+            GlStateManager.popMatrix();
             String var8 = String.valueOf(GameOptions.getKeyName(this.minecraft.options.hotbarKeyBindings[var1].getKeyCode()));
             if (var6 > 3 && var5.isEnabled()) {
                 this.minecraft
@@ -106,12 +105,12 @@ public class SpectatorGui extends GuiElement implements SpectatorMenuListener {
             if (var4 != null) {
                 int var5 = (var1.getWidth() - this.minecraft.textRenderer.getWidth(var4)) / 2;
                 int var6 = var1.getHeight() - 35;
-                GL11.glPushMatrix();
+                GlStateManager.pushMatrix();
                 GlStateManager.enableBlend();
                 GlStateManager.blendFuncSeparate(770, 771, 1, 0);
                 this.minecraft.textRenderer.drawWithShadow(var4, var5, var6, 16777215 + (var2 << 24));
                 GlStateManager.disableBlend();
-                GL11.glPopMatrix();
+                GlStateManager.popMatrix();
             }
         }
     }

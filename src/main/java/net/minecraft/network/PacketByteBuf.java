@@ -47,14 +47,9 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     public byte[] readByteArray() {
-        int var1 = this.readVarInt();
-        if (var1 < 0) {
-            throw new IOException("Key was smaller than nothing!  Weird key!");
-        }
-
-        byte[] var2 = new byte[var1];
-        this.readBytes(var2);
-        return var2;
+        byte[] var1 = new byte[this.readVarInt()];
+        this.readBytes(var1);
+        return var1;
     }
 
     public byte[] getBytes() {

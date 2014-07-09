@@ -20,6 +20,12 @@ public class PlanksBlock extends Block {
     }
 
     @Override
+    public BlockState defaultState() {
+        BlockState var1 = super.defaultState();
+        return var1.set(VARIANT, PlanksBlock__Variant.OAK);
+    }
+
+    @Override
     public int getDropItemMetadata(BlockState var1) {
         return ((PlanksBlock__Variant)var1.get(VARIANT)).getId();
     }

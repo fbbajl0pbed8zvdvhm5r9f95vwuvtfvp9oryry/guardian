@@ -51,6 +51,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
 
 public abstract class Entity implements CommandSource {
+    private static final Box INITIAL_SHAPE = new Box(0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
     private static int nextNetworkId;
     private int networkId;
     public double viewDistanceScaling;
@@ -141,14 +142,14 @@ public abstract class Entity implements CommandSource {
     public Entity(World var1) {
         this.networkId = nextNetworkId++;
         this.viewDistanceScaling = 1.0;
-        this.shape = new Box(0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+        this.shape = INITIAL_SHAPE;
         this.width = 0.6F;
         this.height = 1.8F;
         this.blocksWalkedOn = 1;
         this.random = new Random();
         this.safeOnFireTime = 1;
         this.firstTick = true;
-        this.uuid = UUID.randomUUID();
+        this.uuid = MathHelper.nextUuid(this.random);
         this.commandResults = new CommandResults();
         this.world = var1;
         this.setPosition(0.0, 0.0, 0.0);
@@ -302,12 +303,13 @@ public abstract class Entity implements CommandSource {
         }
 
         if (this.isSprinting() && !this.isInWater()) {
-            int var6 = MathHelper.floor(this.x);
-            int var7 = MathHelper.floor(this.y - 0.2F);
-            int var8 = MathHelper.floor(this.z);
-            BlockPos var4 = new BlockPos(var6, var7, var8);
-            Block var5 = this.world.getBlockState(var4).getBlock();
-            if (var5.getRenderType() != -1) {
+            int var7 = MathHelper.floor(this.x);
+            int var8 = MathHelper.floor(this.y - 0.2F);
+            int var9 = MathHelper.floor(this.z);
+            BlockPos var4 = new BlockPos(var7, var8, var9);
+            BlockState var5 = this.world.getBlockState(var4);
+            Block var6 = var5.getBlock();
+            if (var6.getRenderType() != -1) {
                 this.world
                     .addParticle(
                         ParticleType.BLOCK_CRACK,
@@ -317,8 +319,7 @@ public abstract class Entity implements CommandSource {
                         -this.velocityX * 4.0,
                         1.5,
                         -this.velocityZ * 4.0,
-                        Block.getId(var5),
-                        this.world.getBlockMetadata(var4)
+                        Block.serialize(var5)
                     );
             }
         }
@@ -774,12 +775,13 @@ public abstract class Entity implements CommandSource {
     public boolean isSubmergedIn(Material var1) {
         double var2 = this.y + this.getEyeHeight();
         BlockPos var4 = new BlockPos(this.x, var2, this.z);
-        Block var5 = this.world.getBlockState(var4).getBlock();
-        if (var5.getMaterial() == var1) {
-            float var6 = LiquidBlock.getHeightLoss(this.world.getBlockMetadata(var4)) - 0.11111111F;
-            float var7 = var4.getY() + 1 - var6;
-            boolean var8 = var2 < var7;
-            return !var8 && this instanceof PlayerEntity ? false : var8;
+        BlockState var5 = this.world.getBlockState(var4);
+        Block var6 = var5.getBlock();
+        if (var6.getMaterial() == var1) {
+            float var7 = LiquidBlock.getHeightLoss(var5.getBlock().getMetadataFromState(var5)) - 0.11111111F;
+            float var8 = var4.getY() + 1 - var7;
+            boolean var9 = var2 < var8;
+            return !var9 && this instanceof PlayerEntity ? false : var9;
         } else {
             return false;
         }
@@ -1797,6 +1799,10 @@ public abstract class Entity implements CommandSource {
     @Override
     public void addResult(CommandResults__Type var1, int var2) {
         this.commandResults.add(this, var1, var2);
+    }
+
+    public CommandResults getCommandResults() {
+        return this.commandResults;
     }
 }
 
