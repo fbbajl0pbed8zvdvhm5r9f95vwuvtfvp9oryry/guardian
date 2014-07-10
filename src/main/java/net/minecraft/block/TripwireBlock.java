@@ -169,7 +169,7 @@ public class TripwireBlock extends Block {
     @Override
     public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
         if (!var1.isClient) {
-            if (!(Boolean)var1.getBlockState(var2).get(POWERED)) {
+            if ((Boolean)var1.getBlockState(var2).get(POWERED)) {
                 this.updateOutputState(var1, var2);
             }
         }
@@ -215,20 +215,15 @@ public class TripwireBlock extends Block {
         BlockPos var4 = var1.offset(var3);
         BlockState var5 = var0.getBlockState(var4);
         Block var6 = var5.getBlock();
-        if (var6 != Blocks.TRIPWIRE_HOOK) {
-            if (var6 == Blocks.TRIPWIRE) {
-                boolean var9 = (Boolean)var2.get(SUSPENDED);
-                boolean var12 = (Boolean)var5.get(SUSPENDED);
-                return var9 == var12;
-            } else {
-                return false;
-            }
+        if (var6 == Blocks.TRIPWIRE_HOOK) {
+            Direction var9 = var3.getOpposite();
+            return var5.get(TripwireHookBlock.FACING) == var9;
+        } else if (var6 == Blocks.TRIPWIRE) {
+            boolean var7 = (Boolean)var2.get(SUSPENDED);
+            boolean var8 = (Boolean)var5.get(SUSPENDED);
+            return var7 == var8;
         } else {
-            Direction var7 = var3.getOpposite();
-            boolean var8 = (Boolean)var5.get(NORTH) && Direction.NORTH == var7;
-            var8 |= var5.get(WEST) && Direction.WEST == var7;
-            var8 |= var5.get(SOUTH) && Direction.SOUTH == var7;
-            return var8 | ((Boolean)var5.get(EAST) && Direction.EAST == var7);
+            return false;
         }
     }
 

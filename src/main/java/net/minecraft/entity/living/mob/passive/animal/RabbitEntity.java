@@ -98,7 +98,10 @@ public class RabbitEntity extends TameableEntity {
             }
         } else {
             this.setSpeed(1.5 * var2.getSpeed());
-            this.playSound(this.getJumpSound(), this.getSoundVolume(), ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) * 0.8F);
+            String var3 = this.getJumpSound();
+            if (var3 != null) {
+                this.playSound(this.getJumpSound(), this.getSoundVolume(), ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) * 0.8F);
+            }
         }
 
         this.nextAction = var2;
@@ -260,17 +263,17 @@ public class RabbitEntity extends TameableEntity {
 
     @Override
     protected String getAmbientSound() {
-        return "";
+        return null;
     }
 
     @Override
     protected String getHurtSound() {
-        return "";
+        return null;
     }
 
     @Override
     protected String getDeathSound() {
-        return "";
+        return null;
     }
 
     @Override

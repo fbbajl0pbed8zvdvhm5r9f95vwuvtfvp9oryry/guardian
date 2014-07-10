@@ -10,9 +10,10 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.Tickable;
 import net.minecraft.util.math.MathHelper;
 
-public class EnchantingTableBlockEntity extends BlockEntity implements MenuProvider {
+public class EnchantingTableBlockEntity extends BlockEntity implements Tickable, MenuProvider {
     public int ticks;
     public float pageAngle;
     public float lastPageAngle;
@@ -44,7 +45,6 @@ public class EnchantingTableBlockEntity extends BlockEntity implements MenuProvi
 
     @Override
     public void tick() {
-        super.tick();
         this.lastPageTurningSpeed = this.pageTurningSpeed;
         this.lastPageRotation = this.pageRotation;
         PlayerEntity var1 = this.world.getNearestPlayer(this.pos.getX() + 0.5F, this.pos.getY() + 0.5F, this.pos.getZ() + 0.5F, 3.0);

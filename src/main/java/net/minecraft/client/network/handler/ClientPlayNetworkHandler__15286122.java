@@ -11,16 +11,21 @@ class ClientPlayNetworkHandler__15286122 {
     static {
         try {
             f_10403583[PlayerInfoS2CPacket__Action.ADD_PLAYER.ordinal()] = 1;
-        } catch (NoSuchFieldError var6) {
+        } catch (NoSuchFieldError var7) {
         }
 
         try {
             f_10403583[PlayerInfoS2CPacket__Action.UPDATE_GAME_MODE.ordinal()] = 2;
-        } catch (NoSuchFieldError var5) {
+        } catch (NoSuchFieldError var6) {
         }
 
         try {
             f_10403583[PlayerInfoS2CPacket__Action.UPDATE_PING.ordinal()] = 3;
+        } catch (NoSuchFieldError var5) {
+        }
+
+        try {
+            f_10403583[PlayerInfoS2CPacket__Action.UPDATE_DISPLAY_NAME.ordinal()] = 4;
         } catch (NoSuchFieldError var4) {
         }
 

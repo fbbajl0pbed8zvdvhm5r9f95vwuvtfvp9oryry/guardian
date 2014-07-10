@@ -7,22 +7,31 @@ import net.minecraft.util.ProgressListener;
 import net.minecraft.world.WorldData;
 
 public interface WorldStorageSource {
-    WorldStorage get(String string, boolean bl);
-
     @Environment(EnvType.CLIENT)
-    List getAll();
+    String getName();
+
+    WorldStorage get(String string, boolean bl);
 
     void flush();
 
-    boolean delete(String string);
+    @Environment(EnvType.CLIENT)
+    List getAll();
 
     @Environment(EnvType.CLIENT)
     WorldData getData(String string);
 
     @Environment(EnvType.CLIENT)
-    void rename(String string, String string2);
+    boolean canCreate(String string);
+
+    boolean delete(String string);
 
     boolean needsConversion(String string);
+
+    @Environment(EnvType.CLIENT)
+    void rename(String string, String string2);
+
+    @Environment(EnvType.CLIENT)
+    boolean isConvertible(String string);
 
     boolean convert(String string, ProgressListener progressListener);
 

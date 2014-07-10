@@ -7,9 +7,11 @@ import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public abstract class PassiveEntity extends PathFinderMobEntity {
+    protected int breedingAge;
     protected int forcedAge;
     protected int happyTicksRemaining;
     private float ageWidth = -1.0F;
@@ -56,11 +58,11 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(12, new Integer(0));
+        this.syncedData.register(12, (byte)0);
     }
 
     public int getBreedingAge() {
-        return this.syncedData.getInt(12);
+        return this.world.isClient ? this.syncedData.getByte(12) : this.breedingAge;
     }
 
     public void growUp(int var1, boolean var2) {
@@ -93,7 +95,8 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
     }
 
     public void setBreedingAge(int var1) {
-        this.syncedData.update(12, var1);
+        this.syncedData.update(12, (byte)MathHelper.clamp(var1, -1, 1));
+        this.breedingAge = var1;
         this.setAgeSize(this.isBaby());
     }
 

@@ -4,6 +4,7 @@ import java.util.List;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.world.ServerWorld;
@@ -49,7 +50,7 @@ public class ParticleCommand extends AbstractCommand {
         }
 
         if (!var3) {
-            throw new IncorrectUsageException("commands.particle.notFound", var2[0]);
+            throw new CommandException("commands.particle.notFound", var2[0]);
         }
 
         Entity var35 = var2.length > 9 ? parseEntity(var1, var2[9], Entity.class) : var1.asEntity();
@@ -80,7 +81,7 @@ public class ParticleCommand extends AbstractCommand {
                     try {
                         var30[var32 - 1] = Integer.parseInt(var31[var32]);
                     } catch (NumberFormatException var34) {
-                        throw new IncorrectUsageException("commands.particle.notFound", var2[0]);
+                        throw new CommandException("commands.particle.notFound", var2[0]);
                     }
                 }
             }

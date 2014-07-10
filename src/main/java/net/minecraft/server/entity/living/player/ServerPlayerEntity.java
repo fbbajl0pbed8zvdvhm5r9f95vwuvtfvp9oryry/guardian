@@ -943,5 +943,9 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public long getLastActionTime() {
         return this.lastActionTime;
     }
+
+    public Text getPlayerListName() {
+        return null;
+    }
 }
 

@@ -27,7 +27,7 @@ public class DistanceChunkSorter implements Comparator {
         double var11 = var10.getX() + this.cameraX;
         double var13 = var10.getY() + this.cameraY;
         double var15 = var10.getZ() + this.cameraZ;
-        return (int)((var4 * var4 + var6 * var6 + var8 * var8 - (var11 * var11 + var13 * var13 + var15 * var15)) * 1024.0);
+        return Double.compare(var4 * var4 + var6 * var6 + var8 * var8, var11 * var11 + var13 * var13 + var15 * var15);
     }
 }
 

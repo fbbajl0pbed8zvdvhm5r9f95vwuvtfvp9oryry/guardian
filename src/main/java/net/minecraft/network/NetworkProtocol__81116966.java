@@ -89,6 +89,7 @@ import net.minecraft.network.packet.s2c.play.SignUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.SoundEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.SpawnPointS2CPacket;
 import net.minecraft.network.packet.s2c.play.StatsS2CPacket;
+import net.minecraft.network.packet.s2c.play.TabListS2CPacket;
 import net.minecraft.network.packet.s2c.play.TeamS2CPacket;
 import net.minecraft.network.packet.s2c.play.TitlesS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldBorderS2CPacket;
@@ -170,6 +171,7 @@ enum NetworkProtocol__81116966 {
         this.register(PacketFlow.CLIENTBOUND, WorldBorderS2CPacket.class);
         this.register(PacketFlow.CLIENTBOUND, TitlesS2CPacket.class);
         this.register(PacketFlow.CLIENTBOUND, CompressionThresholdS2CPacket.class);
+        this.register(PacketFlow.CLIENTBOUND, TabListS2CPacket.class);
         this.register(PacketFlow.SERVERBOUND, KeepAliveC2SPacket.class);
         this.register(PacketFlow.SERVERBOUND, ChatMessageC2SPacket.class);
         this.register(PacketFlow.SERVERBOUND, PlayerInteractEntityC2SPacket.class);

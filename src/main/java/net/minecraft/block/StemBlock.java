@@ -61,7 +61,7 @@ public class StemBlock extends PlantBlock implements Fertilizable {
     public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
         super.tick(var1, var2, var3, var4);
         if (var1.getRawBrightness(var2.up()) >= 9) {
-            float var5 = this.getGrowthChance(var1, var2);
+            float var5 = WheatBlock.getGrowthSpeed(this, var1, var2);
             if (var4.nextInt((int)(25.0F / var5) + 1) == 0) {
                 int var6 = (Integer)var3.get(AGE);
                 if (var6 < 7) {
@@ -94,45 +94,10 @@ public class StemBlock extends PlantBlock implements Fertilizable {
         var1.setBlockState(var2, var3.set(AGE, var4), 2);
     }
 
-    private float getGrowthChance(World var1, BlockPos var2) {
-        float var3 = 1.0F;
-        Block var4 = var1.getBlockState(var2.north()).getBlock();
-        Block var5 = var1.getBlockState(var2.south()).getBlock();
-        Block var6 = var1.getBlockState(var2.west()).getBlock();
-        Block var7 = var1.getBlockState(var2.east()).getBlock();
-        Block var8 = var1.getBlockState(var2.west().north()).getBlock();
-        Block var9 = var1.getBlockState(var2.east().north()).getBlock();
-        Block var10 = var1.getBlockState(var2.east().south()).getBlock();
-        Block var11 = var1.getBlockState(var2.west().south()).getBlock();
-        boolean var12 = var6 == this || var7 == this;
-        boolean var13 = var4 == this || var5 == this;
-        boolean var14 = var8 == this || var9 == this || var10 == this || var11 == this;
-
-        for (int var15 = -1; var15 <= 1; var15++) {
-            for (int var16 = -1; var16 <= 1; var16++) {
-                BlockPos var17 = var2.add(var15, -1, var16);
-                Block var18 = var1.getBlockState(var17).getBlock();
-                float var19 = 0.0F;
-                if (var18 == Blocks.FARMLAND) {
-                    var19 = 1.0F;
-                    if ((Integer)var1.getBlockState(var17).get(AGE) > 0) {
-                        var19 = 3.0F;
-                    }
-                }
-
-                if (var15 != 0 || var16 != 0) {
-                    var19 /= 4.0F;
-                }
-
-                var3 += var19;
-            }
-        }
-
-        if (var14 || var12 && var13) {
-            var3 /= 2.0F;
-        }
-
-        return var3;
+    @Override
+    public void resetShape() {
+        float var1 = 0.125F;
+        this.setShape(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, 0.25F, 0.5F + var1);
     }
 
     @Environment(EnvType.CLIENT)
@@ -148,12 +113,6 @@ public class StemBlock extends PlantBlock implements Fertilizable {
     @Override
     public int getColor(WorldView var1, BlockPos var2, int var3) {
         return this.getColor((Integer)var1.getBlockState(var2).get(AGE));
-    }
-
-    @Override
-    public void resetShape() {
-        float var1 = 0.125F;
-        this.setShape(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, 0.25F, 0.5F + var1);
     }
 
     @Override
@@ -193,6 +152,11 @@ public class StemBlock extends PlantBlock implements Fertilizable {
         return null;
     }
 
+    @Override
+    public boolean canGrow(World var1, BlockPos var2, BlockState var3, boolean var4) {
+        return (Integer)var3.get(AGE) != 7;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public Item getPickItem(World var1, BlockPos var2) {
@@ -201,11 +165,6 @@ public class StemBlock extends PlantBlock implements Fertilizable {
         } else {
             return this.plant == Blocks.MELON_BLOCK ? Items.MELON_SEEDS : Item.byId(0);
         }
-    }
-
-    @Override
-    public boolean canGrow(World var1, BlockPos var2, BlockState var3, boolean var4) {
-        return (Integer)var3.get(AGE) != 7;
     }
 
     @Override

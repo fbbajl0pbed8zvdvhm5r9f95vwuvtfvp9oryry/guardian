@@ -74,7 +74,7 @@ public abstract class MobSpawner {
                 }
 
                 if (this.delay > 0) {
-                    this.delay--;
+                    this.delay -= 10;
                     return;
                 }
 
@@ -103,7 +103,7 @@ public abstract class MobSpawner {
                     double var10 = var1.getZ() + (this.getWorld().random.nextDouble() - this.getWorld().random.nextDouble()) * this.spawnRange + 0.5;
                     MobEntity var12 = var14 instanceof MobEntity ? (MobEntity)var14 : null;
                     var14.setPositionAndAngles(var15, var8, var10, this.getWorld().random.nextFloat() * 360.0F, 0.0F);
-                    if (var12 == null || var12.canSpawn()) {
+                    if (var12 == null || var12.canSpawn() && var12.isUnobstructed()) {
                         this.prepareEntityForSpawning(var14, true);
                         this.getWorld().doEvent(2004, var1, 0);
                         if (var12 != null) {

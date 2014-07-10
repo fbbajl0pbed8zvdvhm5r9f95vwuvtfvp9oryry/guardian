@@ -896,5 +896,9 @@ public class GameGui extends GuiElement {
     public SpectatorGui getSpectatorGui() {
         return this.spectatorGui;
     }
+
+    public PlayerTabOverlay getPlayerTabOverlay() {
+        return this.playerTabOverlay;
+    }
 }
 

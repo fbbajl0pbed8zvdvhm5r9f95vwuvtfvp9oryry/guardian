@@ -122,7 +122,11 @@ public class DoorBlock extends Block {
         }
 
         BlockPos var9 = var3.get(HALF) == DoorBlock__Half.LOWER ? var2 : var2.down();
-        BlockState var10 = var2 == var9 ? var3 : var1.getBlockState(var9);
+        BlockState var10 = var2.equals(var9) ? var3 : var1.getBlockState(var9);
+        if (var10.getBlock() != this) {
+            return false;
+        }
+
         var1.setBlockState(var9, var10.next(OPEN), 2);
         var1.notifyRegionChanged(var9, var2);
         var1.doEvent(var4, 1003, var2, 0);
@@ -147,9 +151,7 @@ public class DoorBlock extends Block {
             BlockState var6 = var1.getBlockState(var5);
             if (var6.getBlock() != this) {
                 var1.removeBlock(var2);
-            }
-
-            if (var4 != this) {
+            } else if (var4 != this) {
                 this.neighborChanged(var1, var5, var6, var4);
             }
         } else {

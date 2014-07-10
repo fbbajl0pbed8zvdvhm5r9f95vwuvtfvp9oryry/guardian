@@ -314,7 +314,7 @@ public class PistonBaseBlock extends Block {
             int var15 = var14.getMetadataFromState(var23);
             var1.removeBlock(var18);
             var18 = var18.offset(var10);
-            var1.setBlockState(var18, Blocks.MOVING_BLOCK.getStateFromMetadata(var15), 4);
+            var1.setBlockState(var18, Blocks.MOVING_BLOCK.defaultState().set(FACING, var3), 4);
             var1.setBlockEntity(var18, MovingBlock.createMovingBlockEntity(var23, var3, var4, false));
             var9[--var8] = var14;
         }

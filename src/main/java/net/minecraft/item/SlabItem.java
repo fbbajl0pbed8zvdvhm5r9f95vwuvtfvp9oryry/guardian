@@ -3,11 +3,8 @@ package net.minecraft.item;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.block.DoubleStoneSlabBlock;
 import net.minecraft.block.SlabBlock;
 import net.minecraft.block.SlabBlock__Half;
-import net.minecraft.block.StoneSlabBlock;
-import net.minecraft.block.StoneSlabBlock__Variant;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.Property;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -16,15 +13,13 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class SlabItem extends BlockItem {
-    private final boolean isDouble;
     private final SlabBlock singleSlab;
     private final SlabBlock doubleSlab;
 
-    public SlabItem(Block var1, SlabBlock var2, SlabBlock var3, boolean var4) {
+    public SlabItem(Block var1, SlabBlock var2, SlabBlock var3) {
         super(var1);
         this.singleSlab = var2;
         this.doubleSlab = var3;
-        this.isDouble = var4;
         this.setMaxDamage(0);
         this.setHasCustomData(true);
     }
@@ -41,10 +36,6 @@ public class SlabItem extends BlockItem {
 
     @Override
     public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
-        if (this.isDouble) {
-            return super.useOn(var1, var2, var3, var4, var5, var6, var7, var8);
-        }
-
         if (var1.size == 0) {
             return false;
         }
@@ -60,7 +51,7 @@ public class SlabItem extends BlockItem {
             Comparable var12 = var10.get(var11);
             SlabBlock__Half var13 = (SlabBlock__Half)var10.get(SlabBlock.HALF);
             if ((var5 == Direction.UP && var13 == SlabBlock__Half.BOTTOM || var5 == Direction.DOWN && var13 == SlabBlock__Half.TOP) && var12 == var9) {
-                BlockState var14 = this.doubleSlab.defaultState().set(var11, var12).set(DoubleStoneSlabBlock.SEAMLESS, false);
+                BlockState var14 = this.doubleSlab.defaultState().set(var11, var12);
                 if (var3.isUnobstructed(this.doubleSlab.getCollisionShape(var3, var4, var14)) && var3.setBlockState(var4, var14, 3)) {
                     var3.playSound(
                         var4.getX() + 0.5F,
@@ -84,22 +75,19 @@ public class SlabItem extends BlockItem {
     @Override
     public boolean onPlace(World var1, BlockPos var2, Direction var3, PlayerEntity var4, ItemStack var5) {
         BlockPos var6 = var2;
-        BlockState var7 = var1.getBlockState(var2);
-        Block var8 = var7.getBlock();
-        if (var8 == this.singleSlab) {
-            boolean var9 = var7.get(SlabBlock.HALF) == SlabBlock__Half.TOP;
-            int var10 = ((StoneSlabBlock__Variant)var7.get(StoneSlabBlock.VARIANT)).getId();
-            if ((var3 == Direction.UP && !var9 || var3 == Direction.DOWN && var9) && var10 == var5.getMetadata()) {
+        Property var7 = this.singleSlab.getVariantProperty();
+        Object var8 = this.singleSlab.getVariant(var5);
+        BlockState var9 = var1.getBlockState(var2);
+        if (var9.getBlock() == this.singleSlab) {
+            boolean var10 = var9.get(SlabBlock.HALF) == SlabBlock__Half.TOP;
+            if ((var3 == Direction.UP && !var10 || var3 == Direction.DOWN && var10) && var8 == var9.get(var7)) {
                 return true;
             }
         }
 
         var2 = var2.offset(var3);
         BlockState var12 = var1.getBlockState(var2);
-        Block var13 = var12.getBlock();
-        return var13 == this.singleSlab && ((StoneSlabBlock__Variant)var12.get(StoneSlabBlock.VARIANT)).getId() == var5.getMetadata()
-            ? true
-            : super.onPlace(var1, var6, var3, var4, var5);
+        return var12.getBlock() == this.singleSlab && var8 == var12.get(var7) ? true : super.onPlace(var1, var6, var3, var4, var5);
     }
 
     private boolean combineSlabs(ItemStack var1, World var2, BlockPos var3, Object var4) {

@@ -12,6 +12,7 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Direction__Axis;
 import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -45,26 +46,23 @@ public class LadderBlock extends Block {
 
     @Override
     public void updateShape(WorldView var1, BlockPos var2) {
-        this.updateShape(((Direction)var1.getBlockState(var2).get(FACING)).getIdHorizontal());
-    }
-
-    public void updateShape(int var1) {
-        int var2 = var1;
-        float var3 = 0.125F;
-        if (var2 == 2) {
-            this.setShape(0.0F, 0.0F, 1.0F - var3, 1.0F, 1.0F, 1.0F);
-        }
-
-        if (var2 == 3) {
-            this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, var3);
-        }
-
-        if (var2 == 4) {
-            this.setShape(1.0F - var3, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        }
-
-        if (var2 == 5) {
-            this.setShape(0.0F, 0.0F, 0.0F, var3, 1.0F, 1.0F);
+        BlockState var3 = var1.getBlockState(var2);
+        if (var3.getBlock() == this) {
+            float var4 = 0.125F;
+            switch ((Direction)var3.get(FACING)) {
+                case NORTH:
+                    this.setShape(0.0F, 0.0F, 1.0F - var4, 1.0F, 1.0F, 1.0F);
+                    break;
+                case SOUTH:
+                    this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, var4);
+                    break;
+                case WEST:
+                    this.setShape(1.0F - var4, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+                    break;
+                case EAST:
+                default:
+                    this.setShape(0.0F, 0.0F, 0.0F, var4, 1.0F, 1.0F);
+            }
         }
     }
 
@@ -114,15 +112,20 @@ public class LadderBlock extends Block {
         super.neighborChanged(var1, var2, var3, var4);
     }
 
-    @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(FACING, Direction.byId(var1));
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;
+    }
+
+    @Override
+    public BlockState getStateFromMetadata(int var1) {
+        Direction var2 = Direction.byId(var1);
+        if (var2.getAxis() == Direction__Axis.Y) {
+            var2 = Direction.NORTH;
+        }
+
+        return this.defaultState().set(FACING, var2);
     }
 
     @Override

@@ -16,9 +16,10 @@ import net.minecraft.item.Items;
 import net.minecraft.item.PotionItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.util.Tickable;
 import net.minecraft.util.math.Direction;
 
-public class BrewingStandBlockEntity extends InventoryBlockEntity implements SidedInventory {
+public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tickable, SidedInventory {
     private static final int[] INGREDIENT_SLOTS = new int[]{3};
     private static final int[] POTION_SLOTS = new int[]{0, 1, 2};
     private ItemStack[] inventory = new ItemStack[4];
@@ -65,19 +66,19 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Sid
             this.ingredient = this.inventory[3].getItem();
         }
 
-        boolean[] var1 = this.findHasPotion();
-        if (!Arrays.equals(var1, this.hasPotion)) {
-            this.hasPotion = var1;
-            BlockState var2 = this.world.getBlockState(this.getPos());
+        if (!this.world.isClient) {
+            boolean[] var1 = this.findHasPotion();
+            if (!Arrays.equals(var1, this.hasPotion)) {
+                this.hasPotion = var1;
+                BlockState var2 = this.world.getBlockState(this.getPos());
 
-            for (int var3 = 0; var3 < BrewingStandBlock.HAS_BOTTLE.length; var3++) {
-                var2 = var2.set(BrewingStandBlock.HAS_BOTTLE[var3], var1[var3]);
+                for (int var3 = 0; var3 < BrewingStandBlock.HAS_BOTTLE.length; var3++) {
+                    var2 = var2.set(BrewingStandBlock.HAS_BOTTLE[var3], var1[var3]);
+                }
+
+                this.world.setBlockState(this.pos, var2, 2);
             }
-
-            this.world.setBlockState(this.pos, var2, 2);
         }
-
-        super.tick();
     }
 
     private boolean canBrew() {

@@ -13,11 +13,12 @@ import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.util.Tickable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 
-public class ChestBlockEntity extends InventoryBlockEntity implements Inventory {
+public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, Inventory {
     private ItemStack[] inventory = new ItemStack[27];
     public boolean doubleChest;
     public ChestBlockEntity northNeighbor;
@@ -243,7 +244,6 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Inventory 
 
     @Override
     public void tick() {
-        super.tick();
         this.updateShape();
         int var1 = this.pos.getX();
         int var2 = this.pos.getY();

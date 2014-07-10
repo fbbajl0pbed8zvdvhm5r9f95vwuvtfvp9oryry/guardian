@@ -74,7 +74,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler, Tick
             this.disconnect(var1);
         } else {
             this.stage = ServerLoginNetworkHandler__Stage.ACCEPTED;
-            if (this.server.getNetworkCompressionThreshold() >= 0) {
+            if (this.server.getNetworkCompressionThreshold() >= 0 && !this.connection.isLocal()) {
                 this.connection
                     .send(new CompressionThresholdS2CPacket(this.server.getNetworkCompressionThreshold()), new ServerLoginNetworkHandler__99845901(this));
             }

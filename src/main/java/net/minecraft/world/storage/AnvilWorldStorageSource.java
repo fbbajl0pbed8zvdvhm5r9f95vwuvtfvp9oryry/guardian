@@ -37,6 +37,12 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
 
     @Environment(EnvType.CLIENT)
     @Override
+    public String getName() {
+        return "Anvil";
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
     public List getAll() {
         if (this.dir != null && this.dir.exists() && this.dir.isDirectory()) {
             ArrayList var1 = Lists.newArrayList();
@@ -87,6 +93,13 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
     public boolean needsConversion(String var1) {
         WorldData var2 = this.getData(var1);
         return var2 != null && var2.getVersion() != this.getVersion();
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean isConvertible(String var1) {
+        WorldData var2 = this.getData(var1);
+        return var2 != null && var2.getVersion() == 19132;
     }
 
     @Override

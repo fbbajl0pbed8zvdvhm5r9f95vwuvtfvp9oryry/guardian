@@ -24,7 +24,7 @@ public class UndeadMobRenderer extends MobRenderer {
         super(var1, var2, var3);
         this.model = var2;
         this.size = var4;
-        this.addLayer(new WornSkullLayer(this.dispatcher, var2.head));
+        this.addLayer(new WornSkullLayer(var2.head));
     }
 
     protected Identifier getTextureLocation(MobEntity var1) {

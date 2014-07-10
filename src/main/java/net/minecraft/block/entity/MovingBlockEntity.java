@@ -9,10 +9,11 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.Tickable;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 
-public class MovingBlockEntity extends BlockEntity {
+public class MovingBlockEntity extends BlockEntity implements Tickable {
     private BlockState movedState;
     private Direction facing;
     private boolean extending;

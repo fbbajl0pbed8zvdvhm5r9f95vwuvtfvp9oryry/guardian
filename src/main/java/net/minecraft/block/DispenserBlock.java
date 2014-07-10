@@ -62,20 +62,14 @@ public class DispenserBlock extends BlockWithBlockEntity {
             Block var5 = var1.getBlockState(var2.south()).getBlock();
             Block var6 = var1.getBlockState(var2.west()).getBlock();
             Block var7 = var1.getBlockState(var2.east()).getBlock();
-            Direction var8 = Direction.SOUTH;
-            if (var4.isOpaque() && !var5.isOpaque()) {
+            Direction var8 = (Direction)var3.get(FACING);
+            if (var8 == Direction.NORTH && var4.isOpaque() && !var5.isOpaque()) {
                 var8 = Direction.SOUTH;
-            }
-
-            if (var5.isOpaque() && !var4.isOpaque()) {
+            } else if (var8 == Direction.SOUTH && var5.isOpaque() && !var4.isOpaque()) {
                 var8 = Direction.NORTH;
-            }
-
-            if (var6.isOpaque() && !var7.isOpaque()) {
+            } else if (var8 == Direction.WEST && var6.isOpaque() && !var7.isOpaque()) {
                 var8 = Direction.EAST;
-            }
-
-            if (var7.isOpaque() && !var6.isOpaque()) {
+            } else if (var8 == Direction.EAST && var7.isOpaque() && !var6.isOpaque()) {
                 var8 = Direction.WEST;
             }
 

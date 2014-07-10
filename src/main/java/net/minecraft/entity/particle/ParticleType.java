@@ -1,6 +1,8 @@
 package net.minecraft.entity.particle;
 
+import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import java.util.ArrayList;
 import java.util.Map;
 
 public enum ParticleType {
@@ -52,7 +54,7 @@ public enum ParticleType {
     private final boolean ignoreDistance;
     private final int parameterCount;
     private static final Map BY_ID = Maps.newHashMap();
-    private static final String[] BASIC_TYPES = new String[values().length];
+    private static final String[] BASIC_TYPES;
 
     ParticleType(String var3, int var4, boolean var5, int var6) {
         this.key = var3;
@@ -94,12 +96,16 @@ public enum ParticleType {
     }
 
     static {
-        int var0 = 0;
+        ArrayList var0 = Lists.newArrayList();
 
         for (ParticleType var4 : values()) {
             BY_ID.put(var4.getId(), var4);
-            BASIC_TYPES[var0++] = var4.getKey();
+            if (!var4.getKey().endsWith("_")) {
+                var0.add(var4.getKey());
+            }
         }
+
+        BASIC_TYPES = var0.toArray(new String[var0.size()]);
     }
 }
 

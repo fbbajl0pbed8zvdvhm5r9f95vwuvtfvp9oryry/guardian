@@ -16,7 +16,7 @@ import net.minecraft.world.World;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class BlockEntity {
+public abstract class BlockEntity {
     private static final Logger LOGGER = LogManager.getLogger();
     private static Map ID_TO_TYPE = Maps.newHashMap();
     private static Map TYPE_TO_ID = Maps.newHashMap();
@@ -61,9 +61,6 @@ public class BlockEntity {
         var1.putInt("x", this.pos.getX());
         var1.putInt("y", this.pos.getY());
         var1.putInt("z", this.pos.getZ());
-    }
-
-    public void tick() {
     }
 
     public static BlockEntity fromNbt(NbtCompound var0) {

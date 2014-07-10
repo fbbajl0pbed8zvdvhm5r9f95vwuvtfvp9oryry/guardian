@@ -29,10 +29,6 @@ public enum PlanksBlock__Variant implements StringSerializable {
         return this.id;
     }
 
-    public String getKey() {
-        return this.key;
-    }
-
     @Override
     public String toString() {
         return this.key;

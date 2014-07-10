@@ -3,6 +3,8 @@ package net.minecraft.network;
 import com.google.common.base.Charsets;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.ByteBufAllocator;
+import io.netty.buffer.ByteBufInputStream;
+import io.netty.buffer.ByteBufOutputStream;
 import io.netty.buffer.ByteBufProcessor;
 import java.io.IOException;
 import java.io.InputStream;
@@ -119,23 +121,21 @@ public class PacketByteBuf extends ByteBuf {
 
     public void writeNbtCompound(NbtCompound var1) {
         if (var1 == null) {
-            this.writeShort(-1);
+            this.writeByte(0);
         } else {
-            byte[] var2 = NbtIo.write(var1);
-            this.writeShort((short)var2.length);
-            this.writeBytes(var2);
+            NbtIo.write(var1, new ByteBufOutputStream(this));
         }
     }
 
     public NbtCompound readNbtCompound() {
-        short var1 = this.readShort();
-        if (var1 < 0) {
+        int var1 = this.readerIndex();
+        byte var2 = this.readByte();
+        if (var2 == 0) {
             return null;
         }
 
-        byte[] var2 = new byte[var1];
-        this.readBytes(var2);
-        return NbtIo.read(var2, new NbtReadLimiter(2097152L));
+        this.readerIndex(var1);
+        return NbtIo.read(new ByteBufInputStream(this), new NbtReadLimiter(2097152L));
     }
 
     public void writeItem(ItemStack var1) {

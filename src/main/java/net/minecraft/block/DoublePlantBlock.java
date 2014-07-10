@@ -107,15 +107,19 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
             DoublePlantBlock__Variant var4 = (DoublePlantBlock__Variant)var1.get(VARIANT);
             if (var4 == DoublePlantBlock__Variant.FERN) {
                 return null;
+            } else if (var4 == DoublePlantBlock__Variant.GRASS) {
+                return var2.nextInt(8) == 0 ? Items.WHEAT_SEEDS : null;
             } else {
-                return var4 == DoublePlantBlock__Variant.GRASS && var2.nextInt(8) == 0 ? Items.WHEAT_SEEDS : Item.byBlock(this);
+                return Item.byBlock(this);
             }
         }
     }
 
     @Override
     public int getDropItemMetadata(BlockState var1) {
-        return var1.get(HALF) == DoublePlantBlock__Half.UPPER ? 0 : ((DoublePlantBlock__Variant)var1.get(VARIANT)).getId();
+        return var1.get(HALF) != DoublePlantBlock__Half.UPPER && var1.get(VARIANT) != DoublePlantBlock__Variant.GRASS
+            ? ((DoublePlantBlock__Variant)var1.get(VARIANT)).getId()
+            : 0;
     }
 
     public static boolean isBottomHalf(int var0) {
@@ -263,9 +267,19 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
     @Environment(EnvType.CLIENT)
     @Override
     public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
-        return var1.get(HALF) == DoublePlantBlock__Half.UPPER
-            ? var1.set(VARIANT, var2.getBlockState(var3.down()).get(VARIANT))
-            : var1.set(FACING, var2.getBlockState(var3.up()).get(FACING));
+        if (var1.get(HALF) == DoublePlantBlock__Half.UPPER) {
+            BlockState var4 = var2.getBlockState(var3.down());
+            if (var4.getBlock() == this) {
+                var1 = var1.set(VARIANT, var4.get(VARIANT));
+            }
+        } else {
+            BlockState var5 = var2.getBlockState(var3.up());
+            if (var5.getBlock() == this) {
+                var1 = var1.set(FACING, var5.get(FACING));
+            }
+        }
+
+        return var1;
     }
 
     @Override

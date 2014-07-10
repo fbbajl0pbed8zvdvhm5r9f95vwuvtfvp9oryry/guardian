@@ -4,8 +4,9 @@ import net.minecraft.block.spawner.MobSpawner;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
+import net.minecraft.util.Tickable;
 
-public class MobSpawnerBlockEntity extends BlockEntity {
+public class MobSpawnerBlockEntity extends BlockEntity implements Tickable {
     private final MobSpawner spawner = new MobSpawnerBlockEntity__69703554(this);
 
     @Override
@@ -23,7 +24,6 @@ public class MobSpawnerBlockEntity extends BlockEntity {
     @Override
     public void tick() {
         this.spawner.tick();
-        super.tick();
     }
 
     @Override

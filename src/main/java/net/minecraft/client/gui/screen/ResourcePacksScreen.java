@@ -33,6 +33,7 @@ public class ResourcePacksScreen extends Screen {
     private List appliedPacks;
     private AvailableResourcePackListWidget availablePacksWidget;
     private AppliedResourcePackListWidget appliedPacksWidget;
+    private boolean changed = false;
 
     public ResourcePacksScreen(Screen var1) {
         this.parent = var1;
@@ -130,24 +131,27 @@ public class ResourcePacksScreen extends Screen {
                     Sys.openURL("file://" + var3);
                 }
             } else if (var1.id == 1) {
-                ArrayList var10 = Lists.newArrayList();
+                if (this.changed) {
+                    ArrayList var10 = Lists.newArrayList();
 
-                for (ResourcePackEntry var14 : this.appliedPacks) {
-                    if (var14 instanceof CustomResourcePackEntry) {
-                        var10.add(((CustomResourcePackEntry)var14).getPack());
+                    for (ResourcePackEntry var14 : this.appliedPacks) {
+                        if (var14 instanceof CustomResourcePackEntry) {
+                            var10.add(((CustomResourcePackEntry)var14).getPack());
+                        }
                     }
+
+                    Collections.reverse(var10);
+                    this.minecraft.getResourcePacks().apply(var10);
+                    this.minecraft.options.resourcePacks.clear();
+
+                    for (ResourcePacks__Entry var15 : var10) {
+                        this.minecraft.options.resourcePacks.add(var15.getName());
+                    }
+
+                    this.minecraft.options.save();
+                    this.minecraft.reloadResources();
                 }
 
-                Collections.reverse(var10);
-                this.minecraft.getResourcePacks().apply(var10);
-                this.minecraft.options.resourcePacks.clear();
-
-                for (ResourcePacks__Entry var15 : var10) {
-                    this.minecraft.options.resourcePacks.add(var15.getName());
-                }
-
-                this.minecraft.options.save();
-                this.minecraft.reloadResources();
                 this.minecraft.openScreen(this.parent);
             }
         }
@@ -173,6 +177,10 @@ public class ResourcePacksScreen extends Screen {
         this.drawCenteredString(this.textRenderer, I18n.translate("resourcePack.title"), this.width / 2, 16, 16777215);
         this.drawCenteredString(this.textRenderer, I18n.translate("resourcePack.folderInfo"), this.width / 2 - 77, this.height - 26, 8421504);
         super.render(var1, var2, var3);
+    }
+
+    public void setChanged() {
+        this.changed = true;
     }
 }
 

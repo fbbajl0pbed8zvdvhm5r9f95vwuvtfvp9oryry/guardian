@@ -1,7 +1,11 @@
 package net.minecraft.block.state;
 
+import com.google.common.base.Function;
+import com.google.common.base.Joiner;
+import com.google.common.base.Objects;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import java.util.ArrayList;
@@ -16,6 +20,8 @@ import net.minecraft.util.IterableBuilder;
 import net.minecraft.util.MapBuilder;
 
 public class StateDefinition {
+    private static final Joiner PROPERTY_JOINER = Joiner.on(", ");
+    private static final Function PROPERTY_TO_STRING = new StateDefinition__36072184();
     private final Block block;
     private final ImmutableList properties;
     private final ImmutableList states;
@@ -65,6 +71,14 @@ public class StateDefinition {
 
     public Collection properties() {
         return this.properties;
+    }
+
+    @Override
+    public String toString() {
+        return Objects.toStringHelper(this)
+            .add("block", Block.REGISTRY.getKey(this.block))
+            .add("properties", Iterables.transform(this.properties, PROPERTY_TO_STRING))
+            .toString();
     }
 }
 

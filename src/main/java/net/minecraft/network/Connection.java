@@ -48,6 +48,7 @@ public class Connection extends SimpleChannelInboundHandler {
     private SocketAddress address;
     private PacketHandler listener;
     private Text disconnectReason;
+    private boolean encrypted;
 
     public Connection(PacketFlow var1) {
         this.flow = var1;
@@ -198,12 +199,18 @@ public class Connection extends SimpleChannelInboundHandler {
     }
 
     public void setupEncryption(SecretKey var1) {
+        this.encrypted = true;
         this.channel.pipeline().addBefore("splitter", "decrypt", new PacketDecryptor(EncryptionUtils.crypt(2, var1)));
         this.channel.pipeline().addBefore("prepender", "encrypt", new PacketEncryptor(EncryptionUtils.crypt(1, var1)));
     }
 
     public boolean isConnected() {
         return this.channel != null && this.channel.isOpen();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isEncrypted() {
+        return this.encrypted;
     }
 
     public PacketHandler getListener() {

@@ -46,6 +46,7 @@ public class OptionSliderWidget extends ButtonWidget {
                 this.message = var1.options.getAsString(this.option);
             }
 
+            var1.getTextureManager().bind(WIDGETS_LOCATION);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.drawTexture(this.x + (int)(this.value * (this.width - 8)), this.y, 0, 66, 4, 20);
             this.drawTexture(this.x + (int)(this.value * (this.width - 8)) + 4, this.y, 196, 66, 4, 20);

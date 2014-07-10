@@ -1,10 +1,14 @@
 package net.minecraft.server.command;
 
+import com.google.common.collect.Lists;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.entity.Entity;
+import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
@@ -132,12 +136,20 @@ public class StatsCommand extends AbstractCommand {
     public List getSuggestions(CommandSource var1, String[] var2) {
         if (var2.length == 1) {
             return suggestMatching(var2, "entity", "block");
-        } else if (var2.length == 2 && var2[0].equals("entity")) {
+        }
+
+        if (var2.length == 2 && var2[0].equals("entity")) {
             return suggestMatching(var2, this.getPlayerNames());
-        } else if ((var2.length != 3 || !var2[0].equals("entity")) && (var2.length != 5 || !var2[0].equals("block"))) {
-            return (var2.length != 4 || !var2[0].equals("entity")) && (var2.length != 6 || !var2[0].equals("block"))
-                ? null
-                : suggestMatching(var2, CommandResults__Type.getNames());
+        }
+
+        if ((var2.length != 3 || !var2[0].equals("entity")) && (var2.length != 5 || !var2[0].equals("block"))) {
+            if ((var2.length != 4 || !var2[0].equals("entity")) && (var2.length != 6 || !var2[0].equals("block"))) {
+                return (var2.length != 6 || !var2[0].equals("entity")) && (var2.length != 8 || !var2[0].equals("block"))
+                    ? null
+                    : suggestMatching(var2, this.getObjectives());
+            } else {
+                return suggestMatching(var2, CommandResults__Type.getNames());
+            }
         } else {
             return suggestMatching(var2, "set", "clear");
         }
@@ -145,6 +157,19 @@ public class StatsCommand extends AbstractCommand {
 
     protected String[] getPlayerNames() {
         return MinecraftServer.getInstance().getPlayerNames();
+    }
+
+    protected List getObjectives() {
+        Collection var1 = MinecraftServer.getInstance().getWorld(0).getScoreboard().getObjectives();
+        ArrayList var2 = Lists.newArrayList();
+
+        for (ScoreboardObjective var4 : var1) {
+            if (!var4.getCriterion().isReadOnly()) {
+                var2.add(var4.getName());
+            }
+        }
+
+        return var2;
     }
 
     @Override

@@ -19,6 +19,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.chat.ChatGui;
 import net.minecraft.client.render.model.PlayerModelPart;
+import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.client.twitch.Twitch;
@@ -256,6 +257,7 @@ public class GameOptions {
             this.mipmapLevels = (int)var2;
             if (var3 != var2) {
                 this.minecraft.getBlocksAtlas().setMaxMipLevel(this.mipmapLevels);
+                this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
                 this.minecraft.getBlocksAtlas().setFilter(false, this.mipmapLevels > 0);
                 this.minecraft.onApplyServerResourcePack();
             }

@@ -225,9 +225,11 @@ public class FallingBlockEntity extends Entity {
     @Override
     public void populateCrashReport(CrashReportCategory var1) {
         super.populateCrashReport(var1);
-        Block var2 = this.state.getBlock();
-        var1.add("Immitating block ID", Block.getId(var2));
-        var1.add("Immitating block data", var2.getMetadataFromState(this.state));
+        if (this.state != null) {
+            Block var2 = this.state.getBlock();
+            var1.add("Immitating block ID", Block.getId(var2));
+            var1.add("Immitating block data", var2.getMetadataFromState(this.state));
+        }
     }
 
     @Environment(EnvType.CLIENT)

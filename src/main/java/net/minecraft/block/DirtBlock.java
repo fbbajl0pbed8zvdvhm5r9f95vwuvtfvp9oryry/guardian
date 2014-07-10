@@ -51,7 +51,8 @@ public class DirtBlock extends Block {
 
     @Override
     public int getPickItemMetadata(World var1, BlockPos var2) {
-        return ((DirtBlock__Variant)var1.getBlockState(var2).get(VARIANT)).getId();
+        BlockState var3 = var1.getBlockState(var2);
+        return var3.getBlock() != this ? 0 : ((DirtBlock__Variant)var3.get(VARIANT)).getId();
     }
 
     @Override

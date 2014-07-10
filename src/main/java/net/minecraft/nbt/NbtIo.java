@@ -2,8 +2,6 @@ package net.minecraft.nbt;
 
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.DataInput;
 import java.io.DataInputStream;
 import java.io.DataOutput;
@@ -41,29 +39,6 @@ public class NbtIo {
         } finally {
             var2.close();
         }
-    }
-
-    public static NbtCompound read(byte[] var0, NbtReadLimiter var1) {
-        DataInputStream var2 = new DataInputStream(new BufferedInputStream(new GZIPInputStream(new ByteArrayInputStream(var0))));
-
-        try {
-            return read(var2, var1);
-        } finally {
-            var2.close();
-        }
-    }
-
-    public static byte[] write(NbtCompound var0) {
-        ByteArrayOutputStream var1 = new ByteArrayOutputStream();
-        DataOutputStream var2 = new DataOutputStream(new GZIPOutputStream(var1));
-
-        try {
-            write(var0, var2);
-        } finally {
-            var2.close();
-        }
-
-        return var1.toByteArray();
     }
 
     @Environment(EnvType.CLIENT)

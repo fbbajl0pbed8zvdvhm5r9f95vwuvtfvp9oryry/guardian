@@ -796,7 +796,7 @@ public abstract class LivingEntity extends Entity {
         int var2 = MathHelper.floor(this.getShape().minY);
         int var3 = MathHelper.floor(this.z);
         Block var4 = this.world.getBlockState(new BlockPos(var1, var2, var3)).getBlock();
-        return var4 == Blocks.LADDER || var4 == Blocks.VINE;
+        return (var4 == Blocks.LADDER || var4 == Blocks.VINE) && (!(this instanceof PlayerEntity) || !((PlayerEntity)this).isSpectator());
     }
 
     @Override
@@ -960,10 +960,18 @@ public abstract class LivingEntity extends Entity {
             this.invulnerableTimer = this.invulnerableTicks;
             this.damagedTimer = this.damagedTime = 10;
             this.damagedSwingDir = 0.0F;
-            this.playSound(this.getHurtSound(), this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+            String var2 = this.getHurtSound();
+            if (var2 != null) {
+                this.playSound(this.getHurtSound(), this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+            }
+
             this.takeDamage(DamageSource.GENERIC, 0.0F);
         } else if (var1 == 3) {
-            this.playSound(this.getDeathSound(), this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+            String var3 = this.getDeathSound();
+            if (var3 != null) {
+                this.playSound(this.getDeathSound(), this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+            }
+
             this.setHealth(0.0F);
             this.die(DamageSource.GENERIC);
         } else {

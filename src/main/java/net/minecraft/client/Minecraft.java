@@ -411,8 +411,9 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.logGlError("Startup");
         this.blocksAtlas = new TextureAtlas("textures");
         this.blocksAtlas.setMaxMipLevel(this.options.mipmapLevels);
-        this.blocksAtlas.setFilter(false, this.options.mipmapLevels > 0);
         this.textureManager.register(TextureAtlas.BLOCKS_LOCATION, this.blocksAtlas);
+        this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
+        this.blocksAtlas.setFilter(false, this.options.mipmapLevels > 0);
         this.modelManager = new ModelManager(this.blocksAtlas);
         this.resourceManager.addListener(this.modelManager);
         this.itemRenderer = new ItemRenderer(this.textureManager, this.modelManager);
@@ -472,7 +473,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 14w28a");
+        Display.setTitle("Minecraft 14w28b");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -1654,7 +1655,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress var11 = this.server.getConnection().bindLocal();
         Connection var12 = Connection.connectLocal(var11);
         var12.setListener(new ClientLoginNetworkHandler(var12, this, null));
-        var12.send(new HandshakeC2SPacket(27, var11.toString(), 0, NetworkProtocol.LOGIN));
+        var12.send(new HandshakeC2SPacket(28, var11.toString(), 0, NetworkProtocol.LOGIN));
         var12.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = var12;
     }

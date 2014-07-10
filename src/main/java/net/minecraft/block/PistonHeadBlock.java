@@ -56,7 +56,7 @@ public class PistonHeadBlock extends Block {
         Direction var4 = ((Direction)var3.get(FACING)).getOpposite();
         var2 = var2.offset(var4);
         BlockState var5 = var1.getBlockState(var2);
-        if ((var5.getBlock() == Blocks.PISTON || var5.getBlock() == Blocks.STICKY_PISTON) && (Boolean)var3.get(PistonBaseBlock.EXTENDED)) {
+        if ((var5.getBlock() == Blocks.PISTON || var5.getBlock() == Blocks.STICKY_PISTON) && (Boolean)var5.get(PistonBaseBlock.EXTENDED)) {
             var5.getBlock().dropItems(var1, var2, var5, 0);
             var1.removeBlock(var2);
         }

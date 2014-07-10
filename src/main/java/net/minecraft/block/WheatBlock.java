@@ -43,7 +43,7 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
         if (var1.getRawBrightness(var2.up()) >= 9) {
             int var5 = (Integer)var3.get(AGE);
             if (var5 < 7) {
-                float var6 = this.getGrowthSpeed(var1, var2);
+                float var6 = getGrowthSpeed(this, var1, var2);
                 if (var4.nextInt((int)(25.0F / var6) + 1) == 0) {
                     var1.setBlockState(var2, var3.set(AGE, var5 + 1), 2);
                 }
@@ -60,18 +60,17 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
         var1.setBlockState(var2, var3.set(AGE, var4), 2);
     }
 
-    private float getGrowthSpeed(World var1, BlockPos var2) {
+    protected static float getGrowthSpeed(Block var0, World var1, BlockPos var2) {
         float var3 = 1.0F;
         BlockPos var4 = var2.down();
 
         for (int var5 = -1; var5 <= 1; var5++) {
             for (int var6 = -1; var6 <= 1; var6++) {
                 float var7 = 0.0F;
-                BlockPos var8 = var4.add(var5, 0, var6);
-                BlockState var9 = var1.getBlockState(var8);
-                if (var9.getBlock() == Blocks.FARMLAND) {
+                BlockState var8 = var1.getBlockState(var4.add(var5, 0, var6));
+                if (var8.getBlock() == Blocks.FARMLAND) {
                     var7 = 1.0F;
-                    if ((Integer)var9.get(FarmlandBlock.MOISTURE) > 0) {
+                    if ((Integer)var8.get(FarmlandBlock.MOISTURE) > 0) {
                         var7 = 3.0F;
                     }
                 }
@@ -88,15 +87,15 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
         BlockPos var13 = var2.south();
         BlockPos var14 = var2.west();
         BlockPos var15 = var2.east();
-        boolean var16 = this == var1.getBlockState(var14).getBlock() || this == var1.getBlockState(var15).getBlock();
-        boolean var10 = this == var1.getBlockState(var12).getBlock() || this == var1.getBlockState(var13).getBlock();
-        if (var16 && var10) {
+        boolean var9 = var0 == var1.getBlockState(var14).getBlock() || var0 == var1.getBlockState(var15).getBlock();
+        boolean var10 = var0 == var1.getBlockState(var12).getBlock() || var0 == var1.getBlockState(var13).getBlock();
+        if (var9 && var10) {
             var3 /= 2.0F;
         } else {
-            boolean var11 = this == var1.getBlockState(var14.north()).getBlock()
-                || this == var1.getBlockState(var15.north()).getBlock()
-                || this == var1.getBlockState(var15.south()).getBlock()
-                || this == var1.getBlockState(var14.south()).getBlock();
+            boolean var11 = var0 == var1.getBlockState(var14.north()).getBlock()
+                || var0 == var1.getBlockState(var15.north()).getBlock()
+                || var0 == var1.getBlockState(var15.south()).getBlock()
+                || var0 == var1.getBlockState(var14.south()).getBlock();
             if (var11) {
                 var3 /= 2.0F;
             }

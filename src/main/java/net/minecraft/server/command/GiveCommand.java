@@ -53,6 +53,7 @@ public class GiveCommand extends AbstractCommand {
         boolean var11 = var3.inventory.addItem(var7);
         if (var11) {
             var3.world.playSound(var3, "random.pop", 0.2F, ((var3.getRandom().nextFloat() - var3.getRandom().nextFloat()) * 0.7F + 1.0F) * 2.0F);
+            var3.playerMenu.updateListeners();
         }
 
         if (var11 && var7.size <= 0) {

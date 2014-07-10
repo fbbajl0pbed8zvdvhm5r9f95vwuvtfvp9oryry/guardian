@@ -9,6 +9,7 @@ import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.network.packet.s2c.play.PlayerInfoS2CPacket__Entry;
 import net.minecraft.resource.Identifier;
 import net.minecraft.scoreboard.team.Team;
+import net.minecraft.text.Text;
 import net.minecraft.world.WorldSettings__GameMode;
 
 @Environment(EnvType.CLIENT)
@@ -19,6 +20,7 @@ public class PlayerInfo {
     private boolean waitingForTextures = false;
     private Identifier skinTexture;
     private Identifier capeTexture;
+    private Text displayName;
 
     public PlayerInfo(GameProfile var1) {
         this.profile = var1;
@@ -81,6 +83,14 @@ public class PlayerInfo {
                 Minecraft.getInstance().getSkinManager().register(this.profile, new PlayerInfo__71417623(this), true);
             }
         }
+    }
+
+    public void setDisplayName(Text var1) {
+        this.displayName = var1;
+    }
+
+    public Text getDisplayName() {
+        return this.displayName;
     }
 }
 

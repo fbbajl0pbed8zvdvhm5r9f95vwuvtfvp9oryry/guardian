@@ -37,6 +37,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Int2ObjectHashMap;
+import net.minecraft.util.Tickable;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -67,6 +68,7 @@ public abstract class World implements WorldView {
     public final List entities = Lists.newArrayList();
     protected final List entitiesToRemove = Lists.newArrayList();
     public final List blockEntities = Lists.newArrayList();
+    public final List tickingBlockEntities = Lists.newArrayList();
     private final List pendingBlockEntities = Lists.newArrayList();
     private final List removedBlockEntities = Lists.newArrayList();
     public final List players = Lists.newArrayList();
@@ -1208,13 +1210,13 @@ public abstract class World implements WorldView {
 
         this.profiler.swap("blockEntities");
         this.isTickingBlockEntities = true;
-        Iterator var12 = this.blockEntities.iterator();
+        Iterator var12 = this.tickingBlockEntities.iterator();
 
         while (var12.hasNext()) {
             BlockEntity var15 = (BlockEntity)var12.next();
             if (!var15.isRemoved() && var15.hasWorld() && this.isChunkLoaded(var15.getPos())) {
                 try {
-                    var15.tick();
+                    ((Tickable)var15).tick();
                 } catch (Throwable var6) {
                     CrashReport var22 = CrashReport.of(var6, "Ticking block entity");
                     CrashReportCategory var24 = var22.addCategory("Block entity being ticked");
@@ -1225,6 +1227,7 @@ public abstract class World implements WorldView {
 
             if (var15.isRemoved()) {
                 var12.remove();
+                this.blockEntities.remove(var15);
                 if (this.isChunkLoaded(var15.getPos())) {
                     this.getChunk(var15.getPos()).removeBlockEntity(var15.getPos());
                 }
@@ -1233,6 +1236,7 @@ public abstract class World implements WorldView {
 
         this.isTickingBlockEntities = false;
         if (!this.removedBlockEntities.isEmpty()) {
+            this.tickingBlockEntities.removeAll(this.removedBlockEntities);
             this.blockEntities.removeAll(this.removedBlockEntities);
             this.removedBlockEntities.clear();
         }
@@ -1262,14 +1266,24 @@ public abstract class World implements WorldView {
     }
 
     public boolean addBlockEntity(BlockEntity var1) {
-        return this.blockEntities.add(var1);
+        boolean var2 = this.blockEntities.add(var1);
+        if (var2 && var1 instanceof Tickable) {
+            this.tickingBlockEntities.add(var1);
+        }
+
+        return var2;
     }
 
     public void loadBlockEntities(Collection var1) {
         if (this.isTickingBlockEntities) {
             this.pendingBlockEntities.addAll(var1);
         } else {
-            this.blockEntities.addAll(var1);
+            for (BlockEntity var3 : var1) {
+                this.blockEntities.add(var3);
+                if (var3 instanceof Tickable) {
+                    this.tickingBlockEntities.add(var3);
+                }
+            }
         }
     }
 
@@ -1672,6 +1686,7 @@ public abstract class World implements WorldView {
             if (var2 != null) {
                 this.pendingBlockEntities.remove(var2);
                 this.blockEntities.remove(var2);
+                this.tickingBlockEntities.remove(var2);
             }
 
             this.getChunk(var1).removeBlockEntity(var1);
