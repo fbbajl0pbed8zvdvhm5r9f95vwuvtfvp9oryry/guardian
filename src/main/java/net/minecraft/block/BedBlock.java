@@ -218,7 +218,9 @@ public class BedBlock extends HorizontalFacingBlock {
     public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
         if (var1.get(PART) == BedBlock__Part.FOOT) {
             BlockState var4 = var2.getBlockState(var3.offset((Direction)var1.get(FACING)));
-            var1 = var1.set(OCCUPIED, var4.get(OCCUPIED));
+            if (var4.getBlock() == this) {
+                var1 = var1.set(OCCUPIED, var4.get(OCCUPIED));
+            }
         }
 
         return var1;

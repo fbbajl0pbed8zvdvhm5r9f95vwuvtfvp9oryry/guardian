@@ -1,6 +1,5 @@
 package net.minecraft.entity.living.mob;
 
-import com.google.common.base.Predicates;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -425,8 +424,6 @@ public abstract class MobEntity extends LivingEntity {
                 } else if (var8 < 1024.0) {
                     this.farFromPlayerTicks = 0;
                 }
-            } else if (this.canDespawn() && this.world.getPlayers(LivingEntity.class, Predicates.alwaysTrue()).size() > 0) {
-                this.remove();
             }
         }
     }

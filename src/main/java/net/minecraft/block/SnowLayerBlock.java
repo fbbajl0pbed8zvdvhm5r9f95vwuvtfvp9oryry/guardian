@@ -28,7 +28,7 @@ public class SnowLayerBlock extends Block {
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.125F, 1.0F);
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
-        this.updateShape(0);
+        this.resetShape();
     }
 
     @Override
@@ -73,13 +73,12 @@ public class SnowLayerBlock extends Block {
 
     @Override
     public void updateShape(WorldView var1, BlockPos var2) {
-        this.updateShape((Integer)var1.getBlockState(var2).get(LAYERS));
+        BlockState var3 = var1.getBlockState(var2);
+        this.updateShape((Integer)var3.get(LAYERS));
     }
 
     protected void updateShape(int var1) {
-        int var2 = var1 & 7;
-        float var3 = 2 * (1 + var2) / 16.0F;
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, var3, 1.0F);
+        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, var1 / 8.0F, 1.0F);
     }
 
     @Override

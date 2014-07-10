@@ -12,6 +12,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.network.encryption.EncryptionUtils;
+import net.minecraft.server.Eula;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.UserConverter;
 import net.minecraft.server.command.source.CommandSource;
@@ -37,6 +38,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     private QueryResponseHandler queryResponseHandler;
     private RconServer rconServer;
     private ServerProperties properties;
+    private Eula eula;
     private boolean generateStructures;
     private WorldSettings__GameMode defaultGameMode;
     private boolean hasGui;
@@ -51,13 +53,20 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         DedicatedServer__1484193 var1 = new DedicatedServer__1484193(this, "Server console handler");
         var1.setDaemon(true);
         var1.start();
-        LOGGER.info("Starting minecraft server version 14w28a");
+        LOGGER.info("Starting minecraft server version 14w28b");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
 
         LOGGER.info("Loading properties");
         this.properties = new ServerProperties(new File("server.properties"));
+        this.eula = new Eula(new File("eula.txt"));
+        if (!this.eula.isAccepted()) {
+            LOGGER.info("You need to agree to the EULA in order to run the server. Go to eula.txt for more info.");
+            this.eula.write();
+            return false;
+        }
+
         if (this.isSingleplayer()) {
             this.setServerIp("127.0.0.1");
         } else {
@@ -175,6 +184,12 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         }
 
         return true;
+    }
+
+    @Override
+    public void setDefaultGameMode(WorldSettings__GameMode var1) {
+        super.setDefaultGameMode(var1);
+        this.defaultGameMode = var1;
     }
 
     @Override

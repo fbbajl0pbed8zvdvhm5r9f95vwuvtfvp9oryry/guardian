@@ -68,10 +68,6 @@ public class Team extends AbstractTeam {
     }
 
     public void setSuffix(String var1) {
-        if (var1 == null) {
-            throw new IllegalArgumentException("Suffix cannot be null");
-        }
-
         this.suffix = var1;
         this.scoreboard.onTeamUpdated(this);
     }

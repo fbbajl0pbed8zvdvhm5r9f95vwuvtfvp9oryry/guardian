@@ -13,23 +13,19 @@ import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.Session;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.screen.options.LanguageOptionsScreen;
 import net.minecraft.client.gui.screen.options.OptionsScreen;
 import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.LanguageButton;
-import net.minecraft.client.realms.RealmsClient;
-import net.minecraft.client.realms.RealmsException;
-import net.minecraft.client.realms.gui.screen.OutdatedVersionScreen;
-import net.minecraft.client.realms.gui.screen.RealmsMainScreen;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.realms.RealmsBridge;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.DemoServerWorld;
 import net.minecraft.text.Formatting;
@@ -54,8 +50,6 @@ public class TitleScreen extends Screen implements ConfirmationListener {
     private int time;
     private DynamicTexture defualtBackgroundImage;
     private boolean realmsEnabled = true;
-    private static boolean isRealmsChecked;
-    private static boolean isRealmsAvailable;
     private final Object threadedLock = new Object();
     private String outdatedGpuWarning;
     private String warningInfo;
@@ -163,7 +157,6 @@ public class TitleScreen extends Screen implements ConfirmationListener {
             this.initWidgetsNormal(var3, 24);
         }
 
-        this.checkRealmsAvailability();
         this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, var3 + 72 + 12, 98, 20, I18n.translate("menu.options")));
         this.buttons.add(new ButtonWidget(4, this.width / 2 + 2, var3 + 72 + 12, 98, 20, I18n.translate("menu.quit")));
         this.buttons.add(new LanguageButton(5, this.width / 2 - 124, var3 + 72 + 12));
@@ -178,26 +171,10 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         }
     }
 
-    private void checkRealmsAvailability() {
-        if (this.realmsEnabled) {
-            if (!isRealmsChecked) {
-                isRealmsChecked = true;
-                new TitleScreen__0660843(this, "MCO Availability Checker #" + mcoAvailabilityCheckerCount.incrementAndGet()).start();
-            } else if (isRealmsAvailable) {
-                this.setRealmsButtonVisible();
-            }
-        }
-    }
-
-    private void setRealmsButtonVisible() {
-        this.realmsButton.visible = true;
-    }
-
     private void initWidgetsNormal(int var1, int var2) {
         this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, var1, I18n.translate("menu.singleplayer")));
         this.buttons.add(new ButtonWidget(2, this.width / 2 - 100, var1 + var2 * 1, I18n.translate("menu.multiplayer")));
         this.buttons.add(this.realmsButton = new ButtonWidget(14, this.width / 2 - 100, var1 + var2 * 2, I18n.translate("menu.online")));
-        this.realmsButton.visible = false;
     }
 
     private void initWidgetsDemo(int var1, int var2) {
@@ -229,7 +206,7 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         }
 
         if (var1.id == 14 && this.realmsButton.visible) {
-            this.openRealmsScreen();
+            this.switchToRealms();
         }
 
         if (var1.id == 4) {
@@ -250,21 +227,9 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         }
     }
 
-    private void openRealmsScreen() {
-        Session var1 = this.minecraft.getSession();
-        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "14w28a", Minecraft.getInstance().getNetworkProxy());
-
-        try {
-            if (var2.clientOutdated()) {
-                this.minecraft.openScreen(new OutdatedVersionScreen(this));
-            } else {
-                this.minecraft.openScreen(new RealmsMainScreen(this));
-            }
-        } catch (RealmsException var4) {
-            LOGGER.error("Couldn't connect to realms");
-        } catch (IOException var5) {
-            LOGGER.error("Couldn't connect to realms");
-        }
+    private void switchToRealms() {
+        RealmsBridge var1 = new RealmsBridge();
+        var1.switchToRealms(this);
     }
 
     @Override
@@ -460,7 +425,7 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         GlStateManager.scalef(var9, var9, var9);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GlStateManager.popMatrix();
-        String var10 = "Minecraft 14w28a";
+        String var10 = "Minecraft 14w28b";
         if (this.minecraft.isDemo()) {
             var10 = var10 + " Demo";
         }

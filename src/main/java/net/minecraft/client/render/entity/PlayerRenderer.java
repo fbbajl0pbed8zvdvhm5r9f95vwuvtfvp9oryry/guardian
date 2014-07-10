@@ -29,7 +29,7 @@ public class PlayerRenderer extends LivingEntityRenderer {
         this.addLayer(new StuckArrowLayer(this));
         this.addLayer(new Deadmou5Layer(this));
         this.addLayer(new CapeLayer(this));
-        this.addLayer(new WornSkullLayer(var1, this.getModel().head));
+        this.addLayer(new WornSkullLayer(this.getModel().head));
     }
 
     public PlayerModel getModel() {

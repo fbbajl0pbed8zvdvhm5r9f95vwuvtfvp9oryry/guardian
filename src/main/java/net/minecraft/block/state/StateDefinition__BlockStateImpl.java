@@ -29,7 +29,7 @@ class StateDefinition__BlockStateImpl extends AbstractBlockState {
     @Override
     public Comparable get(Property var1) {
         if (!this.values.containsKey(var1)) {
-            throw new IllegalArgumentException("Cannot get property " + var1 + " as it does not exist!");
+            throw new IllegalArgumentException("Cannot get property " + var1 + " as it does not exist in " + this.block.stateDefinition());
         } else {
             return (Comparable)var1.getType().cast(this.values.get(var1));
         }
@@ -38,7 +38,7 @@ class StateDefinition__BlockStateImpl extends AbstractBlockState {
     @Override
     public BlockState set(Property var1, Comparable var2) {
         if (!this.values.containsKey(var1)) {
-            throw new IllegalArgumentException("Cannot set property " + var1 + " on block " + Block.REGISTRY.getKey(this.block) + " as it does not exist!");
+            throw new IllegalArgumentException("Cannot set property " + var1 + " as it does not exist in " + this.block.stateDefinition());
         } else if (!var1.values().contains(var2)) {
             throw new IllegalArgumentException(
                 "Cannot set property " + var1 + " to " + var2 + " on block " + Block.REGISTRY.getKey(this.block) + ", it is not an allowed value"

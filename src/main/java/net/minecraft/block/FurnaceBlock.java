@@ -18,6 +18,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Direction__Axis;
 import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.world.World;
 
@@ -54,14 +55,14 @@ public class FurnaceBlock extends BlockWithBlockEntity {
             Block var5 = var1.getBlockState(var2.south()).getBlock();
             Block var6 = var1.getBlockState(var2.west()).getBlock();
             Block var7 = var1.getBlockState(var2.east()).getBlock();
-            Direction var8 = Direction.SOUTH;
-            if (var4.isOpaque() && !var5.isOpaque()) {
+            Direction var8 = (Direction)var3.get(FACING);
+            if (var8 == Direction.NORTH && var4.isOpaque() && !var5.isOpaque()) {
                 var8 = Direction.SOUTH;
-            } else if (var5.isOpaque() && !var4.isOpaque()) {
+            } else if (var8 == Direction.SOUTH && var5.isOpaque() && !var4.isOpaque()) {
                 var8 = Direction.NORTH;
-            } else if (var6.isOpaque() && !var7.isOpaque()) {
+            } else if (var8 == Direction.WEST && var6.isOpaque() && !var7.isOpaque()) {
                 var8 = Direction.EAST;
-            } else if (var7.isOpaque() && !var6.isOpaque()) {
+            } else if (var8 == Direction.EAST && var7.isOpaque() && !var6.isOpaque()) {
                 var8 = Direction.WEST;
             }
 
@@ -186,7 +187,12 @@ public class FurnaceBlock extends BlockWithBlockEntity {
 
     @Override
     public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(FACING, Direction.byId(var1));
+        Direction var2 = Direction.byId(var1);
+        if (var2.getAxis() == Direction__Axis.Y) {
+            var2 = Direction.NORTH;
+        }
+
+        return this.defaultState().set(FACING, var2);
     }
 
     @Environment(EnvType.CLIENT)

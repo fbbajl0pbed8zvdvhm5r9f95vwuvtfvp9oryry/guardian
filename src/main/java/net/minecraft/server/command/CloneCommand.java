@@ -125,7 +125,7 @@ public class CloneCommand extends AbstractCommand {
                     }
 
                     for (BlockPos var32 : var17) {
-                        var12.setBlockState(var32, Blocks.AIR.defaultState(), 2);
+                        var12.setBlockState(var32, Blocks.AIR.defaultState(), 3);
                     }
                 }
 

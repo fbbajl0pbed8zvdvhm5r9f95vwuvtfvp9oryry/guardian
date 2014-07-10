@@ -259,6 +259,10 @@ public class BufferBuilder {
         }
     }
 
+    public void color(byte var1, byte var2, byte var3) {
+        this.color(var1 & 255, var2 & 255, var3 & 255);
+    }
+
     public void vertex(double var1, double var3, double var5, double var7, double var9) {
         this.texture(var7, var9);
         this.vertex(var1, var3, var5);

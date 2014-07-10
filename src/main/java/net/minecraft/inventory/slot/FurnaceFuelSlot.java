@@ -12,16 +12,16 @@ public class FurnaceFuelSlot extends InventorySlot {
 
     @Override
     public boolean isItemAllowed(ItemStack var1) {
-        return FurnaceBlockEntity.isFuel(var1) || this.isBucket(var1);
+        return FurnaceBlockEntity.isFuel(var1) || isBucket(var1);
     }
 
     @Override
     public int getMaxStackSize(ItemStack var1) {
-        return this.isBucket(var1) ? 1 : super.getMaxStackSize(var1);
+        return isBucket(var1) ? 1 : super.getMaxStackSize(var1);
     }
 
-    private boolean isBucket(ItemStack var1) {
-        return var1 != null && var1.getItem() != null && var1.getItem() == Items.BUCKET;
+    public static boolean isBucket(ItemStack var0) {
+        return var0 != null && var0.getItem() != null && var0.getItem() == Items.BUCKET;
     }
 }
 

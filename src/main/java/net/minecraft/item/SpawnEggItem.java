@@ -3,9 +3,13 @@ package net.minecraft.item;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.FenceBlock;
 import net.minecraft.block.LiquidBlock;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.MobSpawnerBlockEntity;
+import net.minecraft.block.spawner.MobSpawner;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entities__SpawnEggData;
 import net.minecraft.entity.Entity;
@@ -55,17 +59,32 @@ public class SpawnEggItem extends Item {
             return true;
         }
 
-        Block var9 = var3.getBlockState(var4).getBlock();
-        var4 = var4.offset(var5);
-        double var10 = 0.0;
-        if (var5 == Direction.UP && var9 instanceof FenceBlock) {
-            var10 = 0.5;
+        BlockState var9 = var3.getBlockState(var4);
+        if (var9.getBlock() == Blocks.MOB_SPAWNER) {
+            BlockEntity var10 = var3.getBlockEntity(var4);
+            if (var10 instanceof MobSpawnerBlockEntity) {
+                MobSpawner var11 = ((MobSpawnerBlockEntity)var10).getSpawner();
+                var11.setType(Entities.getKey(var1.getMetadata()));
+                var10.markDirty();
+                var3.notifyBlockChanged(var4);
+                if (!var2.abilities.creativeMode) {
+                    var1.size--;
+                }
+
+                return true;
+            }
         }
 
-        Entity var12 = spawnEntity(var3, var1.getMetadata(), var4.getX() + 0.5, var4.getY() + var10, var4.getZ() + 0.5);
+        var4 = var4.offset(var5);
+        double var14 = 0.0;
+        if (var5 == Direction.UP && var9 instanceof FenceBlock) {
+            var14 = 0.5;
+        }
+
+        Entity var12 = spawnEntity(var3, var1.getMetadata(), var4.getX() + 0.5, var4.getY() + var14, var4.getZ() + 0.5);
         if (var12 != null) {
             if (var12 instanceof LivingEntity && var1.hasCustomHoverName()) {
-                ((MobEntity)var12).setCustomName(var1.getHoverName());
+                var12.setCustomName(var1.getHoverName());
             }
 
             if (!var2.abilities.creativeMode) {

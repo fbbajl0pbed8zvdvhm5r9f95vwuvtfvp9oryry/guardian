@@ -37,11 +37,13 @@ public abstract class SlabBlock extends Block {
         if (this.isDouble()) {
             this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
         } else {
-            boolean var3 = var1.getBlockState(var2).get(HALF) == SlabBlock__Half.TOP;
-            if (var3) {
-                this.setShape(0.0F, 0.5F, 0.0F, 1.0F, 1.0F, 1.0F);
-            } else {
-                this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.5F, 1.0F);
+            BlockState var3 = var1.getBlockState(var2);
+            if (var3.getBlock() == this) {
+                if (var3.get(HALF) == SlabBlock__Half.TOP) {
+                    this.setShape(0.0F, 0.5F, 0.0F, 1.0F, 1.0F, 1.0F);
+                } else {
+                    this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.5F, 1.0F);
+                }
             }
         }
     }

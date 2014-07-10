@@ -2,8 +2,9 @@ package net.minecraft.block.entity;
 
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.util.Tickable;
 
-public class EnderChestBlockEntity extends BlockEntity {
+public class EnderChestBlockEntity extends BlockEntity implements Tickable {
     public float animationProgress;
     public float lastAnimationProgress;
     public int viewerCount;
@@ -11,7 +12,6 @@ public class EnderChestBlockEntity extends BlockEntity {
 
     @Override
     public void tick() {
-        super.tick();
         if (++this.ticks % 20 * 4 == 0) {
             this.world.addBlockEvent(this.pos, Blocks.ENDER_CHEST, 1, this.viewerCount);
         }

@@ -5,6 +5,7 @@ import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Direction__Axis;
 import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -55,7 +56,12 @@ public class WallSignBlock extends SignBlock {
 
     @Override
     public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(FACING, Direction.byId(var1));
+        Direction var2 = Direction.byId(var1);
+        if (var2.getAxis() == Direction__Axis.Y) {
+            var2 = Direction.NORTH;
+        }
+
+        return this.defaultState().set(FACING, var2);
     }
 
     @Override

@@ -62,6 +62,7 @@ import net.minecraft.network.packet.s2c.play.SignUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.SoundEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.SpawnPointS2CPacket;
 import net.minecraft.network.packet.s2c.play.StatsS2CPacket;
+import net.minecraft.network.packet.s2c.play.TabListS2CPacket;
 import net.minecraft.network.packet.s2c.play.TeamS2CPacket;
 import net.minecraft.network.packet.s2c.play.TitlesS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldBorderS2CPacket;
@@ -206,5 +207,7 @@ public interface ClientPlayPacketHandler extends PacketHandler {
     void handleTitles(TitlesS2CPacket titlesS2CPacket);
 
     void handleCompressionThreshold(CompressionThresholdS2CPacket compressionThresholdS2CPacket);
+
+    void handleTabList(TabListS2CPacket tabListS2CPacket);
 }
 

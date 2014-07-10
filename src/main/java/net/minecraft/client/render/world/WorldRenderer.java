@@ -1418,15 +1418,20 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         if (this.dirtyChunks.size() != 0) {
             Collections.sort(this.dirtyChunks, new DirtyChunkSorter(var3));
 
-            long var5;
+            long var6;
             do {
-                boolean var4 = this.compileChunks(var3);
-                if (var4 || var1 == 0L) {
+                for (int var4 = 0; var4 < 4; var4++) {
+                    if (this.compileChunks(var3)) {
+                        return;
+                    }
+                }
+
+                if (var1 == 0L) {
                     break;
                 }
 
-                var5 = var1 - System.nanoTime();
-            } while (var5 >= 0L && var5 <= 1000000000L);
+                var6 = var1 - System.nanoTime();
+            } while (var6 >= 0L && var6 <= 1000000000L);
         }
     }
 

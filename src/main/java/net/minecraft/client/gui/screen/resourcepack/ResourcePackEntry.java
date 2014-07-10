@@ -115,12 +115,14 @@ public abstract class ResourcePackEntry implements EntryListWidget__Entry {
             if (this.canMoveRight()) {
                 this.parent.getSiblingPacks(this).remove(this);
                 this.parent.getAppliedPacks().add(0, this);
+                this.parent.setChanged();
                 return true;
             }
 
             if (var5 < 16 && this.canMoveLeft()) {
                 this.parent.getSiblingPacks(this).remove(this);
                 this.parent.getAvailablePacks().add(0, this);
+                this.parent.setChanged();
                 return true;
             }
 
@@ -129,6 +131,7 @@ public abstract class ResourcePackEntry implements EntryListWidget__Entry {
                 int var10 = var9.indexOf(this);
                 var9.remove(this);
                 var9.add(var10 - 1, this);
+                this.parent.setChanged();
                 return true;
             }
 
@@ -137,6 +140,7 @@ public abstract class ResourcePackEntry implements EntryListWidget__Entry {
                 int var8 = var7.indexOf(this);
                 var7.remove(this);
                 var7.add(var8 + 1, this);
+                this.parent.setChanged();
                 return true;
             }
         }

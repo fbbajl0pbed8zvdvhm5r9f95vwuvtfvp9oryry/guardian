@@ -45,6 +45,11 @@ public class MathHelper {
         return var0 < var2 ? var2 - 1L : var2;
     }
 
+    @Environment(EnvType.CLIENT)
+    public static int abs(double var0) {
+        return (int)(var0 >= 0.0 ? var0 : -var0 + 1.0);
+    }
+
     public static float abs(float var0) {
         return var0 >= 0.0F ? var0 : -var0;
     }

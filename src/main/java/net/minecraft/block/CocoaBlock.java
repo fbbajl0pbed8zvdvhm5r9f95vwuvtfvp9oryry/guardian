@@ -171,7 +171,7 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
 
     @Override
     public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(FACING, Direction.byIdHorizontal(var1)).set(AGE, var1 & 3);
+        return this.defaultState().set(FACING, Direction.byIdHorizontal(var1)).set(AGE, (var1 & 15) >> 2);
     }
 
     @Override

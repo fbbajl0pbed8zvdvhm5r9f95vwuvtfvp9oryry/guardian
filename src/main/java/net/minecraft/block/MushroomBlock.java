@@ -7,8 +7,10 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.EnumProperty;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.Item;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class MushroomBlock extends Block {
@@ -45,6 +47,11 @@ public class MushroomBlock extends Block {
     @Override
     public Item getPickItem(World var1, BlockPos var2) {
         return Item.byId(Block.getId(Blocks.BROWN_MUSHROOM) + this.variant);
+    }
+
+    @Override
+    public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
+        return this.defaultState();
     }
 
     @Override

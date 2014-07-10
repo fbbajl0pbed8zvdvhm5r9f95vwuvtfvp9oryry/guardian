@@ -21,7 +21,7 @@ public abstract class AbstractTexture implements Texture {
             var3 = var2 ? 9987 : 9729;
             var4 = 9729;
         } else {
-            var3 = var2 ? 9986 : 9729;
+            var3 = var2 ? 9986 : 9728;
             var4 = 9728;
         }
 

@@ -128,29 +128,9 @@ public abstract class LiquidBlock extends Block {
         Material var5 = var4.getMaterial();
         if (var5 == this.material) {
             return false;
+        } else {
+            return var3 == Direction.UP ? true : super.shouldRenderFace(var1, var2, var3);
         }
-
-        if (var3 != Direction.UP) {
-            return super.shouldRenderFace(var1, var2, var3);
-        }
-
-        if (!var4.isOpaque()) {
-            return true;
-        }
-
-        for (int var6 = -1; var6 <= 1; var6++) {
-            for (int var7 = -1; var7 <= 1; var7++) {
-                if (var6 != 0 || var7 != 0) {
-                    var4 = var1.getBlockState(var2.add(var6, 0, var7)).getBlock();
-                    var5 = var4.getMaterial();
-                    if (var5 != this.material && !var4.isOpaque()) {
-                        return true;
-                    }
-                }
-            }
-        }
-
-        return false;
     }
 
     @Override

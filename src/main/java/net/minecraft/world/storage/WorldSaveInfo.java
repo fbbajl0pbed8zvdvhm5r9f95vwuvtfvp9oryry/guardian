@@ -34,6 +34,10 @@ public class WorldSaveInfo implements Comparable {
         return this.name;
     }
 
+    public long getSize() {
+        return this.size;
+    }
+
     public boolean isSameVersion() {
         return this.sameVersion;
     }

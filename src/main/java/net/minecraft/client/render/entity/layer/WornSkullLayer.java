@@ -6,7 +6,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.entity.SkullRenderer;
-import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.client.render.model.block.ModelTransformations__Type;
 import net.minecraft.client.render.platform.GlStateManager;
@@ -22,12 +21,10 @@ import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
 public class WornSkullLayer implements EntityRenderLayer {
-    private final EntityRenderDispatcher dispatcher;
     private final ModelPart model;
 
-    public WornSkullLayer(EntityRenderDispatcher var1, ModelPart var2) {
-        this.dispatcher = var1;
-        this.model = var2;
+    public WornSkullLayer(ModelPart var1) {
+        this.model = var1;
     }
 
     @Override
@@ -37,6 +34,10 @@ public class WornSkullLayer implements EntityRenderLayer {
             Item var10 = var9.getItem();
             Minecraft var11 = Minecraft.getInstance();
             GlStateManager.pushMatrix();
+            if (var1.isSneaking()) {
+                GlStateManager.translatef(0.0F, 0.2F, 0.0F);
+            }
+
             this.model.transform(0.0625F);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             if (var10 instanceof BlockItem) {

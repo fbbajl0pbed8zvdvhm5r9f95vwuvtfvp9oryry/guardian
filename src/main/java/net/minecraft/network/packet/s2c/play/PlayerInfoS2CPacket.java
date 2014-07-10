@@ -10,6 +10,7 @@ import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.text.Text;
 import net.minecraft.world.WorldSettings__GameMode;
 
 public class PlayerInfoS2CPacket implements Packet {
@@ -23,7 +24,8 @@ public class PlayerInfoS2CPacket implements Packet {
         this.action = var1;
 
         for (ServerPlayerEntity var6 : var2) {
-            this.entries.add(new PlayerInfoS2CPacket__Entry(this, var6.getGameProfile(), var6.ping, var6.interactionManager.getGameMode()));
+            this.entries
+                .add(new PlayerInfoS2CPacket__Entry(this, var6.getGameProfile(), var6.ping, var6.interactionManager.getGameMode(), var6.getPlayerListName()));
         }
     }
 
@@ -31,7 +33,8 @@ public class PlayerInfoS2CPacket implements Packet {
         this.action = var1;
 
         for (ServerPlayerEntity var4 : var2) {
-            this.entries.add(new PlayerInfoS2CPacket__Entry(this, var4.getGameProfile(), var4.ping, var4.interactionManager.getGameMode()));
+            this.entries
+                .add(new PlayerInfoS2CPacket__Entry(this, var4.getGameProfile(), var4.ping, var4.interactionManager.getGameMode(), var4.getPlayerListName()));
         }
     }
 
@@ -44,24 +47,28 @@ public class PlayerInfoS2CPacket implements Packet {
             GameProfile var4 = null;
             int var5 = 0;
             WorldSettings__GameMode var6 = null;
+            Text var7 = null;
             switch (this.action) {
                 case ADD_PLAYER:
                     var4 = new GameProfile(var1.readUuid(), var1.readString(16));
-                    int var7 = var1.readVarInt();
-                    int var8 = 0;
+                    int var8 = var1.readVarInt();
+                    int var9 = 0;
 
-                    for (; var8 < var7; var8++) {
-                        String var9 = var1.readString(32767);
+                    for (; var9 < var8; var9++) {
                         String var10 = var1.readString(32767);
+                        String var11 = var1.readString(32767);
                         if (var1.readBoolean()) {
-                            var4.getProperties().put(var9, new Property(var9, var10, var1.readString(32767)));
+                            var4.getProperties().put(var10, new Property(var10, var11, var1.readString(32767)));
                         } else {
-                            var4.getProperties().put(var9, new Property(var9, var10));
+                            var4.getProperties().put(var10, new Property(var10, var11));
                         }
                     }
 
                     var6 = WorldSettings__GameMode.byId(var1.readVarInt());
                     var5 = var1.readVarInt();
+                    if (var1.readBoolean()) {
+                        var7 = var1.readText();
+                    }
                     break;
                 case UPDATE_GAME_MODE:
                     var4 = new GameProfile(var1.readUuid(), null);
@@ -71,11 +78,17 @@ public class PlayerInfoS2CPacket implements Packet {
                     var4 = new GameProfile(var1.readUuid(), null);
                     var5 = var1.readVarInt();
                     break;
+                case UPDATE_DISPLAY_NAME:
+                    var4 = new GameProfile(var1.readUuid(), null);
+                    if (var1.readBoolean()) {
+                        var7 = var1.readText();
+                    }
+                    break;
                 case REMOVE_PLAYER:
                     var4 = new GameProfile(var1.readUuid(), null);
             }
 
-            this.entries.add(new PlayerInfoS2CPacket__Entry(this, var4, var5, var6));
+            this.entries.add(new PlayerInfoS2CPacket__Entry(this, var4, var5, var6, var7));
         }
     }
 
@@ -104,6 +117,12 @@ public class PlayerInfoS2CPacket implements Packet {
 
                     var1.writeVarInt(var3.getGameMode().getId());
                     var1.writeVarInt(var3.getPing());
+                    if (var3.getDisplayName() == null) {
+                        var1.writeBoolean(false);
+                    } else {
+                        var1.writeBoolean(true);
+                        var1.writeText(var3.getDisplayName());
+                    }
                     break;
                 case UPDATE_GAME_MODE:
                     var1.writeUuid(var3.getProfile().getId());
@@ -112,6 +131,15 @@ public class PlayerInfoS2CPacket implements Packet {
                 case UPDATE_PING:
                     var1.writeUuid(var3.getProfile().getId());
                     var1.writeVarInt(var3.getPing());
+                    break;
+                case UPDATE_DISPLAY_NAME:
+                    var1.writeUuid(var3.getProfile().getId());
+                    if (var3.getDisplayName() == null) {
+                        var1.writeBoolean(false);
+                    } else {
+                        var1.writeBoolean(true);
+                        var1.writeText(var3.getDisplayName());
+                    }
                     break;
                 case REMOVE_PLAYER:
                     var1.writeUuid(var3.getProfile().getId());

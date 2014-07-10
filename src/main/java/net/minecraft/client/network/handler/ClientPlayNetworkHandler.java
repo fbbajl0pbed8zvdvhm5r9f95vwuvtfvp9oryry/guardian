@@ -39,7 +39,6 @@ import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.screen.inventory.BookEditScreen;
 import net.minecraft.client.gui.screen.inventory.menu.CreativeInventoryScreen;
 import net.minecraft.client.gui.screen.inventory.menu.VillagerScreen;
-import net.minecraft.client.gui.screen.menu.ServerDisconnectedScreen;
 import net.minecraft.client.gui.screen.menu.StatsListener;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.network.PlayerInfo;
@@ -176,6 +175,7 @@ import net.minecraft.network.packet.s2c.play.SignUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.SoundEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.SpawnPointS2CPacket;
 import net.minecraft.network.packet.s2c.play.StatsS2CPacket;
+import net.minecraft.network.packet.s2c.play.TabListS2CPacket;
 import net.minecraft.network.packet.s2c.play.TeamS2CPacket;
 import net.minecraft.network.packet.s2c.play.TitlesS2CPacket;
 import net.minecraft.network.packet.s2c.play.TitlesS2CPacket__Type;
@@ -184,6 +184,8 @@ import net.minecraft.network.packet.s2c.play.WorldChunkS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldChunksS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldTimeS2CPacket;
+import net.minecraft.realms.DisconnectedOnlineScreen;
+import net.minecraft.realms.RealmsScreenProxy;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
@@ -596,7 +598,12 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     public void onDisconnect(Text var1) {
         this.minecraft.setWorld(null);
         if (this.callbackScreen != null) {
-            this.minecraft.openScreen(new ServerDisconnectedScreen(this.callbackScreen, "disconnect.lost", var1));
+            if (this.callbackScreen instanceof RealmsScreenProxy) {
+                this.minecraft
+                    .openScreen(new DisconnectedOnlineScreen(((RealmsScreenProxy)this.callbackScreen).getDelegate(), "disconnect.lost", var1).getProxy());
+            } else {
+                this.minecraft.openScreen(new DisconnectedScreen(this.callbackScreen, "disconnect.lost", var1));
+            }
         } else {
             this.minecraft.openScreen(new DisconnectedScreen(new MultiplayerScreen(new TitleScreen()), "disconnect.lost", var1));
         }
@@ -1184,7 +1191,15 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleCompressionThreshold(CompressionThresholdS2CPacket var1) {
-        this.connection.setCompressionThreshold(var1.getCompressionThreshold());
+        if (!this.connection.isLocal()) {
+            this.connection.setCompressionThreshold(var1.getCompressionThreshold());
+        }
+    }
+
+    @Override
+    public void handleTabList(TabListS2CPacket var1) {
+        this.minecraft.gui.getPlayerTabOverlay().setHeader(var1.getHeader().getFormattedString().length() == 0 ? null : var1.getHeader());
+        this.minecraft.gui.getPlayerTabOverlay().setFooter(var1.getFooter().getFormattedString().length() == 0 ? null : var1.getFooter());
     }
 
     @Override
@@ -1221,6 +1236,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                             break;
                         case UPDATE_PING:
                             var4.setPing(var3.getPing());
+                            break;
+                        case UPDATE_DISPLAY_NAME:
+                            var4.setDisplayName(var3.getDisplayName());
                     }
                 }
             }

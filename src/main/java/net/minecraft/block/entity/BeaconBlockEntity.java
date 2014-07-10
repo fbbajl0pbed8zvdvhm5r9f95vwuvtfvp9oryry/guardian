@@ -18,10 +18,11 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.stat.achievement.Achievements;
+import net.minecraft.util.Tickable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 
-public class BeaconBlockEntity extends InventoryBlockEntity implements Inventory {
+public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable, Inventory {
     public static final StatusEffect[][] EFFECTS = new StatusEffect[][]{
         {StatusEffect.SPEED, StatusEffect.HASTE}, {StatusEffect.RESISTANCE, StatusEffect.JUMP_BOOST}, {StatusEffect.STRENGTH}, {StatusEffect.REGENERATION}
     };

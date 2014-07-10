@@ -323,6 +323,7 @@ public class ParticleManager {
 
     public void addBlockMiningParticles(BlockPos var1, BlockState var2) {
         if (var2.getBlock().getMaterial() != Material.AIR) {
+            var2 = var2.getBlock().resolveVirtualProperties(var2, this.world, var1);
             byte var3 = 4;
 
             for (int var4 = 0; var4 < var3; var4++) {

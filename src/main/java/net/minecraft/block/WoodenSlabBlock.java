@@ -43,7 +43,7 @@ public abstract class WoodenSlabBlock extends SlabBlock {
 
     @Override
     public String getName(int var1) {
-        return super.getTranslationKey() + "." + PlanksBlock__Variant.byId(var1).getKey();
+        return super.getTranslationKey() + "." + PlanksBlock__Variant.byId(var1).getName();
     }
 
     @Override

@@ -186,7 +186,7 @@ public class TargetSelector {
             }
 
             Entity var34 = var0.asEntity();
-            if (var34 != null && var2.isAssignableFrom(var34.getClass()) && var12 == 1 && var27.contains(var34)) {
+            if (var34 != null && var2.isAssignableFrom(var34.getClass()) && var12 == 1 && var27.contains(var34) && !"r".equals(var17)) {
                 var27 = Lists.newArrayList(var34);
             }
 

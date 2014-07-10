@@ -334,7 +334,7 @@ public class Item {
         register(Blocks.RED_MUSHROOM);
         register(Blocks.GOLD_BLOCK);
         register(Blocks.IRON_BLOCK);
-        register(Blocks.STONE_SLAB, new SlabItem(Blocks.STONE_SLAB, Blocks.STONE_SLAB, Blocks.DOUBLE_STONE_SLAB, false).setKey("stoneSlab"));
+        register(Blocks.STONE_SLAB, new SlabItem(Blocks.STONE_SLAB, Blocks.STONE_SLAB, Blocks.DOUBLE_STONE_SLAB).setKey("stoneSlab"));
         register(Blocks.BRICKS);
         register(Blocks.TNT);
         register(Blocks.BOOKSHELF);
@@ -394,7 +394,7 @@ public class Item {
         register(Blocks.END_STONE);
         register(Blocks.DRAGON_EGG);
         register(Blocks.REDSTONE_LAMP);
-        register(Blocks.WOODEN_SLAB, new SlabItem(Blocks.WOODEN_SLAB, Blocks.WOODEN_SLAB, Blocks.DOUBLE_WOODEN_SLAB, false).setKey("woodSlab"));
+        register(Blocks.WOODEN_SLAB, new SlabItem(Blocks.WOODEN_SLAB, Blocks.WOODEN_SLAB, Blocks.DOUBLE_WOODEN_SLAB).setKey("woodSlab"));
         register(Blocks.SANDSTONE_STAIRS);
         register(Blocks.EMERALD_ORE);
         register(Blocks.ENDER_CHEST);

@@ -29,6 +29,12 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
 
     @Environment(EnvType.CLIENT)
     @Override
+    public String getName() {
+        return "Old Format";
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
     public List getAll() {
         ArrayList var1 = Lists.newArrayList();
 
@@ -102,6 +108,24 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean canCreate(String var1) {
+        File var2 = new File(this.dir, var1);
+        if (var2.exists()) {
+            return false;
+        }
+
+        try {
+            var2.mkdir();
+            var2.delete();
+            return true;
+        } catch (Throwable var4) {
+            LOGGER.warn("Couldn't make new level", var4);
+            return false;
+        }
+    }
+
     @Override
     public boolean delete(String var1) {
         File var2 = new File(this.dir, var1);
@@ -154,6 +178,12 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
 
     @Override
     public boolean needsConversion(String var1) {
+        return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean isConvertible(String var1) {
         return false;
     }
 

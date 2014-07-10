@@ -22,11 +22,11 @@ public class WorldChunksS2CPacket implements Packet {
         this.chunkX = new int[var2];
         this.chunkZ = new int[var2];
         this.data = new WorldChunkS2CPacket__ChunkData[var2];
-        this.light = !var1.isEmpty() && !((WorldChunk)var1.get(0)).getWorld().dimension.hasNoSky();
+        this.light = !((WorldChunk)var1.get(0)).getWorld().dimension.hasNoSky();
 
         for (int var3 = 0; var3 < var2; var3++) {
             WorldChunk var4 = (WorldChunk)var1.get(var3);
-            WorldChunkS2CPacket__ChunkData var5 = WorldChunkS2CPacket.writeChunkData(var4, true, 65535);
+            WorldChunkS2CPacket__ChunkData var5 = WorldChunkS2CPacket.writeChunkData(var4, true, this.light, 65535);
             this.chunkX[var3] = var4.chunkX;
             this.chunkZ[var3] = var4.chunkZ;
             this.data[var3] = var5;
@@ -45,7 +45,7 @@ public class WorldChunksS2CPacket implements Packet {
             this.chunkX[var3] = var1.readInt();
             this.chunkZ[var3] = var1.readInt();
             this.data[var3] = new WorldChunkS2CPacket__ChunkData();
-            this.data[var3].sections = var1.readShort();
+            this.data[var3].sections = var1.readShort() & '\uffff';
             this.data[var3].bytes = new byte[WorldChunkS2CPacket.findBufferSize(Integer.bitCount(this.data[var3].sections), this.light, true)];
         }
 

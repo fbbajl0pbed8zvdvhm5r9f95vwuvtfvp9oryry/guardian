@@ -154,20 +154,14 @@ public class ChestBlock extends BlockWithBlockEntity {
             boolean var22 = var9.isOpaque();
             boolean var23 = var10.isOpaque();
             if (var11 != this && var12 != this) {
-                var8 = Direction.SOUTH;
-                if (var22 && !var23) {
+                var8 = (Direction)var3.get(FACING);
+                if (var8 == Direction.NORTH && var22 && !var23) {
                     var8 = Direction.SOUTH;
-                }
-
-                if (var23 && !var22) {
+                } else if (var8 == Direction.SOUTH && var23 && !var22) {
                     var8 = Direction.NORTH;
-                }
-
-                if (var11.isOpaque() && !var12.isOpaque()) {
+                } else if (var8 == Direction.WEST && var11.isOpaque() && !var12.isOpaque()) {
                     var8 = Direction.EAST;
-                }
-
-                if (var12.isOpaque() && !var11.isOpaque()) {
+                } else if (var8 == Direction.EAST && var12.isOpaque() && !var11.isOpaque()) {
                     var8 = Direction.WEST;
                 }
             } else {
@@ -418,7 +412,12 @@ public class ChestBlock extends BlockWithBlockEntity {
 
     @Override
     public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(FACING, Direction.byId(var1));
+        Direction var2 = Direction.byId(var1);
+        if (var2.getAxis() == Direction__Axis.Y) {
+            var2 = Direction.NORTH;
+        }
+
+        return this.defaultState().set(FACING, var2);
     }
 
     @Override

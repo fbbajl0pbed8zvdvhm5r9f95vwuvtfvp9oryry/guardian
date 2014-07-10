@@ -13,6 +13,7 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SidedInventory;
 import net.minecraft.inventory.menu.FurnaceMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
+import net.minecraft.inventory.slot.FurnaceFuelSlot;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.HoeItem;
 import net.minecraft.item.Item;
@@ -22,10 +23,11 @@ import net.minecraft.item.SwordItem;
 import net.minecraft.item.ToolItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.util.Tickable;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 
-public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInventory {
+public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable, SidedInventory {
     private static final int[] INVENTORY_SLOTS_TOP = new int[]{0};
     private static final int[] INVENTORY_SLOTS_BOTTOM = new int[]{2, 1};
     private static final int[] INVENTORY_SLOTS_SIDES = new int[]{1};
@@ -325,7 +327,7 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInv
         if (var1 == 2) {
             return false;
         } else {
-            return var1 == 1 ? isFuel(var2) : true;
+            return var1 != 1 ? true : isFuel(var2) || FurnaceFuelSlot.isBucket(var2);
         }
     }
 
