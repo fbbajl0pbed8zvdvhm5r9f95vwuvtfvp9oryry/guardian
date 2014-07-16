@@ -12,7 +12,7 @@ public class ServerListEntry {
     public String motd;
     public long ping;
     public int protocol = 29;
-    public String version = "14w29a";
+    public String version = "14w29b";
     public boolean loaded;
     public String onlinePlayers;
     private ServerListEntry__ResourcePackStatus resourcePackStatus = ServerListEntry__ResourcePackStatus.PROMPT;

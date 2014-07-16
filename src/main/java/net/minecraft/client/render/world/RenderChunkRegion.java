@@ -41,6 +41,10 @@ public class RenderChunkRegion extends WorldRegion {
     @Override
     public BlockState getBlockState(BlockPos var1) {
         int var2 = this.index(var1);
+        if (var2 < 0 || var2 >= this.blocks.length) {
+            System.out.println("index = " + var2);
+        }
+
         BlockState var3 = this.blocks[var2];
         if (var3 == null) {
             var3 = this.getBlockStateFromChunk(var1);

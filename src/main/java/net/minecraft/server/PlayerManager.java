@@ -332,6 +332,7 @@ public abstract class PlayerManager {
         var7.networkHandler = var1.networkHandler;
         var7.copyFrom(var1, var3);
         var7.setNetworkId(var1.getNetworkId());
+        var7.copyCommandResults(var1);
         ServerWorld var8 = this.server.getWorld(var1.dimension);
         this.copyGameMode(var7, var1, var8);
         if (var4 != null) {

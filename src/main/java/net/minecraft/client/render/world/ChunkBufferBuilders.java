@@ -7,7 +7,7 @@ import net.minecraft.client.render.vertex.BufferBuilder;
 
 @Environment(EnvType.CLIENT)
 public class ChunkBufferBuilders {
-    private BufferBuilder[] builders = new BufferBuilder[BlockLayer.values().length];
+    private final BufferBuilder[] builders = new BufferBuilder[BlockLayer.values().length];
 
     public ChunkBufferBuilders() {
         this.builders[BlockLayer.SOLID.ordinal()] = new BufferBuilder(2097152);

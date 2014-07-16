@@ -850,7 +850,8 @@ public class GameRenderer implements ResourceReloadListener {
                 if (this.minecraft.isFramerateValid()) {
                     this.renderWorld(var1, this.lastWorldRenderTime + 1000000000 / var20);
                 } else {
-                    this.renderWorld(var1, 0L);
+                    int var9 = Math.max(Minecraft.getCurrentFps(), 30);
+                    this.renderWorld(var1, this.lastWorldRenderTime + 1000000000 / var9);
                 }
 
                 if (GLX.usePostProcess) {
