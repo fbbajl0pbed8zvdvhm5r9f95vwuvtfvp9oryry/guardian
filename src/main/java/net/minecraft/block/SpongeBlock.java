@@ -25,18 +25,8 @@ public class SpongeBlock extends Block {
 
     protected SpongeBlock() {
         super(Material.SPONGE);
+        this.setDefaultState(this.stateDefinition.any().set(WET, false));
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(WET, false);
-    }
-
-    @Override
-    public int getRenderType() {
-        return 3;
     }
 
     @Override
@@ -89,10 +79,6 @@ public class SpongeBlock extends Block {
         }
 
         return var4 > 0;
-    }
-
-    public static boolean isWet(int var0) {
-        return (var0 & 1) == 1;
     }
 
     @Environment(EnvType.CLIENT)

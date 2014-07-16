@@ -17,11 +17,12 @@ public class LoginS2CPacket implements Packet {
     private Difficulty difficulty;
     private int maxPlayerCount;
     private WorldGeneratorType generatorType;
+    private boolean reducedDebugInfo;
 
     public LoginS2CPacket() {
     }
 
-    public LoginS2CPacket(int var1, WorldSettings__GameMode var2, boolean var3, int var4, Difficulty var5, int var6, WorldGeneratorType var7) {
+    public LoginS2CPacket(int var1, WorldSettings__GameMode var2, boolean var3, int var4, Difficulty var5, int var6, WorldGeneratorType var7, boolean var8) {
         this.gameVersion = var1;
         this.dimension = var4;
         this.difficulty = var5;
@@ -29,6 +30,7 @@ public class LoginS2CPacket implements Packet {
         this.maxPlayerCount = var6;
         this.hardcore = var3;
         this.generatorType = var7;
+        this.reducedDebugInfo = var8;
     }
 
     @Override
@@ -45,6 +47,8 @@ public class LoginS2CPacket implements Packet {
         if (this.generatorType == null) {
             this.generatorType = WorldGeneratorType.DEFAULT;
         }
+
+        this.reducedDebugInfo = var1.readBoolean();
     }
 
     @Override
@@ -60,6 +64,7 @@ public class LoginS2CPacket implements Packet {
         var1.writeByte(this.difficulty.getId());
         var1.writeByte(this.maxPlayerCount);
         var1.writeString(this.generatorType.getKey());
+        var1.writeBoolean(this.reducedDebugInfo);
     }
 
     public void handle(ClientPlayPacketHandler var1) {
@@ -99,6 +104,11 @@ public class LoginS2CPacket implements Packet {
     @Environment(EnvType.CLIENT)
     public WorldGeneratorType getGeneratorType() {
         return this.generatorType;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean getReducedDebugInfo() {
+        return this.reducedDebugInfo;
     }
 }
 

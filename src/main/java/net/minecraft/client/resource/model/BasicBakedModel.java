@@ -27,7 +27,12 @@ public class BasicBakedModel implements BakedModel {
 
     @Override
     public List getQuads(Direction var1) {
-        return var1 == null ? this.unculledFaces : (List)this.culledFaces.get(var1.ordinal());
+        return (List)this.culledFaces.get(var1.ordinal());
+    }
+
+    @Override
+    public List getQuads() {
+        return this.unculledFaces;
     }
 
     @Override

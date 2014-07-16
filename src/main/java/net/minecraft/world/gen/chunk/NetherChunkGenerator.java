@@ -6,7 +6,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.FallingBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.predicate.BlockStatePredicate;
+import net.minecraft.block.state.predicate.BlockPredicate;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.math.BlockPos;
@@ -47,7 +47,7 @@ public class NetherChunkGenerator implements ChunkSource {
     private final FirePatchFeature firePatch = new FirePatchFeature();
     private final UpsideDownGlowstoneClusterFeature upsideDownGlowstoneCluster = new UpsideDownGlowstoneClusterFeature();
     private final GlowstoneClusterFeature glowstoneCluster = new GlowstoneClusterFeature();
-    private final Feature quartzOreVein = new VeinFeature(Blocks.QUARTZ_ORE.defaultState(), 14, BlockStatePredicate.of(Blocks.NETHERRACK));
+    private final Feature quartzOreVein = new VeinFeature(Blocks.QUARTZ_ORE.defaultState(), 14, BlockPredicate.of(Blocks.NETHERRACK));
     private final LiquidPocketFeature exposedLavaPocket = new LiquidPocketFeature(Blocks.FLOWING_LAVA, true);
     private final LiquidPocketFeature lavaPocket = new LiquidPocketFeature(Blocks.FLOWING_LAVA, false);
     private final PlantFeature brownMushroom = new PlantFeature(Blocks.BROWN_MUSHROOM);

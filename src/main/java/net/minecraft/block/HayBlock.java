@@ -15,23 +15,34 @@ import net.minecraft.world.World;
 public class HayBlock extends AxisBlock {
     public HayBlock() {
         super(Material.GRASS);
+        this.setDefaultState(this.stateDefinition.any().set(AXIS, Direction__Axis.Y));
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
     @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(AXIS, Direction__Axis.Y);
-    }
-
-    @Override
     public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(AXIS, getAxis(var1));
+        Direction__Axis var2 = Direction__Axis.Y;
+        int var3 = var1 & 12;
+        if (var3 == 4) {
+            var2 = Direction__Axis.X;
+        } else if (var3 == 8) {
+            var2 = Direction__Axis.Z;
+        }
+
+        return this.defaultState().set(AXIS, var2);
     }
 
     @Override
     public int getMetadataFromState(BlockState var1) {
-        return getMetadata((Direction__Axis)var1.get(AXIS));
+        byte var2 = 0;
+        Direction__Axis var3 = (Direction__Axis)var1.get(AXIS);
+        if (var3 == Direction__Axis.X) {
+            var2 |= 4;
+        } else if (var3 == Direction__Axis.Z) {
+            var2 |= 8;
+        }
+
+        return var2;
     }
 
     @Override

@@ -12,12 +12,7 @@ public class RailBlock extends AbstractRailBlock {
 
     protected RailBlock() {
         super(false);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(SHAPE, AbstractRailBlock__Shape.NORTH_SOUTH);
+        this.setDefaultState(this.stateDefinition.any().set(SHAPE, AbstractRailBlock__Shape.NORTH_SOUTH));
     }
 
     @Override

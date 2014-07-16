@@ -24,6 +24,7 @@ public class StemBlock extends PlantBlock implements Fertilizable {
     private final Block plant;
 
     protected StemBlock(Block var1) {
+        this.setDefaultState(this.stateDefinition.any().set(AGE, 0).set(FACING, Direction.UP));
         this.plant = var1;
         this.setTicksRandomly(true);
         float var2 = 0.125F;
@@ -31,13 +32,6 @@ public class StemBlock extends PlantBlock implements Fertilizable {
         this.setCreativeModeTab(null);
     }
 
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(AGE, 0).set(FACING, Direction.UP);
-    }
-
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
         var1 = var1.set(FACING, Direction.UP);
@@ -87,17 +81,7 @@ public class StemBlock extends PlantBlock implements Fertilizable {
 
     public void grow(World var1, BlockPos var2, BlockState var3) {
         int var4 = (Integer)var3.get(AGE) + MathHelper.nextInt(var1.random, 2, 5);
-        if (var4 > 7) {
-            var4 = 7;
-        }
-
-        var1.setBlockState(var2, var3.set(AGE, var4), 2);
-    }
-
-    @Override
-    public void resetShape() {
-        float var1 = 0.125F;
-        this.setShape(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, 0.25F, 0.5F + var1);
+        var1.setBlockState(var2, var3.set(AGE, Math.min(7, var4)), 2);
     }
 
     @Environment(EnvType.CLIENT)
@@ -116,6 +100,12 @@ public class StemBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
+    public void resetShape() {
+        float var1 = 0.125F;
+        this.setShape(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, 0.25F, 0.5F + var1);
+    }
+
+    @Override
     public void updateShape(WorldView var1, BlockPos var2) {
         this.maxY = ((Integer)var1.getBlockState(var2).get(AGE) * 2 + 2) / 16.0F;
         float var3 = 0.125F;
@@ -126,15 +116,7 @@ public class StemBlock extends PlantBlock implements Fertilizable {
     public void dropItems(World var1, BlockPos var2, BlockState var3, float var4, int var5) {
         super.dropItems(var1, var2, var3, var4, var5);
         if (!var1.isClient) {
-            Item var6 = null;
-            if (this.plant == Blocks.PUMPKIN) {
-                var6 = Items.PUMPKIN_SEEDS;
-            }
-
-            if (this.plant == Blocks.MELON_BLOCK) {
-                var6 = Items.MELON_SEEDS;
-            }
-
+            Item var6 = this.getSeedsItem();
             if (var6 != null) {
                 int var7 = (Integer)var3.get(AGE);
 
@@ -144,6 +126,14 @@ public class StemBlock extends PlantBlock implements Fertilizable {
                     }
                 }
             }
+        }
+    }
+
+    protected Item getSeedsItem() {
+        if (this.plant == Blocks.PUMPKIN) {
+            return Items.PUMPKIN_SEEDS;
+        } else {
+            return this.plant == Blocks.MELON_BLOCK ? Items.MELON_SEEDS : null;
         }
     }
 
@@ -160,11 +150,8 @@ public class StemBlock extends PlantBlock implements Fertilizable {
     @Environment(EnvType.CLIENT)
     @Override
     public Item getPickItem(World var1, BlockPos var2) {
-        if (this.plant == Blocks.PUMPKIN) {
-            return Items.PUMPKIN_SEEDS;
-        } else {
-            return this.plant == Blocks.MELON_BLOCK ? Items.MELON_SEEDS : Item.byId(0);
-        }
+        Item var3 = this.getSeedsItem();
+        return var3 != null ? var3 : Item.byId(0);
     }
 
     @Override

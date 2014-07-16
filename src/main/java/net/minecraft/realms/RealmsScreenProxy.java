@@ -1,5 +1,6 @@
 package net.minecraft.realms;
 
+import com.google.common.collect.Lists;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -15,7 +16,7 @@ public class RealmsScreenProxy extends Screen {
 
     public RealmsScreenProxy(RealmsScreen var1) {
         this.delegate = var1;
-        super.buttons = Collections.synchronizedList(new ArrayList());
+        super.buttons = Collections.synchronizedList(Lists.newArrayList());
     }
 
     public RealmsScreen getDelegate() {
@@ -118,7 +119,7 @@ public class RealmsScreenProxy extends Screen {
     }
 
     public List getButtons() {
-        ArrayList var1 = new ArrayList(super.buttons.size());
+        ArrayList var1 = Lists.newArrayListWithExpectedSize(super.buttons.size());
 
         for (ButtonWidget var3 : super.buttons) {
             var1.add(((RealmsButtonProxy)var3).get());

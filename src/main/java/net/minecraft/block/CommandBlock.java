@@ -20,11 +20,7 @@ public class CommandBlock extends BlockWithBlockEntity {
 
     public CommandBlock() {
         super(Material.IRON);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        return super.defaultState().set(TRIGGERED, false);
+        this.setDefaultState(this.stateDefinition.any().set(TRIGGERED, false));
     }
 
     @Override

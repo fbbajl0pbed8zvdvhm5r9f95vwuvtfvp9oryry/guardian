@@ -60,14 +60,7 @@ class StateDefinition__BlockStateImpl extends AbstractBlockState {
 
     @Override
     public boolean equals(Object var1) {
-        if (this == var1) {
-            return true;
-        } else if (var1 != null && this.getClass() == var1.getClass()) {
-            BlockState var2 = (BlockState)var1;
-            return this.getBlock().equals(var2.getBlock()) && this.values().equals(var2.values());
-        } else {
-            return false;
-        }
+        return this == var1;
     }
 
     @Override

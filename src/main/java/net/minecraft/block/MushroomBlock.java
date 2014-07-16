@@ -19,23 +19,13 @@ public class MushroomBlock extends Block {
 
     public MushroomBlock(Material var1, int var2) {
         super(var1);
+        this.setDefaultState(this.stateDefinition.any().set(VARIANT, MushroomBlock__Variant.ALL_OUTSIDE));
         this.variant = var2;
     }
 
     @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(VARIANT, MushroomBlock__Variant.ALL_OUTSIDE);
-    }
-
-    @Override
     public int getBaseDropCount(Random var1) {
-        int var2 = var1.nextInt(10) - 7;
-        if (var2 < 0) {
-            var2 = 0;
-        }
-
-        return var2;
+        return Math.max(0, var1.nextInt(10) - 7);
     }
 
     @Override

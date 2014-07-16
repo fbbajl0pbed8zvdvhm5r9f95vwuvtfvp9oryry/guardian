@@ -26,7 +26,7 @@ public class CrudeIncrementalIntIdentityHashMap implements IdObjectIterable {
         return var2 == null ? -1 : var2;
     }
 
-    public Object get(int var1) {
+    public final Object get(int var1) {
         return var1 >= 0 && var1 < this.values.size() ? this.values.get(var1) : null;
     }
 

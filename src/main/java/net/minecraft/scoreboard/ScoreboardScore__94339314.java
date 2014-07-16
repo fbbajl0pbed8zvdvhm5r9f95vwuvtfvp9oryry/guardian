@@ -7,7 +7,7 @@ final class ScoreboardScore__94339314 implements Comparator {
         if (var1.get() > var2.get()) {
             return 1;
         } else {
-            return var1.get() < var2.get() ? -1 : 0;
+            return var1.get() < var2.get() ? -1 : var2.getOwner().compareToIgnoreCase(var1.getOwner());
         }
     }
 }

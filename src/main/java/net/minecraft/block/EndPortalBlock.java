@@ -19,8 +19,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class EndPortalBlock extends BlockWithBlockEntity {
-    public static boolean forcePlace;
-
     protected EndPortalBlock(Material var1) {
         super(var1);
         this.setLight(1.0F);
@@ -40,7 +38,7 @@ public class EndPortalBlock extends BlockWithBlockEntity {
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
-        return var3 != Direction.DOWN ? false : super.shouldRenderFace(var1, var2, var3);
+        return var3 == Direction.DOWN ? super.shouldRenderFace(var1, var2, var3) : false;
     }
 
     @Override
@@ -70,12 +68,8 @@ public class EndPortalBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void onAdded(World var1, BlockPos var2, BlockState var3) {
-        if (!forcePlace) {
-            if (var1.dimension.getId() != 0) {
-                var1.removeBlock(var2);
-            }
-        }
+    public MapColor getMapColor(BlockState var1) {
+        return MapColor.SPRUCE;
     }
 
     @Environment(EnvType.CLIENT)
@@ -94,11 +88,6 @@ public class EndPortalBlock extends BlockWithBlockEntity {
     @Override
     public Item getPickItem(World var1, BlockPos var2) {
         return Item.byId(0);
-    }
-
-    @Override
-    public MapColor getMapColor(BlockState var1) {
-        return MapColor.SPRUCE;
     }
 }
 

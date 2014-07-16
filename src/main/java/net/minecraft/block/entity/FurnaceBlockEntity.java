@@ -347,7 +347,14 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
 
     @Override
     public boolean canPullItem(int var1, ItemStack var2, Direction var3) {
-        return var3 != Direction.DOWN || var1 != 1 || var2.getItem() == Items.BUCKET;
+        if (var3 == Direction.DOWN && var1 == 1) {
+            Item var4 = var2.getItem();
+            if (var4 != Items.WATER_BUCKET || var4 != Items.BUCKET) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     @Override

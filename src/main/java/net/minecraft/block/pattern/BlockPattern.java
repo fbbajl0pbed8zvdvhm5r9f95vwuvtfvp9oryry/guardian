@@ -38,37 +38,31 @@ public class BlockPattern {
         return this.height;
     }
 
-    public BlockPattern__Match matches(World var1, BlockPos var2, Direction var3, Direction var4, LoadingCache var5) {
-        for (int var6 = 0; var6 < this.height; var6++) {
-            for (int var7 = 0; var7 < this.width; var7++) {
-                for (int var8 = 0; var8 < this.depth; var8++) {
-                    if (!this.pattern[var8][var7][var6].apply(var5.getUnchecked(transform(var2, var3, var4, var6, var7, var8)))) {
+    private BlockPattern__Match matches(BlockPos var1, Direction var2, Direction var3, LoadingCache var4) {
+        for (int var5 = 0; var5 < this.height; var5++) {
+            for (int var6 = 0; var6 < this.width; var6++) {
+                for (int var7 = 0; var7 < this.depth; var7++) {
+                    if (!this.pattern[var7][var6][var5].apply(var4.getUnchecked(transform(var1, var2, var3, var5, var6, var7)))) {
                         return null;
                     }
                 }
             }
         }
 
-        return new BlockPattern__Match(var1, var2, var3, var4, var5);
+        return new BlockPattern__Match(var1, var2, var3, var4);
     }
 
     public BlockPattern__Match find(World var1, BlockPos var2) {
         LoadingCache var3 = CacheBuilder.newBuilder().build(new BlockPattern__BlockCacheLoader(var1));
         int var4 = Math.max(Math.max(this.height, this.width), this.depth);
 
-        for (int var5 = 0; var5 < var4; var5++) {
-            for (int var6 = 0; var6 < var4; var6++) {
-                for (int var7 = 0; var7 < var4; var7++) {
-                    BlockPos var8 = var2.add(var5, var6, var7);
-
-                    for (Direction var12 : Direction.values()) {
-                        for (Direction var16 : Direction.values()) {
-                            if (var16 != var12 && var16 != var12.getOpposite()) {
-                                BlockPattern__Match var17 = this.matches(var1, var8, var12, var16, var3);
-                                if (var17 != null) {
-                                    return var17;
-                                }
-                            }
+        for (BlockPos var6 : BlockPos.iterateRegion(var2, var2.add(var4 - 1, var4 - 1, var4 - 1))) {
+            for (Direction var10 : Direction.values()) {
+                for (Direction var14 : Direction.values()) {
+                    if (var14 != var10 && var14 != var10.getOpposite()) {
+                        BlockPattern__Match var15 = this.matches(var6, var10, var14, var3);
+                        if (var15 != null) {
+                            return var15;
                         }
                     }
                 }

@@ -38,7 +38,15 @@ public class ItemModelGenerator {
         }
 
         var3.put("particle", var2.hasTexture("particle") ? var2.getTexture("particle") : (String)var3.get("layer0"));
-        return new BlockModel(var4, var3, false, false, ModelTransformations.NONE);
+        return new BlockModel(
+            var4,
+            var3,
+            false,
+            false,
+            new ModelTransformations(
+                var2.getThirdPersonTransformation(), var2.getFirstPersonTransformation(), var2.getHeadTransformation(), var2.getGuiTransformation()
+            )
+        );
     }
 
     private List processFrames(int var1, String var2, TextureAtlasSprite var3) {

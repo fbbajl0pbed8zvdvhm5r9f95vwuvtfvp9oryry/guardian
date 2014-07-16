@@ -36,11 +36,6 @@ public class SeaLanternBlock extends Block {
     }
 
     @Override
-    public int getRenderType() {
-        return 3;
-    }
-
-    @Override
     protected boolean hasSilkTouchDrops() {
         return true;
     }

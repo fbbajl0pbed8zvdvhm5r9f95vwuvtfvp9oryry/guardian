@@ -86,7 +86,7 @@ public class SetBlockCommand extends AbstractCommand {
         }
 
         BlockState var10 = var4.getStateFromMetadata(var5);
-        if (!var6.setBlockState(var3, var10, 3)) {
+        if (!var6.setBlockState(var3, var10, 2)) {
             throw new CommandException("commands.setblock.noChange");
         }
 
@@ -100,6 +100,7 @@ public class SetBlockCommand extends AbstractCommand {
             }
         }
 
+        var6.onBlockChanged(var3, var10.getBlock());
         var1.addResult(CommandResults__Type.AFFECTED_BLOCKS, 1);
         sendSuccess(var1, this, "commands.setblock.success");
     }

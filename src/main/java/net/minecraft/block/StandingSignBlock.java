@@ -9,10 +9,8 @@ import net.minecraft.world.World;
 public class StandingSignBlock extends SignBlock {
     public static final IntegerProperty ROTATION = IntegerProperty.of("rotation", 0, 15);
 
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(ROTATION, 0);
+    public StandingSignBlock() {
+        this.setDefaultState(this.stateDefinition.any().set(ROTATION, 0));
     }
 
     @Override

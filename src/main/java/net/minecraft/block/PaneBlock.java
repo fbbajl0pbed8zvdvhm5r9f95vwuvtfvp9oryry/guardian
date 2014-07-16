@@ -27,17 +27,11 @@ public class PaneBlock extends Block {
 
     protected PaneBlock(Material var1, boolean var2) {
         super(var1);
+        this.setDefaultState(this.stateDefinition.any().set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false));
         this.hasDrops = var2;
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false);
-    }
-
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
         return var1.set(NORTH, this.shouldConnectTo(var2.getBlockState(var3.north()).getBlock()))
@@ -59,6 +53,12 @@ public class PaneBlock extends Block {
     @Override
     public boolean isCube() {
         return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
+        return var1.getBlockState(var2).getBlock() == this ? false : super.shouldRenderFace(var1, var2, var3);
     }
 
     @Override
@@ -94,12 +94,6 @@ public class PaneBlock extends Block {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
-        return var1.getBlockState(var2).getBlock() == this ? false : super.shouldRenderFace(var1, var2, var3);
-    }
-
     @Override
     public void resetShape() {
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
@@ -116,9 +110,9 @@ public class PaneBlock extends Block {
         boolean var9 = this.shouldConnectTo(var1.getBlockState(var2.west()).getBlock());
         boolean var10 = this.shouldConnectTo(var1.getBlockState(var2.east()).getBlock());
         if ((!var9 || !var10) && (var9 || var10 || var7 || var8)) {
-            if (var9 && !var10) {
+            if (var9) {
                 var3 = 0.0F;
-            } else if (!var9 && var10) {
+            } else if (var10) {
                 var4 = 1.0F;
             }
         } else {
@@ -127,9 +121,9 @@ public class PaneBlock extends Block {
         }
 
         if ((!var7 || !var8) && (var9 || var10 || var7 || var8)) {
-            if (var7 && !var8) {
+            if (var7) {
                 var5 = 0.0F;
-            } else if (!var7 && var8) {
+            } else if (var8) {
                 var6 = 1.0F;
             }
         } else {
@@ -154,15 +148,15 @@ public class PaneBlock extends Block {
         return true;
     }
 
+    @Override
+    public int getMetadataFromState(BlockState var1) {
+        return 0;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT_MIPPED;
-    }
-
-    @Override
-    public int getMetadataFromState(BlockState var1) {
-        return 0;
     }
 
     @Override

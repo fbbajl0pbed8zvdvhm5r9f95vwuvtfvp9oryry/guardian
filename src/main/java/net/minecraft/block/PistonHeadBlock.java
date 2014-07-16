@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.entity.Entity;
@@ -21,17 +22,13 @@ import net.minecraft.world.WorldView;
 public class PistonHeadBlock extends Block {
     public static final DirectionProperty FACING = DirectionProperty.of("facing");
     public static final EnumProperty TYPE = EnumProperty.of("type", PistonHeadBlock__Type.class);
+    public static final BooleanProperty SHORT = BooleanProperty.of("short");
 
     public PistonHeadBlock() {
         super(Material.PISTON);
+        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(TYPE, PistonHeadBlock__Type.DEFAULT).set(SHORT, false));
         this.setSounds(STONE_SOUNDS);
         this.setStrength(0.5F);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(FACING, Direction.NORTH).set(TYPE, PistonHeadBlock__Type.DEFAULT);
     }
 
     @Override
@@ -89,58 +86,50 @@ public class PistonHeadBlock extends Block {
 
     @Override
     public void addCollisions(World var1, BlockPos var2, BlockState var3, Box var4, List var5, Entity var6) {
-        float var7 = 0.25F;
-        float var8 = 0.375F;
-        float var9 = 0.625F;
-        float var10 = 0.25F;
-        float var11 = 0.75F;
-        switch ((Direction)var3.get(FACING)) {
+        this.setHeadShapeForCollisions(var3);
+        super.addCollisions(var1, var2, var3, var4, var5, var6);
+        this.setArmShapeForCollisions(var3);
+        super.addCollisions(var1, var2, var3, var4, var5, var6);
+        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+    }
+
+    private void setArmShapeForCollisions(BlockState var1) {
+        float var2 = 0.25F;
+        float var3 = 0.375F;
+        float var4 = 0.625F;
+        float var5 = 0.25F;
+        float var6 = 0.75F;
+        switch ((Direction)var1.get(FACING)) {
             case DOWN:
-                this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.25F, 1.0F);
-                super.addCollisions(var1, var2, var3, var4, var5, var6);
                 this.setShape(0.375F, 0.25F, 0.375F, 0.625F, 1.0F, 0.625F);
-                super.addCollisions(var1, var2, var3, var4, var5, var6);
                 break;
             case UP:
-                this.setShape(0.0F, 0.75F, 0.0F, 1.0F, 1.0F, 1.0F);
-                super.addCollisions(var1, var2, var3, var4, var5, var6);
                 this.setShape(0.375F, 0.0F, 0.375F, 0.625F, 0.75F, 0.625F);
-                super.addCollisions(var1, var2, var3, var4, var5, var6);
                 break;
             case NORTH:
-                this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 0.25F);
-                super.addCollisions(var1, var2, var3, var4, var5, var6);
                 this.setShape(0.25F, 0.375F, 0.25F, 0.75F, 0.625F, 1.0F);
-                super.addCollisions(var1, var2, var3, var4, var5, var6);
                 break;
             case SOUTH:
-                this.setShape(0.0F, 0.0F, 0.75F, 1.0F, 1.0F, 1.0F);
-                super.addCollisions(var1, var2, var3, var4, var5, var6);
                 this.setShape(0.25F, 0.375F, 0.0F, 0.75F, 0.625F, 0.75F);
-                super.addCollisions(var1, var2, var3, var4, var5, var6);
                 break;
             case WEST:
-                this.setShape(0.0F, 0.0F, 0.0F, 0.25F, 1.0F, 1.0F);
-                super.addCollisions(var1, var2, var3, var4, var5, var6);
                 this.setShape(0.375F, 0.25F, 0.25F, 0.625F, 0.75F, 1.0F);
-                super.addCollisions(var1, var2, var3, var4, var5, var6);
                 break;
             case EAST:
-                this.setShape(0.75F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-                super.addCollisions(var1, var2, var3, var4, var5, var6);
                 this.setShape(0.0F, 0.375F, 0.25F, 0.75F, 0.625F, 0.75F);
-                super.addCollisions(var1, var2, var3, var4, var5, var6);
         }
-
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
     }
 
     @Override
     public void updateShape(WorldView var1, BlockPos var2) {
-        float var3 = 0.25F;
-        Direction var4 = (Direction)var1.getBlockState(var2).get(FACING);
-        if (var4 != null) {
-            switch (var4) {
+        this.setHeadShapeForCollisions(var1.getBlockState(var2));
+    }
+
+    public void setHeadShapeForCollisions(BlockState var1) {
+        float var2 = 0.25F;
+        Direction var3 = (Direction)var1.get(FACING);
+        if (var3 != null) {
+            switch (var3) {
                 case DOWN:
                     this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.25F, 1.0F);
                     break;
@@ -174,20 +163,26 @@ public class PistonHeadBlock extends Block {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
+        return true;
+    }
+
     public static Direction getFacing(int var0) {
         int var1 = var0 & 7;
         return var1 > 5 ? null : Direction.byId(var1);
+    }
+
+    @Override
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(FACING, getFacing(var1)).set(TYPE, (var1 & 8) > 0 ? PistonHeadBlock__Type.STICKY : PistonHeadBlock__Type.DEFAULT);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public Item getPickItem(World var1, BlockPos var2) {
         return var1.getBlockState(var2).get(TYPE) == PistonHeadBlock__Type.STICKY ? Item.byBlock(Blocks.STICKY_PISTON) : Item.byBlock(Blocks.PISTON);
-    }
-
-    @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(FACING, getFacing(var1)).set(TYPE, (var1 & 8) > 0 ? PistonHeadBlock__Type.STICKY : PistonHeadBlock__Type.DEFAULT);
     }
 
     @Override
@@ -203,7 +198,7 @@ public class PistonHeadBlock extends Block {
 
     @Override
     protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, FACING, TYPE);
+        return new StateDefinition(this, FACING, TYPE, SHORT);
     }
 }
 

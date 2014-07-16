@@ -256,6 +256,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         this.minecraft.openScreen(new DownloadingTerrainScreen(this));
         this.minecraft.player.setNetworkId(var1.getEntityId());
         this.maxPlayerCount = var1.getMaxPlayerCount();
+        this.minecraft.player.setReducedDebugInfo(var1.getReducedDebugInfo());
         this.minecraft.interactionManager.setGameMode(var1.getGameMode());
         this.minecraft.options.syncClientSettings();
         this.connection.send(new CustomPayloadC2SPacket("MC|Brand", ClientBrandRetriever.getClientModName().getBytes(Charsets.UTF_8)));
@@ -746,7 +747,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 GameOptions var5 = this.minecraft.options;
                 this.minecraft.gui.setOverlayMessage(I18n.translate("mount.onboard", GameOptions.getKeyName(var5.sneakKey.getKeyCode())), false);
             }
-        } else if (var1.getType() == 1 && var2 != null && var2 instanceof MobEntity) {
+        } else if (var1.getType() == 1 && var2 instanceof MobEntity) {
             if (var3 != null) {
                 ((MobEntity)var2).attachLeash(var3, false);
             } else {
@@ -827,7 +828,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             var2.menu.networkId = var1.getMenuId();
         } else if ("EntityHorse".equals(var1.getMenuType())) {
             Entity var3 = this.world.getEntity(var1.getOwnerId());
-            if (var3 != null && var3 instanceof HorseBaseEntity) {
+            if (var3 instanceof HorseBaseEntity) {
                 var2.openHorseMenu((HorseBaseEntity)var3, new AnimalInventory(var1.getDisplayName(), var1.getSize()));
                 var2.menu.networkId = var1.getMenuId();
             }
@@ -898,13 +899,13 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     public void handleOpenSignEditor(OpenSignEditorS2CPacket var1) {
         PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         BlockEntity var2 = this.world.getBlockEntity(var1.getPos());
-        if (var2 == null) {
+        if (!(var2 instanceof SignBlockEntity)) {
             var2 = new SignBlockEntity();
             var2.setWorld(this.world);
             var2.setPos(var1.getPos());
         }
 
-        this.minecraft.player.openSignEditor(var2);
+        this.minecraft.player.openSignEditor((SignBlockEntity)var2);
     }
 
     @Override
@@ -936,18 +937,13 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         if (this.minecraft.world.isChunkLoaded(var1.getPos())) {
             BlockEntity var2 = this.minecraft.world.getBlockEntity(var1.getPos());
-            if (var2 != null) {
-                if (var1.getType() == 1 && var2 instanceof MobSpawnerBlockEntity) {
-                    var2.readNbt(var1.getNbt());
-                } else if (var1.getType() == 2 && var2 instanceof CommandBlockBlockEntity) {
-                    var2.readNbt(var1.getNbt());
-                } else if (var1.getType() == 3 && var2 instanceof BeaconBlockEntity) {
-                    var2.readNbt(var1.getNbt());
-                } else if (var1.getType() == 4 && var2 instanceof SkullBlockEntity) {
-                    var2.readNbt(var1.getNbt());
-                } else if (var1.getType() == 5 && var2 instanceof FlowerPotBlockEntity) {
-                    var2.readNbt(var1.getNbt());
-                }
+            int var3 = var1.getType();
+            if (var3 == 1 && var2 instanceof MobSpawnerBlockEntity
+                || var3 == 2 && var2 instanceof CommandBlockBlockEntity
+                || var3 == 3 && var2 instanceof BeaconBlockEntity
+                || var3 == 4 && var2 instanceof SkullBlockEntity
+                || var3 == 5 && var2 instanceof FlowerPotBlockEntity) {
+                var2.readNbt(var1.getNbt());
             }
         }
     }
@@ -1432,7 +1428,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             double var6 = var1.getVelocityScale() * var1.getVelocityZ();
 
             try {
-                this.world.addParticle(var1.getType(), var1.getX(), var1.getY(), var1.getZ(), var2, var4, var6, var1.getParameters());
+                this.world.addParticle(var1.getType(), var1.getIgnoreDistance(), var1.getX(), var1.getY(), var1.getZ(), var2, var4, var6, var1.getParameters());
             } catch (Throwable var17) {
                 LOGGER.warn("Could not spawn particle effect " + var1.getType());
             }
@@ -1447,7 +1443,17 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
                 try {
                     this.world
-                        .addParticle(var1.getType(), var1.getX() + var3, var1.getY() + var5, var1.getZ() + var7, var9, var11, var13, var1.getParameters());
+                        .addParticle(
+                            var1.getType(),
+                            var1.getIgnoreDistance(),
+                            var1.getX() + var3,
+                            var1.getY() + var5,
+                            var1.getZ() + var7,
+                            var9,
+                            var11,
+                            var13,
+                            var1.getParameters()
+                        );
                 } catch (Throwable var16) {
                     LOGGER.warn("Could not spawn particle effect " + var1.getType());
                     return;

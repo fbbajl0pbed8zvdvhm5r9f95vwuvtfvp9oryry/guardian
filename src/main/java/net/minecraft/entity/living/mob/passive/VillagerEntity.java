@@ -42,6 +42,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.stat.Stats;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -386,11 +387,12 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
         ItemStack var2 = var1.inventory.getSelectedItem();
         boolean var3 = var2 != null && var2.getItem() == Items.SPAWN_EGG;
         if (!var3 && this.isAlive() && !this.hasCustomer() && !this.isBaby()) {
-            if (!this.world.isClient) {
+            if (!this.world.isClient && (this.traderOffers == null || this.traderOffers.size() > 0)) {
                 this.setCustomer(var1);
                 var1.openTraderMenu(this);
             }
 
+            var1.incrementStat(Stats.TALKED_TO_VILLAGER);
             return true;
         } else {
             return super.interactMob(var1);

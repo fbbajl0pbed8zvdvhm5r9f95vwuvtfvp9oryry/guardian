@@ -24,22 +24,15 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
 
     protected TallPlantBlock() {
         super(Material.REPLACEABLE_PLANT);
+        this.setDefaultState(this.stateDefinition.any().set(TYPE, TallPlantBlock__Type.DEAD_BUSH));
         float var1 = 0.4F;
         this.setShape(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, 0.8F, 0.5F + var1);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(TYPE, TallPlantBlock__Type.DEAD_BUSH);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public int getColor() {
-        double var1 = 0.5;
-        double var3 = 1.0;
-        return GrassColors.getColor(var1, var3);
+        return GrassColors.getColor(0.5, 1.0);
     }
 
     @Override

@@ -17,12 +17,11 @@ public abstract class FlowerBlock extends PlantBlock {
 
     protected FlowerBlock() {
         super(Material.PLANT);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(this.getTypeProperty(), this.getFlowerGroup() == FlowerBlock__Group.RED ? FlowerBlock__Type.POPPY : FlowerBlock__Type.DANDELION);
+        this.setDefaultState(
+            this.stateDefinition
+                .any()
+                .set(this.getTypeProperty(), this.getFlowerGroup() == FlowerBlock__Group.RED ? FlowerBlock__Type.POPPY : FlowerBlock__Type.DANDELION)
+        );
     }
 
     @Override

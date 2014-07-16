@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import java.util.List;
-import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
@@ -28,18 +27,12 @@ import net.minecraft.world.WorldView;
 public class HopperBlock extends BlockWithBlockEntity {
     public static final DirectionProperty FACING = DirectionProperty.of("facing", new HopperBlock__35666812());
     public static final BooleanProperty ENABLED = BooleanProperty.of("enabled");
-    private final Random random = new Random();
 
     public HopperBlock() {
         super(Material.IRON);
+        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.DOWN).set(ENABLED, true));
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(FACING, Direction.DOWN).set(ENABLED, true);
     }
 
     @Override
@@ -115,8 +108,7 @@ public class HopperBlock extends BlockWithBlockEntity {
 
     private void updateEnabled(World var1, BlockPos var2, BlockState var3) {
         boolean var4 = !var1.hasNeighborSignal(var2);
-        boolean var5 = (Boolean)var3.get(ENABLED);
-        if (var4 != var5) {
+        if (var4 != (Boolean)var3.get(ENABLED)) {
             var1.setBlockState(var2, var3.set(ENABLED, var4), 4);
         }
     }

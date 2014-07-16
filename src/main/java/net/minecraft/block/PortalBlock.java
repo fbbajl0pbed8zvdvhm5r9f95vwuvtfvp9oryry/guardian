@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.base.Objects;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -25,13 +24,8 @@ public class PortalBlock extends TransparentBlock {
 
     public PortalBlock() {
         super(Material.PORTAL, false);
+        this.setDefaultState(this.stateDefinition.any().set(AXIS, Direction__Axis.X));
         this.setTicksRandomly(true);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(AXIS, Direction__Axis.X);
     }
 
     @Override
@@ -61,19 +55,18 @@ public class PortalBlock extends TransparentBlock {
 
     @Override
     public void updateShape(WorldView var1, BlockPos var2) {
-        BlockState var3 = var1.getBlockState(var2);
-        Direction__Axis var4 = (Direction__Axis)var3.get(AXIS);
+        Direction__Axis var3 = (Direction__Axis)var1.getBlockState(var2).get(AXIS);
+        float var4 = 0.125F;
         float var5 = 0.125F;
-        float var6 = 0.125F;
-        if (var4 == Direction__Axis.X) {
+        if (var3 == Direction__Axis.X) {
+            var4 = 0.5F;
+        }
+
+        if (var3 == Direction__Axis.Z) {
             var5 = 0.5F;
         }
 
-        if (var4 == Direction__Axis.Z) {
-            var6 = 0.5F;
-        }
-
-        this.setShape(0.5F - var5, 0.0F, 0.5F - var6, 0.5F + var5, 1.0F, 0.5F + var6);
+        this.setShape(0.5F - var4, 0.0F, 0.5F - var5, 0.5F + var4, 1.0F, 0.5F + var5);
     }
 
     public static int getMetadata(Direction__Axis var0) {
@@ -91,37 +84,37 @@ public class PortalBlock extends TransparentBlock {
 
     public boolean create(World var1, BlockPos var2) {
         PortalBlock__PortalBuilder var3 = new PortalBlock__PortalBuilder(var1, var2, Direction__Axis.X);
-        PortalBlock__PortalBuilder var4 = new PortalBlock__PortalBuilder(var1, var2, Direction__Axis.Z);
         if (var3.isValid() && PortalBlock__PortalBuilder.getFoundPortalBlocks(var3) == 0) {
             var3.build();
             return true;
-        } else if (var4.isValid() && PortalBlock__PortalBuilder.getFoundPortalBlocks(var4) == 0) {
-            var4.build();
-            return true;
         } else {
-            return false;
+            PortalBlock__PortalBuilder var4 = new PortalBlock__PortalBuilder(var1, var2, Direction__Axis.Z);
+            if (var4.isValid() && PortalBlock__PortalBuilder.getFoundPortalBlocks(var4) == 0) {
+                var4.build();
+                return true;
+            } else {
+                return false;
+            }
         }
     }
 
     @Override
     public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
-        PortalBlock__PortalBuilder var5 = new PortalBlock__PortalBuilder(var1, var2, Direction__Axis.X);
-        PortalBlock__PortalBuilder var6 = new PortalBlock__PortalBuilder(var1, var2, Direction__Axis.Z);
-        Direction__Axis var7 = (Direction__Axis)var3.get(AXIS);
-        if (var7 != Direction__Axis.X
-            || var5.isValid()
-                && PortalBlock__PortalBuilder.getFoundPortalBlocks(var5)
-                    >= PortalBlock__PortalBuilder.getWidth(var5) * PortalBlock__PortalBuilder.getHeight(var5)) {
-            if (var7 == Direction__Axis.Z
-                && (
-                    !var6.isValid()
-                        || PortalBlock__PortalBuilder.getFoundPortalBlocks(var6)
-                            < PortalBlock__PortalBuilder.getWidth(var6) * PortalBlock__PortalBuilder.getHeight(var6)
-                )) {
+        Direction__Axis var5 = (Direction__Axis)var3.get(AXIS);
+        if (var5 == Direction__Axis.X) {
+            PortalBlock__PortalBuilder var6 = new PortalBlock__PortalBuilder(var1, var2, Direction__Axis.X);
+            if (!var6.isValid()
+                || PortalBlock__PortalBuilder.getFoundPortalBlocks(var6)
+                    < PortalBlock__PortalBuilder.getWidth(var6) * PortalBlock__PortalBuilder.getHeight(var6)) {
                 var1.setBlock(var2, Blocks.AIR);
             }
-        } else {
-            var1.setBlock(var2, Blocks.AIR);
+        } else if (var5 == Direction__Axis.Z) {
+            PortalBlock__PortalBuilder var7 = new PortalBlock__PortalBuilder(var1, var2, Direction__Axis.Z);
+            if (!var7.isValid()
+                || PortalBlock__PortalBuilder.getFoundPortalBlocks(var7)
+                    < PortalBlock__PortalBuilder.getWidth(var7) * PortalBlock__PortalBuilder.getHeight(var7)) {
+                var1.setBlock(var2, Blocks.AIR);
+            }
         }
     }
 
@@ -189,19 +182,19 @@ public class PortalBlock extends TransparentBlock {
             double var6 = var2.getX() + var4.nextFloat();
             double var8 = var2.getY() + var4.nextFloat();
             double var10 = var2.getZ() + var4.nextFloat();
-            int var12 = var4.nextInt(2) * 2 - 1;
-            double var13 = (var4.nextFloat() - 0.5) * 0.5;
-            double var15 = (var4.nextFloat() - 0.5) * 0.5;
-            double var17 = (var4.nextFloat() - 0.5) * 0.5;
+            double var12 = (var4.nextFloat() - 0.5) * 0.5;
+            double var14 = (var4.nextFloat() - 0.5) * 0.5;
+            double var16 = (var4.nextFloat() - 0.5) * 0.5;
+            int var18 = var4.nextInt(2) * 2 - 1;
             if (var1.getBlockState(var2.west()).getBlock() != this && var1.getBlockState(var2.east()).getBlock() != this) {
-                var6 = var2.getX() + 0.5 + 0.25 * var12;
-                var13 = var4.nextFloat() * 2.0F * var12;
+                var6 = var2.getX() + 0.5 + 0.25 * var18;
+                var12 = var4.nextFloat() * 2.0F * var18;
             } else {
-                var10 = var2.getZ() + 0.5 + 0.25 * var12;
-                var17 = var4.nextFloat() * 2.0F * var12;
+                var10 = var2.getZ() + 0.5 + 0.25 * var18;
+                var16 = var4.nextFloat() * 2.0F * var18;
             }
 
-            var1.addParticle(ParticleType.PORTAL, var6, var8, var10, var13, var15, var17);
+            var1.addParticle(ParticleType.PORTAL, var6, var8, var10, var12, var14, var16);
         }
     }
 
@@ -211,18 +204,9 @@ public class PortalBlock extends TransparentBlock {
         return Item.byId(0);
     }
 
-    public static Direction__Axis getAxis(int var0) {
-        int var1 = var0 & 3;
-        if (var1 == 1) {
-            return Direction__Axis.X;
-        } else {
-            return var1 == 2 ? Direction__Axis.Z : null;
-        }
-    }
-
     @Override
     public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(AXIS, (Comparable)Objects.firstNonNull(getAxis(var1), Direction__Axis.X));
+        return this.defaultState().set(AXIS, (var1 & 3) == 2 ? Direction__Axis.Z : Direction__Axis.X);
     }
 
     @Override

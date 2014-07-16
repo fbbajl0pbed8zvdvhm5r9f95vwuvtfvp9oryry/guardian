@@ -117,7 +117,7 @@ public class CloneCommand extends AbstractCommand {
                 if (var9) {
                     for (BlockPos var31 : var17) {
                         BlockEntity var34 = var12.getBlockEntity(var31);
-                        if (var34 != null && var34 instanceof Inventory) {
+                        if (var34 instanceof Inventory) {
                             ((Inventory)var34).clear();
                         }
 
@@ -137,7 +137,7 @@ public class CloneCommand extends AbstractCommand {
 
                 for (CloneCommand__ClonedBlock var40 : var33) {
                     BlockEntity var45 = var12.getBlockEntity(var40.dstPos);
-                    if (var45 != null && var45 instanceof Inventory) {
+                    if (var45 instanceof Inventory) {
                         ((Inventory)var45).clear();
                     }
 

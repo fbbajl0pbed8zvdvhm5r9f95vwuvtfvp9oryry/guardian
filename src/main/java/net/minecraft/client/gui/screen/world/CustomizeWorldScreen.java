@@ -1071,7 +1071,7 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
                     for (int var2 = 0; var2 < this.overworldGeneratorOptions.size(); var2++) {
                         OverworldGeneratorOptionsWidget__GeneratorOptionsEntry var3 = this.overworldGeneratorOptions.getEntry(var2);
                         GuiElement var4 = var3.getLeft();
-                        if (var4 != null && var4 instanceof ButtonWidget) {
+                        if (var4 instanceof ButtonWidget) {
                             ButtonWidget var5 = (ButtonWidget)var4;
                             if (var5 instanceof GeneratorOptionSlider) {
                                 float var6 = ((GeneratorOptionSlider)var5).getAmount() * (0.75F + this.random.nextFloat() * 0.5F)
@@ -1083,7 +1083,7 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
                         }
 
                         GuiElement var8 = var3.getRight();
-                        if (var8 != null && var8 instanceof ButtonWidget) {
+                        if (var8 instanceof ButtonWidget) {
                             ButtonWidget var9 = (ButtonWidget)var8;
                             if (var9 instanceof GeneratorOptionSlider) {
                                 float var7 = ((GeneratorOptionSlider)var9).getAmount() * (0.75F + this.random.nextFloat() * 0.5F)

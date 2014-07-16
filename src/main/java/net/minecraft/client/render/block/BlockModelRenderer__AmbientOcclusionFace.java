@@ -1,200 +1,142 @@
 package net.minecraft.client.render.block;
 
+import java.util.BitSet;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.WorldView;
 
 @Environment(EnvType.CLIENT)
 class BlockModelRenderer__AmbientOcclusionFace {
-    private final float[] r;
-    private final float[] g;
-    private final float[] b;
+    private final float[] brightness;
     private final int[] lightMap;
 
     public BlockModelRenderer__AmbientOcclusionFace(BlockModelRenderer var1) {
         this.f_64397344 = var1;
-        this.r = new float[4];
-        this.g = new float[4];
-        this.b = new float[4];
+        this.brightness = new float[4];
         this.lightMap = new int[4];
     }
 
-    public void compute(Block var1, BlockPos var2, Direction var3) {
-        BlockPos var4 = BlockModelRenderer.m_96952140(this.f_64397344).get(0) ? var2.offset(var3) : var2;
-        BlockModelRenderer__AdjacencyData var5 = BlockModelRenderer__AdjacencyData.byDirection(var3);
-        BlockPos var6 = var4.offset(var5.corners[0]);
-        BlockPos var7 = var4.offset(var5.corners[1]);
-        BlockPos var8 = var4.offset(var5.corners[2]);
-        BlockPos var9 = var4.offset(var5.corners[3]);
-        int var10 = var1.getLightColor(this.f_64397344.world, var6);
-        int var11 = var1.getLightColor(this.f_64397344.world, var7);
-        int var12 = var1.getLightColor(this.f_64397344.world, var8);
-        int var13 = var1.getLightColor(this.f_64397344.world, var9);
-        float var14 = this.f_64397344.world.getBlockState(var6).getBlock().getAmbientOcclusionLight();
-        float var15 = this.f_64397344.world.getBlockState(var7).getBlock().getAmbientOcclusionLight();
-        float var16 = this.f_64397344.world.getBlockState(var8).getBlock().getAmbientOcclusionLight();
-        float var17 = this.f_64397344.world.getBlockState(var9).getBlock().getAmbientOcclusionLight();
-        boolean var18 = this.f_64397344.world.getBlockState(var6.offset(var3)).getBlock().isTranslucent();
-        boolean var19 = this.f_64397344.world.getBlockState(var7.offset(var3)).getBlock().isTranslucent();
-        boolean var20 = this.f_64397344.world.getBlockState(var8.offset(var3)).getBlock().isTranslucent();
-        boolean var21 = this.f_64397344.world.getBlockState(var9.offset(var3)).getBlock().isTranslucent();
-        float var22;
-        int var26;
-        if (!var20 && !var18) {
-            var22 = var14;
-            var26 = var10;
-        } else {
-            BlockPos var30 = var6.offset(var5.corners[2]);
-            var22 = this.f_64397344.world.getBlockState(var30).getBlock().getAmbientOcclusionLight();
-            var26 = var1.getLightColor(this.f_64397344.world, var30);
-        }
-
-        float var23;
-        int var27;
-        if (!var21 && !var18) {
-            var23 = var14;
-            var27 = var10;
-        } else {
-            BlockPos var41 = var6.offset(var5.corners[3]);
-            var23 = this.f_64397344.world.getBlockState(var41).getBlock().getAmbientOcclusionLight();
-            var27 = var1.getLightColor(this.f_64397344.world, var41);
-        }
-
-        float var24;
-        int var28;
-        if (!var20 && !var19) {
-            var24 = var15;
-            var28 = var11;
-        } else {
-            BlockPos var42 = var7.offset(var5.corners[2]);
-            var24 = this.f_64397344.world.getBlockState(var42).getBlock().getAmbientOcclusionLight();
-            var28 = var1.getLightColor(this.f_64397344.world, var42);
-        }
-
+    public void compute(WorldView var1, Block var2, BlockPos var3, Direction var4, float[] var5, BitSet var6) {
+        BlockPos var7 = var6.get(0) ? var3.offset(var4) : var3;
+        BlockModelRenderer__AdjacencyData var8 = BlockModelRenderer__AdjacencyData.byDirection(var4);
+        BlockPos var9 = var7.offset(var8.corners[0]);
+        BlockPos var10 = var7.offset(var8.corners[1]);
+        BlockPos var11 = var7.offset(var8.corners[2]);
+        BlockPos var12 = var7.offset(var8.corners[3]);
+        int var13 = var2.getLightColor(var1, var9);
+        int var14 = var2.getLightColor(var1, var10);
+        int var15 = var2.getLightColor(var1, var11);
+        int var16 = var2.getLightColor(var1, var12);
+        float var17 = var1.getBlockState(var9).getBlock().getAmbientOcclusionLight();
+        float var18 = var1.getBlockState(var10).getBlock().getAmbientOcclusionLight();
+        float var19 = var1.getBlockState(var11).getBlock().getAmbientOcclusionLight();
+        float var20 = var1.getBlockState(var12).getBlock().getAmbientOcclusionLight();
+        boolean var21 = var1.getBlockState(var9.offset(var4)).getBlock().isTranslucent();
+        boolean var22 = var1.getBlockState(var10.offset(var4)).getBlock().isTranslucent();
+        boolean var23 = var1.getBlockState(var11.offset(var4)).getBlock().isTranslucent();
+        boolean var24 = var1.getBlockState(var12.offset(var4)).getBlock().isTranslucent();
         float var25;
         int var29;
-        if (!var21 && !var19) {
-            var25 = var15;
-            var29 = var11;
+        if (!var23 && !var21) {
+            var25 = var17;
+            var29 = var13;
         } else {
-            BlockPos var43 = var7.offset(var5.corners[3]);
-            var25 = this.f_64397344.world.getBlockState(var43).getBlock().getAmbientOcclusionLight();
-            var29 = var1.getLightColor(this.f_64397344.world, var43);
+            BlockPos var33 = var9.offset(var8.corners[2]);
+            var25 = var1.getBlockState(var33).getBlock().getAmbientOcclusionLight();
+            var29 = var2.getLightColor(var1, var33);
         }
 
-        int var44 = var1.getLightColor(this.f_64397344.world, var2);
-        if (BlockModelRenderer.m_96952140(this.f_64397344).get(0) || !this.f_64397344.world.getBlockState(var2.offset(var3)).getBlock().isSolidRender()) {
-            var44 = var1.getLightColor(this.f_64397344.world, var2.offset(var3));
+        float var26;
+        int var30;
+        if (!var24 && !var21) {
+            var26 = var17;
+            var30 = var13;
+        } else {
+            BlockPos var60 = var9.offset(var8.corners[3]);
+            var26 = var1.getBlockState(var60).getBlock().getAmbientOcclusionLight();
+            var30 = var2.getLightColor(var1, var60);
         }
 
-        float var31 = BlockModelRenderer.m_96952140(this.f_64397344).get(0)
-            ? this.f_64397344.world.getBlockState(var4).getBlock().getAmbientOcclusionLight()
-            : this.f_64397344.world.getBlockState(var2).getBlock().getAmbientOcclusionLight();
-        BlockModelRenderer__AmbientVertexRemap var32 = BlockModelRenderer__AmbientVertexRemap.byDirection(var3);
-        if (BlockModelRenderer.m_96952140(this.f_64397344).get(1) && var5.nonCubicWeight) {
-            float var45 = (var17 + var14 + var23 + var31) * 0.25F;
-            float var46 = (var16 + var14 + var22 + var31) * 0.25F;
-            float var47 = (var16 + var15 + var24 + var31) * 0.25F;
-            float var48 = (var17 + var15 + var25 + var31) * 0.25F;
-            this.r[BlockModelRenderer__AmbientVertexRemap.m_05118832(var32)] = this.g[BlockModelRenderer__AmbientVertexRemap.m_05118832(var32)] = this.b[BlockModelRenderer__AmbientVertexRemap.m_05118832(
-                var32
-            )] = (float)(
-                var45 * this.f_64397344.faceShape[var5.vertex1Weights[0].shape] * this.f_64397344.faceShape[var5.vertex1Weights[1].shape]
-                    + var46 * this.f_64397344.faceShape[var5.vertex1Weights[2].shape] * this.f_64397344.faceShape[var5.vertex1Weights[3].shape]
-                    + var47 * this.f_64397344.faceShape[var5.vertex1Weights[4].shape] * this.f_64397344.faceShape[var5.vertex1Weights[5].shape]
-                    + var48 * this.f_64397344.faceShape[var5.vertex1Weights[6].shape] * this.f_64397344.faceShape[var5.vertex1Weights[7].shape]
-            );
-            this.r[BlockModelRenderer__AmbientVertexRemap.m_37702476(var32)] = this.g[BlockModelRenderer__AmbientVertexRemap.m_37702476(var32)] = this.b[BlockModelRenderer__AmbientVertexRemap.m_37702476(
-                var32
-            )] = (float)(
-                var45 * this.f_64397344.faceShape[var5.vertex2Weights[0].shape] * this.f_64397344.faceShape[var5.vertex2Weights[1].shape]
-                    + var46 * this.f_64397344.faceShape[var5.vertex2Weights[2].shape] * this.f_64397344.faceShape[var5.vertex2Weights[3].shape]
-                    + var47 * this.f_64397344.faceShape[var5.vertex2Weights[4].shape] * this.f_64397344.faceShape[var5.vertex2Weights[5].shape]
-                    + var48 * this.f_64397344.faceShape[var5.vertex2Weights[6].shape] * this.f_64397344.faceShape[var5.vertex2Weights[7].shape]
-            );
-            this.r[BlockModelRenderer__AmbientVertexRemap.m_30772057(var32)] = this.g[BlockModelRenderer__AmbientVertexRemap.m_30772057(var32)] = this.b[BlockModelRenderer__AmbientVertexRemap.m_30772057(
-                var32
-            )] = (float)(
-                var45 * this.f_64397344.faceShape[var5.vertex3Weights[0].shape] * this.f_64397344.faceShape[var5.vertex3Weights[1].shape]
-                    + var46 * this.f_64397344.faceShape[var5.vertex3Weights[2].shape] * this.f_64397344.faceShape[var5.vertex3Weights[3].shape]
-                    + var47 * this.f_64397344.faceShape[var5.vertex3Weights[4].shape] * this.f_64397344.faceShape[var5.vertex3Weights[5].shape]
-                    + var48 * this.f_64397344.faceShape[var5.vertex3Weights[6].shape] * this.f_64397344.faceShape[var5.vertex3Weights[7].shape]
-            );
-            this.r[BlockModelRenderer__AmbientVertexRemap.m_14191094(var32)] = this.g[BlockModelRenderer__AmbientVertexRemap.m_14191094(var32)] = this.b[BlockModelRenderer__AmbientVertexRemap.m_14191094(
-                var32
-            )] = (float)(
-                var45 * this.f_64397344.faceShape[var5.vertex4Weights[0].shape] * this.f_64397344.faceShape[var5.vertex4Weights[1].shape]
-                    + var46 * this.f_64397344.faceShape[var5.vertex4Weights[2].shape] * this.f_64397344.faceShape[var5.vertex4Weights[3].shape]
-                    + var47 * this.f_64397344.faceShape[var5.vertex4Weights[4].shape] * this.f_64397344.faceShape[var5.vertex4Weights[5].shape]
-                    + var48 * this.f_64397344.faceShape[var5.vertex4Weights[6].shape] * this.f_64397344.faceShape[var5.vertex4Weights[7].shape]
-            );
-            int var37 = this.blend(var13, var10, var27, var44);
-            int var38 = this.blend(var12, var10, var26, var44);
-            int var39 = this.blend(var12, var11, var28, var44);
-            int var40 = this.blend(var13, var11, var29, var44);
-            this.lightMap[BlockModelRenderer__AmbientVertexRemap.m_05118832(var32)] = this.blend(
-                var37,
-                var38,
-                var39,
-                var40,
-                this.f_64397344.faceShape[var5.vertex1Weights[0].shape] * this.f_64397344.faceShape[var5.vertex1Weights[1].shape],
-                this.f_64397344.faceShape[var5.vertex1Weights[2].shape] * this.f_64397344.faceShape[var5.vertex1Weights[3].shape],
-                this.f_64397344.faceShape[var5.vertex1Weights[4].shape] * this.f_64397344.faceShape[var5.vertex1Weights[5].shape],
-                this.f_64397344.faceShape[var5.vertex1Weights[6].shape] * this.f_64397344.faceShape[var5.vertex1Weights[7].shape]
-            );
-            this.lightMap[BlockModelRenderer__AmbientVertexRemap.m_37702476(var32)] = this.blend(
-                var37,
-                var38,
-                var39,
-                var40,
-                this.f_64397344.faceShape[var5.vertex2Weights[0].shape] * this.f_64397344.faceShape[var5.vertex2Weights[1].shape],
-                this.f_64397344.faceShape[var5.vertex2Weights[2].shape] * this.f_64397344.faceShape[var5.vertex2Weights[3].shape],
-                this.f_64397344.faceShape[var5.vertex2Weights[4].shape] * this.f_64397344.faceShape[var5.vertex2Weights[5].shape],
-                this.f_64397344.faceShape[var5.vertex2Weights[6].shape] * this.f_64397344.faceShape[var5.vertex2Weights[7].shape]
-            );
-            this.lightMap[BlockModelRenderer__AmbientVertexRemap.m_30772057(var32)] = this.blend(
-                var37,
-                var38,
-                var39,
-                var40,
-                this.f_64397344.faceShape[var5.vertex3Weights[0].shape] * this.f_64397344.faceShape[var5.vertex3Weights[1].shape],
-                this.f_64397344.faceShape[var5.vertex3Weights[2].shape] * this.f_64397344.faceShape[var5.vertex3Weights[3].shape],
-                this.f_64397344.faceShape[var5.vertex3Weights[4].shape] * this.f_64397344.faceShape[var5.vertex3Weights[5].shape],
-                this.f_64397344.faceShape[var5.vertex3Weights[6].shape] * this.f_64397344.faceShape[var5.vertex3Weights[7].shape]
-            );
-            this.lightMap[BlockModelRenderer__AmbientVertexRemap.m_14191094(var32)] = this.blend(
-                var37,
-                var38,
-                var39,
-                var40,
-                this.f_64397344.faceShape[var5.vertex4Weights[0].shape] * this.f_64397344.faceShape[var5.vertex4Weights[1].shape],
-                this.f_64397344.faceShape[var5.vertex4Weights[2].shape] * this.f_64397344.faceShape[var5.vertex4Weights[3].shape],
-                this.f_64397344.faceShape[var5.vertex4Weights[4].shape] * this.f_64397344.faceShape[var5.vertex4Weights[5].shape],
-                this.f_64397344.faceShape[var5.vertex4Weights[6].shape] * this.f_64397344.faceShape[var5.vertex4Weights[7].shape]
-            );
+        float var27;
+        int var31;
+        if (!var23 && !var22) {
+            var27 = var18;
+            var31 = var14;
         } else {
-            float var33 = (var17 + var14 + var23 + var31) * 0.25F;
-            float var34 = (var16 + var14 + var22 + var31) * 0.25F;
-            float var35 = (var16 + var15 + var24 + var31) * 0.25F;
-            float var36 = (var17 + var15 + var25 + var31) * 0.25F;
-            this.lightMap[BlockModelRenderer__AmbientVertexRemap.m_05118832(var32)] = this.blend(var13, var10, var27, var44);
-            this.lightMap[BlockModelRenderer__AmbientVertexRemap.m_37702476(var32)] = this.blend(var12, var10, var26, var44);
-            this.lightMap[BlockModelRenderer__AmbientVertexRemap.m_30772057(var32)] = this.blend(var12, var11, var28, var44);
-            this.lightMap[BlockModelRenderer__AmbientVertexRemap.m_14191094(var32)] = this.blend(var13, var11, var29, var44);
-            this.r[BlockModelRenderer__AmbientVertexRemap.m_05118832(var32)] = this.g[BlockModelRenderer__AmbientVertexRemap.m_05118832(var32)] = this.b[BlockModelRenderer__AmbientVertexRemap.m_05118832(
-                var32
-            )] = var33;
-            this.r[BlockModelRenderer__AmbientVertexRemap.m_37702476(var32)] = this.g[BlockModelRenderer__AmbientVertexRemap.m_37702476(var32)] = this.b[BlockModelRenderer__AmbientVertexRemap.m_37702476(
-                var32
-            )] = var34;
-            this.r[BlockModelRenderer__AmbientVertexRemap.m_30772057(var32)] = this.g[BlockModelRenderer__AmbientVertexRemap.m_30772057(var32)] = this.b[BlockModelRenderer__AmbientVertexRemap.m_30772057(
-                var32
-            )] = var35;
-            this.r[BlockModelRenderer__AmbientVertexRemap.m_14191094(var32)] = this.g[BlockModelRenderer__AmbientVertexRemap.m_14191094(var32)] = this.b[BlockModelRenderer__AmbientVertexRemap.m_14191094(
-                var32
-            )] = var36;
+            BlockPos var61 = var10.offset(var8.corners[2]);
+            var27 = var1.getBlockState(var61).getBlock().getAmbientOcclusionLight();
+            var31 = var2.getLightColor(var1, var61);
+        }
+
+        float var28;
+        int var32;
+        if (!var24 && !var22) {
+            var28 = var18;
+            var32 = var14;
+        } else {
+            BlockPos var62 = var10.offset(var8.corners[3]);
+            var28 = var1.getBlockState(var62).getBlock().getAmbientOcclusionLight();
+            var32 = var2.getLightColor(var1, var62);
+        }
+
+        int var63 = var2.getLightColor(var1, var3);
+        if (var6.get(0) || !var1.getBlockState(var3.offset(var4)).getBlock().isSolidRender()) {
+            var63 = var2.getLightColor(var1, var3.offset(var4));
+        }
+
+        float var34 = var6.get(0)
+            ? var1.getBlockState(var7).getBlock().getAmbientOcclusionLight()
+            : var1.getBlockState(var3).getBlock().getAmbientOcclusionLight();
+        BlockModelRenderer__AmbientVertexRemap var35 = BlockModelRenderer__AmbientVertexRemap.byDirection(var4);
+        if (var6.get(1) && var8.nonCubicWeight) {
+            float var64 = (var20 + var17 + var26 + var34) * 0.25F;
+            float var65 = (var19 + var17 + var25 + var34) * 0.25F;
+            float var66 = (var19 + var18 + var27 + var34) * 0.25F;
+            float var67 = (var20 + var18 + var28 + var34) * 0.25F;
+            float var40 = var5[var8.vertex1Weights[0].shape] * var5[var8.vertex1Weights[1].shape];
+            float var41 = var5[var8.vertex1Weights[2].shape] * var5[var8.vertex1Weights[3].shape];
+            float var42 = var5[var8.vertex1Weights[4].shape] * var5[var8.vertex1Weights[5].shape];
+            float var43 = var5[var8.vertex1Weights[6].shape] * var5[var8.vertex1Weights[7].shape];
+            float var44 = var5[var8.vertex2Weights[0].shape] * var5[var8.vertex2Weights[1].shape];
+            float var45 = var5[var8.vertex2Weights[2].shape] * var5[var8.vertex2Weights[3].shape];
+            float var46 = var5[var8.vertex2Weights[4].shape] * var5[var8.vertex2Weights[5].shape];
+            float var47 = var5[var8.vertex2Weights[6].shape] * var5[var8.vertex2Weights[7].shape];
+            float var48 = var5[var8.vertex3Weights[0].shape] * var5[var8.vertex3Weights[1].shape];
+            float var49 = var5[var8.vertex3Weights[2].shape] * var5[var8.vertex3Weights[3].shape];
+            float var50 = var5[var8.vertex3Weights[4].shape] * var5[var8.vertex3Weights[5].shape];
+            float var51 = var5[var8.vertex3Weights[6].shape] * var5[var8.vertex3Weights[7].shape];
+            float var52 = var5[var8.vertex4Weights[0].shape] * var5[var8.vertex4Weights[1].shape];
+            float var53 = var5[var8.vertex4Weights[2].shape] * var5[var8.vertex4Weights[3].shape];
+            float var54 = var5[var8.vertex4Weights[4].shape] * var5[var8.vertex4Weights[5].shape];
+            float var55 = var5[var8.vertex4Weights[6].shape] * var5[var8.vertex4Weights[7].shape];
+            this.brightness[BlockModelRenderer__AmbientVertexRemap.m_05118832(var35)] = var64 * var40 + var65 * var41 + var66 * var42 + var67 * var43;
+            this.brightness[BlockModelRenderer__AmbientVertexRemap.m_37702476(var35)] = var64 * var44 + var65 * var45 + var66 * var46 + var67 * var47;
+            this.brightness[BlockModelRenderer__AmbientVertexRemap.m_30772057(var35)] = var64 * var48 + var65 * var49 + var66 * var50 + var67 * var51;
+            this.brightness[BlockModelRenderer__AmbientVertexRemap.m_14191094(var35)] = var64 * var52 + var65 * var53 + var66 * var54 + var67 * var55;
+            int var56 = this.blend(var16, var13, var30, var63);
+            int var57 = this.blend(var15, var13, var29, var63);
+            int var58 = this.blend(var15, var14, var31, var63);
+            int var59 = this.blend(var16, var14, var32, var63);
+            this.lightMap[BlockModelRenderer__AmbientVertexRemap.m_05118832(var35)] = this.blend(var56, var57, var58, var59, var40, var41, var42, var43);
+            this.lightMap[BlockModelRenderer__AmbientVertexRemap.m_37702476(var35)] = this.blend(var56, var57, var58, var59, var44, var45, var46, var47);
+            this.lightMap[BlockModelRenderer__AmbientVertexRemap.m_30772057(var35)] = this.blend(var56, var57, var58, var59, var48, var49, var50, var51);
+            this.lightMap[BlockModelRenderer__AmbientVertexRemap.m_14191094(var35)] = this.blend(var56, var57, var58, var59, var52, var53, var54, var55);
+        } else {
+            float var36 = (var20 + var17 + var26 + var34) * 0.25F;
+            float var37 = (var19 + var17 + var25 + var34) * 0.25F;
+            float var38 = (var19 + var18 + var27 + var34) * 0.25F;
+            float var39 = (var20 + var18 + var28 + var34) * 0.25F;
+            this.lightMap[BlockModelRenderer__AmbientVertexRemap.m_05118832(var35)] = this.blend(var16, var13, var30, var63);
+            this.lightMap[BlockModelRenderer__AmbientVertexRemap.m_37702476(var35)] = this.blend(var15, var13, var29, var63);
+            this.lightMap[BlockModelRenderer__AmbientVertexRemap.m_30772057(var35)] = this.blend(var15, var14, var31, var63);
+            this.lightMap[BlockModelRenderer__AmbientVertexRemap.m_14191094(var35)] = this.blend(var16, var14, var32, var63);
+            this.brightness[BlockModelRenderer__AmbientVertexRemap.m_05118832(var35)] = var36;
+            this.brightness[BlockModelRenderer__AmbientVertexRemap.m_37702476(var35)] = var37;
+            this.brightness[BlockModelRenderer__AmbientVertexRemap.m_30772057(var35)] = var38;
+            this.brightness[BlockModelRenderer__AmbientVertexRemap.m_14191094(var35)] = var39;
         }
     }
 
@@ -214,10 +156,10 @@ class BlockModelRenderer__AmbientOcclusionFace {
         return var1 + var2 + var3 + var4 >> 2 & 16711935;
     }
 
-    private int blend(int var1, int var2, int var3, int var4, double var5, double var7, double var9, double var11) {
-        int var13 = (int)((var1 >> 16 & 0xFF) * var5 + (var2 >> 16 & 0xFF) * var7 + (var3 >> 16 & 0xFF) * var9 + (var4 >> 16 & 0xFF) * var11) & 0xFF;
-        int var14 = (int)((var1 & 0xFF) * var5 + (var2 & 0xFF) * var7 + (var3 & 0xFF) * var9 + (var4 & 0xFF) * var11) & 0xFF;
-        return var13 << 16 | var14;
+    private int blend(int var1, int var2, int var3, int var4, float var5, float var6, float var7, float var8) {
+        int var9 = (int)((var1 >> 16 & 0xFF) * var5 + (var2 >> 16 & 0xFF) * var6 + (var3 >> 16 & 0xFF) * var7 + (var4 >> 16 & 0xFF) * var8) & 0xFF;
+        int var10 = (int)((var1 & 0xFF) * var5 + (var2 & 0xFF) * var6 + (var3 & 0xFF) * var7 + (var4 & 0xFF) * var8) & 0xFF;
+        return var9 << 16 | var10;
     }
 }
 

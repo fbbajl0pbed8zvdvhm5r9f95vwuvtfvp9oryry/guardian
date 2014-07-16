@@ -20,9 +20,16 @@ public abstract class PlayerInventoryScreen extends InventoryMenuScreen {
     @Override
     public void init() {
         super.init();
+        this.checkStatusEffects();
+    }
+
+    protected void checkStatusEffects() {
         if (!this.minecraft.player.getStatusEffects().isEmpty()) {
             this.x = 160 + (this.width - this.backgroundWidth - 200) / 2;
             this.hasStatusEffect = true;
+        } else {
+            this.x = (this.width - this.backgroundWidth) / 2;
+            this.hasStatusEffect = false;
         }
     }
 

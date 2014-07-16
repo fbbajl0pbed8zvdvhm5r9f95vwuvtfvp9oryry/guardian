@@ -31,24 +31,22 @@ public class TripwireBlock extends Block {
 
     public TripwireBlock() {
         super(Material.DECORATION);
+        this.setDefaultState(
+            this.stateDefinition
+                .any()
+                .set(POWERED, false)
+                .set(SUSPENDED, false)
+                .set(ATTACHED, false)
+                .set(DISARMED, false)
+                .set(NORTH, false)
+                .set(EAST, false)
+                .set(SOUTH, false)
+                .set(WEST, false)
+        );
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.15625F, 1.0F);
         this.setTicksRandomly(true);
     }
 
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(POWERED, false)
-            .set(SUSPENDED, false)
-            .set(ATTACHED, false)
-            .set(DISARMED, false)
-            .set(NORTH, false)
-            .set(EAST, false)
-            .set(SOUTH, false)
-            .set(WEST, false);
-    }
-
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
         return var1.set(NORTH, shouldConnectTo(var2, var3, var1, Direction.NORTH))
@@ -72,20 +70,14 @@ public class TripwireBlock extends Block {
         return false;
     }
 
-    @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
-        return Items.STRING;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.TRANSLUCENT;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, BlockPos var2) {
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
         return Items.STRING;
     }
 
@@ -97,6 +89,12 @@ public class TripwireBlock extends Block {
             this.dropItems(var1, var2, var3, 0);
             var1.removeBlock(var2);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Item getPickItem(World var1, BlockPos var2) {
+        return Items.STRING;
     }
 
     @Override
@@ -210,7 +208,6 @@ public class TripwireBlock extends Block {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public static boolean shouldConnectTo(WorldView var0, BlockPos var1, BlockState var2, Direction var3) {
         BlockPos var4 = var1.offset(var3);
         BlockState var5 = var0.getBlockState(var4);

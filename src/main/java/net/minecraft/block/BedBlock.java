@@ -26,13 +26,8 @@ public class BedBlock extends HorizontalFacingBlock {
 
     public BedBlock() {
         super(Material.WOOL);
+        this.setDefaultState(this.stateDefinition.any().set(PART, BedBlock__Part.FOOT).set(OCCUPIED, false));
         this.setDefaultShape();
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(PART, BedBlock__Part.FOOT).set(OCCUPIED, false);
     }
 
     @Override
@@ -213,7 +208,6 @@ public class BedBlock extends HorizontalFacingBlock {
             : this.defaultState().set(PART, BedBlock__Part.FOOT).set(FACING, var2);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
         if (var1.get(PART) == BedBlock__Part.FOOT) {

@@ -19,19 +19,12 @@ import net.minecraft.world.WorldView;
 public class RepeaterBlock extends DiodeBlock {
     public static final BooleanProperty LOCKED = BooleanProperty.of("locked");
     public static final IntegerProperty DELAY = IntegerProperty.of("delay", 1, 4);
-    private static final int[] DELAY_SETTINGS = new int[]{1, 2, 3, 4};
 
     protected RepeaterBlock(boolean var1) {
         super(var1);
+        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(DELAY, 1).set(LOCKED, false));
     }
 
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(FACING, Direction.NORTH).set(DELAY, 1).set(LOCKED, false);
-    }
-
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
         return var1.set(LOCKED, this.isLocked(var2, var3, var1));
@@ -73,11 +66,6 @@ public class RepeaterBlock extends DiodeBlock {
         return Items.REPEATER;
     }
 
-    @Override
-    public boolean isLocked(WorldView var1, BlockPos var2, BlockState var3) {
-        return this.getInputSignalFromSides(var1, var2, var3) > 0;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public Item getPickItem(World var1, BlockPos var2) {
@@ -85,14 +73,13 @@ public class RepeaterBlock extends DiodeBlock {
     }
 
     @Override
-    protected boolean isValidSideInput(Block var1) {
-        return isDiode(var1);
+    public boolean isLocked(WorldView var1, BlockPos var2, BlockState var3) {
+        return this.getInputSignalFromSides(var1, var2, var3) > 0;
     }
 
     @Override
-    public void onRemoved(World var1, BlockPos var2, BlockState var3) {
-        super.onRemoved(var1, var2, var3);
-        this.updateNeighbors(var1, var2, var3);
+    protected boolean isValidSideInput(Block var1) {
+        return isDiode(var1);
     }
 
     @Environment(EnvType.CLIENT)
@@ -103,27 +90,27 @@ public class RepeaterBlock extends DiodeBlock {
             double var6 = var2.getX() + 0.5F + (var4.nextFloat() - 0.5F) * 0.2;
             double var8 = var2.getY() + 0.4F + (var4.nextFloat() - 0.5F) * 0.2;
             double var10 = var2.getZ() + 0.5F + (var4.nextFloat() - 0.5F) * 0.2;
-            double var12 = 0.0;
-            double var14 = 0.0;
-            if (var4.nextInt(2) == 0) {
-                float var16 = -0.3125F;
-                var14 = var16 * var5.getOffsetZ();
-                var12 = var16 * var5.getOffsetX();
-            } else {
-                int var20 = (Integer)var3.get(DELAY);
-                float var17 = (var20 * 2 - 1) / 16.0F;
-                var14 = var17 * var5.getOffsetZ();
-                var12 = var17 * var5.getOffsetX();
+            float var12 = -5.0F;
+            if (var4.nextBoolean()) {
+                var12 = (Integer)var3.get(DELAY) * 2 - 1;
             }
 
-            var1.addParticle(ParticleType.REDSTONE, var6 + var12, var8, var10 + var14, 0.0, 0.0, 0.0);
+            var12 /= 16.0F;
+            double var13 = var12 * var5.getOffsetX();
+            double var15 = var12 * var5.getOffsetZ();
+            var1.addParticle(ParticleType.REDSTONE, var6 + var13, var8, var10 + var15, 0.0, 0.0, 0.0);
         }
     }
 
     @Override
+    public void onRemoved(World var1, BlockPos var2, BlockState var3) {
+        super.onRemoved(var1, var2, var3);
+        this.updateNeighbors(var1, var2, var3);
+    }
+
+    @Override
     public BlockState getStateFromMetadata(int var1) {
-        Direction var2 = Direction.byIdHorizontal(var1);
-        return this.defaultState().set(FACING, var2).set(LOCKED, false).set(DELAY, DELAY_SETTINGS[(var1 & 15) >> 2]);
+        return this.defaultState().set(FACING, Direction.byIdHorizontal(var1)).set(LOCKED, false).set(DELAY, 1 + (var1 >> 2));
     }
 
     @Override

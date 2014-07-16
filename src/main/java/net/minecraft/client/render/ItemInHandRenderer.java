@@ -56,19 +56,35 @@ public class ItemInHandRenderer {
             Block var5 = Block.byItem(var4);
             GlStateManager.pushMatrix();
             if (!this.renderer.isGui3d(var2)) {
-                if (var4.shouldRotate()) {
-                    GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
-                }
+                if (var3 == ModelTransformations__Type.THIRD_PERSON && !var2.getItem().isHandheld()) {
+                    if (var4.shouldRotate()) {
+                        GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
+                    }
 
-                GlStateManager.translatef(0.0F, -0.3F, 0.0F);
-                GlStateManager.scalef(1.5F, 1.5F, 1.5F);
-                GlStateManager.rotatef(50.0F, 0.0F, 1.0F, 0.0F);
-                GlStateManager.rotatef(335.0F, 0.0F, 0.0F, 1.0F);
-                GlStateManager.rotatef(0.0F, 1.0F, 0.0F, 0.0F);
-                GlStateManager.translatef(-0.9375F, -0.0625F, 0.0F);
-                GlStateManager.translatef(0.5F, 0.5F, 0.25F);
-                GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
-                GlStateManager.translatef(0.0F, 0.0F, 0.28125F);
+                    GlStateManager.translatef(0.0F, -0.3F, 0.0F);
+                    GlStateManager.scalef(1.5F, 1.5F, 1.5F);
+                    GlStateManager.rotatef(-45.0F, 0.0F, 1.0F, 0.0F);
+                    GlStateManager.rotatef(0.0F, 0.0F, 0.0F, 1.0F);
+                    GlStateManager.rotatef(70.0F, 1.0F, 0.0F, 0.0F);
+                    GlStateManager.translatef(-0.5F, -0.4F, -0.3F);
+                    GlStateManager.translatef(0.5F, 0.5F, 0.25F);
+                    GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
+                    GlStateManager.translatef(0.0F, 0.0F, 0.28125F);
+                } else {
+                    if (var4.shouldRotate()) {
+                        GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
+                    }
+
+                    GlStateManager.translatef(0.0F, -0.3F, 0.0F);
+                    GlStateManager.scalef(1.5F, 1.5F, 1.5F);
+                    GlStateManager.rotatef(50.0F, 0.0F, 1.0F, 0.0F);
+                    GlStateManager.rotatef(335.0F, 0.0F, 0.0F, 1.0F);
+                    GlStateManager.rotatef(0.0F, 1.0F, 0.0F, 0.0F);
+                    GlStateManager.translatef(-0.9375F, -0.0625F, 0.0F);
+                    GlStateManager.translatef(0.5F, 0.5F, 0.25F);
+                    GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
+                    GlStateManager.translatef(0.0F, 0.0F, 0.28125F);
+                }
             } else {
                 GlStateManager.scalef(2.0F, 2.0F, 2.0F);
                 if (this.isTranslucent(var5)) {
@@ -141,8 +157,10 @@ public class ItemInHandRenderer {
         this.minecraft.getTextureManager().bind(var1.getSkinTextureLocation());
         EntityRenderer var2 = this.dispatcher.getRenderer(this.minecraft.player);
         PlayerRenderer var3 = (PlayerRenderer)var2;
-        this.renderRightArm(var3);
-        this.renderLeftArm(var3);
+        if (!var1.isInvisible()) {
+            this.renderRightArm(var3);
+            this.renderLeftArm(var3);
+        }
     }
 
     private void renderMap(ClientPlayerEntity var1, float var2, float var3, float var4) {

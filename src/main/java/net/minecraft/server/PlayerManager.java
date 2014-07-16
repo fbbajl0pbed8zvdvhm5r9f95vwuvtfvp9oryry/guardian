@@ -119,7 +119,8 @@ public abstract class PlayerManager {
                 var9.dimension.getId(),
                 var9.getDifficulty(),
                 this.getMaxCount(),
-                var10.getGeneratorType()
+                var10.getGeneratorType(),
+                var9.getGameRules().getBoolean("reducedDebugInfo")
             )
         );
         var12.sendPacket(new CustomPayloadS2CPacket("MC|Brand", this.getServer().getServerModName().getBytes(Charsets.UTF_8)));

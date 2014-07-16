@@ -32,7 +32,8 @@ public class VideoOptionsScreen extends Screen {
         GameOptions__Option.USE_FULLSCREEN,
         GameOptions__Option.ENABLE_VSYNC,
         GameOptions__Option.MAPMAP_LEVELS,
-        GameOptions__Option.BLOCK_ALTERNATIVES
+        GameOptions__Option.BLOCK_ALTERNATIVES,
+        GameOptions__Option.USE_VBO
     };
 
     public VideoOptionsScreen(Screen var1, GameOptions var2) {
@@ -52,7 +53,7 @@ public class VideoOptionsScreen extends Screen {
             int var2 = 0;
 
             for (GameOptions__Option var6 : VIDEO_OPTIONS) {
-                if (var6 != GameOptions__Option.ADVANCED_OPENGL) {
+                if (var6 != GameOptions__Option.ADVANCED_OPENGL && (var6 != GameOptions__Option.USE_VBO || GLX.useVbos)) {
                     var1[var2] = var6;
                     var2++;
                 }

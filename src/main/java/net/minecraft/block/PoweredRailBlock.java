@@ -14,12 +14,7 @@ public class PoweredRailBlock extends AbstractRailBlock {
 
     protected PoweredRailBlock() {
         super(true);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(SHAPE, AbstractRailBlock__Shape.NORTH_SOUTH).set(POWERED, false);
+        this.setDefaultState(this.stateDefinition.any().set(SHAPE, AbstractRailBlock__Shape.NORTH_SOUTH).set(POWERED, false));
     }
 
     protected boolean isPoweredByConnectedRails(World var1, BlockPos var2, BlockState var3, boolean var4, int var5) {
@@ -99,36 +94,30 @@ public class PoweredRailBlock extends AbstractRailBlock {
 
     protected boolean isPoweredByRail(World var1, BlockPos var2, boolean var3, int var4, AbstractRailBlock__Shape var5) {
         BlockState var6 = var1.getBlockState(var2);
-        if (var6.getBlock() == this) {
-            AbstractRailBlock__Shape var7 = (AbstractRailBlock__Shape)var6.get(SHAPE);
-            if (var5 == AbstractRailBlock__Shape.EAST_WEST
-                && (
-                    var7 == AbstractRailBlock__Shape.NORTH_SOUTH
-                        || var7 == AbstractRailBlock__Shape.ASCENDING_NORTH
-                        || var7 == AbstractRailBlock__Shape.ASCENDING_SOUTH
-                )) {
-                return false;
-            }
-
-            if (var5 == AbstractRailBlock__Shape.NORTH_SOUTH
-                && (
-                    var7 == AbstractRailBlock__Shape.EAST_WEST
-                        || var7 == AbstractRailBlock__Shape.ASCENDING_EAST
-                        || var7 == AbstractRailBlock__Shape.ASCENDING_WEST
-                )) {
-                return false;
-            }
-
-            if ((Boolean)var6.get(POWERED)) {
-                if (var1.hasNeighborSignal(var2)) {
-                    return true;
-                }
-
-                return this.isPoweredByConnectedRails(var1, var2, var6, var3, var4 + 1);
-            }
+        if (var6.getBlock() != this) {
+            return false;
         }
 
-        return false;
+        AbstractRailBlock__Shape var7 = (AbstractRailBlock__Shape)var6.get(SHAPE);
+        if (var5 != AbstractRailBlock__Shape.EAST_WEST
+            || var7 != AbstractRailBlock__Shape.NORTH_SOUTH
+                && var7 != AbstractRailBlock__Shape.ASCENDING_NORTH
+                && var7 != AbstractRailBlock__Shape.ASCENDING_SOUTH) {
+            if (var5 != AbstractRailBlock__Shape.NORTH_SOUTH
+                || var7 != AbstractRailBlock__Shape.EAST_WEST
+                    && var7 != AbstractRailBlock__Shape.ASCENDING_EAST
+                    && var7 != AbstractRailBlock__Shape.ASCENDING_WEST) {
+                if (!(Boolean)var6.get(POWERED)) {
+                    return false;
+                } else {
+                    return var1.hasNeighborSignal(var2) ? true : this.isPoweredByConnectedRails(var1, var2, var6, var3, var4 + 1);
+                }
+            } else {
+                return false;
+            }
+        } else {
+            return false;
+        }
     }
 
     @Override

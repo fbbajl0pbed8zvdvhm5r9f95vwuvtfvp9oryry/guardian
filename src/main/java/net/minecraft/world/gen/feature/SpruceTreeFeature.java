@@ -65,7 +65,7 @@ public class SpruceTreeFeature extends AbstractTreeFeature {
                             if (Math.abs(var16) != var22 || Math.abs(var18) != var22 || var22 <= 0) {
                                 BlockPos var19 = new BlockPos(var15, var14, var17);
                                 if (!var1.getBlockState(var19).getBlock().isOpaque()) {
-                                    this.setBlockWithMetadata(var1, var19, Blocks.LEAVES, 1);
+                                    this.setBlockWithMetadata(var1, var19, Blocks.LEAVES, PlanksBlock__Variant.SPRUCE.getId());
                                 }
                             }
                         }

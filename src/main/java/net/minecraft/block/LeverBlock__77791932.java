@@ -8,11 +8,53 @@ class LeverBlock__77791932 {
     static {
         try {
             f_62025477[Direction__Axis.X.ordinal()] = 1;
-        } catch (NoSuchFieldError var8) {
+        } catch (NoSuchFieldError var16) {
         }
 
         try {
             f_62025477[Direction__Axis.Z.ordinal()] = 2;
+        } catch (NoSuchFieldError var15) {
+        }
+
+        f_75514129 = new int[LeverBlock__Facing.values().length];
+
+        try {
+            f_75514129[LeverBlock__Facing.EAST.ordinal()] = 1;
+        } catch (NoSuchFieldError var14) {
+        }
+
+        try {
+            f_75514129[LeverBlock__Facing.WEST.ordinal()] = 2;
+        } catch (NoSuchFieldError var13) {
+        }
+
+        try {
+            f_75514129[LeverBlock__Facing.SOUTH.ordinal()] = 3;
+        } catch (NoSuchFieldError var12) {
+        }
+
+        try {
+            f_75514129[LeverBlock__Facing.NORTH.ordinal()] = 4;
+        } catch (NoSuchFieldError var11) {
+        }
+
+        try {
+            f_75514129[LeverBlock__Facing.UP_Z.ordinal()] = 5;
+        } catch (NoSuchFieldError var10) {
+        }
+
+        try {
+            f_75514129[LeverBlock__Facing.UP_X.ordinal()] = 6;
+        } catch (NoSuchFieldError var9) {
+        }
+
+        try {
+            f_75514129[LeverBlock__Facing.DOWN_X.ordinal()] = 7;
+        } catch (NoSuchFieldError var8) {
+        }
+
+        try {
+            f_75514129[LeverBlock__Facing.DOWN_Z.ordinal()] = 8;
         } catch (NoSuchFieldError var7) {
         }
 

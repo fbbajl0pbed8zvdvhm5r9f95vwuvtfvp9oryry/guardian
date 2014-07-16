@@ -17,9 +17,6 @@ public interface WorldView {
 
     BlockState getBlockState(BlockPos blockPos);
 
-    int getDirectSignal(BlockPos blockPos, Direction direction);
-
-    @Environment(EnvType.CLIENT)
     boolean isAir(BlockPos blockPos);
 
     @Environment(EnvType.CLIENT)
@@ -27,6 +24,8 @@ public interface WorldView {
 
     @Environment(EnvType.CLIENT)
     boolean isEmpty();
+
+    int getDirectSignal(BlockPos blockPos, Direction direction);
 
     @Environment(EnvType.CLIENT)
     WorldGeneratorType getGeneratorType();

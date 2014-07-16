@@ -39,7 +39,7 @@ public class EnderPearlEntity extends ThrownEntity {
         }
 
         if (!this.world.isClient) {
-            if (var2 != null && var2 instanceof ServerPlayerEntity) {
+            if (var2 instanceof ServerPlayerEntity) {
                 ServerPlayerEntity var5 = (ServerPlayerEntity)var2;
                 if (var5.networkHandler.getConnection().isConnected() && var5.world == this.world) {
                     if (this.random.nextFloat() < 0.05F) {

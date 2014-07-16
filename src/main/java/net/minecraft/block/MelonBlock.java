@@ -25,12 +25,7 @@ public class MelonBlock extends Block {
 
     @Override
     public int getDropCount(int var1, Random var2) {
-        int var3 = this.getBaseDropCount(var2) + var2.nextInt(1 + var1);
-        if (var3 > 9) {
-            var3 = 9;
-        }
-
-        return var3;
+        return Math.min(9, this.getBaseDropCount(var2) + var2.nextInt(1 + var1));
     }
 }
 

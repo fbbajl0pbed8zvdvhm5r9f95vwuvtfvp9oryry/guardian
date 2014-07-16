@@ -405,7 +405,7 @@ public class WorldChunk {
                     }
                 }
 
-                return Blocks.AIR.getStateFromMetadata(0);
+                return Blocks.AIR.defaultState();
             } catch (Throwable var6) {
                 CrashReport var3 = CrashReport.of(var6, "Getting block state");
                 CrashReportCategory var4 = var3.addCategory("Block being got");
@@ -439,7 +439,7 @@ public class WorldChunk {
 
         int var7 = this.heightMap[var6];
         BlockState var8 = this.getBlockState(var1);
-        if (var8.equals(var2)) {
+        if (var8 == var2) {
             return null;
         }
 

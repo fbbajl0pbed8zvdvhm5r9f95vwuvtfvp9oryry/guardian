@@ -200,10 +200,10 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
 
                 try {
                     NbtCompound var6 = SnbtParser.parse(var4.getValue().getString());
-                    if (var6 != null && var6 instanceof NbtCompound) {
+                    if (var6 instanceof NbtCompound) {
                         var5 = ItemStack.fromNbt(var6);
                     }
-                } catch (NbtException var10) {
+                } catch (NbtException var11) {
                 }
 
                 if (var5 != null) {
@@ -215,7 +215,7 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
                 if (this.minecraft.options.advancedItemTooltips) {
                     try {
                         NbtCompound var12 = SnbtParser.parse(var4.getValue().getString());
-                        if (var12 != null && var12 instanceof NbtCompound) {
+                        if (var12 instanceof NbtCompound) {
                             ArrayList var14 = Lists.newArrayList();
                             NbtCompound var7 = var12;
                             var14.add(var7.getString("name"));
@@ -229,7 +229,7 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
                         } else {
                             this.renderTooltip(Formatting.RED + "Invalid Entity!", var2, var3);
                         }
-                    } catch (NbtException var11) {
+                    } catch (NbtException var10) {
                         this.renderTooltip(Formatting.RED + "Invalid Entity!", var2, var3);
                     }
                 }
@@ -272,6 +272,10 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
             }
         } else if (var2 != null) {
             if (var2.getAction() == ClickEvent__Action.OPEN_URL) {
+                if (!this.minecraft.options.chatLinks) {
+                    return false;
+                }
+
                 try {
                     URI var3 = new URI(var2.getValue());
                     if (!HYPERTEXT_TRANSFER_PROTOCOLS.contains(var3.getScheme().toLowerCase())) {

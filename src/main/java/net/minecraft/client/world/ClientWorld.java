@@ -252,7 +252,7 @@ public class ClientWorld extends World {
             Entity var2 = (Entity)this.entitiesToRemove.get(var1);
             int var3 = var2.chunkX;
             int var4 = var2.chunkZ;
-            if (var2.inChunk && this.isChunkLoadedAt(var3, var4)) {
+            if (var2.inChunk && this.isChunkLoadedAt(var3, var4, true)) {
                 this.getChunkAt(var3, var4).removeEntity(var2);
             }
         }
@@ -277,7 +277,7 @@ public class ClientWorld extends World {
             if (var7.removed) {
                 int var8 = var7.chunkX;
                 int var9 = var7.chunkZ;
-                if (var7.inChunk && this.isChunkLoadedAt(var8, var9)) {
+                if (var7.inChunk && this.isChunkLoadedAt(var8, var9, true)) {
                     this.getChunkAt(var8, var9).removeEntity(var7);
                 }
 

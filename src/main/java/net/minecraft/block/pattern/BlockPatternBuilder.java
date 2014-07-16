@@ -14,6 +14,7 @@ import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
 
 public class BlockPatternBuilder {
+    private static final Joiner CHAR_JOINER = Joiner.on(",");
     private final List pattern = Lists.newArrayList();
     private final Map chars = Maps.newHashMap();
     private int height;
@@ -93,7 +94,7 @@ public class BlockPatternBuilder {
         }
 
         if (!var1.isEmpty()) {
-            throw new IllegalStateException("Predicates for character(s) " + Joiner.on(",").join(var1) + " are missing");
+            throw new IllegalStateException("Predicates for character(s) " + CHAR_JOINER.join(var1) + " are missing");
         }
     }
 }

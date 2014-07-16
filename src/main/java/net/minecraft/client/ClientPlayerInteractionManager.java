@@ -187,11 +187,10 @@ public class ClientPlayerInteractionManager {
     public void stopMiningBlock() {
         if (this.isMiningBlock) {
             this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(PlayerHandActionC2SPacket__Action.ABORT_DESTROY_BLOCK, this.target, Direction.DOWN));
+            this.isMiningBlock = false;
+            this.miningProgress = 0.0F;
+            this.minecraft.world.updateBlockMiningProgress(this.minecraft.player.getNetworkId(), this.target, -1);
         }
-
-        this.isMiningBlock = false;
-        this.miningProgress = 0.0F;
-        this.minecraft.world.updateBlockMiningProgress(this.minecraft.player.getNetworkId(), this.target, -1);
     }
 
     public boolean tickBlockMining(BlockPos var1, Direction var2) {

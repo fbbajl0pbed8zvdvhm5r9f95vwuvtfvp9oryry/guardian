@@ -2,6 +2,7 @@ package net.minecraft.server.dedicated.command;
 
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.AbstractCommand;
+import net.minecraft.server.command.source.CommandResults__Type;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.TranslatableText;
@@ -24,10 +25,10 @@ public class ListCommand extends AbstractCommand {
 
     @Override
     public void run(CommandSource var1, String[] var2) {
-        var1.sendMessage(
-            new TranslatableText("commands.players.list", MinecraftServer.getInstance().getPlayerCount(), MinecraftServer.getInstance().getMaxPlayerCount())
-        );
+        int var3 = MinecraftServer.getInstance().getPlayerCount();
+        var1.sendMessage(new TranslatableText("commands.players.list", var3, MinecraftServer.getInstance().getMaxPlayerCount()));
         var1.sendMessage(new LiteralText(MinecraftServer.getInstance().getPlayerManager().listNames()));
+        var1.addResult(CommandResults__Type.QUERY_RESULT, var3);
     }
 }
 

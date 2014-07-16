@@ -16,13 +16,8 @@ public class SandstoneBlock extends Block {
 
     public SandstoneBlock() {
         super(Material.STONE);
+        this.setDefaultState(this.stateDefinition.any().set(TYPE, SandstoneBlock__Type.DEFAULT));
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(TYPE, SandstoneBlock__Type.DEFAULT);
     }
 
     @Override

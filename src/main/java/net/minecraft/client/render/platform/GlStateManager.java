@@ -386,6 +386,10 @@ public class GlStateManager {
         GL11.glTranslated(var0, var2, var4);
     }
 
+    public static void multMatrix(FloatBuffer var0) {
+        GL11.glMultMatrix(var0);
+    }
+
     public static void color4f(float var0, float var1, float var2, float var3) {
         if (var0 != COLOR.r || var1 != COLOR.g || var2 != COLOR.b || var3 != COLOR.a) {
             COLOR.r = var0;

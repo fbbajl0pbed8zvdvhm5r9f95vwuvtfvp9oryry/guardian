@@ -91,28 +91,45 @@ public class BlockEntityRenderDispatcher {
         this.cameraZ = var4.prevZ + (var4.z - var4.prevZ) * var5;
     }
 
-    public void render(BlockEntity var1, float var2) {
+    public void render(BlockEntity var1, float var2, int var3) {
         if (var1.squaredDistanceTo(this.cameraX, this.cameraY, this.cameraZ) < var1.getSquaredViewDistance()) {
-            int var3 = this.world.getLightColor(var1.getPos(), 0);
-            int var4 = var3 % 65536;
-            int var5 = var3 / 65536;
-            GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var4 / 1.0F, var5 / 1.0F);
+            int var4 = this.world.getLightColor(var1.getPos(), 0);
+            int var5 = var4 % 65536;
+            int var6 = var4 / 65536;
+            GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var5 / 1.0F, var6 / 1.0F);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            BlockPos var6 = var1.getPos();
-            this.render(var1, var6.getX() - offsetX, var6.getY() - offsetY, var6.getZ() - offsetZ, var2);
+            BlockPos var7 = var1.getPos();
+            this.render(var1, var7.getX() - offsetX, var7.getY() - offsetY, var7.getZ() - offsetZ, var2, var3);
         }
     }
 
     public void render(BlockEntity var1, double var2, double var4, double var6, float var8) {
-        BlockEntityRenderer var9 = this.getRenderer(var1);
-        if (var9 != null) {
+        this.render(var1, var2, var4, var6, var8, -1);
+    }
+
+    public void render(BlockEntity var1, double var2, double var4, double var6, float var8, int var9) {
+        BlockEntityRenderer var10 = this.getRenderer(var1);
+        if (var10 != null) {
             try {
-                var9.render(var1, var2, var4, var6, var8);
-            } catch (Throwable var13) {
-                CrashReport var11 = CrashReport.of(var13, "Rendering Block Entity");
-                CrashReportCategory var12 = var11.addCategory("Block Entity Details");
-                var1.populateCrashReport(var12);
-                throw new CrashException(var11);
+                if (var9 >= 0) {
+                    GlStateManager.matrixMode(5890);
+                    GlStateManager.pushMatrix();
+                    GlStateManager.scalef(4.0F, 2.0F, 1.0F);
+                    GlStateManager.translatef(0.0625F, 0.0625F, 0.0625F);
+                    GlStateManager.matrixMode(5888);
+                }
+
+                var10.render(var1, var2, var4, var6, var8, var9);
+                if (var9 >= 0) {
+                    GlStateManager.matrixMode(5890);
+                    GlStateManager.popMatrix();
+                    GlStateManager.matrixMode(5888);
+                }
+            } catch (Throwable var14) {
+                CrashReport var12 = CrashReport.of(var14, "Rendering Block Entity");
+                CrashReportCategory var13 = var12.addCategory("Block Entity Details");
+                var1.populateCrashReport(var13);
+                throw new CrashException(var12);
             }
         }
     }

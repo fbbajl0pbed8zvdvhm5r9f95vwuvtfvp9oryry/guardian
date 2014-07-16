@@ -62,6 +62,8 @@ public class Stats {
     public static Stat FISH_CAUGHT = new DistanceStat("stat.fishCaught", new TranslatableText("stat.fishCaught")).register();
     public static Stat JUNK_FISHED = new DistanceStat("stat.junkFished", new TranslatableText("stat.junkFished")).register();
     public static Stat TREASURE_FISHED = new DistanceStat("stat.treasureFished", new TranslatableText("stat.treasureFished")).register();
+    public static Stat TALKED_TO_VILLAGER = new DistanceStat("stat.talkedToVillager", new TranslatableText("stat.talkedToVillager")).register();
+    public static Stat TRADED_WITH_VILLAGER = new DistanceStat("stat.tradedWithVillager", new TranslatableText("stat.tradedWithVillager")).register();
     public static final Stat[] BLOCKS_MINED = new Stat[4096];
     public static final Stat[] ITEMS_CRAFTED = new Stat[32000];
     public static final Stat[] ITEMS_USED = new Stat[32000];

@@ -4,6 +4,7 @@ import java.util.List;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
+import net.minecraft.server.command.source.CommandResults__Type;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 
@@ -43,6 +44,7 @@ public class ExperienceCommand extends AbstractCommand {
 
         ServerPlayerEntity var7 = var2.length > 1 ? parsePlayer(var1, var2[1]) : asPlayer(var1);
         if (var4) {
+            var1.addResult(CommandResults__Type.QUERY_RESULT, var7.xpLevel);
             if (var6) {
                 var7.addXp(-var5);
                 sendSuccess(var1, this, "commands.xp.success.negative.levels", var5, var7.getName());
@@ -51,6 +53,7 @@ public class ExperienceCommand extends AbstractCommand {
                 sendSuccess(var1, this, "commands.xp.success.levels", var5, var7.getName());
             }
         } else {
+            var1.addResult(CommandResults__Type.QUERY_RESULT, var7.xp);
             if (var6) {
                 throw new CommandException("commands.xp.failure.widthdrawXp");
             }

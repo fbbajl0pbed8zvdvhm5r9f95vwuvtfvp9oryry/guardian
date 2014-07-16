@@ -21,7 +21,8 @@ public class ChatOptionsScreen extends Screen {
         GameOptions__Option.CHAT_SCALE,
         GameOptions__Option.CHAT_HEIGHT_FOCUSED,
         GameOptions__Option.CHAT_HEIGHT_UNFOCUSED,
-        GameOptions__Option.CHAT_WIDTH
+        GameOptions__Option.CHAT_WIDTH,
+        GameOptions__Option.REDUCED_DEBUG_INFO
     };
     private final Screen parent;
     private final GameOptions options;

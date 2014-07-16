@@ -17,6 +17,7 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
     public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 7);
 
     protected WheatBlock() {
+        this.setDefaultState(this.stateDefinition.any().set(AGE, 0));
         this.setTicksRandomly(true);
         float var1 = 0.5F;
         this.setShape(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, 0.25F, 0.5F + var1);
@@ -24,12 +25,6 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
         this.setStrength(0.0F);
         this.setSounds(GRASS_SOUNDS);
         this.disableStats();
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(AGE, 0);
     }
 
     @Override

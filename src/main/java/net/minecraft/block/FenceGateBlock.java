@@ -13,7 +13,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Direction__Axis;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -24,26 +23,19 @@ public class FenceGateBlock extends HorizontalFacingBlock {
 
     public FenceGateBlock() {
         super(Material.WOOD);
+        this.setDefaultState(this.stateDefinition.any().set(OPEN, false).set(POWERED, false).set(IN_WALL, false));
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
     }
 
     @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(OPEN, false).set(POWERED, false).set(IN_WALL, false);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
     public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
-        Direction var4 = (Direction)var1.get(FACING);
-        Direction__Axis var5 = var4.getAxis();
-        if (var5 == Direction__Axis.Z
+        Direction__Axis var4 = ((Direction)var1.get(FACING)).getAxis();
+        if (var4 == Direction__Axis.Z
                 && (
                     var2.getBlockState(var3.west()).getBlock() == Blocks.COBBLESTONE_WALL
                         || var2.getBlockState(var3.east()).getBlock() == Blocks.COBBLESTONE_WALL
                 )
-            || var5 == Direction__Axis.X
+            || var4 == Direction__Axis.X
                 && (
                     var2.getBlockState(var3.north()).getBlock() == Blocks.COBBLESTONE_WALL
                         || var2.getBlockState(var3.south()).getBlock() == Blocks.COBBLESTONE_WALL
@@ -56,7 +48,7 @@ public class FenceGateBlock extends HorizontalFacingBlock {
 
     @Override
     public boolean canBePlaced(World var1, BlockPos var2) {
-        return !var1.getBlockState(var2.down()).getBlock().getMaterial().isSolid() ? false : super.canBePlaced(var1, var2);
+        return var1.getBlockState(var2.down()).getBlock().getMaterial().isSolid() ? super.canBePlaced(var1, var2) : false;
     }
 
     @Override
@@ -65,19 +57,19 @@ public class FenceGateBlock extends HorizontalFacingBlock {
             return null;
         }
 
-        Direction var4 = (Direction)var3.get(FACING);
-        return var4 != Direction.NORTH && var4 != Direction.SOUTH
-            ? new Box(var2.getX() + 0.375F, var2.getY(), var2.getZ(), var2.getX() + 0.625F, var2.getY() + 1.5F, var2.getZ() + 1)
-            : new Box(var2.getX(), var2.getY(), var2.getZ() + 0.375F, var2.getX() + 1, var2.getY() + 1.5F, var2.getZ() + 0.625F);
+        Direction__Axis var4 = ((Direction)var3.get(FACING)).getAxis();
+        return var4 == Direction__Axis.Z
+            ? new Box(var2.getX(), var2.getY(), var2.getZ() + 0.375F, var2.getX() + 1, var2.getY() + 1.5F, var2.getZ() + 0.625F)
+            : new Box(var2.getX() + 0.375F, var2.getY(), var2.getZ(), var2.getX() + 0.625F, var2.getY() + 1.5F, var2.getZ() + 1);
     }
 
     @Override
     public void updateShape(WorldView var1, BlockPos var2) {
-        Direction var3 = (Direction)var1.getBlockState(var2).get(FACING);
-        if (var3 != Direction.NORTH && var3 != Direction.SOUTH) {
-            this.setShape(0.375F, 0.0F, 0.0F, 0.625F, 1.0F, 1.0F);
-        } else {
+        Direction__Axis var3 = ((Direction)var1.getBlockState(var2).get(FACING)).getAxis();
+        if (var3 == Direction__Axis.Z) {
             this.setShape(0.0F, 0.0F, 0.375F, 1.0F, 1.0F, 0.625F);
+        } else {
+            this.setShape(0.375F, 0.0F, 0.0F, 0.625F, 1.0F, 1.0F);
         }
     }
 
@@ -106,10 +98,9 @@ public class FenceGateBlock extends HorizontalFacingBlock {
         if ((Boolean)var3.get(OPEN)) {
             var1.setBlockState(var2, var3.set(OPEN, false), 2);
         } else {
-            int var9 = (MathHelper.floor(var4.yaw * 4.0F / 360.0F + 0.5) & 3) % 4;
-            int var10 = ((Direction)var3.get(FACING)).getIdHorizontal();
-            if (var10 == (var9 + 2) % 4) {
-                var3 = var3.set(FACING, Direction.byIdHorizontal(var9));
+            Direction var9 = Direction.byRotation(var4.yaw);
+            if (var3.get(FACING) == var9.getOpposite()) {
+                var3 = var3.set(FACING, var9);
             }
 
             var1.setBlockState(var2, var3.set(OPEN, true), 2);
@@ -137,15 +128,15 @@ public class FenceGateBlock extends HorizontalFacingBlock {
         }
     }
 
-    @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(FACING, Direction.byIdHorizontal(var1)).set(OPEN, (var1 & 4) != 0).set(POWERED, (var1 & 8) != 0);
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
         return true;
+    }
+
+    @Override
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(FACING, Direction.byIdHorizontal(var1)).set(OPEN, (var1 & 4) != 0).set(POWERED, (var1 & 8) != 0);
     }
 
     @Override

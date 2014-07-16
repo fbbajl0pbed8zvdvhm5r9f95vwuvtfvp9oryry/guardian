@@ -55,7 +55,7 @@ class SignBlockEntity__24254726 implements CommandSource {
 
     @Override
     public void addResult(CommandResults__Type var1, int var2) {
-        SignBlockEntity.m_09542759(this.f_72237281).add(this.f_84207635, var1, var2);
+        SignBlockEntity.m_09542759(this.f_72237281).add(this, var1, var2);
     }
 }
 

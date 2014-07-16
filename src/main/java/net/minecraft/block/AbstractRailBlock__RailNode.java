@@ -324,7 +324,7 @@ public class AbstractRailBlock__RailNode {
 
         this.updateConnections(var11);
         this.state = this.state.set(this.block.getShapeProperty(), var11);
-        if (var2 || !this.world.getBlockState(this.pos).equals(this.state)) {
+        if (var2 || this.world.getBlockState(this.pos) != this.state) {
             this.world.setBlockState(this.pos, this.state, 3);
 
             for (int var12 = 0; var12 < this.connections.size(); var12++) {

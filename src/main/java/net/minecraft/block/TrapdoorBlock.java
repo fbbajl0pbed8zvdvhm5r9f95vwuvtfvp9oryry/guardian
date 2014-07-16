@@ -28,16 +28,11 @@ public class TrapdoorBlock extends Block {
 
     protected TrapdoorBlock(Material var1) {
         super(var1);
+        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(OPEN, false).set(HALF, TrapdoorBlock__Half.BOTTOM));
         float var2 = 0.5F;
         float var3 = 1.0F;
-        this.setShape(0.5F - var2, 0.0F, 0.5F - var2, 0.5F + var2, var3, 0.5F + var2);
+        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(FACING, Direction.NORTH).set(OPEN, false).set(HALF, TrapdoorBlock__Half.BOTTOM);
     }
 
     @Override
@@ -164,10 +159,6 @@ public class TrapdoorBlock extends Block {
         return !var3.getAxis().isVertical() && canBePlacedOn(var1.getBlockState(var2.offset(var3.getOpposite())).getBlock());
     }
 
-    public static boolean isOpen(int var0) {
-        return (var0 & 4) != 0;
-    }
-
     protected static Direction getFacing(int var0) {
         switch (var0 & 3) {
             case 0:
@@ -200,18 +191,18 @@ public class TrapdoorBlock extends Block {
         return var0.material.isSolidBlocking() && var0.isCube() || var0 == Blocks.GLOWSTONE || var0 instanceof SlabBlock || var0 instanceof StairsBlock;
     }
 
-    @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState()
-            .set(FACING, getFacing(var1))
-            .set(OPEN, isOpen(var1))
-            .set(HALF, (var1 & 8) == 0 ? TrapdoorBlock__Half.BOTTOM : TrapdoorBlock__Half.TOP);
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;
+    }
+
+    @Override
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState()
+            .set(FACING, getFacing(var1))
+            .set(OPEN, (var1 & 4) != 0)
+            .set(HALF, (var1 & 8) == 0 ? TrapdoorBlock__Half.BOTTOM : TrapdoorBlock__Half.TOP);
     }
 
     @Override

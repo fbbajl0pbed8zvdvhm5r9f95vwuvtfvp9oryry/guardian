@@ -31,12 +31,15 @@ public class DoorBlock extends Block {
 
     protected DoorBlock(Material var1) {
         super(var1);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(FACING, Direction.NORTH).set(OPEN, false).set(HINGE, DoorBlock__Hinge.LEFT).set(POWERED, false).set(HALF, DoorBlock__Half.LOWER);
+        this.setDefaultState(
+            this.stateDefinition
+                .any()
+                .set(FACING, Direction.NORTH)
+                .set(OPEN, false)
+                .set(HINGE, DoorBlock__Hinge.LEFT)
+                .set(POWERED, false)
+                .set(HALF, DoorBlock__Half.LOWER)
+        );
     }
 
     @Override
@@ -249,7 +252,6 @@ public class DoorBlock extends Block {
         return BlockLayer.CUTOUT;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
         if (var1.get(HALF) == DoorBlock__Half.LOWER) {

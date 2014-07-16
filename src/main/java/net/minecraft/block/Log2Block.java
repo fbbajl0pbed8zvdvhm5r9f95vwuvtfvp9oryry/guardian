@@ -13,10 +13,8 @@ import net.minecraft.item.ItemStack;
 public class Log2Block extends AbstractLogBlock {
     public static final EnumProperty VARIANT = EnumProperty.of("variant", PlanksBlock__Variant.class, new Log2Block__13099674());
 
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(VARIANT, PlanksBlock__Variant.ACACIA).set(LOG_AXIS, AbstractLogBlock__LogAxis.Y);
+    public Log2Block() {
+        this.setDefaultState(this.stateDefinition.any().set(VARIANT, PlanksBlock__Variant.ACACIA).set(LOG_AXIS, AbstractLogBlock__LogAxis.Y));
     }
 
     @Environment(EnvType.CLIENT)
@@ -53,9 +51,6 @@ public class Log2Block extends AbstractLogBlock {
         switch ((AbstractLogBlock__LogAxis)var1.get(LOG_AXIS)) {
             case X:
                 var2 |= 4;
-                break;
-            case Y:
-                var2 |= 0;
                 break;
             case Z:
                 var2 |= 8;

@@ -9,8 +9,9 @@ import net.minecraft.server.command.exception.EntityNotFoundException;
 
 public class CommandResults {
     private static final int TYPE_COUNT = CommandResults__Type.values().length;
-    private final String[] lastSourceByType = new String[TYPE_COUNT];
-    private final String[] lastObjectiveByType = new String[TYPE_COUNT];
+    private static final String[] EMPTY = new String[TYPE_COUNT];
+    private String[] lastSourceByType = EMPTY;
+    private String[] lastObjectiveByType = EMPTY;
 
     public void add(CommandSource var1, CommandResults__Type var2, int var3) {
         String var4 = this.lastSourceByType[var2.getId()];
@@ -46,8 +47,7 @@ public class CommandResults {
                 if (var2.contains(var7, 8) && var2.contains(var8, 8)) {
                     String var9 = var2.getString(var7);
                     String var10 = var2.getString(var8);
-                    this.lastSourceByType[var6.getId()] = var9;
-                    this.lastObjectiveByType[var6.getId()] = var10;
+                    updateSourceAndObjective(this, var6, var9, var10);
                 }
             }
         }
@@ -71,8 +71,37 @@ public class CommandResults {
     }
 
     public static void updateSourceAndObjective(CommandResults var0, CommandResults__Type var1, String var2, String var3) {
-        var0.lastSourceByType[var1.getId()] = var2;
-        var0.lastObjectiveByType[var1.getId()] = var3;
+        if (var2 != null && var2.length() != 0 && var3 != null && var3.length() != 0) {
+            if (var0.lastSourceByType == EMPTY || var0.lastObjectiveByType == EMPTY) {
+                var0.lastSourceByType = new String[TYPE_COUNT];
+                var0.lastObjectiveByType = new String[TYPE_COUNT];
+            }
+
+            var0.lastSourceByType[var1.getId()] = var2;
+            var0.lastObjectiveByType[var1.getId()] = var3;
+        } else {
+            clearSourceAndObjective(var0, var1);
+        }
+    }
+
+    private static void clearSourceAndObjective(CommandResults var0, CommandResults__Type var1) {
+        if (var0.lastSourceByType != EMPTY && var0.lastObjectiveByType != EMPTY) {
+            var0.lastSourceByType[var1.getId()] = null;
+            var0.lastObjectiveByType[var1.getId()] = null;
+            boolean var2 = true;
+
+            for (CommandResults__Type var6 : CommandResults__Type.values()) {
+                if (var0.lastSourceByType[var6.getId()] != null && var0.lastObjectiveByType[var6.getId()] != null) {
+                    var2 = false;
+                    break;
+                }
+            }
+
+            if (var2) {
+                var0.lastSourceByType = EMPTY;
+                var0.lastObjectiveByType = EMPTY;
+            }
+        }
     }
 }
 

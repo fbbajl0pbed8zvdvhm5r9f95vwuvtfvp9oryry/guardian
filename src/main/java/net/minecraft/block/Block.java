@@ -71,6 +71,7 @@ public class Block {
     protected final Material material;
     public float slipperiness = 0.6F;
     protected final StateDefinition stateDefinition;
+    private BlockState defaultState;
     private String key;
 
     public static int getId(Block var0) {
@@ -149,7 +150,6 @@ public class Block {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
         return var1;
     }
@@ -161,6 +161,7 @@ public class Block {
         this.opacity = this.isSolidRender() ? 255 : 0;
         this.isTranslucent = !var1.isOpaque();
         this.stateDefinition = this.createStateDefinition();
+        this.setDefaultState(this.stateDefinition.any());
     }
 
     protected Block setSounds(Block__Sounds var1) {
@@ -183,13 +184,12 @@ public class Block {
         return this;
     }
 
-    public boolean isSolid() {
-        return this.material.isSolidBlocking() && this.isCube() && !this.isSignalSource();
-    }
-
-    @Environment(EnvType.CLIENT)
     public boolean blocksAmbientLight() {
         return this.material.blocksMovement() && this.isCube();
+    }
+
+    public boolean isSolid() {
+        return this.material.isSolidBlocking() && this.isCube() && !this.isSignalSource();
     }
 
     public boolean isViewBlocking() {
@@ -781,13 +781,12 @@ public class Block {
         return this.stateDefinition;
     }
 
-    public BlockState defaultState() {
-        return this.stateDefinition().any();
+    protected final void setDefaultState(BlockState var1) {
+        this.defaultState = var1;
     }
 
-    @Environment(EnvType.CLIENT)
-    public Block__OffsetType getOffsetType() {
-        return Block__OffsetType.NONE;
+    public final BlockState defaultState() {
+        return this.defaultState;
     }
 
     public static void init() {
@@ -952,13 +951,13 @@ public class Block {
         register(83, "reeds", new SugarCaneBlock().setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("reeds").disableStats());
         register(84, "jukebox", new JukeboxBlock().setStrength(2.0F).setBlastResistance(10.0F).setSounds(STONE_SOUNDS).setKey("jukebox"));
         register(85, "fence", new FenceBlock(Material.WOOD).setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("fence"));
-        Block var5 = new PumpkinBlock(false).setStrength(1.0F).setSounds(WOOD_SOUNDS).setKey("pumpkin");
+        Block var5 = new PumpkinBlock().setStrength(1.0F).setSounds(WOOD_SOUNDS).setKey("pumpkin");
         register(86, "pumpkin", var5);
         register(87, "netherrack", new NetherrackBlock().setStrength(0.4F).setSounds(STONE_SOUNDS).setKey("hellrock"));
         register(88, "soul_sand", new SoulSandBlock().setStrength(0.5F).setSounds(SAND_SOUNDS).setKey("hellsand"));
         register(89, "glowstone", new GlowstoneBlock(Material.GLASS).setStrength(0.3F).setSounds(GLASS_SOUNDS).setLight(1.0F).setKey("lightgem"));
         register(90, "portal", new PortalBlock().setStrength(-1.0F).setSounds(GLASS_SOUNDS).setLight(0.75F).setKey("portal"));
-        register(91, "lit_pumpkin", new PumpkinBlock(true).setStrength(1.0F).setSounds(WOOD_SOUNDS).setLight(1.0F).setKey("litpumpkin"));
+        register(91, "lit_pumpkin", new PumpkinBlock().setStrength(1.0F).setSounds(WOOD_SOUNDS).setLight(1.0F).setKey("litpumpkin"));
         register(92, "cake", new CakeBlock().setStrength(0.5F).setSounds(CLOTH_SOUNDS).setKey("cake").disableStats());
         register(93, "unpowered_repeater", new RepeaterBlock(false).setStrength(0.0F).setSounds(WOOD_SOUNDS).setKey("diode").disableStats());
         register(94, "powered_repeater", new RepeaterBlock(true).setStrength(0.0F).setSounds(WOOD_SOUNDS).setKey("diode").disableStats());
@@ -985,7 +984,7 @@ public class Block {
         );
         register(110, "mycelium", new MyceliumBlock().setStrength(0.6F).setSounds(GRASS_SOUNDS).setKey("mycel"));
         register(111, "waterlily", new LilyPadBlock().setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("waterlily"));
-        Block var8 = new Block(Material.STONE)
+        Block var8 = new NetherBrickBlock()
             .setStrength(2.0F)
             .setBlastResistance(10.0F)
             .setSounds(STONE_SOUNDS)
@@ -1144,6 +1143,11 @@ public class Block {
                 STATE_REGISTRY.put(var21, var22);
             }
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Block__OffsetType getOffsetType() {
+        return Block__OffsetType.NONE;
     }
 
     private static void register(int var0, Identifier var1, Block var2) {

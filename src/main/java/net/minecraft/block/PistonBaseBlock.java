@@ -30,16 +30,11 @@ public class PistonBaseBlock extends Block {
 
     public PistonBaseBlock(boolean var1) {
         super(Material.PISTON);
+        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(EXTENDED, false));
         this.sticky = var1;
         this.setSounds(STONE_SOUNDS);
         this.setStrength(0.5F);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(FACING, Direction.NORTH).set(EXTENDED, false);
     }
 
     @Override
@@ -141,8 +136,8 @@ public class PistonBaseBlock extends Block {
                 var2,
                 Blocks.MOVING_BLOCK
                     .defaultState()
-                    .set(PistonHeadBlock.FACING, var6)
-                    .set(PistonHeadBlock.TYPE, this.sticky ? PistonHeadBlock__Type.STICKY : PistonHeadBlock__Type.DEFAULT),
+                    .set(MovingBlock.FACING, var6)
+                    .set(MovingBlock.TYPE, this.sticky ? PistonHeadBlock__Type.STICKY : PistonHeadBlock__Type.DEFAULT),
                 3
             );
             var1.setBlockEntity(var2, MovingBlock.createMovingBlockEntity(this.getStateFromMetadata(var5), var6, false, true));
@@ -180,7 +175,7 @@ public class PistonBaseBlock extends Block {
     @Override
     public void updateShape(WorldView var1, BlockPos var2) {
         BlockState var3 = var1.getBlockState(var2);
-        if (var3.getBlock() == Blocks.PISTON && (Boolean)var3.get(EXTENDED)) {
+        if (var3.getBlock() == this && (Boolean)var3.get(EXTENDED)) {
             float var4 = 0.25F;
             Direction var5 = (Direction)var3.get(FACING);
             if (var5 != null) {

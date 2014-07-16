@@ -15,6 +15,8 @@ import net.minecraft.item.Item;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -24,18 +26,17 @@ public class MovingBlock extends BlockWithBlockEntity {
 
     public MovingBlock() {
         super(Material.PISTON);
+        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(TYPE, PistonHeadBlock__Type.DEFAULT));
         this.setStrength(-1.0F);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(FACING, Direction.NORTH).set(TYPE, PistonHeadBlock__Type.DEFAULT);
     }
 
     @Override
     public BlockEntity createBlockEntity(World var1, int var2) {
         return null;
+    }
+
+    public static BlockEntity createMovingBlockEntity(BlockState var0, Direction var1, boolean var2, boolean var3) {
+        return new MovingBlockEntity(var0, var1, var2, var3);
     }
 
     @Override
@@ -56,6 +57,15 @@ public class MovingBlock extends BlockWithBlockEntity {
     @Override
     public boolean canBePlaced(World var1, BlockPos var2, Direction var3) {
         return false;
+    }
+
+    @Override
+    public void onBroken(World var1, BlockPos var2, BlockState var3) {
+        BlockPos var4 = var2.offset(((Direction)var3.get(FACING)).getOpposite());
+        BlockState var5 = var1.getBlockState(var4);
+        if (var5.getBlock() instanceof PistonBaseBlock && (Boolean)var5.get(PistonBaseBlock.EXTENDED)) {
+            var1.removeBlock(var4);
+        }
     }
 
     @Override
@@ -95,14 +105,15 @@ public class MovingBlock extends BlockWithBlockEntity {
     }
 
     @Override
+    public HitResult rayTrace(World var1, BlockPos var2, Vec3d var3, Vec3d var4) {
+        return null;
+    }
+
+    @Override
     public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
         if (!var1.isClient) {
             var1.getBlockEntity(var2);
         }
-    }
-
-    public static BlockEntity createMovingBlockEntity(BlockState var0, Direction var1, boolean var2, boolean var3) {
-        return new MovingBlockEntity(var0, var1, var2, var3);
     }
 
     @Override
@@ -130,10 +141,14 @@ public class MovingBlock extends BlockWithBlockEntity {
                 return;
             }
 
-            var5.updateShape(var1, var2);
             float var6 = var3.getProgress(0.0F);
             if (var3.isExtending()) {
                 var6 = 1.0F - var6;
+            }
+
+            var5.updateShape(var1, var2);
+            if (var5 == Blocks.PISTON || var5 == Blocks.STICKY_PISTON) {
+                var6 = 0.0F;
             }
 
             Direction var7 = var3.getFacing();

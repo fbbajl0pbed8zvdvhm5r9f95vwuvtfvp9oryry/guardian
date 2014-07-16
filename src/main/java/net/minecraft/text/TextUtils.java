@@ -26,6 +26,9 @@ public class TextUtils {
         } else if (var1 instanceof SelectorText) {
             String var8 = ((SelectorText)var1).getPattern();
             var3 = TargetSelector.getSelectionAsText(var0, var8);
+            if (var3 == null) {
+                var3 = new LiteralText("");
+            }
         } else if (var1 instanceof LiteralText) {
             var3 = new LiteralText(((LiteralText)var1).getRawString());
         } else {

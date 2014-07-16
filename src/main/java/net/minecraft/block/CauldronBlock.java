@@ -28,12 +28,7 @@ public class CauldronBlock extends Block {
 
     public CauldronBlock() {
         super(Material.IRON);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(LEVEL, 0);
+        this.setDefaultState(this.stateDefinition.any().set(LEVEL, 0));
     }
 
     @Override

@@ -3,13 +3,15 @@ package net.minecraft.util;
 public class Long2ObjectHashMap {
     private transient Long2ObjectHashMap__Node[] nodes;
     private transient int size;
+    private int cap;
     private int threshold;
     private final float loadFactor = 0.75F;
     private transient volatile int modCount;
 
     public Long2ObjectHashMap() {
-        this.threshold = 12;
-        this.nodes = new Long2ObjectHashMap__Node[16];
+        this.threshold = 3072;
+        this.nodes = new Long2ObjectHashMap__Node[4096];
+        this.cap = this.nodes.length - 1;
     }
 
     private static int hash(long var0) {
@@ -22,7 +24,7 @@ public class Long2ObjectHashMap {
     }
 
     private static int index(int var0, int var1) {
-        return var0 & var1 - 1;
+        return var0 & var1;
     }
 
     public int size() {
@@ -32,7 +34,7 @@ public class Long2ObjectHashMap {
     public Object get(long var1) {
         int var3 = hash(var1);
 
-        for (Long2ObjectHashMap__Node var4 = this.nodes[index(var3, this.nodes.length)]; var4 != null; var4 = var4.next) {
+        for (Long2ObjectHashMap__Node var4 = this.nodes[index(var3, this.cap)]; var4 != null; var4 = var4.next) {
             if (var4.key == var1) {
                 return var4.value;
             }
@@ -48,7 +50,7 @@ public class Long2ObjectHashMap {
     final Long2ObjectHashMap__Node getNode(long var1) {
         int var3 = hash(var1);
 
-        for (Long2ObjectHashMap__Node var4 = this.nodes[index(var3, this.nodes.length)]; var4 != null; var4 = var4.next) {
+        for (Long2ObjectHashMap__Node var4 = this.nodes[index(var3, this.cap)]; var4 != null; var4 = var4.next) {
             if (var4.key == var1) {
                 return var4;
             }
@@ -59,7 +61,7 @@ public class Long2ObjectHashMap {
 
     public void put(long var1, Object var3) {
         int var4 = hash(var1);
-        int var5 = index(var4, this.nodes.length);
+        int var5 = index(var4, this.cap);
 
         for (Long2ObjectHashMap__Node var6 = this.nodes[var5]; var6 != null; var6 = var6.next) {
             if (var6.key == var1) {
@@ -81,6 +83,7 @@ public class Long2ObjectHashMap {
             Long2ObjectHashMap__Node[] var4 = new Long2ObjectHashMap__Node[var1];
             this.addAll(var4);
             this.nodes = var4;
+            this.cap = this.nodes.length - 1;
             this.threshold = (int)(var1 * this.loadFactor);
         }
     }
@@ -96,7 +99,7 @@ public class Long2ObjectHashMap {
 
                 while (true) {
                     Long2ObjectHashMap__Node var6 = var5.next;
-                    int var7 = index(var5.hash, var3);
+                    int var7 = index(var5.hash, var3 - 1);
                     var5.next = var1[var7];
                     var1[var7] = var5;
                     var5 = var6;
@@ -115,7 +118,7 @@ public class Long2ObjectHashMap {
 
     final Long2ObjectHashMap__Node removeNode(long var1) {
         int var3 = hash(var1);
-        int var4 = index(var3, this.nodes.length);
+        int var4 = index(var3, this.cap);
         Long2ObjectHashMap__Node var5 = this.nodes[var4];
         Long2ObjectHashMap__Node var6 = var5;
 

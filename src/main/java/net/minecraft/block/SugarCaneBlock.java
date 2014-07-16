@@ -22,15 +22,10 @@ public class SugarCaneBlock extends Block {
 
     protected SugarCaneBlock() {
         super(Material.PLANT);
+        this.setDefaultState(this.stateDefinition.any().set(AGE, 0));
         float var1 = 0.375F;
         this.setShape(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, 1.0F, 0.5F + var1);
         this.setTicksRandomly(true);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(AGE, 0);
     }
 
     @Override
@@ -82,13 +77,13 @@ public class SugarCaneBlock extends Block {
     }
 
     protected final boolean canSurviveOrBreak(World var1, BlockPos var2, BlockState var3) {
-        if (!this.canSurvive(var1, var2)) {
-            this.dropItems(var1, var2, var3, 0);
-            var1.removeBlock(var2);
-            return false;
-        } else {
+        if (this.canSurvive(var1, var2)) {
             return true;
         }
+
+        this.dropItems(var1, var2, var3, 0);
+        var1.removeBlock(var2);
+        return false;
     }
 
     public boolean canSurvive(World var1, BlockPos var2) {

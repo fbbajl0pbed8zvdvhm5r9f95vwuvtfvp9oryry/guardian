@@ -2,6 +2,7 @@ package net.minecraft.inventory.slot;
 
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.stat.Stats;
 import net.minecraft.world.village.trade.TradeOffer;
 import net.minecraft.world.village.trade.Trader;
 import net.minecraft.world.village.trade.TraderInventory;
@@ -54,6 +55,7 @@ public class TradeResultSlot extends InventorySlot {
             ItemStack var5 = this.traderInventory.getItem(1);
             if (this.acceptPayment(var3, var4, var5) || this.acceptPayment(var3, var5, var4)) {
                 this.trader.trade(var3);
+                var1.incrementStat(Stats.TRADED_WITH_VILLAGER);
                 if (var4 != null && var4.size <= 0) {
                     var4 = null;
                 }

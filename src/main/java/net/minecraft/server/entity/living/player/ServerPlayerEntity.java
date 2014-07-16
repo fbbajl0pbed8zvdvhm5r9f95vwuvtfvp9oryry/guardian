@@ -411,7 +411,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             return false;
         }
 
-        boolean var3 = this.server.isDedicated() && this.server.isPvpEnabled() && "fall".equals(var1.name);
+        boolean var3 = this.server.isDedicated() && this.canPvp() && "fall".equals(var1.name);
         if (!var3 && this.spawnProtectionTicks > 0 && var1 != DamageSource.OUT_OF_WORLD) {
             return false;
         }
@@ -435,7 +435,11 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     @Override
     public boolean canAttack(PlayerEntity var1) {
-        return !this.server.isPvpEnabled() ? false : super.canAttack(var1);
+        return !this.canPvp() ? false : super.canAttack(var1);
+    }
+
+    private boolean canPvp() {
+        return this.server.isPvpEnabled();
     }
 
     @Override
@@ -546,12 +550,9 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    public void openSignEditor(BlockEntity var1) {
-        if (var1 instanceof SignBlockEntity) {
-            ((SignBlockEntity)var1).setPlayer(this);
-            BlockPos var2 = var1.getPos();
-            this.networkHandler.sendPacket(new OpenSignEditorS2CPacket(var2));
-        }
+    public void openSignEditor(SignBlockEntity var1) {
+        var1.setPlayer(this);
+        this.networkHandler.sendPacket(new OpenSignEditorS2CPacket(var1.getPos()));
     }
 
     private void incrementSyncId() {

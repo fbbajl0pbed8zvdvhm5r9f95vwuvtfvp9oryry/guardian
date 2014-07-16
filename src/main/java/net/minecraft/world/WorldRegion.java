@@ -13,11 +13,11 @@ import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.WorldGeneratorType;
 
 public class WorldRegion implements WorldView {
-    private int chunkX;
-    private int chunkZ;
-    private WorldChunk[][] chunks;
-    private boolean empty;
-    private World world;
+    protected int chunkX;
+    protected int chunkZ;
+    protected WorldChunk[][] chunks;
+    protected boolean empty;
+    protected World world;
 
     public WorldRegion(World var1, BlockPos var2, BlockPos var3, int var4) {
         this.world = var1;
@@ -30,17 +30,14 @@ public class WorldRegion implements WorldView {
 
         for (int var7 = this.chunkX; var7 <= var5; var7++) {
             for (int var8 = this.chunkZ; var8 <= var6; var8++) {
-                WorldChunk var9 = var1.getChunkAt(var7, var8);
-                if (var9 != null) {
-                    this.chunks[var7 - this.chunkX][var8 - this.chunkZ] = var9;
-                }
+                this.chunks[var7 - this.chunkX][var8 - this.chunkZ] = var1.getChunkAt(var7, var8);
             }
         }
 
         for (int var10 = var2.getX() >> 4; var10 <= var3.getX() >> 4; var10++) {
             for (int var11 = var2.getZ() >> 4; var11 <= var3.getZ() >> 4; var11++) {
-                WorldChunk var12 = this.chunks[var10 - this.chunkX][var11 - this.chunkZ];
-                if (var12 != null && !var12.isEmpty(var2.getY(), var3.getY())) {
+                WorldChunk var9 = this.chunks[var10 - this.chunkX][var11 - this.chunkZ];
+                if (var9 != null && !var9.isEmpty(var2.getY(), var3.getY())) {
                     this.empty = false;
                 }
             }
@@ -100,15 +97,7 @@ public class WorldRegion implements WorldView {
             return 0;
         }
 
-        if (var2.getY() < 0) {
-            return var1.defaultValue;
-        }
-
-        if (var2.getY() >= 256) {
-            return var1.defaultValue;
-        }
-
-        if (var2.getX() >= -30000000 && var2.getZ() >= -30000000 && var2.getX() < 30000000 && var2.getZ() <= 30000000) {
+        if (var2.getY() >= 0 && var2.getY() < 256) {
             if (this.getBlockState(var2).getBlock().usesNeighborLight()) {
                 int var9 = 0;
 
@@ -134,31 +123,26 @@ public class WorldRegion implements WorldView {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public boolean isAir(BlockPos var1) {
         return this.getBlockState(var1).getBlock().getMaterial() == Material.AIR;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getLight(LightType var1, BlockPos var2) {
-        if (var2.getY() < 0) {
-            return var1.defaultValue;
-        } else if (var2.getY() >= 256) {
-            return var1.defaultValue;
-        } else if (var2.getX() >= -30000000 && var2.getZ() >= -30000000 && var2.getX() < 30000000 && var2.getZ() <= 30000000) {
-            int var3 = (var2.getX() >> 4) - this.chunkX;
-            int var4 = (var2.getZ() >> 4) - this.chunkZ;
-            return this.chunks[var3][var4].getLight(var1, var2);
-        } else {
-            return var1.defaultValue;
-        }
     }
 
     @Override
     public int getDirectSignal(BlockPos var1, Direction var2) {
         BlockState var3 = this.getBlockState(var1);
         return var3.getBlock().getDirectSignal(this, var1, var3, var2);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getLight(LightType var1, BlockPos var2) {
+        if (var2.getY() >= 0 && var2.getY() < 256) {
+            int var3 = (var2.getX() >> 4) - this.chunkX;
+            int var4 = (var2.getZ() >> 4) - this.chunkZ;
+            return this.chunks[var3][var4].getLight(var1, var2);
+        } else {
+            return var1.defaultValue;
+        }
     }
 
     @Environment(EnvType.CLIENT)

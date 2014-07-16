@@ -137,7 +137,6 @@ public class BlockPos extends Vec3i {
         return new BlockPos__41112112(var2, var3);
     }
 
-    @Environment(EnvType.CLIENT)
     public static Iterable iterateRegionMutable(BlockPos var0, BlockPos var1) {
         BlockPos var2 = new BlockPos(Math.min(var0.getX(), var1.getX()), Math.min(var0.getY(), var1.getY()), Math.min(var0.getZ(), var1.getZ()));
         BlockPos var3 = new BlockPos(Math.max(var0.getX(), var1.getX()), Math.max(var0.getY(), var1.getY()), Math.max(var0.getZ(), var1.getZ()));

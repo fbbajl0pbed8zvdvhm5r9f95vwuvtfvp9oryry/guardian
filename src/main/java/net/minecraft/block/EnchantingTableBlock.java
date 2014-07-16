@@ -85,8 +85,11 @@ public class EnchantingTableBlock extends BlockWithBlockEntity {
             return true;
         }
 
-        EnchantingTableBlockEntity var9 = (EnchantingTableBlockEntity)var1.getBlockEntity(var2);
-        var4.openMenu(var9);
+        BlockEntity var9 = var1.getBlockEntity(var2);
+        if (var9 instanceof EnchantingTableBlockEntity) {
+            var4.openMenu((EnchantingTableBlockEntity)var9);
+        }
+
         return true;
     }
 
@@ -94,9 +97,9 @@ public class EnchantingTableBlock extends BlockWithBlockEntity {
     public void onPlaced(World var1, BlockPos var2, BlockState var3, LivingEntity var4, ItemStack var5) {
         super.onPlaced(var1, var2, var3, var4, var5);
         if (var5.hasCustomHoverName()) {
-            EnchantingTableBlockEntity var6 = (EnchantingTableBlockEntity)var1.getBlockEntity(var2);
-            if (var6 != null) {
-                var6.setCustomName(var5.getHoverName());
+            BlockEntity var6 = var1.getBlockEntity(var2);
+            if (var6 instanceof EnchantingTableBlockEntity) {
+                ((EnchantingTableBlockEntity)var6).setCustomName(var5.getHoverName());
             }
         }
     }

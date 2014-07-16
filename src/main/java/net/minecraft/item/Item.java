@@ -11,7 +11,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.QuartzBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.decoration.ItemFrameEntity;
@@ -415,7 +414,10 @@ public class Item {
         register(Blocks.REDSTONE_BLOCK);
         register(Blocks.QUARTZ_ORE);
         register(Blocks.HOPPER);
-        register(Blocks.QUARTZ_BLOCK, new VariantBlockItem(Blocks.QUARTZ_BLOCK, Blocks.QUARTZ_BLOCK, QuartzBlock.VARIANTS).setKey("quartzBlock"));
+        register(
+            Blocks.QUARTZ_BLOCK,
+            new VariantBlockItem(Blocks.QUARTZ_BLOCK, Blocks.QUARTZ_BLOCK, new String[]{"default", "chiseled", "lines"}).setKey("quartzBlock")
+        );
         register(Blocks.QUARTZ_STAIRS);
         register(Blocks.ACTIVATOR_RAIL);
         register(Blocks.DROPPER);

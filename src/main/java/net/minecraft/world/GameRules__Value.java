@@ -13,6 +13,7 @@ class GameRules__Value {
     public void set(String var1) {
         this.value = var1;
         this.booleanValue = Boolean.parseBoolean(var1);
+        this.intValue = this.booleanValue ? 1 : 0;
 
         try {
             this.intValue = Integer.parseInt(var1);

@@ -25,16 +25,9 @@ public class SkullRenderer extends BlockEntityRenderer {
     private final SkullModel model = new SkullModel(0, 0, 64, 32);
     private final SkullModel humanoidModel = new HumanoidSkullModel();
 
-    public void render(SkullBlockEntity var1, double var2, double var4, double var6, float var8) {
-        this.render(
-            (float)var2,
-            (float)var4,
-            (float)var6,
-            Direction.byId(var1.getBlockMetadata() & 7),
-            var1.getRotation() * 360 / 16.0F,
-            var1.getType(),
-            var1.getProfile()
-        );
+    public void render(SkullBlockEntity var1, double var2, double var4, double var6, float var8, int var9) {
+        Direction var10 = Direction.byId(var1.getBlockMetadata() & 7);
+        this.render((float)var2, (float)var4, (float)var6, var10, var1.getRotation() * 360 / 16.0F, var1.getType(), var1.getProfile(), var9);
     }
 
     @Override
@@ -43,35 +36,39 @@ public class SkullRenderer extends BlockEntityRenderer {
         INSTANCE = this;
     }
 
-    public void render(float var1, float var2, float var3, Direction var4, float var5, int var6, GameProfile var7) {
-        SkullModel var8 = this.model;
-        switch (var6) {
-            case 0:
-            default:
-                this.bindTexture(SKELETON_LOCATION);
-                break;
-            case 1:
-                this.bindTexture(WITHER_SKELETON_LOCATION);
-                break;
-            case 2:
-                this.bindTexture(ZOMBIE_LOCATION);
-                var8 = this.humanoidModel;
-                break;
-            case 3:
-                var8 = this.humanoidModel;
-                Identifier var9 = ClientPlayerEntity.STEVE_LOCATION;
-                if (var7 != null) {
-                    Minecraft var10 = Minecraft.getInstance();
-                    Map var11 = var10.getSkinManager().getTextures(var7);
-                    if (var11.containsKey(Type.SKIN)) {
-                        var9 = var10.getSkinManager().register((MinecraftProfileTexture)var11.get(Type.SKIN), Type.SKIN);
+    public void render(float var1, float var2, float var3, Direction var4, float var5, int var6, GameProfile var7, int var8) {
+        SkullModel var9 = this.model;
+        if (var8 >= 0) {
+            this.bindTexture(MINING_PROGRESS_LOCATIONS[var8]);
+        } else {
+            switch (var6) {
+                case 0:
+                default:
+                    this.bindTexture(SKELETON_LOCATION);
+                    break;
+                case 1:
+                    this.bindTexture(WITHER_SKELETON_LOCATION);
+                    break;
+                case 2:
+                    this.bindTexture(ZOMBIE_LOCATION);
+                    var9 = this.humanoidModel;
+                    break;
+                case 3:
+                    var9 = this.humanoidModel;
+                    Identifier var10 = ClientPlayerEntity.STEVE_LOCATION;
+                    if (var7 != null) {
+                        Minecraft var11 = Minecraft.getInstance();
+                        Map var12 = var11.getSkinManager().getTextures(var7);
+                        if (var12.containsKey(Type.SKIN)) {
+                            var10 = var11.getSkinManager().register((MinecraftProfileTexture)var12.get(Type.SKIN), Type.SKIN);
+                        }
                     }
-                }
 
-                this.bindTexture(var9);
-                break;
-            case 4:
-                this.bindTexture(CREEPER_LOCATION);
+                    this.bindTexture(var10);
+                    break;
+                case 4:
+                    this.bindTexture(CREEPER_LOCATION);
+            }
         }
 
         GlStateManager.pushMatrix();
@@ -98,11 +95,11 @@ public class SkullRenderer extends BlockEntityRenderer {
             GlStateManager.translatef(var1 + 0.5F, var2, var3 + 0.5F);
         }
 
-        float var12 = 0.0625F;
+        float var13 = 0.0625F;
         GlStateManager.enableRescaleNormal();
         GlStateManager.scalef(-1.0F, -1.0F, 1.0F);
         GlStateManager.enableAlphaTest();
-        var8.render(null, 0.0F, 0.0F, 0.0F, var5, 0.0F, var12);
+        var9.render(null, 0.0F, 0.0F, 0.0F, var5, 0.0F, var13);
         GlStateManager.popMatrix();
     }
 }

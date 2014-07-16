@@ -11,8 +11,8 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 
 public class DispenserBlockEntity extends InventoryBlockEntity implements Inventory {
+    private static final Random RANDOM = new Random();
     private ItemStack[] inventory = new ItemStack[9];
-    private Random random = new Random();
     protected String customName;
 
     @Override
@@ -63,7 +63,7 @@ public class DispenserBlockEntity extends InventoryBlockEntity implements Invent
         int var2 = 1;
 
         for (int var3 = 0; var3 < this.inventory.length; var3++) {
-            if (this.inventory[var3] != null && this.random.nextInt(var2++) == 0) {
+            if (this.inventory[var3] != null && RANDOM.nextInt(var2++) == 0) {
                 var1 = var3;
             }
         }

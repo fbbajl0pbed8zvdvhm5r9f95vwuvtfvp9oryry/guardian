@@ -55,7 +55,7 @@ public class EmptyChunk extends WorldChunk {
 
     @Override
     public int getLight(LightType var1, BlockPos var2) {
-        return 0;
+        return var1.defaultValue;
     }
 
     @Override

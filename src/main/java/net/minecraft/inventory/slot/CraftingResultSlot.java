@@ -47,7 +47,10 @@ public class CraftingResultSlot extends InventorySlot {
 
     @Override
     protected void checkAchievements(ItemStack var1) {
-        var1.onResult(this.player.world, this.player, this.removeAmount);
+        if (this.removeAmount > 0) {
+            var1.onResult(this.player.world, this.player, this.removeAmount);
+        }
+
         this.removeAmount = 0;
         if (var1.getItem() == Item.byBlock(Blocks.CRAFTING_TABLE)) {
             this.player.incrementStat(Achievements.CRAFT_CRAFTING_TABLE);

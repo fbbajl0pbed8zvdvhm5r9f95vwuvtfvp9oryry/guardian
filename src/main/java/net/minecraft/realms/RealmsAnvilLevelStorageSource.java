@@ -1,5 +1,6 @@
 package net.minecraft.realms;
 
+import com.google.common.collect.Lists;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -53,7 +54,7 @@ public class RealmsAnvilLevelStorageSource {
     }
 
     public List getAll() {
-        ArrayList var1 = new ArrayList();
+        ArrayList var1 = Lists.newArrayList();
 
         for (WorldSaveInfo var3 : this.storageSource.getAll()) {
             var1.add(new RealmsLevelSummary(var3));

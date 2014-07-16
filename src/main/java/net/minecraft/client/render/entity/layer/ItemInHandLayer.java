@@ -19,7 +19,6 @@ import net.minecraft.item.UseAction;
 @Environment(EnvType.CLIENT)
 public class ItemInHandLayer implements EntityRenderLayer {
     private final LivingEntityRenderer parent;
-    private static float f_12364192 = 0.0F;
 
     public ItemInHandLayer(LivingEntityRenderer var1) {
         this.parent = var1;
@@ -59,15 +58,8 @@ public class ItemInHandLayer implements EntityRenderLayer {
                 GlStateManager.translatef(0.0F, 0.1875F, -0.3125F);
                 GlStateManager.rotatef(20.0F, 1.0F, 0.0F, 0.0F);
                 GlStateManager.rotatef(45.0F, 0.0F, 1.0F, 0.0F);
-                float var19 = 0.375F;
-                GlStateManager.scalef(-var19, -var19, var19);
-            } else if (var16 == Items.BOW) {
-                GlStateManager.translatef(0.0F, 0.125F, 0.3125F);
-                GlStateManager.rotatef(-20.0F, 0.0F, 1.0F, 0.0F);
-                float var14 = 0.625F;
-                GlStateManager.scalef(var14, -var14, var14);
-                GlStateManager.rotatef(-100.0F, 1.0F, 0.0F, 0.0F);
-                GlStateManager.rotatef(45.0F, 0.0F, 1.0F, 0.0F);
+                float var18 = 0.375F;
+                GlStateManager.scalef(-var18, -var18, var18);
             } else if (var16.isHandheld()) {
                 if (var16.shouldRotate()) {
                     GlStateManager.translatef(0.0F, -0.1875F, 0.0F);
@@ -81,14 +73,14 @@ public class ItemInHandLayer implements EntityRenderLayer {
                 }
 
                 this.parent.glTranslate();
-                float var17 = 0.625F;
-                GlStateManager.scalef(var17, -var17, var17);
+                float var14 = 0.625F;
+                GlStateManager.scalef(var14, -var14, var14);
                 GlStateManager.rotatef(-100.0F, 1.0F, 0.0F, 0.0F);
                 GlStateManager.rotatef(45.0F, 0.0F, 1.0F, 0.0F);
             } else {
                 GlStateManager.translatef(0.0F, 0.1875F, -0.375F);
-                float var18 = 0.375F;
-                GlStateManager.scalef(var18, var18, var18);
+                float var17 = 0.375F;
+                GlStateManager.scalef(var17, var17, var17);
                 GlStateManager.rotatef(190.0F, 1.0F, 0.0F, 0.0F);
                 GlStateManager.rotatef(45.0F, 0.0F, 1.0F, 0.0F);
             }

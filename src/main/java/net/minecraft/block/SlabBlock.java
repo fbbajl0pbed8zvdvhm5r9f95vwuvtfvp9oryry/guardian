@@ -100,18 +100,20 @@ public abstract class SlabBlock extends Block {
         }
 
         BlockPos var4 = var2.offset(var3.getOpposite());
-        boolean var5 = isSingleSlab(var1.getBlockState(var2).getBlock()) && var1.getBlockState(var2).get(HALF) == SlabBlock__Half.TOP;
-        boolean var6 = isSingleSlab(var1.getBlockState(var4).getBlock()) && var1.getBlockState(var4).get(HALF) == SlabBlock__Half.TOP;
-        if (var6) {
+        BlockState var5 = var1.getBlockState(var2);
+        BlockState var6 = var1.getBlockState(var4);
+        boolean var7 = isSingleSlab(var5.getBlock()) && var5.get(HALF) == SlabBlock__Half.TOP;
+        boolean var8 = isSingleSlab(var6.getBlock()) && var6.get(HALF) == SlabBlock__Half.TOP;
+        if (var8) {
             if (var3 == Direction.DOWN) {
                 return true;
             } else {
-                return var3 == Direction.UP && super.shouldRenderFace(var1, var2, var3) ? true : !isSingleSlab(var1.getBlockState(var2).getBlock()) || !var5;
+                return var3 == Direction.UP && super.shouldRenderFace(var1, var2, var3) ? true : !isSingleSlab(var5.getBlock()) || !var7;
             }
         } else if (var3 == Direction.UP) {
             return true;
         } else {
-            return var3 == Direction.DOWN && super.shouldRenderFace(var1, var2, var3) ? true : !isSingleSlab(var1.getBlockState(var2).getBlock()) || var5;
+            return var3 == Direction.DOWN && super.shouldRenderFace(var1, var2, var3) ? true : !isSingleSlab(var5.getBlock()) || var7;
         }
     }
 

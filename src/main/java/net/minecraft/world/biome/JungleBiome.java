@@ -42,11 +42,11 @@ public class JungleBiome extends Biome {
         if (var1.nextInt(10) == 0) {
             return this.largeTree;
         } else if (var1.nextInt(2) == 0) {
-            return new BushFeature(PlanksBlock__Variant.JUNGLE.getId(), 0);
+            return new BushFeature(PlanksBlock__Variant.JUNGLE.getId(), PlanksBlock__Variant.OAK.getId());
         } else {
             return !this.edge && var1.nextInt(3) == 0
-                ? new GiantJungleTreeFeature(false, 10, 20, PlanksBlock__Variant.JUNGLE.getId(), 3)
-                : new TreeFeature(false, 4 + var1.nextInt(7), PlanksBlock__Variant.JUNGLE.getId(), 3, true);
+                ? new GiantJungleTreeFeature(false, 10, 20, PlanksBlock__Variant.JUNGLE.getId(), PlanksBlock__Variant.JUNGLE.getId())
+                : new TreeFeature(false, 4 + var1.nextInt(7), PlanksBlock__Variant.JUNGLE.getId(), PlanksBlock__Variant.JUNGLE.getId(), true);
         }
     }
 

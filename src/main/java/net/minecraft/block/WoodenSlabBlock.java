@@ -18,17 +18,13 @@ public abstract class WoodenSlabBlock extends SlabBlock {
 
     public WoodenSlabBlock() {
         super(Material.WOOD);
-        this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
+        BlockState var1 = this.stateDefinition.any();
         if (!this.isDouble()) {
             var1 = var1.set(HALF, SlabBlock__Half.BOTTOM);
         }
 
-        return var1.set(VARIANT, PlanksBlock__Variant.OAK);
+        this.setDefaultState(var1.set(VARIANT, PlanksBlock__Variant.OAK));
+        this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
     @Override

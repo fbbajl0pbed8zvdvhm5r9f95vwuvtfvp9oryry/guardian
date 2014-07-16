@@ -28,17 +28,11 @@ public class TripwireHookBlock extends Block {
 
     public TripwireHookBlock() {
         super(Material.DECORATION);
+        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(POWERED, false).set(ATTACHED, false).set(SUSPENDED, false));
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
         this.setTicksRandomly(true);
     }
 
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(FACING, Direction.NORTH).set(POWERED, false).set(ATTACHED, false).set(SUSPENDED, false);
-    }
-
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
         return var1.set(SUSPENDED, !World.hasSolidTop(var2, var3.down()));
@@ -107,9 +101,9 @@ public class TripwireHookBlock extends Block {
         Direction var8 = (Direction)var3.get(FACING);
         boolean var9 = (Boolean)var3.get(ATTACHED);
         boolean var10 = (Boolean)var3.get(POWERED);
-        boolean var11 = !var4;
-        boolean var12 = false;
-        boolean var13 = !World.hasSolidTop(var1, var2.down());
+        boolean var11 = !World.hasSolidTop(var1, var2.down());
+        boolean var12 = !var4;
+        boolean var13 = false;
         int var14 = 0;
         BlockState[] var15 = new BlockState[42];
 
@@ -125,7 +119,7 @@ public class TripwireHookBlock extends Block {
 
             if (var18.getBlock() != Blocks.TRIPWIRE && var16 != var6) {
                 var15[var16] = null;
-                var11 = false;
+                var12 = false;
             } else {
                 if (var16 == var6) {
                     var18 = (BlockState)Objects.firstNonNull(var7, var18);
@@ -134,28 +128,28 @@ public class TripwireHookBlock extends Block {
                 boolean var19 = !(Boolean)var18.get(TripwireBlock.DISARMED);
                 boolean var20 = (Boolean)var18.get(TripwireBlock.POWERED);
                 boolean var21 = (Boolean)var18.get(TripwireBlock.SUSPENDED);
-                var11 &= var21 == var13;
-                var12 |= var19 && var20;
+                var12 &= var21 == var11;
+                var13 |= var19 && var20;
                 var15[var16] = var18;
                 if (var16 == var6) {
                     var1.scheduleTick(var2, this, this.getTickRate(var1));
-                    var11 &= var19;
+                    var12 &= var19;
                 }
             }
         }
 
-        var11 &= var14 > 1;
-        var12 &= var11;
-        BlockState var24 = this.defaultState().set(ATTACHED, var11).set(POWERED, var12);
+        var12 &= var14 > 1;
+        var13 &= var12;
+        BlockState var24 = this.defaultState().set(ATTACHED, var12).set(POWERED, var13);
         if (var14 > 0) {
             BlockPos var25 = var2.offset(var8, var14);
             Direction var27 = var8.getOpposite();
             var1.setBlockState(var25, var24.set(FACING, var27), 3);
             this.updateNeighbors(var1, var25, var27);
-            this.playClickSound(var1, var25, var11, var12, var9, var10);
+            this.playClickSound(var1, var25, var12, var13, var9, var10);
         }
 
-        this.playClickSound(var1, var2, var11, var12, var9, var10);
+        this.playClickSound(var1, var2, var12, var13, var9, var10);
         if (!var4) {
             var1.setBlockState(var2, var24.set(FACING, var8), 3);
             if (var5) {
@@ -163,12 +157,12 @@ public class TripwireHookBlock extends Block {
             }
         }
 
-        if (var9 != var11) {
+        if (var9 != var12) {
             for (int var26 = 1; var26 < var14; var26++) {
                 BlockPos var28 = var2.offset(var8, var26);
                 BlockState var29 = var15[var26];
                 if (var29 != null) {
-                    var1.setBlockState(var28, var29.set(ATTACHED, var11), 3);
+                    var1.setBlockState(var28, var29.set(ATTACHED, var12), 3);
                 }
             }
         }
@@ -263,15 +257,15 @@ public class TripwireHookBlock extends Block {
         return true;
     }
 
-    @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(FACING, Direction.byIdHorizontal(var1 & 3)).set(POWERED, (var1 & 8) > 0).set(ATTACHED, (var1 & 4) > 0);
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT_MIPPED;
+    }
+
+    @Override
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(FACING, Direction.byIdHorizontal(var1 & 3)).set(POWERED, (var1 & 8) > 0).set(ATTACHED, (var1 & 4) > 0);
     }
 
     @Override

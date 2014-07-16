@@ -25,13 +25,8 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
 
     public FlowerPotBlock() {
         super(Material.DECORATION);
+        this.setDefaultState(this.stateDefinition.any().set(CONTENTS, FlowerPotBlock__Contents.EMPTY));
         this.resetShape();
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(CONTENTS, FlowerPotBlock__Contents.EMPTY);
     }
 
     @Override
@@ -59,18 +54,15 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
     @Environment(EnvType.CLIENT)
     @Override
     public int getColor(WorldView var1, BlockPos var2, int var3) {
-        FlowerPotBlockEntity var4 = (FlowerPotBlockEntity)var1.getBlockEntity(var2);
-        if (var4 == null) {
-            return 16777215;
-        } else {
-            Item var5 = var4.getPlant();
+        BlockEntity var4 = var1.getBlockEntity(var2);
+        if (var4 instanceof FlowerPotBlockEntity) {
+            Item var5 = ((FlowerPotBlockEntity)var4).getPlant();
             if (var5 instanceof BlockItem) {
-                Block var6 = Block.byItem(var5);
-                return var6.getColor(var1, var2, var3);
-            } else {
-                return 16777215;
+                return Block.byItem(var5).getColor(var1, var2, var3);
             }
         }
+
+        return 16777215;
     }
 
     @Override
@@ -176,7 +168,7 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
 
     private FlowerPotBlockEntity getFlowerPotBlockEntity(World var1, BlockPos var2) {
         BlockEntity var3 = var1.getBlockEntity(var2);
-        return var3 != null && var3 instanceof FlowerPotBlockEntity ? (FlowerPotBlockEntity)var3 : null;
+        return var3 instanceof FlowerPotBlockEntity ? (FlowerPotBlockEntity)var3 : null;
     }
 
     @Override
@@ -245,18 +237,18 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
         return 0;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
         FlowerPotBlock__Contents var4 = FlowerPotBlock__Contents.EMPTY;
-        FlowerPotBlockEntity var5 = (FlowerPotBlockEntity)var2.getBlockEntity(var3);
-        if (var5 != null) {
-            Item var6 = var5.getPlant();
-            int var7 = var5.getMetadata();
-            if (var6 instanceof BlockItem) {
-                Block var8 = Block.byItem(var6);
-                if (var8 == Blocks.SAPLING) {
-                    switch (PlanksBlock__Variant.byId(var7)) {
+        BlockEntity var5 = var2.getBlockEntity(var3);
+        if (var5 instanceof FlowerPotBlockEntity) {
+            FlowerPotBlockEntity var6 = (FlowerPotBlockEntity)var5;
+            Item var7 = var6.getPlant();
+            if (var7 instanceof BlockItem) {
+                int var8 = var6.getMetadata();
+                Block var9 = Block.byItem(var7);
+                if (var9 == Blocks.SAPLING) {
+                    switch (PlanksBlock__Variant.byId(var8)) {
                         case OAK:
                             var4 = FlowerPotBlock__Contents.OAK_SAPLING;
                             break;
@@ -278,8 +270,8 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
                         default:
                             var4 = FlowerPotBlock__Contents.EMPTY;
                     }
-                } else if (var8 == Blocks.TALLGRASS) {
-                    switch (var7) {
+                } else if (var9 == Blocks.TALLGRASS) {
+                    switch (var8) {
                         case 0:
                             var4 = FlowerPotBlock__Contents.DEAD_BUSH;
                             break;
@@ -289,10 +281,10 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
                         default:
                             var4 = FlowerPotBlock__Contents.EMPTY;
                     }
-                } else if (var8 == Blocks.YELLOW_FLOWER) {
+                } else if (var9 == Blocks.YELLOW_FLOWER) {
                     var4 = FlowerPotBlock__Contents.DANDELION;
-                } else if (var8 == Blocks.RED_FLOWER) {
-                    switch (FlowerBlock__Type.byId(FlowerBlock__Group.RED, var7)) {
+                } else if (var9 == Blocks.RED_FLOWER) {
+                    switch (FlowerBlock__Type.byId(FlowerBlock__Group.RED, var8)) {
                         case POPPY:
                             var4 = FlowerPotBlock__Contents.POPPY;
                             break;
@@ -323,13 +315,13 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
                         default:
                             var4 = FlowerPotBlock__Contents.EMPTY;
                     }
-                } else if (var8 == Blocks.RED_MUSHROOM) {
+                } else if (var9 == Blocks.RED_MUSHROOM) {
                     var4 = FlowerPotBlock__Contents.MUSHROOM_RED;
-                } else if (var8 == Blocks.BROWN_MUSHROOM) {
+                } else if (var9 == Blocks.BROWN_MUSHROOM) {
                     var4 = FlowerPotBlock__Contents.MUSHROOM_BROWN;
-                } else if (var8 == Blocks.DEADBUSH) {
+                } else if (var9 == Blocks.DEADBUSH) {
                     var4 = FlowerPotBlock__Contents.DEAD_BUSH;
-                } else if (var8 == Blocks.CACTUS) {
+                } else if (var9 == Blocks.CACTUS) {
                     var4 = FlowerPotBlock__Contents.CACTUS;
                 }
             }

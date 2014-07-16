@@ -11,6 +11,8 @@ import net.minecraft.util.math.Direction;
 public interface BakedModel {
     List getQuads(Direction direction);
 
+    List getQuads();
+
     boolean useAmbientOcclusion();
 
     boolean isGui3d();

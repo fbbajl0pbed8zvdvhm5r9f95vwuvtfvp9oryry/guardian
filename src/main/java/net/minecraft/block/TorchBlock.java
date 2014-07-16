@@ -14,6 +14,7 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Direction__Axis;
 import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
@@ -24,14 +25,9 @@ public class TorchBlock extends Block {
 
     protected TorchBlock() {
         super(Material.DECORATION);
+        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.UP));
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(FACING, Direction.UP);
     }
 
     @Override
@@ -65,11 +61,12 @@ public class TorchBlock extends Block {
     @Override
     public boolean canBePlaced(World var1, BlockPos var2) {
         for (Direction var4 : FACING.values()) {
-            if (var4.getAxis().isHorizontal() && var1.isSolidBlockingCube(var2.offset(var4.getOpposite()), true)) {
+            Direction var5 = var4.getOpposite();
+            if (var4.getAxis().isHorizontal() && var1.isSolidBlockingCube(var2.offset(var5), true)) {
                 return true;
             }
 
-            if (var4.getAxis().isVertical() && this.canSitOnTop(var1, var2.offset(var4.getOpposite()))) {
+            if (var4.getAxis().isVertical() && this.canSitOnTop(var1, var2.offset(var5))) {
                 return true;
             }
         }
@@ -111,14 +108,16 @@ public class TorchBlock extends Block {
         }
 
         Direction var4 = (Direction)var3.get(FACING);
-        boolean var5 = false;
-        if (var4.getAxis().isHorizontal() && !var1.isSolidBlockingCube(var2.offset(var4.getOpposite()), true)) {
-            var5 = true;
-        } else if (var4.getAxis().isVertical() && !this.canSitOnTop(var1, var2.offset(var4.getOpposite()))) {
-            var5 = true;
+        Direction__Axis var5 = var4.getAxis();
+        Direction var6 = var4.getOpposite();
+        boolean var7 = false;
+        if (var5.isHorizontal() && !var1.isSolidBlockingCube(var2.offset(var6), true)) {
+            var7 = true;
+        } else if (var5.isVertical() && !this.canSitOnTop(var1, var2.offset(var6))) {
+            var7 = true;
         }
 
-        if (var5) {
+        if (var7) {
             this.dropItems(var1, var2, var3, 0);
             var1.removeBlock(var2);
             return true;
@@ -128,16 +127,16 @@ public class TorchBlock extends Block {
     }
 
     protected boolean canSurviveOrBreak(World var1, BlockPos var2, BlockState var3) {
-        if (!this.canBePlaced(var1, var2)) {
-            if (var1.getBlockState(var2).getBlock() == this) {
-                this.dropItems(var1, var2, var3, 0);
-                var1.removeBlock(var2);
-            }
-
-            return false;
-        } else {
+        if (this.canBePlaced(var1, var2)) {
             return true;
         }
+
+        if (var1.getBlockState(var2).getBlock() == this) {
+            this.dropItems(var1, var2, var3, 0);
+            var1.removeBlock(var2);
+        }
+
+        return false;
     }
 
     @Override
@@ -187,52 +186,56 @@ public class TorchBlock extends Block {
 
     @Override
     public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(FACING, getFacing(var1));
+        BlockState var2 = this.defaultState();
+        switch (var1) {
+            case 1:
+                var2 = var2.set(FACING, Direction.EAST);
+                break;
+            case 2:
+                var2 = var2.set(FACING, Direction.WEST);
+                break;
+            case 3:
+                var2 = var2.set(FACING, Direction.SOUTH);
+                break;
+            case 4:
+                var2 = var2.set(FACING, Direction.NORTH);
+                break;
+            case 5:
+            default:
+                var2 = var2.set(FACING, Direction.UP);
+        }
+
+        return var2;
     }
 
     @Override
     public int getMetadataFromState(BlockState var1) {
-        byte var2 = 0;
-        return var2 | getMetadata((Direction)var1.get(FACING));
+        int var2 = 0;
+        switch ((Direction)var1.get(FACING)) {
+            case EAST:
+                var2 |= 1;
+                break;
+            case WEST:
+                var2 |= 2;
+                break;
+            case SOUTH:
+                var2 |= 3;
+                break;
+            case NORTH:
+                var2 |= 4;
+                break;
+            case DOWN:
+            case UP:
+            default:
+                var2 |= 5;
+        }
+
+        return var2;
     }
 
     @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, FACING);
-    }
-
-    protected static Direction getFacing(int var0) {
-        switch (var0) {
-            case 1:
-                return Direction.EAST;
-            case 2:
-                return Direction.WEST;
-            case 3:
-                return Direction.SOUTH;
-            case 4:
-                return Direction.NORTH;
-            case 5:
-                return Direction.UP;
-            default:
-                return Direction.UP;
-        }
-    }
-
-    protected static int getMetadata(Direction var0) {
-        switch (var0) {
-            case NORTH:
-                return 4;
-            case SOUTH:
-                return 3;
-            case WEST:
-                return 2;
-            case EAST:
-                return 1;
-            case DOWN:
-            case UP:
-            default:
-                return 5;
-        }
     }
 }
 

@@ -16,8 +16,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class RedstoneTorchBlock extends TorchBlock {
-    private boolean lit;
     private static Map RECENT_TOGGLES = Maps.newHashMap();
+    private final boolean lit;
 
     private boolean shouldBurnOut(World var1, BlockPos var2, boolean var3) {
         if (!RECENT_TOGGLES.containsKey(var1)) {
@@ -124,8 +124,7 @@ public class RedstoneTorchBlock extends TorchBlock {
     @Override
     public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
         if (!this.tryBreak(var1, var2, var3)) {
-            boolean var5 = this.hasNeighborSignal(var1, var2, var3);
-            if (this.lit && var5 || !this.lit && !var5) {
+            if (this.lit == this.hasNeighborSignal(var1, var2, var3)) {
                 var1.scheduleTick(var2, this, this.getTickRate(var1));
             }
         }
@@ -150,18 +149,19 @@ public class RedstoneTorchBlock extends TorchBlock {
     @Override
     public void randomDisplayTick(World var1, BlockPos var2, BlockState var3, Random var4) {
         if (this.lit) {
-            Direction var5 = (Direction)var3.get(FACING);
-            double var6 = var2.getX() + 0.5F + (var4.nextFloat() - 0.5F) * 0.2;
-            double var8 = var2.getY() + 0.7F + (var4.nextFloat() - 0.5F) * 0.2;
-            double var10 = var2.getZ() + 0.5F + (var4.nextFloat() - 0.5F) * 0.2;
-            double var12 = 0.22F;
-            double var14 = 0.27F;
-            if (var5.getAxis().isHorizontal()) {
-                Direction var16 = var5.getOpposite();
-                var1.addParticle(ParticleType.REDSTONE, var6 + var14 * var16.getOffsetX(), var8 + var12, var10 + var14 * var16.getOffsetZ(), 0.0, 0.0, 0.0);
-            } else {
-                var1.addParticle(ParticleType.REDSTONE, var6, var8, var10, 0.0, 0.0, 0.0);
+            double var5 = var2.getX() + 0.5F + (var4.nextFloat() - 0.5F) * 0.2;
+            double var7 = var2.getY() + 0.7F + (var4.nextFloat() - 0.5F) * 0.2;
+            double var9 = var2.getZ() + 0.5F + (var4.nextFloat() - 0.5F) * 0.2;
+            Direction var11 = (Direction)var3.get(FACING);
+            if (var11.getAxis().isHorizontal()) {
+                Direction var12 = var11.getOpposite();
+                double var13 = 0.27F;
+                var5 += 0.27F * var12.getOffsetX();
+                var7 += 0.22F;
+                var9 += 0.27F * var12.getOffsetZ();
             }
+
+            var1.addParticle(ParticleType.REDSTONE, var5, var7, var9, 0.0, 0.0, 0.0);
         }
     }
 

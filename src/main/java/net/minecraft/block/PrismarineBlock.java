@@ -19,13 +19,8 @@ public class PrismarineBlock extends Block {
 
     public PrismarineBlock() {
         super(Material.STONE);
+        this.setDefaultState(this.stateDefinition.any().set(VARIANT, PrismarineBlock__Variant.ROUGH));
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(VARIANT, PrismarineBlock__Variant.ROUGH);
     }
 
     @Override

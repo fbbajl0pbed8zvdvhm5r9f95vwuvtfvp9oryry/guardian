@@ -30,6 +30,7 @@ public enum GameOptions__Option {
     SNOOPER_ENABLED("options.snooper", false, true),
     USE_FULLSCREEN("options.fullscreen", false, true),
     ENABLE_VSYNC("options.vsync", false, true),
+    USE_VBO("options.vbo", false, true),
     TOUCHSCREEN("options.touchscreen", false, true),
     CHAT_SCALE("options.chat.scale", true, false),
     CHAT_WIDTH("options.chat.width", true, false),
@@ -47,7 +48,8 @@ public enum GameOptions__Option {
     STREAM_CHAT_ENABLED("options.stream.chat.enabled", false, false),
     STREAM_CHAT_USER_FILTER("options.stream.chat.userFilter", false, false),
     STREAM_MIC_TOGGLE_BEHAVIOR("options.stream.micToggleBehavior", false, false),
-    BLOCK_ALTERNATIVES("options.blockAlternatives", false, true);
+    BLOCK_ALTERNATIVES("options.blockAlternatives", false, true),
+    REDUCED_DEBUG_INFO("options.reducedDebugInfo", false, true);
 
     private final boolean isFloat;
     private final boolean isBoolean;

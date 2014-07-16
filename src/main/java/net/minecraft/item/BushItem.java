@@ -4,7 +4,6 @@ import com.google.common.base.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.block.DoublePlantBlock;
 import net.minecraft.block.DoublePlantBlock__Variant;
 import net.minecraft.client.world.color.GrassColors;
 
@@ -16,8 +15,8 @@ public class BushItem extends VariantBlockItem {
     @Environment(EnvType.CLIENT)
     @Override
     public int getDisplayColor(ItemStack var1, int var2) {
-        int var3 = DoublePlantBlock.getVariant(var1.getMetadata());
-        return var3 != DoublePlantBlock__Variant.GRASS.getId() && var3 != DoublePlantBlock__Variant.FERN.getId()
+        DoublePlantBlock__Variant var3 = DoublePlantBlock__Variant.byId(var1.getMetadata());
+        return var3 != DoublePlantBlock__Variant.GRASS && var3 != DoublePlantBlock__Variant.FERN
             ? super.getDisplayColor(var1, var2)
             : GrassColors.getColor(0.5, 1.0);
     }

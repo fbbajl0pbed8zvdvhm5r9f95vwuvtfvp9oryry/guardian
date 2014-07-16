@@ -22,19 +22,12 @@ public class PumpkinBlock extends HorizontalFacingBlock {
     private BlockPattern snowGolemPattern;
     private BlockPattern ironGolemBodyPattern;
     private BlockPattern ironGolemPattern;
-    private final boolean lit;
 
-    protected PumpkinBlock(boolean var1) {
+    protected PumpkinBlock() {
         super(Material.PUMPKIN);
+        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH));
         this.setTicksRandomly(true);
-        this.lit = var1;
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(FACING, Direction.NORTH);
     }
 
     @Override
@@ -79,8 +72,7 @@ public class PumpkinBlock extends HorizontalFacingBlock {
         } else if ((var3 = this.getIronGolemPattern().find(var1, var2)) != null) {
             for (int var11 = 0; var11 < this.getIronGolemPattern().getHeight(); var11++) {
                 for (int var14 = 0; var14 < this.getIronGolemPattern().getWidth(); var14++) {
-                    BlockPointer var17 = var3.getBlock(var11, var14, 0);
-                    var1.setBlockState(var17.getPos(), Blocks.AIR.defaultState(), 2);
+                    var1.setBlockState(var3.getBlock(var11, var14, 0).getPos(), Blocks.AIR.defaultState(), 2);
                 }
             }
 
@@ -90,7 +82,7 @@ public class PumpkinBlock extends HorizontalFacingBlock {
             var15.setPositionAndAngles(var12.getX() + 0.5, var12.getY() + 0.05, var12.getZ() + 0.5, 0.0F, 0.0F);
             var1.addEntity(var15);
 
-            for (int var18 = 0; var18 < 120; var18++) {
+            for (int var17 = 0; var17 < 120; var17++) {
                 var1.addParticle(
                     ParticleType.SNOWBALL,
                     var12.getX() + var1.random.nextDouble(),
@@ -102,9 +94,9 @@ public class PumpkinBlock extends HorizontalFacingBlock {
                 );
             }
 
-            for (int var19 = 0; var19 < this.getIronGolemPattern().getHeight(); var19++) {
-                for (int var20 = 0; var20 < this.getIronGolemPattern().getWidth(); var20++) {
-                    BlockPointer var8 = var3.getBlock(var19, var20, 0);
+            for (int var18 = 0; var18 < this.getIronGolemPattern().getHeight(); var18++) {
+                for (int var19 = 0; var19 < this.getIronGolemPattern().getWidth(); var19++) {
+                    BlockPointer var8 = var3.getBlock(var18, var19, 0);
                     var1.onBlockChanged(var8.getPos(), Blocks.AIR);
                 }
             }

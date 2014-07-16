@@ -29,7 +29,7 @@ final class Bootstrap__76645586 extends DispenseItemBehavior {
         } else if (!var3.isClient) {
             var3.setBlockState(var5, var6.defaultState().set(SkullBlock.FACING, Direction.UP), 3);
             BlockEntity var7 = var3.getBlockEntity(var5);
-            if (var7 != null && var7 instanceof SkullBlockEntity) {
+            if (var7 instanceof SkullBlockEntity) {
                 if (var2.getMetadata() == 3) {
                     GameProfile var8 = null;
                     if (var2.hasNbt()) {

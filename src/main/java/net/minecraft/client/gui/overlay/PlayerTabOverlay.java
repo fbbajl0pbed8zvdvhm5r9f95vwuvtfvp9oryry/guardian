@@ -137,13 +137,13 @@ public class PlayerTabOverlay extends GuiElement {
 
                 if (var3 != null && var24.getGameMode() != WorldSettings__GameMode.SPECTATOR) {
                     int var26 = var22 + var6 + 1;
-                    int var27 = var22 + var13 - 12;
+                    int var27 = var26 + var12;
                     if (var27 - var26 > 5) {
                         this.renderDisplayScore(var3, var23, var24.getProfile().getName(), var26, var27);
                     }
                 }
 
-                this.renderPing(var13, var22, var23, var24);
+                this.renderPing(var13, var22 - (var11 ? 9 : 0), var23, var24);
             }
         }
 

@@ -7,6 +7,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.client.render.block.BlockLayer;
+import net.minecraft.client.world.color.BiomeColors;
 import net.minecraft.client.world.color.FoliageColors;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.CreativeModeTab;
@@ -37,9 +38,7 @@ public abstract class AbstractLeavesBlock extends TranslucentBlock {
     @Environment(EnvType.CLIENT)
     @Override
     public int getColor() {
-        double var1 = 0.5;
-        double var3 = 1.0;
-        return FoliageColors.get(var1, var3);
+        return FoliageColors.get(0.5, 1.0);
     }
 
     @Environment(EnvType.CLIENT)
@@ -51,21 +50,7 @@ public abstract class AbstractLeavesBlock extends TranslucentBlock {
     @Environment(EnvType.CLIENT)
     @Override
     public int getColor(WorldView var1, BlockPos var2, int var3) {
-        int var4 = 0;
-        int var5 = 0;
-        int var6 = 0;
-
-        for (int var7 = -1; var7 <= 1; var7++) {
-            for (int var8 = -1; var8 <= 1; var8++) {
-                BlockPos var9 = var2.add(var8, 0, var7);
-                int var10 = var1.getBiome(var9).getFoliageColor(var9);
-                var4 += (var10 & 0xFF0000) >> 16;
-                var5 += (var10 & 0xFF00) >> 8;
-                var6 += var10 & 0xFF;
-            }
-        }
-
-        return (var4 / 9 & 0xFF) << 16 | (var5 / 9 & 0xFF) << 8 | var6 / 9 & 0xFF;
+        return BiomeColors.getFoliageColor(var1, var2);
     }
 
     @Override

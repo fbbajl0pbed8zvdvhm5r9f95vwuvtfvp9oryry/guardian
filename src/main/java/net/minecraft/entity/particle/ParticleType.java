@@ -42,7 +42,7 @@ public enum ParticleType {
     SLIME("slime", 33, false),
     HEART("heart", 34, false),
     BARRIER("barrier", 35, false),
-    ITEM_CRACK("iconcrack_", 36, false, 1),
+    ITEM_CRACK("iconcrack_", 36, false, 2),
     BLOCK_CRACK("blockcrack_", 37, false, 1),
     BLOCK_DUST("blockdust_", 38, false, 1),
     WATER_DROP("droplet", 39, false),

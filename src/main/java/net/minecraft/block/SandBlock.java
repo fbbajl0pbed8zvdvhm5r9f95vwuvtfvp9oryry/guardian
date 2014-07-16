@@ -14,10 +14,8 @@ import net.minecraft.item.ItemStack;
 public class SandBlock extends FallingBlock {
     public static final EnumProperty VARIANT = EnumProperty.of("variant", SandBlock__Variant.class);
 
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(VARIANT, SandBlock__Variant.SAND);
+    public SandBlock() {
+        this.setDefaultState(this.stateDefinition.any().set(VARIANT, SandBlock__Variant.SAND));
     }
 
     @Override

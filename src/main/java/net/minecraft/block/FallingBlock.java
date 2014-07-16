@@ -42,22 +42,19 @@ public class FallingBlock extends Block {
             byte var3 = 32;
             if (fallImmediately || !var1.isAreaLoaded(var2.add(-var3, -var3, -var3), var2.add(var3, var3, var3))) {
                 var1.removeBlock(var2);
-                BlockPos var6 = var2.down();
+                BlockPos var5 = var2.down();
 
-                while (canFallThrough(var1, var6) && var6.getY() > 0) {
-                    var6 = var6.down();
+                while (canFallThrough(var1, var5) && var5.getY() > 0) {
+                    var5 = var5.down();
                 }
 
-                if (var6.getY() > 0) {
-                    var1.setBlock(var6.up(), this);
+                if (var5.getY() > 0) {
+                    var1.setBlock(var5.up(), this);
                 }
             } else if (!var1.isClient) {
-                BlockState var4 = var1.getBlockState(var2);
-                FallingBlockEntity var5 = new FallingBlockEntity(
-                    var1, var2.getX() + 0.5F, var2.getY(), var2.getZ() + 0.5F, this.getStateFromMetadata(var4.getBlock().getMetadataFromState(var4))
-                );
-                this.beforeStartFalling(var5);
-                var1.addEntity(var5);
+                FallingBlockEntity var4 = new FallingBlockEntity(var1, var2.getX() + 0.5F, var2.getY(), var2.getZ() + 0.5F, var1.getBlockState(var2));
+                this.beforeStartFalling(var4);
+                var1.addEntity(var4);
             }
         }
     }

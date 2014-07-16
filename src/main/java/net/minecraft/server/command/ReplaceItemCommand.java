@@ -102,6 +102,7 @@ public class ReplaceItemCommand extends AbstractCommand {
         }
 
         if (var3) {
+            var1.addResult(CommandResults__Type.AFFECTED_ITEMS, 0);
             BlockPos var18 = parseBlockPos(var1, var2, 1, false);
             World var11 = var1.getCommandSourceWorld();
             BlockEntity var12 = var11.getBlockEntity(var18);
@@ -115,6 +116,7 @@ public class ReplaceItemCommand extends AbstractCommand {
             }
         } else {
             Entity var19 = parseEntity(var1, var2[1]);
+            var1.addResult(CommandResults__Type.AFFECTED_ITEMS, 0);
             if (!var19.replaceItem(var5, var9)) {
                 throw new CommandException("commands.replaceitem.failed", var5, var7, var9 == null ? "Air" : var9.getDisplayName());
             }

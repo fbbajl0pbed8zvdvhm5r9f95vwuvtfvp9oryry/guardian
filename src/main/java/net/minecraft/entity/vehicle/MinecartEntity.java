@@ -308,6 +308,8 @@ public abstract class MinecartEntity extends Entity implements Nameable {
 
                 this.rider = null;
             }
+
+            this.checkWaterCollisions();
         }
     }
 
@@ -385,7 +387,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
 
         this.velocityX = var19 * var11 / var15;
         this.velocityZ = var19 * var13 / var15;
-        if (this.rider != null && this.rider instanceof LivingEntity) {
+        if (this.rider instanceof LivingEntity) {
             double var21 = ((LivingEntity)this.rider).forwardSpeed;
             if (var21 > 0.0) {
                 double var23 = -Math.sin(this.rider.yaw * (float) Math.PI / 180.0F);

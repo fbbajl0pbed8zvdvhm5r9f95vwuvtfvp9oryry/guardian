@@ -9,7 +9,6 @@ import net.fabricmc.api.EnvironmentInterface;
 import net.fabricmc.api.EnvironmentInterfaces;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.EndPortalBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.Entity;
@@ -506,7 +505,6 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon, M
     }
 
     private void createPortal(BlockPos var1) {
-        EndPortalBlock.forcePlace = true;
         byte var2 = 4;
         double var3 = 12.25;
         double var5 = 6.25;
@@ -543,7 +541,6 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon, M
         this.world.setBlock(var13.south(), Blocks.TORCH);
         this.world.setBlock(var1.up(3), Blocks.BEDROCK);
         this.world.setBlock(var1.up(4), Blocks.DRAGON_EGG);
-        EndPortalBlock.forcePlace = false;
     }
 
     @Override

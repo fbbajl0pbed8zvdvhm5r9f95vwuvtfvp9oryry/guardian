@@ -546,15 +546,23 @@ public class ServerWorld extends World implements BlockableEventLoop {
 
     @Override
     public void tickEntity(Entity var1, boolean var2) {
-        if (!this.server.shouldSpawnAnimals() && (var1 instanceof AnimalEntity || var1 instanceof WaterMobEntity)) {
+        if (!this.shouldSpawnAnimals() && (var1 instanceof AnimalEntity || var1 instanceof WaterMobEntity)) {
             var1.remove();
         }
 
-        if (!this.server.shouldSpawnNpcs() && var1 instanceof Npc) {
+        if (!this.shouldSpawnNpcs() && var1 instanceof Npc) {
             var1.remove();
         }
 
         super.tickEntity(var1, var2);
+    }
+
+    private boolean shouldSpawnNpcs() {
+        return this.server.shouldSpawnNpcs();
+    }
+
+    private boolean shouldSpawnAnimals() {
+        return this.server.shouldSpawnAnimals();
     }
 
     @Override
@@ -874,16 +882,22 @@ public class ServerWorld extends World implements BlockableEventLoop {
     public void addParticle(
         ParticleType var1, double var2, double var4, double var6, int var8, double var9, double var11, double var13, double var15, int... var17
     ) {
-        ParticleS2CPacket var18 = new ParticleS2CPacket(
-            var1, (float)var2, (float)var4, (float)var6, (float)var9, (float)var11, (float)var13, (float)var15, var8, var17
+        this.addParticle(var1, false, var2, var4, var6, var8, var9, var11, var13, var15, var17);
+    }
+
+    public void addParticle(
+        ParticleType var1, boolean var2, double var3, double var5, double var7, int var9, double var10, double var12, double var14, double var16, int... var18
+    ) {
+        ParticleS2CPacket var19 = new ParticleS2CPacket(
+            var1, var2, (float)var3, (float)var5, (float)var7, (float)var10, (float)var12, (float)var14, (float)var16, var9, var18
         );
 
-        for (int var19 = 0; var19 < this.players.size(); var19++) {
-            ServerPlayerEntity var20 = (ServerPlayerEntity)this.players.get(var19);
-            BlockPos var21 = var20.getCommandSourceBlockPos();
-            double var22 = var21.squaredDistanceTo(var2, var4, var6);
-            if (var22 <= 256.0) {
-                var20.networkHandler.sendPacket(var18);
+        for (int var20 = 0; var20 < this.players.size(); var20++) {
+            ServerPlayerEntity var21 = (ServerPlayerEntity)this.players.get(var20);
+            BlockPos var22 = var21.getCommandSourceBlockPos();
+            double var23 = var22.squaredDistanceTo(var3, var5, var7);
+            if (var23 <= 256.0 || var2 && var23 <= 65536.0) {
+                var21.networkHandler.sendPacket(var19);
             }
         }
     }

@@ -21,16 +21,10 @@ public class DirtBlock extends Block {
 
     protected DirtBlock() {
         super(Material.DIRT);
+        this.setDefaultState(this.stateDefinition.any().set(VARIANT, DirtBlock__Variant.DIRT).set(SNOWY, false));
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(VARIANT, DirtBlock__Variant.DIRT).set(SNOWY, false);
-    }
-
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
         if (var1.get(VARIANT) == DirtBlock__Variant.PODZOL) {

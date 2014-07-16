@@ -20,6 +20,7 @@ public class GameRules {
         this.add("showDeathMessages", "true");
         this.add("randomTickSpeed", "3");
         this.add("sendCommandFeedback", "true");
+        this.add("reducedDebugInfo", "false");
     }
 
     public void add(String var1, String var2) {

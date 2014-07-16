@@ -16,13 +16,8 @@ public class PlanksBlock extends Block {
 
     public PlanksBlock() {
         super(Material.WOOD);
+        this.setDefaultState(this.stateDefinition.any().set(VARIANT, PlanksBlock__Variant.OAK));
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(VARIANT, PlanksBlock__Variant.OAK);
     }
 
     @Override

@@ -45,8 +45,10 @@ public class RedstoneLampBlock extends Block {
 
     @Override
     public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        if (!var1.isClient && this.lit && !var1.hasNeighborSignal(var2)) {
-            var1.setBlockState(var2, Blocks.REDSTONE_LAMP.defaultState(), 2);
+        if (!var1.isClient) {
+            if (this.lit && !var1.hasNeighborSignal(var2)) {
+                var1.setBlockState(var2, Blocks.REDSTONE_LAMP.defaultState(), 2);
+            }
         }
     }
 

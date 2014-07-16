@@ -17,13 +17,8 @@ public class StoneBlock extends Block {
 
     public StoneBlock() {
         super(Material.STONE);
+        this.setDefaultState(this.stateDefinition.any().set(VARIANT, StoneBlock__Variant.STONE));
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(VARIANT, StoneBlock__Variant.STONE);
     }
 
     @Override

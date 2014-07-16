@@ -8,6 +8,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.exception.InvalidNumberException;
+import net.minecraft.server.command.source.CommandResults__Type;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 
@@ -34,6 +35,7 @@ public class EnchantCommand extends AbstractCommand {
         }
 
         ServerPlayerEntity var3 = parsePlayer(var1, var2[0]);
+        var1.addResult(CommandResults__Type.AFFECTED_ITEMS, 0);
 
         int var4;
         try {
@@ -85,6 +87,7 @@ public class EnchantCommand extends AbstractCommand {
 
         var13.addEnchantment(var7, var5);
         sendSuccess(var1, this, "commands.enchant.success");
+        var1.addResult(CommandResults__Type.AFFECTED_ITEMS, 1);
     }
 
     @Override
