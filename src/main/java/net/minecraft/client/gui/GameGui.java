@@ -3,6 +3,7 @@ package net.minecraft.client.gui;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import java.awt.Color;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -423,8 +424,8 @@ public class GameGui extends GuiElement {
     private void renderScoreboardObjective(ScoreboardObjective var1, Window var2) {
         Scoreboard var3 = var1.getScoreboard();
         Collection var4 = var3.getScores(var1);
-        Iterable var5 = Iterables.filter(var4, new GameGui__92330985(this));
-        if (var4.size() > 15) {
+        ArrayList var5 = Lists.newArrayList(Iterables.filter(var4, new GameGui__92330985(this)));
+        if (var5.size() > 15) {
             var4 = Lists.newArrayList(Iterables.skip(var5, var4.size() - 15));
         }
 

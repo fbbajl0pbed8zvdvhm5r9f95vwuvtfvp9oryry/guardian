@@ -260,6 +260,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     private final MinecraftSessionService sessionService;
     private SkinManager skinManager;
     private final Queue tasks = Queues.newArrayDeque();
+    private long f_10473752 = 0L;
     private final Thread thread = Thread.currentThread();
     private ModelManager modelManager;
     private BlockRenderDispatcher blockRenderer;
@@ -475,7 +476,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 14w29a");
+        Display.setTitle("Minecraft 14w29b");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -1895,6 +1896,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         var1.getSystemDetails().add("LWJGL", new Minecraft__88313426(this));
         var1.getSystemDetails().add("OpenGL", new Minecraft__30387532(this));
         var1.getSystemDetails().add("GL Caps", new Minecraft__84885419(this));
+        var1.getSystemDetails().add("Using VBOs", new Minecraft__51136794(this));
         var1.getSystemDetails().add("Is Modded", new Minecraft__40298869(this));
         var1.getSystemDetails().add("Type", new Minecraft__89336762(this));
         var1.getSystemDetails().add("Resource Packs", new Minecraft__06710648(this));
@@ -2271,6 +2273,10 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     public ItemInHandRenderer getItemInHandRenderer() {
         return this.itemInHandRenderer;
+    }
+
+    public static int getCurrentFps() {
+        return currentFps;
     }
 }
 

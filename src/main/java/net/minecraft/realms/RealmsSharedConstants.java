@@ -7,6 +7,6 @@ import net.fabricmc.api.Environment;
 public class RealmsSharedConstants {
     public static int f_91242517 = 29;
     public static int f_24381520 = 20;
-    public static String MC_VERSION = "14w29a";
+    public static String MC_VERSION = "14w29b";
 }
 

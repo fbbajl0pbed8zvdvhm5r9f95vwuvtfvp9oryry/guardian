@@ -1803,5 +1803,9 @@ public abstract class Entity implements CommandSource {
     public CommandResults getCommandResults() {
         return this.commandResults;
     }
+
+    public void copyCommandResults(Entity var1) {
+        this.commandResults.copy(var1.getCommandResults());
+    }
 }
 

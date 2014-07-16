@@ -1,10 +1,8 @@
 package net.minecraft.client.render.world;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Sets;
 import java.nio.FloatBuffer;
-import java.util.HashSet;
-import java.util.List;
+import java.util.ArrayList;
 import java.util.concurrent.locks.ReentrantLock;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -14,7 +12,6 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.block.BlockLayer;
-import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
@@ -33,6 +30,7 @@ import net.minecraft.world.World;
 public class RenderChunk {
     private BufferBuilder__State transparencyState;
     private World world;
+    private final WorldRenderer renderer;
     private int glList = -1;
     public static int updateCounter;
     private BlockPos origin;
@@ -40,31 +38,25 @@ public class RenderChunk {
     private BlockPos size;
     private BlockPos center;
     private boolean visible = true;
-    private boolean[] empty = new boolean[BlockLayer.values().length];
-    private boolean[] layers = new boolean[BlockLayer.values().length];
-    private boolean empty = false;
+    private CompiledChunk compiled = CompiledChunk.UNCOMPILED;
+    private final ReentrantLock taskLock = new ReentrantLock();
+    private final ReentrantLock compileLock = new ReentrantLock();
+    private ChunkCompileTask pendingTask = null;
     private boolean dirty = true;
     private Box bounds;
-    private ReentrantLock lock = new ReentrantLock();
-    private boolean occlusionVisible = false;
-    private int index;
-    private boolean compiled;
-    private List renderableBlockEntities = Lists.newArrayList();
-    private List blockEntitiesToBeRendered;
-    private BlockRenderDispatcher blockRenderDispatcher;
+    private final int index;
     private ChunkBoundsRenderer boundsRenderer;
-    private VertexBuffer[] buffers = new VertexBuffer[BlockLayer.values().length];
-    private FloatBuffer matrix = MemoryTracker.createFloatBuffer(16);
+    private final VertexBuffer[] buffers = new VertexBuffer[BlockLayer.values().length];
+    private final FloatBuffer matrix = MemoryTracker.createFloatBuffer(16);
     private OcclusionData occlusion;
 
-    public RenderChunk(World var1, List var2, BlockPos var3, int var4, int var5) {
+    public RenderChunk(World var1, WorldRenderer var2, BlockPos var3, int var4, int var5) {
         this.world = var1;
+        this.renderer = var2;
         this.transparencyState = null;
-        this.blockEntitiesToBeRendered = var2;
         this.glList = var4;
         this.index = var5;
         this.setOrigin(var3);
-        this.blockRenderDispatcher = Minecraft.getInstance().getBlockRenderDispatcher();
         if (GLX.useVbo()) {
             for (int var6 = 0; var6 < BlockLayer.values().length; var6++) {
                 this.buffers[var6] = new VertexBuffer(DefaultVertexFormat.BLOCK);
@@ -97,91 +89,136 @@ public class RenderChunk {
         }
     }
 
-    public void compile(float var1, float var2, float var3, ChunkBufferBuilders var4) {
-        if (this.dirty) {
-            this.dirty = false;
-            boolean var5 = true;
-            BlockPos var6 = this.origin.add(15, 15, 15);
-            RenderChunkRegion var7 = new RenderChunkRegion(this.world, this.origin.add(-1, -1, -1), var6.add(1, 1, 1), 1);
-            HashSet var8 = Sets.newHashSet();
-            var8.addAll(this.renderableBlockEntities);
-            this.renderableBlockEntities.clear();
-
-            for (int var9 = 0; var9 < BlockLayer.values().length; var9++) {
-                this.empty[var9] = true;
-            }
-
-            this.empty = true;
-            ChunkOcclusionGraph var18 = new ChunkOcclusionGraph();
-            if (!var7.isEmpty()) {
-                updateCounter++;
-                this.transparencyState = null;
-                boolean[] var10 = new boolean[BlockLayer.values().length];
-
-                for (int var11 = 0; var11 < BlockLayer.values().length; var11++) {
-                    this.layers[var11] = false;
-                    var10[var11] = false;
-                }
-
-                for (BlockPos__Mutable var12 : BlockPos.iterateRegionMutable(this.origin, var6)) {
-                    BlockState var13 = var7.getBlockState(var12);
-                    Block var14 = var13.getBlock();
-                    if (var14.isSolidRender()) {
-                        var18.close(var12);
-                    }
-
-                    if (var14.hasBlockEntity()) {
-                        BlockEntity var15 = var7.getBlockEntity(new BlockPos(var12));
-                        if (BlockEntityRenderDispatcher.INSTANCE.hasRenderer(var15)) {
-                            this.renderableBlockEntities.add(var15);
-                        }
-                    }
-
-                    BlockLayer var23 = var14.getRenderLayer();
-                    int var16 = var23.ordinal();
-                    if (var14.getRenderType() != -1) {
-                        BufferBuilder var17 = var4.get(var16);
-                        if (!this.layers[var16]) {
-                            this.layers[var16] = true;
-                            this.beginLayer(var17);
-                        }
-
-                        var10[var16] |= this.blockRenderDispatcher.render(var13, var12, var7, var17);
-                    }
-                }
-
-                for (int var21 = 0; var21 < BlockLayer.values().length; var21++) {
-                    if (var10[var21]) {
-                        this.empty[var21] = false;
-                        this.empty = false;
-                    }
-
-                    if (this.layers[var21]) {
-                        BlockLayer var22 = BlockLayer.values()[var21];
-                        this.endLayer(var22, var1, var2, var3, var4.get(var21));
-                    }
-                }
-            }
-
-            this.occlusion = var18.resolve();
-            HashSet var19 = Sets.newHashSet();
-            var19.addAll(this.renderableBlockEntities);
-            var19.removeAll(var8);
-            this.blockEntitiesToBeRendered.addAll(var19);
-            var8.removeAll(this.renderableBlockEntities);
-            this.blockEntitiesToBeRendered.removeAll(var8);
-            this.compiled = true;
+    public void rebuildTranslucent(float var1, float var2, float var3, ChunkCompileTask var4) {
+        CompiledChunk var5 = var4.getCompiledChunk();
+        if (this.transparencyState != null && !var5.hasBlock(BlockLayer.TRANSLUCENT)) {
+            this.beginLayer(var4.getBuffers().get(BlockLayer.TRANSLUCENT), this.origin);
+            var4.getBuffers().get(BlockLayer.TRANSLUCENT).setState(this.transparencyState);
+            this.endLayer(BlockLayer.TRANSLUCENT, var1, var2, var3, var4.getBuffers().get(BlockLayer.TRANSLUCENT), var5);
         }
     }
 
-    private void beginLayer(BufferBuilder var1) {
-        var1.begin(7);
-        var1.format(DefaultVertexFormat.BLOCK);
-        var1.offset(-this.origin.getX(), -this.origin.getY(), -this.origin.getZ());
+    public void compile(float var1, float var2, float var3, ChunkCompileTask var4) {
+        CompiledChunk var5 = new CompiledChunk();
+        boolean var6 = true;
+        BlockPos var7 = this.origin;
+        BlockPos var8 = var7.add(15, 15, 15);
+        var4.getLock().lock();
+
+        RenderChunkRegion var9;
+        try {
+            if (var4.getStatus() != ChunkCompileTask__Status.COMPILING) {
+                return;
+            }
+
+            var9 = new RenderChunkRegion(this.world, var7.add(-1, -1, -1), var8.add(1, 1, 1), 1);
+            var4.setCompiledChunk(var5);
+        } finally {
+            var4.getLock().unlock();
+        }
+
+        ChunkOcclusionGraph var10 = new ChunkOcclusionGraph();
+        if (!var9.isEmpty()) {
+            updateCounter++;
+            this.transparencyState = null;
+
+            for (BlockPos__Mutable var12 : BlockPos.iterateRegionMutable(var7, var8)) {
+                BlockState var13 = var9.getBlockState(var12);
+                Block var14 = var13.getBlock();
+                if (var14.isSolidRender()) {
+                    var10.close(var12);
+                }
+
+                if (var14.hasBlockEntity()) {
+                    BlockEntity var15 = var9.getBlockEntity(new BlockPos(var12));
+                    if (var15 != null && BlockEntityRenderDispatcher.INSTANCE.hasRenderer(var15)) {
+                        var5.addRenderableBlockEntity(var15);
+                    }
+                }
+
+                BlockLayer var24 = var14.getRenderLayer();
+                int var16 = var24.ordinal();
+                if (var14.getRenderType() != -1) {
+                    BufferBuilder var17 = var4.getBuffers().get(var16);
+                    if (!var5.hasLayer(var24)) {
+                        var5.setLayer(var24);
+                        this.beginLayer(var17, var7);
+                    }
+
+                    if (Minecraft.getInstance().getBlockRenderDispatcher().render(var13, var12, var9, var17)) {
+                        var5.setBlock(var24);
+                    }
+                }
+            }
+
+            for (BlockLayer var23 : BlockLayer.values()) {
+                if (var5.hasLayer(var23)) {
+                    this.endLayer(var23, var1, var2, var3, var4.getBuffers().get(var23), var5);
+                }
+            }
+        }
+
+        this.occlusion = var10.resolve();
     }
 
-    private void endLayer(BlockLayer var1, float var2, float var3, float var4, BufferBuilder var5) {
-        if (var1 == BlockLayer.TRANSLUCENT && !this.empty[var1.ordinal()]) {
+    protected void cancelCompile() {
+        this.taskLock.lock();
+
+        try {
+            if (this.pendingTask != null && this.pendingTask.getStatus() != ChunkCompileTask__Status.DONE) {
+                this.pendingTask.cancel();
+                this.pendingTask = null;
+            }
+        } finally {
+            this.taskLock.unlock();
+        }
+    }
+
+    public ReentrantLock getTaskLock() {
+        return this.taskLock;
+    }
+
+    public ChunkCompileTask startCompile() {
+        this.taskLock.lock();
+
+        try {
+            this.cancelCompile();
+            this.pendingTask = new ChunkCompileTask(this, ChunkCompileTask__Type.REBUILD_CHUNK);
+            return this.pendingTask;
+        } finally {
+            this.taskLock.unlock();
+        }
+    }
+
+    public ChunkCompileTask startResortTransparency() {
+        this.taskLock.lock();
+
+        try {
+            if (this.pendingTask != null && this.pendingTask.getStatus() == ChunkCompileTask__Status.PENDING) {
+                return null;
+            }
+
+            if (this.pendingTask != null && this.pendingTask.getStatus() != ChunkCompileTask__Status.DONE) {
+                this.pendingTask.cancel();
+                this.pendingTask = null;
+            }
+
+            this.pendingTask = new ChunkCompileTask(this, ChunkCompileTask__Type.RESORT_TRANSPARENCY);
+            this.pendingTask.setCompiledChunk(this.compiled);
+            return this.pendingTask;
+        } finally {
+            this.taskLock.unlock();
+        }
+    }
+
+    private void beginLayer(BufferBuilder var1, BlockPos var2) {
+        var1.begin(7);
+        var1.format(DefaultVertexFormat.BLOCK);
+        var1.offset(-var2.getX(), -var2.getY(), -var2.getZ());
+    }
+
+    private void endLayer(BlockLayer var1, float var2, float var3, float var4, BufferBuilder var5, CompiledChunk var6) {
+        if (var1 == BlockLayer.TRANSLUCENT && !var6.hasBlock(var1)) {
             this.transparencyState = var5.buildState(var2, var3, var4);
         }
 
@@ -204,11 +241,25 @@ public class RenderChunk {
         GlStateManager.multMatrix(this.matrix);
     }
 
-    public void rebuildTranslucent(float var1, float var2, float var3, BufferBuilder var4) {
-        if (this.transparencyState != null && !this.empty[BlockLayer.TRANSLUCENT.ordinal()]) {
-            this.beginLayer(var4);
-            var4.setState(this.transparencyState);
-            this.endLayer(BlockLayer.TRANSLUCENT, var1, var2, var3, var4);
+    public CompiledChunk getCompiledChunk() {
+        return this.compiled;
+    }
+
+    public void setCompiledChunk(CompiledChunk var1) {
+        this.compileLock.lock();
+
+        try {
+            CompiledChunk var2 = this.compiled;
+            ArrayList var3 = Lists.newArrayList();
+            ArrayList var4 = Lists.newArrayList();
+            var3.addAll(var1.getRenderableBlockEntities());
+            var3.removeAll(var2.getRenderableBlockEntities());
+            var4.addAll(var2.getRenderableBlockEntities());
+            var4.removeAll(var1.getRenderableBlockEntities());
+            this.renderer.updateBlockEntitiesToBeRendered(var4, var3);
+            this.compiled = var1;
+        } finally {
+            this.compileLock.unlock();
         }
     }
 
@@ -227,12 +278,9 @@ public class RenderChunk {
     }
 
     public void reset() {
-        for (int var1 = 0; var1 < BlockLayer.values().length; var1++) {
-            this.empty[var1] = true;
-        }
-
+        this.cancelCompile();
+        this.compiled = CompiledChunk.UNCOMPILED;
         this.visible = false;
-        this.compiled = false;
         this.transparencyState = null;
     }
 
@@ -247,12 +295,8 @@ public class RenderChunk {
         }
     }
 
-    public int getGlList(int var1) {
-        if (!this.visible) {
-            return -1;
-        } else {
-            return !this.empty[var1] ? this.glList + var1 : -1;
-        }
+    public int getGlList(BlockLayer var1, CompiledChunk var2) {
+        return this.visible && !var2.hasBlock(var1) ? this.glList + var1.ordinal() : -1;
     }
 
     public void cull(Culler var1) {
@@ -260,19 +304,7 @@ public class RenderChunk {
     }
 
     public boolean isEmpty() {
-        return this.compiled && this.empty;
-    }
-
-    public boolean hasBlocks(BlockLayer var1) {
-        return this.empty[var1.ordinal()];
-    }
-
-    public boolean hasLayer(BlockLayer var1) {
-        return this.layers[var1.ordinal()];
-    }
-
-    public BlockPos getOrigin() {
-        return this.origin;
+        return this.compiled != CompiledChunk.UNCOMPILED && this.compiled.isEmpty();
     }
 
     public BlockPos getCenter() {

@@ -103,5 +103,11 @@ public class CommandResults {
             }
         }
     }
+
+    public void copy(CommandResults var1) {
+        for (CommandResults__Type var5 : CommandResults__Type.values()) {
+            updateSourceAndObjective(this, var5, var1.lastSourceByType[var5.getId()], var1.lastObjectiveByType[var5.getId()]);
+        }
+    }
 }
 
