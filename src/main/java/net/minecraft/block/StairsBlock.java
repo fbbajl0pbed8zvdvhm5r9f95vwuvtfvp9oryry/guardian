@@ -34,14 +34,11 @@ public class StairsBlock extends Block {
     private boolean isCorner;
     private int stairType;
 
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(FACING, Direction.NORTH).set(HALF, StairsBlock__Half.BOTTOM).set(SHAPE, StairsBlock__Shape.STRAIGHT);
-    }
-
     protected StairsBlock(BlockState var1) {
         super(var1.getBlock().material);
+        this.setDefaultState(
+            this.stateDefinition.any().set(FACING, Direction.NORTH).set(HALF, StairsBlock__Half.BOTTOM).set(SHAPE, StairsBlock__Shape.STRAIGHT)
+        );
         this.baseBlock = var1.getBlock();
         this.baseState = var1;
         this.setStrength(this.baseBlock.miningTime);
@@ -95,7 +92,6 @@ public class StairsBlock extends Block {
         return isStair(var4) && var3.get(HALF) == var2.get(HALF) && var3.get(FACING) == var2.get(FACING);
     }
 
-    @Environment(EnvType.CLIENT)
     public int getMetadataForOuterStair(WorldView var1, BlockPos var2) {
         BlockState var3 = var1.getBlockState(var2);
         Direction var4 = (Direction)var3.get(FACING);
@@ -158,7 +154,6 @@ public class StairsBlock extends Block {
         return 0;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getMetadataForInnerStair(WorldView var1, BlockPos var2) {
         BlockState var3 = var1.getBlockState(var2);
         Direction var4 = (Direction)var3.get(FACING);
@@ -401,11 +396,6 @@ public class StairsBlock extends Block {
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
     }
 
-    @Override
-    public void startMining(World var1, BlockPos var2, PlayerEntity var3) {
-        this.baseBlock.startMining(var1, var2, var3);
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void randomDisplayTick(World var1, BlockPos var2, BlockState var3, Random var4) {
@@ -413,13 +403,13 @@ public class StairsBlock extends Block {
     }
 
     @Override
-    public void onBroken(World var1, BlockPos var2, BlockState var3) {
-        this.baseBlock.onBroken(var1, var2, var3);
+    public void startMining(World var1, BlockPos var2, PlayerEntity var3) {
+        this.baseBlock.startMining(var1, var2, var3);
     }
 
     @Override
-    public float getBlastResistance(Entity var1) {
-        return this.baseBlock.getBlastResistance(var1);
+    public void onBroken(World var1, BlockPos var2, BlockState var3) {
+        this.baseBlock.onBroken(var1, var2, var3);
     }
 
     @Environment(EnvType.CLIENT)
@@ -428,10 +418,9 @@ public class StairsBlock extends Block {
         return this.baseBlock.getLightColor(var1, var2);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public BlockLayer getRenderLayer() {
-        return this.baseBlock.getRenderLayer();
+    public float getBlastResistance(Entity var1) {
+        return this.baseBlock.getBlastResistance(var1);
     }
 
     @Override
@@ -439,15 +428,21 @@ public class StairsBlock extends Block {
         return this.baseBlock.getTickRate(var1);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public Vec3d applyMaterialDrag(World var1, BlockPos var2, Entity var3, Vec3d var4) {
-        return this.baseBlock.applyMaterialDrag(var1, var2, var3, var4);
+    public BlockLayer getRenderLayer() {
+        return this.baseBlock.getRenderLayer();
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public Box getOutlineShape(World var1, BlockPos var2) {
         return this.baseBlock.getOutlineShape(var1, var2);
+    }
+
+    @Override
+    public Vec3d applyMaterialDrag(World var1, BlockPos var2, Entity var3, Vec3d var4) {
+        return this.baseBlock.applyMaterialDrag(var1, var2, var3, var4);
     }
 
     @Override
@@ -553,21 +548,7 @@ public class StairsBlock extends Block {
     @Override
     public BlockState getStateFromMetadata(int var1) {
         BlockState var2 = this.defaultState().set(HALF, (var1 & 4) > 0 ? StairsBlock__Half.TOP : StairsBlock__Half.BOTTOM);
-        switch (var1 & 3) {
-            case 0:
-                var2 = var2.set(FACING, Direction.EAST);
-                break;
-            case 1:
-                var2 = var2.set(FACING, Direction.WEST);
-                break;
-            case 2:
-                var2 = var2.set(FACING, Direction.SOUTH);
-                break;
-            case 3:
-                var2 = var2.set(FACING, Direction.NORTH);
-        }
-
-        return var2;
+        return var2.set(FACING, Direction.byId(5 - (var1 & 3)));
     }
 
     @Override
@@ -577,24 +558,9 @@ public class StairsBlock extends Block {
             var2 |= 4;
         }
 
-        switch ((Direction)var1.get(FACING)) {
-            case NORTH:
-                var2 |= 3;
-                break;
-            case SOUTH:
-                var2 |= 2;
-                break;
-            case WEST:
-                var2 |= 1;
-                break;
-            case EAST:
-                var2 |= 0;
-        }
-
-        return var2;
+        return var2 | 5 - ((Direction)var1.get(FACING)).getId();
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
         if (this.isInnerStair(var2, var3)) {

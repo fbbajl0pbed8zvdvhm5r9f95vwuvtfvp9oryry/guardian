@@ -4,7 +4,9 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.entity.layer.EntityRenderLayer;
 import net.minecraft.client.render.entity.layer.ItemInHandLayer;
+import net.minecraft.client.render.entity.layer.WornSkullLayer;
 import net.minecraft.client.render.entity.layer.ZombieVillagerArmorLayer;
 import net.minecraft.client.render.model.entity.HumanoidModel;
 import net.minecraft.client.render.model.entity.ZombieModel;
@@ -16,18 +18,26 @@ import net.minecraft.resource.Identifier;
 public class ZombieRenderer extends UndeadMobRenderer {
     private static final Identifier ZOMBIE_LOCATION = new Identifier("textures/entity/zombie/zombie.png");
     private static final Identifier ZOMBIE_VILLAGER_LOCATION = new Identifier("textures/entity/zombie/zombie_villager.png");
-    private final HumanoidModel zombieModel = this.model;
-    private final ZombieVillagerModel zombieVillagerModel = new ZombieVillagerModel();
+    private final HumanoidModel zombieModel;
+    private final ZombieVillagerModel zombieVillagerModel;
     private final List zombieVillagerModel2;
     private final List zombieVillagerModel3;
 
     public ZombieRenderer(EntityRenderDispatcher var1) {
         super(var1, new ZombieModel(), 0.5F, 1.0F);
+        EntityRenderLayer var2 = (EntityRenderLayer)this.layers.get(0);
+        this.zombieModel = this.model;
+        this.zombieVillagerModel = new ZombieVillagerModel();
         this.addLayer(new ItemInHandLayer(this));
-        ZombieRenderer__6609267 var2 = new ZombieRenderer__6609267(this, this);
-        this.addLayer(var2);
+        ZombieRenderer__6609267 var3 = new ZombieRenderer__6609267(this, this);
+        this.addLayer(var3);
         this.zombieVillagerModel3 = Lists.newArrayList(this.layers);
-        this.removeLayer(var2);
+        if (var2 instanceof WornSkullLayer) {
+            this.removeLayer(var2);
+            this.addLayer(new WornSkullLayer(this.zombieVillagerModel.head));
+        }
+
+        this.removeLayer(var3);
         this.addLayer(new ZombieVillagerArmorLayer(this));
         this.zombieVillagerModel2 = Lists.newArrayList(this.layers);
     }

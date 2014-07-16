@@ -60,7 +60,7 @@ public class PineTreeFeature extends AbstractTreeFeature {
                             if (Math.abs(var13) != var19 || Math.abs(var15) != var19 || var19 <= 0) {
                                 BlockPos var16 = new BlockPos(var22, var20, var14);
                                 if (!var1.getBlockState(var16).getBlock().isOpaque()) {
-                                    this.setBlockWithMetadata(var1, var16, Blocks.LEAVES, 1);
+                                    this.setBlockWithMetadata(var1, var16, Blocks.LEAVES, PlanksBlock__Variant.SPRUCE.getId());
                                 }
                             }
                         }

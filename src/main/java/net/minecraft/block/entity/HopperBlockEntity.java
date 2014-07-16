@@ -444,7 +444,7 @@ public class HopperBlockEntity extends InventoryBlockEntity implements Hopper, T
         int var10 = MathHelper.floor(var5);
         BlockPos var11 = new BlockPos(var8, var9, var10);
         BlockEntity var12 = var0.getBlockEntity(new BlockPos(var8, var9, var10));
-        if (var12 != null && var12 instanceof Inventory) {
+        if (var12 instanceof Inventory) {
             var7 = (Inventory)var12;
             if (var7 instanceof ChestBlockEntity) {
                 Block var13 = var0.getBlockState(new BlockPos(var8, var9, var10)).getBlock();

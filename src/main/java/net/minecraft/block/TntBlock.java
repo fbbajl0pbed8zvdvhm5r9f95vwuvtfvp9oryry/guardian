@@ -21,13 +21,8 @@ public class TntBlock extends Block {
 
     public TntBlock() {
         super(Material.TNT);
+        this.setDefaultState(this.stateDefinition.any().set(EXPLODE, false));
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(EXPLODE, false);
     }
 
     @Override
@@ -85,7 +80,7 @@ public class TntBlock extends Block {
 
     @Override
     public void onEntityCollision(World var1, BlockPos var2, BlockState var3, Entity var4) {
-        if (var4 instanceof ArrowEntity && !var1.isClient) {
+        if (!var1.isClient && var4 instanceof ArrowEntity) {
             ArrowEntity var5 = (ArrowEntity)var4;
             if (var5.isOnFire()) {
                 this.ignite(var1, var2, var1.getBlockState(var2).set(EXPLODE, true), var5.shooter instanceof LivingEntity ? (LivingEntity)var5.shooter : null);

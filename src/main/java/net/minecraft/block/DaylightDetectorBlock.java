@@ -19,14 +19,9 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
 
     public DaylightDetectorBlock() {
         super(Material.WOOD);
+        this.setDefaultState(this.stateDefinition.any().set(POWER, 0));
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.375F, 1.0F);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(POWER, 0);
     }
 
     @Override

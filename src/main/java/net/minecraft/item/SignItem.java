@@ -3,6 +3,7 @@ package net.minecraft.item;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.StandingSignBlock;
 import net.minecraft.block.WallSignBlock;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
@@ -47,9 +48,9 @@ public class SignItem extends Item {
         }
 
         var1.size--;
-        SignBlockEntity var11 = (SignBlockEntity)var3.getBlockEntity(var4);
-        if (var11 != null && !BlockItem.setBlockNbt(var3, var4, var1)) {
-            var2.openSignEditor(var11);
+        BlockEntity var11 = var3.getBlockEntity(var4);
+        if (var11 instanceof SignBlockEntity && !BlockItem.setBlockNbt(var3, var4, var1)) {
+            var2.openSignEditor((SignBlockEntity)var11);
         }
 
         return true;

@@ -265,6 +265,8 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     private BlockRenderDispatcher blockRenderer;
     volatile boolean running = true;
     public String fpsDebugInfo = "";
+    public boolean f_1395113 = false;
+    public boolean f_0060232 = false;
     long timeAtLastSecond = getTime();
     int fpsCounter;
     long timeAfterLastTick = -1L;
@@ -473,7 +475,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 14w28b");
+        Display.setTitle("Minecraft 14w29a");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -1192,6 +1194,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     public void toggleFullscreen() {
         try {
             this.fullscreen = !this.fullscreen;
+            this.options.fullscreen = this.fullscreen;
             if (this.fullscreen) {
                 this.updateDisplayMode();
                 this.width = Display.getDisplayMode().getWidth();
@@ -1399,6 +1402,12 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
                         if (Keyboard.getEventKey() == 31 && Keyboard.isKeyDown(61)) {
                             this.reloadResources();
+                        }
+
+                        if (Keyboard.getEventKey() == 17 && Keyboard.isKeyDown(61)) {
+                        }
+
+                        if (Keyboard.getEventKey() == 18 && Keyboard.isKeyDown(61)) {
                         }
 
                         if (Keyboard.getEventKey() == 20 && Keyboard.isKeyDown(61)) {
@@ -1655,7 +1664,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress var11 = this.server.getConnection().bindLocal();
         Connection var12 = Connection.connectLocal(var11);
         var12.setListener(new ClientLoginNetworkHandler(var12, this, null));
-        var12.send(new HandshakeC2SPacket(28, var11.toString(), 0, NetworkProtocol.LOGIN));
+        var12.send(new HandshakeC2SPacket(29, var11.toString(), 0, NetworkProtocol.LOGIN));
         var12.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = var12;
     }
@@ -1754,6 +1763,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.player.input = new KeyboardInput(this.options);
         this.player.setNetworkId(var2);
         this.interactionManager.adjustPlayer(this.player);
+        this.player.setReducedDebugInfo(var4.hasReducedDebugInfo());
         if (this.screen instanceof DeathScreen) {
             this.openScreen(null);
         }

@@ -27,16 +27,20 @@ public class WallBlock extends Block {
 
     public WallBlock(Block var1) {
         super(var1.material);
+        this.setDefaultState(
+            this.stateDefinition
+                .any()
+                .set(UP, false)
+                .set(NORTH, false)
+                .set(EAST, false)
+                .set(SOUTH, false)
+                .set(WEST, false)
+                .set(VARIANT, WallBlock__Variant.NORMAL)
+        );
         this.setStrength(var1.miningTime);
         this.setBlastResistance(var1.blastResistance / 3.0F);
         this.setSounds(var1.sounds);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(UP, false).set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false).set(VARIANT, WallBlock__Variant.NORMAL);
     }
 
     @Override
@@ -142,18 +146,17 @@ public class WallBlock extends Block {
     }
 
     @Override
-    protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, UP, NORTH, EAST, WEST, SOUTH, VARIANT);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
     public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
         return var1.set(UP, !var2.isAir(var3.up()))
             .set(NORTH, this.shouldConnectTo(var2, var3.north()))
             .set(EAST, this.shouldConnectTo(var2, var3.east()))
             .set(SOUTH, this.shouldConnectTo(var2, var3.south()))
             .set(WEST, this.shouldConnectTo(var2, var3.west()));
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, UP, NORTH, EAST, WEST, SOUTH, VARIANT);
     }
 }
 

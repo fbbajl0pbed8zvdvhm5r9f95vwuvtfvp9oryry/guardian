@@ -18,13 +18,8 @@ public class StainedGlassPaneBlock extends PaneBlock {
 
     public StainedGlassPaneBlock() {
         super(Material.GLASS, false);
+        this.setDefaultState(this.stateDefinition.any().set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false).set(COLOR, DyeColor.WHITE));
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false).set(COLOR, DyeColor.WHITE);
     }
 
     @Override

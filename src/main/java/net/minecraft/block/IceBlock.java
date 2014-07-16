@@ -12,10 +12,8 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class IceBlock extends TransparentBlock {
     public IceBlock() {
@@ -29,12 +27,6 @@ public class IceBlock extends TransparentBlock {
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.TRANSLUCENT;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
-        return super.shouldRenderFace(var1, var2, Direction.byId(1 - var3.getId()));
     }
 
     @Override
@@ -71,11 +63,10 @@ public class IceBlock extends TransparentBlock {
         if (var1.getLight(LightType.BLOCK, var2) > 11 - this.getOpacity()) {
             if (var1.dimension.yeetsWater()) {
                 var1.removeBlock(var2);
-                return;
+            } else {
+                this.dropItems(var1, var2, var1.getBlockState(var2), 0);
+                var1.setBlock(var2, Blocks.WATER);
             }
-
-            this.dropItems(var1, var2, var1.getBlockState(var2), 0);
-            var1.setBlock(var2, Blocks.WATER);
         }
     }
 

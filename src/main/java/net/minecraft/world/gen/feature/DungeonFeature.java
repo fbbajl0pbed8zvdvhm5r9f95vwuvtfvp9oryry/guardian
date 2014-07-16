@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.material.Material;
@@ -13,8 +14,11 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.structure.LootEntry;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class DungeonFeature extends Feature {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final String[] TYPES = new String[]{"Skeleton", "Zombie", "Zombie", "Spider"};
     private static final List LOOT_ENTRIES = Lists.newArrayList(
         new LootEntry(Items.SADDLE, 0, 1, 1, 10),
@@ -106,9 +110,9 @@ public class DungeonFeature extends Feature {
                         if (var20 == 1) {
                             var1.setBlockState(var33, Blocks.CHEST.defaultState(), 2);
                             List var34 = LootEntry.addAll(LOOT_ENTRIES, Items.ENCHANTED_BOOK.createLoot(var2));
-                            ChestBlockEntity var35 = (ChestBlockEntity)var1.getBlockEntity(var33);
-                            if (var35 != null) {
-                                LootEntry.addLoot(var2, var34, var35, 8);
+                            BlockEntity var35 = var1.getBlockEntity(var33);
+                            if (var35 instanceof ChestBlockEntity) {
+                                LootEntry.addLoot(var2, var34, (ChestBlockEntity)var35, 8);
                             }
                             break;
                         }
@@ -117,11 +121,11 @@ public class DungeonFeature extends Feature {
             }
 
             var1.setBlockState(var3, Blocks.MOB_SPAWNER.defaultState(), 2);
-            MobSpawnerBlockEntity var25 = (MobSpawnerBlockEntity)var1.getBlockEntity(var3);
-            if (var25 != null) {
-                var25.getSpawner().setType(this.pickDungeonType(var2));
+            BlockEntity var25 = var1.getBlockEntity(var3);
+            if (var25 instanceof MobSpawnerBlockEntity) {
+                ((MobSpawnerBlockEntity)var25).getSpawner().setType(this.pickDungeonType(var2));
             } else {
-                System.err.println("Failed to fetch mob spawner entity at (" + var3.getX() + ", " + var3.getY() + ", " + var3.getZ() + ")");
+                LOGGER.error("Failed to fetch mob spawner entity at (" + var3.getX() + ", " + var3.getY() + ", " + var3.getZ() + ")");
             }
 
             return true;

@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import net.minecraft.block.state.BlockState;
 import net.minecraft.util.StringSerializable;
 
 public enum InfestedBlock__Variant implements StringSerializable {
@@ -49,6 +50,18 @@ public enum InfestedBlock__Variant implements StringSerializable {
 
     public String getName() {
         return this.name;
+    }
+
+    public abstract BlockState getHostState();
+
+    public static InfestedBlock__Variant byHostState(BlockState var0) {
+        for (InfestedBlock__Variant var4 : values()) {
+            if (var0 == var4.getHostState()) {
+                return var4;
+            }
+        }
+
+        return STONE;
     }
 
     static {

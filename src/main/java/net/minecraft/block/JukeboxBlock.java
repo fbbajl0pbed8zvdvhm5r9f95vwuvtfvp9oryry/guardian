@@ -20,30 +20,25 @@ public class JukeboxBlock extends BlockWithBlockEntity {
 
     protected JukeboxBlock() {
         super(Material.WOOD);
+        this.setDefaultState(this.stateDefinition.any().set(HAS_RECORD, false));
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
     @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(HAS_RECORD, false);
-    }
-
-    @Override
     public boolean use(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
-        if (!(Boolean)var3.get(HAS_RECORD)) {
+        if ((Boolean)var3.get(HAS_RECORD)) {
+            this.removeRecord(var1, var2, var3);
+            return true;
+        } else {
             return false;
         }
-
-        this.removeRecord(var1, var2, var3);
-        return true;
     }
 
     public void setRecord(World var1, BlockPos var2, BlockState var3, ItemStack var4) {
         if (!var1.isClient) {
-            JukeboxBlock__JukeboxBlockEntity var5 = (JukeboxBlock__JukeboxBlockEntity)var1.getBlockEntity(var2);
-            if (var5 != null) {
-                var5.setRecord(var4.copy());
+            BlockEntity var5 = var1.getBlockEntity(var2);
+            if (var5 instanceof JukeboxBlock__JukeboxBlockEntity) {
+                ((JukeboxBlock__JukeboxBlockEntity)var5).setRecord(var4.copy());
                 var1.setBlockState(var2, var3.set(HAS_RECORD, true), 2);
             }
         }
@@ -54,29 +49,30 @@ public class JukeboxBlock extends BlockWithBlockEntity {
             return var3;
         }
 
-        JukeboxBlock__JukeboxBlockEntity var4 = (JukeboxBlock__JukeboxBlockEntity)var1.getBlockEntity(var2);
-        if (var4 == null) {
+        BlockEntity var4 = var1.getBlockEntity(var2);
+        if (!(var4 instanceof JukeboxBlock__JukeboxBlockEntity)) {
             return var3;
         }
 
-        ItemStack var5 = var4.getRecord();
-        if (var5 == null) {
+        JukeboxBlock__JukeboxBlockEntity var5 = (JukeboxBlock__JukeboxBlockEntity)var4;
+        ItemStack var6 = var5.getRecord();
+        if (var6 == null) {
             return var3;
         }
 
         var1.doEvent(1005, var2, 0);
         var1.playRecordMusic(var2, null);
-        var4.setRecord(null);
+        var5.setRecord(null);
         var3 = var3.set(HAS_RECORD, false);
         var1.setBlockState(var2, var3, 2);
-        float var6 = 0.7F;
-        double var7 = var1.random.nextFloat() * var6 + (1.0F - var6) * 0.5;
-        double var9 = var1.random.nextFloat() * var6 + (1.0F - var6) * 0.2 + 0.6;
-        double var11 = var1.random.nextFloat() * var6 + (1.0F - var6) * 0.5;
-        ItemStack var13 = var5.copy();
-        ItemEntity var14 = new ItemEntity(var1, var2.getX() + var7, var2.getY() + var9, var2.getZ() + var11, var13);
-        var14.setDefaultPickUpDelay();
-        var1.addEntity(var14);
+        float var7 = 0.7F;
+        double var8 = var1.random.nextFloat() * var7 + (1.0F - var7) * 0.5;
+        double var10 = var1.random.nextFloat() * var7 + (1.0F - var7) * 0.2 + 0.6;
+        double var12 = var1.random.nextFloat() * var7 + (1.0F - var7) * 0.5;
+        ItemStack var14 = var6.copy();
+        ItemEntity var15 = new ItemEntity(var1, var2.getX() + var8, var2.getY() + var10, var2.getZ() + var12, var14);
+        var15.setDefaultPickUpDelay();
+        var1.addEntity(var15);
         return var3;
     }
 
@@ -105,8 +101,15 @@ public class JukeboxBlock extends BlockWithBlockEntity {
 
     @Override
     public int getAnalogSignal(World var1, BlockPos var2) {
-        ItemStack var3 = ((JukeboxBlock__JukeboxBlockEntity)var1.getBlockEntity(var2)).getRecord();
-        return var3 == null ? 0 : Item.getId(var3.getItem()) + 1 - Item.getId(Items.RECORD_13);
+        BlockEntity var3 = var1.getBlockEntity(var2);
+        if (var3 instanceof JukeboxBlock__JukeboxBlockEntity) {
+            ItemStack var4 = ((JukeboxBlock__JukeboxBlockEntity)var3).getRecord();
+            if (var4 != null) {
+                return Item.getId(var4.getItem()) + 1 - Item.getId(Items.RECORD_13);
+            }
+        }
+
+        return 0;
     }
 
     @Override

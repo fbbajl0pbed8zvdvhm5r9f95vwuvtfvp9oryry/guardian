@@ -1,10 +1,7 @@
 package net.minecraft.util.math;
 
 import com.google.common.collect.AbstractIterator;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 
-@Environment(EnvType.CLIENT)
 class BlockPos__15871338__8920728 extends AbstractIterator {
     private BlockPos__Mutable pos;
 
@@ -15,7 +12,7 @@ class BlockPos__15871338__8920728 extends AbstractIterator {
 
     protected BlockPos__Mutable computeNext() {
         if (this.pos == null) {
-            this.pos = new BlockPos__Mutable(this.f_5663079.f_6268752.getX(), this.f_5663079.f_6268752.getY(), this.f_5663079.f_6268752.getZ());
+            this.pos = new BlockPos__Mutable(this.f_5663079.f_6268752.getX(), this.f_5663079.f_6268752.getY(), this.f_5663079.f_6268752.getZ(), null);
             return this.pos;
         }
 

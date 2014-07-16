@@ -12,7 +12,7 @@ import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.HorizontalFacingBlock;
-import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.model.PlayerModelPart;
@@ -116,6 +116,7 @@ public abstract class PlayerEntity extends LivingEntity {
     protected float flyingSpeed = 0.02F;
     private int lastXpSoundTime;
     private final GameProfile profile;
+    private boolean reducedDebugInfo = false;
     public FishingBobberEntity fishingBobber;
 
     public PlayerEntity(World var1, GameProfile var2) {
@@ -363,6 +364,10 @@ public abstract class PlayerEntity extends LivingEntity {
     public void doEvent(byte var1) {
         if (var1 == 9) {
             this.finishUsingItem();
+        } else if (var1 == 23) {
+            this.reducedDebugInfo = false;
+        } else if (var1 == 22) {
+            this.reducedDebugInfo = true;
         } else {
             super.doEvent(var1);
         }
@@ -422,11 +427,14 @@ public abstract class PlayerEntity extends LivingEntity {
             this.pressedJumpTwiceTimer--;
         }
 
-        if (this.world.getDifficulty() == Difficulty.PEACEFUL
-            && this.getHealth() < this.getMaxHealth()
-            && this.world.getGameRules().getBoolean("naturalRegeneration")
-            && this.ticks % 20 * 12 == 0) {
-            this.heal(1.0F);
+        if (this.world.getDifficulty() == Difficulty.PEACEFUL && this.world.getGameRules().getBoolean("naturalRegeneration")) {
+            if (this.getHealth() < this.getMaxHealth() && this.ticks % 20 == 0) {
+                this.heal(1.0F);
+            }
+
+            if (this.hungerManager.needsFood() && this.ticks % 10 == 0) {
+                this.hungerManager.setFoodLevel(this.hungerManager.getFoodLevel() + 1);
+            }
         }
 
         this.inventory.tick();
@@ -621,7 +629,10 @@ public abstract class PlayerEntity extends LivingEntity {
         }
 
         this.spawnItem(var6);
-        this.incrementStat(Stats.DROPS);
+        if (var3) {
+            this.incrementStat(Stats.DROPS);
+        }
+
         return var6;
     }
 
@@ -785,7 +796,6 @@ public abstract class PlayerEntity extends LivingEntity {
             var3 = ((ArrowEntity)var3).shooter;
         }
 
-        this.incrementStat(Stats.DAMAGE_TAKEN, Math.round(var2 * 10.0F));
         return super.takeDamage(var1, var2);
     }
 
@@ -838,11 +848,12 @@ public abstract class PlayerEntity extends LivingEntity {
                 float var4 = this.getHealth();
                 this.setHealth(this.getHealth() - var2);
                 this.getDamageTracker().recordDamage(var1, var4, var2);
+                this.incrementStat(Stats.DAMAGE_TAKEN, Math.round(var2 * 10.0F));
             }
         }
     }
 
-    public void openSignEditor(BlockEntity var1) {
+    public void openSignEditor(SignBlockEntity var1) {
     }
 
     public void openCommandBlockMenu(CommandExecutor var1) {
@@ -997,7 +1008,7 @@ public abstract class PlayerEntity extends LivingEntity {
                         Entity var16 = var1;
                         if (var1 instanceof EnderDragonPart) {
                             EnderDragon var17 = ((EnderDragonPart)var1).dragon;
-                            if (var17 != null && var17 instanceof LivingEntity) {
+                            if (var17 instanceof LivingEntity) {
                                 var16 = (LivingEntity)var17;
                             }
                         }
@@ -1707,6 +1718,16 @@ public abstract class PlayerEntity extends LivingEntity {
                 return false;
             }
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean hasReducedDebugInfo() {
+        return this.reducedDebugInfo;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setReducedDebugInfo(boolean var1) {
+        this.reducedDebugInfo = var1;
     }
 }
 

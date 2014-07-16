@@ -14,21 +14,15 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import org.apache.commons.lang3.tuple.ImmutablePair;
 
 public class InfestedBlock extends Block {
     public static final EnumProperty VARIANT = EnumProperty.of("variant", InfestedBlock__Variant.class);
 
     public InfestedBlock() {
         super(Material.CLAY);
+        this.setDefaultState(this.stateDefinition.any().set(VARIANT, InfestedBlock__Variant.STONE));
         this.setStrength(0.0F);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(VARIANT, InfestedBlock__Variant.STONE);
     }
 
     @Override
@@ -38,50 +32,9 @@ public class InfestedBlock extends Block {
 
     public static boolean canBeInfested(BlockState var0) {
         Block var1 = var0.getBlock();
-        boolean var2 = var0 == Blocks.STONE.getStateFromMetadata(0);
-        return var2 || var1 == Blocks.COBBLESTONE || var1 == Blocks.STONE_BRICKS;
-    }
-
-    public static int getVariant(BlockState var0) {
-        Block var1 = var0.getBlock();
-        int var2 = var1.getMetadataFromState(var0);
-        if (var2 == 0) {
-            if (var1 == Blocks.COBBLESTONE) {
-                return InfestedBlock__Variant.COBBLESTONE.getId();
-            }
-
-            if (var1 == Blocks.STONE_BRICKS) {
-                return InfestedBlock__Variant.STONEBRICK.getId();
-            }
-        } else if (var1 == Blocks.STONE_BRICKS) {
-            switch (StonebrickBlock__Variant.byId(var2)) {
-                case MOSSY:
-                    return InfestedBlock__Variant.MOSSY_STONEBRICK.getId();
-                case CRACKED:
-                    return InfestedBlock__Variant.CRACKED_STONEBRICK.getId();
-                case CHISELED:
-                    return InfestedBlock__Variant.CHISELED_STONEBRICK.getId();
-            }
-        }
-
-        return InfestedBlock__Variant.STONE.getId();
-    }
-
-    public static ImmutablePair getHostBlock(int var0) {
-        switch (InfestedBlock__Variant.byId(var0)) {
-            case COBBLESTONE:
-                return new ImmutablePair<>(Blocks.COBBLESTONE, 0);
-            case STONEBRICK:
-                return new ImmutablePair<>(Blocks.STONE_BRICKS, 0);
-            case MOSSY_STONEBRICK:
-                return new ImmutablePair<>(Blocks.STONE_BRICKS, StonebrickBlock__Variant.MOSSY.getId());
-            case CRACKED_STONEBRICK:
-                return new ImmutablePair<>(Blocks.STONE_BRICKS, StonebrickBlock__Variant.CRACKED.getId());
-            case CHISELED_STONEBRICK:
-                return new ImmutablePair<>(Blocks.STONE_BRICKS, StonebrickBlock__Variant.CHISELED.getId());
-            default:
-                return new ImmutablePair<>(Blocks.STONE, 0);
-        }
+        return var0 == Blocks.STONE.defaultState().set(StoneBlock.VARIANT, StoneBlock__Variant.STONE)
+            || var1 == Blocks.COBBLESTONE
+            || var1 == Blocks.STONE_BRICKS;
     }
 
     @Override

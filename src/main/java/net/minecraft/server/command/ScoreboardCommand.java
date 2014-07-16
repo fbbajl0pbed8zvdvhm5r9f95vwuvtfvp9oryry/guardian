@@ -217,7 +217,6 @@ public class ScoreboardCommand extends AbstractCommand {
         ArrayList var12 = Lists.newArrayList(this.getScoreboard().getScoreOwners());
         String var5 = var2[var3];
         ArrayList var6 = Lists.newArrayList();
-        var1.addResult(CommandResults__Type.AFFECTED_ENTITIES, var12.size());
 
         for (String var8 : var12) {
             var2[var3] = var8;
@@ -233,7 +232,7 @@ public class ScoreboardCommand extends AbstractCommand {
         }
 
         var2[var3] = var5;
-        var1.addResult(CommandResults__Type.SUCCESS_COUNT, var6.size());
+        var1.addResult(CommandResults__Type.AFFECTED_ENTITIES, var6.size());
         if (var6.size() == 0) {
             throw new IncorrectUsageException("commands.scoreboard.allMatchesFailed");
         } else {
@@ -423,6 +422,7 @@ public class ScoreboardCommand extends AbstractCommand {
             }
 
             Collection var6 = var5.getMembers();
+            var1.addResult(CommandResults__Type.QUERY_RESULT, var6.size());
             if (var6.size() <= 0) {
                 throw new CommandException("commands.scoreboard.teams.list.player.empty", var5.getName());
             }
@@ -433,6 +433,7 @@ public class ScoreboardCommand extends AbstractCommand {
             var1.sendMessage(new LiteralText(listArgs(var6.toArray())));
         } else {
             Collection var9 = var4.getTeams();
+            var1.addResult(CommandResults__Type.QUERY_RESULT, var9.size());
             if (var9.size() <= 0) {
                 throw new CommandException("commands.scoreboard.teams.list.empty");
             }
@@ -462,19 +463,28 @@ public class ScoreboardCommand extends AbstractCommand {
         } else {
             while (var3 < var2.length) {
                 String var8 = var2[var3++];
-
-                for (Entity var11 : parseEntities(var1, var8)) {
-                    String var12 = parsePlayerName(var1, var11.getUuid().toString());
-                    if (var4.addMemberToTeam(var12, var5)) {
-                        var6.add(var12);
+                if (var8.startsWith("@")) {
+                    for (Entity var11 : parseEntities(var1, var8)) {
+                        String var12 = parseEntityName(var1, var11.getUuid().toString());
+                        if (var4.addMemberToTeam(var12, var5)) {
+                            var6.add(var12);
+                        } else {
+                            var7.add(var12);
+                        }
+                    }
+                } else {
+                    String var9 = parseEntityName(var1, var8);
+                    if (var4.addMemberToTeam(var9, var5)) {
+                        var6.add(var9);
                     } else {
-                        var7.add(var12);
+                        var7.add(var9);
                     }
                 }
             }
         }
 
         if (!var6.isEmpty()) {
+            var1.addResult(CommandResults__Type.AFFECTED_ENTITIES, var6.size());
             sendSuccess(var1, this, "commands.scoreboard.teams.join.success", var6.size(), var5, listArgs(var6.toArray(new String[0])));
         }
 
@@ -488,24 +498,37 @@ public class ScoreboardCommand extends AbstractCommand {
         HashSet var5 = Sets.newHashSet();
         HashSet var6 = Sets.newHashSet();
         if (var1 instanceof PlayerEntity && var3 == var2.length) {
-            String var8 = asPlayer(var1).getName();
-            if (var4.removeMemberFromTeam(var8)) {
-                var5.add(var8);
+            String var12 = asPlayer(var1).getName();
+            if (var4.removeMemberFromTeam(var12)) {
+                var5.add(var12);
             } else {
-                var6.add(var8);
+                var6.add(var12);
             }
         } else {
             while (var3 < var2.length) {
-                String var7 = parsePlayerName(var1, var2[var3++]);
-                if (var4.removeMemberFromTeam(var7)) {
-                    var5.add(var7);
+                String var7 = var2[var3++];
+                if (var7.startsWith("@")) {
+                    for (Entity var10 : parseEntities(var1, var7)) {
+                        String var11 = parseEntityName(var1, var10.getUuid().toString());
+                        if (var4.removeMemberFromTeam(var11)) {
+                            var5.add(var11);
+                        } else {
+                            var6.add(var11);
+                        }
+                    }
                 } else {
-                    var6.add(var7);
+                    String var8 = parseEntityName(var1, var7);
+                    if (var4.removeMemberFromTeam(var8)) {
+                        var5.add(var8);
+                    } else {
+                        var6.add(var8);
+                    }
                 }
             }
         }
 
         if (!var5.isEmpty()) {
+            var1.addResult(CommandResults__Type.AFFECTED_ENTITIES, var5.size());
             sendSuccess(var1, this, "commands.scoreboard.teams.leave.success", var5.size(), listArgs(var5.toArray(new String[0])));
         }
 
@@ -519,6 +542,7 @@ public class ScoreboardCommand extends AbstractCommand {
         Team var5 = this.getTeam(var2[var3]);
         if (var5 != null) {
             ArrayList var6 = Lists.newArrayList(var5.getMembers());
+            var1.addResult(CommandResults__Type.AFFECTED_ENTITIES, var6.size());
             if (var6.isEmpty()) {
                 throw new CommandException("commands.scoreboard.teams.empty.alreadyEmpty", var5.getName());
             }
@@ -582,6 +606,7 @@ public class ScoreboardCommand extends AbstractCommand {
         if (var2.length > var3) {
             String var5 = parseEntityName(var1, var2[var3]);
             Map var6 = var4.getScores(var5);
+            var1.addResult(CommandResults__Type.QUERY_RESULT, var6.size());
             if (var6.size() <= 0) {
                 throw new CommandException("commands.scoreboard.players.list.player.empty", var5);
             }
@@ -599,6 +624,7 @@ public class ScoreboardCommand extends AbstractCommand {
             }
         } else {
             Collection var10 = var4.getScoreOwners();
+            var1.addResult(CommandResults__Type.QUERY_RESULT, var10.size());
             if (var10.size() <= 0) {
                 throw new CommandException("commands.scoreboard.players.list.empty");
             }

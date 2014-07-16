@@ -16,6 +16,7 @@ import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.EntityNotFoundException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.exception.PlayerNotFoundException;
+import net.minecraft.server.command.source.CommandResults__Type;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.TranslatableText;
@@ -73,6 +74,7 @@ public class SpreadPlayersCommand extends AbstractCommand {
             }
         }
 
+        var1.addResult(CommandResults__Type.AFFECTED_ENTITIES, var14.size());
         if (var14.isEmpty()) {
             throw new EntityNotFoundException();
         }

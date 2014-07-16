@@ -7,23 +7,18 @@ import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
 public class PressurePlateBlock extends AbstractPressurePlateBlock {
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
-    private PressurePlateBlock__ActivationRule rule;
+    private final PressurePlateBlock__ActivationRule rule;
 
     protected PressurePlateBlock(Material var1, PressurePlateBlock__ActivationRule var2) {
         super(var1);
+        this.setDefaultState(this.stateDefinition.any().set(POWERED, false));
         this.rule = var2;
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(POWERED, false);
     }
 
     @Override
@@ -38,22 +33,22 @@ public class PressurePlateBlock extends AbstractPressurePlateBlock {
 
     @Override
     protected int calculateOutputSignal(World var1, BlockPos var2) {
-        List var3 = null;
-        if (this.rule == PressurePlateBlock__ActivationRule.EVERYTHING) {
-            var3 = var1.getEntities(null, this.getActivationBounds(var2));
+        Box var3 = this.getActivationBounds(var2);
+        List var4;
+        switch (this.rule) {
+            case EVERYTHING:
+                var4 = var1.getEntities(null, var3);
+                break;
+            case MOBS:
+                var4 = var1.getEntitiesOfType(LivingEntity.class, var3);
+                break;
+            default:
+                return 0;
         }
 
-        if (this.rule == PressurePlateBlock__ActivationRule.MOBS) {
-            var3 = var1.getEntitiesOfType(LivingEntity.class, this.getActivationBounds(var2));
-        }
-
-        if (this.rule == PressurePlateBlock__ActivationRule.PLAYERS) {
-            var3 = var1.getEntitiesOfType(PlayerEntity.class, this.getActivationBounds(var2));
-        }
-
-        if (var3 != null && !var3.isEmpty()) {
-            for (Entity var5 : var3) {
-                if (!var5.canAvoidTraps()) {
+        if (!var4.isEmpty()) {
+            for (Entity var6 : var4) {
+                if (!var6.canAvoidTraps()) {
                     return 15;
                 }
             }

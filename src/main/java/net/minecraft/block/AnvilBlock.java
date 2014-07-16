@@ -27,14 +27,9 @@ public class AnvilBlock extends FallingBlock {
 
     protected AnvilBlock() {
         super(Material.ANVIL);
+        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(DAMAGE, 0));
         this.setOpacity(0);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(FACING, Direction.NORTH).set(DAMAGE, 0);
     }
 
     @Override

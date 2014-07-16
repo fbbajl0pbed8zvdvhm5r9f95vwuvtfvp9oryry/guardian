@@ -20,7 +20,7 @@ class WeightedBakedModel__ModelEntry extends WeightedPicker__Entry implements Co
     }
 
     protected int size() {
-        int var1 = this.model.getQuads(null).size();
+        int var1 = this.model.getQuads().size();
 
         for (Direction var5 : Direction.values()) {
             var1 += this.model.getQuads(var5).size();

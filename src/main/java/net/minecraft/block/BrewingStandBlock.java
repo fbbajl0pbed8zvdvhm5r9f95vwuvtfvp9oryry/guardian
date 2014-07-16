@@ -33,12 +33,7 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
 
     public BrewingStandBlock() {
         super(Material.IRON);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(HAS_BOTTLE[0], false).set(HAS_BOTTLE[1], false).set(HAS_BOTTLE[2], false);
+        this.setDefaultState(this.stateDefinition.any().set(HAS_BOTTLE[0], false).set(HAS_BOTTLE[1], false).set(HAS_BOTTLE[2], false));
     }
 
     @Override

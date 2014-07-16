@@ -110,6 +110,8 @@ public class ItemEntityRenderer extends EntityRenderer {
         if (var11) {
             this.dispatcher.textureManager.get(this.getTextureLocation(var1)).popFilter();
         }
+
+        super.render(var1, var2, var4, var6, var8, var9);
     }
 
     protected Identifier getTextureLocation(ItemEntity var1) {

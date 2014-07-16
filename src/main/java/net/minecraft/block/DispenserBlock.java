@@ -23,7 +23,6 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.IPosition;
 import net.minecraft.util.math.Position;
 import net.minecraft.util.registry.DefaultedRegistry;
-import net.minecraft.util.registry.Registry;
 import net.minecraft.world.BlockSource;
 import net.minecraft.world.IBlockSource;
 import net.minecraft.world.World;
@@ -31,18 +30,13 @@ import net.minecraft.world.World;
 public class DispenserBlock extends BlockWithBlockEntity {
     public static final DirectionProperty FACING = DirectionProperty.of("facing");
     public static final BooleanProperty TRIGGERED = BooleanProperty.of("triggered");
-    public static final Registry BEHAVIORS = new DefaultedRegistry(new DispenseItemBehavior());
+    public static final DefaultedRegistry BEHAVIORS = new DefaultedRegistry(new DispenseItemBehavior());
     protected Random random = new Random();
 
     protected DispenserBlock() {
         super(Material.STONE);
+        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(TRIGGERED, false));
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(FACING, Direction.NORTH).set(TRIGGERED, false);
     }
 
     @Override
@@ -58,22 +52,24 @@ public class DispenserBlock extends BlockWithBlockEntity {
 
     private void updateFacing(World var1, BlockPos var2, BlockState var3) {
         if (!var1.isClient) {
-            Block var4 = var1.getBlockState(var2.north()).getBlock();
-            Block var5 = var1.getBlockState(var2.south()).getBlock();
-            Block var6 = var1.getBlockState(var2.west()).getBlock();
-            Block var7 = var1.getBlockState(var2.east()).getBlock();
-            Direction var8 = (Direction)var3.get(FACING);
-            if (var8 == Direction.NORTH && var4.isOpaque() && !var5.isOpaque()) {
-                var8 = Direction.SOUTH;
-            } else if (var8 == Direction.SOUTH && var5.isOpaque() && !var4.isOpaque()) {
-                var8 = Direction.NORTH;
-            } else if (var8 == Direction.WEST && var6.isOpaque() && !var7.isOpaque()) {
-                var8 = Direction.EAST;
-            } else if (var8 == Direction.EAST && var7.isOpaque() && !var6.isOpaque()) {
-                var8 = Direction.WEST;
+            Direction var4 = (Direction)var3.get(FACING);
+            boolean var5 = var1.getBlockState(var2.north()).getBlock().isOpaque();
+            boolean var6 = var1.getBlockState(var2.south()).getBlock().isOpaque();
+            if (var4 == Direction.NORTH && var5 && !var6) {
+                var4 = Direction.SOUTH;
+            } else if (var4 == Direction.SOUTH && var6 && !var5) {
+                var4 = Direction.NORTH;
+            } else {
+                boolean var7 = var1.getBlockState(var2.west()).getBlock().isOpaque();
+                boolean var8 = var1.getBlockState(var2.east()).getBlock().isOpaque();
+                if (var4 == Direction.WEST && var7 && !var8) {
+                    var4 = Direction.EAST;
+                } else if (var4 == Direction.EAST && var8 && !var7) {
+                    var4 = Direction.WEST;
+                }
             }
 
-            var1.setBlockState(var2, var3.set(FACING, var8).set(TRIGGERED, false), 2);
+            var1.setBlockState(var2, var3.set(FACING, var4).set(TRIGGERED, false), 2);
         }
     }
 
@@ -83,9 +79,9 @@ public class DispenserBlock extends BlockWithBlockEntity {
             return true;
         }
 
-        DispenserBlockEntity var9 = (DispenserBlockEntity)var1.getBlockEntity(var2);
-        if (var9 != null) {
-            var4.openChestMenu(var9);
+        BlockEntity var9 = var1.getBlockEntity(var2);
+        if (var9 instanceof DispenserBlockEntity) {
+            var4.openChestMenu((DispenserBlockEntity)var9);
         }
 
         return true;
@@ -110,7 +106,7 @@ public class DispenserBlock extends BlockWithBlockEntity {
     }
 
     protected DispenseBehavior getDispenseBehavior(ItemStack var1) {
-        return (DispenseBehavior)BEHAVIORS.get(var1.getItem());
+        return (DispenseBehavior)BEHAVIORS.get(var1 == null ? null : var1.getItem());
     }
 
     @Override
@@ -146,7 +142,10 @@ public class DispenserBlock extends BlockWithBlockEntity {
     public void onPlaced(World var1, BlockPos var2, BlockState var3, LivingEntity var4, ItemStack var5) {
         var1.setBlockState(var2, var3.set(FACING, PistonBaseBlock.getFacingForPlacement(var1, var2, var4)), 2);
         if (var5.hasCustomHoverName()) {
-            ((DispenserBlockEntity)var1.getBlockEntity(var2)).setCustomName(var5.getHoverName());
+            BlockEntity var6 = var1.getBlockEntity(var2);
+            if (var6 instanceof DispenserBlockEntity) {
+                ((DispenserBlockEntity)var6).setCustomName(var5.getHoverName());
+            }
         }
     }
 

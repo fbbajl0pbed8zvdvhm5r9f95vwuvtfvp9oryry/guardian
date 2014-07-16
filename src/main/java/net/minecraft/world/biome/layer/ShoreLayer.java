@@ -106,7 +106,7 @@ public class ShoreLayer extends Layer {
     }
 
     private boolean isDesert(int var1) {
-        return Biome.byId(var1) != null && Biome.byId(var1) instanceof MesaBiome;
+        return Biome.byId(var1) instanceof MesaBiome;
     }
 }
 

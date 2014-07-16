@@ -1,7 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
 import com.google.common.collect.Lists;
-import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import net.minecraft.util.profiler.Profiler;
@@ -43,56 +42,43 @@ public class GoalSelector {
 
     public void tick() {
         this.profiler.push("goalSetup");
-        ArrayList var1 = Lists.newArrayList();
         if (this.ticks++ % this.constantThree == 0) {
-            for (GoalSelector__Entry var3 : this.goals) {
-                this.profiler.push(var3.goal.getClass().getSimpleName());
-                boolean var4 = this.activeGoals.contains(var3);
-                if (var4) {
-                    if (this.canUse(var3) && this.canContinue(var3)) {
+            for (GoalSelector__Entry var2 : this.goals) {
+                boolean var3 = this.activeGoals.contains(var2);
+                if (var3) {
+                    if (this.canUse(var2) && this.canContinue(var2)) {
                         this.profiler.pop();
                         continue;
                     }
 
-                    var3.goal.stop();
-                    this.activeGoals.remove(var3);
+                    var2.goal.stop();
+                    this.activeGoals.remove(var2);
                 }
 
-                if (this.canUse(var3) && var3.goal.canStart()) {
-                    var1.add(var3);
-                    this.activeGoals.add(var3);
-                    this.profiler.pop();
+                if (this.canUse(var2) && var2.goal.canStart()) {
+                    var2.goal.start();
+                    this.activeGoals.add(var2);
                 } else {
                     this.profiler.pop();
                 }
             }
         } else {
-            for (Iterator var5 = this.activeGoals.iterator(); var5.hasNext(); this.profiler.pop()) {
-                GoalSelector__Entry var8 = (GoalSelector__Entry)var5.next();
-                this.profiler.push(var8.goal.getClass().getSimpleName());
-                if (!this.canContinue(var8)) {
-                    var8.goal.stop();
-                    var5.remove();
+            Iterator var4 = this.activeGoals.iterator();
+
+            while (var4.hasNext()) {
+                GoalSelector__Entry var6 = (GoalSelector__Entry)var4.next();
+                if (!this.canContinue(var6)) {
+                    var6.goal.stop();
+                    var4.remove();
                 }
             }
         }
 
         this.profiler.pop();
-        this.profiler.push("goalStart");
-
-        for (GoalSelector__Entry var9 : var1) {
-            this.profiler.push(var9.goal.getClass().getSimpleName());
-            var9.goal.start();
-            this.profiler.pop();
-        }
-
-        this.profiler.pop();
         this.profiler.push("goalTick");
 
-        for (GoalSelector__Entry var10 : this.activeGoals) {
-            this.profiler.push(var10.goal.getClass().getSimpleName());
-            var10.goal.tick();
-            this.profiler.pop();
+        for (GoalSelector__Entry var7 : this.activeGoals) {
+            var7.goal.tick();
         }
 
         this.profiler.pop();
@@ -106,10 +92,10 @@ public class GoalSelector {
         for (GoalSelector__Entry var3 : this.goals) {
             if (var3 != var1) {
                 if (var1.priority >= var3.priority) {
-                    if (this.activeGoals.contains(var3) && !this.differentControlBits(var1, var3)) {
+                    if (!this.differentControlBits(var1, var3) && this.activeGoals.contains(var3)) {
                         return false;
                     }
-                } else if (this.activeGoals.contains(var3) && !var3.goal.canStop()) {
+                } else if (!var3.goal.canStop() && this.activeGoals.contains(var3)) {
                     return false;
                 }
             }

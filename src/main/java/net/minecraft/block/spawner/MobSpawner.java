@@ -74,7 +74,7 @@ public abstract class MobSpawner {
                 }
 
                 if (this.delay > 0) {
-                    this.delay -= 10;
+                    this.delay--;
                     return;
                 }
 

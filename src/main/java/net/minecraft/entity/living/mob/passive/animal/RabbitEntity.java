@@ -25,6 +25,7 @@ import net.minecraft.item.Items;
 import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 
@@ -60,7 +61,7 @@ public class RabbitEntity extends TameableEntity {
         this.goalSelector.addGoal(11, new RabbitEntity__RabbitLookAtEntityGoal(this, PlayerEntity.class, 10.0F));
         this.setSpeed(0.0);
         this.setVariant(var1.random.nextInt(6));
-        if (var1.random.nextInt(2500) == 0) {
+        if (var1.random.nextInt(2500) == 0 && var1.getDifficulty() != Difficulty.PEACEFUL) {
             this.setVariant(99);
             this.setCustomName("entity.KillerBunny.name");
         }

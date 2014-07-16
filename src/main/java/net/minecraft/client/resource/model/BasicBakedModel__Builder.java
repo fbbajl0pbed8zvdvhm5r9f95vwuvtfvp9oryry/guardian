@@ -4,8 +4,8 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.model.block.BlockElementFace;
 import net.minecraft.client.render.model.block.BlockModel;
+import net.minecraft.client.render.model.block.ModelTransformation;
 import net.minecraft.client.render.model.block.ModelTransformations;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.util.math.Direction;
@@ -27,6 +27,9 @@ public class BasicBakedModel__Builder {
                 var1.getThirdPersonTransformation(), var1.getFirstPersonTransformation(), var1.getHeadTransformation(), var1.getGuiTransformation()
             )
         );
+        if (var1.getThirdPersonTransformation() != ModelTransformation.NONE) {
+            System.out.print("");
+        }
     }
 
     public BasicBakedModel__Builder(BakedModel var1, TextureAtlasSprite var2) {
@@ -37,12 +40,18 @@ public class BasicBakedModel__Builder {
             this.culledMiningFaces(var1, var2, var6);
         }
 
-        this.culledMiningFaces(var1, var2, null);
+        this.unculledMiningFaces(var1, var2);
     }
 
     private void culledMiningFaces(BakedModel var1, TextureAtlasSprite var2, Direction var3) {
         for (BakedQuad var5 : var1.getQuads(var3)) {
             this.culledFace(var3, new MiningQuad(var5, var2));
+        }
+    }
+
+    private void unculledMiningFaces(BakedModel var1, TextureAtlasSprite var2) {
+        for (BakedQuad var4 : var1.getQuads()) {
+            this.unculledFace(new MiningQuad(var4, var2));
         }
     }
 
@@ -57,12 +66,12 @@ public class BasicBakedModel__Builder {
     }
 
     public BasicBakedModel__Builder culledFace(Direction var1, BakedQuad var2) {
-        if (var1 == BlockElementFace.UNCULLED) {
-            this.unculledFaces.add(var2);
-        } else {
-            ((List)this.culledFaces.get(var1.ordinal())).add(var2);
-        }
+        ((List)this.culledFaces.get(var1.ordinal())).add(var2);
+        return this;
+    }
 
+    public BasicBakedModel__Builder unculledFace(BakedQuad var1) {
+        this.unculledFaces.add(var1);
         return this;
     }
 

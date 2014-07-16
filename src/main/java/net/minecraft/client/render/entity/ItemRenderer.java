@@ -60,6 +60,15 @@ public class ItemRenderer implements ResourceReloadListener {
     public float zOffset;
     private final ItemModelShaper modelShaper;
     private final TextureManager textureManager;
+    public static float offsetX = 0.0F;
+    public static float offsetY = 0.0F;
+    public static float offsetZ = 0.0F;
+    public static float rotationX = 0.0F;
+    public static float rotationY = 0.0F;
+    public static float rotationZ = 0.0F;
+    public static float scaleX = 0.0F;
+    public static float scaleY = 0.0F;
+    public static float scaleZ = 0.0F;
 
     public ItemRenderer(TextureManager var1, ModelManager var2) {
         this.textureManager = var1;
@@ -96,7 +105,7 @@ public class ItemRenderer implements ResourceReloadListener {
             this.renderQuads(var1.getQuads(var9), var2, var3, var4, var5);
         }
 
-        this.renderQuads(var1.getQuads(null), var2, var3, var4, var5);
+        this.renderQuads(var1.getQuads(), var2, var3, var4, var5);
     }
 
     public void renderItem(ItemStack var1, BakedModel var2) {
@@ -248,11 +257,11 @@ public class ItemRenderer implements ResourceReloadListener {
 
     protected void applyTransformation(ModelTransformation var1) {
         if (var1 != ModelTransformation.NONE) {
-            GlStateManager.translatef(var1.translation.x, var1.translation.y, var1.translation.z);
-            GlStateManager.rotatef(var1.rotation.y, 0.0F, 1.0F, 0.0F);
-            GlStateManager.rotatef(var1.rotation.x, 1.0F, 0.0F, 0.0F);
-            GlStateManager.rotatef(var1.rotation.z, 0.0F, 0.0F, 1.0F);
-            GlStateManager.scalef(var1.scale.x, var1.scale.y, var1.scale.z);
+            GlStateManager.translatef(var1.translation.x + offsetX, var1.translation.y + offsetY, var1.translation.z + offsetZ);
+            GlStateManager.rotatef(var1.rotation.y + rotationY, 0.0F, 1.0F, 0.0F);
+            GlStateManager.rotatef(var1.rotation.x + rotationX, 1.0F, 0.0F, 0.0F);
+            GlStateManager.rotatef(var1.rotation.z + rotationZ, 0.0F, 0.0F, 1.0F);
+            GlStateManager.scalef(var1.scale.x + scaleX, var1.scale.y + scaleY, var1.scale.z + scaleZ);
         }
     }
 

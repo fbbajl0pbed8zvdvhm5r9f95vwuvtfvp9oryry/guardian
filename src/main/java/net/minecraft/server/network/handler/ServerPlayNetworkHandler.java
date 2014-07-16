@@ -639,12 +639,12 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                 this.teleported = false;
                 break;
             case RIDING_JUMP:
-                if (this.player.vehicle != null && this.player.vehicle instanceof HorseBaseEntity) {
+                if (this.player.vehicle instanceof HorseBaseEntity) {
                     ((HorseBaseEntity)this.player.vehicle).setJumpStrength(var1.getData());
                 }
                 break;
             case OPEN_HORSE_INVENTORY:
-                if (this.player.vehicle != null && this.player.vehicle instanceof HorseBaseEntity) {
+                if (this.player.vehicle instanceof HorseBaseEntity) {
                     ((HorseBaseEntity)this.player.vehicle).openInventory(this.player);
                 }
                 break;

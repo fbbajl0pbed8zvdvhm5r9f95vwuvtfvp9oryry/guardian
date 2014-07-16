@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.c2s.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.PacketByteBuf;
@@ -8,7 +9,6 @@ import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 
 public class CustomPayloadC2SPacket implements Packet {
     private String channel;
-    private int length;
     private byte[] data;
 
     public CustomPayloadC2SPacket() {
@@ -23,31 +23,28 @@ public class CustomPayloadC2SPacket implements Packet {
     public CustomPayloadC2SPacket(String var1, byte[] var2) {
         this.channel = var1;
         this.data = var2;
-        if (var2 != null) {
-            this.length = var2.length;
-            if (this.length >= 32767) {
-                throw new IllegalArgumentException("Payload may not be larger than 32k");
-            }
+        if (var2.length > 32767) {
+            throw new IllegalArgumentException("Payload may not be larger than 32767 bytes");
         }
     }
 
     @Override
     public void read(PacketByteBuf var1) {
         this.channel = var1.readString(20);
-        this.length = var1.readShort();
-        if (this.length > 0 && this.length < 32767) {
-            this.data = new byte[this.length];
+        int var2 = var1.readVarInt();
+        if (var2 >= 0 && var2 <= 32767) {
+            this.data = new byte[var2];
             var1.readBytes(this.data);
+        } else {
+            throw new IOException("Payload may not be larger than 32767 bytes");
         }
     }
 
     @Override
     public void write(PacketByteBuf var1) {
         var1.writeString(this.channel);
-        var1.writeShort((short)this.length);
-        if (this.data != null) {
-            var1.writeBytes(this.data);
-        }
+        var1.writeVarInt(this.data.length);
+        var1.writeBytes(this.data);
     }
 
     public void handle(ServerPlayPacketHandler var1) {

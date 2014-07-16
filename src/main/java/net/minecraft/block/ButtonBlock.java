@@ -25,15 +25,10 @@ public abstract class ButtonBlock extends Block {
 
     protected ButtonBlock(boolean var1) {
         super(Material.DECORATION);
+        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(POWERED, false));
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
         this.wooden = var1;
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(FACING, Direction.NORTH).set(POWERED, false);
     }
 
     @Override

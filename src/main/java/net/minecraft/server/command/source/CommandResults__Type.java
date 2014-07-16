@@ -4,7 +4,8 @@ public enum CommandResults__Type {
     SUCCESS_COUNT(0, "SuccessCount"),
     AFFECTED_BLOCKS(1, "AffectedBlocks"),
     AFFECTED_ENTITIES(2, "AffectedEntities"),
-    AFFECTED_ITEMS(3, "AffectedItems");
+    AFFECTED_ITEMS(3, "AffectedItems"),
+    QUERY_RESULT(4, "QueryResult");
 
     final int id;
     final String name;

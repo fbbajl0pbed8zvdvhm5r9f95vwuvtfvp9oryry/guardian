@@ -28,15 +28,10 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
     public static final IntegerProperty STAGE = IntegerProperty.of("stage", 0, 1);
 
     protected SaplingBlock() {
+        this.setDefaultState(this.stateDefinition.any().set(TYPE, PlanksBlock__Variant.OAK).set(STAGE, 0));
         float var1 = 0.4F;
         this.setShape(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, var1 * 2.0F, 0.5F + var1);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(TYPE, PlanksBlock__Variant.OAK).set(STAGE, 0);
     }
 
     @Override
@@ -95,7 +90,7 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
                             && this.isSapling(var1, var2.add(var6 + 1, 0, var7), PlanksBlock__Variant.JUNGLE)
                             && this.isSapling(var1, var2.add(var6, 0, var7 + 1), PlanksBlock__Variant.JUNGLE)
                             && this.isSapling(var1, var2.add(var6 + 1, 0, var7 + 1), PlanksBlock__Variant.JUNGLE)) {
-                            var5 = new GiantJungleTreeFeature(true, 10, 20, PlanksBlock__Variant.JUNGLE.getId(), 3);
+                            var5 = new GiantJungleTreeFeature(true, 10, 20, PlanksBlock__Variant.JUNGLE.getId(), PlanksBlock__Variant.JUNGLE.getId());
                             var8 = true;
                             break label97;
                         }
@@ -105,7 +100,7 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
                 if (!var8) {
                     var7 = 0;
                     var6 = 0;
-                    var5 = new TreeFeature(true, 4 + var4.nextInt(7), PlanksBlock__Variant.JUNGLE.getId(), 3, false);
+                    var5 = new TreeFeature(true, 4 + var4.nextInt(7), PlanksBlock__Variant.JUNGLE.getId(), PlanksBlock__Variant.JUNGLE.getId(), false);
                 }
                 break;
             case ACACIA:

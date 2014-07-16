@@ -18,10 +18,8 @@ import net.minecraft.world.World;
 public class Leaves2Block extends AbstractLeavesBlock {
     public static final EnumProperty VARIANT = EnumProperty.of("variant", PlanksBlock__Variant.class, new Leaves2Block__0930778());
 
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(VARIANT, PlanksBlock__Variant.ACACIA).set(CHECK_DECAY, true).set(DECAYABLE, true);
+    public Leaves2Block() {
+        this.setDefaultState(this.stateDefinition.any().set(VARIANT, PlanksBlock__Variant.ACACIA).set(CHECK_DECAY, true).set(DECAYABLE, true));
     }
 
     @Override

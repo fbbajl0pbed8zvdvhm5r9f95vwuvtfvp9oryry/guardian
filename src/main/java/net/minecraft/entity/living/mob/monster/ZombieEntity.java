@@ -162,22 +162,23 @@ public class ZombieEntity extends MonsterEntity {
     public void mobTick() {
         if (this.world.isSunny() && !this.world.isClient && !this.isBaby()) {
             float var1 = this.getBrightness(1.0F);
-            if (var1 > 0.5F && this.random.nextFloat() * 30.0F < (var1 - 0.4F) * 2.0F && this.world.hasSkyAccess(new BlockPos(this))) {
-                boolean var2 = true;
-                ItemStack var3 = this.getEquipment(4);
-                if (var3 != null) {
-                    if (var3.isDamageable()) {
-                        var3.setDamage(var3.getDamage() + this.random.nextInt(2));
-                        if (var3.getDamage() >= var3.getMaxDamage()) {
-                            this.onBrokenItem(var3);
+            BlockPos var2 = new BlockPos(this.x, Math.round(this.y), this.z);
+            if (var1 > 0.5F && this.random.nextFloat() * 30.0F < (var1 - 0.4F) * 2.0F && this.world.hasSkyAccess(var2)) {
+                boolean var3 = true;
+                ItemStack var4 = this.getEquipment(4);
+                if (var4 != null) {
+                    if (var4.isDamageable()) {
+                        var4.setDamage(var4.getDamage() + this.random.nextInt(2));
+                        if (var4.getDamage() >= var4.getMaxDamage()) {
+                            this.onBrokenItem(var4);
                             this.setEquipment(4, null);
                         }
                     }
 
-                    var2 = false;
+                    var3 = false;
                 }
 
-                if (var2) {
+                if (var3) {
                     this.setOnFireFor(8);
                 }
             }

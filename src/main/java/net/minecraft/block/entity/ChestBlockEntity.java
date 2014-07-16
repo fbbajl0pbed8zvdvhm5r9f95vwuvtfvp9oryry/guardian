@@ -195,42 +195,25 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
     public void updateShape() {
         if (!this.doubleChest) {
             this.doubleChest = true;
-            this.northNeighbor = null;
-            this.eastNeighbor = null;
-            this.westNeighbor = null;
-            this.southNeighbor = null;
-            if (this.isChestOfSameType(this.pos.west())) {
-                this.westNeighbor = (ChestBlockEntity)this.world.getBlockEntity(this.pos.west());
-            }
+            this.westNeighbor = this.findNeighborChest(Direction.WEST);
+            this.eastNeighbor = this.findNeighborChest(Direction.EAST);
+            this.northNeighbor = this.findNeighborChest(Direction.NORTH);
+            this.southNeighbor = this.findNeighborChest(Direction.SOUTH);
+        }
+    }
 
-            if (this.isChestOfSameType(this.pos.east())) {
-                this.eastNeighbor = (ChestBlockEntity)this.world.getBlockEntity(this.pos.east());
-            }
-
-            if (this.isChestOfSameType(this.pos.north())) {
-                this.northNeighbor = (ChestBlockEntity)this.world.getBlockEntity(this.pos.north());
-            }
-
-            if (this.isChestOfSameType(this.pos.south())) {
-                this.southNeighbor = (ChestBlockEntity)this.world.getBlockEntity(this.pos.south());
-            }
-
-            if (this.northNeighbor != null) {
-                this.northNeighbor.combineWithNeighbor(this, Direction.SOUTH);
-            }
-
-            if (this.southNeighbor != null) {
-                this.southNeighbor.combineWithNeighbor(this, Direction.NORTH);
-            }
-
-            if (this.eastNeighbor != null) {
-                this.eastNeighbor.combineWithNeighbor(this, Direction.WEST);
-            }
-
-            if (this.westNeighbor != null) {
-                this.westNeighbor.combineWithNeighbor(this, Direction.EAST);
+    protected ChestBlockEntity findNeighborChest(Direction var1) {
+        BlockPos var2 = this.pos.offset(var1);
+        if (this.isChestOfSameType(var2)) {
+            BlockEntity var3 = this.world.getBlockEntity(var2);
+            if (var3 instanceof ChestBlockEntity) {
+                ChestBlockEntity var4 = (ChestBlockEntity)var3;
+                var4.combineWithNeighbor(this, var1.getOpposite());
+                return var4;
             }
         }
+
+        return null;
     }
 
     private boolean isChestOfSameType(BlockPos var1) {

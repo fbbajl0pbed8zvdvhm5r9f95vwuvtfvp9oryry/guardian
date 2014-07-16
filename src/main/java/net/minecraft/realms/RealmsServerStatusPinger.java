@@ -1,7 +1,7 @@
 package net.minecraft.realms;
 
+import com.google.common.collect.Lists;
 import java.net.InetAddress;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
@@ -18,7 +18,7 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class RealmsServerStatusPinger {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final List connections = Collections.synchronizedList(new ArrayList());
+    private final List connections = Collections.synchronizedList(Lists.newArrayList());
 
     public void pingServer(String var1, ServerPing var2) {
         if (var1 != null && !var1.startsWith("0.0.0.0") && !var1.isEmpty()) {

@@ -175,31 +175,47 @@ public abstract class World implements WorldView {
     }
 
     public boolean isChunkLoaded(BlockPos var1) {
-        return !this.contains(var1) ? false : this.isChunkLoadedAt(var1.getX() >> 4, var1.getZ() >> 4);
+        return this.isChunkLoaded(var1, true);
+    }
+
+    public boolean isChunkLoaded(BlockPos var1, boolean var2) {
+        return !this.contains(var1) ? false : this.isChunkLoadedAt(var1.getX() >> 4, var1.getZ() >> 4, var2);
     }
 
     public boolean isAreaLoaded(BlockPos var1, int var2) {
-        return this.isAreaLoaded(var1.getX() - var2, var1.getY() - var2, var1.getZ() - var2, var1.getX() + var2, var1.getY() + var2, var1.getZ() + var2);
+        return this.isAreaLoaded(var1, var2, true);
+    }
+
+    public boolean isAreaLoaded(BlockPos var1, int var2, boolean var3) {
+        return this.isAreaLoaded(var1.getX() - var2, var1.getY() - var2, var1.getZ() - var2, var1.getX() + var2, var1.getY() + var2, var1.getZ() + var2, var3);
     }
 
     public boolean isAreaLoaded(BlockPos var1, BlockPos var2) {
-        return this.isAreaLoaded(var1.getX(), var1.getY(), var1.getZ(), var2.getX(), var2.getY(), var2.getZ());
+        return this.isAreaLoaded(var1, var2, true);
+    }
+
+    public boolean isAreaLoaded(BlockPos var1, BlockPos var2, boolean var3) {
+        return this.isAreaLoaded(var1.getX(), var1.getY(), var1.getZ(), var2.getX(), var2.getY(), var2.getZ(), var3);
     }
 
     public boolean isAreaLoaded(StructureBox var1) {
-        return this.isAreaLoaded(var1.minX, var1.minY, var1.minZ, var1.maxX, var1.maxY, var1.maxZ);
+        return this.isAreaLoaded(var1, true);
     }
 
-    private boolean isAreaLoaded(int var1, int var2, int var3, int var4, int var5, int var6) {
+    public boolean isAreaLoaded(StructureBox var1, boolean var2) {
+        return this.isAreaLoaded(var1.minX, var1.minY, var1.minZ, var1.maxX, var1.maxY, var1.maxZ, var2);
+    }
+
+    private boolean isAreaLoaded(int var1, int var2, int var3, int var4, int var5, int var6, boolean var7) {
         if (var5 >= 0 && var2 < 256) {
             var1 >>= 4;
             var3 >>= 4;
             var4 >>= 4;
             var6 >>= 4;
 
-            for (int var7 = var1; var7 <= var4; var7++) {
-                for (int var8 = var3; var8 <= var6; var8++) {
-                    if (!this.isChunkLoadedAt(var7, var8)) {
+            for (int var8 = var1; var8 <= var4; var8++) {
+                for (int var9 = var3; var9 <= var6; var9++) {
+                    if (!this.isChunkLoadedAt(var8, var9, var7)) {
                         return false;
                     }
                 }
@@ -211,8 +227,8 @@ public abstract class World implements WorldView {
         }
     }
 
-    protected boolean isChunkLoadedAt(int var1, int var2) {
-        return this.chunkSource.hasChunk(var1, var2);
+    protected boolean isChunkLoadedAt(int var1, int var2, boolean var3) {
+        return this.chunkSource.hasChunk(var1, var2) && (var3 || !this.chunkSource.getChunk(var1, var2).isEmpty());
     }
 
     public WorldChunk getChunk(BlockPos var1) {
@@ -465,7 +481,7 @@ public abstract class World implements WorldView {
     public BlockPos getHeight(BlockPos var1) {
         int var2;
         if (var1.getX() >= -30000000 && var1.getZ() >= -30000000 && var1.getX() < 30000000 && var1.getZ() < 30000000) {
-            if (this.isChunkLoadedAt(var1.getX() >> 4, var1.getZ() >> 4)) {
+            if (this.isChunkLoadedAt(var1.getX() >> 4, var1.getZ() >> 4, true)) {
                 var2 = this.getChunkAt(var1.getX() >> 4, var1.getZ() >> 4).getHeight(var1.getX() & 15, var1.getZ() & 15);
             } else {
                 var2 = 0;
@@ -479,7 +495,7 @@ public abstract class World implements WorldView {
 
     public int getLowestHeight(int var1, int var2) {
         if (var1 >= -30000000 && var2 >= -30000000 && var1 < 30000000 && var2 < 30000000) {
-            if (!this.isChunkLoadedAt(var1 >> 4, var2 >> 4)) {
+            if (!this.isChunkLoadedAt(var1 >> 4, var2 >> 4, true)) {
                 return 0;
             }
 
@@ -694,6 +710,18 @@ public abstract class World implements WorldView {
                     var29 = (var23 - var1.z) / var35;
                 }
 
+                if (var25 == -0.0) {
+                    var25 = -1.0E-4;
+                }
+
+                if (var27 == -0.0) {
+                    var27 = -1.0E-4;
+                }
+
+                if (var29 == -0.0) {
+                    var29 = -1.0E-4;
+                }
+
                 Direction var37;
                 if (var25 < var27 && var25 < var29) {
                     var37 = var6 > var9 ? Direction.WEST : Direction.EAST;
@@ -767,6 +795,11 @@ public abstract class World implements WorldView {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public void addParticle(ParticleType var1, boolean var2, double var3, double var5, double var7, double var9, double var11, double var13, int... var15) {
+        this.addParticle(var1.getId(), var1.ignoreDistance() | var2, var3, var5, var7, var9, var11, var13, var15);
+    }
+
     public boolean addGlobalEntity(Entity var1) {
         this.globalEntities.add(var1);
         return true;
@@ -780,7 +813,7 @@ public abstract class World implements WorldView {
             var4 = true;
         }
 
-        if (!var4 && !this.isChunkLoadedAt(var2, var3)) {
+        if (!var4 && !this.isChunkLoadedAt(var2, var3, true)) {
             return false;
         }
 
@@ -834,7 +867,7 @@ public abstract class World implements WorldView {
 
         int var2 = var1.chunkX;
         int var3 = var1.chunkZ;
-        if (var1.inChunk && this.isChunkLoadedAt(var2, var3)) {
+        if (var1.inChunk && this.isChunkLoadedAt(var2, var3, true)) {
             this.getChunkAt(var2, var3).removeEntity(var1);
         }
 
@@ -1157,7 +1190,7 @@ public abstract class World implements WorldView {
             Entity var13 = (Entity)this.entitiesToRemove.get(var9);
             int var3 = var13.chunkX;
             int var19 = var13.chunkZ;
-            if (var13.inChunk && this.isChunkLoadedAt(var3, var19)) {
+            if (var13.inChunk && this.isChunkLoadedAt(var3, var19, true)) {
                 this.getChunkAt(var3, var19).removeEntity(var13);
             }
         }
@@ -1197,7 +1230,7 @@ public abstract class World implements WorldView {
             if (var14.removed) {
                 int var17 = var14.chunkX;
                 int var21 = var14.chunkZ;
-                if (var14.inChunk && this.isChunkLoadedAt(var17, var21)) {
+                if (var14.inChunk && this.isChunkLoadedAt(var17, var21, true)) {
                     this.getChunkAt(var17, var21).removeEntity(var14);
                 }
 
@@ -1295,7 +1328,7 @@ public abstract class World implements WorldView {
         int var3 = MathHelper.floor(var1.x);
         int var4 = MathHelper.floor(var1.z);
         byte var5 = 32;
-        if (!var2 || this.isAreaLoaded(var3 - var5, 0, var4 - var5, var3 + var5, 0, var4 + var5)) {
+        if (!var2 || this.isAreaLoaded(var3 - var5, 0, var4 - var5, var3 + var5, 0, var4 + var5, true)) {
             var1.prevX = var1.x;
             var1.prevY = var1.y;
             var1.prevZ = var1.z;
@@ -1335,11 +1368,11 @@ public abstract class World implements WorldView {
             int var7 = MathHelper.floor(var1.y / 16.0);
             int var8 = MathHelper.floor(var1.z / 16.0);
             if (!var1.inChunk || var1.chunkX != var6 || var1.chunkY != var7 || var1.chunkZ != var8) {
-                if (var1.inChunk && this.isChunkLoadedAt(var1.chunkX, var1.chunkZ)) {
+                if (var1.inChunk && this.isChunkLoadedAt(var1.chunkX, var1.chunkZ, true)) {
                     this.getChunkAt(var1.chunkX, var1.chunkZ).removeEntity(var1, var1.chunkY);
                 }
 
-                if (this.isChunkLoadedAt(var6, var8)) {
+                if (this.isChunkLoadedAt(var6, var8, true)) {
                     var1.inChunk = true;
                     this.getChunkAt(var6, var8).addEntity(var1);
                 } else {
@@ -1378,26 +1411,15 @@ public abstract class World implements WorldView {
 
     public boolean containsNonAir(Box var1) {
         int var2 = MathHelper.floor(var1.minX);
-        int var3 = MathHelper.floor(var1.maxX + 1.0);
+        int var3 = MathHelper.floor(var1.maxX);
         int var4 = MathHelper.floor(var1.minY);
-        int var5 = MathHelper.floor(var1.maxY + 1.0);
+        int var5 = MathHelper.floor(var1.maxY);
         int var6 = MathHelper.floor(var1.minZ);
-        int var7 = MathHelper.floor(var1.maxZ + 1.0);
-        if (var1.minX < 0.0) {
-            var2--;
-        }
+        int var7 = MathHelper.floor(var1.maxZ);
 
-        if (var1.minY < 0.0) {
-            var4--;
-        }
-
-        if (var1.minZ < 0.0) {
-            var6--;
-        }
-
-        for (int var8 = var2; var8 < var3; var8++) {
-            for (int var9 = var4; var9 < var5; var9++) {
-                for (int var10 = var6; var10 < var7; var10++) {
+        for (int var8 = var2; var8 <= var3; var8++) {
+            for (int var9 = var4; var9 <= var5; var9++) {
+                for (int var10 = var6; var10 <= var7; var10++) {
                     Block var11 = this.getBlockState(new BlockPos(var8, var9, var10)).getBlock();
                     if (var11.getMaterial() != Material.AIR) {
                         return true;
@@ -1411,26 +1433,15 @@ public abstract class World implements WorldView {
 
     public boolean containsLiquid(Box var1) {
         int var2 = MathHelper.floor(var1.minX);
-        int var3 = MathHelper.floor(var1.maxX + 1.0);
+        int var3 = MathHelper.floor(var1.maxX);
         int var4 = MathHelper.floor(var1.minY);
-        int var5 = MathHelper.floor(var1.maxY + 1.0);
+        int var5 = MathHelper.floor(var1.maxY);
         int var6 = MathHelper.floor(var1.minZ);
-        int var7 = MathHelper.floor(var1.maxZ + 1.0);
-        if (var1.minX < 0.0) {
-            var2--;
-        }
+        int var7 = MathHelper.floor(var1.maxZ);
 
-        if (var1.minY < 0.0) {
-            var4--;
-        }
-
-        if (var1.minZ < 0.0) {
-            var6--;
-        }
-
-        for (int var8 = var2; var8 < var3; var8++) {
-            for (int var9 = var4; var9 < var5; var9++) {
-                for (int var10 = var6; var10 < var7; var10++) {
+        for (int var8 = var2; var8 <= var3; var8++) {
+            for (int var9 = var4; var9 <= var5; var9++) {
+                for (int var10 = var6; var10 <= var7; var10++) {
                     Block var11 = this.getBlockState(new BlockPos(var8, var9, var10)).getBlock();
                     if (var11.getMaterial().isLiquid()) {
                         return true;
@@ -1449,7 +1460,7 @@ public abstract class World implements WorldView {
         int var5 = MathHelper.floor(var1.maxY + 1.0);
         int var6 = MathHelper.floor(var1.minZ);
         int var7 = MathHelper.floor(var1.maxZ + 1.0);
-        if (this.isAreaLoaded(var2, var4, var6, var3, var5, var7)) {
+        if (this.isAreaLoaded(var2, var4, var6, var3, var5, var7, true)) {
             for (int var8 = var2; var8 < var3; var8++) {
                 for (int var9 = var4; var9 < var5; var9++) {
                     for (int var10 = var6; var10 < var7; var10++) {
@@ -1472,7 +1483,7 @@ public abstract class World implements WorldView {
         int var7 = MathHelper.floor(var1.maxY + 1.0);
         int var8 = MathHelper.floor(var1.minZ);
         int var9 = MathHelper.floor(var1.maxZ + 1.0);
-        if (!this.isAreaLoaded(var4, var6, var8, var5, var7, var9)) {
+        if (!this.isAreaLoaded(var4, var6, var8, var5, var7, var9, true)) {
             return false;
         }
 
@@ -1995,7 +2006,7 @@ public abstract class World implements WorldView {
     }
 
     public boolean updateLight(LightType var1, BlockPos var2) {
-        if (!this.isAreaLoaded(var2, 17)) {
+        if (!this.isAreaLoaded(var2, 17, false)) {
             return false;
         }
 
@@ -2122,7 +2133,7 @@ public abstract class World implements WorldView {
 
         for (int var9 = var5; var9 <= var6; var9++) {
             for (int var10 = var7; var10 <= var8; var10++) {
-                if (this.isChunkLoadedAt(var9, var10)) {
+                if (this.isChunkLoadedAt(var9, var10, true)) {
                     this.getChunkAt(var9, var10).getEntities(var1, var2, var4, var3);
                 }
             }
@@ -2168,7 +2179,7 @@ public abstract class World implements WorldView {
 
         for (int var9 = var4; var9 <= var5; var9++) {
             for (int var10 = var6; var10 <= var7; var10++) {
-                if (this.isChunkLoadedAt(var9, var10)) {
+                if (this.isChunkLoadedAt(var9, var10, true)) {
                     this.getChunkAt(var9, var10).getEntitiesOfType(var1, var2, var8, var3);
                 }
             }

@@ -107,6 +107,7 @@ public class TpCommand extends AbstractCommand {
 
                     var4.startRiding(null);
                     ((ServerPlayerEntity)var4).networkHandler.teleport(var6.getInput(), var7.getInput(), var8.getInput(), var12, var13, var11);
+                    var4.setHeadYaw(var12);
                 } else {
                     float var18 = (float)MathHelper.wrapDegrees(var9.getCoordinate());
                     float var19 = (float)MathHelper.wrapDegrees(var10.getCoordinate());
@@ -116,6 +117,7 @@ public class TpCommand extends AbstractCommand {
                     }
 
                     var4.setPositionAndAngles(var6.getCoordinate(), var7.getCoordinate(), var8.getCoordinate(), var18, var19);
+                    var4.setHeadYaw(var18);
                 }
 
                 sendSuccess(var1, this, "commands.tp.success.coordinates", var4.getName(), var6.getCoordinate(), var7.getCoordinate(), var8.getCoordinate());

@@ -13,10 +13,8 @@ import net.minecraft.world.WorldView;
 public class WallSignBlock extends SignBlock {
     public static final DirectionProperty FACING = DirectionProperty.of("facing", Direction__Plane.HORIZONTAL);
 
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(FACING, Direction.NORTH);
+    public WallSignBlock() {
+        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH));
     }
 
     @Override

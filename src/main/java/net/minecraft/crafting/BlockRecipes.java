@@ -21,7 +21,13 @@ public class BlockRecipes {
         var1.registerShaped(new ItemStack(Blocks.FURNACE), "###", "# #", "###", '#', Blocks.COBBLESTONE);
         var1.registerShaped(new ItemStack(Blocks.CRAFTING_TABLE), "##", "##", '#', Blocks.PLANKS);
         var1.registerShaped(new ItemStack(Blocks.SANDSTONE), "##", "##", '#', new ItemStack(Blocks.SAND, 1, SandBlock__Variant.SAND.getId()));
-        var1.registerShaped(new ItemStack(Blocks.SANDSTONE, 4, SandstoneBlock__Type.SMOOTH.getId()), "##", "##", '#', Blocks.SANDSTONE);
+        var1.registerShaped(
+            new ItemStack(Blocks.SANDSTONE, 4, SandstoneBlock__Type.SMOOTH.getId()),
+            "##",
+            "##",
+            '#',
+            new ItemStack(Blocks.SANDSTONE, 1, SandstoneBlock__Type.DEFAULT.getId())
+        );
         var1.registerShaped(
             new ItemStack(Blocks.SANDSTONE, 1, SandstoneBlock__Type.CHISELED.getId()),
             "#",

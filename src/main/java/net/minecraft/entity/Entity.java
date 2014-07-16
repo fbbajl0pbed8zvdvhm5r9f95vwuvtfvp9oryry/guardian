@@ -1564,7 +1564,6 @@ public abstract class Entity implements CommandSource {
         return 0.0F;
     }
 
-    @Environment(EnvType.CLIENT)
     public void setHeadYaw(float var1) {
     }
 
@@ -1674,13 +1673,13 @@ public abstract class Entity implements CommandSource {
         var1.add("Entity's Vehicle", new Entity__6522213(this));
     }
 
-    public UUID getUuid() {
-        return this.uuid;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean shouldRenderOnFire() {
         return this.isOnFire();
+    }
+
+    public UUID getUuid() {
+        return this.uuid;
     }
 
     public boolean hasLiquidCollision() {
@@ -1715,12 +1714,12 @@ public abstract class Entity implements CommandSource {
         return this.syncedData.getByte(3) == 1;
     }
 
-    public void onDataValueChanged(int var1) {
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean shouldShowNameTag() {
         return this.isCustomNameVisible();
+    }
+
+    public void onDataValueChanged(int var1) {
     }
 
     public Direction getHorizontalFacing() {

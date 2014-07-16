@@ -26,6 +26,11 @@ public class WeightedBakedModel implements BakedModel {
     }
 
     @Override
+    public List getQuads() {
+        return this.defaultModel.getQuads();
+    }
+
+    @Override
     public boolean useAmbientOcclusion() {
         return this.defaultModel.useAmbientOcclusion();
     }

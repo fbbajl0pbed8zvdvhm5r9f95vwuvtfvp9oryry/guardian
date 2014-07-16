@@ -12,7 +12,6 @@ import net.minecraft.item.DyeColor;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -22,30 +21,11 @@ public class CarpetBlock extends Block {
 
     protected CarpetBlock() {
         super(Material.CARPET);
+        this.setDefaultState(this.stateDefinition.any().set(COLOR, DyeColor.WHITE));
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.0625F, 1.0F);
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
         this.updateShape(0);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(COLOR, DyeColor.WHITE);
-    }
-
-    @Override
-    public Box getCollisionShape(World var1, BlockPos var2, BlockState var3) {
-        byte var4 = 0;
-        float var5 = 0.0625F;
-        return new Box(
-            var2.getX() + this.minX,
-            var2.getY() + this.minY,
-            var2.getZ() + this.minZ,
-            var2.getX() + this.maxX,
-            var2.getY() + var4 * var5,
-            var2.getZ() + this.maxZ
-        );
     }
 
     @Override

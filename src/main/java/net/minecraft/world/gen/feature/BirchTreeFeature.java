@@ -69,7 +69,7 @@ public class BirchTreeFeature extends AbstractTreeFeature {
                                 BlockPos var14 = new BlockPos(var10, var17, var12);
                                 Block var15 = var1.getBlockState(var14).getBlock();
                                 if (var15.getMaterial() == Material.AIR || var15.getMaterial() == Material.LEAVES) {
-                                    this.setBlockWithMetadata(var1, var14, Blocks.LEAVES, 2);
+                                    this.setBlockWithMetadata(var1, var14, Blocks.LEAVES, PlanksBlock__Variant.BIRCH.getId());
                                 }
                             }
                         }

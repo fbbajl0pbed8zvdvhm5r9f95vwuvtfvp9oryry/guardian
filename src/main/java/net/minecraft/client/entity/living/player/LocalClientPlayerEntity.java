@@ -2,7 +2,6 @@ package net.minecraft.client.entity.living.player;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.particle.EntityPickupParticle;
@@ -404,10 +403,8 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    public void openSignEditor(BlockEntity var1) {
-        if (var1 instanceof SignBlockEntity) {
-            this.minecraft.openScreen(new SignEditScreen((SignBlockEntity)var1));
-        }
+    public void openSignEditor(SignBlockEntity var1) {
+        this.minecraft.openScreen(new SignEditScreen(var1));
     }
 
     @Override

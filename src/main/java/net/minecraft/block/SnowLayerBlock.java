@@ -25,16 +25,11 @@ public class SnowLayerBlock extends Block {
 
     protected SnowLayerBlock() {
         super(Material.SNOW_LAYER);
+        this.setDefaultState(this.stateDefinition.any().set(LAYERS, 1));
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.125F, 1.0F);
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
         this.resetShape();
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(LAYERS, 1);
     }
 
     @Override
@@ -113,8 +108,7 @@ public class SnowLayerBlock extends Block {
 
     @Override
     public void afterMinedByPlayer(World var1, PlayerEntity var2, BlockPos var3, BlockState var4) {
-        int var5 = (Integer)var4.get(LAYERS);
-        this.dropItem(var1, var3, new ItemStack(Items.SNOWBALL, var5 + 1, 0));
+        this.dropItem(var1, var3, new ItemStack(Items.SNOWBALL, (Integer)var4.get(LAYERS) + 1, 0));
         var1.removeBlock(var3);
         var2.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)]);
     }

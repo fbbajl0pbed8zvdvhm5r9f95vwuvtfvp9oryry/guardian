@@ -1,10 +1,12 @@
 package net.minecraft.server.command;
 
 import java.util.List;
+import net.minecraft.network.packet.s2c.play.EntityEventS2CPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.exception.IncorrectUsageException;
+import net.minecraft.server.command.source.CommandResults__Type;
 import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.LiteralText;
 import net.minecraft.world.GameRules;
 
@@ -28,7 +30,7 @@ public class GameRuleCommand extends AbstractCommand {
     public void run(CommandSource var1, String[] var2) {
         GameRules var3 = this.getGameRules();
         String var4 = var2.length > 0 ? var2[0] : "";
-        String var5 = var2.length > 1 ? var2[1] : "";
+        String var5 = var2.length > 1 ? parseString(var2, 1) : "";
         switch (var2.length) {
             case 0:
                 var1.sendMessage(new LiteralText(listArgs(var3.getAll())));
@@ -40,17 +42,22 @@ public class GameRuleCommand extends AbstractCommand {
 
                 String var6 = var3.get(var4);
                 var1.sendMessage(new LiteralText(var4).append(" = ").append(var6));
-                break;
-            case 2:
-                if (!var3.contains(var4)) {
-                    throw new CommandException("commands.gamerule.norule", var4);
-                }
-
-                var3.set(var4, var5);
-                sendSuccess(var1, this, "commands.gamerule.success");
+                var1.addResult(CommandResults__Type.QUERY_RESULT, var3.getInt(var4));
                 break;
             default:
-                throw new IncorrectUsageException("commands.gamerule.usage");
+                var3.set(var4, var5);
+                dispatchEntityEvent(var3, var4);
+                sendSuccess(var1, this, "commands.gamerule.success");
+        }
+    }
+
+    public static void dispatchEntityEvent(GameRules var0, String var1) {
+        if ("reducedDebugInfo".equals(var1)) {
+            int var2 = var0.getBoolean(var1) ? 22 : 23;
+
+            for (ServerPlayerEntity var4 : MinecraftServer.getInstance().getPlayerManager().players) {
+                var4.networkHandler.sendPacket(new EntityEventS2CPacket(var4, (byte)var2));
+            }
         }
     }
 

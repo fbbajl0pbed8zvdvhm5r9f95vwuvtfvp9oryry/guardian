@@ -22,13 +22,8 @@ public class LadderBlock extends Block {
 
     protected LadderBlock() {
         super(Material.DECORATION);
+        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH));
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(FACING, Direction.NORTH);
     }
 
     @Override
@@ -89,12 +84,12 @@ public class LadderBlock extends Block {
 
     @Override
     public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        if (var3.getAxis().isHorizontal() && var1.getBlockState(var2.offset(var3.getOpposite())).getBlock().isSolid()) {
+        if (var3.getAxis().isHorizontal() && this.canSurvive(var1, var2, var3)) {
             return this.defaultState().set(FACING, var3);
         }
 
         for (Direction var10 : Direction__Plane.HORIZONTAL) {
-            if (var1.getBlockState(var2.offset(var10.getOpposite())).getBlock().isSolid()) {
+            if (this.canSurvive(var1, var2, var10)) {
                 return this.defaultState().set(FACING, var10);
             }
         }
@@ -104,7 +99,8 @@ public class LadderBlock extends Block {
 
     @Override
     public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
-        if (!var1.getBlockState(var2.offset(((Direction)var3.get(FACING)).getOpposite())).getBlock().isSolid()) {
+        Direction var5 = (Direction)var3.get(FACING);
+        if (!this.canSurvive(var1, var2, var5)) {
             this.dropItems(var1, var2, var3, 0);
             var1.removeBlock(var2);
         }
@@ -112,10 +108,8 @@ public class LadderBlock extends Block {
         super.neighborChanged(var1, var2, var3, var4);
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public BlockLayer getRenderLayer() {
-        return BlockLayer.CUTOUT;
+    protected boolean canSurvive(World var1, BlockPos var2, Direction var3) {
+        return var1.getBlockState(var2.offset(var3.getOpposite())).getBlock().isSolid();
     }
 
     @Override
@@ -126,6 +120,12 @@ public class LadderBlock extends Block {
         }
 
         return this.defaultState().set(FACING, var2);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.CUTOUT;
     }
 
     @Override

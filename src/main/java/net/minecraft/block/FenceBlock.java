@@ -25,13 +25,8 @@ public class FenceBlock extends Block {
 
     public FenceBlock(Material var1) {
         super(var1);
+        this.setDefaultState(this.stateDefinition.any().set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false));
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false);
     }
 
     @Override
@@ -154,7 +149,6 @@ public class FenceBlock extends Block {
         return 0;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
         return var1.set(NORTH, this.shouldConnectTo(var2, var3.north()))

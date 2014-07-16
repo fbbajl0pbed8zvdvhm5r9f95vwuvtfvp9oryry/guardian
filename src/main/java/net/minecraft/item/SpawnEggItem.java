@@ -144,7 +144,7 @@ public class SpawnEggItem extends Item {
 
         for (int var9 = 0; var9 < 1; var9++) {
             var8 = Entities.create(var1, var0);
-            if (var8 != null && var8 instanceof LivingEntity) {
+            if (var8 instanceof LivingEntity) {
                 MobEntity var10 = (MobEntity)var8;
                 var8.setPositionAndAngles(var2, var4, var6, MathHelper.wrapDegrees(var0.random.nextFloat() * 360.0F), 0.0F);
                 var10.headYaw = var10.yaw;

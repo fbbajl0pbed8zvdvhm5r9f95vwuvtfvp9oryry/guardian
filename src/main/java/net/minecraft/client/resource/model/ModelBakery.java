@@ -553,8 +553,11 @@ public class ModelBakery {
             for (Direction var9 : var7.faces.keySet()) {
                 BlockElementFace var10 = (BlockElementFace)var7.faces.get(var9);
                 TextureAtlasSprite var11 = (TextureAtlasSprite)this.sprites.get(new Identifier(var1.getTexture(var10.texture)));
-                Direction var12 = var10.cullFace == null ? null : var2.clockwise(var10.cullFace);
-                var5.culledFace(var12, this.bakeFace(var7, var10, var11, var9, var2, var3));
+                if (var10.cullFace == null) {
+                    var5.unculledFace(this.bakeFace(var7, var10, var11, var9, var2, var3));
+                } else {
+                    var5.culledFace(var2.clockwise(var10.cullFace), this.bakeFace(var7, var10, var11, var9, var2, var3));
+                }
             }
         }
 

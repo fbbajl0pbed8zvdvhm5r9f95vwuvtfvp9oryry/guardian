@@ -3,6 +3,8 @@ package net.minecraft.world.gen.structure;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.EndPortalFrameBlock;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
@@ -109,27 +111,27 @@ public class StrongholdPieces__EndPortalRoom extends StrongholdPieces__Stronghol
             }
         }
 
-        this.setBlockState(var1, Blocks.END_PORTAL_FRAME.getStateFromMetadata(var15 + (var2.nextFloat() > 0.9F ? 4 : 0)), 4, 3, 8, var3);
-        this.setBlockState(var1, Blocks.END_PORTAL_FRAME.getStateFromMetadata(var15 + (var2.nextFloat() > 0.9F ? 4 : 0)), 5, 3, 8, var3);
-        this.setBlockState(var1, Blocks.END_PORTAL_FRAME.getStateFromMetadata(var15 + (var2.nextFloat() > 0.9F ? 4 : 0)), 6, 3, 8, var3);
-        this.setBlockState(var1, Blocks.END_PORTAL_FRAME.getStateFromMetadata(var7 + (var2.nextFloat() > 0.9F ? 4 : 0)), 4, 3, 12, var3);
-        this.setBlockState(var1, Blocks.END_PORTAL_FRAME.getStateFromMetadata(var7 + (var2.nextFloat() > 0.9F ? 4 : 0)), 5, 3, 12, var3);
-        this.setBlockState(var1, Blocks.END_PORTAL_FRAME.getStateFromMetadata(var7 + (var2.nextFloat() > 0.9F ? 4 : 0)), 6, 3, 12, var3);
-        this.setBlockState(var1, Blocks.END_PORTAL_FRAME.getStateFromMetadata(var8 + (var2.nextFloat() > 0.9F ? 4 : 0)), 3, 3, 9, var3);
-        this.setBlockState(var1, Blocks.END_PORTAL_FRAME.getStateFromMetadata(var8 + (var2.nextFloat() > 0.9F ? 4 : 0)), 3, 3, 10, var3);
-        this.setBlockState(var1, Blocks.END_PORTAL_FRAME.getStateFromMetadata(var8 + (var2.nextFloat() > 0.9F ? 4 : 0)), 3, 3, 11, var3);
-        this.setBlockState(var1, Blocks.END_PORTAL_FRAME.getStateFromMetadata(var9 + (var2.nextFloat() > 0.9F ? 4 : 0)), 7, 3, 9, var3);
-        this.setBlockState(var1, Blocks.END_PORTAL_FRAME.getStateFromMetadata(var9 + (var2.nextFloat() > 0.9F ? 4 : 0)), 7, 3, 10, var3);
-        this.setBlockState(var1, Blocks.END_PORTAL_FRAME.getStateFromMetadata(var9 + (var2.nextFloat() > 0.9F ? 4 : 0)), 7, 3, 11, var3);
+        this.setBlockState(var1, Blocks.END_PORTAL_FRAME.getStateFromMetadata(var15).set(EndPortalFrameBlock.EYE, var2.nextFloat() > 0.9F), 4, 3, 8, var3);
+        this.setBlockState(var1, Blocks.END_PORTAL_FRAME.getStateFromMetadata(var15).set(EndPortalFrameBlock.EYE, var2.nextFloat() > 0.9F), 5, 3, 8, var3);
+        this.setBlockState(var1, Blocks.END_PORTAL_FRAME.getStateFromMetadata(var15).set(EndPortalFrameBlock.EYE, var2.nextFloat() > 0.9F), 6, 3, 8, var3);
+        this.setBlockState(var1, Blocks.END_PORTAL_FRAME.getStateFromMetadata(var7).set(EndPortalFrameBlock.EYE, var2.nextFloat() > 0.9F), 4, 3, 12, var3);
+        this.setBlockState(var1, Blocks.END_PORTAL_FRAME.getStateFromMetadata(var7).set(EndPortalFrameBlock.EYE, var2.nextFloat() > 0.9F), 5, 3, 12, var3);
+        this.setBlockState(var1, Blocks.END_PORTAL_FRAME.getStateFromMetadata(var7).set(EndPortalFrameBlock.EYE, var2.nextFloat() > 0.9F), 6, 3, 12, var3);
+        this.setBlockState(var1, Blocks.END_PORTAL_FRAME.getStateFromMetadata(var8).set(EndPortalFrameBlock.EYE, var2.nextFloat() > 0.9F), 3, 3, 9, var3);
+        this.setBlockState(var1, Blocks.END_PORTAL_FRAME.getStateFromMetadata(var8).set(EndPortalFrameBlock.EYE, var2.nextFloat() > 0.9F), 3, 3, 10, var3);
+        this.setBlockState(var1, Blocks.END_PORTAL_FRAME.getStateFromMetadata(var8).set(EndPortalFrameBlock.EYE, var2.nextFloat() > 0.9F), 3, 3, 11, var3);
+        this.setBlockState(var1, Blocks.END_PORTAL_FRAME.getStateFromMetadata(var9).set(EndPortalFrameBlock.EYE, var2.nextFloat() > 0.9F), 7, 3, 9, var3);
+        this.setBlockState(var1, Blocks.END_PORTAL_FRAME.getStateFromMetadata(var9).set(EndPortalFrameBlock.EYE, var2.nextFloat() > 0.9F), 7, 3, 10, var3);
+        this.setBlockState(var1, Blocks.END_PORTAL_FRAME.getStateFromMetadata(var9).set(EndPortalFrameBlock.EYE, var2.nextFloat() > 0.9F), 7, 3, 11, var3);
         if (!this.hasSpawner) {
             var4 = this.transformY(3);
             BlockPos var10 = new BlockPos(this.transformX(5, 6), var4, this.transformZ(5, 6));
             if (var3.contains(var10)) {
                 this.hasSpawner = true;
                 var1.setBlockState(var10, Blocks.MOB_SPAWNER.defaultState(), 2);
-                MobSpawnerBlockEntity var11 = (MobSpawnerBlockEntity)var1.getBlockEntity(var10);
-                if (var11 != null) {
-                    var11.getSpawner().setType("Silverfish");
+                BlockEntity var11 = var1.getBlockEntity(var10);
+                if (var11 instanceof MobSpawnerBlockEntity) {
+                    ((MobSpawnerBlockEntity)var11).getSpawner().setType("Silverfish");
                 }
             }
         }

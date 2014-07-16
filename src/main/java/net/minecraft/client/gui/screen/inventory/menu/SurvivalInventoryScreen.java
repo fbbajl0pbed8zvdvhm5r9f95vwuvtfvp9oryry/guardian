@@ -29,6 +29,8 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen {
         if (this.minecraft.interactionManager.hasCreativeInventory()) {
             this.minecraft.openScreen(new CreativeInventoryScreen(this.minecraft.player));
         }
+
+        this.checkStatusEffects();
     }
 
     @Override

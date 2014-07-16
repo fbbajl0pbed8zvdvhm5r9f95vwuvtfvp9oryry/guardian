@@ -10,9 +10,21 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public abstract class BlockEntityRenderer {
+    protected static final Identifier[] MINING_PROGRESS_LOCATIONS = new Identifier[]{
+        new Identifier("textures/blocks/destroy_stage_0.png"),
+        new Identifier("textures/blocks/destroy_stage_1.png"),
+        new Identifier("textures/blocks/destroy_stage_2.png"),
+        new Identifier("textures/blocks/destroy_stage_3.png"),
+        new Identifier("textures/blocks/destroy_stage_4.png"),
+        new Identifier("textures/blocks/destroy_stage_5.png"),
+        new Identifier("textures/blocks/destroy_stage_6.png"),
+        new Identifier("textures/blocks/destroy_stage_7.png"),
+        new Identifier("textures/blocks/destroy_stage_8.png"),
+        new Identifier("textures/blocks/destroy_stage_9.png")
+    };
     protected BlockEntityRenderDispatcher dispatcher;
 
-    public abstract void render(BlockEntity blockEntity, double d, double e, double f, float g);
+    public abstract void render(BlockEntity blockEntity, double d, double e, double f, float g, int i);
 
     protected void bindTexture(Identifier var1) {
         TextureManager var2 = this.dispatcher.textureManager;

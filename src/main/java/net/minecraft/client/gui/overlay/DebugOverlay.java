@@ -44,6 +44,10 @@ public class DebugOverlay extends GuiElement {
         this.minecraft.profiler.pop();
     }
 
+    private boolean showReducedInfo() {
+        return this.minecraft.player.hasReducedDebugInfo() || this.minecraft.options.reducedDebugInfo;
+    }
+
     protected void drawGameInfo() {
         List var1 = this.getGameInfo();
 
@@ -78,6 +82,17 @@ public class DebugOverlay extends GuiElement {
 
     protected List getGameInfo() {
         BlockPos var1 = new BlockPos(this.minecraft.getCamera().x, this.minecraft.getCamera().getShape().minY, this.minecraft.getCamera().z);
+        if (this.showReducedInfo()) {
+            return Lists.newArrayList(
+                "Minecraft 14w29a (" + this.minecraft.fpsDebugInfo + ")",
+                this.minecraft.worldRenderer.getChunkDebugInfo(),
+                "P: " + this.minecraft.particleManager.getDebugInfo() + ". T: " + this.minecraft.world.getDebugInfo(),
+                this.minecraft.world.getChunkSourceDebugInfo(),
+                "",
+                String.format("Chunk-relative: %d %d %d", var1.getX() & 15, var1.getY() & 15, var1.getZ() & 15)
+            );
+        }
+
         Entity var2 = this.minecraft.getCamera();
         Direction var3 = var2.getHorizontalFacing();
         String var4 = "Invalid";
@@ -96,7 +111,7 @@ public class DebugOverlay extends GuiElement {
         }
 
         ArrayList var5 = Lists.newArrayList(
-            "Minecraft 14w28b (" + this.minecraft.fpsDebugInfo + ")",
+            "Minecraft 14w29a (" + this.minecraft.fpsDebugInfo + ")",
             this.minecraft.worldRenderer.getChunkDebugInfo(),
             this.minecraft.worldRenderer.getEntityDebugInfo(),
             "P: " + this.minecraft.particleManager.getDebugInfo() + ". T: " + this.minecraft.world.getDebugInfo(),
@@ -145,6 +160,10 @@ public class DebugOverlay extends GuiElement {
             String.format("Used: % 2d%% (%03dMB) of %03dMB", var7 * 100L / var1, convertBytesToMegaBytes(var7), convertBytesToMegaBytes(var1)),
             String.format("Allocated: % 2d%% (%03dMB)", var3 * 100L / var1, convertBytesToMegaBytes(var3))
         );
+        if (this.showReducedInfo()) {
+            return var9;
+        }
+
         if (this.minecraft.crosshairTarget != null
             && this.minecraft.crosshairTarget.type == HitResult__Type.BLOCK
             && this.minecraft.crosshairTarget.getPos() != null) {

@@ -65,9 +65,7 @@ public class TestForBlocksCommand extends AbstractCommand {
                             boolean var17 = false;
                             BlockState var18 = var9.getBlockState(var15);
                             if (!var10 || var18.getBlock() != Blocks.AIR) {
-                                if (!var18.equals(var9.getBlockState(var16))) {
-                                    var17 = true;
-                                } else {
+                                if (var18 == var9.getBlockState(var16)) {
                                     BlockEntity var19 = var9.getBlockEntity(var15);
                                     BlockEntity var20 = var9.getBlockEntity(var16);
                                     if (var19 != null && var20 != null) {
@@ -87,6 +85,8 @@ public class TestForBlocksCommand extends AbstractCommand {
                                     } else if (var19 != null) {
                                         var17 = true;
                                     }
+                                } else {
+                                    var17 = true;
                                 }
 
                                 var8++;

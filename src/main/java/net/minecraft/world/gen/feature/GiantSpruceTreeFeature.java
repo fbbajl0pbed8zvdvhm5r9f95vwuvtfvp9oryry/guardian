@@ -14,7 +14,7 @@ public class GiantSpruceTreeFeature extends GiantTreeFeature {
     private boolean sparseLeaves;
 
     public GiantSpruceTreeFeature(boolean var1, boolean var2) {
-        super(var1, 13, 15, PlanksBlock__Variant.SPRUCE.getId(), 1);
+        super(var1, 13, 15, PlanksBlock__Variant.SPRUCE.getId(), PlanksBlock__Variant.SPRUCE.getId());
         this.sparseLeaves = var2;
     }
 

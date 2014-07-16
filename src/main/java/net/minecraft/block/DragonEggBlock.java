@@ -39,8 +39,7 @@ public class DragonEggBlock extends Block {
         if (FallingBlock.canFallThrough(var1, var2.down()) && var2.getY() >= 0) {
             byte var3 = 32;
             if (!FallingBlock.fallImmediately && var1.isAreaLoaded(var2.add(-var3, -var3, -var3), var2.add(var3, var3, var3))) {
-                FallingBlockEntity var5 = new FallingBlockEntity(var1, var2.getX() + 0.5F, var2.getY(), var2.getZ() + 0.5F, this.defaultState());
-                var1.addEntity(var5);
+                var1.addEntity(new FallingBlockEntity(var1, var2.getX() + 0.5F, var2.getY(), var2.getZ() + 0.5F, this.defaultState()));
             } else {
                 var1.removeBlock(var2);
                 BlockPos var4 = var2;
@@ -77,22 +76,20 @@ public class DragonEggBlock extends Block {
                     var1.random.nextInt(16) - var1.random.nextInt(16)
                 );
                 if (var1.getBlockState(var5).getBlock().material == Material.AIR) {
-                    if (!var1.isClient) {
-                        var1.setBlockState(var5, var3, 2);
-                        var1.removeBlock(var2);
-                    } else {
-                        short var6 = 128;
-
-                        for (int var7 = 0; var7 < var6; var7++) {
-                            double var8 = var1.random.nextDouble();
+                    if (var1.isClient) {
+                        for (int var6 = 0; var6 < 128; var6++) {
+                            double var7 = var1.random.nextDouble();
+                            float var9 = (var1.random.nextFloat() - 0.5F) * 0.2F;
                             float var10 = (var1.random.nextFloat() - 0.5F) * 0.2F;
                             float var11 = (var1.random.nextFloat() - 0.5F) * 0.2F;
-                            float var12 = (var1.random.nextFloat() - 0.5F) * 0.2F;
-                            double var13 = var5.getX() + (var2.getX() - var5.getX()) * var8 + (var1.random.nextDouble() - 0.5) * 1.0 + 0.5;
-                            double var15 = var5.getY() + (var2.getY() - var5.getY()) * var8 + var1.random.nextDouble() * 1.0 - 0.5;
-                            double var17 = var5.getZ() + (var2.getZ() - var5.getZ()) * var8 + (var1.random.nextDouble() - 0.5) * 1.0 + 0.5;
-                            var1.addParticle(ParticleType.PORTAL, var13, var15, var17, var10, var11, var12);
+                            double var12 = var5.getX() + (var2.getX() - var5.getX()) * var7 + (var1.random.nextDouble() - 0.5) * 1.0 + 0.5;
+                            double var14 = var5.getY() + (var2.getY() - var5.getY()) * var7 + var1.random.nextDouble() * 1.0 - 0.5;
+                            double var16 = var5.getZ() + (var2.getZ() - var5.getZ()) * var7 + (var1.random.nextDouble() - 0.5) * 1.0 + 0.5;
+                            var1.addParticle(ParticleType.PORTAL, var12, var14, var16, var9, var10, var11);
                         }
+                    } else {
+                        var1.setBlockState(var5, var3, 2);
+                        var1.removeBlock(var2);
                     }
 
                     return;

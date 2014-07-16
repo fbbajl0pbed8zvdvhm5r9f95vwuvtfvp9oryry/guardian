@@ -3,7 +3,9 @@ package net.minecraft.server.command;
 import java.util.List;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.IncorrectUsageException;
+import net.minecraft.server.command.source.CommandResults__Type;
 import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.border.WorldBorder;
@@ -70,32 +72,32 @@ public class WorldBorderCommand extends AbstractCommand {
             }
 
             double var9 = var3.getLerpSize();
-            double var16 = var9 + parseDouble(var2[1], -var9, 6.0E7);
-            int var19 = var3.getLerpTime() + (var2.length > 2 ? parseInt(var2[2], 0) * 1000 : 0);
-            if (var19 > 0) {
-                var3.setSize(var9, var16, var19);
-                if (var9 > var16) {
+            double var17 = var9 + parseDouble(var2[1], -var9, 6.0E7);
+            int var20 = var3.getLerpTime() + (var2.length > 2 ? parseInt(var2[2], 0) * 1000 : 0);
+            if (var20 > 0) {
+                var3.setSize(var9, var17, var20);
+                if (var9 > var17) {
                     sendSuccess(
                         var1,
                         this,
                         "commands.worldborder.setSlowly.shrink.success",
-                        String.format("%.1f", var16),
+                        String.format("%.1f", var17),
                         String.format("%.1f", var9),
-                        MathHelper.floor(var19 / 1000)
+                        MathHelper.floor(var20 / 1000)
                     );
                 } else {
                     sendSuccess(
                         var1,
                         this,
                         "commands.worldborder.setSlowly.grow.success",
-                        String.format("%.1f", var16),
+                        String.format("%.1f", var17),
                         String.format("%.1f", var9),
-                        MathHelper.floor(var19 / 1000)
+                        MathHelper.floor(var20 / 1000)
                     );
                 }
             } else {
-                var3.setSize(var16);
-                sendSuccess(var1, this, "commands.worldborder.set.success", String.format("%.1f", var16), String.format("%.1f", var9));
+                var3.setSize(var17);
+                sendSuccess(var1, this, "commands.worldborder.set.success", String.format("%.1f", var17), String.format("%.1f", var9));
             }
         } else if (var2[0].equals("center")) {
             if (var2.length != 3) {
@@ -118,18 +120,18 @@ public class WorldBorderCommand extends AbstractCommand {
                 }
 
                 double var11 = parseDouble(var2[2], 0.0);
-                double var17 = var3.getSafeZone();
+                double var18 = var3.getSafeZone();
                 var3.setSafeZone(var11);
-                sendSuccess(var1, this, "commands.worldborder.damage.buffer.success", String.format("%.1f", var11), String.format("%.1f", var17));
+                sendSuccess(var1, this, "commands.worldborder.damage.buffer.success", String.format("%.1f", var11), String.format("%.1f", var18));
             } else if (var2[1].equals("amount")) {
                 if (var2.length != 3) {
                     throw new IncorrectUsageException("commands.worldborder.damage.amount.usage");
                 }
 
                 double var12 = parseDouble(var2[2], 0.0);
-                double var18 = var3.getDamagePerBlock();
+                double var19 = var3.getDamagePerBlock();
                 var3.setDamagePerBlock(var12);
-                sendSuccess(var1, this, "commands.worldborder.damage.amount.success", String.format("%.2f", var12), String.format("%.2f", var18));
+                sendSuccess(var1, this, "commands.worldborder.damage.amount.success", String.format("%.2f", var12), String.format("%.2f", var19));
             }
         } else if (var2[0].equals("warning")) {
             if (var2.length < 2) {
@@ -142,18 +144,22 @@ public class WorldBorderCommand extends AbstractCommand {
                     throw new IncorrectUsageException("commands.worldborder.warning.time.usage");
                 }
 
-                int var14 = var3.getWarningTime();
+                int var15 = var3.getWarningTime();
                 var3.setWarningTime(var13);
-                sendSuccess(var1, this, "commands.worldborder.warning.time.success", var13, var14);
+                sendSuccess(var1, this, "commands.worldborder.warning.time.success", var13, var15);
             } else if (var2[1].equals("distance")) {
                 if (var2.length != 3) {
                     throw new IncorrectUsageException("commands.worldborder.warning.distance.usage");
                 }
 
-                int var15 = var3.getWarningDistance();
+                int var16 = var3.getWarningDistance();
                 var3.setWarningDistance(var13);
-                sendSuccess(var1, this, "commands.worldborder.warning.distance.success", var13, var15);
+                sendSuccess(var1, this, "commands.worldborder.warning.distance.success", var13, var16);
             }
+        } else if (var2[0].equals("get")) {
+            double var14 = var3.getLerpSize();
+            var1.addResult(CommandResults__Type.QUERY_RESULT, MathHelper.floor(var14 + 0.5));
+            var1.sendMessage(new TranslatableText("commands.worldborder.get.success", String.format("%.0f", var14)));
         }
     }
 
@@ -164,7 +170,7 @@ public class WorldBorderCommand extends AbstractCommand {
     @Override
     public List getSuggestions(CommandSource var1, String[] var2) {
         if (var2.length == 1) {
-            return suggestMatching(var2, "set", "center", "damage", "warning", "add");
+            return suggestMatching(var2, "set", "center", "damage", "warning", "add", "get");
         } else if (var2.length == 2 && var2[0].equals("damage")) {
             return suggestMatching(var2, "buffer", "amount");
         } else {

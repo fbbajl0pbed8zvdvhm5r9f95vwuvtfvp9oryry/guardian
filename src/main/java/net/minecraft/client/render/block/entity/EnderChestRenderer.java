@@ -12,42 +12,47 @@ public class EnderChestRenderer extends BlockEntityRenderer {
     private static final Identifier ENDER_CHEST_LOCATION = new Identifier("textures/entity/chest/ender.png");
     private ChestModel model = new ChestModel();
 
-    public void render(EnderChestBlockEntity var1, double var2, double var4, double var6, float var8) {
-        int var9 = 0;
+    public void render(EnderChestBlockEntity var1, double var2, double var4, double var6, float var8, int var9) {
+        int var10 = 0;
         if (var1.hasWorld()) {
-            var9 = var1.getBlockMetadata();
+            var10 = var1.getBlockMetadata();
         }
 
-        this.bindTexture(ENDER_CHEST_LOCATION);
+        if (var9 >= 0) {
+            this.bindTexture(MINING_PROGRESS_LOCATIONS[var9]);
+        } else {
+            this.bindTexture(ENDER_CHEST_LOCATION);
+        }
+
         GlStateManager.pushMatrix();
         GlStateManager.enableRescaleNormal();
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.translatef((float)var2, (float)var4 + 1.0F, (float)var6 + 1.0F);
         GlStateManager.scalef(1.0F, -1.0F, -1.0F);
         GlStateManager.translatef(0.5F, 0.5F, 0.5F);
-        short var10 = 0;
-        if (var9 == 2) {
-            var10 = 180;
+        short var11 = 0;
+        if (var10 == 2) {
+            var11 = 180;
         }
 
-        if (var9 == 3) {
-            var10 = 0;
+        if (var10 == 3) {
+            var11 = 0;
         }
 
-        if (var9 == 4) {
-            var10 = 90;
+        if (var10 == 4) {
+            var11 = 90;
         }
 
-        if (var9 == 5) {
-            var10 = -90;
+        if (var10 == 5) {
+            var11 = -90;
         }
 
-        GlStateManager.rotatef(var10, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotatef(var11, 0.0F, 1.0F, 0.0F);
         GlStateManager.translatef(-0.5F, -0.5F, -0.5F);
-        float var11 = var1.lastAnimationProgress + (var1.animationProgress - var1.lastAnimationProgress) * var8;
-        var11 = 1.0F - var11;
-        var11 = 1.0F - var11 * var11 * var11;
-        this.model.lid.rotationX = -(var11 * (float) Math.PI / 2.0F);
+        float var12 = var1.lastAnimationProgress + (var1.animationProgress - var1.lastAnimationProgress) * var8;
+        var12 = 1.0F - var12;
+        var12 = 1.0F - var12 * var12 * var12;
+        this.model.lid.rotationX = -(var12 * (float) Math.PI / 2.0F);
         this.model.renderParts();
         GlStateManager.disableRescaleNormal();
         GlStateManager.popMatrix();

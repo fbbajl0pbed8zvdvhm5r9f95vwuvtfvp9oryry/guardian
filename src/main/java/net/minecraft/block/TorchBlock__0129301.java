@@ -6,22 +6,22 @@ import net.minecraft.util.math.Direction;
 class TorchBlock__0129301 {
     static {
         try {
-            f_3650194[Direction.NORTH.ordinal()] = 1;
+            f_3650194[Direction.EAST.ordinal()] = 1;
         } catch (NoSuchFieldError var6) {
         }
 
         try {
-            f_3650194[Direction.SOUTH.ordinal()] = 2;
+            f_3650194[Direction.WEST.ordinal()] = 2;
         } catch (NoSuchFieldError var5) {
         }
 
         try {
-            f_3650194[Direction.WEST.ordinal()] = 3;
+            f_3650194[Direction.SOUTH.ordinal()] = 3;
         } catch (NoSuchFieldError var4) {
         }
 
         try {
-            f_3650194[Direction.EAST.ordinal()] = 4;
+            f_3650194[Direction.NORTH.ordinal()] = 4;
         } catch (NoSuchFieldError var3) {
         }
 

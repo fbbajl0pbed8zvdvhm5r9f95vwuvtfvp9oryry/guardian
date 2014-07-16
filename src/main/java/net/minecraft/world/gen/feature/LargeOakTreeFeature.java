@@ -3,6 +3,8 @@ package net.minecraft.world.gen.feature;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
+import net.minecraft.block.AbstractLogBlock;
+import net.minecraft.block.AbstractLogBlock__LogAxis;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
@@ -126,8 +128,8 @@ public class LargeOakTreeFeature extends AbstractTreeFeature {
 
         for (int var9 = 0; var9 <= var5; var9++) {
             BlockPos var10 = var1.add(0.5F + var9 * var6, 0.5F + var9 * var7, 0.5F + var9 * var8);
-            int var11 = this.getLogAxis(var1, var10);
-            this.setBlockWithMetadata(this.world, var10, var3, var11);
+            AbstractLogBlock__LogAxis var11 = this.getLogAxis(var1, var10);
+            this.setBlockState(this.world, var10, var3.defaultState().set(AbstractLogBlock.LOG_AXIS, var11));
         }
     }
 
@@ -142,16 +144,16 @@ public class LargeOakTreeFeature extends AbstractTreeFeature {
         }
     }
 
-    private int getLogAxis(BlockPos var1, BlockPos var2) {
-        byte var3 = 0;
+    private AbstractLogBlock__LogAxis getLogAxis(BlockPos var1, BlockPos var2) {
+        AbstractLogBlock__LogAxis var3 = AbstractLogBlock__LogAxis.Y;
         int var4 = Math.abs(var2.getX() - var1.getX());
         int var5 = Math.abs(var2.getZ() - var1.getZ());
         int var6 = Math.max(var4, var5);
         if (var6 > 0) {
             if (var4 == var6) {
-                var3 = 4;
+                var3 = AbstractLogBlock__LogAxis.X;
             } else if (var5 == var6) {
-                var3 = 8;
+                var3 = AbstractLogBlock__LogAxis.Z;
             }
         }
 

@@ -73,7 +73,9 @@ public class GameOptions {
     public boolean snooperEnabled = true;
     public boolean fullscreen;
     public boolean vsync = true;
+    public boolean useVbo = false;
     public boolean allowBlockAlternatives = true;
+    public boolean reducedDebugInfo = false;
     public boolean hideServerAddress;
     public boolean advancedItemTooltips;
     public boolean pauseOnUnfocus = true;
@@ -401,9 +403,18 @@ public class GameOptions {
             Display.setVSyncEnabled(this.vsync);
         }
 
+        if (var1 == GameOptions__Option.USE_VBO) {
+            this.useVbo = !this.useVbo;
+            this.minecraft.worldRenderer.reload();
+        }
+
         if (var1 == GameOptions__Option.BLOCK_ALTERNATIVES) {
             this.allowBlockAlternatives = !this.allowBlockAlternatives;
             this.minecraft.worldRenderer.reload();
+        }
+
+        if (var1 == GameOptions__Option.REDUCED_DEBUG_INFO) {
+            this.reducedDebugInfo = !this.reducedDebugInfo;
         }
 
         this.save();
@@ -473,6 +484,8 @@ public class GameOptions {
                 return this.fullscreen;
             case ENABLE_VSYNC:
                 return this.vsync;
+            case USE_VBO:
+                return this.useVbo;
             case TOUCHSCREEN:
                 return this.touchscreen;
             case STREAM_SEND_METADATA:
@@ -481,6 +494,8 @@ public class GameOptions {
                 return this.forceUnicodeFont;
             case BLOCK_ALTERNATIVES:
                 return this.allowBlockAlternatives;
+            case REDUCED_DEBUG_INFO:
+                return this.reducedDebugInfo;
             default:
                 return false;
         }
@@ -735,6 +750,10 @@ public class GameOptions {
                         this.vsync = var3[1].equals("true");
                     }
 
+                    if (var3[0].equals("useVbo")) {
+                        this.useVbo = var3[1].equals("true");
+                    }
+
                     if (var3[0].equals("hideServerAddress")) {
                         this.hideServerAddress = var3[1].equals("true");
                     }
@@ -839,6 +858,10 @@ public class GameOptions {
                         this.allowBlockAlternatives = var3[1].equals("true");
                     }
 
+                    if (var3[0].equals("reducedDebugInfo")) {
+                        this.reducedDebugInfo = var3[1].equals("true");
+                    }
+
                     for (KeyBinding var7 : this.keyBindings) {
                         if (var3[0].equals("key_" + var7.getName())) {
                             var7.setKeyCode(Integer.parseInt(var3[1]));
@@ -907,6 +930,7 @@ public class GameOptions {
             var1.println("snooperEnabled:" + this.snooperEnabled);
             var1.println("fullscreen:" + this.fullscreen);
             var1.println("enableVsync:" + this.vsync);
+            var1.println("useVbo:" + this.useVbo);
             var1.println("hideServerAddress:" + this.hideServerAddress);
             var1.println("advancedItemTooltips:" + this.advancedItemTooltips);
             var1.println("pauseOnLostFocus:" + this.pauseOnUnfocus);
@@ -933,6 +957,7 @@ public class GameOptions {
             var1.println("streamMicToggleBehavior:" + this.streamMicToggleBehavior);
             var1.println("forceUnicodeFont:" + this.forceUnicodeFont);
             var1.println("allowBlockAlternatives:" + this.allowBlockAlternatives);
+            var1.println("reducedDebugInfo:" + this.reducedDebugInfo);
 
             for (KeyBinding var5 : this.keyBindings) {
                 var1.println("key_" + var5.getName() + ":" + var5.getKeyCode());

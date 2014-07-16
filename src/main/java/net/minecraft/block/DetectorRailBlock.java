@@ -26,13 +26,8 @@ public class DetectorRailBlock extends AbstractRailBlock {
 
     public DetectorRailBlock() {
         super(true);
+        this.setDefaultState(this.stateDefinition.any().set(POWERED, false).set(SHAPE, AbstractRailBlock__Shape.NORTH_SOUTH));
         this.setTicksRandomly(true);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(POWERED, false).set(SHAPE, AbstractRailBlock__Shape.NORTH_SOUTH);
     }
 
     @Override

@@ -21,13 +21,8 @@ public class LeverBlock extends Block {
 
     protected LeverBlock() {
         super(Material.DECORATION);
+        this.setDefaultState(this.stateDefinition.any().set(FACING, LeverBlock__Facing.NORTH).set(POWERED, false));
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(FACING, LeverBlock__Facing.NORTH).set(POWERED, false);
     }
 
     @Override
@@ -47,39 +42,44 @@ public class LeverBlock extends Block {
 
     @Override
     public boolean canBePlaced(World var1, BlockPos var2, Direction var3) {
-        return var3 == Direction.UP && World.hasSolidTop(var1, var2.down()) ? true : var1.getBlockState(var2.offset(var3.getOpposite())).getBlock().isSolid();
+        return var3 == Direction.UP && World.hasSolidTop(var1, var2.down()) ? true : this.canAttachTo(var1, var2.offset(var3.getOpposite()));
     }
 
     @Override
     public boolean canBePlaced(World var1, BlockPos var2) {
-        if (var1.getBlockState(var2.west()).getBlock().isSolid()) {
+        if (this.canAttachTo(var1, var2.west())) {
             return true;
-        } else if (var1.getBlockState(var2.east()).getBlock().isSolid()) {
+        } else if (this.canAttachTo(var1, var2.east())) {
             return true;
-        } else if (var1.getBlockState(var2.north()).getBlock().isSolid()) {
+        } else if (this.canAttachTo(var1, var2.north())) {
             return true;
-        } else if (var1.getBlockState(var2.south()).getBlock().isSolid()) {
+        } else if (this.canAttachTo(var1, var2.south())) {
             return true;
         } else {
-            return World.hasSolidTop(var1, var2.down()) ? true : var1.getBlockState(var2.up()).getBlock().isSolid();
+            return World.hasSolidTop(var1, var2.down()) ? true : this.canAttachTo(var1, var2.up());
         }
+    }
+
+    protected boolean canAttachTo(World var1, BlockPos var2) {
+        return var1.getBlockState(var2).getBlock().isSolid();
     }
 
     @Override
     public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        if (var1.getBlockState(var2.offset(var3.getOpposite())).getBlock().isSolid()) {
-            return this.defaultState().set(FACING, LeverBlock__Facing.byAttachmentAndFacing(var3, var8.getHorizontalFacing())).set(POWERED, false);
+        BlockState var9 = this.defaultState().set(POWERED, false);
+        if (this.canAttachTo(var1, var2.offset(var3.getOpposite()))) {
+            return var9.set(FACING, LeverBlock__Facing.byAttachmentAndFacing(var3, var8.getHorizontalFacing()));
         }
 
-        for (Direction var10 : Direction__Plane.HORIZONTAL) {
-            if (var1.getBlockState(var2.offset(var10.getOpposite())).getBlock().isSolid()) {
-                return this.defaultState().set(FACING, LeverBlock__Facing.byAttachmentAndFacing(var10, var8.getHorizontalFacing())).set(POWERED, false);
+        for (Direction var11 : Direction__Plane.HORIZONTAL) {
+            if (var11 != var3 && this.canAttachTo(var1, var2.offset(var11.getOpposite()))) {
+                return var9.set(FACING, LeverBlock__Facing.byAttachmentAndFacing(var11, var8.getHorizontalFacing()));
             }
         }
 
         return World.hasSolidTop(var1, var2.down())
-            ? this.defaultState().set(FACING, LeverBlock__Facing.byAttachmentAndFacing(Direction.UP, var8.getHorizontalFacing())).set(POWERED, false)
-            : this.defaultState().set(POWERED, false);
+            ? var9.set(FACING, LeverBlock__Facing.byAttachmentAndFacing(Direction.UP, var8.getHorizontalFacing()))
+            : var9;
     }
 
     public static int getMetadataUnpowered(Direction var0) {
@@ -104,40 +104,47 @@ public class LeverBlock extends Block {
     @Override
     public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
         if (this.canSurviveOrBreak(var1, var2)
-            && !var1.getBlockState(var2.offset(((LeverBlock__Facing)var3.get(FACING)).getAttachmentDirection().getOpposite())).getBlock().isSolid()) {
+            && !this.canAttachTo(var1, var2.offset(((LeverBlock__Facing)var3.get(FACING)).getAttachmentDirection().getOpposite()))) {
             this.dropItems(var1, var2, var3, 0);
             var1.removeBlock(var2);
         }
     }
 
     private boolean canSurviveOrBreak(World var1, BlockPos var2) {
-        if (!this.canBePlaced(var1, var2)) {
-            this.dropItems(var1, var2, var1.getBlockState(var2), 0);
-            var1.removeBlock(var2);
-            return false;
-        } else {
+        if (this.canBePlaced(var1, var2)) {
             return true;
         }
+
+        this.dropItems(var1, var2, var1.getBlockState(var2), 0);
+        var1.removeBlock(var2);
+        return false;
     }
 
     @Override
     public void updateShape(WorldView var1, BlockPos var2) {
-        int var3 = ((LeverBlock__Facing)var1.getBlockState(var2).get(FACING)).getId();
-        float var4 = 0.1875F;
-        if (var3 == 1) {
-            this.setShape(0.0F, 0.2F, 0.5F - var4, var4 * 2.0F, 0.8F, 0.5F + var4);
-        } else if (var3 == 2) {
-            this.setShape(1.0F - var4 * 2.0F, 0.2F, 0.5F - var4, 1.0F, 0.8F, 0.5F + var4);
-        } else if (var3 == 3) {
-            this.setShape(0.5F - var4, 0.2F, 0.0F, 0.5F + var4, 0.8F, var4 * 2.0F);
-        } else if (var3 == 4) {
-            this.setShape(0.5F - var4, 0.2F, 1.0F - var4 * 2.0F, 0.5F + var4, 0.8F, 1.0F);
-        } else if (var3 == 5 || var3 == 6) {
-            var4 = 0.25F;
-            this.setShape(0.5F - var4, 0.0F, 0.5F - var4, 0.5F + var4, 0.6F, 0.5F + var4);
-        } else if (var3 == 0 || var3 == 7) {
-            var4 = 0.25F;
-            this.setShape(0.5F - var4, 0.4F, 0.5F - var4, 0.5F + var4, 1.0F, 0.5F + var4);
+        float var3 = 0.1875F;
+        switch ((LeverBlock__Facing)var1.getBlockState(var2).get(FACING)) {
+            case EAST:
+                this.setShape(0.0F, 0.2F, 0.5F - var3, var3 * 2.0F, 0.8F, 0.5F + var3);
+                break;
+            case WEST:
+                this.setShape(1.0F - var3 * 2.0F, 0.2F, 0.5F - var3, 1.0F, 0.8F, 0.5F + var3);
+                break;
+            case SOUTH:
+                this.setShape(0.5F - var3, 0.2F, 0.0F, 0.5F + var3, 0.8F, var3 * 2.0F);
+                break;
+            case NORTH:
+                this.setShape(0.5F - var3, 0.2F, 1.0F - var3 * 2.0F, 0.5F + var3, 0.8F, 1.0F);
+                break;
+            case UP_Z:
+            case UP_X:
+                var3 = 0.25F;
+                this.setShape(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, 0.6F, 0.5F + var3);
+                break;
+            case DOWN_X:
+            case DOWN_Z:
+                var3 = 0.25F;
+                this.setShape(0.5F - var3, 0.4F, 0.5F - var3, 0.5F + var3, 1.0F, 0.5F + var3);
         }
     }
 

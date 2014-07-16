@@ -930,7 +930,10 @@ public class GameRenderer implements ResourceReloadListener {
     }
 
     private void renderAxisIndicators(float var1) {
-        if (this.minecraft.options.debugEnabled && !this.minecraft.options.hideGui) {
+        if (this.minecraft.options.debugEnabled
+            && !this.minecraft.options.hideGui
+            && !this.minecraft.player.hasReducedDebugInfo()
+            && !this.minecraft.options.reducedDebugInfo) {
             Entity var2 = this.minecraft.getCamera();
             GlStateManager.enableBlend();
             GlStateManager.blendFuncSeparate(770, 771, 1, 0);
@@ -1088,7 +1091,7 @@ public class GameRenderer implements ResourceReloadListener {
         GlStateManager.depthMask(false);
         this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
         if (this.minecraft.options.fancyGraphics) {
-            this.minecraft.profiler.swap("water");
+            this.minecraft.profiler.swap("translucent");
             if (this.minecraft.options.ambientOcclusion != 0) {
                 GlStateManager.shadeModel(7425);
             }
@@ -1099,7 +1102,7 @@ public class GameRenderer implements ResourceReloadListener {
             GlStateManager.disableBlend();
             GlStateManager.shadeModel(7424);
         } else {
-            this.minecraft.profiler.swap("water");
+            this.minecraft.profiler.swap("translucent");
             var6.render(var5, BlockLayer.TRANSLUCENT, var2, var1);
         }
 

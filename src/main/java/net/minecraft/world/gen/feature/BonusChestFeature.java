@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.util.math.BlockPos;
@@ -36,15 +37,15 @@ public class BonusChestFeature extends Feature {
             BlockPos var6 = var3.add(var2.nextInt(4) - var2.nextInt(4), var2.nextInt(3) - var2.nextInt(3), var2.nextInt(4) - var2.nextInt(4));
             if (var1.isAir(var6) && World.hasSolidTop(var1, var6.down())) {
                 var1.setBlockState(var6, Blocks.CHEST.defaultState(), 2);
-                ChestBlockEntity var7 = (ChestBlockEntity)var1.getBlockEntity(var6);
+                BlockEntity var7 = var1.getBlockEntity(var6);
+                if (var7 instanceof ChestBlockEntity) {
+                    LootEntry.addLoot(var2, this.lootEntries, (ChestBlockEntity)var7, this.amountOfLoot);
+                }
+
                 BlockPos var8 = var6.east();
                 BlockPos var9 = var6.west();
                 BlockPos var10 = var6.north();
                 BlockPos var11 = var6.south();
-                if (var7 != null) {
-                    LootEntry.addLoot(var2, this.lootEntries, var7, this.amountOfLoot);
-                }
-
                 if (var1.isAir(var9) && World.hasSolidTop(var1, var9.down())) {
                     var1.setBlockState(var9, Blocks.TORCH.defaultState(), 2);
                 }

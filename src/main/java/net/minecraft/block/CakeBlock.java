@@ -22,13 +22,8 @@ public class CakeBlock extends Block {
 
     protected CakeBlock() {
         super(Material.CAKE);
+        this.setDefaultState(this.stateDefinition.any().set(BITES, 0));
         this.setTicksRandomly(true);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(BITES, 0);
     }
 
     @Override

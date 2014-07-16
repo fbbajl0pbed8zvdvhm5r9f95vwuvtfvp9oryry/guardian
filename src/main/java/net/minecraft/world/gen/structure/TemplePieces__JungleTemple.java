@@ -6,6 +6,8 @@ import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeverBlock;
 import net.minecraft.block.StonebrickBlock;
+import net.minecraft.block.TripwireBlock;
+import net.minecraft.block.TripwireHookBlock;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.Direction;
@@ -165,7 +167,9 @@ public class TemplePieces__JungleTemple extends TemplePieces__ScatteredStructure
         this.fill(var1, var3, 6, -1, 1, 6, -1, 1, false, var2, COBBLESTONE_PICKER);
         this.setBlockState(
             var1,
-            Blocks.TRIPWIRE_HOOK.getStateFromMetadata(this.postProcessBlockMetadata(Blocks.TRIPWIRE_HOOK, Direction.EAST.getIdHorizontal()) | 4),
+            Blocks.TRIPWIRE_HOOK
+                .getStateFromMetadata(this.postProcessBlockMetadata(Blocks.TRIPWIRE_HOOK, Direction.EAST.getIdHorizontal()))
+                .set(TripwireHookBlock.ATTACHED, true),
             1,
             -3,
             8,
@@ -173,14 +177,16 @@ public class TemplePieces__JungleTemple extends TemplePieces__ScatteredStructure
         );
         this.setBlockState(
             var1,
-            Blocks.TRIPWIRE_HOOK.getStateFromMetadata(this.postProcessBlockMetadata(Blocks.TRIPWIRE_HOOK, Direction.WEST.getIdHorizontal()) | 4),
+            Blocks.TRIPWIRE_HOOK
+                .getStateFromMetadata(this.postProcessBlockMetadata(Blocks.TRIPWIRE_HOOK, Direction.WEST.getIdHorizontal()))
+                .set(TripwireHookBlock.ATTACHED, true),
             4,
             -3,
             8,
             var3
         );
-        this.setBlockState(var1, Blocks.TRIPWIRE.getStateFromMetadata(4), 2, -3, 8, var3);
-        this.setBlockState(var1, Blocks.TRIPWIRE.getStateFromMetadata(4), 3, -3, 8, var3);
+        this.setBlockState(var1, Blocks.TRIPWIRE.defaultState().set(TripwireBlock.ATTACHED, true), 2, -3, 8, var3);
+        this.setBlockState(var1, Blocks.TRIPWIRE.defaultState().set(TripwireBlock.ATTACHED, true), 3, -3, 8, var3);
         this.setBlockState(var1, Blocks.REDSTONE_WIRE.defaultState(), 5, -3, 7, var3);
         this.setBlockState(var1, Blocks.REDSTONE_WIRE.defaultState(), 5, -3, 6, var3);
         this.setBlockState(var1, Blocks.REDSTONE_WIRE.defaultState(), 5, -3, 5, var3);
@@ -197,7 +203,9 @@ public class TemplePieces__JungleTemple extends TemplePieces__ScatteredStructure
         this.setBlockState(var1, Blocks.VINE.getStateFromMetadata(15), 3, -2, 2, var3);
         this.setBlockState(
             var1,
-            Blocks.TRIPWIRE_HOOK.getStateFromMetadata(this.postProcessBlockMetadata(Blocks.TRIPWIRE_HOOK, Direction.NORTH.getIdHorizontal()) | 4),
+            Blocks.TRIPWIRE_HOOK
+                .getStateFromMetadata(this.postProcessBlockMetadata(Blocks.TRIPWIRE_HOOK, Direction.NORTH.getIdHorizontal()))
+                .set(TripwireHookBlock.ATTACHED, true),
             7,
             -3,
             1,
@@ -205,15 +213,17 @@ public class TemplePieces__JungleTemple extends TemplePieces__ScatteredStructure
         );
         this.setBlockState(
             var1,
-            Blocks.TRIPWIRE_HOOK.getStateFromMetadata(this.postProcessBlockMetadata(Blocks.TRIPWIRE_HOOK, Direction.SOUTH.getIdHorizontal()) | 4),
+            Blocks.TRIPWIRE_HOOK
+                .getStateFromMetadata(this.postProcessBlockMetadata(Blocks.TRIPWIRE_HOOK, Direction.SOUTH.getIdHorizontal()))
+                .set(TripwireHookBlock.ATTACHED, true),
             7,
             -3,
             5,
             var3
         );
-        this.setBlockState(var1, Blocks.TRIPWIRE.getStateFromMetadata(4), 7, -3, 2, var3);
-        this.setBlockState(var1, Blocks.TRIPWIRE.getStateFromMetadata(4), 7, -3, 3, var3);
-        this.setBlockState(var1, Blocks.TRIPWIRE.getStateFromMetadata(4), 7, -3, 4, var3);
+        this.setBlockState(var1, Blocks.TRIPWIRE.defaultState().set(TripwireBlock.ATTACHED, true), 7, -3, 2, var3);
+        this.setBlockState(var1, Blocks.TRIPWIRE.defaultState().set(TripwireBlock.ATTACHED, true), 7, -3, 3, var3);
+        this.setBlockState(var1, Blocks.TRIPWIRE.defaultState().set(TripwireBlock.ATTACHED, true), 7, -3, 4, var3);
         this.setBlockState(var1, Blocks.REDSTONE_WIRE.defaultState(), 8, -3, 6, var3);
         this.setBlockState(var1, Blocks.REDSTONE_WIRE.defaultState(), 9, -3, 6, var3);
         this.setBlockState(var1, Blocks.REDSTONE_WIRE.defaultState(), 9, -3, 5, var3);

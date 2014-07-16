@@ -23,8 +23,7 @@ public class TranslucentBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
-        Block var4 = var1.getBlockState(var2).getBlock();
-        return !this.culling && var4 == this ? false : super.shouldRenderFace(var1, var2, var3);
+        return !this.culling && var1.getBlockState(var2).getBlock() == this ? false : super.shouldRenderFace(var1, var2, var3);
     }
 }
 

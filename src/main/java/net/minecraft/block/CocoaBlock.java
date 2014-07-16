@@ -24,13 +24,8 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
 
     public CocoaBlock() {
         super(Material.PLANT);
+        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(AGE, 0));
         this.setTicksRandomly(true);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(FACING, Direction.NORTH).set(AGE, 0);
     }
 
     @Override

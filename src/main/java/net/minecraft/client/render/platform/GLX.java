@@ -9,6 +9,7 @@ import net.minecraft.client.Minecraft;
 import org.lwjgl.opengl.ARBFramebufferObject;
 import org.lwjgl.opengl.ARBMultitexture;
 import org.lwjgl.opengl.ARBShaderObjects;
+import org.lwjgl.opengl.ARBVertexBufferObject;
 import org.lwjgl.opengl.ARBVertexShader;
 import org.lwjgl.opengl.ContextCapabilities;
 import org.lwjgl.opengl.EXTBlendFuncSeparate;
@@ -16,6 +17,7 @@ import org.lwjgl.opengl.EXTFramebufferObject;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
 import org.lwjgl.opengl.GL14;
+import org.lwjgl.opengl.GL15;
 import org.lwjgl.opengl.GL20;
 import org.lwjgl.opengl.GL30;
 import org.lwjgl.opengl.GLContext;
@@ -69,6 +71,10 @@ public class GLX {
     public static boolean openGl21;
     public static boolean usePostProcess;
     private static String glCapsInfo = "";
+    public static boolean useVbos;
+    private static boolean useVboArb;
+    public static int GL_ARRAY_BUFFER;
+    public static int GL_STATIC_DRAW;
 
     public static void init() {
         ContextCapabilities var0 = GLContext.getCapabilities();
@@ -209,6 +215,20 @@ public class GLX {
 
         usePostProcess = useFramebufferObjects && hasShaders;
         isNvidia = GL11.glGetString(7936).toLowerCase().contains("nvidia");
+        useVboArb = !var0.OpenGL15 && var0.GL_ARB_vertex_buffer_object;
+        useVbos = var0.OpenGL15 || useVboArb;
+        glCapsInfo = glCapsInfo + "VBOs are " + (useVbos ? "" : "not ") + "available because ";
+        if (useVbos) {
+            if (useVboArb) {
+                glCapsInfo = glCapsInfo + "ARB_vertex_buffer_object is supported.\n";
+                GL_STATIC_DRAW = 35044;
+                GL_ARRAY_BUFFER = 34962;
+            } else {
+                glCapsInfo = glCapsInfo + "OpenGL 1.5 is supported.\n";
+                GL_STATIC_DRAW = 35044;
+                GL_ARRAY_BUFFER = 34962;
+            }
+        }
     }
 
     public static boolean isNextGen() {
@@ -401,6 +421,38 @@ public class GLX {
 
     public static int getAttribLocation(int var0, CharSequence var1) {
         return useShaderArb ? ARBVertexShader.glGetAttribLocationARB(var0, var1) : GL20.glGetAttribLocation(var0, var1);
+    }
+
+    public static int genBuffers() {
+        return useVboArb ? ARBVertexBufferObject.glGenBuffersARB() : GL15.glGenBuffers();
+    }
+
+    public static void bindBuffer(int var0, int var1) {
+        if (useVboArb) {
+            ARBVertexBufferObject.glBindBufferARB(var0, var1);
+        } else {
+            GL15.glBindBuffer(var0, var1);
+        }
+    }
+
+    public static void bufferData(int var0, ByteBuffer var1, int var2) {
+        if (useVboArb) {
+            ARBVertexBufferObject.glBufferDataARB(var0, var1, var2);
+        } else {
+            GL15.glBufferData(var0, var1, var2);
+        }
+    }
+
+    public static void deleteBuffers(int var0) {
+        if (useVboArb) {
+            ARBVertexBufferObject.glDeleteBuffersARB(var0);
+        } else {
+            GL15.glDeleteBuffers(var0);
+        }
+    }
+
+    public static boolean useVbo() {
+        return useVbos && Minecraft.getInstance().options.useVbo;
     }
 
     public static void bindFramebuffer(int var0, int var1) {

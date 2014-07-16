@@ -20,19 +20,15 @@ public abstract class StoneSlabBlock extends SlabBlock {
 
     public StoneSlabBlock() {
         super(Material.STONE);
-        this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
+        BlockState var1 = this.stateDefinition.any();
         if (this.isDouble()) {
             var1 = var1.set(SEAMLESS, false);
         } else {
             var1 = var1.set(HALF, SlabBlock__Half.BOTTOM);
         }
 
-        return var1.set(VARIANT, StoneSlabBlock__Variant.STONE);
+        this.setDefaultState(var1.set(VARIANT, StoneSlabBlock__Variant.STONE));
+        this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
     @Override

@@ -22,12 +22,7 @@ public class EndPortalFrameBlock extends Block {
 
     public EndPortalFrameBlock() {
         super(Material.STONE);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(FACING, Direction.NORTH).set(EYE, false);
+        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(EYE, false));
     }
 
     @Override
@@ -52,10 +47,6 @@ public class EndPortalFrameBlock extends Block {
         this.resetShape();
     }
 
-    public static boolean hasEye(int var0) {
-        return (var0 & 4) != 0;
-    }
-
     @Override
     public Item getDropItem(BlockState var1, Random var2, int var3) {
         return null;
@@ -78,7 +69,7 @@ public class EndPortalFrameBlock extends Block {
 
     @Override
     public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(EYE, hasEye(var1)).set(FACING, Direction.byIdHorizontal(var1 & 3));
+        return this.defaultState().set(EYE, (var1 & 4) != 0).set(FACING, Direction.byIdHorizontal(var1 & 3));
     }
 
     @Override

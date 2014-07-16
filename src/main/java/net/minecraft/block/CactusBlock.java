@@ -22,14 +22,9 @@ public class CactusBlock extends Block {
 
     protected CactusBlock() {
         super(Material.CACTUS);
+        this.setDefaultState(this.stateDefinition.any().set(AGE, 0));
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(AGE, 0);
     }
 
     @Override

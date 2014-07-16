@@ -16,16 +16,11 @@ public class NetherWartBlock extends PlantBlock {
     public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 3);
 
     protected NetherWartBlock() {
+        this.setDefaultState(this.stateDefinition.any().set(AGE, 0));
         this.setTicksRandomly(true);
         float var1 = 0.5F;
         this.setShape(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, 0.25F, 0.5F + var1);
         this.setCreativeModeTab(null);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(AGE, 0);
     }
 
     @Override

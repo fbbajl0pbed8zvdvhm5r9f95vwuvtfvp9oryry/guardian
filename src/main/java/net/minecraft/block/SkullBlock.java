@@ -43,13 +43,8 @@ public class SkullBlock extends BlockWithBlockEntity {
 
     protected SkullBlock() {
         super(Material.DECORATION);
+        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(NODROP, false));
         this.setShape(0.25F, 0.0F, 0.25F, 0.75F, 0.5F, 0.75F);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(FACING, Direction.NORTH).set(NODROP, false);
     }
 
     @Override
@@ -64,8 +59,7 @@ public class SkullBlock extends BlockWithBlockEntity {
 
     @Override
     public void updateShape(WorldView var1, BlockPos var2) {
-        Direction var3 = (Direction)var1.getBlockState(var2).get(FACING);
-        switch (var3) {
+        switch ((Direction)var1.getBlockState(var2).get(FACING)) {
             case UP:
             default:
                 this.setShape(0.25F, 0.0F, 0.25F, 0.75F, 0.5F, 0.75F);
@@ -109,7 +103,7 @@ public class SkullBlock extends BlockWithBlockEntity {
     @Override
     public int getPickItemMetadata(World var1, BlockPos var2) {
         BlockEntity var3 = var1.getBlockEntity(var2);
-        return var3 != null && var3 instanceof SkullBlockEntity ? ((SkullBlockEntity)var3).getType() : super.getPickItemMetadata(var1, var2);
+        return var3 instanceof SkullBlockEntity ? ((SkullBlockEntity)var3).getType() : super.getPickItemMetadata(var1, var2);
     }
 
     @Override
@@ -130,17 +124,18 @@ public class SkullBlock extends BlockWithBlockEntity {
     public void onRemoved(World var1, BlockPos var2, BlockState var3) {
         if (!var1.isClient) {
             if (!(Boolean)var3.get(NODROP)) {
-                SkullBlockEntity var4 = (SkullBlockEntity)var1.getBlockEntity(var2);
-                if (var4 != null) {
-                    ItemStack var5 = new ItemStack(Items.SKULL, 1, this.getPickItemMetadata(var1, var2));
-                    if (var4.getType() == 3 && var4.getProfile() != null) {
-                        var5.setNbt(new NbtCompound());
-                        NbtCompound var6 = new NbtCompound();
-                        NbtUtils.writeProfile(var6, var4.getProfile());
-                        var5.getNbt().put("SkullOwner", var6);
+                BlockEntity var4 = var1.getBlockEntity(var2);
+                if (var4 instanceof SkullBlockEntity) {
+                    SkullBlockEntity var5 = (SkullBlockEntity)var4;
+                    ItemStack var6 = new ItemStack(Items.SKULL, 1, this.getPickItemMetadata(var1, var2));
+                    if (var5.getType() == 3 && var5.getProfile() != null) {
+                        var6.setNbt(new NbtCompound());
+                        NbtCompound var7 = new NbtCompound();
+                        NbtUtils.writeProfile(var7, var5.getProfile());
+                        var6.getNbt().put("SkullOwner", var7);
                     }
 
-                    this.dropItem(var1, var2, var5);
+                    this.dropItem(var1, var2, var6);
                 }
             }
 

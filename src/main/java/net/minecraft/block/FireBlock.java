@@ -29,16 +29,9 @@ public class FireBlock extends Block {
     public static final BooleanProperty SOUTH = BooleanProperty.of("south");
     public static final BooleanProperty WEST = BooleanProperty.of("west");
     public static final IntegerProperty UPPER = IntegerProperty.of("upper", 0, 2);
-    private Map flammability = Maps.newIdentityHashMap();
-    private Map burnChance = Maps.newIdentityHashMap();
+    private final Map flammability = Maps.newIdentityHashMap();
+    private final Map burnChance = Maps.newIdentityHashMap();
 
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(AGE, 0).set(FLIP, false).set(ALT, false).set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false).set(UPPER, 0);
-    }
-
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
         int var4 = var3.getX();
@@ -66,6 +59,18 @@ public class FireBlock extends Block {
 
     protected FireBlock() {
         super(Material.FIRE);
+        this.setDefaultState(
+            this.stateDefinition
+                .any()
+                .set(AGE, 0)
+                .set(FLIP, false)
+                .set(ALT, false)
+                .set(NORTH, false)
+                .set(EAST, false)
+                .set(SOUTH, false)
+                .set(WEST, false)
+                .set(UPPER, 0)
+        );
         this.setTicksRandomly(true);
     }
 
@@ -129,90 +134,94 @@ public class FireBlock extends Block {
     @Override
     public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
         if (var1.getGameRules().getBoolean("doFireTick")) {
-            boolean var5 = var1.getBlockState(var2.down()).getBlock() == Blocks.NETHERRACK;
-            if (var1.dimension instanceof TheEndDimension && var1.getBlockState(var2.down()).getBlock() == Blocks.BEDROCK) {
-                var5 = true;
-            }
-
             if (!this.canBePlaced(var1, var2)) {
                 var1.removeBlock(var2);
             }
 
-            if (var5
-                || !var1.isRaining()
-                || !var1.isRaining(var2)
-                    && !var1.isRaining(var2.west())
-                    && !var1.isRaining(var2.east())
-                    && !var1.isRaining(var2.north())
-                    && !var1.isRaining(var2.south())) {
-                int var6 = (Integer)var3.get(AGE);
-                if (var6 < 15) {
-                    var3 = var3.set(AGE, var6 + var4.nextInt(3) / 2);
+            Block var5 = var1.getBlockState(var2.down()).getBlock();
+            boolean var6 = var5 == Blocks.NETHERRACK;
+            if (var1.dimension instanceof TheEndDimension && var5 == Blocks.BEDROCK) {
+                var6 = true;
+            }
+
+            if (!var6 && var1.isRaining() && this.shouldExtinguish(var1, var2)) {
+                var1.removeBlock(var2);
+            } else {
+                int var7 = (Integer)var3.get(AGE);
+                if (var7 < 15) {
+                    var3 = var3.set(AGE, var7 + var4.nextInt(3) / 2);
                     var1.setBlockState(var2, var3, 4);
                 }
 
                 var1.scheduleTick(var2, this, this.getTickRate(var1) + var4.nextInt(10));
-                if (!var5 && !this.hasFlammableNeighbor(var1, var2)) {
-                    if (!World.hasSolidTop(var1, var2.down()) || var6 > 3) {
+                if (!var6) {
+                    if (!this.hasFlammableNeighbor(var1, var2)) {
+                        if (!World.hasSolidTop(var1, var2.down()) || var7 > 3) {
+                            var1.removeBlock(var2);
+                        }
+
+                        return;
+                    }
+
+                    if (!this.isFlammable(var1, var2.down()) && var7 == 15 && var4.nextInt(4) == 0) {
                         var1.removeBlock(var2);
+                        return;
                     }
-                } else if (!var5 && !this.isFlammable(var1, var2.down()) && var6 == 15 && var4.nextInt(4) == 0) {
-                    var1.removeBlock(var2);
-                } else {
-                    boolean var7 = var1.isHumid(var2);
-                    byte var8 = 0;
-                    if (var7) {
-                        var8 = -50;
-                    }
+                }
 
-                    this.burnNeighbor(var1, var2.east(), 300 + var8, var4, var6);
-                    this.burnNeighbor(var1, var2.west(), 300 + var8, var4, var6);
-                    this.burnNeighbor(var1, var2.down(), 250 + var8, var4, var6);
-                    this.burnNeighbor(var1, var2.up(), 250 + var8, var4, var6);
-                    this.burnNeighbor(var1, var2.north(), 300 + var8, var4, var6);
-                    this.burnNeighbor(var1, var2.south(), 300 + var8, var4, var6);
+                boolean var8 = var1.isHumid(var2);
+                byte var9 = 0;
+                if (var8) {
+                    var9 = -50;
+                }
 
-                    for (int var9 = -1; var9 <= 1; var9++) {
-                        for (int var10 = -1; var10 <= 1; var10++) {
-                            for (int var11 = -1; var11 <= 4; var11++) {
-                                if (var9 != 0 || var11 != 0 || var10 != 0) {
-                                    int var12 = 100;
-                                    if (var11 > 1) {
-                                        var12 += (var11 - 1) * 100;
+                this.burnNeighbor(var1, var2.east(), 300 + var9, var4, var7);
+                this.burnNeighbor(var1, var2.west(), 300 + var9, var4, var7);
+                this.burnNeighbor(var1, var2.down(), 250 + var9, var4, var7);
+                this.burnNeighbor(var1, var2.up(), 250 + var9, var4, var7);
+                this.burnNeighbor(var1, var2.north(), 300 + var9, var4, var7);
+                this.burnNeighbor(var1, var2.south(), 300 + var9, var4, var7);
+
+                for (int var10 = -1; var10 <= 1; var10++) {
+                    for (int var11 = -1; var11 <= 1; var11++) {
+                        for (int var12 = -1; var12 <= 4; var12++) {
+                            if (var10 != 0 || var12 != 0 || var11 != 0) {
+                                int var13 = 100;
+                                if (var12 > 1) {
+                                    var13 += (var12 - 1) * 100;
+                                }
+
+                                BlockPos var14 = var2.add(var10, var12, var11);
+                                int var15 = this.getSpreadChance(var1, var14);
+                                if (var15 > 0) {
+                                    int var16 = (var15 + 40 + var1.getDifficulty().getId() * 7) / (var7 + 30);
+                                    if (var8) {
+                                        var16 /= 2;
                                     }
 
-                                    BlockPos var13 = var2.add(var9, var11, var10);
-                                    int var14 = this.getSpreadChance(var1, var13);
-                                    if (var14 > 0) {
-                                        int var15 = (var14 + 40 + var1.getDifficulty().getId() * 7) / (var6 + 30);
-                                        if (var7) {
-                                            var15 /= 2;
+                                    if (var16 > 0 && var4.nextInt(var13) <= var16 && (!var1.isRaining() || !this.shouldExtinguish(var1, var14))) {
+                                        int var17 = var7 + var4.nextInt(5) / 4;
+                                        if (var17 > 15) {
+                                            var17 = 15;
                                         }
 
-                                        if (var15 > 0
-                                            && var4.nextInt(var12) <= var15
-                                            && (!var1.isRaining() || !var1.isRaining(var13))
-                                            && !var1.isRaining(var13.west())
-                                            && !var1.isRaining(var13.east())
-                                            && !var1.isRaining(var13.north())
-                                            && !var1.isRaining(var13.south())) {
-                                            int var16 = var6 + var4.nextInt(5) / 4;
-                                            if (var16 > 15) {
-                                                var16 = 15;
-                                            }
-
-                                            var1.setBlockState(var13, var3.set(AGE, var16), 3);
-                                        }
+                                        var1.setBlockState(var14, var3.set(AGE, var17), 3);
                                     }
                                 }
                             }
                         }
                     }
                 }
-            } else {
-                var1.removeBlock(var2);
             }
         }
+    }
+
+    protected boolean shouldExtinguish(World var1, BlockPos var2) {
+        return var1.isRaining(var2)
+            || var1.isRaining(var2.west())
+            || var1.isRaining(var2.east())
+            || var1.isRaining(var2.north())
+            || var1.isRaining(var2.south());
     }
 
     @Override
@@ -262,13 +271,14 @@ public class FireBlock extends Block {
     }
 
     private int getSpreadChance(World var1, BlockPos var2) {
-        int var3 = 0;
         if (!var1.isAir(var2)) {
             return 0;
         }
 
+        int var3 = 0;
+
         for (Direction var7 : Direction.values()) {
-            var3 = this.getFlammability(var1, var2.offset(var7), var3);
+            var3 = Math.max(this.getFlammability(var1.getBlockState(var2.offset(var7)).getBlock()), var3);
         }
 
         return var3;
@@ -281,10 +291,6 @@ public class FireBlock extends Block {
 
     public boolean isFlammable(WorldView var1, BlockPos var2) {
         return this.getFlammability(var1.getBlockState(var2).getBlock()) > 0;
-    }
-
-    public int getFlammability(World var1, BlockPos var2, int var3) {
-        return Math.max(this.getFlammability(var1.getBlockState(var2).getBlock()), var3);
     }
 
     @Override
@@ -308,11 +314,6 @@ public class FireBlock extends Block {
                 var1.scheduleTick(var2, this, this.getTickRate(var1) + var1.random.nextInt(10));
             }
         }
-    }
-
-    @Override
-    public MapColor getMapColor(BlockState var1) {
-        return MapColor.LAVA;
     }
 
     @Environment(EnvType.CLIENT)
@@ -379,15 +380,20 @@ public class FireBlock extends Block {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public BlockLayer getRenderLayer() {
-        return BlockLayer.CUTOUT;
+    public MapColor getMapColor(BlockState var1) {
+        return MapColor.LAVA;
     }
 
     @Override
     public BlockState getStateFromMetadata(int var1) {
         return this.defaultState().set(AGE, var1);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.CUTOUT;
     }
 
     @Override

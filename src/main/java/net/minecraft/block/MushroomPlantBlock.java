@@ -16,31 +16,27 @@ public class MushroomPlantBlock extends PlantBlock implements Fertilizable {
     @Override
     public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
         if (var4.nextInt(25) == 0) {
-            byte var5 = 4;
-            int var6 = 5;
+            int var5 = 5;
+            byte var6 = 4;
 
-            for (int var7 = -var5; var7 <= var5; var7++) {
-                for (int var8 = -var5; var8 <= var5; var8++) {
-                    for (int var9 = -1; var9 <= 1; var9++) {
-                        if (var1.getBlockState(var2.add(var7, var9, var8)).getBlock() == this && --var6 <= 0) {
-                            return;
-                        }
-                    }
+            for (BlockPos var8 : BlockPos.iterateRegionMutable(var2.add(-4, -1, -4), var2.add(4, 1, 4))) {
+                if (var1.getBlockState(var8).getBlock() == this && --var5 <= 0) {
+                    return;
                 }
             }
 
-            BlockPos var10 = var2.add(var4.nextInt(3) - 1, var4.nextInt(2) - var4.nextInt(2), var4.nextInt(3) - 1);
+            BlockPos var9 = var2.add(var4.nextInt(3) - 1, var4.nextInt(2) - var4.nextInt(2), var4.nextInt(3) - 1);
 
-            for (int var11 = 0; var11 < 4; var11++) {
-                if (var1.isAir(var10) && this.canSurvive(var1, var10, this.defaultState())) {
-                    var2 = var10;
+            for (int var10 = 0; var10 < 4; var10++) {
+                if (var1.isAir(var9) && this.canSurvive(var1, var9, this.defaultState())) {
+                    var2 = var9;
                 }
 
-                var10 = var2.add(var4.nextInt(3) - 1, var4.nextInt(2) - var4.nextInt(2), var4.nextInt(3) - 1);
+                var9 = var2.add(var4.nextInt(3) - 1, var4.nextInt(2) - var4.nextInt(2), var4.nextInt(3) - 1);
             }
 
-            if (var1.isAir(var10) && this.canSurvive(var1, var10, this.defaultState())) {
-                var1.setBlockState(var10, this.defaultState(), 2);
+            if (var1.isAir(var9) && this.canSurvive(var1, var9, this.defaultState())) {
+                var1.setBlockState(var9, this.defaultState(), 2);
             }
         }
     }

@@ -1595,7 +1595,6 @@ public abstract class LivingEntity extends Entity {
         return this.headYaw;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void setHeadYaw(float var1) {
         this.headYaw = var1;

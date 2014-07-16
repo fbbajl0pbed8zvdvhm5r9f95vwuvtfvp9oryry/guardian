@@ -3,6 +3,7 @@ package net.minecraft.world.gen.structure;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
@@ -63,9 +64,9 @@ public class FortressPieces__BlazeSpawner extends FortressPieces__FortressPiece 
             if (var3.contains(var4)) {
                 this.shouldGenerateMobSpawner = true;
                 var1.setBlockState(var4, Blocks.MOB_SPAWNER.defaultState(), 2);
-                MobSpawnerBlockEntity var5 = (MobSpawnerBlockEntity)var1.getBlockEntity(var4);
-                if (var5 != null) {
-                    var5.getSpawner().setType("Blaze");
+                BlockEntity var5 = var1.getBlockEntity(var4);
+                if (var5 instanceof MobSpawnerBlockEntity) {
+                    ((MobSpawnerBlockEntity)var5).getSpawner().setType("Blaze");
                 }
             }
         }

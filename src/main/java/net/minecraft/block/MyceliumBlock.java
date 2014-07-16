@@ -19,17 +19,11 @@ public class MyceliumBlock extends Block {
 
     protected MyceliumBlock() {
         super(Material.GRASS);
+        this.setDefaultState(this.stateDefinition.any().set(SNOWY, false));
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(SNOWY, false);
-    }
-
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
         Block var4 = var2.getBlockState(var3.up()).getBlock();
@@ -40,26 +34,23 @@ public class MyceliumBlock extends Block {
     public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
         if (!var1.isClient) {
             if (var1.getRawBrightness(var2.up()) < 4 && var1.getBlockState(var2.up()).getBlock().getOpacity() > 2) {
-                var1.setBlock(var2, Blocks.DIRT);
-            } else if (var1.getRawBrightness(var2.up()) >= 9) {
-                for (int var5 = 0; var5 < 4; var5++) {
-                    BlockPos var6 = var2.add(var4.nextInt(3) - 1, var4.nextInt(5) - 3, var4.nextInt(3) - 1);
-                    Block var7 = var1.getBlockState(var6.up()).getBlock();
-                    BlockState var8 = var1.getBlockState(var6);
-                    if (var8.getBlock() == Blocks.DIRT
-                        && var8.get(DirtBlock.VARIANT) == DirtBlock__Variant.DIRT
-                        && var1.getRawBrightness(var6.up()) >= 4
-                        && var7.getOpacity() <= 2) {
-                        var1.setBlock(var6, this);
+                var1.setBlockState(var2, Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock__Variant.DIRT));
+            } else {
+                if (var1.getRawBrightness(var2.up()) >= 9) {
+                    for (int var5 = 0; var5 < 4; var5++) {
+                        BlockPos var6 = var2.add(var4.nextInt(3) - 1, var4.nextInt(5) - 3, var4.nextInt(3) - 1);
+                        BlockState var7 = var1.getBlockState(var6);
+                        Block var8 = var1.getBlockState(var6.up()).getBlock();
+                        if (var7.getBlock() == Blocks.DIRT
+                            && var7.get(DirtBlock.VARIANT) == DirtBlock__Variant.DIRT
+                            && var1.getRawBrightness(var6.up()) >= 4
+                            && var8.getOpacity() <= 2) {
+                            var1.setBlock(var6, this);
+                        }
                     }
                 }
             }
         }
-    }
-
-    @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
-        return Blocks.DIRT.getDropItem(Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock__Variant.DIRT), var2, var3);
     }
 
     @Environment(EnvType.CLIENT)
@@ -69,6 +60,11 @@ public class MyceliumBlock extends Block {
         if (var4.nextInt(10) == 0) {
             var1.addParticle(ParticleType.TOWN_AURA, var2.getX() + var4.nextFloat(), var2.getY() + 1.1F, var2.getZ() + var4.nextFloat(), 0.0, 0.0, 0.0);
         }
+    }
+
+    @Override
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
+        return Blocks.DIRT.getDropItem(Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock__Variant.DIRT), var2, var3);
     }
 
     @Override

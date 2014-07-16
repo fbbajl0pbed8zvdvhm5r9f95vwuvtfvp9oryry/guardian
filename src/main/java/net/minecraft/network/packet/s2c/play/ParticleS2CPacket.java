@@ -17,22 +17,26 @@ public class ParticleS2CPacket implements Packet {
     private float velocityZ;
     private float velocityScale;
     private int count;
+    private boolean ignoreDistance;
     private int[] parameters;
 
     public ParticleS2CPacket() {
     }
 
-    public ParticleS2CPacket(ParticleType var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8, int var9, int... var10) {
+    public ParticleS2CPacket(
+        ParticleType var1, boolean var2, float var3, float var4, float var5, float var6, float var7, float var8, float var9, int var10, int... var11
+    ) {
         this.type = var1;
-        this.x = var2;
-        this.y = var3;
-        this.z = var4;
-        this.velocityX = var5;
-        this.velocityY = var6;
-        this.velocityZ = var7;
-        this.velocityScale = var8;
-        this.count = var9;
-        this.parameters = var10;
+        this.ignoreDistance = var2;
+        this.x = var3;
+        this.y = var4;
+        this.z = var5;
+        this.velocityX = var6;
+        this.velocityY = var7;
+        this.velocityZ = var8;
+        this.velocityScale = var9;
+        this.count = var10;
+        this.parameters = var11;
     }
 
     @Override
@@ -42,6 +46,7 @@ public class ParticleS2CPacket implements Packet {
             this.type = ParticleType.BARRIER;
         }
 
+        this.ignoreDistance = var1.readBoolean();
         this.x = var1.readFloat();
         this.y = var1.readFloat();
         this.z = var1.readFloat();
@@ -61,6 +66,7 @@ public class ParticleS2CPacket implements Packet {
     @Override
     public void write(PacketByteBuf var1) {
         var1.writeInt(this.type.getId());
+        var1.writeBoolean(this.ignoreDistance);
         var1.writeFloat(this.x);
         var1.writeFloat(this.y);
         var1.writeFloat(this.z);
@@ -79,6 +85,11 @@ public class ParticleS2CPacket implements Packet {
     @Environment(EnvType.CLIENT)
     public ParticleType getType() {
         return this.type;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean getIgnoreDistance() {
+        return this.ignoreDistance;
     }
 
     @Environment(EnvType.CLIENT)

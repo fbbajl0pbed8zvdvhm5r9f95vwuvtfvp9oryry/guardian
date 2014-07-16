@@ -98,7 +98,6 @@ public class HungerManager {
         return this.saturationLevel;
     }
 
-    @Environment(EnvType.CLIENT)
     public void setFoodLevel(int var1) {
         this.foodLevel = var1;
     }

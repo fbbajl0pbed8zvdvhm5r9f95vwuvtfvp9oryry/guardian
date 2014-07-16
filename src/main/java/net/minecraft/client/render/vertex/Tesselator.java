@@ -17,12 +17,12 @@ public class Tesselator {
         this.bufferBuilder = new BufferBuilder(var1);
     }
 
-    public BufferBuilder getBuffer() {
-        return this.bufferBuilder;
-    }
-
     public int end() {
         return this.uploader.end(this.bufferBuilder, this.bufferBuilder.end());
+    }
+
+    public BufferBuilder getBuffer() {
+        return this.bufferBuilder;
     }
 }
 

@@ -3,6 +3,7 @@ package net.minecraft.world.gen.structure;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
@@ -266,9 +267,9 @@ public class MineshaftPieces__Corridor extends StructurePiece {
                 if (var3.contains(var14)) {
                     this.hasSpiderSpawner = true;
                     var1.setBlockState(var14, Blocks.MOB_SPAWNER.defaultState(), 2);
-                    MobSpawnerBlockEntity var15 = (MobSpawnerBlockEntity)var1.getBlockEntity(var14);
-                    if (var15 != null) {
-                        var15.getSpawner().setType("CaveSpider");
+                    BlockEntity var15 = var1.getBlockEntity(var14);
+                    if (var15 instanceof MobSpawnerBlockEntity) {
+                        ((MobSpawnerBlockEntity)var15).getSpawner().setType("CaveSpider");
                     }
                 }
             }

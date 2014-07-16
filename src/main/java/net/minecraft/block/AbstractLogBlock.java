@@ -24,15 +24,10 @@ public abstract class AbstractLogBlock extends AxisBlock {
         byte var4 = 4;
         int var5 = var4 + 1;
         if (var1.isAreaLoaded(var2.add(-var5, -var5, -var5), var2.add(var5, var5, var5))) {
-            for (int var6 = -var4; var6 <= var4; var6++) {
-                for (int var7 = -var4; var7 <= var4; var7++) {
-                    for (int var8 = -var4; var8 <= var4; var8++) {
-                        BlockPos var9 = var2.add(var6, var7, var8);
-                        BlockState var10 = var1.getBlockState(var9);
-                        if (var10.getBlock().getMaterial() == Material.LEAVES && !(Boolean)var10.get(AbstractLeavesBlock.CHECK_DECAY)) {
-                            var1.setBlockState(var9, var10.set(AbstractLeavesBlock.CHECK_DECAY, true), 4);
-                        }
-                    }
+            for (BlockPos var7 : BlockPos.iterateRegion(var2.add(-var4, -var4, -var4), var2.add(var4, var4, var4))) {
+                BlockState var8 = var1.getBlockState(var7);
+                if (var8.getBlock().getMaterial() == Material.LEAVES && !(Boolean)var8.get(AbstractLeavesBlock.CHECK_DECAY)) {
+                    var1.setBlockState(var7, var8.set(AbstractLeavesBlock.CHECK_DECAY, true), 4);
                 }
             }
         }

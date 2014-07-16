@@ -12,6 +12,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.BlockPos__Mutable;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
@@ -20,15 +21,10 @@ public class FarmlandBlock extends Block {
 
     protected FarmlandBlock() {
         super(Material.DIRT);
+        this.setDefaultState(this.stateDefinition.any().set(MOISTURE, 0));
         this.setTicksRandomly(true);
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.9375F, 1.0F);
         this.setOpacity(255);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(MOISTURE, 0);
     }
 
     @Override
@@ -81,13 +77,9 @@ public class FarmlandBlock extends Block {
     }
 
     private boolean isNearWater(World var1, BlockPos var2) {
-        for (int var3 = -4; var3 <= 4; var3++) {
-            for (int var4 = 0; var4 <= 1; var4++) {
-                for (int var5 = -4; var5 <= 4; var5++) {
-                    if (var1.getBlockState(var2.add(var3, var4, var5)).getBlock().getMaterial() == Material.WATER) {
-                        return true;
-                    }
-                }
+        for (BlockPos__Mutable var4 : BlockPos.iterateRegionMutable(var2.add(-4, 0, -4), var2.add(4, 1, 4))) {
+            if (var1.getBlockState(var4).getBlock().getMaterial() == Material.WATER) {
+                return true;
             }
         }
 
@@ -97,8 +89,7 @@ public class FarmlandBlock extends Block {
     @Override
     public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
         super.neighborChanged(var1, var2, var3, var4);
-        Material var5 = var1.getBlockState(var2.up()).getBlock().getMaterial();
-        if (var5.isSolid()) {
+        if (var1.getBlockState(var2.up()).getBlock().getMaterial().isSolid()) {
             var1.setBlock(var2, Blocks.DIRT);
         }
     }

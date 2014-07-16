@@ -3,6 +3,7 @@ package net.minecraft.block;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldView;
@@ -23,18 +24,19 @@ public class TransparentBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
-        Block var4 = var1.getBlockState(var2).getBlock();
+        BlockState var4 = var1.getBlockState(var2);
+        Block var5 = var4.getBlock();
         if (this == Blocks.GLASS || this == Blocks.STAINED_GLASS) {
-            if (!var1.getBlockState(var2.offset(var3.getOpposite())).equals(var1.getBlockState(var2))) {
+            if (var1.getBlockState(var2.offset(var3.getOpposite())) != var4) {
                 return true;
             }
 
-            if (var4 == this) {
+            if (var5 == this) {
                 return false;
             }
         }
 
-        return !this.culling && var4 == this ? false : super.shouldRenderFace(var1, var2, var3);
+        return !this.culling && var5 == this ? false : super.shouldRenderFace(var1, var2, var3);
     }
 }
 

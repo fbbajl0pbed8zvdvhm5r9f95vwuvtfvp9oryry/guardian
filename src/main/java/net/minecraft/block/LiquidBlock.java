@@ -8,6 +8,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.block.BlockLayer;
+import net.minecraft.client.world.color.BiomeColors;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.Item;
@@ -24,16 +25,9 @@ public abstract class LiquidBlock extends Block {
 
     protected LiquidBlock(Material var1) {
         super(var1);
-        float var2 = 0.0F;
-        float var3 = 0.0F;
-        this.setShape(0.0F + var3, 0.0F + var2, 0.0F + var3, 1.0F + var3, 1.0F + var2, 1.0F + var3);
+        this.setDefaultState(this.stateDefinition.any().set(LEVEL, 0));
+        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
         this.setTicksRandomly(true);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(LEVEL, 0);
     }
 
     @Override
@@ -44,24 +38,7 @@ public abstract class LiquidBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public int getColor(WorldView var1, BlockPos var2, int var3) {
-        if (this.material != Material.WATER) {
-            return 16777215;
-        }
-
-        int var4 = 0;
-        int var5 = 0;
-        int var6 = 0;
-
-        for (int var7 = -1; var7 <= 1; var7++) {
-            for (int var8 = -1; var8 <= 1; var8++) {
-                int var9 = var1.getBiome(var2.add(var8, 0, var7)).waterFogColor;
-                var4 += (var9 & 0xFF0000) >> 16;
-                var5 += (var9 & 0xFF00) >> 8;
-                var6 += var9 & 0xFF;
-            }
-        }
-
-        return (var4 / 9 & 0xFF) << 16 | (var5 / 9 & 0xFF) << 8 | var6 / 9 & 0xFF;
+        return this.material == Material.WATER ? BiomeColors.getWaterFogColor(var1, var2) : 16777215;
     }
 
     public static float getHeightLoss(int var0) {
@@ -72,21 +49,13 @@ public abstract class LiquidBlock extends Block {
         return (var0 + 1) / 9.0F;
     }
 
-    protected int getLiquidState(World var1, BlockPos var2) {
+    protected int getLiquidState(WorldView var1, BlockPos var2) {
         return var1.getBlockState(var2).getBlock().getMaterial() == this.material ? (Integer)var1.getBlockState(var2).get(LEVEL) : -1;
     }
 
     protected int getLiquidDepth(WorldView var1, BlockPos var2) {
-        if (var1.getBlockState(var2).getBlock().getMaterial() != this.material) {
-            return -1;
-        }
-
-        int var3 = (Integer)var1.getBlockState(var2).get(LEVEL);
-        if (var3 >= 8) {
-            var3 = 0;
-        }
-
-        return var3;
+        int var3 = this.getLiquidState(var1, var2);
+        return var3 >= 8 ? 0 : var3;
     }
 
     @Override
@@ -124,9 +93,7 @@ public abstract class LiquidBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
-        Block var4 = var1.getBlockState(var2).getBlock();
-        Material var5 = var4.getMaterial();
-        if (var5 == this.material) {
+        if (var1.getBlockState(var2).getBlock().getMaterial() == this.material) {
             return false;
         } else {
             return var3 == Direction.UP ? true : super.shouldRenderFace(var1, var2, var3);
@@ -222,17 +189,14 @@ public abstract class LiquidBlock extends Block {
         double var5 = var2.getX();
         double var7 = var2.getY();
         double var9 = var2.getZ();
-        if (this.material == Material.WATER && var4.nextInt(10) == 0) {
+        if (this.material == Material.WATER) {
             int var11 = (Integer)var3.get(LEVEL);
-            if (var11 <= 0 || var11 >= 8) {
+            if (var11 > 0 && var11 < 8) {
+                if (var4.nextInt(64) == 0) {
+                    var1.playSound(var5 + 0.5, var7 + 0.5, var9 + 0.5, "liquid.water", var4.nextFloat() * 0.25F + 0.75F, var4.nextFloat() * 1.0F + 0.5F, false);
+                }
+            } else if (var4.nextInt(10) == 0) {
                 var1.addParticle(ParticleType.SUSPENDED, var5 + var4.nextFloat(), var7 + var4.nextFloat(), var9 + var4.nextFloat(), 0.0, 0.0, 0.0);
-            }
-        }
-
-        if (this.material == Material.WATER && var4.nextInt(64) == 0) {
-            int var18 = (Integer)var3.get(LEVEL);
-            if (var18 > 0 && var18 < 8) {
-                var1.playSound(var5 + 0.5, var7 + 0.5, var9 + 0.5, "liquid.water", var4.nextFloat() * 0.25F + 0.75F, var4.nextFloat() * 1.0F + 0.5F, false);
             }
         }
 
@@ -240,11 +204,11 @@ public abstract class LiquidBlock extends Block {
             && var1.getBlockState(var2.up()).getBlock().getMaterial() == Material.AIR
             && !var1.getBlockState(var2.up()).getBlock().isSolidRender()) {
             if (var4.nextInt(100) == 0) {
-                double var19 = var5 + var4.nextFloat();
+                double var18 = var5 + var4.nextFloat();
                 double var13 = var7 + this.maxY;
                 double var15 = var9 + var4.nextFloat();
-                var1.addParticle(ParticleType.LAVA, var19, var13, var15, 0.0, 0.0, 0.0);
-                var1.playSound(var19, var13, var15, "liquid.lavapop", 0.2F + var4.nextFloat() * 0.2F, 0.9F + var4.nextFloat() * 0.15F, false);
+                var1.addParticle(ParticleType.LAVA, var18, var13, var15, 0.0, 0.0, 0.0);
+                var1.playSound(var18, var13, var15, "liquid.lavapop", 0.2F + var4.nextFloat() * 0.2F, 0.9F + var4.nextFloat() * 0.15F, false);
             }
 
             if (var4.nextInt(200) == 0) {
@@ -253,8 +217,8 @@ public abstract class LiquidBlock extends Block {
         }
 
         if (var4.nextInt(10) == 0 && World.hasSolidTop(var1, var2.down())) {
-            Material var20 = var1.getBlockState(var2.down(2)).getBlock().getMaterial();
-            if (!var20.blocksMovement() && !var20.isLiquid()) {
+            Material var19 = var1.getBlockState(var2.down(2)).getBlock().getMaterial();
+            if (!var19.blocksMovement() && !var19.isLiquid()) {
                 double var12 = var5 + var4.nextFloat();
                 double var14 = var7 - 1.05;
                 double var16 = var9 + var4.nextFloat();
@@ -295,13 +259,14 @@ public abstract class LiquidBlock extends Block {
             }
 
             if (var4) {
-                if ((Integer)var3.get(LEVEL) == 0) {
+                Integer var9 = (Integer)var3.get(LEVEL);
+                if (var9 == 0) {
                     var1.setBlock(var2, Blocks.OBSIDIAN);
                     this.fizz(var1, var2);
                     return true;
                 }
 
-                if ((Integer)var3.get(LEVEL) <= 4) {
+                if (var9 <= 4) {
                     var1.setBlock(var2, Blocks.COBBLESTONE);
                     this.fizz(var1, var2);
                     return true;

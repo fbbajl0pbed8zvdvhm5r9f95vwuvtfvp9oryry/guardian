@@ -94,41 +94,47 @@ public class StatsCommand extends AbstractCommand {
             throw new CommandException("commands.stats.failed");
         }
 
-        CommandResults var7;
+        World var7 = var1.getCommandSourceWorld();
+        CommandResults var8;
         if (var3) {
-            BlockPos var8 = parseBlockPos(var1, var2, 1, false);
-            World var9 = var1.getCommandSourceWorld();
-            BlockEntity var10 = var9.getBlockEntity(var8);
+            BlockPos var9 = parseBlockPos(var1, var2, 1, false);
+            BlockEntity var10 = var7.getBlockEntity(var9);
             if (var10 == null) {
-                throw new CommandException("commands.stats.noCompatibleBlock", var8.getX(), var8.getY(), var8.getZ());
+                throw new CommandException("commands.stats.noCompatibleBlock", var9.getX(), var9.getY(), var9.getZ());
             }
 
             if (var10 instanceof CommandBlockBlockEntity) {
-                var7 = ((CommandBlockBlockEntity)var10).getCommandResults();
+                var8 = ((CommandBlockBlockEntity)var10).getCommandResults();
             } else {
                 if (!(var10 instanceof SignBlockEntity)) {
-                    throw new CommandException("commands.stats.noCompatibleBlock", var8.getX(), var8.getY(), var8.getZ());
+                    throw new CommandException("commands.stats.noCompatibleBlock", var9.getX(), var9.getY(), var9.getZ());
                 }
 
-                var7 = ((SignBlockEntity)var10).getCommandResults();
+                var8 = ((SignBlockEntity)var10).getCommandResults();
             }
         } else {
             Entity var14 = parseEntity(var1, var2[1]);
-            var7 = var14.getCommandResults();
+            var8 = var14.getCommandResults();
         }
 
         if ("set".equals(var5)) {
             String var15 = var2[var4++];
-            String var16 = var2[var4];
-            if (var15.length() == 0 || var16.length() == 0) {
+            String var17 = var2[var4];
+            if (var15.length() == 0 || var17.length() == 0) {
                 throw new CommandException("commands.stats.failed");
             }
 
-            CommandResults.updateSourceAndObjective(var7, var6, var15, var16);
-            sendSuccess(var1, this, "commands.stats.success", var6.getName(), var16, var15);
+            CommandResults.updateSourceAndObjective(var8, var6, var15, var17);
+            sendSuccess(var1, this, "commands.stats.success", var6.getName(), var17, var15);
         } else if ("clear".equals(var5)) {
-            CommandResults.updateSourceAndObjective(var7, var6, null, null);
+            CommandResults.updateSourceAndObjective(var8, var6, null, null);
             sendSuccess(var1, this, "commands.stats.cleared", var6.getName());
+        }
+
+        if (var3) {
+            BlockPos var16 = parseBlockPos(var1, var2, 1, false);
+            BlockEntity var18 = var7.getBlockEntity(var16);
+            var18.markDirty();
         }
     }
 

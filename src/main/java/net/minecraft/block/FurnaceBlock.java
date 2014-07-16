@@ -24,19 +24,13 @@ import net.minecraft.world.World;
 
 public class FurnaceBlock extends BlockWithBlockEntity {
     public static final DirectionProperty FACING = DirectionProperty.of("facing", Direction__Plane.HORIZONTAL);
-    private final Random random = new Random();
     private final boolean lit;
     private static boolean ignoreBlockRemoval;
 
     protected FurnaceBlock(boolean var1) {
         super(Material.STONE);
+        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH));
         this.lit = var1;
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(FACING, Direction.NORTH);
     }
 
     @Override
@@ -106,9 +100,9 @@ public class FurnaceBlock extends BlockWithBlockEntity {
             return true;
         }
 
-        FurnaceBlockEntity var9 = (FurnaceBlockEntity)var1.getBlockEntity(var2);
-        if (var9 != null) {
-            var4.openChestMenu(var9);
+        BlockEntity var9 = var1.getBlockEntity(var2);
+        if (var9 instanceof FurnaceBlockEntity) {
+            var4.openChestMenu((FurnaceBlockEntity)var9);
         }
 
         return true;
@@ -147,7 +141,10 @@ public class FurnaceBlock extends BlockWithBlockEntity {
     public void onPlaced(World var1, BlockPos var2, BlockState var3, LivingEntity var4, ItemStack var5) {
         var1.setBlockState(var2, var3.set(FACING, var4.getHorizontalFacing().getOpposite()), 2);
         if (var5.hasCustomHoverName()) {
-            ((FurnaceBlockEntity)var1.getBlockEntity(var2)).setCustomName(var5.getHoverName());
+            BlockEntity var6 = var1.getBlockEntity(var2);
+            if (var6 instanceof FurnaceBlockEntity) {
+                ((FurnaceBlockEntity)var6).setCustomName(var5.getHoverName());
+            }
         }
     }
 

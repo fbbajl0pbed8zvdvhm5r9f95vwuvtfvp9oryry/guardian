@@ -16,7 +16,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class RedstoneOreBlock extends Block {
-    private boolean lit;
+    private final boolean lit;
 
     public RedstoneOreBlock(boolean var1) {
         super(Material.STONE);
@@ -105,27 +105,27 @@ public class RedstoneOreBlock extends Block {
             double var9 = var2.getY() + var3.nextFloat();
             double var11 = var2.getZ() + var3.nextFloat();
             if (var6 == 0 && !var1.getBlockState(var2.up()).getBlock().isSolidRender()) {
-                var9 = var2.getY() + 1 + var4;
+                var9 = var2.getY() + var4 + 1.0;
             }
 
             if (var6 == 1 && !var1.getBlockState(var2.down()).getBlock().isSolidRender()) {
-                var9 = var2.getY() + 0 - var4;
+                var9 = var2.getY() - var4;
             }
 
             if (var6 == 2 && !var1.getBlockState(var2.south()).getBlock().isSolidRender()) {
-                var11 = var2.getZ() + 1 + var4;
+                var11 = var2.getZ() + var4 + 1.0;
             }
 
             if (var6 == 3 && !var1.getBlockState(var2.north()).getBlock().isSolidRender()) {
-                var11 = var2.getZ() + 0 - var4;
+                var11 = var2.getZ() - var4;
             }
 
             if (var6 == 4 && !var1.getBlockState(var2.east()).getBlock().isSolidRender()) {
-                var7 = var2.getX() + 1 + var4;
+                var7 = var2.getX() + var4 + 1.0;
             }
 
             if (var6 == 5 && !var1.getBlockState(var2.west()).getBlock().isSolidRender()) {
-                var7 = var2.getX() + 0 - var4;
+                var7 = var2.getX() - var4;
             }
 
             if (var7 < var2.getX() || var7 > var2.getX() + 1 || var9 < 0.0 || var9 > var2.getY() + 1 || var11 < var2.getZ() || var11 > var2.getZ() + 1) {

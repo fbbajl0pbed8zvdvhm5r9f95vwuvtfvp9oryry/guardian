@@ -20,19 +20,18 @@ import net.minecraft.world.WorldView;
 public class LeavesBlock extends AbstractLeavesBlock {
     public static final EnumProperty VARIANT = EnumProperty.of("variant", PlanksBlock__Variant.class, new LeavesBlock__6496399());
 
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(VARIANT, PlanksBlock__Variant.OAK).set(CHECK_DECAY, true).set(DECAYABLE, true);
+    public LeavesBlock() {
+        this.setDefaultState(this.stateDefinition.any().set(VARIANT, PlanksBlock__Variant.OAK).set(CHECK_DECAY, true).set(DECAYABLE, true));
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public int getColor(int var1) {
-        if ((var1 & 3) == 1) {
+        PlanksBlock__Variant var2 = PlanksBlock__Variant.byId(var1);
+        if (var2 == PlanksBlock__Variant.SPRUCE) {
             return FoliageColors.getSpruceColor();
         } else {
-            return (var1 & 3) == 2 ? FoliageColors.getBirchColor() : super.getColor(var1);
+            return var2 == PlanksBlock__Variant.BIRCH ? FoliageColors.getBirchColor() : super.getColor(var1);
         }
     }
 
@@ -40,7 +39,6 @@ public class LeavesBlock extends AbstractLeavesBlock {
     @Override
     public int getColor(WorldView var1, BlockPos var2, int var3) {
         PlanksBlock__Variant var4 = (PlanksBlock__Variant)var1.getBlockState(var2).get(VARIANT);
-        int var5 = var4.getId();
         if (var4 == PlanksBlock__Variant.SPRUCE) {
             return FoliageColors.getSpruceColor();
         } else {
@@ -63,10 +61,10 @@ public class LeavesBlock extends AbstractLeavesBlock {
     @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
-        var3.add(new ItemStack(var1, 1, 0));
-        var3.add(new ItemStack(var1, 1, 1));
-        var3.add(new ItemStack(var1, 1, 2));
-        var3.add(new ItemStack(var1, 1, 3));
+        var3.add(new ItemStack(var1, 1, PlanksBlock__Variant.OAK.getId()));
+        var3.add(new ItemStack(var1, 1, PlanksBlock__Variant.SPRUCE.getId()));
+        var3.add(new ItemStack(var1, 1, PlanksBlock__Variant.BIRCH.getId()));
+        var3.add(new ItemStack(var1, 1, PlanksBlock__Variant.JUNGLE.getId()));
     }
 
     @Override

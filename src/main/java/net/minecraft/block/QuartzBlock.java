@@ -18,38 +18,30 @@ import net.minecraft.world.World;
 
 public class QuartzBlock extends Block {
     public static final EnumProperty VARIANT = EnumProperty.of("variant", QuartzBlock__Variant.class);
-    public static final String[] VARIANTS = new String[]{"default", "chiseled", "lines"};
 
     public QuartzBlock() {
         super(Material.STONE);
+        this.setDefaultState(this.stateDefinition.any().set(VARIANT, QuartzBlock__Variant.DEFAULT));
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(VARIANT, QuartzBlock__Variant.DEFAULT);
     }
 
     @Override
     public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
         if (var7 == QuartzBlock__Variant.LINES_Y.getId()) {
-            switch (var3) {
-                case NORTH:
-                case SOUTH:
+            switch (var3.getAxis()) {
+                case Z:
                     return this.defaultState().set(VARIANT, QuartzBlock__Variant.LINES_Z);
-                case EAST:
-                case WEST:
+                case X:
                     return this.defaultState().set(VARIANT, QuartzBlock__Variant.LINES_X);
-                case UP:
-                case DOWN:
+                case Y:
+                default:
                     return this.defaultState().set(VARIANT, QuartzBlock__Variant.LINES_Y);
             }
-        } else if (var7 == QuartzBlock__Variant.CHISELED.getId()) {
-            return this.defaultState().set(VARIANT, QuartzBlock__Variant.CHISELED);
+        } else {
+            return var7 == QuartzBlock__Variant.CHISELED.getId()
+                ? this.defaultState().set(VARIANT, QuartzBlock__Variant.CHISELED)
+                : this.defaultState().set(VARIANT, QuartzBlock__Variant.DEFAULT);
         }
-
-        return this.defaultState().set(VARIANT, QuartzBlock__Variant.DEFAULT);
     }
 
     @Override

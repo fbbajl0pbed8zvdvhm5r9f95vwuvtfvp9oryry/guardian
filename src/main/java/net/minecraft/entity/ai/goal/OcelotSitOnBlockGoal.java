@@ -4,6 +4,7 @@ import net.minecraft.block.BedBlock;
 import net.minecraft.block.BedBlock__Part;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
@@ -60,8 +61,8 @@ public class OcelotSitOnBlockGoal extends GoToBlockGoal {
         BlockState var3 = var1.getBlockState(var2);
         Block var4 = var3.getBlock();
         if (var4 == Blocks.CHEST) {
-            ChestBlockEntity var5 = (ChestBlockEntity)var1.getBlockEntity(var2);
-            if (var5.viewerCount < 1) {
+            BlockEntity var5 = var1.getBlockEntity(var2);
+            if (var5 instanceof ChestBlockEntity && ((ChestBlockEntity)var5).viewerCount < 1) {
                 return true;
             }
         } else {

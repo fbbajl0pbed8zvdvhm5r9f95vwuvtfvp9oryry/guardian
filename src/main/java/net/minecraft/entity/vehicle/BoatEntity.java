@@ -216,7 +216,7 @@ public class BoatEntity extends Entity {
                 this.velocityY += 0.007F;
             }
 
-            if (this.rider != null && this.rider instanceof LivingEntity) {
+            if (this.rider instanceof LivingEntity) {
                 LivingEntity var21 = (LivingEntity)this.rider;
                 float var25 = this.rider.yaw + -var21.sidewaysSpeed * 90.0F;
                 this.velocityX = this.velocityX + -Math.sin(var25 * (float) Math.PI / 180.0F) * this.speedBoost * var21.forwardSpeed * 0.05F;

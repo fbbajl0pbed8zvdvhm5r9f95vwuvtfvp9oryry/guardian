@@ -111,7 +111,7 @@ public class ChatScreen extends Screen {
 
     @Override
     protected void mouseClicked(int var1, int var2, int var3) {
-        if (var3 == 0 && this.minecraft.options.chatLinks) {
+        if (var3 == 0) {
             Text var4 = this.minecraft.gui.getChat().getMessageAt(Mouse.getX(), Mouse.getY());
             if (this.handleClickEvent(var4)) {
                 return;

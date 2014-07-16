@@ -5,6 +5,7 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.HorizontalFacingBlock;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.block.material.Material;
@@ -566,10 +567,11 @@ public abstract class StructurePiece {
     protected boolean placeChestWithLoot(World var1, StructureBox var2, Random var3, int var4, int var5, int var6, List var7, int var8) {
         BlockPos var9 = new BlockPos(this.transformX(var4, var6), this.transformY(var5), this.transformZ(var4, var6));
         if (var2.contains(var9) && var1.getBlockState(var9).getBlock() != Blocks.CHEST) {
-            var1.setBlockState(var9, Blocks.CHEST.defaultState(), 2);
-            ChestBlockEntity var10 = (ChestBlockEntity)var1.getBlockEntity(var9);
-            if (var10 != null) {
-                LootEntry.addLoot(var3, var7, var10, var8);
+            BlockState var10 = Blocks.CHEST.defaultState();
+            var1.setBlockState(var9, Blocks.CHEST.updateFacing(var1, var9, var10), 2);
+            BlockEntity var11 = var1.getBlockEntity(var9);
+            if (var11 instanceof ChestBlockEntity) {
+                LootEntry.addLoot(var3, var7, (ChestBlockEntity)var11, var8);
             }
 
             return true;
@@ -582,9 +584,9 @@ public abstract class StructurePiece {
         BlockPos var10 = new BlockPos(this.transformX(var4, var6), this.transformY(var5), this.transformZ(var4, var6));
         if (var2.contains(var10) && var1.getBlockState(var10).getBlock() != Blocks.DISPENSER) {
             var1.setBlockState(var10, Blocks.DISPENSER.getStateFromMetadata(this.postProcessBlockMetadata(Blocks.DISPENSER, var7)), 2);
-            DispenserBlockEntity var11 = (DispenserBlockEntity)var1.getBlockEntity(var10);
-            if (var11 != null) {
-                LootEntry.addLoot(var3, var8, var11, var9);
+            BlockEntity var11 = var1.getBlockEntity(var10);
+            if (var11 instanceof DispenserBlockEntity) {
+                LootEntry.addLoot(var3, var8, (DispenserBlockEntity)var11, var9);
             }
 
             return true;

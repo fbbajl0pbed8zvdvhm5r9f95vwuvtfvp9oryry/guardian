@@ -20,13 +20,8 @@ public class StainedGlassBlock extends TransparentBlock {
 
     public StainedGlassBlock(Material var1) {
         super(var1, false);
+        this.setDefaultState(this.stateDefinition.any().set(COLOR, DyeColor.WHITE));
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
-    }
-
-    @Override
-    public BlockState defaultState() {
-        BlockState var1 = super.defaultState();
-        return var1.set(COLOR, DyeColor.WHITE);
     }
 
     @Override
