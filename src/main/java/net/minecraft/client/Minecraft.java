@@ -478,7 +478,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 14w30a");
+        Display.setTitle("Minecraft 14w30b");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));

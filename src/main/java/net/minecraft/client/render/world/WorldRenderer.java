@@ -406,6 +406,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
     public void reload() {
         if (this.world != null) {
+            this.viewChanged = true;
             Blocks.LEAVES.setCulling(this.minecraft.options.fancyGraphics);
             Blocks.LEAVES2.setCulling(this.minecraft.options.fancyGraphics);
             this.lastViewDistance = this.minecraft.options.viewDistance;
@@ -648,8 +649,8 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         }
 
         this.minecraft.profiler.swap("culling");
-        BlockPos var32 = new BlockPos(var12, var14 + var1.getEyeHeight(), var16);
-        RenderChunk var19 = this.chunkStorage.getChunk(var32);
+        BlockPos var34 = new BlockPos(var12, var14 + var1.getEyeHeight(), var16);
+        RenderChunk var19 = this.chunkStorage.getChunk(var34);
         this.viewChanged = this.viewChanged
             || !this.dirtyChunks.isEmpty()
             || var1.x != this.cameraX
@@ -668,21 +669,21 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             this.compiledChunks = Lists.newArrayList();
             LinkedList var21 = Lists.newLinkedList();
             if (var19 == null) {
-                int var34 = var32.getY() > 0 ? 248 : 8;
+                int var36 = var34.getY() > 0 ? 248 : 8;
 
-                for (int var37 = -this.lastViewDistance; var37 <= this.lastViewDistance; var37++) {
-                    for (int var40 = -this.lastViewDistance; var40 <= this.lastViewDistance; var40++) {
-                        RenderChunk var43 = this.chunkStorage.getChunk(new BlockPos((var37 << 4) + 8, var34, (var40 << 4) + 8));
-                        if (var43 != null && var4.isVisible(var43.bounds)) {
-                            var43.setFrame(var5);
-                            var21.add(new WorldRenderer__RenderChunkInfo(this, var43, null, 0, null));
+                for (int var39 = -this.lastViewDistance; var39 <= this.lastViewDistance; var39++) {
+                    for (int var42 = -this.lastViewDistance; var42 <= this.lastViewDistance; var42++) {
+                        RenderChunk var45 = this.chunkStorage.getChunk(new BlockPos((var39 << 4) + 8, var36, (var42 << 4) + 8));
+                        if (var45 != null && var4.isVisible(var45.bounds)) {
+                            var45.setFrame(var5);
+                            var21.add(new WorldRenderer__RenderChunkInfo(this, var45, null, 0, null));
                         }
                     }
                 }
             } else {
                 WorldRenderer__RenderChunkInfo var22 = new WorldRenderer__RenderChunkInfo(this, var19, null, 0, null);
                 ChunkOcclusionGraph var23 = new ChunkOcclusionGraph();
-                BlockPos var24 = new BlockPos(var32.getX() >> 4 << 4, var32.getY() >> 4 << 4, var32.getZ() >> 4 << 4);
+                BlockPos var24 = new BlockPos(var34.getX() >> 4 << 4, var34.getY() >> 4 << 4, var34.getZ() >> 4 << 4);
                 WorldChunk var25 = this.world.getChunk(var24);
 
                 for (BlockPos__Mutable var27 : BlockPos.iterateRegionMutable(var24, var24.add(15, 15, 15))) {
@@ -691,46 +692,47 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                     }
                 }
 
-                Set var45 = var23.getFaces(var32);
-                boolean var47 = var45.isEmpty();
-                if (!var47 && var45.size() == 1) {
-                    Vector3f var28 = this.getLookVector(var1, var2);
-                    Direction var29 = Direction.getNearest(var28.x, var28.y, var28.z).getOpposite();
-                    var47 = var45.remove(var29);
+                Set var47 = var23.getFaces(var34);
+                boolean var49 = var47.isEmpty();
+                Vector3f var28 = this.getLookVector(var1, var2);
+                Direction var29 = Direction.getNearest(var28.x, var28.y, var28.z).getOpposite();
+                var47.remove(var29);
+                if (!var49 && var47.isEmpty()) {
+                    var49 = true;
                 }
 
                 this.compiledChunks.add(var22);
-                if (!var47) {
+                if (!var49) {
                     var19.setFrame(var5);
 
-                    for (Direction var51 : var45) {
-                        RenderChunk var30 = this.getNeighborChunk(var32, var22.chunk.getOrigin(), var51);
-                        if (var30 != null) {
-                            var30.setFrame(var5);
-                            WorldRenderer__RenderChunkInfo var31 = new WorldRenderer__RenderChunkInfo(this, var30, var51.getOpposite(), 0, null);
-                            var31.culling.add(var51);
-                            var21.add(var31);
+                    for (Direction var31 : var47) {
+                        RenderChunk var32 = this.getNeighborChunk(var34, var22.chunk.getOrigin(), var31);
+                        if (var32 != null) {
+                            var32.setFrame(var5);
+                            WorldRenderer__RenderChunkInfo var33 = new WorldRenderer__RenderChunkInfo(this, var32, var31, 0, null);
+                            var33.culling.add(var31);
+                            var21.add(var33);
                         }
                     }
                 }
             }
 
             while (!var21.isEmpty()) {
-                WorldRenderer__RenderChunkInfo var35 = (WorldRenderer__RenderChunkInfo)var21.poll();
-                RenderChunk var38 = var35.chunk;
-                Direction var41 = var35.sourceDir;
-                BlockPos var44 = var38.getOrigin();
-                this.compiledChunks.add(var35);
+                WorldRenderer__RenderChunkInfo var37 = (WorldRenderer__RenderChunkInfo)var21.poll();
+                RenderChunk var40 = var37.chunk;
+                Direction var43 = var37.sourceDir;
+                BlockPos var46 = var40.getOrigin();
+                this.compiledChunks.add(var37);
 
                 for (Direction var52 : Direction.values()) {
-                    if (!this.minecraft.smartCull || !var35.culling.contains(var52.getOpposite())) {
-                        RenderChunk var53 = this.getNeighborChunk(var32, var44, var52);
+                    if (!this.minecraft.smartCull || !var37.culling.contains(var52.getOpposite())) {
+                        RenderChunk var53 = this.getNeighborChunk(var34, var46, var52);
                         if (var53 != null
-                            && (!this.minecraft.smartCull || var41 == null || var38.getCompiledChunk().isVisible(var41.getOpposite(), var52))
+                            && (!this.minecraft.smartCull || var43 == null || var40.getCompiledChunk().isVisible(var43.getOpposite(), var52))
                             && var53.setFrame(var5)
                             && var4.isVisible(var53.bounds)) {
-                            WorldRenderer__RenderChunkInfo var54 = new WorldRenderer__RenderChunkInfo(this, var53, var52, var35.step + 1, null);
-                            var54.culling.addAll(var35.culling);
+                            WorldRenderer__RenderChunkInfo var54 = new WorldRenderer__RenderChunkInfo(this, var53, var52, var37.step + 1, null);
+                            var54.culling.addAll(var37.culling);
                             var54.culling.add(var52);
                             var21.add(var54);
                         }
@@ -745,18 +747,18 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         }
 
         this.chunkRenderDispatcher.clear();
-        ArrayList var33 = Lists.newArrayList(this.dirtyChunks);
+        ArrayList var35 = Lists.newArrayList(this.dirtyChunks);
         this.dirtyChunks.clear();
 
-        for (WorldRenderer__RenderChunkInfo var39 : this.compiledChunks) {
-            RenderChunk var42 = var39.chunk;
-            if (var42.isDirty() || var42.isPending()) {
+        for (WorldRenderer__RenderChunkInfo var41 : this.compiledChunks) {
+            RenderChunk var44 = var41.chunk;
+            if (var44.isDirty() || var44.isPending()) {
                 this.viewChanged = true;
-                this.dirtyChunks.add(var42);
+                this.dirtyChunks.add(var44);
             }
         }
 
-        this.dirtyChunks.addAll(var33);
+        this.dirtyChunks.addAll(var35);
         this.minecraft.profiler.pop();
     }
 

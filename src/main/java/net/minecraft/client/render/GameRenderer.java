@@ -1027,7 +1027,9 @@ public class GameRenderer implements ResourceReloadListener {
         var5.render(BlockLayer.SOLID, var2, var1, var9);
         GlStateManager.enableAlphaTest();
         var5.render(BlockLayer.CUTOUT_MIPPED, var2, var1, var9);
+        this.minecraft.getTextureManager().get(TextureAtlas.BLOCKS_LOCATION).pushFilter(false, false);
         var5.render(BlockLayer.CUTOUT, var2, var1, var9);
+        this.minecraft.getTextureManager().get(TextureAtlas.BLOCKS_LOCATION).popFilter();
         GlStateManager.shadeModel(7424);
         GlStateManager.alphaFunc(516, 0.1F);
         if (!this.debugCamera) {
@@ -1124,11 +1126,19 @@ public class GameRenderer implements ResourceReloadListener {
     private void renderClouds(WorldRenderer var1, float var2, int var3) {
         if (this.minecraft.options.renderClouds()) {
             this.minecraft.profiler.swap("clouds");
+            GlStateManager.matrixMode(5889);
+            GlStateManager.loadIdentity();
+            Project.gluPerspective(this.getFov(var2, true), (float)this.minecraft.width / this.minecraft.height, 0.05F, this.renderDistance * 2.0F);
+            GlStateManager.matrixMode(5888);
             GlStateManager.pushMatrix();
             this.setupFog(0, var2);
             var1.renderClouds(var2, var3);
             GlStateManager.disableFog();
             GlStateManager.popMatrix();
+            GlStateManager.matrixMode(5889);
+            GlStateManager.loadIdentity();
+            Project.gluPerspective(this.getFov(var2, true), (float)this.minecraft.width / this.minecraft.height, 0.05F, this.renderDistance);
+            GlStateManager.matrixMode(5888);
         }
     }
 

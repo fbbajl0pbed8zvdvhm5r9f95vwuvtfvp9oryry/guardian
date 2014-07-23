@@ -23,7 +23,10 @@ public class GlListRenderChunk extends RenderChunk {
     @Override
     public void delete() {
         super.delete();
-        MemoryTracker.releaseList(this.list);
+        if (this.list >= 0) {
+            MemoryTracker.releaseList(this.list);
+            this.list = -1;
+        }
     }
 }
 
