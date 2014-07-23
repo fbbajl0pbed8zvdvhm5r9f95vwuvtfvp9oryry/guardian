@@ -28,6 +28,7 @@ public class CreeperEntity extends MonsterEntity {
     private int fuse;
     private int fuseTime = 30;
     private int explosionRadius = 3;
+    private int mobHeadDropCount = 0;
 
     public CreeperEntity(World var1) {
         super(var1);
@@ -146,7 +147,11 @@ public class CreeperEntity extends MonsterEntity {
             int var3 = Item.getId(Items.RECORD_WAIT);
             int var4 = var2 + this.random.nextInt(var3 - var2 + 1);
             this.dropItem(Item.byId(var4), 1);
-        } else if (var1.getAttacker() instanceof CreeperEntity && var1.getAttacker() != this && ((CreeperEntity)var1.getAttacker()).isCharged()) {
+        } else if (var1.getAttacker() instanceof CreeperEntity
+            && var1.getAttacker() != this
+            && ((CreeperEntity)var1.getAttacker()).isCharged()
+            && ((CreeperEntity)var1.getAttacker()).shouldDropMobHead()) {
+            ((CreeperEntity)var1.getAttacker()).addMobHeadDrop();
             this.dropItem(new ItemStack(Items.SKULL, 1, 4), 0.0F);
         }
     }
@@ -219,6 +224,14 @@ public class CreeperEntity extends MonsterEntity {
 
     public void setIgnited() {
         this.syncedData.update(18, (byte)1);
+    }
+
+    public boolean shouldDropMobHead() {
+        return this.mobHeadDropCount < 1;
+    }
+
+    public void addMobHeadDrop() {
+        this.mobHeadDropCount++;
     }
 }
 

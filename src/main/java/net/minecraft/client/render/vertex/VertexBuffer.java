@@ -8,7 +8,7 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class VertexBuffer {
-    private final int id;
+    private int id;
     private final VertexFormat format;
     private int vertexCount;
 
@@ -37,7 +37,10 @@ public class VertexBuffer {
     }
 
     public void delete() {
-        GLX.deleteBuffers(this.id);
+        if (this.id >= 0) {
+            GLX.deleteBuffers(this.id);
+            this.id = -1;
+        }
     }
 }
 

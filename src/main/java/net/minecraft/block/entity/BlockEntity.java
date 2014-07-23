@@ -156,9 +156,11 @@ public abstract class BlockEntity {
 
     public void populateCrashReport(CrashReportCategory var1) {
         var1.add("Name", new BlockEntity__3121119(this));
-        CrashReportCategory.addBlockDetails(var1, this.pos, this.getBlock(), this.getBlockMetadata());
-        var1.add("Actual block type", new BlockEntity__9280240(this));
-        var1.add("Actual block data value", new BlockEntity__6805889(this));
+        if (this.world != null) {
+            CrashReportCategory.addBlockDetails(var1, this.pos, this.getBlock(), this.getBlockMetadata());
+            var1.add("Actual block type", new BlockEntity__9280240(this));
+            var1.add("Actual block data value", new BlockEntity__6805889(this));
+        }
     }
 
     public void setPos(BlockPos var1) {

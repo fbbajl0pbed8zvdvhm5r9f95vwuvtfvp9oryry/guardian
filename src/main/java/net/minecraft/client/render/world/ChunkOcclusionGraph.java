@@ -16,15 +16,20 @@ public class ChunkOcclusionGraph {
     private static final int STEP_Y = (int)Math.pow(16.0, 1.0);
     private static final int STEP_Z = (int)Math.pow(16.0, 2.0);
     private final BitSet closed = new BitSet(4096);
+    private static final int[] EDGE_POINTS = new int[1352];
     private int empty = 4096;
 
     public void close(BlockPos var1) {
-        this.closed.set(this.index(var1), true);
+        this.closed.set(index(var1), true);
         this.empty--;
     }
 
-    private int index(BlockPos var1) {
-        return (var1.getX() & 15) << 0 | (var1.getY() & 15) << 8 | (var1.getZ() & 15) << 4;
+    private static int index(BlockPos var0) {
+        return index(var0.getX() & 15, var0.getY() & 15, var0.getZ() & 15);
+    }
+
+    private static int index(int var0, int var1, int var2) {
+        return var0 << 0 | var1 << 8 | var2 << 4;
     }
 
     public OcclusionData resolve() {
@@ -34,9 +39,9 @@ public class ChunkOcclusionGraph {
         } else if (this.empty == 0) {
             var1.fill(false);
         } else {
-            for (int var2 = 0; var2 < 4096; var2++) {
-                if (!this.closed.get(var2)) {
-                    var1.add(this.getFaces(var2));
+            for (int var5 : EDGE_POINTS) {
+                if (!this.closed.get(var5)) {
+                    var1.add(this.getFaces(var5));
                 }
             }
         }
@@ -45,7 +50,7 @@ public class ChunkOcclusionGraph {
     }
 
     public Set getFaces(BlockPos var1) {
-        return this.getFaces(this.index(var1));
+        return this.getFaces(index(var1));
     }
 
     private Set getFaces(int var1) {
@@ -133,6 +138,22 @@ public class ChunkOcclusionGraph {
                 return var1 + STEP_X;
             default:
                 return -1;
+        }
+    }
+
+    static {
+        boolean var0 = false;
+        byte var1 = 15;
+        int var2 = 0;
+
+        for (int var3 = 0; var3 < 16; var3++) {
+            for (int var4 = 0; var4 < 16; var4++) {
+                for (int var5 = 0; var5 < 16; var5++) {
+                    if (var3 == 0 || var3 == 15 || var4 == 0 || var4 == 15 || var5 == 0 || var5 == 15) {
+                        EDGE_POINTS[var2++] = index(var3, var4, var5);
+                    }
+                }
+            }
         }
     }
 }

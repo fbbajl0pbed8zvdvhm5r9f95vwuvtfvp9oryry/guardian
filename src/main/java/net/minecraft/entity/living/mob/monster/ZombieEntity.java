@@ -573,7 +573,11 @@ public class ZombieEntity extends MonsterEntity {
     @Override
     public void die(DamageSource var1) {
         super.die(var1);
-        if (var1.getAttacker() instanceof CreeperEntity && !(this instanceof ZombiePigmanEntity) && ((CreeperEntity)var1.getAttacker()).isCharged()) {
+        if (var1.getAttacker() instanceof CreeperEntity
+            && !(this instanceof ZombiePigmanEntity)
+            && ((CreeperEntity)var1.getAttacker()).isCharged()
+            && ((CreeperEntity)var1.getAttacker()).shouldDropMobHead()) {
+            ((CreeperEntity)var1.getAttacker()).addMobHeadDrop();
             this.dropItem(new ItemStack(Items.SKULL, 1, 2), 0.0F);
         }
     }
