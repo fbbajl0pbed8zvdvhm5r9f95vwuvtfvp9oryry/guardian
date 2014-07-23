@@ -189,43 +189,44 @@ public class ServerPlayerInteractionManager {
         }
 
         BlockState var2 = this.world.getBlockState(var1);
+        BlockEntity var3 = this.world.getBlockEntity(var1);
         if (this.gameMode.restrictsWorldModification()) {
             if (this.gameMode == WorldSettings__GameMode.SPECTATOR) {
                 return false;
             }
 
             if (!this.player.canModifyWorld()) {
-                ItemStack var3 = this.player.getItemInHand();
-                if (var3 == null) {
+                ItemStack var4 = this.player.getItemInHand();
+                if (var4 == null) {
                     return false;
                 }
 
-                if (!var3.hasMineBlockOverride(var2.getBlock())) {
+                if (!var4.hasMineBlockOverride(var2.getBlock())) {
                     return false;
                 }
             }
         }
 
         this.world.doEvent(this.player, 2001, var1, Block.serialize(var2));
-        boolean var6 = this.mineBlock(var1);
+        boolean var7 = this.mineBlock(var1);
         if (this.isCreative()) {
             this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(this.world, var1));
         } else {
-            ItemStack var4 = this.player.getItemInHand();
-            boolean var5 = this.player.canMineBlock(var2.getBlock());
-            if (var4 != null) {
-                var4.mineBlock(this.world, var2.getBlock(), var1, this.player);
-                if (var4.size == 0) {
+            ItemStack var5 = this.player.getItemInHand();
+            boolean var6 = this.player.canMineBlock(var2.getBlock());
+            if (var5 != null) {
+                var5.mineBlock(this.world, var2.getBlock(), var1, this.player);
+                if (var5.size == 0) {
                     this.player.clearItemInHand();
                 }
             }
 
-            if (var6 && var5) {
-                var2.getBlock().afterMinedByPlayer(this.world, this.player, var1, var2);
+            if (var7 && var6) {
+                var2.getBlock().afterMinedByPlayer(this.world, this.player, var1, var2, var3);
             }
         }
 
-        return var6;
+        return var7;
     }
 
     public boolean useItem(PlayerEntity var1, World var2, ItemStack var3) {

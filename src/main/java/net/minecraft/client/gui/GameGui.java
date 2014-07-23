@@ -4,7 +4,6 @@ import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import java.awt.Color;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -423,10 +422,12 @@ public class GameGui extends GuiElement {
 
     private void renderScoreboardObjective(ScoreboardObjective var1, Window var2) {
         Scoreboard var3 = var1.getScoreboard();
-        Collection var4 = var3.getScores(var1);
+        ArrayList var4 = var3.getScores(var1);
         ArrayList var5 = Lists.newArrayList(Iterables.filter(var4, new GameGui__5508885(this)));
         if (var5.size() > 15) {
             var4 = Lists.newArrayList(Iterables.skip(var5, var4.size() - 15));
+        } else {
+            var4 = var5;
         }
 
         int var6 = this.getTextRenderer().getWidth(var1.getDisplayName());
@@ -437,10 +438,10 @@ public class GameGui extends GuiElement {
             var6 = Math.max(var6, this.getTextRenderer().getWidth(var10));
         }
 
-        int var21 = var4.size() * this.getTextRenderer().fontHeight;
-        int var22 = var2.getHeight() / 2 + var21 / 3;
-        byte var23 = 3;
-        int var24 = var2.getWidth() - var6 - var23;
+        int var22 = var4.size() * this.getTextRenderer().fontHeight;
+        int var23 = var2.getHeight() / 2 + var22 / 3;
+        byte var24 = 3;
+        int var25 = var2.getWidth() - var6 - var24;
         int var11 = 0;
 
         for (ScoreboardScore var13 : var4) {
@@ -448,9 +449,9 @@ public class GameGui extends GuiElement {
             Team var14 = var3.getTeamOfMember(var13.getOwner());
             String var15 = Team.getMemberDisplayName(var14, var13.getOwner());
             String var16 = Formatting.RED + "" + var13.get();
-            int var17 = var24;
-            int var18 = var22 - var11 * this.getTextRenderer().fontHeight;
-            int var19 = var2.getWidth() - var23 + 2;
+            int var17 = var25;
+            int var18 = var23 - var11 * this.getTextRenderer().fontHeight;
+            int var19 = var2.getWidth() - var24 + 2;
             fill(var17 - 2, var18, var19, var18 + this.getTextRenderer().fontHeight, 1342177280);
             this.getTextRenderer().draw(var15, var17, var18, 553648127);
             this.getTextRenderer().draw(var16, var19 - this.getTextRenderer().getWidth(var16), var18, 553648127);

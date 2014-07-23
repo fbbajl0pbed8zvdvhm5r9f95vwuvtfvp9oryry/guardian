@@ -124,7 +124,9 @@ public class TntMinecartEntity extends MinecartEntity {
         this.fuseTicks = 80;
         if (!this.world.isClient) {
             this.world.doEntityEvent(this, (byte)10);
-            this.world.playSound(this, "game.tnt.primed", 1.0F, 1.0F);
+            if (!this.isSilent()) {
+                this.world.playSound(this, "game.tnt.primed", 1.0F, 1.0F);
+            }
         }
     }
 

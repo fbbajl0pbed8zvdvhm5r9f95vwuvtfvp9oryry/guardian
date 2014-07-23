@@ -28,7 +28,7 @@ public class Frustum extends FrustumData {
         var1[var2][3] = var1[var2][3] / var3;
     }
 
-    private void compute() {
+    public void compute() {
         ((Buffer)this.projectionBuffer).clear();
         ((Buffer)this.modelBuffer).clear();
         ((Buffer)this.clipBuffer).clear();

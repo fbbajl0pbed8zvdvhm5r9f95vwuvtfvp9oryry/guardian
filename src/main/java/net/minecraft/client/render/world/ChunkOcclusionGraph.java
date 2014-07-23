@@ -44,6 +44,10 @@ public class ChunkOcclusionGraph {
         return var1;
     }
 
+    public Set getFaces(BlockPos var1) {
+        return this.getFaces(this.index(var1));
+    }
+
     private Set getFaces(int var1) {
         EnumSet var2 = EnumSet.noneOf(Direction.class);
         LinkedList var3 = Lists.newLinkedList();

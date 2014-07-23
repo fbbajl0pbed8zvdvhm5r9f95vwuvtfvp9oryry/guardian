@@ -141,11 +141,15 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         this.proxy = var2;
         this.gameDirectory = var1;
         this.connection = new ConnectionListener(this);
-        this.commandHandler = new CommandManager();
+        this.commandHandler = this.createCommandHandler();
         this.worldStorageSource = new AnvilWorldStorageSource(var1);
         this.authService = new YggdrasilAuthenticationService(var2, UUID.randomUUID().toString());
         this.sessionService = this.authService.createMinecraftSessionService();
         this.gameProfileRepository = this.authService.createProfileRepository();
+    }
+
+    protected CommandManager createCommandHandler() {
+        return new CommandManager();
     }
 
     protected abstract boolean init();
@@ -360,7 +364,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                 long var1 = getTimeMillis();
                 long var51 = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus__Version("14w29b", 29));
+                this.status.setVersion(new ServerStatus__Version("14w30a", 30));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -697,7 +701,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     }
 
     public String getGameVersion() {
-        return "14w29b";
+        return "14w30a";
     }
 
     @Environment(EnvType.SERVER)

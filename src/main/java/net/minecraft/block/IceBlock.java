@@ -3,6 +3,7 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
@@ -30,13 +31,13 @@ public class IceBlock extends TransparentBlock {
     }
 
     @Override
-    public void afterMinedByPlayer(World var1, PlayerEntity var2, BlockPos var3, BlockState var4) {
+    public void afterMinedByPlayer(World var1, PlayerEntity var2, BlockPos var3, BlockState var4, BlockEntity var5) {
         var2.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)]);
         var2.addFatigue(0.025F);
         if (this.hasSilkTouchDrops() && EnchantmentHelper.hasSilkTouch(var2)) {
-            ItemStack var7 = this.getSilkTouchDrop(var4);
-            if (var7 != null) {
-                this.dropItem(var1, var3, var7);
+            ItemStack var8 = this.getSilkTouchDrop(var4);
+            if (var8 != null) {
+                this.dropItem(var1, var3, var8);
             }
         } else {
             if (var1.dimension.yeetsWater()) {
@@ -44,11 +45,11 @@ public class IceBlock extends TransparentBlock {
                 return;
             }
 
-            int var5 = EnchantmentHelper.getFortuneLevel(var2);
-            this.dropItems(var1, var3, var4, var5);
-            Material var6 = var1.getBlockState(var3.down()).getBlock().getMaterial();
-            if (var6.blocksMovement() || var6.isLiquid()) {
-                var1.setBlock(var3, Blocks.FLOWING_WATER);
+            int var6 = EnchantmentHelper.getFortuneLevel(var2);
+            this.dropItems(var1, var3, var4, var6);
+            Material var7 = var1.getBlockState(var3.down()).getBlock().getMaterial();
+            if (var7.blocksMovement() || var7.isLiquid()) {
+                var1.setBlockState(var3, Blocks.FLOWING_WATER.defaultState());
             }
         }
     }
@@ -65,7 +66,7 @@ public class IceBlock extends TransparentBlock {
                 var1.removeBlock(var2);
             } else {
                 this.dropItems(var1, var2, var1.getBlockState(var2), 0);
-                var1.setBlock(var2, Blocks.WATER);
+                var1.setBlockState(var2, Blocks.WATER.defaultState());
             }
         }
     }

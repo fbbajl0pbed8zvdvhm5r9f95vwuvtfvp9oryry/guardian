@@ -54,7 +54,7 @@ public class GrassBlock extends Block implements Fertilizable {
     public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
         if (!var1.isClient) {
             if (var1.getRawBrightness(var2.up()) < 4 && var1.getBlockState(var2.up()).getBlock().getOpacity() > 2) {
-                var1.setBlock(var2, Blocks.DIRT);
+                var1.setBlockState(var2, Blocks.DIRT.defaultState());
             } else {
                 if (var1.getRawBrightness(var2.up()) >= 9) {
                     for (int var5 = 0; var5 < 4; var5++) {
@@ -65,7 +65,7 @@ public class GrassBlock extends Block implements Fertilizable {
                             && var8.get(DirtBlock.VARIANT) == DirtBlock__Variant.DIRT
                             && var1.getRawBrightness(var6.up()) >= 4
                             && var7.getOpacity() <= 2) {
-                            var1.setBlock(var6, Blocks.GRASS);
+                            var1.setBlockState(var6, Blocks.GRASS.defaultState());
                         }
                     }
                 }

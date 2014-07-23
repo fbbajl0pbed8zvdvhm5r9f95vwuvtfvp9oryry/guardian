@@ -268,6 +268,8 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     public String fpsDebugInfo = "";
     public boolean f_1395113 = false;
     public boolean f_0060232 = false;
+    public boolean f_8370368 = false;
+    public boolean smartCull = true;
     long timeAtLastSecond = getTime();
     int fpsCounter;
     long timeAfterLastTick = -1L;
@@ -476,7 +478,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 14w29b");
+        Display.setTitle("Minecraft 14w30a");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -543,6 +545,10 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     public RenderTarget getRenderTarget() {
         return this.renderTarget;
+    }
+
+    public String getGameVersion() {
+        return this.gameVersion;
     }
 
     private void initTimerHackThread() {
@@ -874,7 +880,17 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
         while (getTime() >= this.timeAtLastSecond + 1000L) {
             currentFps = this.fpsCounter;
-            this.fpsDebugInfo = currentFps + " fps, " + RenderChunk.updateCounter + " chunk updates";
+            this.fpsDebugInfo = String.format(
+                "%d fps (%d chunk update%s) T: %s%s%s%s%s",
+                currentFps,
+                RenderChunk.updateCounter,
+                RenderChunk.updateCounter != 1 ? "s" : "",
+                this.options.fpsLimit == GameOptions__Option.FRAMERATE_LIMIT.getMax() ? "inf" : this.options.fpsLimit,
+                this.options.vsync ? " vsync" : "",
+                this.options.fancyGraphics ? "" : " fast",
+                this.options.renderClouds ? " clouds" : "",
+                GLX.useVbo() ? " vbo" : ""
+            );
             RenderChunk.updateCounter = 0;
             this.timeAtLastSecond += 1000L;
             this.fpsCounter = 0;
@@ -884,14 +900,19 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             }
         }
 
-        this.profiler.pop();
         if (this.isFramerateValid()) {
+            this.profiler.push("fpslimit_wait");
             Display.sync(this.getMaxFramerate());
+            this.profiler.pop();
         }
+
+        this.profiler.pop();
     }
 
     public void updateDisplay() {
+        this.profiler.push("display_update");
         Display.update();
+        this.profiler.pop();
         this.updateWindow();
     }
 
@@ -1411,6 +1432,15 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                         if (Keyboard.getEventKey() == 18 && Keyboard.isKeyDown(61)) {
                         }
 
+                        if (Keyboard.getEventKey() == 47 && Keyboard.isKeyDown(61)) {
+                        }
+
+                        if (Keyboard.getEventKey() == 38 && Keyboard.isKeyDown(61)) {
+                        }
+
+                        if (Keyboard.getEventKey() == 22 && Keyboard.isKeyDown(61)) {
+                        }
+
                         if (Keyboard.getEventKey() == 20 && Keyboard.isKeyDown(61)) {
                             this.reloadResources();
                         }
@@ -1665,7 +1695,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress var11 = this.server.getConnection().bindLocal();
         Connection var12 = Connection.connectLocal(var11);
         var12.setListener(new ClientLoginNetworkHandler(var12, this, null));
-        var12.send(new HandshakeC2SPacket(29, var11.toString(), 0, NetworkProtocol.LOGIN));
+        var12.send(new HandshakeC2SPacket(30, var11.toString(), 0, NetworkProtocol.LOGIN));
         var12.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = var12;
     }
@@ -1874,6 +1904,10 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             } else {
                 NbtCompound var15 = new NbtCompound();
                 var5.writeNbt(var15);
+                var15.remove("x");
+                var15.remove("y");
+                var15.remove("z");
+                var15.remove("id");
                 ItemStack var17 = new ItemStack(var2, 1, var3);
                 var17.addToNbt("BlockEntityTag", var15);
                 NbtCompound var9 = new NbtCompound();

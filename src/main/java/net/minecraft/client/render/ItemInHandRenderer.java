@@ -55,37 +55,7 @@ public class ItemInHandRenderer {
             Item var4 = var2.getItem();
             Block var5 = Block.byItem(var4);
             GlStateManager.pushMatrix();
-            if (!this.renderer.isGui3d(var2)) {
-                if (var3 == ModelTransformations__Type.THIRD_PERSON && !var2.getItem().isHandheld()) {
-                    if (var4.shouldRotate()) {
-                        GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
-                    }
-
-                    GlStateManager.translatef(0.0F, -0.3F, 0.0F);
-                    GlStateManager.scalef(1.5F, 1.5F, 1.5F);
-                    GlStateManager.rotatef(-45.0F, 0.0F, 1.0F, 0.0F);
-                    GlStateManager.rotatef(0.0F, 0.0F, 0.0F, 1.0F);
-                    GlStateManager.rotatef(70.0F, 1.0F, 0.0F, 0.0F);
-                    GlStateManager.translatef(-0.5F, -0.4F, -0.3F);
-                    GlStateManager.translatef(0.5F, 0.5F, 0.25F);
-                    GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
-                    GlStateManager.translatef(0.0F, 0.0F, 0.28125F);
-                } else {
-                    if (var4.shouldRotate()) {
-                        GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
-                    }
-
-                    GlStateManager.translatef(0.0F, -0.3F, 0.0F);
-                    GlStateManager.scalef(1.5F, 1.5F, 1.5F);
-                    GlStateManager.rotatef(50.0F, 0.0F, 1.0F, 0.0F);
-                    GlStateManager.rotatef(335.0F, 0.0F, 0.0F, 1.0F);
-                    GlStateManager.rotatef(0.0F, 1.0F, 0.0F, 0.0F);
-                    GlStateManager.translatef(-0.9375F, -0.0625F, 0.0F);
-                    GlStateManager.translatef(0.5F, 0.5F, 0.25F);
-                    GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
-                    GlStateManager.translatef(0.0F, 0.0F, 0.28125F);
-                }
-            } else {
+            if (this.renderer.isGui3d(var2)) {
                 GlStateManager.scalef(2.0F, 2.0F, 2.0F);
                 if (this.isTranslucent(var5)) {
                     GlStateManager.depthMask(false);

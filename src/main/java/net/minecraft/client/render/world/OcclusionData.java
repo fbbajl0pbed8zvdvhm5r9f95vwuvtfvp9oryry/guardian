@@ -1,7 +1,5 @@
 package net.minecraft.client.render.world;
 
-import com.google.common.collect.HashBasedTable;
-import com.google.common.collect.Table;
 import java.util.BitSet;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
@@ -10,32 +8,28 @@ import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
 public class OcclusionData {
-    private final BitSet data = new BitSet(Direction.values().length * Direction.values().length);
-    private Table facings = HashBasedTable.create();
+    private static final int FACINGS = Direction.values().length;
+    private final BitSet data = new BitSet(FACINGS * FACINGS);
 
     public void add(Set var1) {
         for (Direction var3 : var1) {
             for (Direction var5 : var1) {
-                this.facings.put(var3, var5, true);
-                this.facings.put(var5, var3, true);
+                this.set(var3, var5, true);
             }
         }
+    }
+
+    public void set(Direction var1, Direction var2, boolean var3) {
+        this.data.set(var1.ordinal() + var2.ordinal() * FACINGS, var3);
+        this.data.set(var2.ordinal() + var1.ordinal() * FACINGS, var3);
     }
 
     public void fill(boolean var1) {
-        if (!var1) {
-            this.facings.clear();
-        } else {
-            for (Direction var5 : Direction.values()) {
-                for (Direction var9 : Direction.values()) {
-                    this.facings.put(var5, var9, true);
-                }
-            }
-        }
+        this.data.set(0, this.data.size(), var1);
     }
 
     public boolean isVisible(Direction var1, Direction var2) {
-        return this.facings.get(var1, var2) == Boolean.TRUE;
+        return this.data.get(var1.ordinal() + var2.ordinal() * FACINGS);
     }
 
     @Override

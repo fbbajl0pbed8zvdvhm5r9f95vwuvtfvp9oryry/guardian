@@ -131,11 +131,6 @@ public abstract class DecorationEntity extends Entity {
     }
 
     @Override
-    public void onDataValueChanged(int var1) {
-        this.world.onEntityChanged();
-    }
-
-    @Override
     public Direction getHorizontalFacing() {
         return this.dir;
     }
@@ -181,13 +176,15 @@ public abstract class DecorationEntity extends Entity {
 
     @Override
     public void readCustomNbt(NbtCompound var1) {
-        Direction var2 = null;
         this.pos = new BlockPos(var1.getInt("TileX"), var1.getInt("TileY"), var1.getInt("TileZ"));
+        Direction var2;
         if (var1.contains("Direction", 99)) {
             var2 = Direction.byIdHorizontal(var1.getByte("Direction"));
             this.pos = this.pos.offset(var2);
         } else if (var1.contains("Facing", 99)) {
             var2 = Direction.byIdHorizontal(var1.getByte("Facing"));
+        } else {
+            var2 = Direction.byIdHorizontal(var1.getByte("Dir"));
         }
 
         this.setDirection(var2);

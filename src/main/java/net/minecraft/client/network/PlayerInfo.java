@@ -2,6 +2,9 @@ package net.minecraft.client.network;
 
 import com.google.common.base.Objects;
 import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.properties.Property;
+import com.mojang.authlib.properties.PropertyMap;
+import java.util.Iterator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -54,6 +57,18 @@ public class PlayerInfo {
 
     public boolean hasSkinTexture() {
         return this.skinTexture != null;
+    }
+
+    public String getModelType() {
+        PropertyMap var1 = this.profile.getProperties();
+        if (var1.containsKey("model")) {
+            Iterator var2 = var1.get("model").iterator();
+            if (var2.hasNext()) {
+                return ((Property)var2.next()).getValue();
+            }
+        }
+
+        return "default";
     }
 
     public Identifier getSkinTexture() {

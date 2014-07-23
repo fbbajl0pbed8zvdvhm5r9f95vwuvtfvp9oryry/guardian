@@ -162,6 +162,7 @@ public abstract class Entity implements CommandSource {
         this.syncedData.register(1, (short)300);
         this.syncedData.register(3, (byte)0);
         this.syncedData.register(2, "");
+        this.syncedData.register(4, (byte)0);
         this.registerSyncedData();
     }
 
@@ -496,7 +497,7 @@ public abstract class Entity implements CommandSource {
                 List var30 = this.world.getCollisions(this, this.getShape().expanded(var1, var3, var5));
 
                 for (Box var32 : var30) {
-                    var3 = var32.intersectY(this.getShape(), var3);
+                    var3 = var32.intersectY(this.getShape().expanded(var1, 0.0, var5), var3);
                 }
 
                 this.setShape(this.getShape().moved(0.0, var3, 0.0));
@@ -668,7 +669,17 @@ public abstract class Entity implements CommandSource {
     }
 
     public void playSound(String var1, float var2, float var3) {
-        this.world.playSound(this, var1, var2, var3);
+        if (!this.isSilent()) {
+            this.world.playSound(this, var1, var2, var3);
+        }
+    }
+
+    public boolean isSilent() {
+        return this.syncedData.getByte(4) == 1;
+    }
+
+    public void setSilent(boolean var1) {
+        this.syncedData.update(4, Byte.valueOf((byte)(var1 ? 1 : 0)));
     }
 
     protected boolean makesSteps() {
@@ -1067,6 +1078,10 @@ public abstract class Entity implements CommandSource {
             }
 
             this.commandResults.writeNbt(var1);
+            if (this.isSilent()) {
+                var1.putBoolean("Silent", this.isSilent());
+            }
+
             this.writeCustomNbt(var1);
             if (this.vehicle != null) {
                 NbtCompound var2 = new NbtCompound();
@@ -1128,6 +1143,7 @@ public abstract class Entity implements CommandSource {
 
             this.setCustomNameVisible(var1.getBoolean("CustomNameVisible"));
             this.commandResults.readNbt(var1);
+            this.setSilent(var1.getBoolean("Silent"));
             this.readCustomNbt(var1);
             if (this.shouldSetPositionOnLoad()) {
                 this.setPosition(this.x, this.y, this.z);

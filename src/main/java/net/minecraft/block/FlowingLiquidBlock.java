@@ -85,7 +85,7 @@ public class FlowingLiquidBlock extends LiquidBlock {
         BlockState var14 = var1.getBlockState(var2.down());
         if (this.canSpreadTo(var1, var2.down(), var14)) {
             if (this.material == Material.LAVA && var1.getBlockState(var2.down()).getBlock().getMaterial() == Material.WATER) {
-                var1.setBlock(var2.down(), Blocks.STONE);
+                var1.setBlockState(var2.down(), Blocks.STONE.defaultState());
                 this.fizz(var1, var2.down());
                 return;
             }

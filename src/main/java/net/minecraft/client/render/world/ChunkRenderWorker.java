@@ -9,6 +9,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.Entity;
+import net.minecraft.util.crash.CrashReport;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -16,7 +17,6 @@ import org.apache.logging.log4j.Logger;
 public class ChunkRenderWorker implements Runnable {
     private static final Logger LOGGER = LogManager.getLogger();
     private final ChunkRenderDispatcher dispatcher;
-    private Thread thread;
 
     public ChunkRenderWorker(ChunkRenderDispatcher var1) {
         this.dispatcher = var1;
@@ -26,45 +26,58 @@ public class ChunkRenderWorker implements Runnable {
     public void run() {
         while (true) {
             try {
-                ChunkCompileTask var1 = this.dispatcher.takeTask();
-                var1.getLock().lock();
-
-                try {
-                    if (var1.getStatus() != ChunkCompileTask__Status.PENDING) {
-                        LOGGER.debug("Chunk render task was " + var1.getStatus() + " when I expected it to be pending; ignoring task");
-                        continue;
-                    }
-
-                    var1.setStatus(ChunkCompileTask__Status.COMPILING);
-                } finally {
-                    var1.getLock().unlock();
-                }
-
-                this.runTask(var1);
-            } catch (InterruptedException var6) {
+                this.runTask(this.dispatcher.takeTask());
+            } catch (InterruptedException var3) {
                 LOGGER.debug("Stopping due to interrupt");
+                return;
+            } catch (Throwable var4) {
+                CrashReport var2 = CrashReport.of(var4, "Batching chunks");
+                Minecraft.getInstance().integratedServerCrashed(var2);
                 return;
             }
         }
     }
 
     protected void runTask(ChunkCompileTask var1) {
+        var1.getLock().lock();
+
+        try {
+            if (var1.getStatus() != ChunkCompileTask__Status.PENDING) {
+                if (!var1.isCancelled()) {
+                    LOGGER.warn("Chunk render task was " + var1.getStatus() + " when I expected it to be pending; ignoring task");
+                }
+
+                return;
+            }
+
+            var1.setStatus(ChunkCompileTask__Status.COMPILING);
+        } finally {
+            var1.getLock().unlock();
+        }
+
         Entity var2 = Minecraft.getInstance().getCamera();
         if (var2 == null) {
             var1.cancel();
         } else {
             var1.setBuffers(this.dispatcher.takeBuffer());
-            if (var1.getType() == ChunkCompileTask__Type.REBUILD_CHUNK) {
-                var1.getChunk().compile((float)var2.x, (float)var2.y + var2.getEyeHeight(), (float)var2.z, var1);
-            } else if (var1.getType() == ChunkCompileTask__Type.RESORT_TRANSPARENCY) {
-                var1.getChunk().rebuildTranslucent((float)var2.x, (float)var2.y + var2.getEyeHeight(), (float)var2.z, var1);
+            float var3 = (float)var2.x;
+            float var4 = (float)var2.y + var2.getEyeHeight();
+            float var5 = (float)var2.z;
+            ChunkCompileTask__Type var6 = var1.getType();
+            if (var6 == ChunkCompileTask__Type.REBUILD_CHUNK) {
+                var1.getChunk().compile(var3, var4, var5, var1);
+            } else if (var6 == ChunkCompileTask__Type.RESORT_TRANSPARENCY) {
+                var1.getChunk().rebuildTranslucent(var3, var4, var5, var1);
             }
 
             var1.getLock().lock();
 
             try {
                 if (var1.getStatus() != ChunkCompileTask__Status.COMPILING) {
-                    LOGGER.debug("Chunk render task was " + var1.getStatus() + " when I expected it to be compiling; aborting task");
+                    if (!var1.isCancelled()) {
+                        LOGGER.warn("Chunk render task was " + var1.getStatus() + " when I expected it to be compiling; aborting task");
+                    }
+
                     this.releaseBuffer(var1);
                     return;
                 }
@@ -74,52 +87,46 @@ public class ChunkRenderWorker implements Runnable {
                 var1.getLock().unlock();
             }
 
-            if (var1.getCompiledChunk().isEmpty()) {
-                this.releaseBuffer(var1);
-            } else {
-                ArrayList var3 = Lists.newArrayList();
-                if (var1.getType() == ChunkCompileTask__Type.REBUILD_CHUNK) {
-                    for (BlockLayer var7 : BlockLayer.values()) {
-                        if (var1.getCompiledChunk().hasLayer(var7)) {
-                            var3.add(this.dispatcher.upload(var7, var1.getBuffers().get(var7), var1.getChunk(), var1.getCompiledChunk()));
-                        }
+            CompiledChunk var7 = var1.getCompiledChunk();
+            ArrayList var8 = Lists.newArrayList();
+            if (var6 == ChunkCompileTask__Type.REBUILD_CHUNK) {
+                for (BlockLayer var12 : BlockLayer.values()) {
+                    if (var7.hasLayer(var12)) {
+                        var8.add(this.dispatcher.upload(var12, var1.getBuffers().get(var12), var1.getChunk(), var7));
                     }
-                } else if (var1.getType() == ChunkCompileTask__Type.RESORT_TRANSPARENCY) {
-                    var3.add(
-                        this.dispatcher.upload(BlockLayer.TRANSLUCENT, var1.getBuffers().get(BlockLayer.TRANSLUCENT), var1.getChunk(), var1.getCompiledChunk())
-                    );
                 }
-
-                ListenableFuture var15 = Futures.allAsList(var3);
-                var1.getLock().lock();
-
-                label154: {
-                    try {
-                        if (var1.getStatus() == ChunkCompileTask__Status.UPLOADING) {
-                            var1.registerCancelListener(new ChunkRenderWorker__3110056(this, var15));
-                            break label154;
-                        }
-
-                        LOGGER.debug("Chunk render task was " + var1.getStatus() + " when I expected it to be uploading; aborting task");
-                        this.releaseBuffer(var1);
-                    } finally {
-                        var1.getLock().unlock();
-                    }
-
-                    return;
-                }
-
-                Futures.addCallback(var15, new ChunkRenderWorker__2028207(this, var1));
+            } else if (var6 == ChunkCompileTask__Type.RESORT_TRANSPARENCY) {
+                var8.add(this.dispatcher.upload(BlockLayer.TRANSLUCENT, var1.getBuffers().get(BlockLayer.TRANSLUCENT), var1.getChunk(), var7));
             }
+
+            ListenableFuture var26 = Futures.allAsList(var8);
+            var1.getLock().lock();
+
+            label273: {
+                try {
+                    if (var1.getStatus() == ChunkCompileTask__Status.UPLOADING) {
+                        var1.registerCancelListener(new ChunkRenderWorker__3110056(this, var26));
+                        break label273;
+                    }
+
+                    if (!var1.isCancelled()) {
+                        LOGGER.warn("Chunk render task was " + var1.getStatus() + " when I expected it to be uploading; aborting task");
+                    }
+
+                    this.releaseBuffer(var1);
+                } finally {
+                    var1.getLock().unlock();
+                }
+
+                return;
+            }
+
+            Futures.addCallback(var26, new ChunkRenderWorker__2028207(this, var1, var7));
         }
     }
 
     private void releaseBuffer(ChunkCompileTask var1) {
         this.dispatcher.releaseBuffer(var1.getBuffers());
-    }
-
-    public void setThread(Thread var1) {
-        this.thread = var1;
     }
 }
 

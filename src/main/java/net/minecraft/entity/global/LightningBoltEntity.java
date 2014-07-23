@@ -27,13 +27,13 @@ public class LightningBoltEntity extends GlobalEntity {
             && var1.isAreaLoaded(new BlockPos(this), 10)) {
             BlockPos var8 = new BlockPos(this);
             if (var1.getBlockState(var8).getBlock().getMaterial() == Material.AIR && Blocks.FIRE.canBePlaced(var1, var8)) {
-                var1.setBlock(var8, Blocks.FIRE);
+                var1.setBlockState(var8, Blocks.FIRE.defaultState());
             }
 
             for (int var9 = 0; var9 < 4; var9++) {
                 BlockPos var10 = var8.add(this.random.nextInt(3) - 1, this.random.nextInt(3) - 1, this.random.nextInt(3) - 1);
                 if (var1.getBlockState(var10).getBlock().getMaterial() == Material.AIR && Blocks.FIRE.canBePlaced(var1, var10)) {
-                    var1.setBlock(var10, Blocks.FIRE);
+                    var1.setBlockState(var10, Blocks.FIRE.defaultState());
                 }
             }
         }
@@ -61,7 +61,7 @@ public class LightningBoltEntity extends GlobalEntity {
                     && this.world.isAreaLoaded(var1, 10)
                     && this.world.getBlockState(var1).getBlock().getMaterial() == Material.AIR
                     && Blocks.FIRE.canBePlaced(this.world, var1)) {
-                    this.world.setBlock(var1, Blocks.FIRE);
+                    this.world.setBlockState(var1, Blocks.FIRE.defaultState());
                 }
             }
         }

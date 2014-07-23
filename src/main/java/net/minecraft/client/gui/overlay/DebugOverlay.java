@@ -8,8 +8,10 @@ import java.util.List;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.Property;
+import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.TextRenderer;
@@ -24,6 +26,8 @@ import net.minecraft.world.HitResult__Type;
 import net.minecraft.world.LightType;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.WorldGeneratorType;
+import org.lwjgl.opengl.Display;
+import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class DebugOverlay extends GuiElement {
@@ -84,7 +88,7 @@ public class DebugOverlay extends GuiElement {
         BlockPos var1 = new BlockPos(this.minecraft.getCamera().x, this.minecraft.getCamera().getShape().minY, this.minecraft.getCamera().z);
         if (this.showReducedInfo()) {
             return Lists.newArrayList(
-                "Minecraft 14w29b (" + this.minecraft.fpsDebugInfo + ")",
+                "Minecraft 14w30a - " + this.minecraft.fpsDebugInfo,
                 this.minecraft.worldRenderer.getChunkDebugInfo(),
                 "P: " + this.minecraft.particleManager.getDebugInfo() + ". T: " + this.minecraft.world.getDebugInfo(),
                 this.minecraft.world.getChunkSourceDebugInfo(),
@@ -111,7 +115,8 @@ public class DebugOverlay extends GuiElement {
         }
 
         ArrayList var5 = Lists.newArrayList(
-            "Minecraft 14w29b (" + this.minecraft.fpsDebugInfo + ")",
+            "Minecraft 14w30a (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+            this.minecraft.fpsDebugInfo,
             this.minecraft.worldRenderer.getChunkDebugInfo(),
             this.minecraft.worldRenderer.getEntityDebugInfo(),
             "P: " + this.minecraft.particleManager.getDebugInfo() + ". T: " + this.minecraft.world.getDebugInfo(),
@@ -157,8 +162,13 @@ public class DebugOverlay extends GuiElement {
         long var5 = Runtime.getRuntime().freeMemory();
         long var7 = var3 - var5;
         ArrayList var9 = Lists.newArrayList(
-            String.format("Used: % 2d%% (%03dMB) of %03dMB", var7 * 100L / var1, convertBytesToMegaBytes(var7), convertBytesToMegaBytes(var1)),
-            String.format("Allocated: % 2d%% (%03dMB)", var3 * 100L / var1, convertBytesToMegaBytes(var3))
+            String.format("Java: %s %dbit", System.getProperty("java.version"), this.minecraft.is64Bit() ? 64 : 32),
+            String.format("Mem: % 2d%% %03d/%03dMB", var7 * 100L / var1, convertBytesToMegaBytes(var7), convertBytesToMegaBytes(var1)),
+            String.format("Allocated: % 2d%% %03dMB", var3 * 100L / var1, convertBytesToMegaBytes(var3)),
+            "",
+            String.format("Display: %dx%d (%s)", Display.getWidth(), Display.getHeight(), GL11.glGetString(7936)),
+            GL11.glGetString(7937),
+            GL11.glGetString(7938)
         );
         if (this.showReducedInfo()) {
             return var9;
@@ -174,7 +184,7 @@ public class DebugOverlay extends GuiElement {
             }
 
             var9.add("");
-            var9.add(var11.toString());
+            var9.add(String.valueOf(Block.REGISTRY.getKey(var11.getBlock())));
 
             for (Entry var13 : var11.values().entrySet()) {
                 Serializable var14 = ((Comparable)var13.getValue()).toString();

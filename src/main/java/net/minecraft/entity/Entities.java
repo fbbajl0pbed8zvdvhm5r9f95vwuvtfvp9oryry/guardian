@@ -1,7 +1,9 @@
 package net.minecraft.entity;
 
+import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import java.util.Collections;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
@@ -181,8 +183,18 @@ public class Entities {
     public static void init() {
     }
 
-    public static Set getKeys() {
-        return Collections.unmodifiableSet(KEY_TO_ID.keySet());
+    public static List getKeys() {
+        Set var0 = KEY_TO_TYPE.keySet();
+        ArrayList var1 = Lists.newArrayList();
+
+        for (String var3 : var0) {
+            Class var4 = (Class)KEY_TO_TYPE.get(var3);
+            if ((var4.getModifiers() & 1024) != 1024) {
+                var1.add(var3);
+            }
+        }
+
+        return var1;
     }
 
     static {

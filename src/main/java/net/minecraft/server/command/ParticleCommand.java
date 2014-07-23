@@ -1,9 +1,7 @@
 package net.minecraft.server.command;
 
 import java.util.List;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.particle.ParticleType;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
@@ -53,46 +51,42 @@ public class ParticleCommand extends AbstractCommand {
             throw new CommandException("commands.particle.notFound", var2[0]);
         }
 
-        Entity var36 = var2.length > 10 ? parseEntity(var1, var2[10], Entity.class) : var1.asEntity();
-        double var37 = var36 == null ? var1.getCommandSourceBlockPos().getX() + 0.5 : var36.x;
-        double var38 = var36 == null ? var1.getCommandSourceBlockPos().getY() + 0.5 : var36.y;
-        double var10 = var36 == null ? var1.getCommandSourceBlockPos().getZ() + 0.5 : var36.z;
-        String var12 = var2[0];
-        double var13 = (float)parseCoordinate(var37, var2[1], true);
-        double var15 = (float)parseCoordinate(var38, var2[2], true);
-        double var17 = (float)parseCoordinate(var10, var2[3], true);
-        double var19 = (float)parseDouble(var2[4]);
-        double var21 = (float)parseDouble(var2[5]);
-        double var23 = (float)parseDouble(var2[6]);
-        double var25 = (float)parseDouble(var2[7]);
-        int var27 = 0;
+        String var29 = var2[0];
+        double var30 = (float)parseCoordinate(var1.getCommandSourceBlockPos().getX() + 0.5, var2[1], true);
+        double var31 = (float)parseCoordinate(var1.getCommandSourceBlockPos().getY() + 0.5, var2[2], true);
+        double var10 = (float)parseCoordinate(var1.getCommandSourceBlockPos().getZ() + 0.5, var2[3], true);
+        double var12 = (float)parseDouble(var2[4]);
+        double var14 = (float)parseDouble(var2[5]);
+        double var16 = (float)parseDouble(var2[6]);
+        double var18 = (float)parseDouble(var2[7]);
+        int var20 = 0;
         if (var2.length > 8) {
-            var27 = parseInt(var2[8], 0);
+            var20 = parseInt(var2[8], 0);
         }
 
-        boolean var28 = false;
+        boolean var21 = false;
         if (var2.length > 9 && "force".equals(var2[9])) {
-            var28 = true;
+            var21 = true;
         }
 
-        World var29 = var1.getCommandSourceWorld();
-        if (var29 instanceof ServerWorld) {
-            ServerWorld var30 = (ServerWorld)var29;
-            int[] var31 = new int[var4.getParameterCount()];
+        World var22 = var1.getCommandSourceWorld();
+        if (var22 instanceof ServerWorld) {
+            ServerWorld var23 = (ServerWorld)var22;
+            int[] var24 = new int[var4.getParameterCount()];
             if (var4.hasParameters()) {
-                String[] var32 = var2[0].split("_", 3);
+                String[] var25 = var2[0].split("_", 3);
 
-                for (int var33 = 1; var33 < var32.length; var33++) {
+                for (int var26 = 1; var26 < var25.length; var26++) {
                     try {
-                        var31[var33 - 1] = Integer.parseInt(var32[var33]);
-                    } catch (NumberFormatException var35) {
+                        var24[var26 - 1] = Integer.parseInt(var25[var26]);
+                    } catch (NumberFormatException var28) {
                         throw new CommandException("commands.particle.notFound", var2[0]);
                     }
                 }
             }
 
-            var30.addParticle(var4, var28, var13, var15, var17, var27, var19, var21, var23, var25, var31);
-            sendSuccess(var1, this, "commands.particle.success", var12, Math.max(var27, 1));
+            var23.addParticle(var4, var21, var30, var31, var10, var20, var12, var14, var16, var18, var24);
+            sendSuccess(var1, this, "commands.particle.success", var29, Math.max(var20, 1));
         }
     }
 
@@ -100,16 +94,9 @@ public class ParticleCommand extends AbstractCommand {
     public List getSuggestions(CommandSource var1, String[] var2) {
         if (var2.length == 1) {
             return suggestMatching(var2, ParticleType.getBasicTypes());
-        } else if (var2.length == 9) {
-            return suggestMatching(var2, "normal", "force");
         } else {
-            return var2.length == 10 ? suggestMatching(var2, MinecraftServer.getInstance().getPlayerNames()) : null;
+            return var2.length == 9 ? suggestMatching(var2, "normal", "force") : null;
         }
-    }
-
-    @Override
-    public boolean hasTargetSelectorAt(String[] var1, int var2) {
-        return var2 == 10;
     }
 }
 

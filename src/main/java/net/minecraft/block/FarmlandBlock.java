@@ -49,7 +49,7 @@ public class FarmlandBlock extends Block {
             if (var5 > 0) {
                 var1.setBlockState(var2, var3.set(MOISTURE, var5 - 1), 2);
             } else if (!this.isUnderCrop(var1, var2)) {
-                var1.setBlock(var2, Blocks.DIRT);
+                var1.setBlockState(var2, Blocks.DIRT.defaultState());
             }
         } else if (var5 < 7) {
             var1.setBlockState(var2, var3.set(MOISTURE, 7), 2);
@@ -64,7 +64,7 @@ public class FarmlandBlock extends Block {
                     return;
                 }
 
-                var1.setBlock(var2, Blocks.DIRT);
+                var1.setBlockState(var2, Blocks.DIRT.defaultState());
             }
 
             super.onFallenOn(var1, var2, var3, var4);
@@ -90,7 +90,7 @@ public class FarmlandBlock extends Block {
     public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
         super.neighborChanged(var1, var2, var3, var4);
         if (var1.getBlockState(var2.up()).getBlock().getMaterial().isSolid()) {
-            var1.setBlock(var2, Blocks.DIRT);
+            var1.setBlockState(var2, Blocks.DIRT.defaultState());
         }
     }
 

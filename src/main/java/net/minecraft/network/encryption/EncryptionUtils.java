@@ -23,8 +23,12 @@ import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class EncryptionUtils {
+    private static final Logger LOGGER = LogManager.getLogger();
+
     @Environment(EnvType.CLIENT)
     public static SecretKey generateSecretKey() {
         try {
@@ -43,7 +47,7 @@ public class EncryptionUtils {
             return var0.generateKeyPair();
         } catch (NoSuchAlgorithmException var1) {
             var1.printStackTrace();
-            System.err.println("Key pair generation failed!");
+            LOGGER.error("Key pair generation failed!");
             return null;
         }
     }
@@ -81,7 +85,7 @@ public class EncryptionUtils {
         } catch (InvalidKeySpecException var4) {
         }
 
-        System.err.println("Public key reconstitute failed!");
+        LOGGER.error("Public key reconstitute failed!");
         return null;
     }
 
@@ -107,7 +111,7 @@ public class EncryptionUtils {
             var5.printStackTrace();
         }
 
-        System.err.println("Cipher data failed!");
+        LOGGER.error("Cipher data failed!");
         return null;
     }
 
@@ -124,7 +128,7 @@ public class EncryptionUtils {
             var6.printStackTrace();
         }
 
-        System.err.println("Cipher creation failed!");
+        LOGGER.error("Cipher creation failed!");
         return null;
     }
 

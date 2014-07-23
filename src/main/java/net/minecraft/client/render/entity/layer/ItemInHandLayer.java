@@ -14,7 +14,6 @@ import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.UseAction;
 
 @Environment(EnvType.CLIENT)
 public class ItemInHandLayer implements EntityRenderLayer {
@@ -36,9 +35,9 @@ public class ItemInHandLayer implements EntityRenderLayer {
                 GlStateManager.scalef(var10, var10, var10);
             }
 
-            ((HumanoidModel)this.parent.getModel()).rightArm.transform(0.0625F);
+            ((HumanoidModel)this.parent.getModel()).translateRightArm(0.0625F);
             GlStateManager.translatef(-0.0625F, 0.4375F, 0.0625F);
-            UseAction var15 = null;
+            Object var15 = null;
             boolean var11 = false;
             if (var1 instanceof PlayerEntity) {
                 PlayerEntity var12 = (PlayerEntity)var1;
@@ -52,37 +51,14 @@ public class ItemInHandLayer implements EntityRenderLayer {
                 }
             }
 
-            Item var16 = var9.getItem();
+            Item var18 = var9.getItem();
             Minecraft var13 = Minecraft.getInstance();
-            if (var16 instanceof BlockItem && var13.getBlockRenderDispatcher().isItem3d(Block.byItem(var16), var9.getMetadata())) {
+            if (var18 instanceof BlockItem && Block.byItem(var18).getRenderType() == 2) {
                 GlStateManager.translatef(0.0F, 0.1875F, -0.3125F);
                 GlStateManager.rotatef(20.0F, 1.0F, 0.0F, 0.0F);
                 GlStateManager.rotatef(45.0F, 0.0F, 1.0F, 0.0F);
-                float var18 = 0.375F;
-                GlStateManager.scalef(-var18, -var18, var18);
-            } else if (var16.isHandheld()) {
-                if (var16.shouldRotate()) {
-                    GlStateManager.translatef(0.0F, -0.1875F, 0.0F);
-                }
-
-                if (var11 && var15 == UseAction.BLOCK) {
-                    GlStateManager.translatef(0.05F, 0.0F, -0.1F);
-                    GlStateManager.rotatef(-50.0F, 0.0F, 1.0F, 0.0F);
-                    GlStateManager.rotatef(-10.0F, 1.0F, 0.0F, 0.0F);
-                    GlStateManager.rotatef(-60.0F, 0.0F, 0.0F, 1.0F);
-                }
-
-                this.parent.glTranslate();
-                float var14 = 0.625F;
-                GlStateManager.scalef(var14, -var14, var14);
-                GlStateManager.rotatef(-100.0F, 1.0F, 0.0F, 0.0F);
-                GlStateManager.rotatef(45.0F, 0.0F, 1.0F, 0.0F);
-            } else {
-                GlStateManager.translatef(0.0F, 0.1875F, -0.375F);
-                float var17 = 0.375F;
-                GlStateManager.scalef(var17, var17, var17);
-                GlStateManager.rotatef(190.0F, 1.0F, 0.0F, 0.0F);
-                GlStateManager.rotatef(45.0F, 0.0F, 1.0F, 0.0F);
+                float var14 = 0.375F;
+                GlStateManager.scalef(-var14, -var14, var14);
             }
 
             var13.getItemInHandRenderer().render(var1, var9, ModelTransformations__Type.THIRD_PERSON);

@@ -22,8 +22,15 @@ import net.minecraft.scoreboard.ScoreboardScore;
 
 @Environment(EnvType.CLIENT)
 public class PlayerRenderer extends LivingEntityRenderer {
+    private boolean thinArms;
+
     public PlayerRenderer(EntityRenderDispatcher var1) {
-        super(var1, new PlayerModel(0.0F), 0.5F);
+        this(var1, false);
+    }
+
+    public PlayerRenderer(EntityRenderDispatcher var1, boolean var2) {
+        super(var1, new PlayerModel(0.0F, var2), 0.5F);
+        this.thinArms = var2;
         this.addLayer(new ArmorLayer(this));
         this.addLayer(new ItemInHandLayer(this));
         this.addLayer(new StuckArrowLayer(this));

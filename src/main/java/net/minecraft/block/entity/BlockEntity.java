@@ -186,6 +186,7 @@ public abstract class BlockEntity {
         register(HopperBlockEntity.class, "Hopper");
         register(ComparatorBlockEntity.class, "Comparator");
         register(FlowerPotBlockEntity.class, "FlowerPot");
+        register(BannerBlockEntity.class, "Banner");
     }
 }
 

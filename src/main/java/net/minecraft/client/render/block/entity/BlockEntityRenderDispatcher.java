@@ -4,6 +4,7 @@ import com.google.common.collect.Maps;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
@@ -52,6 +53,7 @@ public class BlockEntityRenderDispatcher {
         this.renderers.put(EndPortalBlockEntity.class, new EndPortalRenderer());
         this.renderers.put(BeaconBlockEntity.class, new BeaconRenderer());
         this.renderers.put(SkullBlockEntity.class, new SkullRenderer());
+        this.renderers.put(BannerBlockEntity.class, new BannerRenderer());
 
         for (BlockEntityRenderer var2 : this.renderers.values()) {
             var2.init(this);
@@ -111,20 +113,7 @@ public class BlockEntityRenderDispatcher {
         BlockEntityRenderer var10 = this.getRenderer(var1);
         if (var10 != null) {
             try {
-                if (var9 >= 0) {
-                    GlStateManager.matrixMode(5890);
-                    GlStateManager.pushMatrix();
-                    GlStateManager.scalef(4.0F, 2.0F, 1.0F);
-                    GlStateManager.translatef(0.0625F, 0.0625F, 0.0625F);
-                    GlStateManager.matrixMode(5888);
-                }
-
                 var10.render(var1, var2, var4, var6, var8, var9);
-                if (var9 >= 0) {
-                    GlStateManager.matrixMode(5890);
-                    GlStateManager.popMatrix();
-                    GlStateManager.matrixMode(5888);
-                }
             } catch (Throwable var14) {
                 CrashReport var12 = CrashReport.of(var14, "Rendering Block Entity");
                 CrashReportCategory var13 = var12.addCategory("Block Entity Details");

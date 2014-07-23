@@ -1,5 +1,6 @@
 package net.minecraft.server.command;
 
+import com.google.common.collect.Iterators;
 import com.google.common.collect.Lists;
 import java.util.ArrayList;
 import java.util.List;
@@ -41,30 +42,66 @@ public class AchievementCommand extends AbstractCommand {
         }
 
         ServerPlayerEntity var4 = var2.length >= 3 ? parsePlayer(var1, var2[2]) : asPlayer(var1);
-        if (var2[0].equalsIgnoreCase("give")) {
+        boolean var5 = var2[0].equalsIgnoreCase("give");
+        boolean var6 = var2[0].equalsIgnoreCase("take");
+        if (var5 || var6) {
             if (var3 == null) {
-                for (AchievementStat var10 : Achievements.ALL) {
-                    var4.incrementStat(var10);
-                }
+                if (var5) {
+                    for (AchievementStat var14 : Achievements.ALL) {
+                        var4.incrementStat(var14);
+                    }
 
-                sendSuccess(var1, this, "commands.achievement.give.success.all", var4.getName());
+                    sendSuccess(var1, this, "commands.achievement.give.success.all", var4.getName());
+                } else if (var6) {
+                    for (AchievementStat var15 : Lists.reverse(Achievements.ALL)) {
+                        var4.clearStat(var15);
+                    }
+
+                    sendSuccess(var1, this, "commands.achievement.take.success.all", var4.getName());
+                }
             } else {
                 if (var3 instanceof AchievementStat) {
-                    AchievementStat var5 = (AchievementStat)var3;
-                    ArrayList var6 = Lists.newArrayList();
+                    AchievementStat var7 = (AchievementStat)var3;
+                    if (var5) {
+                        if (var4.getStats().hasAchievement(var7)) {
+                            throw new CommandException("commands.achievement.alreadyHave", var4.getName(), var3.getNameForChat());
+                        }
 
-                    while (var5.parent != null && !var4.getStats().hasAchievement(var5.parent)) {
-                        var6.add(var5.parent);
-                        var5 = var5.parent;
-                    }
+                        ArrayList var8 = Lists.newArrayList();
 
-                    for (AchievementStat var8 : Lists.reverse(var6)) {
-                        var4.incrementStat(var8);
+                        while (var7.parent != null && !var4.getStats().hasAchievement(var7.parent)) {
+                            var8.add(var7.parent);
+                            var7 = var7.parent;
+                        }
+
+                        for (AchievementStat var10 : Lists.reverse(var8)) {
+                            var4.incrementStat(var10);
+                        }
+                    } else if (var6) {
+                        if (!var4.getStats().hasAchievement(var7)) {
+                            throw new CommandException("commands.achievement.dontHave", var4.getName(), var3.getNameForChat());
+                        }
+
+                        ArrayList var13 = Lists.newArrayList(Iterators.filter(Achievements.ALL.iterator(), new AchievementCommand__5318431(this, var4, var3)));
+
+                        while (var7.parent != null && var4.getStats().hasAchievement(var7.parent)) {
+                            var13.remove(var7.parent);
+                            var7 = var7.parent;
+                        }
+
+                        for (AchievementStat var17 : var13) {
+                            var4.clearStat(var17);
+                        }
                     }
                 }
 
-                var4.incrementStat(var3);
-                sendSuccess(var1, this, "commands.achievement.give.success.one", var4.getName(), var3.getNameForChat());
+                if (var5) {
+                    var4.incrementStat(var3);
+                    sendSuccess(var1, this, "commands.achievement.give.success.one", var4.getName(), var3.getNameForChat());
+                } else if (var6) {
+                    var4.clearStat(var3);
+                    sendSuccess(var1, this, "commands.achievement.take.success.one", var3.getNameForChat(), var4.getName());
+                }
             }
         }
     }
@@ -72,7 +109,7 @@ public class AchievementCommand extends AbstractCommand {
     @Override
     public List getSuggestions(CommandSource var1, String[] var2) {
         if (var2.length == 1) {
-            return suggestMatching(var2, "give");
+            return suggestMatching(var2, "give", "take");
         }
 
         if (var2.length != 2) {

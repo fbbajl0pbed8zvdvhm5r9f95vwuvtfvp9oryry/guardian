@@ -62,7 +62,7 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
                 if (this.world.getBlockState(new BlockPos(var1, var2, var3)).getBlock().getMaterial() == Material.AIR
                     && this.world.getBiome(new BlockPos(var1, 0, var3)).getTemperature(new BlockPos(var1, var2, var3)) < 0.8F
                     && Blocks.SNOW_LAYER.canBePlaced(this.world, new BlockPos(var1, var2, var3))) {
-                    this.world.setBlock(new BlockPos(var1, var2, var3), Blocks.SNOW_LAYER);
+                    this.world.setBlockState(new BlockPos(var1, var2, var3), Blocks.SNOW_LAYER.defaultState());
                 }
             }
         }

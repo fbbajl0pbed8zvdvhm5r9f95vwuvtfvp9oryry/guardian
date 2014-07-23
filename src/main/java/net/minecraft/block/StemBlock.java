@@ -72,7 +72,7 @@ public class StemBlock extends PlantBlock implements Fertilizable {
                     Block var11 = var1.getBlockState(var2.down()).getBlock();
                     if (var1.getBlockState(var2).getBlock().material == Material.AIR
                         && (var11 == Blocks.FARMLAND || var11 == Blocks.DIRT || var11 == Blocks.GRASS)) {
-                        var1.setBlock(var2, this.plant);
+                        var1.setBlockState(var2, this.plant.defaultState());
                     }
                 }
             }

@@ -25,7 +25,6 @@ public class VideoOptionsScreen extends Screen {
         GameOptions__Option.ANAGLYPH,
         GameOptions__Option.VIEW_BOBBING,
         GameOptions__Option.GUI_SCALE,
-        GameOptions__Option.ADVANCED_OPENGL,
         GameOptions__Option.GAMMA,
         GameOptions__Option.RENDER_CLOUDS,
         GameOptions__Option.PARTICLES,
@@ -46,20 +45,22 @@ public class VideoOptionsScreen extends Screen {
         this.title = I18n.translate("options.videoTitle");
         this.buttons.clear();
         this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height - 27, I18n.translate("gui.done")));
-        if (GLX.isNvidia) {
-            this.listWidget = new OptionListWidget(this.minecraft, this.width, this.height, 32, this.height - 32, 25, VIDEO_OPTIONS);
-        } else {
+        if (!GLX.useVbos) {
             GameOptions__Option[] var1 = new GameOptions__Option[VIDEO_OPTIONS.length - 1];
             int var2 = 0;
 
             for (GameOptions__Option var6 : VIDEO_OPTIONS) {
-                if (var6 != GameOptions__Option.ADVANCED_OPENGL && (var6 != GameOptions__Option.USE_VBO || GLX.useVbos)) {
-                    var1[var2] = var6;
-                    var2++;
+                if (var6 == GameOptions__Option.USE_VBO) {
+                    break;
                 }
+
+                var1[var2] = var6;
+                var2++;
             }
 
             this.listWidget = new OptionListWidget(this.minecraft, this.width, this.height, 32, this.height - 32, 25, var1);
+        } else {
+            this.listWidget = new OptionListWidget(this.minecraft, this.width, this.height, 32, this.height - 32, 25, VIDEO_OPTIONS);
         }
     }
 

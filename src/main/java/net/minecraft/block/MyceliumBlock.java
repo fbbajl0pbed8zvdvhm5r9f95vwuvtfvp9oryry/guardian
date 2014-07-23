@@ -45,7 +45,7 @@ public class MyceliumBlock extends Block {
                             && var7.get(DirtBlock.VARIANT) == DirtBlock__Variant.DIRT
                             && var1.getRawBrightness(var6.up()) >= 4
                             && var8.getOpacity() <= 2) {
-                            var1.setBlock(var6, this);
+                            var1.setBlockState(var6, this.defaultState());
                         }
                     }
                 }

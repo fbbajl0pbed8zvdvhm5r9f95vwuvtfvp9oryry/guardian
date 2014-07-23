@@ -572,7 +572,6 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
                 if (var2) {
                     this.world.doEntityEvent(this, (byte)18);
                     this.willing = true;
-                    System.out.println("consumed food in order to expand village");
                     break;
                 }
             }

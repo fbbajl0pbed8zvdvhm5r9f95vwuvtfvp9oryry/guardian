@@ -21,6 +21,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.global.LightningBoltEntity;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.entity.living.mob.passive.Npc;
 import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
@@ -49,6 +50,7 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.profiler.Profiler;
@@ -311,7 +313,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
                 if (this.random.nextInt(100000) == 0 && this.isRaining() && this.isThundering()) {
                     this.randomTickLCG = this.randomTickLCG * 3 + 1013904223;
                     int var8 = this.randomTickLCG >> 2;
-                    BlockPos var9 = this.getPrecipitationHeight(new BlockPos(var5 + (var8 & 15), 0, var6 + (var8 >> 8 & 15)));
+                    BlockPos var9 = this.findLightningTarget(new BlockPos(var5 + (var8 & 15), 0, var6 + (var8 >> 8 & 15)));
                     if (this.isRaining(var9)) {
                         this.addGlobalEntity(new LightningBoltEntity(this, var9.getX(), var9.getY(), var9.getZ()));
                     }
@@ -363,6 +365,13 @@ public class ServerWorld extends World implements BlockableEventLoop {
                 this.profiler.pop();
             }
         }
+    }
+
+    protected BlockPos findLightningTarget(BlockPos var1) {
+        BlockPos var2 = this.getPrecipitationHeight(var1);
+        Box var3 = new Box(var2, new BlockPos(var2.getX(), this.getHeight(), var2.getZ())).grown(3.0, 3.0, 3.0);
+        List var4 = this.getEntitiesOfType(LivingEntity.class, var3, new ServerWorld__2658292(this));
+        return !var4.isEmpty() ? ((LivingEntity)var4.get(this.random.nextInt(var4.size()))).getCommandSourceBlockPos() : var2;
     }
 
     @Override

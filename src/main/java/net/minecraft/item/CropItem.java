@@ -20,10 +20,10 @@ public class CropItem extends FoodItem {
     public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
         if (var5 != Direction.UP) {
             return false;
-        } else if (!var2.canUseItemOn(var4, var5, var1)) {
+        } else if (!var2.canUseItemOn(var4.offset(var5), var5, var1)) {
             return false;
         } else if (var3.getBlockState(var4).getBlock() == this.soil && var3.isAir(var4.up())) {
-            var3.setBlock(var4.up(), this.plant);
+            var3.setBlockState(var4.up(), this.plant.defaultState());
             var1.size--;
             return true;
         } else {

@@ -342,7 +342,7 @@ public final class ItemStack {
 
     @Environment(EnvType.CLIENT)
     public boolean isEqualForHoldAnimation(ItemStack var1) {
-        return this.item == var1.item && this.size == var1.size && this.metadata == var1.metadata;
+        return this.matches(var1);
     }
 
     public int getUseDuration() {
@@ -363,6 +363,18 @@ public final class ItemStack {
 
     public NbtCompound getNbt() {
         return this.nbt;
+    }
+
+    public NbtCompound getNbt(String var1, boolean var2) {
+        if (this.nbt != null && this.nbt.contains(var1, 10)) {
+            return this.nbt.getCompound(var1);
+        } else if (var2) {
+            NbtCompound var3 = new NbtCompound();
+            this.addToNbt(var1, var3);
+            return var3;
+        } else {
+            return null;
+        }
     }
 
     public NbtList getEnchantments() {
@@ -419,10 +431,6 @@ public final class ItemStack {
         } else {
             return !this.nbt.contains("display", 10) ? false : this.nbt.getCompound("display").contains("Name", 8);
         }
-    }
-
-    public Rarity getRarity() {
-        return this.getItem().getRarity(this);
     }
 
     @Environment(EnvType.CLIENT)
@@ -580,6 +588,9 @@ public final class ItemStack {
             }
 
             var3.add(Formatting.DARK_GRAY + ((Identifier)Item.REGISTRY.getKey(this.item)).toString());
+            if (this.hasNbt()) {
+                var3.add(Formatting.DARK_GRAY + "NBT: " + this.getNbt().getKeys().size() + " tag(s)");
+            }
         }
 
         return var3;
@@ -588,6 +599,10 @@ public final class ItemStack {
     @Environment(EnvType.CLIENT)
     public boolean hasEnchantmentGlint() {
         return this.getItem().hasEnchantmentGlint(this);
+    }
+
+    public Rarity getRarity() {
+        return this.getItem().getRarity(this);
     }
 
     public boolean isEnchantable() {

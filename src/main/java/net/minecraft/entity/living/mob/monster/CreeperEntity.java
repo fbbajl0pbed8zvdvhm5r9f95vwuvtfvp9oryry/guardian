@@ -146,6 +146,8 @@ public class CreeperEntity extends MonsterEntity {
             int var3 = Item.getId(Items.RECORD_WAIT);
             int var4 = var2 + this.random.nextInt(var3 - var2 + 1);
             this.dropItem(Item.byId(var4), 1);
+        } else if (var1.getAttacker() instanceof CreeperEntity && var1.getAttacker() != this && ((CreeperEntity)var1.getAttacker()).isCharged()) {
+            this.dropItem(new ItemStack(Items.SKULL, 1, 4), 0.0F);
         }
     }
 

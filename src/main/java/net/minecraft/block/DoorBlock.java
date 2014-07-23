@@ -140,7 +140,7 @@ public class DoorBlock extends Block {
         BlockState var4 = var1.getBlockState(var2);
         BlockPos var5 = var4.get(HALF) == DoorBlock__Half.LOWER ? var2 : var2.down();
         BlockState var6 = var2 == var5 ? var4 : var1.getBlockState(var5);
-        if ((Boolean)var6.get(OPEN) != var3) {
+        if (var6.getBlock() == this && (Boolean)var6.get(OPEN) != var3) {
             var1.setBlockState(var5, var6.set(OPEN, var3), 2);
             var1.notifyRegionChanged(var5, var2);
             var1.doEvent(null, 1003, var2, 0);

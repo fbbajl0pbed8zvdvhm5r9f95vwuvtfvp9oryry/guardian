@@ -261,13 +261,13 @@ public abstract class LiquidBlock extends Block {
             if (var4) {
                 Integer var9 = (Integer)var3.get(LEVEL);
                 if (var9 == 0) {
-                    var1.setBlock(var2, Blocks.OBSIDIAN);
+                    var1.setBlockState(var2, Blocks.OBSIDIAN.defaultState());
                     this.fizz(var1, var2);
                     return true;
                 }
 
                 if (var9 <= 4) {
-                    var1.setBlock(var2, Blocks.COBBLESTONE);
+                    var1.setBlockState(var2, Blocks.COBBLESTONE.defaultState());
                     this.fizz(var1, var2);
                     return true;
                 }

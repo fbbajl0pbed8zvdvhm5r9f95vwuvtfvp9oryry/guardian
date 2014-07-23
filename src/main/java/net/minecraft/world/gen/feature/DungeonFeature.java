@@ -30,8 +30,8 @@ public class DungeonFeature extends Feature {
         new LootEntry(Items.BUCKET, 0, 1, 1, 10),
         new LootEntry(Items.GOLDEN_APPLE, 0, 1, 1, 1),
         new LootEntry(Items.REDSTONE, 0, 1, 4, 10),
-        new LootEntry(Items.RECORD_13, 0, 1, 1, 10),
-        new LootEntry(Items.RECORD_CAT, 0, 1, 1, 10),
+        new LootEntry(Items.RECORD_13, 0, 1, 1, 4),
+        new LootEntry(Items.RECORD_CAT, 0, 1, 1, 4),
         new LootEntry(Items.NAME_TAG, 0, 1, 1, 10),
         new LootEntry(Items.GOLDEN_HORSE_ARMOR, 0, 1, 1, 2),
         new LootEntry(Items.IRON_HORSE_ARMOR, 0, 1, 1, 5),
@@ -78,10 +78,12 @@ public class DungeonFeature extends Feature {
                     for (int var28 = var11; var28 <= var12; var28++) {
                         BlockPos var30 = var3.add(var23, var26, var28);
                         if (var23 != var6 && var26 != -1 && var28 != var11 && var23 != var7 && var26 != 4 && var28 != var12) {
-                            var1.removeBlock(var30);
+                            if (var1.getBlockState(var30).getBlock() != Blocks.CHEST) {
+                                var1.removeBlock(var30);
+                            }
                         } else if (var30.getY() >= 0 && !var1.getBlockState(var30.down()).getBlock().getMaterial().isSolid()) {
                             var1.removeBlock(var30);
-                        } else if (var1.getBlockState(var30).getBlock().getMaterial().isSolid()) {
+                        } else if (var1.getBlockState(var30).getBlock().getMaterial().isSolid() && var1.getBlockState(var30).getBlock() != Blocks.CHEST) {
                             if (var26 == -1 && var2.nextInt(4) != 0) {
                                 var1.setBlockState(var30, Blocks.MOSSY_COBBLESTONE.defaultState(), 2);
                             } else {
@@ -108,7 +110,7 @@ public class DungeonFeature extends Feature {
                         }
 
                         if (var20 == 1) {
-                            var1.setBlockState(var33, Blocks.CHEST.defaultState(), 2);
+                            var1.setBlockState(var33, Blocks.CHEST.updateFacing(var1, var33, Blocks.CHEST.defaultState()), 2);
                             List var34 = LootEntry.addAll(LOOT_ENTRIES, Items.ENCHANTED_BOOK.createLoot(var2));
                             BlockEntity var35 = var1.getBlockEntity(var33);
                             if (var35 instanceof ChestBlockEntity) {

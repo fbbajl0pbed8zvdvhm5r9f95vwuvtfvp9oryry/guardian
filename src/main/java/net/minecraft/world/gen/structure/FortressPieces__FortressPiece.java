@@ -3,6 +3,8 @@ package net.minecraft.world.gen.structure;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
+import net.minecraft.block.Blocks;
+import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.Direction;
@@ -19,7 +21,8 @@ abstract class FortressPieces__FortressPiece extends StructurePiece {
         new LootEntry(Items.SADDLE, 0, 1, 1, 10),
         new LootEntry(Items.GOLDEN_HORSE_ARMOR, 0, 1, 1, 8),
         new LootEntry(Items.IRON_HORSE_ARMOR, 0, 1, 1, 5),
-        new LootEntry(Items.DIAMOND_HORSE_ARMOR, 0, 1, 1, 3)
+        new LootEntry(Items.DIAMOND_HORSE_ARMOR, 0, 1, 1, 3),
+        new LootEntry(Item.byBlock(Blocks.OBSIDIAN), 0, 2, 4, 2)
     );
 
     public FortressPieces__FortressPiece() {

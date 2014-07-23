@@ -91,5 +91,9 @@ public class ChunkCompileTask {
     public ChunkCompileTask__Type getType() {
         return this.type;
     }
+
+    public boolean isCancelled() {
+        return this.cancelled;
+    }
 }
 

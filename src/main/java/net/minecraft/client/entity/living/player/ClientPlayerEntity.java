@@ -80,6 +80,11 @@ public abstract class ClientPlayerEntity extends PlayerEntity {
         return new Identifier("skins/" + StringUtils.stripFormatting(var0));
     }
 
+    public String getModelType() {
+        PlayerInfo var1 = this.getInfo();
+        return var1 == null ? "default" : var1.getModelType();
+    }
+
     public float getFovModifier() {
         float var1 = 1.0F;
         if (this.abilities.flying) {

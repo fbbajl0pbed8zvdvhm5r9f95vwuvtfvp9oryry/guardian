@@ -12,6 +12,7 @@ import net.minecraft.block.PlanksBlock__Variant;
 import net.minecraft.block.StoneBlock__Variant;
 import net.minecraft.block.StoneSlabBlock__Variant;
 import net.minecraft.block.WallBlock__Variant;
+import net.minecraft.crafting.recipe.BannerRecipes;
 import net.minecraft.crafting.recipe.CloneBookRecipe;
 import net.minecraft.crafting.recipe.CloneMapRecipe;
 import net.minecraft.crafting.recipe.DyeArmorRecipe;
@@ -50,6 +51,7 @@ public class CraftingManager {
         this.recipes.add(new UpscaleMapRecipe());
         this.recipes.add(new FireworksRecipe());
         this.recipes.add(new RepairRecipe());
+        new BannerRecipes().register(this);
         this.registerShaped(new ItemStack(Items.PAPER, 3), "###", '#', Items.REEDS);
         this.registerShapeless(new ItemStack(Items.BOOK, 1), Items.PAPER, Items.PAPER, Items.PAPER, Items.LEATHER);
         this.registerShapeless(new ItemStack(Items.WRITABLE_BOOK, 1), Items.BOOK, new ItemStack(Items.DYE, 1, DyeColor.BLACK.getMetadata()), Items.FEATHER);
@@ -321,6 +323,10 @@ public class CraftingManager {
         }
 
         this.recipes.add(new ShapelessRecipe(var1, var3));
+    }
+
+    public void register(Recipe var1) {
+        this.recipes.add(var1);
     }
 
     public ItemStack getResult(CraftingInventory var1, World var2) {

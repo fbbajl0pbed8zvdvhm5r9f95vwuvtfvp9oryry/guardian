@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
@@ -627,17 +628,17 @@ public class Block {
     public void resetShape() {
     }
 
-    public void afterMinedByPlayer(World var1, PlayerEntity var2, BlockPos var3, BlockState var4) {
+    public void afterMinedByPlayer(World var1, PlayerEntity var2, BlockPos var3, BlockState var4, BlockEntity var5) {
         var2.incrementStat(Stats.BLOCKS_MINED[getId(this)]);
         var2.addFatigue(0.025F);
         if (this.hasSilkTouchDrops() && EnchantmentHelper.hasSilkTouch(var2)) {
-            ItemStack var6 = this.getSilkTouchDrop(var4);
-            if (var6 != null) {
-                this.dropItem(var1, var3, var6);
+            ItemStack var7 = this.getSilkTouchDrop(var4);
+            if (var7 != null) {
+                this.dropItem(var1, var3, var7);
             }
         } else {
-            int var5 = EnchantmentHelper.getFortuneLevel(var2);
-            this.dropItems(var1, var3, var4, var5);
+            int var6 = EnchantmentHelper.getFortuneLevel(var2);
+            this.dropItems(var1, var3, var4, var6);
         }
     }
 
@@ -1117,6 +1118,8 @@ public class Block {
         );
         register(174, "packed_ice", new PackedIceBlock().setStrength(0.5F).setSounds(GLASS_SOUNDS).setKey("icePacked"));
         register(175, "double_plant", new DoublePlantBlock());
+        register(176, "standing_banner", new BannerBlock__Standing().setStrength(1.0F).setSounds(WOOD_SOUNDS).setKey("banner").disableStats());
+        register(177, "wall_banner", new BannerBlock__Wall().setStrength(1.0F).setSounds(WOOD_SOUNDS).setKey("banner").disableStats());
         REGISTRY.validate();
 
         for (Block var11 : REGISTRY) {

@@ -205,7 +205,7 @@ public class ChunkMap {
     }
 
     public void updateViewDistance(int var1) {
-        var1 = MathHelper.clamp(var1, 3, 20);
+        var1 = MathHelper.clamp(var1, 3, 32);
         if (var1 != this.chunkViewDistance) {
             int var2 = var1 - this.chunkViewDistance;
 

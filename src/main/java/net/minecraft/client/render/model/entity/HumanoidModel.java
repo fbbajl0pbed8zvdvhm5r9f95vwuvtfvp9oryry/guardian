@@ -119,11 +119,21 @@ public class HumanoidModel extends Model {
             this.leftArm.rotationX = this.leftArm.rotationX * 0.5F - (float) (Math.PI / 10) * this.itemInLeftHand;
         }
 
-        if (this.itemInRightHand != 0) {
-            this.rightArm.rotationX = this.rightArm.rotationX * 0.5F - (float) (Math.PI / 10) * this.itemInRightHand;
+        this.rightArm.rotationY = 0.0F;
+        this.rightArm.rotationZ = 0.0F;
+        switch (this.itemInRightHand) {
+            case 0:
+            case 2:
+            default:
+                break;
+            case 1:
+                this.rightArm.rotationX = this.rightArm.rotationX * 0.5F - (float) (Math.PI / 10) * this.itemInRightHand;
+                break;
+            case 3:
+                this.rightArm.rotationX = this.rightArm.rotationX * 0.5F - (float) (Math.PI / 10) * this.itemInRightHand;
+                this.rightArm.rotationY = (float) (-Math.PI / 6);
         }
 
-        this.rightArm.rotationY = 0.0F;
         this.leftArm.rotationY = 0.0F;
         if (this.attackAnimationProgress > -9990.0F) {
             float var8 = this.attackAnimationProgress;
@@ -143,7 +153,7 @@ public class HumanoidModel extends Model {
             float var10 = MathHelper.sin(this.attackAnimationProgress * (float) Math.PI) * -(this.head.rotationX - 0.7F) * 0.75F;
             this.rightArm.rotationX = (float)(this.rightArm.rotationX - (var9 * 1.2 + var10));
             this.rightArm.rotationY = this.rightArm.rotationY + this.body.rotationY * 2.0F;
-            this.rightArm.rotationZ = MathHelper.sin(this.attackAnimationProgress * (float) Math.PI) * -0.4F;
+            this.rightArm.rotationZ = this.rightArm.rotationZ + MathHelper.sin(this.attackAnimationProgress * (float) Math.PI) * -0.4F;
         }
 
         if (this.sneaking) {
@@ -208,6 +218,10 @@ public class HumanoidModel extends Model {
         this.leftArm.visible = var1;
         this.rightLeg.visible = var1;
         this.leftLeg.visible = var1;
+    }
+
+    public void translateRightArm(float var1) {
+        this.rightArm.transform(var1);
     }
 }
 

@@ -41,7 +41,7 @@ public class SugarCaneBlock extends Block {
                 if (var5 < 3) {
                     int var6 = (Integer)var3.get(AGE);
                     if (var6 == 15) {
-                        var1.setBlock(var2.up(), this);
+                        var1.setBlockState(var2.up(), this.defaultState());
                         var1.setBlockState(var2, var3.set(AGE, 0), 4);
                     } else {
                         var1.setBlockState(var2, var3.set(AGE, var6 + 1), 4);

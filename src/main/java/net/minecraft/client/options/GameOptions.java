@@ -58,7 +58,6 @@ public class GameOptions {
     public int viewDistance = -1;
     public boolean viewBobbing = true;
     public boolean anaglyph;
-    public boolean advancedOpengl;
     public boolean fboEnable = true;
     public int fpsLimit = 120;
     public boolean renderClouds = true;
@@ -187,7 +186,12 @@ public class GameOptions {
     public GameOptions(Minecraft var1, File var2) {
         this.minecraft = var1;
         this.file = new File(var2, "options.txt");
-        GameOptions__Option.RENDER_DISTANCE.setMax(16.0F);
+        if (var1.is64Bit() && Runtime.getRuntime().maxMemory() >= 1000000000L) {
+            GameOptions__Option.RENDER_DISTANCE.setMax(32.0F);
+        } else {
+            GameOptions__Option.RENDER_DISTANCE.setMax(16.0F);
+        }
+
         this.viewDistance = var1.is64Bit() ? 12 : 8;
         this.load();
     }
@@ -272,6 +276,7 @@ public class GameOptions {
 
         if (var1 == GameOptions__Option.RENDER_DISTANCE) {
             this.viewDistance = (int)var2;
+            this.minecraft.worldRenderer.onViewChanged();
         }
 
         if (var1 == GameOptions__Option.STREAM_BYTES_PER_PIXEL) {
@@ -321,11 +326,6 @@ public class GameOptions {
         if (var1 == GameOptions__Option.FORCE_UNICODE_FONT) {
             this.forceUnicodeFont = !this.forceUnicodeFont;
             this.minecraft.textRenderer.setUnicode(this.minecraft.getLanguageManager().isUnicode() || this.forceUnicodeFont);
-        }
-
-        if (var1 == GameOptions__Option.ADVANCED_OPENGL) {
-            this.advancedOpengl = !this.advancedOpengl;
-            this.minecraft.worldRenderer.reload();
         }
 
         if (var1 == GameOptions__Option.FBO_ENABLE) {
@@ -466,8 +466,6 @@ public class GameOptions {
                 return this.viewBobbing;
             case ANAGLYPH:
                 return this.anaglyph;
-            case ADVANCED_OPENGL:
-                return this.advancedOpengl;
             case FBO_ENABLE:
                 return this.fboEnable;
             case RENDER_CLOUDS:
@@ -667,10 +665,6 @@ public class GameOptions {
 
                     if (var3[0].equals("anaglyph3d")) {
                         this.anaglyph = var3[1].equals("true");
-                    }
-
-                    if (var3[0].equals("advancedOpengl")) {
-                        this.advancedOpengl = var3[1].equals("true");
                     }
 
                     if (var3[0].equals("maxFps")) {
@@ -912,7 +906,6 @@ public class GameOptions {
             var1.println("particles:" + this.particles);
             var1.println("bobView:" + this.viewBobbing);
             var1.println("anaglyph3d:" + this.anaglyph);
-            var1.println("advancedOpengl:" + this.advancedOpengl);
             var1.println("maxFps:" + this.fpsLimit);
             var1.println("fboEnable:" + this.fboEnable);
             var1.println("difficulty:" + this.difficulty.getId());

@@ -53,14 +53,14 @@ public class RedstoneOreBlock extends Block {
     private void interact(World var1, BlockPos var2) {
         this.addParticles(var1, var2);
         if (this == Blocks.REDSTONE_ORE) {
-            var1.setBlock(var2, Blocks.LIT_REDSTONE_ORE);
+            var1.setBlockState(var2, Blocks.LIT_REDSTONE_ORE.defaultState());
         }
     }
 
     @Override
     public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
         if (this == Blocks.LIT_REDSTONE_ORE) {
-            var1.setBlock(var2, Blocks.REDSTONE_ORE);
+            var1.setBlockState(var2, Blocks.REDSTONE_ORE.defaultState());
         }
     }
 

@@ -33,7 +33,7 @@ public class SmallFireballEntity extends ProjectileEntity {
             } else {
                 BlockPos var2 = var1.getPos().offset(var1.face);
                 if (this.world.isAir(var2)) {
-                    this.world.setBlock(var2, Blocks.FIRE);
+                    this.world.setBlockState(var2, Blocks.FIRE.defaultState());
                 }
             }
 
