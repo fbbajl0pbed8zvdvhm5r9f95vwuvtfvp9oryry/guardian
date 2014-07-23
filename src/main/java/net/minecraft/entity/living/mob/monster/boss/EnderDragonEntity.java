@@ -9,6 +9,7 @@ import net.fabricmc.api.EnvironmentInterface;
 import net.fabricmc.api.EnvironmentInterfaces;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.TorchBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.Entity;
@@ -22,6 +23,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -103,7 +105,7 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon, M
         if (this.world.isClient) {
             float var1 = MathHelper.cos(this.wingPosition * (float) Math.PI * 2.0F);
             float var2 = MathHelper.cos(this.lastWingPosition * (float) Math.PI * 2.0F);
-            if (var2 <= -0.3F && var1 >= -0.3F) {
+            if (var2 <= -0.3F && var1 >= -0.3F && !this.isSilent()) {
                 this.world.playSound(this.x, this.y, this.z, "mob.enderdragon.wings", 5.0F, 0.8F + this.random.nextFloat() * 0.3F, false);
             }
         }
@@ -517,30 +519,30 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon, M
                         BlockPos var12 = var1.add(var8, var7, var9);
                         if (var7 < 0) {
                             if (var10 <= 6.25) {
-                                this.world.setBlock(var12, Blocks.BEDROCK);
+                                this.world.setBlockState(var12, Blocks.BEDROCK.defaultState());
                             }
                         } else if (var7 > 0) {
-                            this.world.setBlock(var12, Blocks.AIR);
+                            this.world.setBlockState(var12, Blocks.AIR.defaultState());
                         } else if (var10 > 6.25) {
-                            this.world.setBlock(var12, Blocks.BEDROCK);
+                            this.world.setBlockState(var12, Blocks.BEDROCK.defaultState());
                         } else {
-                            this.world.setBlock(var12, Blocks.END_PORTAL);
+                            this.world.setBlockState(var12, Blocks.END_PORTAL.defaultState());
                         }
                     }
                 }
             }
         }
 
-        this.world.setBlock(var1, Blocks.BEDROCK);
-        this.world.setBlock(var1.up(), Blocks.BEDROCK);
+        this.world.setBlockState(var1, Blocks.BEDROCK.defaultState());
+        this.world.setBlockState(var1.up(), Blocks.BEDROCK.defaultState());
         BlockPos var13 = var1.up(2);
-        this.world.setBlock(var13, Blocks.BEDROCK);
-        this.world.setBlock(var13.west(), Blocks.TORCH);
-        this.world.setBlock(var13.east(), Blocks.TORCH);
-        this.world.setBlock(var13.north(), Blocks.TORCH);
-        this.world.setBlock(var13.south(), Blocks.TORCH);
-        this.world.setBlock(var1.up(3), Blocks.BEDROCK);
-        this.world.setBlock(var1.up(4), Blocks.DRAGON_EGG);
+        this.world.setBlockState(var13, Blocks.BEDROCK.defaultState());
+        this.world.setBlockState(var13.west(), Blocks.TORCH.defaultState().set(TorchBlock.FACING, Direction.EAST));
+        this.world.setBlockState(var13.east(), Blocks.TORCH.defaultState().set(TorchBlock.FACING, Direction.WEST));
+        this.world.setBlockState(var13.north(), Blocks.TORCH.defaultState().set(TorchBlock.FACING, Direction.SOUTH));
+        this.world.setBlockState(var13.south(), Blocks.TORCH.defaultState().set(TorchBlock.FACING, Direction.NORTH));
+        this.world.setBlockState(var1.up(3), Blocks.BEDROCK.defaultState());
+        this.world.setBlockState(var1.up(4), Blocks.DRAGON_EGG.defaultState());
     }
 
     @Override

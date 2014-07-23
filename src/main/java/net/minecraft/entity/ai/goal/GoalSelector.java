@@ -47,7 +47,6 @@ public class GoalSelector {
                 boolean var3 = this.activeGoals.contains(var2);
                 if (var3) {
                     if (this.canUse(var2) && this.canContinue(var2)) {
-                        this.profiler.pop();
                         continue;
                     }
 
@@ -58,8 +57,6 @@ public class GoalSelector {
                 if (this.canUse(var2) && var2.goal.canStart()) {
                     var2.goal.start();
                     this.activeGoals.add(var2);
-                } else {
-                    this.profiler.pop();
                 }
             }
         } else {

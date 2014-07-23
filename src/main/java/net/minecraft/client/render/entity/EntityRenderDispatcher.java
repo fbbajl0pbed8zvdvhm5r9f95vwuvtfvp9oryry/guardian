@@ -8,6 +8,7 @@ import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.TextRenderer;
@@ -74,7 +75,6 @@ import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.living.mob.water.SquidEntity;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.projectile.EggEntity;
 import net.minecraft.entity.projectile.EnderPearlEntity;
@@ -101,6 +101,8 @@ import net.minecraft.world.World;
 @Environment(EnvType.CLIENT)
 public class EntityRenderDispatcher {
     private Map renderers = Maps.newHashMap();
+    private Map playerRenderers = Maps.newHashMap();
+    private PlayerRenderer defaultPlayerRenderer;
     private TextRenderer textRenderer;
     private double offsetX;
     private double offsetY;
@@ -143,7 +145,6 @@ public class EntityRenderDispatcher {
         this.renderers.put(ZombieEntity.class, new ZombieRenderer(this));
         this.renderers.put(SlimeEntity.class, new SlimeRenderer(this, new SlimeModel(16), 0.25F));
         this.renderers.put(MagmaCubeEntity.class, new MagmaCubeRenderer(this));
-        this.renderers.put(PlayerEntity.class, new PlayerRenderer(this));
         this.renderers.put(GiantEntity.class, new GiantRenderer(this, new ZombieModel(), 0.5F, 6.0F));
         this.renderers.put(GhastEntity.class, new GhastRenderer(this));
         this.renderers.put(SquidEntity.class, new SquidRenderer(this, new SquidModel(), 0.7F));
@@ -180,6 +181,9 @@ public class EntityRenderDispatcher {
         this.renderers.put(FishingBobberEntity.class, new FishingBobberRenderer(this));
         this.renderers.put(HorseBaseEntity.class, new HorseRenderer(this, new HorseModel(), 0.75F));
         this.renderers.put(LightningBoltEntity.class, new LightningBoltRenderer(this));
+        this.defaultPlayerRenderer = new PlayerRenderer(this);
+        this.playerRenderers.put("default", this.defaultPlayerRenderer);
+        this.playerRenderers.put("slim", new PlayerRenderer(this, true));
     }
 
     public void setCameraPos(double var1, double var3, double var5) {
@@ -199,7 +203,13 @@ public class EntityRenderDispatcher {
     }
 
     public EntityRenderer getRenderer(Entity var1) {
-        return this.getRenderer(var1.getClass());
+        if (var1 instanceof ClientPlayerEntity) {
+            String var2 = ((ClientPlayerEntity)var1).getModelType();
+            PlayerRenderer var3 = (PlayerRenderer)this.playerRenderers.get(var2);
+            return var3 != null ? var3 : this.defaultPlayerRenderer;
+        } else {
+            return this.getRenderer(var1.getClass());
+        }
     }
 
     public void prepare(World var1, TextRenderer var2, Entity var3, Entity var4, GameOptions var5, float var6) {

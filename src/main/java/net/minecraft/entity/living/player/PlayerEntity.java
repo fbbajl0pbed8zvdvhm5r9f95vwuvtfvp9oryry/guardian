@@ -848,7 +848,9 @@ public abstract class PlayerEntity extends LivingEntity {
                 float var4 = this.getHealth();
                 this.setHealth(this.getHealth() - var2);
                 this.getDamageTracker().recordDamage(var1, var4, var2);
-                this.incrementStat(Stats.DAMAGE_TAKEN, Math.round(var2 * 10.0F));
+                if (var2 < 3.4028235E37F) {
+                    this.incrementStat(Stats.DAMAGE_TAKEN, Math.round(var2 * 10.0F));
+                }
             }
         }
     }
@@ -1427,7 +1429,6 @@ public abstract class PlayerEntity extends LivingEntity {
 
     public void applyEnchantmentCosts(int var1) {
         this.xpLevel -= var1;
-        System.out.println("withdrawing " + var1);
         if (this.xpLevel < 0) {
             this.xpLevel = 0;
             this.xpProgress = 0.0F;

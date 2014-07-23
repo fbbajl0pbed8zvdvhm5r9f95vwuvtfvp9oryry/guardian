@@ -53,6 +53,10 @@ public abstract class NbtElement {
 
     public abstract NbtElement copy();
 
+    public boolean isEmpty() {
+        return false;
+    }
+
     @Override
     public boolean equals(Object var1) {
         if (!(var1 instanceof NbtElement)) {

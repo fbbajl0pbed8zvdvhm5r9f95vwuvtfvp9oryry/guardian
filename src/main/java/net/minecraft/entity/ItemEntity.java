@@ -282,7 +282,10 @@ public class ItemEntity extends Entity {
                     }
                 }
 
-                this.world.playSound((Entity)var1, "random.pop", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
+                if (!this.isSilent()) {
+                    this.world.playSound((Entity)var1, "random.pop", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
+                }
+
                 var1.sendPickup(this, var3);
                 if (var2.size <= 0) {
                     this.remove();

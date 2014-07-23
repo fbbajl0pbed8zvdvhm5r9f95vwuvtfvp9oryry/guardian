@@ -180,6 +180,8 @@ public class Blocks {
     public static final StainedGlassPaneBlock STAINED_GLASS_PANE;
     public static final Block PRISMARINE;
     public static final Block SEA_LANTERN;
+    public static final Block STANDING_BANNER;
+    public static final Block WALL_BANNER;
 
     private static Block getOrThrow(String var0) {
         return (Block)Block.REGISTRY.get(new Identifier(var0));
@@ -366,6 +368,8 @@ public class Blocks {
         STAINED_GLASS_PANE = (StainedGlassPaneBlock)getOrThrow("stained_glass_pane");
         PRISMARINE = getOrThrow("prismarine");
         SEA_LANTERN = getOrThrow("sea_lantern");
+        STANDING_BANNER = getOrThrow("standing_banner");
+        WALL_BANNER = getOrThrow("wall_banner");
     }
 }
 

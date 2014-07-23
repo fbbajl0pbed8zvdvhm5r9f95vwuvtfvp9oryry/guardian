@@ -349,7 +349,6 @@ public class Item {
         register(Blocks.FARMLAND);
         register(Blocks.FURNACE);
         register(Blocks.LIT_FURNACE);
-        register(Blocks.STANDING_SIGN);
         register(Blocks.LADDER);
         register(Blocks.RAIL);
         register(Blocks.STONE_STAIRS);
@@ -626,6 +625,7 @@ public class Item {
         register(422, "command_block_minecart", new MinecartItem(MinecartEntity__Type.COMMAND_BLOCK).setKey("minecartCommandBlock").setCreativeModeTab(null));
         register(423, "mutton", new FoodItem(2, 0.3F, true).setKey("muttonRaw"));
         register(424, "cooked_mutton", new FoodItem(6, 0.8F, true).setKey("muttonCooked"));
+        register(425, "banner", new BannerItem().setKey("banner"));
         register(2256, "record_13", new MusicDiscItem("13").setKey("record"));
         register(2257, "record_cat", new MusicDiscItem("cat").setKey("record"));
         register(2258, "record_blocks", new MusicDiscItem("blocks").setKey("record"));

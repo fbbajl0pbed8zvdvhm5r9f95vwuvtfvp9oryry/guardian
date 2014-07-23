@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
@@ -13,6 +14,7 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ArmorItem__Tier;
+import net.minecraft.item.BannerItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -98,9 +100,9 @@ public class CauldronBlock extends Block {
         } else if (var11 == Items.GLASS_BOTTLE) {
             if (var10 > 0) {
                 if (!var4.abilities.creativeMode) {
-                    ItemStack var13 = new ItemStack(Items.POTION, 1, 0);
-                    if (!var4.inventory.addItem(var13)) {
-                        var1.addEntity(new ItemEntity(var1, var2.getX() + 0.5, var2.getY() + 1.5, var2.getZ() + 0.5, var13));
+                    ItemStack var14 = new ItemStack(Items.POTION, 1, 0);
+                    if (!var4.inventory.addItem(var14)) {
+                        var1.addEntity(new ItemEntity(var1, var2.getX() + 0.5, var2.getY() + 1.5, var2.getZ() + 0.5, var14));
                     } else if (var4 instanceof ServerPlayerEntity) {
                         ((ServerPlayerEntity)var4).setMenu(var4.playerMenu);
                     }
@@ -125,7 +127,32 @@ public class CauldronBlock extends Block {
                 }
             }
 
-            return false;
+            if (var10 > 0 && var11 instanceof BannerItem && BannerBlockEntity.getPatternCount(var9) > 0) {
+                ItemStack var13 = var9.copy();
+                var13.size = 1;
+                BannerBlockEntity.removeLastPattern(var13);
+                if (var9.size <= 1 && !var4.abilities.creativeMode) {
+                    var4.inventory.setItem(var4.inventory.selectedSlot, var13);
+                } else {
+                    if (!var4.inventory.addItem(var13)) {
+                        var1.addEntity(new ItemEntity(var1, var2.getX() + 0.5, var2.getY() + 1.5, var2.getZ() + 0.5, var13));
+                    } else if (var4 instanceof ServerPlayerEntity) {
+                        ((ServerPlayerEntity)var4).setMenu(var4.playerMenu);
+                    }
+
+                    if (!var4.abilities.creativeMode) {
+                        var9.size--;
+                    }
+                }
+
+                if (!var4.abilities.creativeMode) {
+                    this.setLevel(var1, var2, var3, var10 - 1);
+                }
+
+                return true;
+            } else {
+                return false;
+            }
         }
     }
 

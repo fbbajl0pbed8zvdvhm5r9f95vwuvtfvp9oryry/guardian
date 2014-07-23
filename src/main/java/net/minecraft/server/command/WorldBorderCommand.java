@@ -72,7 +72,7 @@ public class WorldBorderCommand extends AbstractCommand {
             }
 
             double var9 = var3.getLerpSize();
-            double var17 = var9 + parseDouble(var2[1], -var9, 6.0E7);
+            double var17 = var9 + parseDouble(var2[1], -var9, 6.0E7 - var9);
             int var20 = var3.getLerpTime() + (var2.length > 2 ? parseInt(var2[2], 0) * 1000 : 0);
             if (var20 > 0) {
                 var3.setSize(var9, var17, var20);

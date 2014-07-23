@@ -340,7 +340,9 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
 
     private void playEatingAnimation() {
         this.setEating();
-        this.world.playSound(this, "eating", 1.0F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F);
+        if (!this.isSilent()) {
+            this.world.playSound(this, "eating", 1.0F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F);
+        }
     }
 
     @Override
@@ -357,7 +359,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
             }
 
             Block var4 = this.world.getBlockState(new BlockPos(this.x, this.y - 0.2 - this.lastYaw, this.z)).getBlock();
-            if (var4.getMaterial() != Material.AIR) {
+            if (var4.getMaterial() != Material.AIR && !this.isSilent()) {
                 Block__Sounds var5 = var4.sounds;
                 this.world.playSound(this, var5.getStepping(), var5.getVolume() * 0.5F, var5.getPitch() * 0.75F);
             }

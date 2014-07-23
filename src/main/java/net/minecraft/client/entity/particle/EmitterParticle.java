@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -11,9 +12,9 @@ public class EmitterParticle extends Particle {
     private Entity target;
     private int age;
     private int lifetime;
-    private int type;
+    private ParticleType type;
 
-    public EmitterParticle(World var1, Entity var2, int var3) {
+    public EmitterParticle(World var1, Entity var2, ParticleType var3) {
         super(var1, var2.x, var2.getShape().minY + var2.height / 2.0F, var2.z, var2.velocityX, var2.velocityY, var2.velocityZ);
         this.target = var2;
         this.lifetime = 3;

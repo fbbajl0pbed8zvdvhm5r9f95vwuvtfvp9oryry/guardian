@@ -482,10 +482,18 @@ public class ZombieEntity extends MonsterEntity {
     @Override
     public void doEvent(byte var1) {
         if (var1 == 16) {
-            this.world
-                .playSound(
-                    this.x + 0.5, this.y + 0.5, this.z + 0.5, "mob.zombie.remedy", 1.0F + this.random.nextFloat(), this.random.nextFloat() * 0.7F + 0.3F, false
-                );
+            if (!this.isSilent()) {
+                this.world
+                    .playSound(
+                        this.x + 0.5,
+                        this.y + 0.5,
+                        this.z + 0.5,
+                        "mob.zombie.remedy",
+                        1.0F + this.random.nextFloat(),
+                        this.random.nextFloat() * 0.7F + 0.3F,
+                        false
+                    );
+            }
         } else {
             super.doEvent(var1);
         }
@@ -560,6 +568,14 @@ public class ZombieEntity extends MonsterEntity {
     @Override
     public double getRideHeight() {
         return super.getRideHeight() - 0.5;
+    }
+
+    @Override
+    public void die(DamageSource var1) {
+        super.die(var1);
+        if (var1.getAttacker() instanceof CreeperEntity && !(this instanceof ZombiePigmanEntity) && ((CreeperEntity)var1.getAttacker()).isCharged()) {
+            this.dropItem(new ItemStack(Items.SKULL, 1, 2), 0.0F);
+        }
     }
 }
 

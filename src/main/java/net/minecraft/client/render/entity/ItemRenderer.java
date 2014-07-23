@@ -111,13 +111,12 @@ public class ItemRenderer implements ResourceReloadListener {
     public void renderItem(ItemStack var1, BakedModel var2) {
         GlStateManager.pushMatrix();
         GlStateManager.scalef(0.5F, 0.5F, 0.5F);
-        Block var3 = Block.byItem(var1.getItem());
-        if (var3 != null && var3.getRenderType() == 2) {
+        if (var2.isCustomRenderer()) {
             GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
             GlStateManager.translatef(-0.5F, -0.5F, -0.5F);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateManager.enableRescaleNormal();
-            BlockEntityItemRenderer.INSTANCE.render(var3);
+            BlockEntityItemRenderer.INSTANCE.render(var1);
         } else {
             GlStateManager.translatef(-0.5F, -0.5F, -0.5F);
             this.render(var2, var1, 1.0F, 1.0F, 1.0F);
@@ -679,6 +678,9 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Blocks.WOODEN_BUTTON, "wooden_button");
         this.registerModel(Blocks.WOODEN_PRESSURE_PLATE, "wooden_pressure_plate");
         this.registerModel(Blocks.YELLOW_FLOWER, FlowerBlock__Type.DANDELION.getId(), "dandelion");
+        this.registerModel(Blocks.CHEST, "chest");
+        this.registerModel(Blocks.TRAPPED_CHEST, "trapped_chest");
+        this.registerModel(Blocks.ENDER_CHEST, "ender_chest");
         this.registerModel(Items.IRON_SHOVEL, "iron_shovel");
         this.registerModel(Items.IRON_PICKAXE, "iron_pickaxe");
         this.registerModel(Items.IRON_AXE, "iron_axe");
@@ -869,6 +871,7 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Items.DIAMOND_HORSE_ARMOR, "diamond_horse_armor");
         this.registerModel(Items.LEAD, "lead");
         this.registerModel(Items.NAME_TAG, "name_tag");
+        this.modelShaper.register(Items.BANNER, new ItemRenderer__80098677(this));
         this.registerModel(Items.RECORD_13, "record_13");
         this.registerModel(Items.RECORD_CAT, "record_cat");
         this.registerModel(Items.RECORD_BLOCKS, "record_blocks");

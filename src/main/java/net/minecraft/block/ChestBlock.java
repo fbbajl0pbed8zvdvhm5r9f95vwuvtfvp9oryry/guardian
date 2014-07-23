@@ -207,20 +207,42 @@ public class ChestBlock extends BlockWithBlockEntity {
     }
 
     public BlockState updateFacing(World var1, BlockPos var2, BlockState var3) {
-        Direction var4 = (Direction)var3.get(FACING);
-        if (var1.getBlockState(var2.offset(var4)).getBlock().isOpaque()) {
-            var4 = var4.getOpposite();
+        Direction var4 = null;
+
+        for (Direction var6 : Direction__Plane.HORIZONTAL) {
+            BlockState var7 = var1.getBlockState(var2.offset(var6));
+            if (var7.getBlock() == this) {
+                return var3;
+            }
+
+            if (var7.getBlock().isOpaque()) {
+                if (var4 != null) {
+                    var4 = null;
+                    break;
+                }
+
+                var4 = var6;
+            }
         }
 
-        if (var1.getBlockState(var2.offset(var4)).getBlock().isOpaque()) {
-            var4 = var4.clockwiseY();
+        if (var4 != null) {
+            return var3.set(FACING, var4.getOpposite());
         }
 
-        if (var1.getBlockState(var2.offset(var4)).getBlock().isOpaque()) {
-            var4 = var4.getOpposite();
+        Direction var8 = (Direction)var3.get(FACING);
+        if (var1.getBlockState(var2.offset(var8)).getBlock().isOpaque()) {
+            var8 = var8.getOpposite();
         }
 
-        return var3.set(FACING, var4);
+        if (var1.getBlockState(var2.offset(var8)).getBlock().isOpaque()) {
+            var8 = var8.clockwiseY();
+        }
+
+        if (var1.getBlockState(var2.offset(var8)).getBlock().isOpaque()) {
+            var8 = var8.getOpposite();
+        }
+
+        return var3.set(FACING, var8);
     }
 
     @Override

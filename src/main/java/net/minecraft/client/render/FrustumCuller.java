@@ -6,10 +6,18 @@ import net.minecraft.util.math.Box;
 
 @Environment(EnvType.CLIENT)
 public class FrustumCuller implements Culler {
-    private FrustumData frustum = Frustum.getInstance();
+    private FrustumData frustum;
     private double offsetX;
     private double offsetY;
     private double offsetZ;
+
+    public FrustumCuller() {
+        this(Frustum.getInstance());
+    }
+
+    public FrustumCuller(FrustumData var1) {
+        this.frustum = var1;
+    }
 
     @Override
     public void prepare(double var1, double var3, double var5) {

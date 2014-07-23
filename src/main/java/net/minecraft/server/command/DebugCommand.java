@@ -9,6 +9,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.profiler.Profiler__Result;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -35,16 +36,24 @@ public class DebugCommand extends AbstractCommand {
 
     @Override
     public void run(CommandSource var1, String[] var2) {
-        if (var2.length != 1) {
+        if (var2.length < 1) {
             throw new IncorrectUsageException("commands.debug.usage");
         }
 
         if (var2[0].equals("start")) {
+            if (var2.length != 1) {
+                throw new IncorrectUsageException("commands.debug.usage");
+            }
+
             sendSuccess(var1, this, "commands.debug.start");
             MinecraftServer.getInstance().enableProfiling();
             this.startMillis = MinecraftServer.getTimeMillis();
             this.startTicks = MinecraftServer.getInstance().getTicks();
         } else if (var2[0].equals("stop")) {
+            if (var2.length != 1) {
+                throw new IncorrectUsageException("commands.debug.usage");
+            }
+
             if (!MinecraftServer.getInstance().profiler.profiling) {
                 throw new CommandException("commands.debug.notStarted");
             }
@@ -56,6 +65,12 @@ public class DebugCommand extends AbstractCommand {
             this.stop(var6, var8);
             MinecraftServer.getInstance().profiler.profiling = false;
             sendSuccess(var1, this, "commands.debug.stop", (float)var6 / 1000.0F, var8);
+        } else if (var2[0].equals("chunk")) {
+            if (var2.length != 4) {
+                throw new IncorrectUsageException("commands.debug.usage");
+            }
+
+            BlockPos var9 = parseBlockPos(var1, var2, 1, true);
         }
     }
 

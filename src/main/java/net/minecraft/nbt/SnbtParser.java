@@ -130,10 +130,6 @@ public class SnbtParser {
 
     private static SnbtParser__Entry parseNbtEntry(String var0, boolean var1) {
         String var2 = getKey(var0, var1);
-        if (var1 && !var2.isEmpty()) {
-            System.out.println(var2);
-        }
-
         String var3 = getValue(var0, var1);
         return parseNbtEntry(var2, var3);
     }

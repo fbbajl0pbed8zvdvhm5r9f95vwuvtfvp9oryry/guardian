@@ -16,6 +16,7 @@ import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
@@ -659,9 +660,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 PlayerEntity var4 = (PlayerEntity)var2;
                 var4.wakeUp(false, false, false);
             } else if (var1.getAction() == 4) {
-                this.minecraft.particleManager.addEmitter(var2, ParticleType.CRIT.getId());
+                this.minecraft.particleManager.addEmitter(var2, ParticleType.CRIT);
             } else if (var1.getAction() == 5) {
-                this.minecraft.particleManager.addEmitter(var2, ParticleType.CRIT_MAGIC.getId());
+                this.minecraft.particleManager.addEmitter(var2, ParticleType.CRIT_MAGIC);
             }
         }
     }
@@ -942,7 +943,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 || var3 == 2 && var2 instanceof CommandBlockBlockEntity
                 || var3 == 3 && var2 instanceof BeaconBlockEntity
                 || var3 == 4 && var2 instanceof SkullBlockEntity
-                || var3 == 5 && var2 instanceof FlowerPotBlockEntity) {
+                || var3 == 5 && var2 instanceof FlowerPotBlockEntity
+                || var3 == 6 && var2 instanceof BannerBlockEntity) {
                 var2.readNbt(var1.getNbt());
             }
         }

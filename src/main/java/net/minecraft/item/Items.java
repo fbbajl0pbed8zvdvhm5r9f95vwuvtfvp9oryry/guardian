@@ -184,6 +184,7 @@ public class Items {
     public static final Item RECORD_WAIT;
     public static final Item PRISMARINE_SHARD;
     public static final Item PRISMARINE_CRYSTALS;
+    public static final Item BANNER;
 
     private static Item getOrThrow(String var0) {
         return (Item)Item.REGISTRY.get(new Identifier(var0));
@@ -374,6 +375,7 @@ public class Items {
         RECORD_WAIT = getOrThrow("record_wait");
         PRISMARINE_SHARD = getOrThrow("prismarine_shard");
         PRISMARINE_CRYSTALS = getOrThrow("prismarine_crystals");
+        BANNER = getOrThrow("banner");
     }
 }
 

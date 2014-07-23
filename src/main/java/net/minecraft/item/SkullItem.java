@@ -114,9 +114,20 @@ public class SkullItem extends Item {
 
     @Override
     public String getName(ItemStack var1) {
-        return var1.getMetadata() == 3 && var1.hasNbt() && var1.getNbt().contains("SkullOwner", 8)
-            ? I18n.translate("item.skull.player.name", var1.getNbt().getString("SkullOwner"))
-            : super.getName(var1);
+        if (var1.getMetadata() == 3 && var1.hasNbt()) {
+            if (var1.getNbt().contains("SkullOwner", 8)) {
+                return I18n.translate("item.skull.player.name", var1.getNbt().getString("SkullOwner"));
+            }
+
+            if (var1.getNbt().contains("SkullOwner", 10)) {
+                NbtCompound var2 = var1.getNbt().getCompound("SkullOwner");
+                if (var2.contains("Name", 8)) {
+                    return I18n.translate("item.skull.player.name", var2.getString("Name"));
+                }
+            }
+        }
+
+        return super.getName(var1);
     }
 }
 

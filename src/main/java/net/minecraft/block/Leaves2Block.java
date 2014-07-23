@@ -3,6 +3,7 @@ package net.minecraft.block;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.EnumProperty;
@@ -83,12 +84,12 @@ public class Leaves2Block extends AbstractLeavesBlock {
     }
 
     @Override
-    public void afterMinedByPlayer(World var1, PlayerEntity var2, BlockPos var3, BlockState var4) {
+    public void afterMinedByPlayer(World var1, PlayerEntity var2, BlockPos var3, BlockState var4, BlockEntity var5) {
         if (!var1.isClient && var2.getItemInHand() != null && var2.getItemInHand().getItem() == Items.SHEARS) {
             var2.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)]);
             this.dropItem(var1, var3, new ItemStack(Item.byBlock(this), 1, ((PlanksBlock__Variant)var4.get(VARIANT)).getId() - 4));
         } else {
-            super.afterMinedByPlayer(var1, var2, var3, var4);
+            super.afterMinedByPlayer(var1, var2, var3, var4, var5);
         }
     }
 }

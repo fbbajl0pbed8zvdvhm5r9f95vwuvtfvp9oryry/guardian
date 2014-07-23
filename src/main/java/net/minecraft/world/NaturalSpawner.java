@@ -86,7 +86,7 @@ public final class NaturalSpawner {
                                     BlockPos var30 = new BlockPos(var23, var24, var25);
                                     float var31 = var23 + 0.5F;
                                     float var32 = var25 + 0.5F;
-                                    if (var1.getNearestPlayer(var31, var24, var32, 24.0) == null && !(var37.squaredDistanceTo(var31, var24, var32) < 576.0)) {
+                                    if (!var1.isPlayerWithinRange(var31, var24, var32, 24.0) && !(var37.squaredDistanceTo(var31, var24, var32) < 576.0)) {
                                         if (var27 == null) {
                                             var27 = var1.pickSpawnEntry(var41, var30);
                                             if (var27 == null) {

@@ -201,7 +201,7 @@ public class Explosion {
                 if (this.world.getBlockState(var22).getBlock().getMaterial() == Material.AIR
                     && this.world.getBlockState(var22.down()).getBlock().isOpaque()
                     && this.random.nextInt(3) == 0) {
-                    this.world.setBlock(var22, Blocks.FIRE);
+                    this.world.setBlockState(var22, Blocks.FIRE.defaultState());
                 }
             }
         }

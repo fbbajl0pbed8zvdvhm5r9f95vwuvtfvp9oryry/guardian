@@ -5,7 +5,6 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.block.BlockModel;
-import net.minecraft.client.render.model.block.ModelTransformation;
 import net.minecraft.client.render.model.block.ModelTransformations;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.util.math.Direction;
@@ -27,9 +26,6 @@ public class BasicBakedModel__Builder {
                 var1.getThirdPersonTransformation(), var1.getFirstPersonTransformation(), var1.getHeadTransformation(), var1.getGuiTransformation()
             )
         );
-        if (var1.getThirdPersonTransformation() != ModelTransformation.NONE) {
-            System.out.print("");
-        }
     }
 
     public BasicBakedModel__Builder(BakedModel var1, TextureAtlasSprite var2) {

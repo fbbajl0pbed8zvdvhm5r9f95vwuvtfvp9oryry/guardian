@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.SandstoneBlock__Type;
+import net.minecraft.block.StairsBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -154,11 +155,11 @@ abstract class VillagePieces__VillagePiece extends StructurePiece {
             }
 
             if (var1.getBlock() == Blocks.OAK_STAIRS) {
-                return Blocks.SANDSTONE_STAIRS.defaultState();
+                return Blocks.SANDSTONE_STAIRS.defaultState().set(StairsBlock.FACING, var1.get(StairsBlock.FACING));
             }
 
             if (var1.getBlock() == Blocks.STONE_STAIRS) {
-                return Blocks.SANDSTONE_STAIRS.defaultState();
+                return Blocks.SANDSTONE_STAIRS.defaultState().set(StairsBlock.FACING, var1.get(StairsBlock.FACING));
             }
 
             if (var1.getBlock() == Blocks.GRAVEL) {
@@ -188,6 +189,10 @@ abstract class VillagePieces__VillagePiece extends StructurePiece {
     protected void fillColumnDown(World var1, BlockState var2, int var3, int var4, int var5, StructureBox var6) {
         BlockState var7 = this.getBlockForVariant(var2);
         super.fillColumnDown(var1, var7, var3, var4, var5, var6);
+    }
+
+    protected void setDesert(boolean var1) {
+        this.desert = var1;
     }
 }
 

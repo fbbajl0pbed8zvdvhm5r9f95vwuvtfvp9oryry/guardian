@@ -40,6 +40,11 @@ public class SkullRenderer extends BlockEntityRenderer {
         SkullModel var9 = this.model;
         if (var8 >= 0) {
             this.bindTexture(MINING_PROGRESS_LOCATIONS[var8]);
+            GlStateManager.matrixMode(5890);
+            GlStateManager.pushMatrix();
+            GlStateManager.scalef(4.0F, 2.0F, 1.0F);
+            GlStateManager.translatef(0.0625F, 0.0625F, 0.0625F);
+            GlStateManager.matrixMode(5888);
         } else {
             switch (var6) {
                 case 0:
@@ -101,6 +106,11 @@ public class SkullRenderer extends BlockEntityRenderer {
         GlStateManager.enableAlphaTest();
         var9.render(null, 0.0F, 0.0F, 0.0F, var5, 0.0F, var13);
         GlStateManager.popMatrix();
+        if (var8 >= 0) {
+            GlStateManager.matrixMode(5890);
+            GlStateManager.popMatrix();
+            GlStateManager.matrixMode(5888);
+        }
     }
 }
 

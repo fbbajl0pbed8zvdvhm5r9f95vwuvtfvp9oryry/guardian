@@ -7,6 +7,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -119,6 +120,10 @@ public class ReplaceItemCommand extends AbstractCommand {
             var1.addResult(CommandResults__Type.AFFECTED_ITEMS, 0);
             if (!var19.replaceItem(var5, var9)) {
                 throw new CommandException("commands.replaceitem.failed", var5, var7, var9 == null ? "Air" : var9.getDisplayName());
+            }
+
+            if (var19 instanceof PlayerEntity) {
+                ((PlayerEntity)var19).playerMenu.updateListeners();
             }
         }
 

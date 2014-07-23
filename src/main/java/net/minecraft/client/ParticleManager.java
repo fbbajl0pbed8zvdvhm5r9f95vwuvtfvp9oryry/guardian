@@ -145,7 +145,7 @@ public class ParticleManager {
         this.factories.put(var1, var2);
     }
 
-    public void addEmitter(Entity var1, int var2) {
+    public void addEmitter(Entity var1, ParticleType var2) {
         this.emitters.add(new EmitterParticle(this.world, var1, var2));
     }
 

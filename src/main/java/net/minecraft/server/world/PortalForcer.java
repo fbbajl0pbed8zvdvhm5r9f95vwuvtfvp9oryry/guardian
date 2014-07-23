@@ -45,7 +45,7 @@ public class PortalForcer {
                         int var12 = var4 + var10;
                         int var13 = var5 + var9 * var7 - var8 * var6;
                         boolean var14 = var10 < 0;
-                        this.world.setBlock(new BlockPos(var11, var12, var13), var14 ? Blocks.OBSIDIAN : Blocks.AIR);
+                        this.world.setBlockState(new BlockPos(var11, var12, var13), var14 ? Blocks.OBSIDIAN.defaultState() : Blocks.AIR.defaultState());
                     }
                 }
             }
@@ -320,13 +320,13 @@ public class PortalForcer {
                         int var55 = var15 + var45;
                         int var59 = var35 + (var42 - 1) * var18 - var39 * var37;
                         boolean var65 = var45 < 0;
-                        this.world.setBlock(new BlockPos(var49, var55, var59), var65 ? Blocks.OBSIDIAN : Blocks.AIR);
+                        this.world.setBlockState(new BlockPos(var49, var55, var59), var65 ? Blocks.OBSIDIAN.defaultState() : Blocks.AIR.defaultState());
                     }
                 }
             }
         }
 
-        int var40 = var37 == 1 ? PortalBlock.getMetadata(Direction__Axis.X) : PortalBlock.getMetadata(Direction__Axis.Z);
+        int var40 = var37 != 0 ? PortalBlock.getMetadata(Direction__Axis.X) : PortalBlock.getMetadata(Direction__Axis.Z);
 
         for (int var43 = 0; var43 < 4; var43++) {
             for (int var46 = 0; var46 < 4; var46++) {

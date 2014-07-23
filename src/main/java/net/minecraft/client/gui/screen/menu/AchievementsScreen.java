@@ -389,35 +389,33 @@ public class AchievementsScreen extends Screen implements StatsListener {
             int var47 = var1 + 12;
             int var49 = var2 - 4;
             int var51 = this.stats.get(var34);
-            if (!this.stats.hasParentAchievement(var34)) {
-                if (var51 == 3) {
-                    var41 = I18n.translate("achievement.unknown");
-                    int var58 = Math.max(this.textRenderer.getWidth(var41), 120);
-                    String var61 = new TranslatableText("achievement.requires", var34.parent.getDecoratedName()).getString();
-                    int var32 = this.textRenderer.splitAndGetHeight(var61, var58);
-                    this.fillGradient(var47 - 3, var49 - 3, var47 + var58 + 3, var49 + var32 + 12 + 3, -1073741824, -1073741824);
-                    this.textRenderer.splitAndDraw(var61, var47, var49 + 12, var58, -9416624);
-                } else if (var51 < 3) {
-                    int var59 = Math.max(this.textRenderer.getWidth(var41), 120);
-                    String var62 = new TranslatableText("achievement.requires", var34.parent.getDecoratedName()).getString();
-                    int var64 = this.textRenderer.splitAndGetHeight(var62, var59);
-                    this.fillGradient(var47 - 3, var49 - 3, var47 + var59 + 3, var49 + var64 + 12 + 3, -1073741824, -1073741824);
-                    this.textRenderer.splitAndDraw(var62, var47, var49 + 12, var59, -9416624);
-                } else {
-                    var41 = null;
-                }
-            } else {
-                int var60 = Math.max(this.textRenderer.getWidth(var41), 120);
-                int var63 = this.textRenderer.splitAndGetHeight(var44, var60);
+            if (this.stats.hasParentAchievement(var34)) {
+                int var58 = Math.max(this.textRenderer.getWidth(var41), 120);
+                int var61 = this.textRenderer.splitAndGetHeight(var44, var58);
                 if (this.stats.hasAchievement(var34)) {
-                    var63 += 12;
+                    var61 += 12;
                 }
 
-                this.fillGradient(var47 - 3, var49 - 3, var47 + var60 + 3, var49 + var63 + 3 + 12, -1073741824, -1073741824);
-                this.textRenderer.splitAndDraw(var44, var47, var49 + 12, var60, -6250336);
+                this.fillGradient(var47 - 3, var49 - 3, var47 + var58 + 3, var49 + var61 + 3 + 12, -1073741824, -1073741824);
+                this.textRenderer.splitAndDraw(var44, var47, var49 + 12, var58, -6250336);
                 if (this.stats.hasAchievement(var34)) {
-                    this.textRenderer.drawWithShadow(I18n.translate("achievement.taken"), var47, var49 + var63 + 4, -7302913);
+                    this.textRenderer.drawWithShadow(I18n.translate("achievement.taken"), var47, var49 + var61 + 4, -7302913);
                 }
+            } else if (var51 == 3) {
+                var41 = I18n.translate("achievement.unknown");
+                int var59 = Math.max(this.textRenderer.getWidth(var41), 120);
+                String var62 = new TranslatableText("achievement.requires", var34.parent.getDecoratedName()).getString();
+                int var32 = this.textRenderer.splitAndGetHeight(var62, var59);
+                this.fillGradient(var47 - 3, var49 - 3, var47 + var59 + 3, var49 + var32 + 12 + 3, -1073741824, -1073741824);
+                this.textRenderer.splitAndDraw(var62, var47, var49 + 12, var59, -9416624);
+            } else if (var51 < 3) {
+                int var60 = Math.max(this.textRenderer.getWidth(var41), 120);
+                String var63 = new TranslatableText("achievement.requires", var34.parent.getDecoratedName()).getString();
+                int var64 = this.textRenderer.splitAndGetHeight(var63, var60);
+                this.fillGradient(var47 - 3, var49 - 3, var47 + var60 + 3, var49 + var64 + 12 + 3, -1073741824, -1073741824);
+                this.textRenderer.splitAndDraw(var63, var47, var49 + 12, var60, -9416624);
+            } else {
+                var41 = null;
             }
 
             if (var41 != null) {

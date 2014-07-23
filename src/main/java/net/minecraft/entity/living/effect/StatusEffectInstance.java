@@ -4,8 +4,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.nbt.NbtCompound;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class StatusEffectInstance {
+    private static final Logger LOGGER = LogManager.getLogger();
     private int effect;
     private int duration;
     private int amplifier;
@@ -41,7 +44,7 @@ public class StatusEffectInstance {
 
     public void combine(StatusEffectInstance var1) {
         if (this.effect != var1.effect) {
-            System.err.println("This method should only be called for matching effects!");
+            LOGGER.warn("This method should only be called for matching effects!");
         }
 
         if (var1.amplifier > this.amplifier) {

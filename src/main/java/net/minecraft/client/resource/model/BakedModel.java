@@ -17,6 +17,8 @@ public interface BakedModel {
 
     boolean isGui3d();
 
+    boolean isCustomRenderer();
+
     TextureAtlasSprite getParticleIcon();
 
     ModelTransformations getTransformations();

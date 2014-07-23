@@ -38,7 +38,7 @@ class EndermanEntity__PickUpBlockGoal extends Goal {
         Block var8 = var7.getBlock();
         if (EndermanEntity.m_88080007().contains(var8)) {
             this.enderman.setCarriedBlock(var7);
-            var2.setBlock(var6, Blocks.AIR);
+            var2.setBlockState(var6, Blocks.AIR.defaultState());
         }
     }
 }

@@ -24,7 +24,7 @@ public class RedstoneItem extends Item {
             return false;
         } else if (Blocks.REDSTONE_WIRE.canBePlaced(var3, var4)) {
             var1.size--;
-            var3.setBlock(var4, Blocks.REDSTONE_WIRE);
+            var3.setBlockState(var4, Blocks.REDSTONE_WIRE.defaultState());
             return true;
         } else {
             return false;

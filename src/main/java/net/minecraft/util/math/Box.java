@@ -21,7 +21,6 @@ public class Box {
         this.maxZ = var11;
     }
 
-    @Environment(EnvType.CLIENT)
     public Box(BlockPos var1, BlockPos var2) {
         this.minX = var1.getX();
         this.minY = var1.getY();
@@ -79,10 +78,6 @@ public class Box {
         return new Box(var2, var4, var6, var8, var10, var12);
     }
 
-    public Box moved(double var1, double var3, double var5) {
-        return new Box(this.minX + var1, this.minY + var3, this.minZ + var5, this.maxX + var1, this.maxY + var3, this.maxZ + var5);
-    }
-
     @Environment(EnvType.CLIENT)
     public static Box of(double var0, double var2, double var4, double var6, double var8, double var10) {
         double var12 = Math.min(var0, var6);
@@ -92,6 +87,10 @@ public class Box {
         double var20 = Math.max(var2, var8);
         double var22 = Math.max(var4, var10);
         return new Box(var12, var14, var16, var18, var20, var22);
+    }
+
+    public Box moved(double var1, double var3, double var5) {
+        return new Box(this.minX + var1, this.minY + var3, this.minZ + var5, this.maxX + var1, this.maxY + var3, this.maxZ + var5);
     }
 
     public double intersectX(Box var1, double var2) {

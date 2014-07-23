@@ -37,7 +37,7 @@ public class BucketItem extends Item {
             }
 
             if (var4) {
-                if (!var3.canUseItemOn(var6, var5.face, var1)) {
+                if (!var3.canUseItemOn(var6.offset(var5.face), var5.face, var1)) {
                     return var1;
                 }
 

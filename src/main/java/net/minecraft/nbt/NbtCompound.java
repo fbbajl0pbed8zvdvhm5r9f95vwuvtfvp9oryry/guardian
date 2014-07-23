@@ -237,6 +237,7 @@ public class NbtCompound extends NbtElement {
         return var1 + "}";
     }
 
+    @Override
     public boolean isEmpty() {
         return this.elements.isEmpty();
     }

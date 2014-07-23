@@ -17,7 +17,7 @@ final class Bootstrap__46052348 extends DispenseItemBehavior {
         World var3 = var1.getWorld();
         BlockPos var4 = var1.getPos().offset(DispenserBlock.getDirection(var1.getBlockMetadata()));
         if (var3.isAir(var4)) {
-            var3.setBlock(var4, Blocks.FIRE);
+            var3.setBlockState(var4, Blocks.FIRE.defaultState());
             if (var2.takeDamage(1, var3.random)) {
                 var2.size = 0;
             }

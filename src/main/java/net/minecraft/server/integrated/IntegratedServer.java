@@ -8,6 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.encryption.EncryptionUtils;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.DemoServerWorld;
 import net.minecraft.server.world.ReadOnlyServerWorld;
@@ -45,6 +46,11 @@ public class IntegratedServer extends MinecraftServer {
         this.setPlayerManager(new IntegratedPlayerManager(this));
         this.minecraft = var1;
         this.settings = this.isDemo() ? DemoServerWorld.SETTINGS : var4;
+    }
+
+    @Override
+    protected CommandManager createCommandHandler() {
+        return new IntegratedCommandManager();
     }
 
     @Override
@@ -96,7 +102,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean init() {
-        LOGGER.info("Starting integrated minecraft server version 14w29b");
+        LOGGER.info("Starting integrated minecraft server version 14w30a");
         this.setOnlineMode(true);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);

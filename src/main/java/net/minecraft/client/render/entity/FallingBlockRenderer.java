@@ -45,7 +45,7 @@ public class FallingBlockRenderer extends EntityRenderer {
                     int var18 = var12.getZ();
                     var15.offset(-var16 - 0.5F, -var17, -var18 - 0.5F);
                     BlockRenderDispatcher var19 = Minecraft.getInstance().getBlockRenderDispatcher();
-                    BakedModel var20 = var19.getModel(var10, var13, var12);
+                    BakedModel var20 = var19.getModel(var10, var13, null);
                     var19.getModelRenderer().render(var13, var20, var10, var12, var15, false);
                     var15.offset(0.0, 0.0, 0.0);
                     var14.end();

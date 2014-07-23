@@ -41,6 +41,11 @@ public class WeightedBakedModel implements BakedModel {
     }
 
     @Override
+    public boolean isCustomRenderer() {
+        return this.defaultModel.isCustomRenderer();
+    }
+
+    @Override
     public TextureAtlasSprite getParticleIcon() {
         return this.defaultModel.getParticleIcon();
     }

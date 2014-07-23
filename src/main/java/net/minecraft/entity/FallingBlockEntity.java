@@ -165,7 +165,7 @@ public class FallingBlockEntity extends Entity {
 
     @Override
     protected void writeCustomNbt(NbtCompound var1) {
-        Block var2 = this.state.getBlock();
+        Block var2 = this.state != null ? this.state.getBlock() : Blocks.AIR;
         Identifier var3 = (Identifier)Block.REGISTRY.getKey(var2);
         var1.putString("Block", var3 == null ? "" : var3.toString());
         var1.putByte("Data", (byte)var2.getMetadataFromState(this.state));

@@ -51,6 +51,11 @@ public class ChestRenderer extends BlockEntityRenderer {
                 var15 = this.singleChestModel;
                 if (var9 >= 0) {
                     this.bindTexture(MINING_PROGRESS_LOCATIONS[var9]);
+                    GlStateManager.matrixMode(5890);
+                    GlStateManager.pushMatrix();
+                    GlStateManager.scalef(4.0F, 4.0F, 1.0F);
+                    GlStateManager.translatef(0.0625F, 0.0625F, 0.0625F);
+                    GlStateManager.matrixMode(5888);
                 } else if (var1.getChestType() == 1) {
                     this.bindTexture(TRAPPED_CHEST_LOCATION);
                 } else if (this.isChristmas) {
@@ -64,7 +69,7 @@ public class ChestRenderer extends BlockEntityRenderer {
                     this.bindTexture(MINING_PROGRESS_LOCATIONS[var9]);
                     GlStateManager.matrixMode(5890);
                     GlStateManager.pushMatrix();
-                    GlStateManager.scalef(2.0F, 2.0F, 1.0F);
+                    GlStateManager.scalef(8.0F, 4.0F, 1.0F);
                     GlStateManager.translatef(0.0625F, 0.0625F, 0.0625F);
                     GlStateManager.matrixMode(5888);
                 } else if (var1.getChestType() == 1) {
@@ -135,7 +140,7 @@ public class ChestRenderer extends BlockEntityRenderer {
             GlStateManager.disableRescaleNormal();
             GlStateManager.popMatrix();
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            if (var9 >= 0 && var1.eastNeighbor != null || var1.southNeighbor != null) {
+            if (var9 >= 0) {
                 GlStateManager.matrixMode(5890);
                 GlStateManager.popMatrix();
                 GlStateManager.matrixMode(5888);

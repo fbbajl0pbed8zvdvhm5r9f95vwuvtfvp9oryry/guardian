@@ -40,7 +40,7 @@ public class CactusBlock extends Block {
             if (var6 < 3) {
                 int var7 = (Integer)var3.get(AGE);
                 if (var7 == 15) {
-                    var1.setBlock(var5, this);
+                    var1.setBlockState(var5, this.defaultState());
                     BlockState var8 = var3.set(AGE, 0);
                     var1.setBlockState(var2, var8, 4);
                     this.neighborChanged(var1, var5, var8, this);

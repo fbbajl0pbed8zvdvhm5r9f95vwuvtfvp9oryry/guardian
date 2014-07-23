@@ -81,7 +81,7 @@ public class BlazeEntity extends MonsterEntity {
         }
 
         if (this.world.isClient) {
-            if (this.random.nextInt(24) == 0) {
+            if (this.random.nextInt(24) == 0 && !this.isSilent()) {
                 this.world
                     .playSound(
                         this.x + 0.5, this.y + 0.5, this.z + 0.5, "fire.fire", 1.0F + this.random.nextFloat(), this.random.nextFloat() * 0.7F + 0.3F, false

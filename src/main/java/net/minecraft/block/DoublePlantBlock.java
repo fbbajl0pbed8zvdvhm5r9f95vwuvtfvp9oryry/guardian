@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
@@ -125,13 +126,13 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public void afterMinedByPlayer(World var1, PlayerEntity var2, BlockPos var3, BlockState var4) {
+    public void afterMinedByPlayer(World var1, PlayerEntity var2, BlockPos var3, BlockState var4, BlockEntity var5) {
         if (var1.isClient
             || var2.getItemInHand() == null
             || var2.getItemInHand().getItem() != Items.SHEARS
             || var4.get(HALF) != DoublePlantBlock__Half.LOWER
             || !this.onMinedByPlayer(var1, var3, var4, var2)) {
-            super.afterMinedByPlayer(var1, var2, var3, var4);
+            super.afterMinedByPlayer(var1, var2, var3, var4, var5);
         }
     }
 

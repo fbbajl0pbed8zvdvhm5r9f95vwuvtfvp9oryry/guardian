@@ -9,6 +9,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.EnumProperty;
+import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.BlockItem;
@@ -21,11 +22,12 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class FlowerPotBlock extends BlockWithBlockEntity {
+    public static final IntegerProperty LEGACY_DATA = IntegerProperty.of("legacy_data", 0, 15);
     public static final EnumProperty CONTENTS = EnumProperty.of("contents", FlowerPotBlock__Contents.class);
 
     public FlowerPotBlock() {
         super(Material.DECORATION);
-        this.setDefaultState(this.stateDefinition.any().set(CONTENTS, FlowerPotBlock__Contents.EMPTY));
+        this.setDefaultState(this.stateDefinition.any().set(CONTENTS, FlowerPotBlock__Contents.EMPTY).set(LEGACY_DATA, 0));
         this.resetShape();
     }
 
@@ -229,12 +231,12 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
 
     @Override
     protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, CONTENTS);
+        return new StateDefinition(this, CONTENTS, LEGACY_DATA);
     }
 
     @Override
     public int getMetadataFromState(BlockState var1) {
-        return 0;
+        return (Integer)var1.get(LEGACY_DATA);
     }
 
     @Override

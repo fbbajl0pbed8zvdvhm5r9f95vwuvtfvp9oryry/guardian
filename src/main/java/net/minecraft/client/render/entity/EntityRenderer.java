@@ -240,37 +240,6 @@ public abstract class EntityRenderer {
         GlStateManager.enableTexture();
     }
 
-    public static void renderShapeFlat(Box var0) {
-        Tesselator var1 = Tesselator.getInstance();
-        BufferBuilder var2 = var1.getBuffer();
-        var2.begin();
-        var2.vertex(var0.minX, var0.maxY, var0.minZ);
-        var2.vertex(var0.maxX, var0.maxY, var0.minZ);
-        var2.vertex(var0.maxX, var0.minY, var0.minZ);
-        var2.vertex(var0.minX, var0.minY, var0.minZ);
-        var2.vertex(var0.minX, var0.minY, var0.maxZ);
-        var2.vertex(var0.maxX, var0.minY, var0.maxZ);
-        var2.vertex(var0.maxX, var0.maxY, var0.maxZ);
-        var2.vertex(var0.minX, var0.maxY, var0.maxZ);
-        var2.vertex(var0.minX, var0.minY, var0.minZ);
-        var2.vertex(var0.maxX, var0.minY, var0.minZ);
-        var2.vertex(var0.maxX, var0.minY, var0.maxZ);
-        var2.vertex(var0.minX, var0.minY, var0.maxZ);
-        var2.vertex(var0.minX, var0.maxY, var0.maxZ);
-        var2.vertex(var0.maxX, var0.maxY, var0.maxZ);
-        var2.vertex(var0.maxX, var0.maxY, var0.minZ);
-        var2.vertex(var0.minX, var0.maxY, var0.minZ);
-        var2.vertex(var0.minX, var0.minY, var0.maxZ);
-        var2.vertex(var0.minX, var0.maxY, var0.maxZ);
-        var2.vertex(var0.minX, var0.maxY, var0.minZ);
-        var2.vertex(var0.minX, var0.minY, var0.minZ);
-        var2.vertex(var0.maxX, var0.minY, var0.minZ);
-        var2.vertex(var0.maxX, var0.maxY, var0.minZ);
-        var2.vertex(var0.maxX, var0.maxY, var0.maxZ);
-        var2.vertex(var0.maxX, var0.minY, var0.maxZ);
-        var1.end();
-    }
-
     public void postRender(Entity var1, double var2, double var4, double var6, float var8, float var9) {
         if (this.dispatcher.options.fancyGraphics && this.shadowSize > 0.0F && !var1.isInvisible() && this.dispatcher.shouldRenderShadow()) {
             double var10 = this.dispatcher.squaredDistanceToCamera(var1.x, var1.y, var1.z);

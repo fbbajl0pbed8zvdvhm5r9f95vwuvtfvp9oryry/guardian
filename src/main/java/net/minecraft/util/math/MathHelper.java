@@ -286,6 +286,20 @@ public class MathHelper {
     }
 
     @Environment(EnvType.CLIENT)
+    public static int mulARGB(int var0, int var1) {
+        int var2 = (var0 & 0xFF0000) >> 16;
+        int var3 = (var1 & 0xFF0000) >> 16;
+        int var4 = (var0 & 0xFF00) >> 8;
+        int var5 = (var1 & 0xFF00) >> 8;
+        int var6 = (var0 & 0xFF) >> 0;
+        int var7 = (var1 & 0xFF) >> 0;
+        int var8 = (int)((float)var2 * var3 / 255.0F);
+        int var9 = (int)((float)var4 * var5 / 255.0F);
+        int var10 = (int)((float)var6 * var7 / 255.0F);
+        return var0 & 0xFF000000 | var8 << 16 | var9 << 8 | var10;
+    }
+
+    @Environment(EnvType.CLIENT)
     public static long hashCode(Vec3i var0) {
         return hashCode(var0.getX(), var0.getY(), var0.getZ());
     }

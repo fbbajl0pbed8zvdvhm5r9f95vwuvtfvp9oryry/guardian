@@ -75,6 +75,15 @@ public class ServerPlayerStats extends PlayerStats {
                 this.server.getPlayerManager().sendSystemMessage(new TranslatableText("chat.type.achievement", var1.getDisplayName(), var2.getNameForChat()));
             }
         }
+
+        if (var2.isAchievement() && var4 > 0 && var3 == 0) {
+            this.dirty = true;
+            if (this.server.shouldAnnouncePlayerAchievements()) {
+                this.server
+                    .getPlayerManager()
+                    .sendSystemMessage(new TranslatableText("chat.type.achievement.taken", var1.getDisplayName(), var2.getNameForChat()));
+            }
+        }
     }
 
     public Set takeDirty() {

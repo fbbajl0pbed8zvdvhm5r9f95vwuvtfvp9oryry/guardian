@@ -51,6 +51,11 @@ public class SignRenderer extends BlockEntityRenderer {
 
         if (var9 >= 0) {
             this.bindTexture(MINING_PROGRESS_LOCATIONS[var9]);
+            GlStateManager.matrixMode(5890);
+            GlStateManager.pushMatrix();
+            GlStateManager.scalef(4.0F, 2.0F, 1.0F);
+            GlStateManager.translatef(0.0625F, 0.0625F, 0.0625F);
+            GlStateManager.matrixMode(5888);
         } else {
             this.bindTexture(BACKGROUND_LOCATION);
         }
@@ -85,6 +90,11 @@ public class SignRenderer extends BlockEntityRenderer {
         GlStateManager.depthMask(true);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.popMatrix();
+        if (var9 >= 0) {
+            GlStateManager.matrixMode(5890);
+            GlStateManager.popMatrix();
+            GlStateManager.matrixMode(5888);
+        }
     }
 }
 

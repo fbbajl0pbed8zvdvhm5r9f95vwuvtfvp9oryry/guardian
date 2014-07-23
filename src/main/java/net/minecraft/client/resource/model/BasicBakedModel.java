@@ -46,6 +46,11 @@ public class BasicBakedModel implements BakedModel {
     }
 
     @Override
+    public boolean isCustomRenderer() {
+        return false;
+    }
+
+    @Override
     public TextureAtlasSprite getParticleIcon() {
         return this.particleIcon;
     }

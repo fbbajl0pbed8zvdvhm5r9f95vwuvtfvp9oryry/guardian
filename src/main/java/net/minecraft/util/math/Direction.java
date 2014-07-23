@@ -189,6 +189,22 @@ public enum Direction implements StringSerializable {
         return this.key;
     }
 
+    @Environment(EnvType.CLIENT)
+    public static Direction getNearest(float var0, float var1, float var2) {
+        Direction var3 = NORTH;
+        float var4 = Float.MIN_VALUE;
+
+        for (Direction var8 : values()) {
+            float var9 = var0 * var8.normal.getX() + var1 * var8.normal.getY() + var2 * var8.normal.getZ();
+            if (var9 > var4) {
+                var4 = var9;
+                var3 = var8;
+            }
+        }
+
+        return var3;
+    }
+
     @Override
     public String serializeToString() {
         return this.key;

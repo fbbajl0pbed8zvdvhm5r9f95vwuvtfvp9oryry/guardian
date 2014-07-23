@@ -149,6 +149,7 @@ public class GameRenderer implements ResourceReloadListener {
     public static final int SHADER_NONE = SHADERS.length;
     private int shaderIndex = SHADER_NONE;
     private boolean shadersEnabled = false;
+    private int frameId = 0;
 
     public GameRenderer(Minecraft var1, ResourceManager var2) {
         this.minecraft = var1;
@@ -267,7 +268,7 @@ public class GameRenderer implements ResourceReloadListener {
         }
 
         float var4 = this.minecraft.world.getBrightness(new BlockPos(this.minecraft.getCamera()));
-        float var5 = this.minecraft.options.viewDistance / 16.0F;
+        float var5 = this.minecraft.options.viewDistance / 32.0F;
         float var3 = var4 * (1.0F - var5) + var5;
         this.fogBrightness = this.fogBrightness + (var3 - this.fogBrightness) * 0.1F;
         this.ticks++;
@@ -558,7 +559,7 @@ public class GameRenderer implements ResourceReloadListener {
             GlStateManager.scaled(this.zoom, this.zoom, 1.0);
         }
 
-        Project.gluPerspective(this.getFov(var1, true), (float)this.minecraft.width / this.minecraft.height, 0.05F, this.renderDistance * 2.0F);
+        Project.gluPerspective(this.getFov(var1, true), (float)this.minecraft.width / this.minecraft.height, 0.05F, this.renderDistance);
         GlStateManager.matrixMode(5888);
         GlStateManager.loadIdentity();
         if (this.minecraft.options.anaglyph) {
@@ -661,8 +662,6 @@ public class GameRenderer implements ResourceReloadListener {
         GlStateManager.translatef(8.0F, 8.0F, 8.0F);
         GlStateManager.matrixMode(5888);
         this.minecraft.getTextureManager().bind(this.lightMapTextureLocation);
-        GL11.glTexParameteri(3553, 10241, 9729);
-        GL11.glTexParameteri(3553, 10240, 9729);
         GL11.glTexParameteri(3553, 10241, 9729);
         GL11.glTexParameteri(3553, 10240, 9729);
         GL11.glTexParameteri(3553, 10242, 10496);
@@ -847,13 +846,8 @@ public class GameRenderer implements ResourceReloadListener {
             int var20 = this.minecraft.options.fpsLimit;
             if (this.minecraft.world != null) {
                 this.minecraft.profiler.push("level");
-                if (this.minecraft.isFramerateValid()) {
-                    this.renderWorld(var1, this.lastWorldRenderTime + 1000000000 / var20);
-                } else {
-                    int var9 = Math.max(Minecraft.getCurrentFps(), 30);
-                    this.renderWorld(var1, this.lastWorldRenderTime + 1000000000 / var9);
-                }
-
+                int var9 = Math.max(Minecraft.getCurrentFps(), 30);
+                this.renderWorld(var1, this.lastWorldRenderTime + 1000000000 / var9);
                 if (GLX.usePostProcess) {
                     this.minecraft.worldRenderer.renderEntityOutlines();
                     if (this.shaderEffect != null && this.shadersEnabled) {
@@ -947,8 +941,8 @@ public class GameRenderer implements ResourceReloadListener {
             this.transformCamera(var1);
             GlStateManager.translatef(0.0F, var2.getEyeHeight(), 0.0F);
             WorldRenderer.renderOutline(new Box(0.0, 0.0, 0.0, 0.005, 1.0E-4, 1.0E-4), -65536);
-            WorldRenderer.renderOutline(new Box(0.0, 0.0, 0.0, 1.0E-4, 0.0033, 1.0E-4), -16711936);
             WorldRenderer.renderOutline(new Box(0.0, 0.0, 0.0, 1.0E-4, 1.0E-4, 0.005), -16776961);
+            WorldRenderer.renderOutline(new Box(0.0, 0.0, 0.0, 1.0E-4, 0.0033, 1.0E-4), -16711936);
             GlStateManager.popMatrix();
             GlStateManager.depthMask(true);
             GlStateManager.enableTexture();
@@ -983,13 +977,9 @@ public class GameRenderer implements ResourceReloadListener {
     }
 
     private void render(int var1, float var2, long var3) {
-        Entity var5 = this.minecraft.getCamera();
-        WorldRenderer var6 = this.minecraft.worldRenderer;
-        ParticleManager var7 = this.minecraft.particleManager;
-        double var8 = var5.prevX + (var5.x - var5.prevX) * var2;
-        double var10 = var5.prevY + (var5.y - var5.prevY) * var2;
-        double var12 = var5.prevZ + (var5.z - var5.prevZ) * var2;
-        boolean var14 = this.shouldRenderBlockOutline();
+        WorldRenderer var5 = this.minecraft.worldRenderer;
+        ParticleManager var6 = this.minecraft.particleManager;
+        boolean var7 = this.shouldRenderBlockOutline();
         GlStateManager.enableCull();
         this.minecraft.profiler.swap("clear");
         GlStateManager.viewport(0, 0, this.minecraft.width, this.minecraft.height);
@@ -1000,34 +990,44 @@ public class GameRenderer implements ResourceReloadListener {
         Camera.setup(this.minecraft.player, this.minecraft.options.perspective == 2);
         this.minecraft.profiler.swap("frustum");
         Frustum.getInstance();
+        this.minecraft.profiler.swap("culling");
+        FrustumCuller var8 = new FrustumCuller();
+        Entity var9 = this.minecraft.getCamera();
+        double var10 = var9.prevX + (var9.x - var9.prevX) * var2;
+        double var12 = var9.prevY + (var9.y - var9.prevY) * var2;
+        double var14 = var9.prevZ + (var9.z - var9.prevZ) * var2;
+        var8.prepare(var10, var12, var14);
         if (this.minecraft.options.viewDistance >= 4) {
             this.setupFog(-1, var2);
             this.minecraft.profiler.swap("sky");
-            var6.renderSky(var2, var1);
+            var5.renderSky(var2, var1);
         }
 
         this.setupFog(0, var2);
         GlStateManager.shadeModel(7425);
-        this.minecraft.profiler.swap("culling");
-        FrustumCuller var15 = new FrustumCuller();
-        var15.prepare(var8, var10, var12);
-        this.updateChunkCulling(var1, var2, var3, var5, var15);
-        if (var5.y < 128.0) {
-            this.renderClouds(var6, var2, var1);
+        if (var9.y < 128.0) {
+            this.renderClouds(var5, var2, var1);
         }
 
         this.minecraft.profiler.swap("prepareterrain");
         this.setupFog(0, var2);
         this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
         Lighting.turnOff();
+        this.minecraft.profiler.swap("terrain_setup");
+        var5.setupRender(var9, var2, var8, this.frameId++);
+        if (var1 == 0 || var1 == 2) {
+            this.minecraft.profiler.swap("updatechunks");
+            this.minecraft.worldRenderer.compileChunksUntil(var3);
+        }
+
         this.minecraft.profiler.swap("terrain");
         GlStateManager.matrixMode(5888);
         GlStateManager.pushMatrix();
         GlStateManager.disableAlphaTest();
-        var6.render(var5, BlockLayer.SOLID, var2, var1);
+        var5.render(BlockLayer.SOLID, var2, var1, var9);
         GlStateManager.enableAlphaTest();
-        var6.render(var5, BlockLayer.CUTOUT_MIPPED, var2, var1);
-        var6.render(var5, BlockLayer.CUTOUT, var2, var1);
+        var5.render(BlockLayer.CUTOUT_MIPPED, var2, var1, var9);
+        var5.render(BlockLayer.CUTOUT, var2, var1, var9);
         GlStateManager.shadeModel(7424);
         GlStateManager.alphaFunc(516, 0.1F);
         if (!this.debugCamera) {
@@ -1036,44 +1036,44 @@ public class GameRenderer implements ResourceReloadListener {
             GlStateManager.pushMatrix();
             Lighting.turnOn();
             this.minecraft.profiler.swap("entities");
-            var6.renderEntities(var5, var15, var2);
+            var5.renderEntities(var9, var8, var2);
             Lighting.turnOff();
             this.disableLightMap();
             GlStateManager.matrixMode(5888);
             GlStateManager.popMatrix();
             GlStateManager.pushMatrix();
-            if (this.minecraft.crosshairTarget != null && var5.isSubmergedIn(Material.WATER) && var14) {
-                PlayerEntity var16 = (PlayerEntity)var5;
+            if (this.minecraft.crosshairTarget != null && var9.isSubmergedIn(Material.WATER) && var7) {
+                PlayerEntity var16 = (PlayerEntity)var9;
                 GlStateManager.disableAlphaTest();
                 this.minecraft.profiler.swap("outline");
-                var6.renderBlockOutline(var16, this.minecraft.crosshairTarget, 0, var2);
+                var5.renderBlockOutline(var16, this.minecraft.crosshairTarget, 0, var2);
                 GlStateManager.enableAlphaTest();
             }
         }
 
         GlStateManager.matrixMode(5888);
         GlStateManager.popMatrix();
-        if (var14 && this.minecraft.crosshairTarget != null && !var5.isSubmergedIn(Material.WATER)) {
-            PlayerEntity var17 = (PlayerEntity)var5;
+        if (var7 && this.minecraft.crosshairTarget != null && !var9.isSubmergedIn(Material.WATER)) {
+            PlayerEntity var17 = (PlayerEntity)var9;
             GlStateManager.disableAlphaTest();
             this.minecraft.profiler.swap("outline");
-            var6.renderBlockOutline(var17, this.minecraft.crosshairTarget, 0, var2);
+            var5.renderBlockOutline(var17, this.minecraft.crosshairTarget, 0, var2);
             GlStateManager.enableAlphaTest();
         }
 
         this.minecraft.profiler.swap("destroyProgress");
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(770, 1, 1, 0);
-        var6.renderMiningProgress(Tesselator.getInstance(), Tesselator.getInstance().getBuffer(), var5, var2);
+        var5.renderMiningProgress(Tesselator.getInstance(), Tesselator.getInstance().getBuffer(), var9, var2);
         GlStateManager.disableBlend();
         if (!this.debugCamera) {
             this.enableLightMap();
             this.minecraft.profiler.swap("litParticles");
-            var7.renderLit(var5, var2);
+            var6.renderLit(var9, var2);
             Lighting.turnOff();
             this.setupFog(0, var2);
             this.minecraft.profiler.swap("particles");
-            var7.render(var5, var2);
+            var6.render(var9, var2);
             this.disableLightMap();
         }
 
@@ -1082,7 +1082,7 @@ public class GameRenderer implements ResourceReloadListener {
         this.minecraft.profiler.swap("weather");
         this.renderSnowAndRain(var2);
         GlStateManager.depthMask(true);
-        var6.renderWorldBorder(var5, var2);
+        var5.renderWorldBorder(var9, var2);
         GlStateManager.disableBlend();
         GlStateManager.enableCull();
         GlStateManager.blendFuncSeparate(770, 771, 1, 0);
@@ -1091,29 +1091,26 @@ public class GameRenderer implements ResourceReloadListener {
         GlStateManager.enableBlend();
         GlStateManager.depthMask(false);
         this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
+        GlStateManager.shadeModel(7425);
         if (this.minecraft.options.fancyGraphics) {
             this.minecraft.profiler.swap("translucent");
-            if (this.minecraft.options.ambientOcclusion != 0) {
-                GlStateManager.shadeModel(7425);
-            }
-
             GlStateManager.enableBlend();
             GlStateManager.blendFuncSeparate(770, 771, 1, 0);
-            var6.render(var5, BlockLayer.TRANSLUCENT, var2, var1);
+            var5.render(BlockLayer.TRANSLUCENT, var2, var1, var9);
             GlStateManager.disableBlend();
-            GlStateManager.shadeModel(7424);
         } else {
             this.minecraft.profiler.swap("translucent");
-            var6.render(var5, BlockLayer.TRANSLUCENT, var2, var1);
+            var5.render(BlockLayer.TRANSLUCENT, var2, var1, var9);
         }
 
+        GlStateManager.shadeModel(7424);
         GlStateManager.depthMask(true);
         GlStateManager.enableCull();
         GlStateManager.disableBlend();
         GlStateManager.disableFog();
-        if (var5.y >= 128.0) {
+        if (var9.y >= 128.0) {
             this.minecraft.profiler.swap("aboveClouds");
-            this.renderClouds(var6, var2, var1);
+            this.renderClouds(var5, var2, var1);
         }
 
         this.minecraft.profiler.swap("hand");
@@ -1121,14 +1118,6 @@ public class GameRenderer implements ResourceReloadListener {
             GlStateManager.clear(256);
             this.renderItemInHand(var2, var1);
             this.renderAxisIndicators(var2);
-        }
-    }
-
-    private void updateChunkCulling(int var1, float var2, long var3, Entity var5, Culler var6) {
-        if (var1 == 0 || var1 == 2) {
-            this.minecraft.worldRenderer.cullChunks(var6, var2);
-            this.minecraft.profiler.swap("updatechunks");
-            this.minecraft.worldRenderer.compileChunksUntil(var3, var5);
         }
     }
 
@@ -1354,7 +1343,7 @@ public class GameRenderer implements ResourceReloadListener {
     private void setupClearColor(float var1) {
         ClientWorld var2 = this.minecraft.world;
         Entity var3 = this.minecraft.getCamera();
-        float var4 = 0.25F + 0.75F * this.minecraft.options.viewDistance / 16.0F;
+        float var4 = 0.25F + 0.75F * this.minecraft.options.viewDistance / 32.0F;
         var4 = 1.0F - (float)Math.pow(var4, 0.25);
         Vec3d var5 = var2.getSkyColor(this.minecraft.getCamera(), var1);
         float var6 = (float)var5.x;

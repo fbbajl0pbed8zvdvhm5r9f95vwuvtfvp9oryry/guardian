@@ -44,6 +44,11 @@ public class NbtString extends NbtElement {
     }
 
     @Override
+    public boolean isEmpty() {
+        return this.value.isEmpty();
+    }
+
+    @Override
     public boolean equals(Object var1) {
         if (!super.equals(var1)) {
             return false;

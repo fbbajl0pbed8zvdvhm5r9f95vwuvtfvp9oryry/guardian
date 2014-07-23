@@ -98,7 +98,7 @@ public class EntityAttributes {
         try {
             return new AttributeModifier(var1, var0.getString("Name"), var0.getDouble("Amount"), var0.getInt("Operation"));
         } catch (Exception var3) {
-            System.err.println("Unable to create attribute: " + var3.getMessage());
+            LOGGER.warn("Unable to create attribute: " + var3.getMessage());
             return null;
         }
     }

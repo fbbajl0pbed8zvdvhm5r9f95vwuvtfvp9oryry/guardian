@@ -464,12 +464,12 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
 
     @Override
     public void addCritParticles(Entity var1) {
-        this.minecraft.particleManager.addEmitter(var1, ParticleType.CRIT.getId());
+        this.minecraft.particleManager.addEmitter(var1, ParticleType.CRIT);
     }
 
     @Override
     public void addEnchantedCritParticles(Entity var1) {
-        this.minecraft.particleManager.addEmitter(var1, ParticleType.CRIT_MAGIC.getId());
+        this.minecraft.particleManager.addEmitter(var1, ParticleType.CRIT_MAGIC);
     }
 
     @Override

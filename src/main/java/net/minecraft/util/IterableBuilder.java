@@ -1,6 +1,7 @@
 package net.minecraft.util;
 
 import com.google.common.collect.Iterables;
+import com.google.common.collect.Lists;
 import java.lang.reflect.Array;
 import java.util.ArrayList;
 
@@ -18,7 +19,7 @@ public class IterableBuilder {
     }
 
     private static Object[] iterableToArray(Class var0, Iterable var1) {
-        ArrayList var2 = new ArrayList();
+        ArrayList var2 = Lists.newArrayList();
 
         for (Object var4 : var1) {
             var2.add(var4);

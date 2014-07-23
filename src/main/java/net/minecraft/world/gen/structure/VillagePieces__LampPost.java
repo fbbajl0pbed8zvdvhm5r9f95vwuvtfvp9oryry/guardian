@@ -39,9 +39,10 @@ public class VillagePieces__LampPost extends VillagePieces__VillagePiece {
         this.setBlockState(var1, Blocks.FENCE.defaultState(), 1, 1, 0, var3);
         this.setBlockState(var1, Blocks.FENCE.defaultState(), 1, 2, 0, var3);
         this.setBlockState(var1, Blocks.WOOL.getStateFromMetadata(DyeColor.WHITE.getMetadata()), 1, 3, 0, var3);
-        this.setBlockState(var1, Blocks.TORCH.defaultState().set(TorchBlock.FACING, this.facing.clockwiseY()), 0, 3, 0, var3);
+        boolean var4 = this.facing == Direction.EAST || this.facing == Direction.NORTH;
+        this.setBlockState(var1, Blocks.TORCH.defaultState().set(TorchBlock.FACING, this.facing.clockwiseY()), var4 ? 2 : 0, 3, 0, var3);
         this.setBlockState(var1, Blocks.TORCH.defaultState().set(TorchBlock.FACING, this.facing), 1, 3, 1, var3);
-        this.setBlockState(var1, Blocks.TORCH.defaultState().set(TorchBlock.FACING, this.facing.counterClockwiseY()), 2, 3, 0, var3);
+        this.setBlockState(var1, Blocks.TORCH.defaultState().set(TorchBlock.FACING, this.facing.counterClockwiseY()), var4 ? 0 : 2, 3, 0, var3);
         this.setBlockState(var1, Blocks.TORCH.defaultState().set(TorchBlock.FACING, this.facing.getOpposite()), 1, 3, -1, var3);
         return true;
     }

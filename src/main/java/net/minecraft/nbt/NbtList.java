@@ -4,10 +4,11 @@ import com.google.common.collect.Lists;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.util.List;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class NbtList extends NbtElement {
+    private static final Logger LOGGER = LogManager.getLogger();
     private List elements = Lists.newArrayList();
     private byte type = 0;
 
@@ -67,7 +68,7 @@ public class NbtList extends NbtElement {
         if (this.type == 0) {
             this.type = var1.getType();
         } else if (this.type != var1.getType()) {
-            System.err.println("WARNING: Adding mismatching tag types to tag list");
+            LOGGER.warn("Adding mismatching tag types to tag list");
             return;
         }
 
@@ -79,19 +80,23 @@ public class NbtList extends NbtElement {
             if (this.type == 0) {
                 this.type = var2.getType();
             } else if (this.type != var2.getType()) {
-                System.err.println("WARNING: Adding mismatching tag types to tag list");
+                LOGGER.warn("Adding mismatching tag types to tag list");
                 return;
             }
 
             this.elements.set(var1, var2);
         } else {
-            System.err.println("WARNING: index out of bounds to set tag in tag list");
+            LOGGER.warn("index out of bounds to set tag in tag list");
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public NbtElement removeElement(int var1) {
         return (NbtElement)this.elements.remove(var1);
+    }
+
+    @Override
+    public boolean isEmpty() {
+        return this.elements.isEmpty();
     }
 
     public NbtCompound getCompound(int var1) {

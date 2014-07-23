@@ -18,6 +18,7 @@ import net.minecraft.block.DoublePlantBlock;
 import net.minecraft.block.DropperBlock;
 import net.minecraft.block.FenceGateBlock;
 import net.minecraft.block.FireBlock;
+import net.minecraft.block.FlowerPotBlock;
 import net.minecraft.block.HopperBlock;
 import net.minecraft.block.InfestedBlock;
 import net.minecraft.block.JukeboxBlock;
@@ -67,7 +68,12 @@ public class BlockModelShaper {
         Block var2 = var1.getBlock();
         BakedModel var3 = this.getModel(var1);
         if (var3 == null || var3 == this.manager.getMissingModel()) {
-            if (var2 == Blocks.WALL_SIGN || var2 == Blocks.STANDING_SIGN || var2 == Blocks.CHEST || var2 == Blocks.TRAPPED_CHEST) {
+            if (var2 == Blocks.WALL_SIGN
+                || var2 == Blocks.STANDING_SIGN
+                || var2 == Blocks.CHEST
+                || var2 == Blocks.TRAPPED_CHEST
+                || var2 == Blocks.STANDING_BANNER
+                || var2 == Blocks.WALL_BANNER) {
                 return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/planks_oak");
             }
 
@@ -143,7 +149,9 @@ public class BlockModelShaper {
             Blocks.SKULL,
             Blocks.END_PORTAL,
             Blocks.BARRIER,
-            Blocks.WALL_SIGN
+            Blocks.WALL_SIGN,
+            Blocks.WALL_BANNER,
+            Blocks.STANDING_BANNER
         );
         this.register(Blocks.STONE, new VariantBlockModelProvider__Builder().setProperty(StoneBlock.VARIANT).build());
         this.register(Blocks.PRISMARINE, new VariantBlockModelProvider__Builder().setProperty(PrismarineBlock.VARIANT).build());
@@ -203,6 +211,7 @@ public class BlockModelShaper {
         this.register(Blocks.SAPLING, new VariantBlockModelProvider__Builder().setProperty(SaplingBlock.TYPE).setVariant("_sapling").build());
         this.register(Blocks.SAND, new VariantBlockModelProvider__Builder().setProperty(SandBlock.VARIANT).build());
         this.register(Blocks.HOPPER, new VariantBlockModelProvider__Builder().setUnusedProperties(HopperBlock.ENABLED).build());
+        this.register(Blocks.FLOWER_POT, new VariantBlockModelProvider__Builder().setUnusedProperties(FlowerPotBlock.LEGACY_DATA).build());
         this.register(Blocks.QUARTZ_BLOCK, new BlockModelShaper__50530242(this));
         this.register(Blocks.DEADBUSH, new BlockModelShaper__68766866(this));
         this.register(Blocks.PUMPKIN_STEM, new BlockModelShaper__57216803(this));

@@ -26,7 +26,7 @@ public class GlassBottleItem extends Item {
                 return var1;
             }
 
-            if (!var3.canUseItemOn(var5, var4.face, var1)) {
+            if (!var3.canUseItemOn(var5.offset(var4.face), var4.face, var1)) {
                 return var1;
             }
 

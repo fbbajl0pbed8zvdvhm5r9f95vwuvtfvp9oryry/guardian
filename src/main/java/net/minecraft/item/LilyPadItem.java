@@ -32,14 +32,14 @@ public class LilyPadItem extends PlantBlockItem {
                 return var1;
             }
 
-            if (!var3.canUseItemOn(var5, var4.face, var1)) {
+            if (!var3.canUseItemOn(var5.offset(var4.face), var4.face, var1)) {
                 return var1;
             }
 
             BlockPos var6 = var5.up();
             BlockState var7 = var2.getBlockState(var5);
             if (var7.getBlock().getMaterial() == Material.WATER && (Integer)var7.get(LiquidBlock.LEVEL) == 0 && var2.isAir(var6)) {
-                var2.setBlock(var6, Blocks.LILY_PAD);
+                var2.setBlockState(var6, Blocks.LILY_PAD.defaultState());
                 if (!var3.abilities.creativeMode) {
                     var1.size--;
                 }

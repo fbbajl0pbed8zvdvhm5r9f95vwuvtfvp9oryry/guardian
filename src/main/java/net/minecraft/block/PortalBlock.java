@@ -106,14 +106,14 @@ public class PortalBlock extends TransparentBlock {
             if (!var6.isValid()
                 || PortalBlock__PortalBuilder.getFoundPortalBlocks(var6)
                     < PortalBlock__PortalBuilder.getWidth(var6) * PortalBlock__PortalBuilder.getHeight(var6)) {
-                var1.setBlock(var2, Blocks.AIR);
+                var1.setBlockState(var2, Blocks.AIR.defaultState());
             }
         } else if (var5 == Direction__Axis.Z) {
             PortalBlock__PortalBuilder var7 = new PortalBlock__PortalBuilder(var1, var2, Direction__Axis.Z);
             if (!var7.isValid()
                 || PortalBlock__PortalBuilder.getFoundPortalBlocks(var7)
                     < PortalBlock__PortalBuilder.getWidth(var7) * PortalBlock__PortalBuilder.getHeight(var7)) {
-                var1.setBlock(var2, Blocks.AIR);
+                var1.setBlockState(var2, Blocks.AIR.defaultState());
             }
         }
     }

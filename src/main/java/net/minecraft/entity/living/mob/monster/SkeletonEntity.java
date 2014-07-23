@@ -162,6 +162,8 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
             if (var3 * var3 + var5 * var5 >= 2500.0) {
                 var2.incrementStat(Achievements.KILL_SKELETON_FROM_DISTANCE);
             }
+        } else if (var1.getAttacker() instanceof CreeperEntity && ((CreeperEntity)var1.getAttacker()).isCharged()) {
+            this.dropItem(new ItemStack(Items.SKULL, 1, this.getType() == 1 ? 1 : 0), 0.0F);
         }
     }
 

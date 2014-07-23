@@ -59,6 +59,10 @@ public class SpawnEggItem extends Item {
             return true;
         }
 
+        if (!var2.canUseItemOn(var4.offset(var5), var5, var1)) {
+            return false;
+        }
+
         BlockState var9 = var3.getBlockState(var4);
         if (var9.getBlock() == Blocks.MOB_SPAWNER) {
             BlockEntity var10 = var3.getBlockEntity(var4);

@@ -22,7 +22,7 @@ public class EnderEyeItem extends Item {
     @Override
     public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
         BlockState var9 = var3.getBlockState(var4);
-        if (!var2.canUseItemOn(var4, var5, var1) || var9.getBlock() != Blocks.END_PORTAL_FRAME || (Boolean)var9.get(EndPortalFrameBlock.EYE)) {
+        if (!var2.canUseItemOn(var4.offset(var5), var5, var1) || var9.getBlock() != Blocks.END_PORTAL_FRAME || (Boolean)var9.get(EndPortalFrameBlock.EYE)) {
             return false;
         }
 

@@ -40,7 +40,7 @@ public class SlabItem extends BlockItem {
             return false;
         }
 
-        if (!var2.canUseItemOn(var4, var5, var1)) {
+        if (!var2.canUseItemOn(var4.offset(var5), var5, var1)) {
             return false;
         }
 
