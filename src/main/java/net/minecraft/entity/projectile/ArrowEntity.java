@@ -127,7 +127,7 @@ public class ArrowEntity extends Entity implements Dispensable {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void lerpPositionAndAngles(double var1, double var3, double var5, float var7, float var8, int var9) {
+    public void lerpPositionAndAngles(double var1, double var3, double var5, float var7, float var8, int var9, boolean var10) {
         this.setPosition(var1, var3, var5);
         this.setRotation(var7, var8);
     }

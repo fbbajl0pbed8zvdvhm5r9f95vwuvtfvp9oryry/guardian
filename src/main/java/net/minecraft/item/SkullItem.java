@@ -129,5 +129,18 @@ public class SkullItem extends Item {
 
         return super.getName(var1);
     }
+
+    @Override
+    public boolean validateNbt(NbtCompound var1) {
+        super.validateNbt(var1);
+        if (var1.contains("SkullOwner", 8)) {
+            GameProfile var2 = new GameProfile(null, var1.getString("SkullOwner"));
+            var2 = SkullBlockEntity.updateProfile(var2);
+            var1.put("SkullOwner", NbtUtils.writeProfile(new NbtCompound(), var2));
+            return true;
+        } else {
+            return false;
+        }
+    }
 }
 

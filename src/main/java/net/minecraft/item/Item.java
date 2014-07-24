@@ -21,6 +21,7 @@ import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.vehicle.MinecartEntity__Type;
 import net.minecraft.locale.I18n;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -66,6 +67,10 @@ public class Item {
         }
 
         return var1;
+    }
+
+    public boolean validateNbt(NbtCompound var1) {
+        return false;
     }
 
     public Item setMaxStackSize(int var1) {

@@ -130,17 +130,38 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     private final GameProfileCache gameProfileCache;
     private final Queue pendingEvents;
     private Thread thread;
+    private long nextTickTime;
 
-    public MinecraftServer(File var1, Proxy var2) {
+    @Environment(EnvType.CLIENT)
+    public MinecraftServer(Proxy var1, File var2) {
         this.averageTickTimes = new long[100];
         this.resourcePackUrl = "";
         this.lastPlayerSampleUpdate = 0L;
-        this.gameProfileCache = new GameProfileCache(this, USER_CACHE_FILE);
         this.pendingEvents = Queues.newArrayDeque();
+        this.nextTickTime = getTimeMillis();
+        this.proxy = var1;
         instance = this;
+        this.gameDirectory = null;
+        this.connection = null;
+        this.gameProfileCache = new GameProfileCache(this, var2);
+        this.commandHandler = null;
+        this.worldStorageSource = null;
+        this.authService = new YggdrasilAuthenticationService(var1, UUID.randomUUID().toString());
+        this.sessionService = this.authService.createMinecraftSessionService();
+        this.gameProfileRepository = this.authService.createProfileRepository();
+    }
+
+    public MinecraftServer(File var1, Proxy var2, File var3) {
+        this.averageTickTimes = new long[100];
+        this.resourcePackUrl = "";
+        this.lastPlayerSampleUpdate = 0L;
+        this.pendingEvents = Queues.newArrayDeque();
+        this.nextTickTime = getTimeMillis();
         this.proxy = var2;
+        instance = this;
         this.gameDirectory = var1;
         this.connection = new ConnectionListener(this);
+        this.gameProfileCache = new GameProfileCache(this, var3);
         this.commandHandler = this.createCommandHandler();
         this.worldStorageSource = new AnvilWorldStorageSource(var1);
         this.authService = new YggdrasilAuthenticationService(var2, UUID.randomUUID().toString());
@@ -164,11 +185,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
 
     protected synchronized void setLoadingStage(String var1) {
         this.loadingStage = var1;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public synchronized String getLoadingStage() {
-        return this.loadingStage;
     }
 
     protected void loadWorld(String var1, String var2, long var3, WorldGeneratorType var5, String var6) {
@@ -228,6 +244,11 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         this.playerManager.setWorld(this.worlds);
         this.setDifficulty(this.getDefaultDifficulty());
         this.prepareWorlds();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public synchronized String getLoadingStage() {
+        return this.loadingStage;
     }
 
     protected void prepareWorlds() {
@@ -339,77 +360,72 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return this.serverIp;
     }
 
-    public boolean isRunning() {
-        return this.running;
-    }
-
     @Environment(EnvType.SERVER)
     public void setServerIp(String var1) {
         this.serverIp = var1;
+    }
+
+    public boolean isRunning() {
+        return this.running;
     }
 
     public void stop() {
         this.running = false;
     }
 
-    @Environment(EnvType.CLIENT)
-    protected void setInstance() {
-        instance = null;
-    }
-
     @Override
     public void run() {
         try {
             if (this.init()) {
-                long var1 = getTimeMillis();
-                long var51 = 0L;
+                this.nextTickTime = getTimeMillis();
+                long var1 = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus__Version("14w30b", 30));
+                this.status.setVersion(new ServerStatus__Version("14w30c", 31));
                 this.setStatus(this.status);
 
                 while (this.running) {
-                    long var5 = getTimeMillis();
-                    long var7 = var5 - var1;
-                    if (var7 > 2000L && var1 - this.lastWarnTime >= 15000L) {
+                    long var49 = getTimeMillis();
+                    long var5 = var49 - this.nextTickTime;
+                    if (var5 > 2000L && this.nextTickTime - this.lastWarnTime >= 15000L) {
                         LOGGER.warn(
                             "Can't keep up! Did the system time change, or is the server overloaded? Running {}ms behind, skipping {} tick(s)",
-                            var7,
-                            var7 / 50L
+                            var5,
+                            var5 / 50L
                         );
-                        var7 = 2000L;
-                        this.lastWarnTime = var1;
+                        var5 = 2000L;
+                        this.lastWarnTime = this.nextTickTime;
                     }
 
-                    if (var7 < 0L) {
+                    if (var5 < 0L) {
                         LOGGER.warn("Time ran backwards! Did the system time change?");
-                        var7 = 0L;
+                        var5 = 0L;
                     }
 
-                    var51 += var7;
-                    var1 = var5;
+                    var1 += var5;
+                    this.nextTickTime = var49;
                     if (this.worlds[0].canSkipNight()) {
                         this.tick();
-                        var51 = 0L;
+                        var1 = 0L;
                     } else {
-                        while (var51 > 50L) {
-                            var51 -= 50L;
+                        while (var1 > 50L) {
+                            var1 -= 50L;
                             this.tick();
                         }
                     }
 
-                    Thread.sleep(Math.max(1L, 50L - var51));
+                    Thread.sleep(Math.max(1L, 50L - var1));
                     this.loading = true;
                 }
             } else {
                 this.onServerCrashed(null);
             }
-        } catch (Throwable var48) {
-            LOGGER.error("Encountered an unexpected exception", var48);
+        } catch (Throwable var46) {
+            LOGGER.error("Encountered an unexpected exception", var46);
             CrashReport var2 = null;
-            if (var48 instanceof CrashException) {
-                var2 = this.populateCrashReport(((CrashException)var48).getReport());
+            if (var46 instanceof CrashException) {
+                var2 = this.populateCrashReport(((CrashException)var46).getReport());
             } else {
-                var2 = this.populateCrashReport(new CrashReport("Exception in server tick loop", var48));
+                var2 = this.populateCrashReport(new CrashReport("Exception in server tick loop", var46));
             }
 
             File var3 = new File(
@@ -426,12 +442,17 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
             try {
                 this.shutdown();
                 this.stopped = true;
-            } catch (Throwable var46) {
-                LOGGER.error("Exception stopping the server", var46);
+            } catch (Throwable var44) {
+                LOGGER.error("Exception stopping the server", var44);
             } finally {
                 this.exit();
             }
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    protected void setInstance() {
+        instance = null;
     }
 
     private void setStatus(ServerStatus var1) {
@@ -454,7 +475,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         }
     }
 
-    protected File getRunDir() {
+    public File getRunDir() {
         return new File(".");
     }
 
@@ -591,11 +612,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         this.tickables.add(var1);
     }
 
-    public void start() {
-        this.thread = new Thread(this, "Server thread");
-        this.thread.start();
-    }
-
     @Environment(EnvType.SERVER)
     public static void main(String[] var0) {
         Bootstrap.init();
@@ -674,6 +690,11 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         }
     }
 
+    public void start() {
+        this.thread = new Thread(this, "Server thread");
+        this.thread.start();
+    }
+
     public File getFile(String var1) {
         return new File(this.getRunDir(), var1);
     }
@@ -700,10 +721,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return this.serverIp;
     }
 
-    public String getGameVersion() {
-        return "14w30b";
-    }
-
     @Environment(EnvType.SERVER)
     public int getPort() {
         return this.serverPort;
@@ -712,6 +729,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     @Environment(EnvType.SERVER)
     public String getMotd() {
         return this.motd;
+    }
+
+    public String getGameVersion() {
+        return "14w30c";
     }
 
     public int getPlayerCount() {
@@ -733,6 +754,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     @Environment(EnvType.SERVER)
     public String getPlugins() {
         return "";
+    }
+
+    public String getServerModName() {
+        return "vanilla";
     }
 
     @Environment(EnvType.SERVER)
@@ -757,10 +782,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         if (this.isDebuggingEnabled()) {
             LOGGER.info(var1);
         }
-    }
-
-    public String getServerModName() {
-        return "vanilla";
     }
 
     public CrashReport populateCrashReport(CrashReport var1) {
@@ -805,6 +826,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
 
     public static MinecraftServer getInstance() {
         return instance;
+    }
+
+    public boolean hasGameDirectory() {
+        return this.gameDirectory != null;
     }
 
     @Override
@@ -1220,6 +1245,16 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
 
     public int getNetworkCompressionThreshold() {
         return 256;
+    }
+
+    @Environment(EnvType.SERVER)
+    public long getNextTickTime() {
+        return this.nextTickTime;
+    }
+
+    @Environment(EnvType.SERVER)
+    public Thread getThread() {
+        return this.thread;
     }
 }
 

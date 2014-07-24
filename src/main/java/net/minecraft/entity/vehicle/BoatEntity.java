@@ -323,29 +323,42 @@ public class BoatEntity extends Entity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void lerpPositionAndAngles(double var1, double var3, double var5, float var7, float var8, int var9) {
-        if (this.empty) {
-            this.lerpSteps = var9 + 5;
+    public void lerpPositionAndAngles(double var1, double var3, double var5, float var7, float var8, int var9, boolean var10) {
+        if (var10 && this.rider != null) {
+            this.lastX = this.x = var1;
+            this.lastY = this.y = var3;
+            this.lastZ = this.z = var5;
+            this.yaw = var7;
+            this.pitch = var8;
+            this.lerpSteps = 0;
+            this.setPosition(var1, var3, var5);
+            this.velocityX = this.lerpVelocityX = 0.0;
+            this.velocityY = this.lerpVelocityY = 0.0;
+            this.velocityZ = this.lerpVelocityZ = 0.0;
         } else {
-            double var10 = var1 - this.x;
-            double var12 = var3 - this.y;
-            double var14 = var5 - this.z;
-            double var16 = var10 * var10 + var12 * var12 + var14 * var14;
-            if (!(var16 > 1.0)) {
-                return;
+            if (this.empty) {
+                this.lerpSteps = var9 + 5;
+            } else {
+                double var11 = var1 - this.x;
+                double var13 = var3 - this.y;
+                double var15 = var5 - this.z;
+                double var17 = var11 * var11 + var13 * var13 + var15 * var15;
+                if (!(var17 > 1.0)) {
+                    return;
+                }
+
+                this.lerpSteps = 3;
             }
 
-            this.lerpSteps = 3;
+            this.lerpX = var1;
+            this.lerpY = var3;
+            this.lerpZ = var5;
+            this.lerpYaw = var7;
+            this.lerpPitch = var8;
+            this.velocityX = this.lerpVelocityX;
+            this.velocityY = this.lerpVelocityY;
+            this.velocityZ = this.lerpVelocityZ;
         }
-
-        this.lerpX = var1;
-        this.lerpY = var3;
-        this.lerpZ = var5;
-        this.lerpYaw = var7;
-        this.lerpPitch = var8;
-        this.velocityX = this.lerpVelocityX;
-        this.velocityY = this.lerpVelocityY;
-        this.velocityZ = this.lerpVelocityZ;
     }
 
     @Environment(EnvType.CLIENT)

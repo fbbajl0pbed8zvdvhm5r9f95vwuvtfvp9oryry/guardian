@@ -2233,15 +2233,15 @@ public abstract class World implements WorldView {
         return var2;
     }
 
-    public void loadEntities(List var1) {
+    public void loadEntities(Collection var1) {
         this.entities.addAll(var1);
 
-        for (int var2 = 0; var2 < var1.size(); var2++) {
-            this.notifyEntityAdded((Entity)var1.get(var2));
+        for (Entity var3 : var1) {
+            this.notifyEntityAdded(var3);
         }
     }
 
-    public void unloadEntities(List var1) {
+    public void unloadEntities(Collection var1) {
         this.entitiesToRemove.addAll(var1);
     }
 

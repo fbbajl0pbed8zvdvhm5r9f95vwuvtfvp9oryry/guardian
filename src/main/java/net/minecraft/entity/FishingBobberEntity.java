@@ -397,7 +397,7 @@ public class FishingBobberEntity extends Entity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void lerpPositionAndAngles(double var1, double var3, double var5, float var7, float var8, int var9) {
+    public void lerpPositionAndAngles(double var1, double var3, double var5, float var7, float var8, int var9, boolean var10) {
         this.lerpX = var1;
         this.lerpY = var3;
         this.lerpZ = var5;

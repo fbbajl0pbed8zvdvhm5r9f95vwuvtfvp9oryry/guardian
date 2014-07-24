@@ -24,10 +24,6 @@ public abstract class RenderChunkList {
         this.z = var5;
     }
 
-    public void glTranslatef() {
-        GlStateManager.translatef((float)(-this.x), (float)(-this.y), (float)(-this.z));
-    }
-
     public void glTranslatefOrigin(RenderChunk var1) {
         BlockPos var2 = var1.getOrigin();
         GlStateManager.translatef((float)(var2.getX() - this.x), (float)(var2.getY() - this.y), (float)(var2.getZ() - this.z));

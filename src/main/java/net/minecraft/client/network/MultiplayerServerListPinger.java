@@ -36,7 +36,7 @@ public class MultiplayerServerListPinger {
         var3.setListener(new MultiplayerServerListPinger__3247465(this, var1, var3));
 
         try {
-            var3.send(new HandshakeC2SPacket(30, var2.getAddress(), var2.getPort(), NetworkProtocol.STATUS));
+            var3.send(new HandshakeC2SPacket(31, var2.getAddress(), var2.getPort(), NetworkProtocol.STATUS));
             var3.send(new ServerStatusC2SPacket());
         } catch (Throwable var5) {
             LOGGER.error(var5);
@@ -62,9 +62,7 @@ public class MultiplayerServerListPinger {
                     var3.tick();
                 } else {
                     var2.remove();
-                    if (var3.getDisconnectReason() != null) {
-                        var3.getListener().onDisconnect(var3.getDisconnectReason());
-                    }
+                    var3.handleDisconnection();
                 }
             }
         }

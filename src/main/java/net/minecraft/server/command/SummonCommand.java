@@ -109,7 +109,13 @@ public class SummonCommand extends AbstractCommand {
 
     @Override
     public List getSuggestions(CommandSource var1, String[] var2) {
-        return var2.length == 1 ? suggestMatching(var2, Entities.getKeys()) : null;
+        if (var2.length == 1) {
+            List var3 = Entities.getKeys();
+            var3.add("LightningBolt");
+            return suggestMatching(var2, var3);
+        } else {
+            return null;
+        }
     }
 }
 

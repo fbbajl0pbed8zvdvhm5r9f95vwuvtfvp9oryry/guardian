@@ -32,7 +32,7 @@ public class ChunkRenderWorker implements Runnable {
                 return;
             } catch (Throwable var4) {
                 CrashReport var2 = CrashReport.of(var4, "Batching chunks");
-                Minecraft.getInstance().integratedServerCrashed(var2);
+                Minecraft.getInstance().integratedServerCrashed(Minecraft.getInstance().populateCrashReport(var2));
                 return;
             }
         }
@@ -99,29 +99,9 @@ public class ChunkRenderWorker implements Runnable {
                 var8.add(this.dispatcher.upload(BlockLayer.TRANSLUCENT, var1.getBuffers().get(BlockLayer.TRANSLUCENT), var1.getChunk(), var7));
             }
 
-            ListenableFuture var26 = Futures.allAsList(var8);
-            var1.getLock().lock();
-
-            label273: {
-                try {
-                    if (var1.getStatus() == ChunkCompileTask__Status.UPLOADING) {
-                        var1.registerCancelListener(new ChunkRenderWorker__3110056(this, var26));
-                        break label273;
-                    }
-
-                    if (!var1.isCancelled()) {
-                        LOGGER.warn("Chunk render task was " + var1.getStatus() + " when I expected it to be uploading; aborting task");
-                    }
-
-                    this.releaseBuffer(var1);
-                } finally {
-                    var1.getLock().unlock();
-                }
-
-                return;
-            }
-
-            Futures.addCallback(var26, new ChunkRenderWorker__2028207(this, var1, var7));
+            ListenableFuture var19 = Futures.allAsList(var8);
+            var1.registerCancelListener(new ChunkRenderWorker__3110056(this, var19));
+            Futures.addCallback(var19, new ChunkRenderWorker__2028207(this, var1, var7));
         }
     }
 

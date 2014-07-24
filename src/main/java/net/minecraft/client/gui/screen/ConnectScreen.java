@@ -47,8 +47,8 @@ public class ConnectScreen extends Screen {
         if (this.connection != null) {
             if (this.connection.isConnected()) {
                 this.connection.tick();
-            } else if (this.connection.getDisconnectReason() != null) {
-                this.connection.getListener().onDisconnect(this.connection.getDisconnectReason());
+            } else {
+                this.connection.handleDisconnection();
             }
         }
     }

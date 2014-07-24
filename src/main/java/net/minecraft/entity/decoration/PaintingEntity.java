@@ -107,10 +107,10 @@ public class PaintingEntity extends DecorationEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void lerpPositionAndAngles(double var1, double var3, double var5, float var7, float var8, int var9) {
-        BlockPos var10 = new BlockPos(var1 - this.x, var3 - this.y, var5 - this.z);
-        BlockPos var11 = this.pos.add(var10);
-        this.setPosition(var11.getX(), var11.getY(), var11.getZ());
+    public void lerpPositionAndAngles(double var1, double var3, double var5, float var7, float var8, int var9, boolean var10) {
+        BlockPos var11 = new BlockPos(var1 - this.x, var3 - this.y, var5 - this.z);
+        BlockPos var12 = this.pos.add(var11);
+        this.setPosition(var12.getX(), var12.getY(), var12.getZ());
     }
 }
 
