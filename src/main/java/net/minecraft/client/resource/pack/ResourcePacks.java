@@ -125,7 +125,7 @@ public class ResourcePacks {
         ProgressScreen var4 = new ProgressScreen();
         var3.put("X-Minecraft-Username", Minecraft.getInstance().getSession().getUsername());
         var3.put("X-Minecraft-UUID", Minecraft.getInstance().getSession().getUuid());
-        var3.put("X-Minecraft-Version", "14w30b");
+        var3.put("X-Minecraft-Version", "14w30c");
         this.awaitingServerResourcePack = true;
         Minecraft.getInstance().openScreen(var4);
         HttpUtil.downloadServerResourcePack(var2, var1, new ResourcePacks__26596354(this), var3, 52428800, var4, Minecraft.getInstance().getNetworkProxy());

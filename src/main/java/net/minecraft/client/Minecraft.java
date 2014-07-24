@@ -74,7 +74,6 @@ import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.pipeline.RenderTarget;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
-import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureManager;
@@ -295,6 +294,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.initHeight = var1.display.height;
         this.fullscreen = var1.display.fullscreen;
         this.is64Bit = checkIs64Bit();
+        this.server = new IntegratedServer(this);
         if (var1.server.ip != null) {
             this.startupServerAddress = var1.server.ip;
             this.startupServerPort = var1.server.port;
@@ -478,7 +478,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 14w30b");
+        Display.setTitle("Minecraft 14w30c");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -770,12 +770,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
             try {
                 this.setWorld(null);
-            } catch (Throwable var7) {
-            }
-
-            try {
-                MemoryTracker.releaseLists();
-            } catch (Throwable var6) {
+            } catch (Throwable var5) {
             }
 
             this.soundManager.close();
@@ -1695,7 +1690,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress var11 = this.server.getConnection().bindLocal();
         Connection var12 = Connection.connectLocal(var11);
         var12.setListener(new ClientLoginNetworkHandler(var12, this, null));
-        var12.send(new HandshakeC2SPacket(30, var11.toString(), 0, NetworkProtocol.LOGIN));
+        var12.send(new HandshakeC2SPacket(31, var11.toString(), 0, NetworkProtocol.LOGIN));
         var12.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = var12;
     }
@@ -1711,7 +1706,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                 var3.closeWorld();
             }
 
-            if (this.server != null) {
+            if (this.server != null && this.server.hasGameDirectory()) {
                 this.server.stop();
                 this.server.resetInstance();
             }
@@ -1904,10 +1899,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             } else {
                 NbtCompound var15 = new NbtCompound();
                 var5.writeNbt(var15);
-                var15.remove("x");
-                var15.remove("y");
-                var15.remove("z");
-                var15.remove("id");
                 ItemStack var17 = new ItemStack(var2, 1, var3);
                 var17.addToNbt("BlockEntityTag", var15);
                 NbtCompound var9 = new NbtCompound();

@@ -1340,20 +1340,20 @@ public abstract class Entity implements CommandSource {
     }
 
     @Environment(EnvType.CLIENT)
-    public void lerpPositionAndAngles(double var1, double var3, double var5, float var7, float var8, int var9) {
+    public void lerpPositionAndAngles(double var1, double var3, double var5, float var7, float var8, int var9, boolean var10) {
         this.setPosition(var1, var3, var5);
         this.setRotation(var7, var8);
-        List var10 = this.world.getCollisions(this, this.getShape().contract(0.03125, 0.0, 0.03125));
-        if (!var10.isEmpty()) {
-            double var11 = 0.0;
+        List var11 = this.world.getCollisions(this, this.getShape().contract(0.03125, 0.0, 0.03125));
+        if (!var11.isEmpty()) {
+            double var12 = 0.0;
 
-            for (Box var14 : var10) {
-                if (var14.maxY > var11) {
-                    var11 = var14.maxY;
+            for (Box var15 : var11) {
+                if (var15.maxY > var12) {
+                    var12 = var15.maxY;
                 }
             }
 
-            var3 += var11 - this.getShape().minY;
+            var3 += var12 - this.getShape().minY;
             this.setPosition(var1, var3, var5);
         }
     }

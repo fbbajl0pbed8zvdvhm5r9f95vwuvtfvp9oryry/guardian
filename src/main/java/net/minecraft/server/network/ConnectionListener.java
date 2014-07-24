@@ -85,28 +85,26 @@ public class ConnectionListener {
 
             while (var2.hasNext()) {
                 Connection var3 = (Connection)var2.next();
-                if (!var3.isConnected()) {
-                    var2.remove();
-                    if (var3.getDisconnectReason() != null) {
-                        var3.getListener().onDisconnect(var3.getDisconnectReason());
-                    } else if (var3.getListener() != null) {
-                        var3.getListener().onDisconnect(new LiteralText("Disconnected"));
-                    }
-                } else {
-                    try {
-                        var3.tick();
-                    } catch (Exception var8) {
-                        if (var3.isLocal()) {
-                            CrashReport var10 = CrashReport.of(var8, "Ticking memory connection");
-                            CrashReportCategory var6 = var10.addCategory("Ticking connection");
-                            var6.add("Connection", new ConnectionListener__43252897(this, var3));
-                            throw new CrashException(var10);
-                        }
+                if (!var3.isConnecting()) {
+                    if (!var3.isConnected()) {
+                        var2.remove();
+                        var3.handleDisconnection();
+                    } else {
+                        try {
+                            var3.tick();
+                        } catch (Exception var8) {
+                            if (var3.isLocal()) {
+                                CrashReport var10 = CrashReport.of(var8, "Ticking memory connection");
+                                CrashReportCategory var6 = var10.addCategory("Ticking connection");
+                                var6.add("Connection", new ConnectionListener__43252897(this, var3));
+                                throw new CrashException(var10);
+                            }
 
-                        LOGGER.warn("Failed to handle packet for " + var3.getAddress(), var8);
-                        LiteralText var5 = new LiteralText("Internal server error");
-                        var3.send(new DisconnectS2CPacket(var5), new ConnectionListener__59430194(this, var3, var5));
-                        var3.disableAutoRead();
+                            LOGGER.warn("Failed to handle packet for " + var3.getAddress(), var8);
+                            LiteralText var5 = new LiteralText("Internal server error");
+                            var3.send(new DisconnectS2CPacket(var5), new ConnectionListener__59430194(this, var3, var5));
+                            var3.disableAutoRead();
+                        }
                     }
                 }
             }

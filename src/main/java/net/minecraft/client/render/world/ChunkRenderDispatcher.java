@@ -20,7 +20,6 @@ import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.BufferUploader;
 import net.minecraft.client.render.vertex.VertexBuffer;
 import net.minecraft.client.render.vertex.VertexBufferUploader;
-import net.minecraft.util.math.BlockPos;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.opengl.GL11;
@@ -147,8 +146,6 @@ public class ChunkRenderDispatcher {
     private void uploadGlList(BufferBuilder var1, int var2, RenderChunk var3) {
         GL11.glNewList(var2, 4864);
         GlStateManager.pushMatrix();
-        BlockPos var4 = var3.getOrigin();
-        GlStateManager.translatef(var4.getX(), var4.getY(), var4.getZ());
         var3.glMultMatrix();
         this.bufferUploader.end(var1, var1.getLimit());
         GlStateManager.popMatrix();

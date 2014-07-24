@@ -150,6 +150,9 @@ public final class ItemStack {
 
         if (var1.contains("tag", 10)) {
             this.nbt = var1.getCompound("tag");
+            if (this.item != null) {
+                this.item.validateNbt(this.nbt);
+            }
         }
     }
 

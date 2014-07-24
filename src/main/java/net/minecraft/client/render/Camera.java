@@ -53,9 +53,9 @@ public class Camera {
         double var3 = var0.lastX + (var0.x - var0.lastX) * var1;
         double var5 = var0.lastY + (var0.y - var0.lastY) * var1;
         double var7 = var0.lastZ + (var0.z - var0.lastZ) * var1;
-        double var9 = var3 + offset.x * 1.0;
-        double var11 = var5 + offset.y * 1.0;
-        double var13 = var7 + offset.z * 1.0;
+        double var9 = var3 + offset.x;
+        double var11 = var5 + offset.y;
+        double var13 = var7 + offset.z;
         return new Vec3d(var9, var11, var13);
     }
 

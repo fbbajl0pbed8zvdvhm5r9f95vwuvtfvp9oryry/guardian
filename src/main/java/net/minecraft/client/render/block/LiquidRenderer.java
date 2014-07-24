@@ -114,10 +114,12 @@ public class LiquidRenderer {
             var4.vertex(var24 + 0.0, var26 + var21, var28 + 1.0, var34, var38);
             var4.vertex(var24 + 1.0, var26 + var22, var28 + 1.0, var35, var39);
             var4.vertex(var24 + 1.0, var26 + var23, var28 + 0.0, var36, var40);
-            var4.vertex(var24 + 0.0, var26 + var20, var28 + 0.0, var33, var37);
-            var4.vertex(var24 + 1.0, var26 + var23, var28 + 0.0, var36, var40);
-            var4.vertex(var24 + 1.0, var26 + var22, var28 + 1.0, var35, var39);
-            var4.vertex(var24 + 0.0, var26 + var21, var28 + 1.0, var34, var38);
+            if (var5.isNeighboringGap(var1, var3.up())) {
+                var4.vertex(var24 + 0.0, var26 + var20, var28 + 0.0, var33, var37);
+                var4.vertex(var24 + 1.0, var26 + var23, var28 + 0.0, var36, var40);
+                var4.vertex(var24 + 1.0, var26 + var22, var28 + 1.0, var35, var39);
+                var4.vertex(var24 + 0.0, var26 + var21, var28 + 1.0, var34, var38);
+            }
         }
 
         if (var12) {

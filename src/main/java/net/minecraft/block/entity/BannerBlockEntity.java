@@ -20,6 +20,7 @@ public class BannerBlockEntity extends BlockEntity {
     private String texture;
 
     public void set(ItemStack var1) {
+        this.patternsNbt = null;
         if (var1.hasNbt() && var1.getNbt().contains("BlockEntityTag", 10)) {
             NbtCompound var2 = var1.getNbt().getCompound("BlockEntityTag");
             if (var2.contains("Patterns")) {
@@ -33,7 +34,6 @@ public class BannerBlockEntity extends BlockEntity {
             }
         } else {
             this.baseColor = var1.getMetadata() & 15;
-            this.patternsNbt = null;
         }
 
         this.patterns = null;

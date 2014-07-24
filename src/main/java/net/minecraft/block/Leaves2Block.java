@@ -50,7 +50,7 @@ public class Leaves2Block extends AbstractLeavesBlock {
 
     @Override
     protected ItemStack getSilkTouchDrop(BlockState var1) {
-        return new ItemStack(Item.byBlock(this), 1, ((PlanksBlock__Variant)var1.get(VARIANT)).getId() + 4);
+        return new ItemStack(Item.byBlock(this), 1, ((PlanksBlock__Variant)var1.get(VARIANT)).getId() - 4);
     }
 
     @Override

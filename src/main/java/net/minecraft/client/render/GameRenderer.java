@@ -559,7 +559,7 @@ public class GameRenderer implements ResourceReloadListener {
             GlStateManager.scaled(this.zoom, this.zoom, 1.0);
         }
 
-        Project.gluPerspective(this.getFov(var1, true), (float)this.minecraft.width / this.minecraft.height, 0.05F, this.renderDistance);
+        Project.gluPerspective(this.getFov(var1, true), (float)this.minecraft.width / this.minecraft.height, 0.05F, this.renderDistance * MathHelper.SQRT_TWO);
         GlStateManager.matrixMode(5888);
         GlStateManager.loadIdentity();
         if (this.minecraft.options.anaglyph) {
@@ -1000,7 +1000,17 @@ public class GameRenderer implements ResourceReloadListener {
         if (this.minecraft.options.viewDistance >= 4) {
             this.setupFog(-1, var2);
             this.minecraft.profiler.swap("sky");
+            GlStateManager.matrixMode(5889);
+            GlStateManager.loadIdentity();
+            Project.gluPerspective(this.getFov(var2, true), (float)this.minecraft.width / this.minecraft.height, 0.05F, this.renderDistance * 2.0F);
+            GlStateManager.matrixMode(5888);
             var5.renderSky(var2, var1);
+            GlStateManager.matrixMode(5889);
+            GlStateManager.loadIdentity();
+            Project.gluPerspective(
+                this.getFov(var2, true), (float)this.minecraft.width / this.minecraft.height, 0.05F, this.renderDistance * MathHelper.SQRT_TWO
+            );
+            GlStateManager.matrixMode(5888);
         }
 
         this.setupFog(0, var2);
@@ -1128,7 +1138,7 @@ public class GameRenderer implements ResourceReloadListener {
             this.minecraft.profiler.swap("clouds");
             GlStateManager.matrixMode(5889);
             GlStateManager.loadIdentity();
-            Project.gluPerspective(this.getFov(var2, true), (float)this.minecraft.width / this.minecraft.height, 0.05F, this.renderDistance * 2.0F);
+            Project.gluPerspective(this.getFov(var2, true), (float)this.minecraft.width / this.minecraft.height, 0.05F, this.renderDistance * 4.0F);
             GlStateManager.matrixMode(5888);
             GlStateManager.pushMatrix();
             this.setupFog(0, var2);
@@ -1137,7 +1147,9 @@ public class GameRenderer implements ResourceReloadListener {
             GlStateManager.popMatrix();
             GlStateManager.matrixMode(5889);
             GlStateManager.loadIdentity();
-            Project.gluPerspective(this.getFov(var2, true), (float)this.minecraft.width / this.minecraft.height, 0.05F, this.renderDistance);
+            Project.gluPerspective(
+                this.getFov(var2, true), (float)this.minecraft.width / this.minecraft.height, 0.05F, this.renderDistance * MathHelper.SQRT_TWO
+            );
             GlStateManager.matrixMode(5888);
         }
     }

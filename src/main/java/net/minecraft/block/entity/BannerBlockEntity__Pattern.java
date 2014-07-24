@@ -23,6 +23,7 @@ public enum BannerBlockEntity__Pattern {
     STRIPE_DOWNLEFT("stripe_downleft", "dls", "  #", " # ", "#  "),
     STRIPE_SMALL("small_stripes", "ss", "# #", "# #", "   "),
     CROSS("cross", "cr", "# #", " # ", "# #"),
+    STRAIGHT_CROSS("straight_cross", "sc", " # ", "###", " # "),
     TRIANGLE_BOTTOM("triangle_bottom", "bt", "   ", " # ", "# #"),
     TRIANGLE_TOP("triangle_top", "tt", "# #", " # ", "   "),
     TRIANGLES_BOTTOM("triangles_bottom", "bts", "   ", "# #", " # "),
@@ -33,11 +34,14 @@ public enum BannerBlockEntity__Pattern {
     RHOMBUS_MIDDLE("rhombus", "mr", " # ", "# #", " # "),
     HALF_VERTICAL("half_vertical", "vh", "## ", "## ", "## "),
     HALF_HORIZONTAL("half_horizontal", "hh", "###", "###", "   "),
+    BORDER("border", "bo", "###", "# #", "###"),
+    CURLY_BORDER("curly_border", "cbo", new ItemStack(Blocks.VINE)),
     CREEPER("creeper", "cre", new ItemStack(Items.SKULL, 1, 4)),
     GRADIENT("gradient", "gra", "# #", " # ", " # "),
     BRICKS("bricks", "bri", new ItemStack(Blocks.BRICKS)),
     SKULL("skull", "sku", new ItemStack(Items.SKULL, 1, 1)),
-    FLOWER("flower", "flo", new ItemStack(Blocks.RED_FLOWER, 1, FlowerBlock__Type.OXEY_DAISY.getId()));
+    FLOWER("flower", "flo", new ItemStack(Blocks.RED_FLOWER, 1, FlowerBlock__Type.OXEY_DAISY.getId())),
+    MOJANG("mojang", "moj", new ItemStack(Items.GOLDEN_APPLE, 1, 1));
 
     private String key;
     private String hash;

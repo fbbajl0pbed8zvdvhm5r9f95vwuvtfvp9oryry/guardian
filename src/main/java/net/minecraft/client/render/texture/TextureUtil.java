@@ -169,7 +169,7 @@ public class TextureUtil {
     public static void prepare(int var0, int var1, int var2, int var3) {
         deleteTextures(var0);
         bind(var0);
-        if (var1 > 0) {
+        if (var1 >= 0) {
             GL11.glTexParameteri(3553, 33085, var1);
             GL11.glTexParameterf(3553, 33082, 0.0F);
             GL11.glTexParameterf(3553, 33083, var1);

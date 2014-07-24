@@ -13,7 +13,7 @@ class ChunkRenderWorker__49095351 implements Runnable {
 
     @Override
     public void run() {
-        this.f_85052323.cancel(true);
+        this.f_85052323.cancel(false);
     }
 }
 
