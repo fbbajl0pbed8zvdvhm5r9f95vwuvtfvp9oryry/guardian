@@ -54,6 +54,7 @@ import net.minecraft.network.packet.s2c.play.PlayerRespawnS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerSleepS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerXpS2CPacket;
 import net.minecraft.network.packet.s2c.play.RemoveEntitiesS2CPacket;
+import net.minecraft.network.packet.s2c.play.ResourcePackS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardDisplayS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardObjectiveS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardScoreS2CPacket;
@@ -209,5 +210,7 @@ public interface ClientPlayPacketHandler extends PacketHandler {
     void handleCompressionThreshold(CompressionThresholdS2CPacket compressionThresholdS2CPacket);
 
     void handleTabList(TabListS2CPacket tabListS2CPacket);
+
+    void handleResourcePack(ResourcePackS2CPacket resourcePackS2CPacket);
 }
 

@@ -22,6 +22,7 @@ import net.minecraft.entity.Entities__SpawnEggData;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.FishingBobberEntity;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.MobType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
@@ -936,10 +937,12 @@ public abstract class PlayerEntity extends LivingEntity {
                 int var3 = 0;
                 float var4 = 0.0F;
                 if (var1 instanceof LivingEntity) {
-                    var4 = EnchantmentHelper.modifyDamage(this, (LivingEntity)var1);
-                    var3 += EnchantmentHelper.getKnockbackLevel(this, (LivingEntity)var1);
+                    var4 = EnchantmentHelper.modifyDamage(this.getDisplayItemInHand(), ((LivingEntity)var1).getMobType());
+                } else {
+                    var4 = EnchantmentHelper.modifyDamage(this.getDisplayItemInHand(), MobType.UNDEFINED);
                 }
 
+                var3 += EnchantmentHelper.getKnockbackLevel(this);
                 if (this.isSprinting()) {
                     var3++;
                 }
@@ -1379,6 +1382,13 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     @Override
+    protected void doSplashEffect() {
+        if (!this.isSpectator()) {
+            super.doSplashEffect();
+        }
+    }
+
+    @Override
     protected String getFallSound(int var1) {
         return var1 > 4 ? "game.player.hurt.fall.big" : "game.player.hurt.fall.small";
     }
@@ -1524,6 +1534,12 @@ public abstract class PlayerEntity extends LivingEntity {
         return true;
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean shouldShowNameTag() {
+        return true;
+    }
+
     public void copyFrom(PlayerEntity var1, boolean var2) {
         if (var2) {
             this.inventory.copy(var1.inventory);
@@ -1544,12 +1560,6 @@ public abstract class PlayerEntity extends LivingEntity {
 
         this.enderchest = var1.enderchest;
         this.getSyncedData().update(10, var1.getSyncedData().getByte(10));
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean shouldShowNameTag() {
-        return true;
     }
 
     @Override
@@ -1587,6 +1597,8 @@ public abstract class PlayerEntity extends LivingEntity {
         this.inventory.armor[var1] = var2;
     }
 
+    public abstract boolean isSpectator();
+
     @Environment(EnvType.CLIENT)
     @Override
     public boolean isInvisibleTo(PlayerEntity var1) {
@@ -1601,8 +1613,6 @@ public abstract class PlayerEntity extends LivingEntity {
         AbstractTeam var2 = this.getScoreboardTeam();
         return var2 == null || var1 == null || var1.getScoreboardTeam() != var2 || !var2.showFriendlyInvisibles();
     }
-
-    public abstract boolean isSpectator();
 
     @Override
     public ItemStack[] getEquipment() {
@@ -1678,14 +1688,14 @@ public abstract class PlayerEntity extends LivingEntity {
         return var2 != null && var2.hasCustomHoverName() ? var2.getHoverName().equals(var1.getKey()) : false;
     }
 
-    @Override
-    public boolean sendCommandSuccessToOps() {
-        return MinecraftServer.getInstance().worlds[0].getGameRules().getBoolean("sendCommandFeedback");
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isModelPartVisible(PlayerModelPart var1) {
         return (this.getSyncedData().getByte(10) & var1.getFlag()) == var1.getFlag();
+    }
+
+    @Override
+    public boolean sendCommandSuccessToOps() {
+        return MinecraftServer.getInstance().worlds[0].getGameRules().getBoolean("sendCommandFeedback");
     }
 
     @Override

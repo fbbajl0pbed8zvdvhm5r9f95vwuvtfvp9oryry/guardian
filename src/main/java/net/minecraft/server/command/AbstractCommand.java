@@ -24,8 +24,6 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.border.WorldBorder;
 
 public abstract class AbstractCommand implements Command {
     private static CommandListener listener;
@@ -72,13 +70,31 @@ public abstract class AbstractCommand implements Command {
         }
     }
 
+    public static long parseLong(String var0) {
+        try {
+            return Long.parseLong(var0);
+        } catch (NumberFormatException var2) {
+            throw new InvalidNumberException("commands.generic.num.invalid", var0);
+        }
+    }
+
+    public static long parseLong(String var0, long var1, long var3) {
+        long var5 = parseLong(var0);
+        if (var5 < var1) {
+            throw new InvalidNumberException("commands.generic.num.tooSmall", var5, var1);
+        } else if (var5 > var3) {
+            throw new InvalidNumberException("commands.generic.num.tooBig", var5, var3);
+        } else {
+            return var5;
+        }
+    }
+
     public static BlockPos parseBlockPos(CommandSource var0, String[] var1, int var2, boolean var3) {
         BlockPos var4 = var0.getCommandSourceBlockPos();
-        WorldBorder var5 = var0.getCommandSourceWorld().getWorldBorder();
         return new BlockPos(
-            parseCoordinate(var4.getX(), var1[var2], MathHelper.floor(var5.getMinX()), MathHelper.floor(var5.getMaxX()), var3),
+            parseCoordinate(var4.getX(), var1[var2], -30000000, 30000000, var3),
             parseCoordinate(var4.getY(), var1[var2 + 1], 0, 256, false),
-            parseCoordinate(var4.getZ(), var1[var2 + 2], MathHelper.floor(var5.getMinZ()), MathHelper.floor(var5.getMaxZ()), var3)
+            parseCoordinate(var4.getZ(), var1[var2 + 2], -30000000, 30000000, var3)
         );
     }
 
@@ -405,13 +421,22 @@ public abstract class AbstractCommand implements Command {
         return suggestMatching(var0, Arrays.asList(var1));
     }
 
-    public static List suggestMatching(String[] var0, Iterable var1) {
+    public static List suggestMatching(String[] var0, Collection var1) {
         String var2 = var0[var0.length - 1];
         ArrayList var3 = Lists.newArrayList();
+        if (!var1.isEmpty()) {
+            for (String var5 : Iterables.transform(var1, Functions.toStringFunction())) {
+                if (doesStringStartWith(var2, var5)) {
+                    var3.add(var5);
+                }
+            }
 
-        for (String var5 : Iterables.transform(var1, Functions.toStringFunction())) {
-            if (doesStringStartWith(var2, var5)) {
-                var3.add(var5);
+            if (var3.isEmpty()) {
+                for (Object var7 : var1) {
+                    if (var7 instanceof Identifier && doesStringStartWith(var2, ((Identifier)var7).getPath())) {
+                        var3.add(String.valueOf(var7));
+                    }
+                }
             }
         }
 

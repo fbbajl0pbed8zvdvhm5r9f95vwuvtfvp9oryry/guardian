@@ -12,17 +12,16 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class GroundPathNavigation extends PathNavigation {
-    protected WalkNodeEvaluator nodeEvaluator;
+    protected final WalkNodeEvaluator nodeEvaluator = new WalkNodeEvaluator();
     private boolean avoidSunLight;
 
     public GroundPathNavigation(MobEntity var1, World var2) {
         super(var1, var2);
+        this.nodeEvaluator.setCanPassThroughDoors(true);
     }
 
     @Override
     protected PathFinder createPathFinder() {
-        this.nodeEvaluator = new WalkNodeEvaluator();
-        this.nodeEvaluator.setCanPassThroughDoors(true);
         return new PathFinder(this.nodeEvaluator);
     }
 

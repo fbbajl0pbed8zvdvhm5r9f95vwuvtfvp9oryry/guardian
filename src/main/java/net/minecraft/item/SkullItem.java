@@ -54,7 +54,7 @@ public class SkullItem extends Item {
         }
 
         if (!var3.isClient) {
-            var3.setBlockState(var4, Blocks.SKULL.defaultState().set(SkullBlock.FACING, var5), 2);
+            var3.setBlockState(var4, Blocks.SKULL.defaultState().set(SkullBlock.FACING, var5), 3);
             int var12 = 0;
             if (var5 == Direction.UP) {
                 var12 = MathHelper.floor(var2.yaw * 16.0F / 360.0F + 0.5) & 15;

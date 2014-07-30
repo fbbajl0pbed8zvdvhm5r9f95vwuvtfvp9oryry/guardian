@@ -157,6 +157,7 @@ public class Blocks {
     public static final ComparatorBlock COMPARATOR;
     public static final ComparatorBlock POWERED_COMPARATOR;
     public static final DaylightDetectorBlock DAYLIGHT_DETECTOR;
+    public static final DaylightDetectorBlock INVERTED_DAYLIGHT_DETECTOR;
     public static final Block REDSTONE_BLOCK;
     public static final Block QUARTZ_ORE;
     public static final HopperBlock HOPPER;
@@ -345,6 +346,7 @@ public class Blocks {
         COMPARATOR = (ComparatorBlock)getOrThrow("unpowered_comparator");
         POWERED_COMPARATOR = (ComparatorBlock)getOrThrow("powered_comparator");
         DAYLIGHT_DETECTOR = (DaylightDetectorBlock)getOrThrow("daylight_detector");
+        INVERTED_DAYLIGHT_DETECTOR = (DaylightDetectorBlock)getOrThrow("daylight_detector_inverted");
         REDSTONE_BLOCK = getOrThrow("redstone_block");
         QUARTZ_ORE = getOrThrow("quartz_ore");
         HOPPER = (HopperBlock)getOrThrow("hopper");

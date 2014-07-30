@@ -37,12 +37,6 @@ public class Identifier {
         return var1;
     }
 
-    @Override
-    public String toString() {
-        return this.namespace + ':' + this.path;
-    }
-
-    @Environment(EnvType.CLIENT)
     public String getPath() {
         return this.path;
     }
@@ -50,6 +44,11 @@ public class Identifier {
     @Environment(EnvType.CLIENT)
     public String getNamespace() {
         return this.namespace;
+    }
+
+    @Override
+    public String toString() {
+        return this.namespace + ':' + this.path;
     }
 
     @Override

@@ -58,17 +58,17 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
 
     @Override
     protected String getAmbientSound() {
-        return "mob.witch.idle";
+        return null;
     }
 
     @Override
     protected String getHurtSound() {
-        return "mob.witch.hurt";
+        return null;
     }
 
     @Override
     protected String getDeathSound() {
-        return "mob.witch.death";
+        return null;
     }
 
     public void setAgressive(boolean var1) {

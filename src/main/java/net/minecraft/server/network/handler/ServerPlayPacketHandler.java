@@ -21,6 +21,7 @@ import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerMovementActionC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerSpectateC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerUseC2SPacket;
+import net.minecraft.network.packet.c2s.play.ResourcePackC2SPacket;
 import net.minecraft.network.packet.c2s.play.SelectSlotC2SPacket;
 import net.minecraft.network.packet.c2s.play.SignUpdateC2SPacket;
 
@@ -68,5 +69,7 @@ public interface ServerPlayPacketHandler extends PacketHandler {
     void handlePlayerUse(PlayerUseC2SPacket playerUseC2SPacket);
 
     void handlePlayerSpectate(PlayerSpectateC2SPacket playerSpectateC2SPacket);
+
+    void handleResourcePackResponse(ResourcePackC2SPacket resourcePackC2SPacket);
 }
 

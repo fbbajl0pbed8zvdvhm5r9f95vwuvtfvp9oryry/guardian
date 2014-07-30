@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.CompassSprite;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
@@ -87,16 +88,14 @@ public class ItemFrameRenderer extends EntityRenderer {
             GlStateManager.rotatef(var5 * 360.0F / 8.0F, 0.0F, 0.0F, 1.0F);
             if (var4 == Items.FILLED_MAP) {
                 this.dispatcher.textureManager.bind(MAP_BACKGROUND_LOCATION);
-                Tesselator var6 = Tesselator.getInstance();
-                BufferBuilder var7 = var6.getBuffer();
                 GlStateManager.rotatef(180.0F, 0.0F, 0.0F, 1.0F);
-                float var8 = 0.0078125F;
-                GlStateManager.scalef(var8, var8, var8);
+                float var6 = 0.0078125F;
+                GlStateManager.scalef(var6, var6, var6);
                 GlStateManager.translatef(-64.0F, -64.0F, 0.0F);
-                SavedMapData var9 = Items.FILLED_MAP.getSavedMapData(var3.getItem(), var1.world);
+                SavedMapData var7 = Items.FILLED_MAP.getSavedMapData(var3.getItem(), var1.world);
                 GlStateManager.translatef(0.0F, 0.0F, -1.0F);
-                if (var9 != null) {
-                    this.minecraft.gameRenderer.getMapRenderer().draw(var9, true);
+                if (var7 != null) {
+                    this.minecraft.gameRenderer.getMapRenderer().draw(var7, true);
                 }
             } else {
                 TextureAtlasSprite var12 = null;
@@ -105,12 +104,12 @@ public class ItemFrameRenderer extends EntityRenderer {
                     this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
                     if (var12 instanceof CompassSprite) {
                         CompassSprite var13 = (CompassSprite)var12;
-                        double var14 = var13.angle;
+                        double var8 = var13.angle;
                         double var10 = var13.angleDelta;
                         var13.angle = 0.0;
                         var13.angleDelta = 0.0;
                         var13.tick(var1.world, var1.x, var1.z, MathHelper.wrapDegrees(180 + var1.dir.getIdHorizontal() * 90), false, true);
-                        var13.angle = var14;
+                        var13.angle = var8;
                         var13.angleDelta = var10;
                     } else {
                         var12 = null;
@@ -122,7 +121,9 @@ public class ItemFrameRenderer extends EntityRenderer {
                     GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
                 }
 
+                Lighting.turnOn();
                 this.itemRenderer.renderItemInHand(var3.getItem());
+                Lighting.turnOff();
                 if (var12 != null && var12.getFrameCount() > 0) {
                     var12.tick();
                 }

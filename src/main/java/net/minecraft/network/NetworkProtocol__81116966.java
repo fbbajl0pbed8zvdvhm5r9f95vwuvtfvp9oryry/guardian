@@ -23,6 +23,7 @@ import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket__PositionAndAng
 import net.minecraft.network.packet.c2s.play.PlayerMovementActionC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerSpectateC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerUseC2SPacket;
+import net.minecraft.network.packet.c2s.play.ResourcePackC2SPacket;
 import net.minecraft.network.packet.c2s.play.SelectSlotC2SPacket;
 import net.minecraft.network.packet.c2s.play.SignUpdateC2SPacket;
 import net.minecraft.network.packet.s2c.play.AddEntityS2CPacket;
@@ -81,6 +82,7 @@ import net.minecraft.network.packet.s2c.play.PlayerRespawnS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerSleepS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerXpS2CPacket;
 import net.minecraft.network.packet.s2c.play.RemoveEntitiesS2CPacket;
+import net.minecraft.network.packet.s2c.play.ResourcePackS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardDisplayS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardObjectiveS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardScoreS2CPacket;
@@ -172,6 +174,7 @@ enum NetworkProtocol__81116966 {
         this.register(PacketFlow.CLIENTBOUND, TitlesS2CPacket.class);
         this.register(PacketFlow.CLIENTBOUND, CompressionThresholdS2CPacket.class);
         this.register(PacketFlow.CLIENTBOUND, TabListS2CPacket.class);
+        this.register(PacketFlow.CLIENTBOUND, ResourcePackS2CPacket.class);
         this.register(PacketFlow.SERVERBOUND, KeepAliveC2SPacket.class);
         this.register(PacketFlow.SERVERBOUND, ChatMessageC2SPacket.class);
         this.register(PacketFlow.SERVERBOUND, PlayerInteractEntityC2SPacket.class);
@@ -197,6 +200,7 @@ enum NetworkProtocol__81116966 {
         this.register(PacketFlow.SERVERBOUND, ClientStatusC2SPacket.class);
         this.register(PacketFlow.SERVERBOUND, CustomPayloadC2SPacket.class);
         this.register(PacketFlow.SERVERBOUND, PlayerSpectateC2SPacket.class);
+        this.register(PacketFlow.SERVERBOUND, ResourcePackC2SPacket.class);
     }
 }
 

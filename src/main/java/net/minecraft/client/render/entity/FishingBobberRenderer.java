@@ -50,40 +50,39 @@ public class FishingBobberRenderer extends EntityRenderer {
         if (var1.thrower != null) {
             float var21 = var1.thrower.getAttackAnimationProgress(var9);
             float var22 = MathHelper.sin(MathHelper.sqrt(var21) * (float) Math.PI);
-            double var23 = -0.5;
-            Vec3d var25 = new Vec3d(var23, 0.03, 0.8);
-            var25 = var25.rotateX(-(var1.thrower.lastPitch + (var1.thrower.pitch - var1.thrower.lastPitch) * var9) * (float) Math.PI / 180.0F);
-            var25 = var25.rotateY(-(var1.thrower.lastYaw + (var1.thrower.yaw - var1.thrower.lastYaw) * var9) * (float) Math.PI / 180.0F);
-            var25 = var25.rotateY(var22 * 0.5F);
-            var25 = var25.rotateX(-var22 * 0.7F);
-            double var26 = var1.thrower.lastX + (var1.thrower.x - var1.thrower.lastX) * var9 + var25.x;
-            double var28 = var1.thrower.lastY + (var1.thrower.y - var1.thrower.lastY) * var9 + var25.y;
-            double var30 = var1.thrower.lastZ + (var1.thrower.z - var1.thrower.lastZ) * var9 + var25.z;
-            double var32 = var1.thrower.getEyeHeight();
+            Vec3d var23 = new Vec3d(-0.4, 0.03, 0.4);
+            var23 = var23.rotateX(-(var1.thrower.lastPitch + (var1.thrower.pitch - var1.thrower.lastPitch) * var9) * (float) Math.PI / 180.0F);
+            var23 = var23.rotateY(-(var1.thrower.lastYaw + (var1.thrower.yaw - var1.thrower.lastYaw) * var9) * (float) Math.PI / 180.0F);
+            var23 = var23.rotateY(var22 * 0.5F);
+            var23 = var23.rotateX(-var22 * 0.7F);
+            double var24 = var1.thrower.lastX + (var1.thrower.x - var1.thrower.lastX) * var9 + var23.x;
+            double var26 = var1.thrower.lastY + (var1.thrower.y - var1.thrower.lastY) * var9 + var23.y;
+            double var28 = var1.thrower.lastZ + (var1.thrower.z - var1.thrower.lastZ) * var9 + var23.z;
+            double var30 = var1.thrower.getEyeHeight();
             if (this.dispatcher.options.perspective > 0 || var1.thrower != Minecraft.getInstance().player) {
-                float var34 = (var1.thrower.lastBodyYaw + (var1.thrower.bodyYaw - var1.thrower.lastBodyYaw) * var9) * (float) Math.PI / 180.0F;
-                double var35 = MathHelper.sin(var34);
-                double var37 = MathHelper.cos(var34);
-                var26 = var1.thrower.lastX + (var1.thrower.x - var1.thrower.lastX) * var9 - var37 * 0.35 - var35 * 0.85;
-                var28 = var1.thrower.lastY + var32 + (var1.thrower.y - var1.thrower.lastY) * var9 - 0.45;
-                var30 = var1.thrower.lastZ + (var1.thrower.z - var1.thrower.lastZ) * var9 - var35 * 0.35 + var37 * 0.85;
+                float var32 = (var1.thrower.lastBodyYaw + (var1.thrower.bodyYaw - var1.thrower.lastBodyYaw) * var9) * (float) Math.PI / 180.0F;
+                double var33 = MathHelper.sin(var32);
+                double var35 = MathHelper.cos(var32);
+                var24 = var1.thrower.lastX + (var1.thrower.x - var1.thrower.lastX) * var9 - var35 * 0.35 - var33 * 0.85;
+                var26 = var1.thrower.lastY + var30 + (var1.thrower.y - var1.thrower.lastY) * var9 - 0.45;
+                var28 = var1.thrower.lastZ + (var1.thrower.z - var1.thrower.lastZ) * var9 - var33 * 0.35 + var35 * 0.85;
             }
 
-            double var53 = var1.lastX + (var1.x - var1.lastX) * var9;
-            double var36 = var1.lastY + (var1.y - var1.lastY) * var9 + 0.25;
-            double var38 = var1.lastZ + (var1.z - var1.lastZ) * var9;
-            double var40 = (float)(var26 - var53);
-            double var42 = (float)(var28 - var36) + var32;
-            double var44 = (float)(var30 - var38);
+            double var51 = var1.lastX + (var1.x - var1.lastX) * var9;
+            double var34 = var1.lastY + (var1.y - var1.lastY) * var9 + 0.25;
+            double var36 = var1.lastZ + (var1.z - var1.lastZ) * var9;
+            double var38 = (float)(var24 - var51);
+            double var40 = (float)(var26 - var34) + var30;
+            double var42 = (float)(var28 - var36);
             GlStateManager.disableTexture();
             GlStateManager.disableLighting();
             var11.begin(3);
             var11.color(0);
-            byte var46 = 16;
+            byte var44 = 16;
 
-            for (int var47 = 0; var47 <= var46; var47++) {
-                float var48 = (float)var47 / var46;
-                var11.vertex(var2 + var40 * var48, var4 + var42 * (var48 * var48 + var48) * 0.5 + 0.25, var6 + var44 * var48);
+            for (int var45 = 0; var45 <= var44; var45++) {
+                float var46 = (float)var45 / var44;
+                var11.vertex(var2 + var38 * var46, var4 + var40 * (var46 * var46 + var46) * 0.5 + 0.25, var6 + var42 * var46);
             }
 
             var10.end();

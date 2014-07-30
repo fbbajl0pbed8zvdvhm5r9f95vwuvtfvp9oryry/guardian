@@ -45,7 +45,7 @@ public class AnvilBlock extends FallingBlock {
     @Override
     public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
         Direction var9 = var8.getHorizontalFacing().clockwiseY();
-        return super.getPlacementState(var1, var2, var3, var4, var5, var6, var7, var8).set(FACING, var9).set(DAMAGE, 0);
+        return super.getPlacementState(var1, var2, var3, var4, var5, var6, var7, var8).set(FACING, var9).set(DAMAGE, var7 >> 2);
     }
 
     @Override

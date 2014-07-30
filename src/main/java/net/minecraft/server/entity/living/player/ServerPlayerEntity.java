@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.mojang.authlib.GameProfile;
 import io.netty.buffer.Unpooled;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -69,6 +68,7 @@ import net.minecraft.network.packet.s2c.play.PlayerHealthS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerSleepS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerXpS2CPacket;
 import net.minecraft.network.packet.s2c.play.RemoveEntitiesS2CPacket;
+import net.minecraft.network.packet.s2c.play.ResourcePackS2CPacket;
 import net.minecraft.network.packet.s2c.play.SoundEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldChunkS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldChunksS2CPacket;
@@ -101,7 +101,6 @@ import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.village.trade.TradeOffers;
 import net.minecraft.world.village.trade.Trader;
 import net.minecraft.world.village.trade.TraderInventory;
-import org.apache.commons.io.Charsets;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -609,16 +608,9 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         TradeOffers var4 = var1.getOffers(this);
         if (var4 != null) {
             PacketByteBuf var5 = new PacketByteBuf(Unpooled.buffer());
-
-            try {
-                var5.writeInt(this.menuId);
-                var4.serialize(var5);
-                this.networkHandler.sendPacket(new CustomPayloadS2CPacket("MC|TrList", var5));
-            } catch (IOException var10) {
-                LOGGER.error("Couldn't send trade list", var10);
-            } finally {
-                var5.release();
-            }
+            var5.writeInt(this.menuId);
+            var4.serialize(var5);
+            this.networkHandler.sendPacket(new CustomPayloadS2CPacket("MC|TrList", var5));
         }
     }
 
@@ -639,7 +631,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public void openEditBookScreen(ItemStack var1) {
         Item var2 = var1.getItem();
         if (var2 == Items.WRITTEN_BOOK) {
-            this.networkHandler.sendPacket(new CustomPayloadS2CPacket("MC|BOpen", new byte[0]));
+            this.networkHandler.sendPacket(new CustomPayloadS2CPacket("MC|BOpen", new PacketByteBuf(Unpooled.buffer())));
         }
     }
 
@@ -882,8 +874,8 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         return this.chatVisibility;
     }
 
-    public void sendResourcePack(String var1) {
-        this.networkHandler.sendPacket(new CustomPayloadS2CPacket("MC|RPack", var1.getBytes(Charsets.UTF_8)));
+    public void sendResourcePack(String var1, String var2) {
+        this.networkHandler.sendPacket(new ResourcePackS2CPacket(var1, var2));
     }
 
     @Override

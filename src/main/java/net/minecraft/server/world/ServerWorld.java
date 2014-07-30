@@ -152,7 +152,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
         this.getWorldBorder().setSafeZone(this.data.getBorderSafeZone());
         this.getWorldBorder().setWarningDistance(this.data.getBorderWarningBlocks());
         this.getWorldBorder().setWarningTime(this.data.getBorderWarningTime());
-        if (this.data.getBorderSizeLerpTime() > 0) {
+        if (this.data.getBorderSizeLerpTime() > 0L) {
             this.getWorldBorder().setSize(this.data.getBorderSize(), this.data.getBorderSizeLerpTarget(), this.data.getBorderSizeLerpTime());
         } else {
             this.getWorldBorder().setSize(this.data.getBorderSize());
@@ -213,6 +213,11 @@ public class ServerWorld extends World implements BlockableEventLoop {
     public Biome__SpawnEntry pickSpawnEntry(MobCategory var1, BlockPos var2) {
         List var3 = this.getChunkSource().getSpawnEntries(var1, var2);
         return var3 != null && !var3.isEmpty() ? (Biome__SpawnEntry)WeightedPicker.pick(this.random, var3) : null;
+    }
+
+    public boolean isValidSpawnEntry(MobCategory var1, Biome__SpawnEntry var2, BlockPos var3) {
+        List var4 = this.getChunkSource().getSpawnEntries(var1, var3);
+        return var4 != null && !var4.isEmpty() ? var4.contains(var2) : false;
     }
 
     @Override

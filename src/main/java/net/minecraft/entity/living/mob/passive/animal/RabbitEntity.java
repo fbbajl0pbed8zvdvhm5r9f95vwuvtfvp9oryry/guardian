@@ -99,10 +99,7 @@ public class RabbitEntity extends TameableEntity {
             }
         } else {
             this.setSpeed(1.5 * var2.getSpeed());
-            String var3 = this.getJumpSound();
-            if (var3 != null) {
-                this.playSound(this.getJumpSound(), this.getSoundVolume(), ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) * 0.8F);
-            }
+            this.playSound(this.getJumpSound(), this.getSoundVolume(), ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) * 0.8F);
         }
 
         this.nextAction = var2;
@@ -245,10 +242,6 @@ public class RabbitEntity extends TameableEntity {
     }
 
     @Override
-    public void takeFallDamage(float var1, float var2) {
-    }
-
-    @Override
     public void writeCustomNbt(NbtCompound var1) {
         super.writeCustomNbt(var1);
         var1.putInt("RabbitType", this.getSkin());
@@ -262,24 +255,23 @@ public class RabbitEntity extends TameableEntity {
         this.ticksBeforeHungry = var1.getInt("MoreCarrotTicks");
     }
 
+    protected String getJumpSound() {
+        return "mob.rabbit.hop";
+    }
+
     @Override
     protected String getAmbientSound() {
-        return null;
+        return "mob.rabbit.idle";
     }
 
     @Override
     protected String getHurtSound() {
-        return null;
+        return "mob.rabbit.hurt";
     }
 
     @Override
     protected String getDeathSound() {
-        return null;
-    }
-
-    @Override
-    protected float getSoundVolume() {
-        return 0.4F;
+        return "mob.rabbit.death";
     }
 
     @Override
@@ -454,10 +446,6 @@ public class RabbitEntity extends TameableEntity {
 
     protected int getJumpDelay() {
         return this.action.getJumpDelay();
-    }
-
-    protected String getJumpSound() {
-        return "mob.rabbit.hop";
     }
 
     protected void onEatFromGarden() {

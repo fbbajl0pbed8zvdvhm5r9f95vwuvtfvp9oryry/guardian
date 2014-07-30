@@ -170,6 +170,10 @@ public class WolfEntity extends TameableEntity {
             this.lastShakeProgress = 0.0F;
             this.world.doEntityEvent(this, (byte)8);
         }
+
+        if (!this.world.isClient && this.getAttackTarget() == null && this.isAngry()) {
+            this.setAngry(false);
+        }
     }
 
     @Override
@@ -471,6 +475,11 @@ public class WolfEntity extends TameableEntity {
         } else {
             return false;
         }
+    }
+
+    @Override
+    public boolean isTameable() {
+        return !this.isAngry() && super.isTameable();
     }
 }
 

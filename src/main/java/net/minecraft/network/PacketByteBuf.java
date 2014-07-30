@@ -6,6 +6,8 @@ import io.netty.buffer.ByteBufAllocator;
 import io.netty.buffer.ByteBufInputStream;
 import io.netty.buffer.ByteBufOutputStream;
 import io.netty.buffer.ByteBufProcessor;
+import io.netty.handler.codec.DecoderException;
+import io.netty.handler.codec.EncoderException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -32,15 +34,13 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     public static int getVarIntSizeBytes(int var0) {
-        if ((var0 & -128) == 0) {
-            return 1;
-        } else if ((var0 & -16384) == 0) {
-            return 2;
-        } else if ((var0 & -2097152) == 0) {
-            return 3;
-        } else {
-            return (var0 & -268435456) == 0 ? 4 : 5;
+        for (int var1 = 1; var1 < 5; var1++) {
+            if ((var0 & -1 << var1 * 7) == 0) {
+                return var1;
+            }
         }
+
+        return 5;
     }
 
     public void writeByteArray(byte[] var1) {
@@ -52,13 +52,6 @@ public class PacketByteBuf extends ByteBuf {
         byte[] var1 = new byte[this.readVarInt()];
         this.readBytes(var1);
         return var1;
-    }
-
-    public byte[] getBytes() {
-        int var1 = this.writerIndex();
-        byte[] var2 = new byte[var1];
-        this.getBytes(0, var2);
-        return var2;
     }
 
     public BlockPos readBlockPos() {
@@ -101,6 +94,22 @@ public class PacketByteBuf extends ByteBuf {
         return var1;
     }
 
+    public long readVarLong() {
+        long var1 = 0L;
+        int var3 = 0;
+
+        byte var4;
+        do {
+            var4 = this.readByte();
+            var1 |= (long)(var4 & 127) << var3++ * 7;
+            if (var3 > 10) {
+                throw new RuntimeException("VarLong too big");
+            }
+        } while ((var4 & 128) == 128);
+
+        return var1;
+    }
+
     public void writeUuid(UUID var1) {
         this.writeLong(var1.getMostSignificantBits());
         this.writeLong(var1.getLeastSignificantBits());
@@ -119,11 +128,24 @@ public class PacketByteBuf extends ByteBuf {
         this.writeByte(var1);
     }
 
+    public void writeVarLong(long var1) {
+        while ((var1 & -128L) != 0L) {
+            this.writeByte((int)(var1 & 127L) | 128);
+            var1 >>>= 7;
+        }
+
+        this.writeByte((int)var1);
+    }
+
     public void writeNbtCompound(NbtCompound var1) {
         if (var1 == null) {
             this.writeByte(0);
         } else {
-            NbtIo.write(var1, new ByteBufOutputStream(this));
+            try {
+                NbtIo.write(var1, new ByteBufOutputStream(this));
+            } catch (IOException var3) {
+                throw new EncoderException(var3);
+            }
         }
     }
 
@@ -170,27 +192,28 @@ public class PacketByteBuf extends ByteBuf {
     public String readString(int var1) {
         int var2 = this.readVarInt();
         if (var2 > var1 * 4) {
-            throw new IOException("The received encoded string buffer length is longer than maximum allowed (" + var2 + " > " + var1 * 4 + ")");
+            throw new DecoderException("The received encoded string buffer length is longer than maximum allowed (" + var2 + " > " + var1 * 4 + ")");
         } else if (var2 < 0) {
-            throw new IOException("The received encoded string buffer length is less than zero! Weird string!");
+            throw new DecoderException("The received encoded string buffer length is less than zero! Weird string!");
         } else {
             String var3 = new String(this.readBytes(var2).array(), Charsets.UTF_8);
             if (var3.length() > var1) {
-                throw new IOException("The received string length is longer than maximum allowed (" + var2 + " > " + var1 + ")");
+                throw new DecoderException("The received string length is longer than maximum allowed (" + var2 + " > " + var1 + ")");
             } else {
                 return var3;
             }
         }
     }
 
-    public void writeString(String var1) {
+    public PacketByteBuf writeString(String var1) {
         byte[] var2 = var1.getBytes(Charsets.UTF_8);
         if (var2.length > 32767) {
-            throw new IOException("String too big (was " + var1.length() + " bytes encoded, max " + 32767 + ")");
+            throw new EncoderException("String too big (was " + var1.length() + " bytes encoded, max " + 32767 + ")");
         }
 
         this.writeVarInt(var2.length);
         this.writeBytes(var2);
+        return this;
     }
 
     @Override

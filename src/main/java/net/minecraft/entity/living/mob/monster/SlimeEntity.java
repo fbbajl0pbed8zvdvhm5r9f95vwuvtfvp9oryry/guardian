@@ -161,6 +161,14 @@ public class SlimeEntity extends MobEntity implements Monster {
                 float var4 = (var3 % 2 - 0.5F) * var1 / 4.0F;
                 float var5 = (var3 / 2 - 0.5F) * var1 / 4.0F;
                 SlimeEntity var6 = this.getInstance();
+                if (this.hasCustomName()) {
+                    var6.setCustomName(this.getCustomName());
+                }
+
+                if (this.isPersistent()) {
+                    var6.setPersistent();
+                }
+
                 var6.setSize(var1 / 2);
                 var6.setPositionAndAngles(this.x + var4, this.y + 0.5, this.z + var5, this.random.nextFloat() * 360.0F, 0.0F);
                 this.world.addEntity(var6);

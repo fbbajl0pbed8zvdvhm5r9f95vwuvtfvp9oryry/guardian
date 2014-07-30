@@ -17,9 +17,7 @@ public class EmptyMapItem extends NetworkSyncedItem {
         SavedMapData var6 = new SavedMapData(var5);
         var2.setSavedData(var5, var6);
         var6.scale = 0;
-        int var7 = 128 * (1 << var6.scale);
-        var6.centerX = (int)(Math.round(var3.x / var7) * var7);
-        var6.centerZ = (int)(Math.round(var3.z / var7) * var7);
+        var6.updateCenter(var3.x, var3.z, var6.scale);
         var6.dimension = (byte)var2.dimension.getId();
         var6.markDirty();
         var1.size--;

@@ -49,7 +49,7 @@ public class SpruceTreeFeature extends AbstractTreeFeature {
 
             Block var20 = var1.getBlockState(var3.down()).getBlock();
             if ((var20 == Blocks.GRASS || var20 == Blocks.DIRT || var20 == Blocks.FARMLAND) && var3.getY() < 256 - var4 - 1) {
-                this.setBlock(var1, var3.down(), Blocks.DIRT);
+                this.placeDirt(var1, var3.down());
                 int var22 = var2.nextInt(2);
                 int var23 = 1;
                 byte var24 = 0;

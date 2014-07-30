@@ -130,9 +130,10 @@ public class DoorBlock extends Block {
             return false;
         }
 
-        var1.setBlockState(var9, var10.next(OPEN), 2);
+        var3 = var10.next(OPEN);
+        var1.setBlockState(var9, var3, 2);
         var1.notifyRegionChanged(var9, var2);
-        var1.doEvent(var4, 1003, var2, 0);
+        var1.doEvent(var4, var3.get(OPEN) ? 1003 : 1006, var2, 0);
         return true;
     }
 
@@ -143,7 +144,7 @@ public class DoorBlock extends Block {
         if (var6.getBlock() == this && (Boolean)var6.get(OPEN) != var3) {
             var1.setBlockState(var5, var6.set(OPEN, var3), 2);
             var1.notifyRegionChanged(var5, var2);
-            var1.doEvent(null, 1003, var2, 0);
+            var1.doEvent(null, var3 ? 1003 : 1006, var2, 0);
         }
     }
 
@@ -185,7 +186,7 @@ public class DoorBlock extends Block {
                     if (var8 != (Boolean)var3.get(OPEN)) {
                         var1.setBlockState(var2, var3.set(OPEN, var8), 2);
                         var1.notifyRegionChanged(var2, var2);
-                        var1.doEvent(null, 1003, var2, 0);
+                        var1.doEvent(null, var8 ? 1003 : 1006, var2, 0);
                     }
                 }
             }

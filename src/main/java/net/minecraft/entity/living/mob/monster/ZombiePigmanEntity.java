@@ -40,6 +40,7 @@ public class ZombiePigmanEntity extends ZombieEntity {
     @Override
     protected void initMoveGoals() {
         this.targetSelector.addGoal(1, new ZombiePigmanEntity__RevengeGoal(this));
+        this.targetSelector.addGoal(2, new ZombiePigmanEntity__TargetPlayerGoal(this));
     }
 
     @Override

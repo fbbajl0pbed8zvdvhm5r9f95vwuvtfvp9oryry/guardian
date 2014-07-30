@@ -158,7 +158,7 @@ public class PistonBaseBlock extends Block {
 
                 if (!var10
                     && var9.getMaterial() != Material.AIR
-                    && canMoveBlock(var9, var1, var8, false)
+                    && canMoveBlock(var9, var1, var8, var6.getOpposite(), false)
                     && (var9.getPistonMoveBehavior() == 0 || var9 == Blocks.PISTON || var9 == Blocks.STICKY_PISTON)) {
                     this.move(var1, var2, var6, false);
                 }
@@ -246,7 +246,7 @@ public class PistonBaseBlock extends Block {
         return var2.getHorizontalFacing().getOpposite();
     }
 
-    public static boolean canMoveBlock(Block var0, World var1, BlockPos var2, boolean var3) {
+    public static boolean canMoveBlock(Block var0, World var1, BlockPos var2, Direction var3, boolean var4) {
         if (var0 == Blocks.OBSIDIAN) {
             return false;
         }
@@ -255,27 +255,35 @@ public class PistonBaseBlock extends Block {
             return false;
         }
 
-        if (var0 != Blocks.PISTON && var0 != Blocks.STICKY_PISTON) {
-            if (var0.getMiningTime(var1, var2) == -1.0F) {
-                return false;
-            }
+        if (var2.getY() >= 0 && (var3 != Direction.DOWN || var2.getY() != 0)) {
+            if (var2.getY() <= var1.getHeight() - 1 && (var3 != Direction.UP || var2.getY() != var1.getHeight() - 1)) {
+                if (var0 != Blocks.PISTON && var0 != Blocks.STICKY_PISTON) {
+                    if (var0.getMiningTime(var1, var2) == -1.0F) {
+                        return false;
+                    }
 
-            if (var0.getPistonMoveBehavior() == 2) {
-                return false;
-            }
+                    if (var0.getPistonMoveBehavior() == 2) {
+                        return false;
+                    }
 
-            if (var0.getPistonMoveBehavior() == 1) {
-                if (!var3) {
+                    if (var0.getPistonMoveBehavior() == 1) {
+                        if (!var4) {
+                            return false;
+                        }
+
+                        return true;
+                    }
+                } else if ((Boolean)var1.getBlockState(var2).get(EXTENDED)) {
                     return false;
                 }
 
-                return true;
+                return !(var0 instanceof BlockEntityProvider);
+            } else {
+                return false;
             }
-        } else if ((Boolean)var1.getBlockState(var2).get(EXTENDED)) {
+        } else {
             return false;
         }
-
-        return !(var0 instanceof BlockEntityProvider);
     }
 
     private boolean move(World var1, BlockPos var2, Direction var3, boolean var4) {

@@ -35,35 +35,40 @@ public class LayeredColorMaskTexture extends AbstractTexture {
         BufferedImage var2;
         try {
             BufferedImage var3 = TextureUtil.readImage(var1.getResource(this.baseLayerLocation).asStream());
-            var2 = new BufferedImage(var3.getWidth(), var3.getHeight(), var3.getType());
-            Graphics var4 = var2.getGraphics();
-            var4.drawImage(var3, 0, 0, null);
+            int var4 = var3.getType();
+            if (var4 == 0) {
+                var4 = 6;
+            }
 
-            for (int var5 = 0; var5 < this.layerMaskPaths.size() && var5 < this.layerColors.size(); var5++) {
-                String var6 = (String)this.layerMaskPaths.get(var5);
-                MapColor var7 = ((DyeColor)this.layerColors.get(var5)).getMapColor();
-                if (var6 != null) {
-                    InputStream var8 = var1.getResource(new Identifier(var6)).asStream();
-                    BufferedImage var9 = TextureUtil.readImage(var8);
-                    if (var9.getWidth() == var2.getWidth() && var9.getHeight() == var2.getHeight() && var9.getType() == 6) {
-                        for (int var10 = 0; var10 < var9.getHeight(); var10++) {
-                            for (int var11 = 0; var11 < var9.getWidth(); var11++) {
-                                int var12 = var9.getRGB(var11, var10);
-                                if ((var12 & 0xFF000000) != 0) {
-                                    int var13 = (var12 & 0xFF0000) << 8 & 0xFF000000;
-                                    int var14 = var3.getRGB(var11, var10);
-                                    int var15 = MathHelper.mulARGB(var14, var7.color) & 16777215;
-                                    var9.setRGB(var11, var10, var13 | var15);
+            var2 = new BufferedImage(var3.getWidth(), var3.getHeight(), var4);
+            Graphics var5 = var2.getGraphics();
+            var5.drawImage(var3, 0, 0, null);
+
+            for (int var6 = 0; var6 < this.layerMaskPaths.size() && var6 < this.layerColors.size(); var6++) {
+                String var7 = (String)this.layerMaskPaths.get(var6);
+                MapColor var8 = ((DyeColor)this.layerColors.get(var6)).getMapColor();
+                if (var7 != null) {
+                    InputStream var9 = var1.getResource(new Identifier(var7)).asStream();
+                    BufferedImage var10 = TextureUtil.readImage(var9);
+                    if (var10.getWidth() == var2.getWidth() && var10.getHeight() == var2.getHeight() && var10.getType() == 6) {
+                        for (int var11 = 0; var11 < var10.getHeight(); var11++) {
+                            for (int var12 = 0; var12 < var10.getWidth(); var12++) {
+                                int var13 = var10.getRGB(var12, var11);
+                                if ((var13 & 0xFF000000) != 0) {
+                                    int var14 = (var13 & 0xFF0000) << 8 & 0xFF000000;
+                                    int var15 = var3.getRGB(var12, var11);
+                                    int var16 = MathHelper.mulARGB(var15, var8.color) & 16777215;
+                                    var10.setRGB(var12, var11, var14 | var16);
                                 }
                             }
                         }
 
-                        var2.getGraphics().drawImage(var9, 0, 0, null);
+                        var2.getGraphics().drawImage(var10, 0, 0, null);
                     }
                 }
             }
-        } catch (IOException var16) {
-            LOGGER.error("Couldn't load layered image", var16);
+        } catch (IOException var17) {
+            LOGGER.error("Couldn't load layered image", var17);
             return;
         }
 

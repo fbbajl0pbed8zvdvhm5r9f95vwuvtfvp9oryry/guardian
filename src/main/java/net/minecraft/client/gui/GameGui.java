@@ -354,7 +354,7 @@ public class GameGui extends GuiElement {
     public void renderMainHandMessage(Window var1) {
         this.minecraft.profiler.push("toolHighlight");
         if (this.mainHandMessageTimer > 0 && this.itemInMainHand != null) {
-            String var2 = this.itemInMainHand.getHoverName();
+            String var2 = this.itemInMainHand.getDisplayName().getFormattedString();
             int var3 = (var1.getWidth() - this.getTextRenderer().getWidth(var2)) / 2;
             int var4 = var1.getHeight() - 59;
             if (!this.minecraft.interactionManager.hasStatusBars()) {

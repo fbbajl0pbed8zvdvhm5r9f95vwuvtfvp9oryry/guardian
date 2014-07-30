@@ -3,6 +3,7 @@ package net.minecraft.entity.projectile;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
@@ -31,9 +32,16 @@ public class SmallFireballEntity extends ProjectileEntity {
                     var1.entity.setOnFireFor(5);
                 }
             } else {
-                BlockPos var2 = var1.getPos().offset(var1.face);
-                if (this.world.isAir(var2)) {
-                    this.world.setBlockState(var2, Blocks.FIRE.defaultState());
+                boolean var2 = true;
+                if (this.shooter != null && this.shooter instanceof MobEntity) {
+                    var2 = this.world.getGameRules().getBoolean("mobGriefing");
+                }
+
+                if (var2) {
+                    BlockPos var3 = var1.getPos().offset(var1.face);
+                    if (this.world.isAir(var3)) {
+                        this.world.setBlockState(var3, Blocks.FIRE.defaultState());
+                    }
                 }
             }
 

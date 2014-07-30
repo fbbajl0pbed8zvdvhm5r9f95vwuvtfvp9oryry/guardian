@@ -87,16 +87,9 @@ public class VillagerScreen extends InventoryMenuScreen {
 
         if (var2) {
             ((TraderMenu)this.menu).setRecipeIndex(this.currentPage);
-            PacketByteBuf var10 = new PacketByteBuf(Unpooled.buffer());
-
-            try {
-                var10.writeInt(this.currentPage);
-                this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket("MC|TrSel", var10));
-            } catch (Exception var8) {
-                LOGGER.error("Couldn't send trade info", var8);
-            } finally {
-                var10.release();
-            }
+            PacketByteBuf var4 = new PacketByteBuf(Unpooled.buffer());
+            var4.writeInt(this.currentPage);
+            this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket("MC|TrSel", var4));
         }
     }
 

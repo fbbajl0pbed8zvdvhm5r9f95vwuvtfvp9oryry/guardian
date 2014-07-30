@@ -138,15 +138,15 @@ public class BookEditScreen extends Screen {
                 }
 
                 if (this.book.hasNbt()) {
-                    NbtCompound var11 = this.book.getNbt();
-                    var11.put("pages", this.pagesNbt);
+                    NbtCompound var6 = this.book.getNbt();
+                    var6.put("pages", this.pagesNbt);
                 } else {
                     this.book.addToNbt("pages", this.pagesNbt);
                 }
 
-                String var12 = "MC|BEdit";
+                String var7 = "MC|BEdit";
                 if (var1) {
-                    var12 = "MC|BSign";
+                    var7 = "MC|BSign";
                     this.book.addToNbt("author", new NbtString(this.reader.getName()));
                     this.book.addToNbt("title", new NbtString(this.title.trim()));
 
@@ -160,16 +160,9 @@ public class BookEditScreen extends Screen {
                     this.book.setItem(Items.WRITTEN_BOOK);
                 }
 
-                PacketByteBuf var13 = new PacketByteBuf(Unpooled.buffer());
-
-                try {
-                    new PacketByteBuf(var13).writeItem(this.book);
-                    this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket(var12, var13));
-                } catch (Exception var9) {
-                    LOGGER.error("Couldn't send book info", var9);
-                } finally {
-                    var13.release();
-                }
+                PacketByteBuf var8 = new PacketByteBuf(Unpooled.buffer());
+                var8.writeItem(this.book);
+                this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket(var7, var8));
             }
         }
     }

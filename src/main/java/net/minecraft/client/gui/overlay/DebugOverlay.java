@@ -18,12 +18,14 @@ import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.Window;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.Entity;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.Formatting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.HitResult__Type;
 import net.minecraft.world.LightType;
+import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.WorldGeneratorType;
 import org.lwjgl.opengl.Display;
@@ -88,7 +90,7 @@ public class DebugOverlay extends GuiElement {
         BlockPos var1 = new BlockPos(this.minecraft.getCamera().x, this.minecraft.getCamera().getShape().minY, this.minecraft.getCamera().z);
         if (this.showReducedInfo()) {
             return Lists.newArrayList(
-                "Minecraft 14w30c - " + this.minecraft.fpsDebugInfo,
+                "Minecraft 14w31a - " + this.minecraft.fpsDebugInfo,
                 this.minecraft.worldRenderer.getChunkDebugInfo(),
                 "P: " + this.minecraft.particleManager.getDebugInfo() + ". T: " + this.minecraft.world.getDebugInfo(),
                 this.minecraft.world.getChunkSourceDebugInfo(),
@@ -115,7 +117,7 @@ public class DebugOverlay extends GuiElement {
         }
 
         ArrayList var5 = Lists.newArrayList(
-            "Minecraft 14w30c (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+            "Minecraft 14w31a (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
             this.minecraft.fpsDebugInfo,
             this.minecraft.worldRenderer.getChunkDebugInfo(),
             this.minecraft.worldRenderer.getEntityDebugInfo(),
@@ -135,11 +137,15 @@ public class DebugOverlay extends GuiElement {
             var5.add(
                 "Light: " + var6.getLight(var1, 0) + " (" + var6.getLight(LightType.SKY, var1) + " sky, " + var6.getLight(LightType.BLOCK, var1) + " block)"
             );
-            var5.add(
-                String.format(
-                    "Local Difficulty: %.2f (Day %d)", this.minecraft.world.getLocalDifficulty(var1).get(), this.minecraft.world.getTimeOfDay() / 24000L
-                )
-            );
+            LocalDifficulty var7 = this.minecraft.world.getLocalDifficulty(var1);
+            if (this.minecraft.isIntegratedServerRunning() && this.minecraft.getServer() != null) {
+                ServerPlayerEntity var8 = this.minecraft.getServer().getPlayerManager().get(this.minecraft.player.getUuid());
+                if (var8 != null) {
+                    var7 = var8.world.getLocalDifficulty(new BlockPos(var8));
+                }
+            }
+
+            var5.add(String.format("Local Difficulty: %.2f (Day %d)", var7.get(), this.minecraft.world.getTimeOfDay() / 24000L));
         }
 
         if (this.minecraft.gameRenderer != null && this.minecraft.gameRenderer.hasShader()) {
@@ -149,8 +155,8 @@ public class DebugOverlay extends GuiElement {
         if (this.minecraft.crosshairTarget != null
             && this.minecraft.crosshairTarget.type == HitResult__Type.BLOCK
             && this.minecraft.crosshairTarget.getPos() != null) {
-            BlockPos var7 = this.minecraft.crosshairTarget.getPos();
-            var5.add(String.format("Looking at: %d %d %d", var7.getX(), var7.getY(), var7.getZ()));
+            BlockPos var9 = this.minecraft.crosshairTarget.getPos();
+            var5.add(String.format("Looking at: %d %d %d", var9.getX(), var9.getY(), var9.getZ()));
         }
 
         return var5;

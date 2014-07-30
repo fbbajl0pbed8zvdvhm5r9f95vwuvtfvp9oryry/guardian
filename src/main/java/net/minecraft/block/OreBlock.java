@@ -73,6 +73,11 @@ public class OreBlock extends Block {
     }
 
     @Override
+    public int getPickItemMetadata(World var1, BlockPos var2) {
+        return 0;
+    }
+
+    @Override
     public int getDropItemMetadata(BlockState var1) {
         return this == Blocks.LAPIS_ORE ? DyeColor.BLUE.getMetadata() : 0;
     }

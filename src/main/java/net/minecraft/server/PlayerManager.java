@@ -1,10 +1,10 @@
 package net.minecraft.server;
 
-import com.google.common.base.Charsets;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.mojang.authlib.GameProfile;
+import io.netty.buffer.Unpooled;
 import java.io.File;
 import java.net.SocketAddress;
 import java.text.SimpleDateFormat;
@@ -21,6 +21,7 @@ import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.Connection;
+import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.ChatMessageS2CPacket;
 import net.minecraft.network.packet.s2c.play.CustomPayloadS2CPacket;
@@ -123,7 +124,7 @@ public abstract class PlayerManager {
                 var9.getGameRules().getBoolean("reducedDebugInfo")
             )
         );
-        var12.sendPacket(new CustomPayloadS2CPacket("MC|Brand", this.getServer().getServerModName().getBytes(Charsets.UTF_8)));
+        var12.sendPacket(new CustomPayloadS2CPacket("MC|Brand", new PacketByteBuf(Unpooled.buffer()).writeString(this.getServer().getServerModName())));
         var12.sendPacket(new DifficultyS2CPacket(var10.getDifficulty(), var10.isDifficultyLocked()));
         var12.sendPacket(new SpawnPointS2CPacket(var11));
         var12.sendPacket(new PlayerAbilitiesS2CPacket(var2.abilities));
@@ -145,7 +146,7 @@ public abstract class PlayerManager {
         var12.teleport(var2.x, var2.y, var2.z, var2.yaw, var2.pitch);
         this.sendWorldInfo(var2, var9);
         if (this.server.getResourcePackUrl().length() > 0) {
-            var2.sendResourcePack(this.server.getResourcePackUrl());
+            var2.sendResourcePack(this.server.getResourcePackUrl(), this.server.getResourcePackHash());
         }
 
         for (StatusEffectInstance var15 : var2.getStatusEffects()) {

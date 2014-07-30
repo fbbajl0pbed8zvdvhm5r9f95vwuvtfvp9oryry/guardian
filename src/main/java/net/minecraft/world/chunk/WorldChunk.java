@@ -15,6 +15,7 @@ import net.minecraft.block.entity.BlockEntityProvider;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.util.TypeInstanceMultiMap;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -47,7 +48,7 @@ public class WorldChunk {
     public final int chunkZ;
     private boolean recheckGaps;
     private final Map blockEntities = Maps.newHashMap();
-    private final EntityList[] entities;
+    private final TypeInstanceMultiMap[] entities;
     private boolean terrainPopulated;
     private boolean lightPopulated;
     private boolean hasTicked;
@@ -59,14 +60,14 @@ public class WorldChunk {
     private int nextBorderLightCheck = 4096;
 
     public WorldChunk(World var1, int var2, int var3) {
-        this.entities = new EntityList[16];
+        this.entities = new TypeInstanceMultiMap[16];
         this.world = var1;
         this.chunkX = var2;
         this.chunkZ = var3;
         this.heightMap = new int[256];
 
         for (int var4 = 0; var4 < this.entities.length; var4++) {
-            this.entities[var4] = new EntityList();
+            this.entities[var4] = new TypeInstanceMultiMap(Entity.class);
         }
 
         Arrays.fill(this.precipitationHeight, -999);
@@ -571,8 +572,7 @@ public class WorldChunk {
         int var2 = MathHelper.floor(var1.x / 16.0);
         int var3 = MathHelper.floor(var1.z / 16.0);
         if (var2 != this.chunkX || var3 != this.chunkZ) {
-            LOGGER.warn("Wrong location! (" + var2 + ", " + var3 + ") should be (" + this.chunkX + ", " + this.chunkZ + "), " + var1);
-            Thread.dumpStack();
+            LOGGER.warn("Wrong location! (" + var2 + ", " + var3 + ") should be (" + this.chunkX + ", " + this.chunkZ + "), " + var1, new Object[]{var1});
             var1.remove();
         }
 
@@ -1119,7 +1119,7 @@ public class WorldChunk {
         return this.blockEntities;
     }
 
-    public EntityList[] getEntities() {
+    public TypeInstanceMultiMap[] getEntities() {
         return this.entities;
     }
 

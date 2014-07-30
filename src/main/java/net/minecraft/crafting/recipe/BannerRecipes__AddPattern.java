@@ -134,7 +134,7 @@ class BannerRecipes__AddPattern implements Recipe {
                     if (!var7) {
                         var6 = false;
                     }
-                } else {
+                } else if (var1.getSize() == var5.getPatterns().length * var5.getPatterns()[0].length()) {
                     int var12 = -1;
 
                     for (int var13 = 0; var13 < var1.getSize() && var6; var13++) {
@@ -163,6 +163,8 @@ class BannerRecipes__AddPattern implements Recipe {
                             break;
                         }
                     }
+                } else {
+                    var6 = false;
                 }
 
                 if (var6) {

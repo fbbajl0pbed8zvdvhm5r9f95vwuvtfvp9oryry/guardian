@@ -39,7 +39,7 @@ public class WorldData {
     private double borderCenterX = 0.0;
     private double borderCenterZ = 0.0;
     private double borderSize = 6.0E7;
-    private int borderSizeLerpTime = 0;
+    private long borderSizeLerpTime = 0L;
     private double borderSizeLerpTarget = 0.0;
     private double borderSafeZone = 5.0;
     private double borderDamagePerBlock = 0.2;
@@ -140,7 +140,7 @@ public class WorldData {
         }
 
         if (var1.contains("BorderSizeLerpTime", 99)) {
-            this.borderSizeLerpTime = var1.getInt("BorderSizeLerpTime");
+            this.borderSizeLerpTime = var1.getLong("BorderSizeLerpTime");
         }
 
         if (var1.contains("BorderSizeLerpTarget", 99)) {
@@ -258,7 +258,7 @@ public class WorldData {
         var1.putDouble("BorderCenterX", this.borderCenterX);
         var1.putDouble("BorderCenterZ", this.borderCenterZ);
         var1.putDouble("BorderSize", this.borderSize);
-        var1.putInt("BorderSizeLerpTime", this.borderSizeLerpTime);
+        var1.putLong("BorderSizeLerpTime", this.borderSizeLerpTime);
         var1.putDouble("BorderSafeZone", this.borderSafeZone);
         var1.putDouble("BorderDamagePerBlock", this.borderDamagePerBlock);
         var1.putDouble("BorderSizeLerpTarget", this.borderSizeLerpTarget);
@@ -466,11 +466,11 @@ public class WorldData {
         this.borderSize = var1;
     }
 
-    public int getBorderSizeLerpTime() {
+    public long getBorderSizeLerpTime() {
         return this.borderSizeLerpTime;
     }
 
-    public void setBorderSizeLerpTime(int var1) {
+    public void setBorderSizeLerpTime(long var1) {
         this.borderSizeLerpTime = var1;
     }
 

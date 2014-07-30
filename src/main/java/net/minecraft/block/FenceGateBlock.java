@@ -96,17 +96,19 @@ public class FenceGateBlock extends HorizontalFacingBlock {
     @Override
     public boolean use(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
         if ((Boolean)var3.get(OPEN)) {
-            var1.setBlockState(var2, var3.set(OPEN, false), 2);
+            var3 = var3.set(OPEN, false);
+            var1.setBlockState(var2, var3, 2);
         } else {
             Direction var9 = Direction.byRotation(var4.yaw);
             if (var3.get(FACING) == var9.getOpposite()) {
                 var3 = var3.set(FACING, var9);
             }
 
-            var1.setBlockState(var2, var3.set(OPEN, true), 2);
+            var3 = var3.set(OPEN, true);
+            var1.setBlockState(var2, var3, 2);
         }
 
-        var1.doEvent(var4, 1003, var2, 0);
+        var1.doEvent(var4, var3.get(OPEN) ? 1003 : 1006, var2, 0);
         return true;
     }
 
@@ -120,7 +122,7 @@ public class FenceGateBlock extends HorizontalFacingBlock {
                     var1.doEvent(null, 1003, var2, 0);
                 } else if (!var5 && (Boolean)var3.get(OPEN) && (Boolean)var3.get(POWERED)) {
                     var1.setBlockState(var2, var3.set(OPEN, false).set(POWERED, false), 2);
-                    var1.doEvent(null, 1003, var2, 0);
+                    var1.doEvent(null, 1006, var2, 0);
                 } else if (var5 && (Boolean)var3.get(OPEN) && !(Boolean)var3.get(POWERED)) {
                     var1.setBlockState(var2, var3.set(POWERED, true), 2);
                 }

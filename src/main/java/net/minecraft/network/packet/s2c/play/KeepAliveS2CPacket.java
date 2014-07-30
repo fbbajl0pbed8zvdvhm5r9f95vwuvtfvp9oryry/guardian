@@ -22,12 +22,12 @@ public class KeepAliveS2CPacket implements Packet {
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.timeMillis = var1.readInt();
+        this.timeMillis = var1.readVarInt();
     }
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeInt(this.timeMillis);
+        var1.writeVarInt(this.timeMillis);
     }
 
     @Environment(EnvType.CLIENT)

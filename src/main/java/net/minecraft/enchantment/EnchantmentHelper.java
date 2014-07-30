@@ -137,10 +137,6 @@ public class EnchantmentHelper {
         return (PROTECTION_MODIFIER.protection + 1 >> 1) + RANDOM.nextInt((PROTECTION_MODIFIER.protection >> 1) + 1);
     }
 
-    public static float modifyDamage(LivingEntity var0, LivingEntity var1) {
-        return modifyDamage(var0.getDisplayItemInHand(), var1.getMobType());
-    }
-
     public static float modifyDamage(ItemStack var0, MobType var1) {
         DAMAGE_MODIFIER.damage = 0.0F;
         DAMAGE_MODIFIER.mobType = var1;
@@ -166,7 +162,7 @@ public class EnchantmentHelper {
         }
     }
 
-    public static int getKnockbackLevel(LivingEntity var0, LivingEntity var1) {
+    public static int getKnockbackLevel(LivingEntity var0) {
         return getLevel(Enchantment.KNOCKBACK.id, var0.getDisplayItemInHand());
     }
 

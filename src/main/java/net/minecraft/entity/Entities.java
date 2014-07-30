@@ -11,6 +11,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.LeadKnotEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
+import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.SnowGolemEntity;
@@ -45,6 +46,7 @@ import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.living.mob.water.SquidEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.projectile.EnderPearlEntity;
 import net.minecraft.entity.projectile.ExperienceBottleEntity;
@@ -195,6 +197,24 @@ public class Entities {
         }
 
         return var1;
+    }
+
+    public static boolean is(Entity var0, String var1) {
+        String var2 = getKey(var0);
+        if (var2 == null && var0 instanceof PlayerEntity) {
+            var2 = "Player";
+        } else if (var2 == null && var0 instanceof LightningBoltEntity) {
+            var2 = "LightningBolt";
+        }
+
+        return var1.equals(var2);
+    }
+
+    public static boolean isKey(String var0) {
+        List var1 = getKeys();
+        var1.add("Player");
+        var1.add("LightningBolt");
+        return var1.contains(var0);
     }
 
     static {

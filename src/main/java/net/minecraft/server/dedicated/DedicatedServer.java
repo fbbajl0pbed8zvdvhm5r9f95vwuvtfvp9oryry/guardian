@@ -8,6 +8,7 @@ import java.net.Proxy;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
+import java.util.concurrent.TimeUnit;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -53,7 +54,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         DedicatedServer__97965498 var1 = new DedicatedServer__97965498(this, "Server console handler");
         var1.setDaemon(true);
         var1.start();
-        LOGGER.info("Starting minecraft server version 14w30c");
+        LOGGER.info("Starting minecraft server version 14w31a");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -78,7 +79,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         this.setSpawnNpcs(this.properties.getBoolean("spawn-npcs", true));
         this.setPvpEnabled(this.properties.getBoolean("pvp", true));
         this.setFlightEnabled(this.properties.getBoolean("allow-flight", false));
-        this.setResourcePack(this.properties.getString("resource-pack", ""));
+        this.setResourcePack(this.properties.getString("resource-pack", ""), this.properties.getString("resource-pack-hash", ""));
         this.setMotd(this.properties.getString("motd", "A Minecraft Server"));
         this.setForceGameMode(this.properties.getBoolean("force-gamemode", false));
         this.setPlayerIdleTimeout(this.properties.getInt("player-idle-timeout", 0));
@@ -467,6 +468,10 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
             Thread.sleep(5000L);
         } catch (InterruptedException var2) {
         }
+    }
+
+    public long getMaxTickTime() {
+        return this.properties.getOrDefault("max-tick-time", TimeUnit.MINUTES.toMillis(1L));
     }
 }
 

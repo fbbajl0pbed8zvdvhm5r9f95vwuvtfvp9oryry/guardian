@@ -4,6 +4,8 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
 import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
@@ -40,8 +42,20 @@ public class EggEntity extends ThrownEntity {
             }
         }
 
-        for (int var5 = 0; var5 < 8; var5++) {
-            this.world.addParticle(ParticleType.SNOWBALL, this.x, this.y, this.z, 0.0, 0.0, 0.0);
+        double var5 = 0.08;
+
+        for (int var6 = 0; var6 < 8; var6++) {
+            this.world
+                .addParticle(
+                    ParticleType.ITEM_CRACK,
+                    this.x,
+                    this.y,
+                    this.z,
+                    (this.random.nextFloat() - 0.5) * 0.08,
+                    (this.random.nextFloat() - 0.5) * 0.08,
+                    (this.random.nextFloat() - 0.5) * 0.08,
+                    Item.getId(Items.EGG)
+                );
         }
 
         if (!this.world.isClient) {

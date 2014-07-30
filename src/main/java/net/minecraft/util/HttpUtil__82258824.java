@@ -12,20 +12,18 @@ import java.util.Map;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.resource.pack.ServerResourcePack;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 
 @Environment(EnvType.CLIENT)
 final class HttpUtil__82258824 implements Runnable {
-    HttpUtil__82258824(ProgressListener var1, String var2, Proxy var3, Map var4, File var5, ServerResourcePack var6, int var7) {
+    HttpUtil__82258824(ProgressListener var1, String var2, Proxy var3, Map var4, File var5, int var6) {
         this.progressListener = var1;
         this.url = var2;
         this.proxy = var3;
         this.hashMap = var4;
         this.resourcePackFile = var5;
-        this.resourcePack = var6;
-        this.maxFileSize = var7;
+        this.maxFileSize = var6;
     }
 
     @Override
@@ -33,7 +31,7 @@ final class HttpUtil__82258824 implements Runnable {
         InputStream var2 = null;
         DataOutputStream var3 = null;
         if (this.progressListener != null) {
-            this.progressListener.updateTitle("Downloading Texture Pack");
+            this.progressListener.updateTitle("Downloading Resource Pack");
             this.progressListener.progressStage("Making Request...");
         }
 
@@ -62,7 +60,6 @@ final class HttpUtil__82258824 implements Runnable {
                 if (this.resourcePackFile.exists()) {
                     long var18 = this.resourcePackFile.length();
                     if (var18 == var17) {
-                        this.resourcePack.apply(this.resourcePackFile);
                         if (this.progressListener != null) {
                             this.progressListener.setDone();
                         }
@@ -105,7 +102,6 @@ final class HttpUtil__82258824 implements Runnable {
                     var3.write(var4, 0, var19);
                 }
 
-                this.resourcePack.apply(this.resourcePackFile);
                 if (this.progressListener != null) {
                     this.progressListener.setDone();
                     return;

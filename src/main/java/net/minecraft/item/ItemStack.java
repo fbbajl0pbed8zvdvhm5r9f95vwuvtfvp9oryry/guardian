@@ -3,7 +3,6 @@ package net.minecraft.item;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Multimap;
-import java.io.Serializable;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
@@ -439,11 +438,7 @@ public final class ItemStack {
     @Environment(EnvType.CLIENT)
     public List getTooltip(PlayerEntity var1, boolean var2) {
         ArrayList var3 = Lists.newArrayList();
-        Serializable var4 = this.getHoverName();
-        if (this.hasCustomHoverName()) {
-            var4 = Formatting.ITALIC + var4 + Formatting.RESET;
-        }
-
+        String var4 = this.getDisplayName().getFormattedString();
         if (var2) {
             String var5 = "";
             if (var4.length() > 0) {
@@ -693,15 +688,20 @@ public final class ItemStack {
     }
 
     public Text getDisplayName() {
-        Text var1 = new LiteralText("[").append(this.getHoverName()).append("]");
-        if (this.item != null) {
-            NbtCompound var2 = new NbtCompound();
-            this.writeNbt(var2);
-            var1.getStyle().setHoverEvent(new HoverEvent(HoverEvent__Action.SHOW_ITEM, new LiteralText(var2.toString())));
-            var1.getStyle().setColor(this.getRarity().formatting);
+        LiteralText var1 = new LiteralText(this.getHoverName());
+        if (this.hasCustomHoverName()) {
+            var1.getStyle().setItalic(true);
         }
 
-        return var1;
+        Text var2 = new LiteralText("[").append(var1).append("]");
+        if (this.item != null) {
+            NbtCompound var3 = new NbtCompound();
+            this.writeNbt(var3);
+            var2.getStyle().setHoverEvent(new HoverEvent(HoverEvent__Action.SHOW_ITEM, new LiteralText(var3.toString())));
+            var2.getStyle().setColor(this.getRarity().formatting);
+        }
+
+        return var2;
     }
 
     public boolean hasMineBlockOverride(Block var1) {

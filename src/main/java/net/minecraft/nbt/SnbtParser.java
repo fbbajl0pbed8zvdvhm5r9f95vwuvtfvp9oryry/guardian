@@ -272,7 +272,7 @@ public class SnbtParser {
     }
 
     private static boolean isEscaped(String var0, int var1) {
-        return var1 > 0 && var0.charAt(var1 - 1) == '\\';
+        return var1 > 0 && var0.charAt(var1 - 1) == '\\' && !isEscaped(var0, var1 - 1);
     }
 }
 

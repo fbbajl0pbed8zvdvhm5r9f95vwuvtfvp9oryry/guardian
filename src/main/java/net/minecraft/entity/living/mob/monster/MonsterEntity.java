@@ -83,8 +83,8 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
         float var2 = (float)this.getAttribute(EntityAttributes.ATTACK_DAMAGE).get();
         int var3 = 0;
         if (var1 instanceof LivingEntity) {
-            var2 += EnchantmentHelper.modifyDamage(this, (LivingEntity)var1);
-            var3 += EnchantmentHelper.getKnockbackLevel(this, (LivingEntity)var1);
+            var2 += EnchantmentHelper.modifyDamage(this.getDisplayItemInHand(), ((LivingEntity)var1).getMobType());
+            var3 += EnchantmentHelper.getKnockbackLevel(this);
         }
 
         boolean var4 = var1.takeDamage(DamageSource.mob(this), var2);

@@ -48,7 +48,7 @@ public class PineTreeFeature extends AbstractTreeFeature {
 
             Block var17 = var1.getBlockState(var3.down()).getBlock();
             if ((var17 == Blocks.GRASS || var17 == Blocks.DIRT) && var3.getY() < 256 - var4 - 1) {
-                this.setBlock(var1, var3.down(), Blocks.DIRT);
+                this.placeDirt(var1, var3.down());
                 int var19 = 0;
 
                 for (int var20 = var3.getY() + var4; var20 >= var3.getY() + var5; var20--) {

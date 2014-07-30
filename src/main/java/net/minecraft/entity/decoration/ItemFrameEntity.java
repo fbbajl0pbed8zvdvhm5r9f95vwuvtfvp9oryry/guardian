@@ -44,7 +44,7 @@ public class ItemFrameEntity extends DecorationEntity {
             return false;
         }
 
-        if (this.getDisplayItem() != null) {
+        if (!var1.isExplosive() && this.getDisplayItem() != null) {
             if (!this.world.isClient) {
                 this.dropItemOrItemFrame(var1.getAttacker(), false);
                 this.setDisplayItem(null);
@@ -80,23 +80,25 @@ public class ItemFrameEntity extends DecorationEntity {
     }
 
     public void dropItemOrItemFrame(Entity var1, boolean var2) {
-        ItemStack var3 = this.getDisplayItem();
-        if (var1 instanceof PlayerEntity) {
-            PlayerEntity var4 = (PlayerEntity)var1;
-            if (var4.abilities.creativeMode) {
-                this.removeItem(var3);
-                return;
+        if (this.world.getGameRules().getBoolean("doTileDrops")) {
+            ItemStack var3 = this.getDisplayItem();
+            if (var1 instanceof PlayerEntity) {
+                PlayerEntity var4 = (PlayerEntity)var1;
+                if (var4.abilities.creativeMode) {
+                    this.removeItem(var3);
+                    return;
+                }
             }
-        }
 
-        if (var2) {
-            this.dropItem(new ItemStack(Items.ITEM_FRAME), 0.0F);
-        }
+            if (var2) {
+                this.dropItem(new ItemStack(Items.ITEM_FRAME), 0.0F);
+            }
 
-        if (var3 != null && this.random.nextFloat() < this.setDropChance) {
-            var3 = var3.copy();
-            this.removeItem(var3);
-            this.dropItem(var3, 0.0F);
+            if (var3 != null && this.random.nextFloat() < this.setDropChance) {
+                var3 = var3.copy();
+                this.removeItem(var3);
+                this.dropItem(var3, 0.0F);
+            }
         }
     }
 

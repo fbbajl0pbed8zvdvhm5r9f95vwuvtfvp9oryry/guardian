@@ -28,6 +28,8 @@ public class JukeboxBlock extends BlockWithBlockEntity {
     public boolean use(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
         if ((Boolean)var3.get(HAS_RECORD)) {
             this.removeRecord(var1, var2, var3);
+            var3 = var3.set(HAS_RECORD, false);
+            var1.setBlockState(var2, var3, 2);
             return true;
         } else {
             return false;
@@ -44,41 +46,32 @@ public class JukeboxBlock extends BlockWithBlockEntity {
         }
     }
 
-    public BlockState removeRecord(World var1, BlockPos var2, BlockState var3) {
-        if (var1.isClient) {
-            return var3;
+    private void removeRecord(World var1, BlockPos var2, BlockState var3) {
+        if (!var1.isClient) {
+            BlockEntity var4 = var1.getBlockEntity(var2);
+            if (var4 instanceof JukeboxBlock__JukeboxBlockEntity) {
+                JukeboxBlock__JukeboxBlockEntity var5 = (JukeboxBlock__JukeboxBlockEntity)var4;
+                ItemStack var6 = var5.getRecord();
+                if (var6 != null) {
+                    var1.doEvent(1005, var2, 0);
+                    var1.playRecordMusic(var2, null);
+                    var5.setRecord(null);
+                    float var7 = 0.7F;
+                    double var8 = var1.random.nextFloat() * var7 + (1.0F - var7) * 0.5;
+                    double var10 = var1.random.nextFloat() * var7 + (1.0F - var7) * 0.2 + 0.6;
+                    double var12 = var1.random.nextFloat() * var7 + (1.0F - var7) * 0.5;
+                    ItemStack var14 = var6.copy();
+                    ItemEntity var15 = new ItemEntity(var1, var2.getX() + var8, var2.getY() + var10, var2.getZ() + var12, var14);
+                    var15.setDefaultPickUpDelay();
+                    var1.addEntity(var15);
+                }
+            }
         }
-
-        BlockEntity var4 = var1.getBlockEntity(var2);
-        if (!(var4 instanceof JukeboxBlock__JukeboxBlockEntity)) {
-            return var3;
-        }
-
-        JukeboxBlock__JukeboxBlockEntity var5 = (JukeboxBlock__JukeboxBlockEntity)var4;
-        ItemStack var6 = var5.getRecord();
-        if (var6 == null) {
-            return var3;
-        }
-
-        var1.doEvent(1005, var2, 0);
-        var1.playRecordMusic(var2, null);
-        var5.setRecord(null);
-        var3 = var3.set(HAS_RECORD, false);
-        var1.setBlockState(var2, var3, 2);
-        float var7 = 0.7F;
-        double var8 = var1.random.nextFloat() * var7 + (1.0F - var7) * 0.5;
-        double var10 = var1.random.nextFloat() * var7 + (1.0F - var7) * 0.2 + 0.6;
-        double var12 = var1.random.nextFloat() * var7 + (1.0F - var7) * 0.5;
-        ItemStack var14 = var6.copy();
-        ItemEntity var15 = new ItemEntity(var1, var2.getX() + var8, var2.getY() + var10, var2.getZ() + var12, var14);
-        var15.setDefaultPickUpDelay();
-        var1.addEntity(var15);
-        return var3;
     }
 
     @Override
     public void onRemoved(World var1, BlockPos var2, BlockState var3) {
-        var3 = this.removeRecord(var1, var2, var3);
+        this.removeRecord(var1, var2, var3);
         super.onRemoved(var1, var2, var3);
     }
 

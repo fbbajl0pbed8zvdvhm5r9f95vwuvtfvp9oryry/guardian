@@ -1,11 +1,9 @@
 package net.minecraft.client.render.platform;
 
-import com.google.common.collect.Lists;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.lwjgl.opengl.GL11;
@@ -13,8 +11,6 @@ import org.lwjgl.util.glu.GLU;
 
 @Environment(EnvType.CLIENT)
 public class MemoryTracker {
-    private static final List LISTS = Lists.newArrayList();
-
     public static synchronized int getLists(int var0) {
         int var1 = GL11.glGenLists(var0);
         if (var1 == 0) {

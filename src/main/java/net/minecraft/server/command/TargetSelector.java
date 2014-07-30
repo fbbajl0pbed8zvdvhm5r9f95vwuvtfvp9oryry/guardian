@@ -13,12 +13,15 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.text.Formatting;
 import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -92,6 +95,13 @@ public class TargetSelector {
             String var23 = var18;
             String var24 = var19;
             String var25 = var17;
+            if (var17 != null && !Entities.isKey(var25)) {
+                TranslatableText var37 = new TranslatableText("commands.generic.entity.invalidType", var25);
+                var37.getStyle().setColor(Formatting.RED);
+                var0.sendMessage(var37);
+                return Collections.emptyList();
+            }
+
             ArrayList var26 = Lists.newArrayList();
             if (hasPosArg(var4)) {
                 var26.add(var0.getCommandSourceWorld());
@@ -137,29 +147,29 @@ public class TargetSelector {
                     }
 
                     if (var4.containsKey("rym") || var4.containsKey("ry")) {
-                        int var38 = wrapDegrees(parseInt(var4, "rym", 0));
-                        int var41 = wrapDegrees(parseInt(var4, "ry", 359));
-                        var30.add(new TargetSelector__81168456(var38, var41));
+                        int var39 = wrapDegrees(parseInt(var4, "rym", 0));
+                        int var42 = wrapDegrees(parseInt(var4, "ry", 359));
+                        var30.add(new TargetSelector__81168456(var39, var42));
                     }
 
                     if (var4.containsKey("rxm") || var4.containsKey("rx")) {
-                        int var39 = wrapDegrees(parseInt(var4, "rxm", 0));
-                        int var42 = wrapDegrees(parseInt(var4, "rx", 359));
-                        var30.add(new TargetSelector__72163334(var39, var42));
+                        int var40 = wrapDegrees(parseInt(var4, "rxm", 0));
+                        int var43 = wrapDegrees(parseInt(var4, "rx", 359));
+                        var30.add(new TargetSelector__72163334(var40, var43));
                     }
 
-                    Predicate var40 = Predicates.and(var30);
-                    Predicate var43 = Predicates.and(EntityFilter.ALIVE, var40);
+                    Predicate var41 = Predicates.and(var30);
+                    Predicate var44 = Predicates.and(EntityFilter.ALIVE, var41);
                     if (var6 != null) {
                         int var33 = var29.players.size();
                         int var34 = var29.entities.size();
                         if (var9 >= 0 || var10 >= 0 || var11 >= 0) {
-                            Box var44 = new Box(var6.getX(), var6.getY(), var6.getZ(), var6.getX() + var9 + 1, var6.getY() + var10 + 1, var6.getZ() + var11 + 1);
+                            Box var45 = new Box(var6.getX(), var6.getY(), var6.getZ(), var6.getX() + var9 + 1, var6.getY() + var10 + 1, var6.getZ() + var11 + 1);
                             if (!var5.equals("e") && var33 < var34 / 16) {
-                                TargetSelector__77021161 var36 = new TargetSelector__77021161(var44);
-                                var27.addAll(var29.getPlayers(var2, Predicates.and(var43, var36)));
+                                TargetSelector__77021161 var36 = new TargetSelector__77021161(var45);
+                                var27.addAll(var29.getPlayers(var2, Predicates.and(var44, var36)));
                             } else {
-                                var27.addAll(var29.getEntitiesOfType(var2, var44, var43));
+                                var27.addAll(var29.getEntitiesOfType(var2, var45, var44));
                             }
                         } else if (var8 >= 0) {
                             Box var35 = new Box(
@@ -171,23 +181,23 @@ public class TargetSelector {
                                 var6.getZ() + var8 + 1
                             );
                             if (!var5.equals("e") && var33 < var34 / 16) {
-                                var27.addAll(var29.getPlayers(var2, var43));
+                                var27.addAll(var29.getPlayers(var2, var44));
                             } else {
-                                var27.addAll(var29.getEntitiesOfType(var2, var35, var43));
+                                var27.addAll(var29.getEntitiesOfType(var2, var35, var44));
                             }
                         } else if (var5.equals("a")) {
-                            var27.addAll(var29.getPlayers(var2, var40));
+                            var27.addAll(var29.getPlayers(var2, var41));
                         } else if (!var5.equals("p") && !var5.equals("r")) {
-                            var27.addAll(var29.getEntities(var2, var43));
+                            var27.addAll(var29.getEntities(var2, var44));
                         } else {
-                            var27.addAll(var29.getPlayers(var2, var43));
+                            var27.addAll(var29.getPlayers(var2, var44));
                         }
                     } else if (var5.equals("a")) {
-                        var27.addAll(var29.getPlayers(var2, var40));
+                        var27.addAll(var29.getPlayers(var2, var41));
                     } else if (!var5.equals("p") && !var5.equals("r")) {
-                        var27.addAll(var29.getEntities(var2, var43));
+                        var27.addAll(var29.getEntities(var2, var44));
                     } else {
-                        var27.addAll(var29.getPlayers(var2, var43));
+                        var27.addAll(var29.getPlayers(var2, var44));
                     }
                 }
             }
@@ -200,9 +210,9 @@ public class TargetSelector {
                 Collections.sort(var27, new TargetSelector__83391232(var6));
             }
 
-            Entity var37 = var0.asEntity();
-            if (var37 != null && var2.isAssignableFrom(var37.getClass()) && var12 == 1 && var27.contains(var37) && !"r".equals(var17)) {
-                var27 = Lists.newArrayList(var37);
+            Entity var38 = var0.asEntity();
+            if (var38 != null && var2.isAssignableFrom(var38.getClass()) && var12 == 1 && var27.contains(var38) && !"r".equals(var17)) {
+                var27 = Lists.newArrayList(var38);
             }
 
             if (var12 != 0) {

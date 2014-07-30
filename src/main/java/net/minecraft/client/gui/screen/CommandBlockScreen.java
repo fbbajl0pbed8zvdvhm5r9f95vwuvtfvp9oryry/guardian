@@ -66,19 +66,11 @@ public class CommandBlockScreen extends Screen {
                 this.minecraft.openScreen(null);
             } else if (var1.id == 0) {
                 PacketByteBuf var2 = new PacketByteBuf(Unpooled.buffer());
-
-                try {
-                    var2.writeByte(this.executor.getType());
-                    this.executor.writeInfo(var2);
-                    var2.writeString(this.input.getText());
-                    var2.writeBoolean(this.executor.trackOutput());
-                    this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket("MC|AdvCdm", var2));
-                } catch (Exception var7) {
-                    LOGGER.error("Couldn't send command block info", var7);
-                } finally {
-                    var2.release();
-                }
-
+                var2.writeByte(this.executor.getType());
+                this.executor.writeInfo(var2);
+                var2.writeString(this.input.getText());
+                var2.writeBoolean(this.executor.trackOutput());
+                this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket("MC|AdvCdm", var2));
                 if (!this.executor.trackOutput()) {
                     this.executor.setLastOutput(null);
                 }

@@ -1,15 +1,15 @@
 package net.minecraft.server.integrated;
 
-import com.google.common.collect.Lists;
+import com.google.common.util.concurrent.Futures;
 import java.io.File;
 import java.io.IOException;
+import java.util.concurrent.FutureTask;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.encryption.EncryptionUtils;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.handler.CommandManager;
-import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.DemoServerWorld;
 import net.minecraft.server.world.ReadOnlyServerWorld;
 import net.minecraft.server.world.ServerWorld;
@@ -108,7 +108,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean init() {
-        LOGGER.info("Starting integrated minecraft server version 14w30c");
+        LOGGER.info("Starting integrated minecraft server version 14w31a");
         this.setOnlineMode(true);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
@@ -133,7 +133,17 @@ public class IntegratedServer extends MinecraftServer {
             this.saveWorlds(false);
         }
 
-        if (!this.paused) {
+        if (this.paused) {
+            synchronized (this.pendingEvents) {
+                while (!this.pendingEvents.isEmpty()) {
+                    try {
+                        ((FutureTask)this.pendingEvents.poll()).run();
+                    } catch (Throwable var8) {
+                        LOGGER.fatal(var8);
+                    }
+                }
+            }
+        } else {
             super.tick();
             if (this.minecraft.options.viewDistance != this.getPlayerManager().getChunkViewDistance()) {
                 LOGGER.info("Changing view distance to {}, from {}", this.minecraft.options.viewDistance, this.getPlayerManager().getChunkViewDistance());
@@ -141,12 +151,12 @@ public class IntegratedServer extends MinecraftServer {
             }
 
             if (this.minecraft.world != null) {
-                WorldData var2 = this.worlds[0].getData();
+                WorldData var10 = this.worlds[0].getData();
                 WorldData var3 = this.minecraft.world.getData();
-                if (!var2.isDifficultyLocked() && var3.getDifficulty() != var2.getDifficulty()) {
-                    LOGGER.info("Changing difficulty to {}, from {}", var3.getDifficulty(), var2.getDifficulty());
+                if (!var10.isDifficultyLocked() && var3.getDifficulty() != var10.getDifficulty()) {
+                    LOGGER.info("Changing difficulty to {}, from {}", var3.getDifficulty(), var10.getDifficulty());
                     this.setDifficulty(var3.getDifficulty());
-                } else if (var3.isDifficultyLocked() && !var2.isDifficultyLocked()) {
+                } else if (var3.isDifficultyLocked() && !var10.isDifficultyLocked()) {
                     LOGGER.info("Locking difficulty to {}", new Object[]{var3.getDifficulty()});
 
                     for (ServerWorld var7 : this.worlds) {
@@ -259,14 +269,11 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     public void stop() {
+        Futures.getUnchecked(this.executeTask(new IntegratedServer__25774920(this)));
         super.stop();
         if (this.pinger != null) {
             this.pinger.interrupt();
             this.pinger = null;
-        }
-
-        for (ServerPlayerEntity var3 : Lists.newArrayList(this.getPlayerManager().players)) {
-            this.getPlayerManager().remove(var3);
         }
     }
 

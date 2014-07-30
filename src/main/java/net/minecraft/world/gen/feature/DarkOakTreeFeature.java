@@ -49,10 +49,10 @@ public class DarkOakTreeFeature extends AbstractTreeFeature {
 
             Block var18 = var1.getBlockState(var3.down()).getBlock();
             if ((var18 == Blocks.GRASS || var18 == Blocks.DIRT) && var3.getY() < 256 - var4 - 1) {
-                this.setBlock(var1, var3.down(), Blocks.DIRT);
-                this.setBlock(var1, var3.add(1, -1, 0), Blocks.DIRT);
-                this.setBlock(var1, var3.add(1, -1, 1), Blocks.DIRT);
-                this.setBlock(var1, var3.add(0, -1, 1), Blocks.DIRT);
+                this.placeDirt(var1, var3.down());
+                this.placeDirt(var1, var3.add(1, -1, 0));
+                this.placeDirt(var1, var3.add(1, -1, 1));
+                this.placeDirt(var1, var3.add(0, -1, 1));
                 Direction var19 = Direction__Plane.HORIZONTAL.pick(var2);
                 int var20 = var4 - var2.nextInt(4);
                 int var21 = 2 - var2.nextInt(3);

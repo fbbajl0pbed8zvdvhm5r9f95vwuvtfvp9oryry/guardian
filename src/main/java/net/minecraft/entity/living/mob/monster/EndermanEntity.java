@@ -25,6 +25,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -80,7 +81,7 @@ public class EndermanEntity extends MonsterEntity {
     @Override
     public void readCustomNbt(NbtCompound var1) {
         super.readCustomNbt(var1);
-        BlockState var2 = Blocks.AIR.defaultState();
+        BlockState var2;
         if (var1.contains("carried", 8)) {
             var2 = Block.byKey(var1.getString("carried")).getStateFromMetadata(var1.getShort("carriedData") & 65535);
         } else {
@@ -276,7 +277,11 @@ public class EndermanEntity extends MonsterEntity {
             }
 
             if (var1 instanceof EntityDamageSource && var1.getAttacker() instanceof PlayerEntity) {
-                this.attackedByPlayer = true;
+                if (var1.getAttacker() instanceof ServerPlayerEntity && ((ServerPlayerEntity)var1.getAttacker()).interactionManager.isCreative()) {
+                    this.setAngry(false);
+                } else {
+                    this.attackedByPlayer = true;
+                }
             }
 
             if (var1 instanceof ProjectileDamageSource) {

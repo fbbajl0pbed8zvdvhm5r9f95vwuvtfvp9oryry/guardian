@@ -1,18 +1,12 @@
 package net.minecraft.util;
 
-import com.google.common.collect.Sets;
-import java.util.Set;
-
 public class Int2ObjectHashMap {
     private transient Int2ObjectHashMap__Node[] nodes;
     private transient int size;
     private int threshold;
-    private final float loadFactor;
-    private transient volatile int modCount;
-    private Set ids = Sets.newHashSet();
+    private final float loadFactor = 0.75F;
 
     public Int2ObjectHashMap() {
-        this.loadFactor = 0.75F;
         this.threshold = 12;
         this.nodes = new Int2ObjectHashMap__Node[16];
     }
@@ -55,7 +49,6 @@ public class Int2ObjectHashMap {
     }
 
     public void put(int var1, Object var2) {
-        this.ids.add(var1);
         int var3 = hash(var1);
         int var4 = index(var3, this.nodes.length);
 
@@ -66,7 +59,6 @@ public class Int2ObjectHashMap {
             }
         }
 
-        this.modCount++;
         this.insertNode(var3, var1, var2, var4);
     }
 
@@ -107,7 +99,6 @@ public class Int2ObjectHashMap {
     }
 
     public Object remove(int var1) {
-        this.ids.remove(var1);
         Int2ObjectHashMap__Node var2 = this.removeNode(var1);
         return var2 == null ? null : var2.value;
     }
@@ -121,7 +112,6 @@ public class Int2ObjectHashMap {
         while (var5 != null) {
             Int2ObjectHashMap__Node var6 = var5.next;
             if (var5.key == var1) {
-                this.modCount++;
                 this.size--;
                 if (var4 == var5) {
                     this.nodes[var3] = var6;
@@ -140,7 +130,6 @@ public class Int2ObjectHashMap {
     }
 
     public void clear() {
-        this.modCount++;
         Int2ObjectHashMap__Node[] var1 = this.nodes;
 
         for (int var2 = 0; var2 < var1.length; var2++) {
