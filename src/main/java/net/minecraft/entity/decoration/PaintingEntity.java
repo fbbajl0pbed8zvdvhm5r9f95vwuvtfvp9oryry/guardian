@@ -88,14 +88,16 @@ public class PaintingEntity extends DecorationEntity {
 
     @Override
     public void onAttack(Entity var1) {
-        if (var1 instanceof PlayerEntity) {
-            PlayerEntity var2 = (PlayerEntity)var1;
-            if (var2.abilities.creativeMode) {
-                return;
+        if (this.world.getGameRules().getBoolean("doTileDrops")) {
+            if (var1 instanceof PlayerEntity) {
+                PlayerEntity var2 = (PlayerEntity)var1;
+                if (var2.abilities.creativeMode) {
+                    return;
+                }
             }
-        }
 
-        this.dropItem(new ItemStack(Items.PAINTING), 0.0F);
+            this.dropItem(new ItemStack(Items.PAINTING), 0.0F);
+        }
     }
 
     @Override

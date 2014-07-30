@@ -145,11 +145,14 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
                     DoublePlantBlock__Variant var6 = (DoublePlantBlock__Variant)var5.get(VARIANT);
                     if (var6 != DoublePlantBlock__Variant.FERN && var6 != DoublePlantBlock__Variant.GRASS) {
                         var1.breakBlock(var2.down(), true);
-                    } else {
-                        if (!var1.isClient && var4.getItemInHand() != null && var4.getItemInHand().getItem() == Items.SHEARS) {
+                    } else if (!var1.isClient) {
+                        if (var4.getItemInHand() != null && var4.getItemInHand().getItem() == Items.SHEARS) {
                             this.onMinedByPlayer(var1, var2, var5, var4);
+                            var1.removeBlock(var2.down());
+                        } else {
+                            var1.breakBlock(var2.down(), true);
                         }
-
+                    } else {
                         var1.removeBlock(var2.down());
                     }
                 } else {
@@ -170,7 +173,8 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
         }
 
         var4.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)]);
-        this.dropItem(var1, var2, new ItemStack(Blocks.TALLGRASS, 2, var5.getId()));
+        int var6 = (var5 == DoublePlantBlock__Variant.GRASS ? TallPlantBlock__Type.GRASS : TallPlantBlock__Type.FERN).getId();
+        this.dropItem(var1, var2, new ItemStack(Blocks.TALLGRASS, 2, var6));
         return true;
     }
 

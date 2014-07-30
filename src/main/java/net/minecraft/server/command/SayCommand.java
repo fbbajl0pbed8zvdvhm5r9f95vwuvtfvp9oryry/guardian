@@ -27,7 +27,7 @@ public class SayCommand extends AbstractCommand {
     public void run(CommandSource var1, String[] var2) {
         if (var2.length > 0 && var2[0].length() > 0) {
             Text var3 = parseText(var1, var2, 0, true);
-            MinecraftServer.getInstance().getPlayerManager().sendSystemMessage(new TranslatableText("chat.type.announcement", var1.getName(), var3));
+            MinecraftServer.getInstance().getPlayerManager().sendSystemMessage(new TranslatableText("chat.type.announcement", var1.getDisplayName(), var3));
         } else {
             throw new IncorrectUsageException("commands.say.usage");
         }

@@ -884,7 +884,7 @@ public class Block {
         );
         register(49, "obsidian", new ObsidianBlock().setStrength(50.0F).setBlastResistance(2000.0F).setSounds(STONE_SOUNDS).setKey("obsidian"));
         register(50, "torch", new TorchBlock().setStrength(0.0F).setLight(0.9375F).setSounds(WOOD_SOUNDS).setKey("torch"));
-        register(51, "fire", new FireBlock().setStrength(0.0F).setLight(1.0F).setSounds(WOOD_SOUNDS).setKey("fire").disableStats());
+        register(51, "fire", new FireBlock().setStrength(0.0F).setLight(1.0F).setSounds(CLOTH_SOUNDS).setKey("fire").disableStats());
         register(52, "mob_spawner", new MobSpawnerBlock().setStrength(5.0F).setSounds(METAL_SOUNDS).setKey("mobSpawner").disableStats());
         register(53, "oak_stairs", new StairsBlock(var1.defaultState().set(PlanksBlock.VARIANT, PlanksBlock__Variant.OAK)).setKey("stairsWood"));
         register(54, "chest", new ChestBlock(0).setStrength(2.5F).setSounds(WOOD_SOUNDS).setKey("chest"));
@@ -1073,12 +1073,12 @@ public class Block {
         register(
             150, "powered_comparator", new ComparatorBlock(true).setStrength(0.0F).setLight(0.625F).setSounds(WOOD_SOUNDS).setKey("comparator").disableStats()
         );
-        register(151, "daylight_detector", new DaylightDetectorBlock().setStrength(0.2F).setSounds(WOOD_SOUNDS).setKey("daylightDetector"));
+        register(151, "daylight_detector", new DaylightDetectorBlock(false));
         register(
             152, "redstone_block", new RedstoneBlock(MapColor.LAVA).setStrength(5.0F).setBlastResistance(10.0F).setSounds(METAL_SOUNDS).setKey("blockRedstone")
         );
         register(153, "quartz_ore", new OreBlock().setStrength(3.0F).setBlastResistance(5.0F).setSounds(STONE_SOUNDS).setKey("netherquartz"));
-        register(154, "hopper", new HopperBlock().setStrength(3.0F).setBlastResistance(8.0F).setSounds(WOOD_SOUNDS).setKey("hopper"));
+        register(154, "hopper", new HopperBlock().setStrength(3.0F).setBlastResistance(8.0F).setSounds(METAL_SOUNDS).setKey("hopper"));
         Block var9 = new QuartzBlock().setSounds(STONE_SOUNDS).setStrength(0.8F).setKey("quartzBlock");
         register(155, "quartz_block", var9);
         register(156, "quartz_stairs", new StairsBlock(var9.defaultState().set(QuartzBlock.VARIANT, QuartzBlock__Variant.DEFAULT)).setKey("stairsQuartz"));
@@ -1120,6 +1120,7 @@ public class Block {
         register(175, "double_plant", new DoublePlantBlock());
         register(176, "standing_banner", new BannerBlock__Standing().setStrength(1.0F).setSounds(WOOD_SOUNDS).setKey("banner").disableStats());
         register(177, "wall_banner", new BannerBlock__Wall().setStrength(1.0F).setSounds(WOOD_SOUNDS).setKey("banner").disableStats());
+        register(178, "daylight_detector_inverted", new DaylightDetectorBlock(true));
         REGISTRY.validate();
 
         for (Block var11 : REGISTRY) {

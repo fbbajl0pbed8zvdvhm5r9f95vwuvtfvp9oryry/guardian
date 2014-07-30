@@ -1,9 +1,9 @@
 # Minecraft
 
-- Minecraft version: `14w30c`
-- Asset index: `https://piston-meta.mojang.com/v1/packages/32ff354a3be1c4dd83027111e6d79ee4d701d2c0/14w25a.json`
+- Minecraft version: `14w31a`
+- Asset index: `https://piston-meta.mojang.com/v1/packages/10a2a0e75b03cfb5a7196abbdf43b54f7fa61deb/14w31a.json`
 - Mapping type: `feather-gen1`
-- Mapping version: `14w30c+build.30`
+- Mapping version: `14w31a+build.31`
 - Decompiler: `org.vineflower:vineflower:1.13.0-a712f4c930`
 
 **DO NOT REDISTRIBUTE**

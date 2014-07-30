@@ -19,12 +19,14 @@ import org.apache.commons.lang3.ArrayUtils;
 @Environment(EnvType.CLIENT)
 class MultiplayerServerListPinger__3247465 implements ClientQueryPacketHandler {
     private boolean success;
+    private long statusReceivedTime;
 
     MultiplayerServerListPinger__3247465(MultiplayerServerListPinger var1, ServerListEntry var2, Connection var3) {
         this.pinger = var1;
         this.server = var2;
         this.connection = var3;
         this.success = false;
+        this.statusReceivedTime = 0L;
     }
 
     @Override
@@ -89,13 +91,14 @@ class MultiplayerServerListPinger__3247465 implements ClientQueryPacketHandler {
             this.server.setIcon(null);
         }
 
-        this.connection.send(new PingC2SPacket(Minecraft.getTime()));
+        this.statusReceivedTime = Minecraft.getTime();
+        this.connection.send(new PingC2SPacket(this.statusReceivedTime));
         this.success = true;
     }
 
     @Override
     public void handlePing(PingS2CPacket var1) {
-        long var2 = var1.getTime();
+        long var2 = this.statusReceivedTime;
         long var4 = Minecraft.getTime();
         this.server.ping = var4 - var2;
         this.connection.disconnect(new LiteralText("Finished"));

@@ -89,6 +89,16 @@ public class ServerProperties {
         }
     }
 
+    public long getOrDefault(String var1, long var2) {
+        try {
+            return Long.parseLong(this.getString(var1, "" + var2));
+        } catch (Exception var5) {
+            this.properties.setProperty(var1, "" + var2);
+            this.save();
+            return var2;
+        }
+    }
+
     public boolean getBoolean(String var1, boolean var2) {
         try {
             return Boolean.parseBoolean(this.getString(var1, "" + var2));

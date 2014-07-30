@@ -49,7 +49,7 @@ public class AcaciaTreeFeature extends AbstractTreeFeature {
 
             Block var20 = var1.getBlockState(var3.down()).getBlock();
             if ((var20 == Blocks.GRASS || var20 == Blocks.DIRT) && var3.getY() < 256 - var4 - 1) {
-                this.setBlock(var1, var3.down(), Blocks.DIRT);
+                this.placeDirt(var1, var3.down());
                 Direction var21 = Direction__Plane.HORIZONTAL.pick(var2);
                 int var22 = var4 - var2.nextInt(4) - 1;
                 int var23 = 3 - var2.nextInt(3);

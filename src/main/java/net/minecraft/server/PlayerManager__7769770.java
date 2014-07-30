@@ -16,7 +16,7 @@ class PlayerManager__7769770 implements WorldBorderListener {
     }
 
     @Override
-    public void onSizeChanged(WorldBorder var1, double var2, double var4, int var6) {
+    public void onSizeChanged(WorldBorder var1, double var2, double var4, long var6) {
         this.f_3276953.sendPacket(new WorldBorderS2CPacket(var1, WorldBorderS2CPacket__Type.LERP_SIZE));
     }
 

@@ -1,5 +1,9 @@
 package net.minecraft.util;
 
+import com.google.common.util.concurrent.ListenableFuture;
+import com.google.common.util.concurrent.ListeningExecutorService;
+import com.google.common.util.concurrent.MoreExecutors;
+import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import java.io.BufferedReader;
 import java.io.DataOutputStream;
 import java.io.File;
@@ -13,15 +17,18 @@ import java.net.URL;
 import java.net.URLEncoder;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.resource.pack.ServerResourcePack;
 import net.minecraft.server.MinecraftServer;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class HttpUtil {
+    public static final ListeningExecutorService DOWNLOAD_THREAD_FACTORY = MoreExecutors.listeningDecorator(
+        Executors.newCachedThreadPool(new ThreadFactoryBuilder().setDaemon(true).setNameFormat("Downloader %d").build())
+    );
     private static final AtomicInteger downloadThreadCounter = new AtomicInteger(0);
     private static final Logger LOGGER = LogManager.getLogger();
 
@@ -97,10 +104,8 @@ public class HttpUtil {
     }
 
     @Environment(EnvType.CLIENT)
-    public static void downloadServerResourcePack(File var0, String var1, ServerResourcePack var2, Map var3, int var4, ProgressListener var5, Proxy var6) {
-        Thread var7 = new Thread(new HttpUtil__1012733(var5, var1, var6, var3, var0, var2, var4), "File Downloader #" + downloadThreadCounter.incrementAndGet());
-        var7.setDaemon(true);
-        var7.start();
+    public static ListenableFuture downloadServerResourcePack(File var0, String var1, Map var2, int var3, ProgressListener var4, Proxy var5) {
+        return DOWNLOAD_THREAD_FACTORY.submit(new HttpUtil__1012733(var4, var1, var5, var2, var0, var3));
     }
 
     @Environment(EnvType.CLIENT)

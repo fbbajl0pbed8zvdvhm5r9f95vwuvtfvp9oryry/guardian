@@ -27,8 +27,6 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
-import net.minecraft.entity.ai.pathing.Path;
-import net.minecraft.entity.ai.pathing.PathFinder;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
@@ -2257,26 +2255,6 @@ public abstract class World implements WorldView {
         }
     }
 
-    public Path findPath(Entity var1, Entity var2, float var3, PathFinder var4) {
-        this.profiler.push("pathfind");
-        BlockPos var5 = new BlockPos(var1).up();
-        int var6 = (int)(var3 + 16.0F);
-        WorldRegion var7 = new WorldRegion(this, var5.add(-var6, -var6, -var6), var5.add(var6, var6, var6), 0);
-        Path var8 = var4.findPath(var7, var1, var2, var3);
-        this.profiler.pop();
-        return var8;
-    }
-
-    public Path findPath(Entity var1, BlockPos var2, float var3, PathFinder var4) {
-        this.profiler.push("pathfind");
-        BlockPos var5 = new BlockPos(var1);
-        int var6 = (int)(var3 + 8.0F);
-        WorldRegion var7 = new WorldRegion(this, var5.add(-var6, -var6, -var6), var5.add(var6, var6, var6), 0);
-        Path var8 = var4.findPath(var7, var1, var2, var3);
-        this.profiler.pop();
-        return var8;
-    }
-
     @Override
     public int getDirectSignal(BlockPos var1, Direction var2) {
         BlockState var3 = this.getBlockState(var1);
@@ -2726,6 +2704,14 @@ public abstract class World implements WorldView {
 
     public WorldBorder getWorldBorder() {
         return this.worldBorder;
+    }
+
+    public boolean isSpawnChunk(int var1, int var2) {
+        BlockPos var3 = this.getSpawnPoint();
+        int var4 = var1 * 16 + 8 - var3.getX();
+        int var5 = var2 * 16 + 8 - var3.getZ();
+        short var6 = 128;
+        return var4 >= -var6 && var4 <= var6 && var5 >= -var6 && var5 <= var6;
     }
 }
 

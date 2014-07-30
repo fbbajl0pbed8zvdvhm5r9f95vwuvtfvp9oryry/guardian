@@ -620,7 +620,7 @@ public class Item {
         register(411, "rabbit", new FoodItem(3, 0.3F, true).setKey("rabbitRaw"));
         register(412, "cooked_rabbit", new FoodItem(5, 0.6F, true).setKey("rabbitCooked"));
         register(413, "rabbit_stew", new StewItem(10).setKey("rabbitStew"));
-        register(414, "rabbit_foot", new Item().setKey("rabbitFoot").setPotionIngredient(PotionHelper.JUMP_BOOST).setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register(414, "rabbit_foot", new Item().setKey("rabbitFoot").setPotionIngredient(PotionHelper.JUMP_BOOST).setCreativeModeTab(CreativeModeTab.BREWING));
         register(415, "rabbit_hide", new Item().setKey("rabbitHide").setCreativeModeTab(CreativeModeTab.MATERIALS));
         register(417, "iron_horse_armor", new Item().setKey("horsearmormetal").setMaxStackSize(1).setCreativeModeTab(CreativeModeTab.MISC));
         register(418, "golden_horse_armor", new Item().setKey("horsearmorgold").setMaxStackSize(1).setCreativeModeTab(CreativeModeTab.MISC));

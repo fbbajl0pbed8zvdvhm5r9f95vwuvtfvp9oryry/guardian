@@ -35,7 +35,7 @@ public class PistonMoveStructureResolver {
         this.toMove.clear();
         this.toBreak.clear();
         Block var1 = this.world.getBlockState(this.startPos).getBlock();
-        if (!PistonBaseBlock.canMoveBlock(var1, this.world, this.startPos, false)) {
+        if (!PistonBaseBlock.canMoveBlock(var1, this.world, this.startPos, this.moveDir, false)) {
             if (var1.getPistonMoveBehavior() != 1) {
                 return false;
             }
@@ -64,7 +64,7 @@ public class PistonMoveStructureResolver {
             return true;
         }
 
-        if (!PistonBaseBlock.canMoveBlock(var2, this.world, var1, false)) {
+        if (!PistonBaseBlock.canMoveBlock(var2, this.world, var1, this.moveDir, false)) {
             return true;
         }
 
@@ -84,7 +84,9 @@ public class PistonMoveStructureResolver {
         while (var2 == Blocks.SLIME) {
             BlockPos var4 = var1.offset(this.moveDir.getOpposite(), var3);
             var2 = this.world.getBlockState(var4).getBlock();
-            if (var2.getMaterial() == Material.AIR || !PistonBaseBlock.canMoveBlock(var2, this.world, var4, false) || var4.equals(this.pistonPos)) {
+            if (var2.getMaterial() == Material.AIR || !PistonBaseBlock.canMoveBlock(var2, this.world, var4, this.moveDir, false) || var4.equals(this.pistonPos)
+                )
+             {
                 break;
             }
 
@@ -123,7 +125,7 @@ public class PistonMoveStructureResolver {
                 return true;
             }
 
-            if (!PistonBaseBlock.canMoveBlock(var2, this.world, var6, true) || var6.equals(this.pistonPos)) {
+            if (!PistonBaseBlock.canMoveBlock(var2, this.world, var6, this.moveDir, true) || var6.equals(this.pistonPos)) {
                 return false;
             }
 

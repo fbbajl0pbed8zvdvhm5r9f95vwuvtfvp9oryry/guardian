@@ -1,9 +1,8 @@
 package net.minecraft.client.network.handler;
 
-import com.google.common.base.Charsets;
 import com.google.common.collect.Maps;
+import com.google.common.util.concurrent.Futures;
 import com.mojang.authlib.GameProfile;
-import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import java.io.File;
 import java.io.IOException;
@@ -30,7 +29,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.entity.living.player.RemoteClientPlayerEntity;
 import net.minecraft.client.gui.screen.ChatScreen;
-import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.CreditsScreen;
 import net.minecraft.client.gui.screen.DemoScreen;
 import net.minecraft.client.gui.screen.DisconnectedScreen;
@@ -108,6 +106,8 @@ import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
 import net.minecraft.network.packet.c2s.play.InventoryMenuConfirmC2SPacket;
 import net.minecraft.network.packet.c2s.play.KeepAliveC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket__PositionAndAngles;
+import net.minecraft.network.packet.c2s.play.ResourcePackC2SPacket;
+import net.minecraft.network.packet.c2s.play.ResourcePackC2SPacket__Response;
 import net.minecraft.network.packet.s2c.play.AddEntityS2CPacket;
 import net.minecraft.network.packet.s2c.play.AddExperienceOrbS2CPacket;
 import net.minecraft.network.packet.s2c.play.AddGlobalEntityS2CPacket;
@@ -167,6 +167,7 @@ import net.minecraft.network.packet.s2c.play.PlayerRespawnS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerSleepS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerXpS2CPacket;
 import net.minecraft.network.packet.s2c.play.RemoveEntitiesS2CPacket;
+import net.minecraft.network.packet.s2c.play.ResourcePackS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardDisplayS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardObjectiveS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardScoreS2CPacket;
@@ -260,7 +261,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         this.minecraft.player.setReducedDebugInfo(var1.getReducedDebugInfo());
         this.minecraft.interactionManager.setGameMode(var1.getGameMode());
         this.minecraft.options.syncClientSettings();
-        this.connection.send(new CustomPayloadC2SPacket("MC|Brand", ClientBrandRetriever.getClientModName().getBytes(Charsets.UTF_8)));
+        this.connection.send(new CustomPayloadC2SPacket("MC|Brand", new PacketByteBuf(Unpooled.buffer()).writeString(ClientBrandRetriever.getClientModName())));
     }
 
     @Override
@@ -1277,17 +1278,45 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     }
 
     @Override
+    public void handleResourcePack(ResourcePackS2CPacket var1) {
+        String var2 = var1.getUrl();
+        String var3 = var1.getHash();
+        if (var2.startsWith("level://")) {
+            String var4 = var2.substring("level://".length());
+            File var5 = new File(this.minecraft.gameDir, "saves");
+            File var6 = new File(var5, var4);
+            if (var6.isFile()) {
+                this.connection.send(new ResourcePackC2SPacket(var3, ResourcePackC2SPacket__Response.ACCEPTED));
+                Futures.addCallback(this.minecraft.getResourcePacks().applyServerPack(var6), new ClientPlayNetworkHandler__2992278(this, var3));
+            } else {
+                this.connection.send(new ResourcePackC2SPacket(var3, ResourcePackC2SPacket__Response.FAILED_DOWNLOAD));
+            }
+        } else {
+            if (this.minecraft.getCurrentServerEntry() != null
+                && this.minecraft.getCurrentServerEntry().getResourcePackStatus() == ServerListEntry__ResourcePackStatus.ENABLED) {
+                this.connection.send(new ResourcePackC2SPacket(var3, ResourcePackC2SPacket__Response.ACCEPTED));
+                Futures.addCallback(this.minecraft.getResourcePacks().downloadServerPack(var2, var3), new ClientPlayNetworkHandler__6471106(this, var3));
+            } else if (this.minecraft.getCurrentServerEntry() != null
+                && this.minecraft.getCurrentServerEntry().getResourcePackStatus() != ServerListEntry__ResourcePackStatus.PROMPT) {
+                this.connection.send(new ResourcePackC2SPacket(var3, ResourcePackC2SPacket__Response.DECLINED));
+            } else {
+                this.minecraft.execute(new ClientPlayNetworkHandler__5500616(this, var3, var2));
+            }
+        }
+    }
+
+    @Override
     public void handleCustomPayload(CustomPayloadS2CPacket var1) {
         PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
         if ("MC|TrList".equals(var1.getChannel())) {
-            ByteBuf var2 = Unpooled.wrappedBuffer(var1.getData());
+            PacketByteBuf var2 = var1.getData();
 
             try {
                 int var3 = var2.readInt();
                 Screen var4 = this.minecraft.screen;
                 if (var4 != null && var4 instanceof VillagerScreen && var3 == this.minecraft.player.menu.networkId) {
                     Trader var5 = ((VillagerScreen)var4).getTrader();
-                    TradeOffers var6 = TradeOffers.deserialize(new PacketByteBuf(var2));
+                    TradeOffers var6 = TradeOffers.deserialize(var2);
                     var5.setOffers(var6);
                 }
             } catch (IOException var10) {
@@ -1296,39 +1325,11 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 var2.release();
             }
         } else if ("MC|Brand".equals(var1.getChannel())) {
-            this.minecraft.player.setServerBrand(new String(var1.getData(), Charsets.UTF_8));
+            this.minecraft.player.setServerBrand(var1.getData().readString(32767));
         } else if ("MC|BOpen".equals(var1.getChannel())) {
             ItemStack var12 = this.minecraft.player.getItemInHand();
             if (var12 != null && var12.getItem() == Items.WRITTEN_BOOK) {
                 this.minecraft.openScreen(new BookEditScreen(this.minecraft.player, var12, false));
-            }
-        } else if ("MC|RPack".equals(var1.getChannel())) {
-            String var13 = new String(var1.getData(), Charsets.UTF_8);
-            if (var13.startsWith("level://")) {
-                String var14 = var13.substring("level://".length());
-                File var15 = new File(this.minecraft.gameDir, "saves");
-                File var16 = new File(var15, var14);
-                if (var16.isFile()) {
-                    this.minecraft.getResourcePacks().applyServerPack(var16, false);
-                }
-
-                return;
-            }
-
-            if (this.minecraft.getCurrentServerEntry() != null
-                && this.minecraft.getCurrentServerEntry().getResourcePackStatus() == ServerListEntry__ResourcePackStatus.ENABLED) {
-                this.minecraft.getResourcePacks().downloadServerPack(var13);
-            } else if (this.minecraft.getCurrentServerEntry() == null
-                || this.minecraft.getCurrentServerEntry().getResourcePackStatus() == ServerListEntry__ResourcePackStatus.PROMPT) {
-                this.minecraft
-                    .openScreen(
-                        new ConfirmScreen(
-                            new ClientPlayNetworkHandler__7484650(this, var13),
-                            I18n.translate("multiplayer.texturePrompt.line1"),
-                            I18n.translate("multiplayer.texturePrompt.line2"),
-                            0
-                        )
-                    );
             }
         }
     }

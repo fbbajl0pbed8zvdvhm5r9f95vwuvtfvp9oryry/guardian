@@ -25,5 +25,11 @@ public abstract class AbstractTreeFeature extends Feature {
 
     public void placeSoil(World var1, Random var2, BlockPos var3) {
     }
+
+    protected void placeDirt(World var1, BlockPos var2) {
+        if (var1.getBlockState(var2).getBlock() != Blocks.DIRT) {
+            this.setBlockState(var1, var2, Blocks.DIRT.defaultState());
+        }
+    }
 }
 

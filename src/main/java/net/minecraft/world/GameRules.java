@@ -7,24 +7,24 @@ public class GameRules {
     private TreeMap values = new TreeMap();
 
     public GameRules() {
-        this.add("doFireTick", "true");
-        this.add("mobGriefing", "true");
-        this.add("keepInventory", "false");
-        this.add("doMobSpawning", "true");
-        this.add("doMobLoot", "true");
-        this.add("doTileDrops", "true");
-        this.add("commandBlockOutput", "true");
-        this.add("naturalRegeneration", "true");
-        this.add("doDaylightCycle", "true");
-        this.add("logAdminCommands", "true");
-        this.add("showDeathMessages", "true");
-        this.add("randomTickSpeed", "3");
-        this.add("sendCommandFeedback", "true");
-        this.add("reducedDebugInfo", "false");
+        this.add("doFireTick", "true", GameRules__Type.BOOLEAN_VALUE);
+        this.add("mobGriefing", "true", GameRules__Type.BOOLEAN_VALUE);
+        this.add("keepInventory", "false", GameRules__Type.BOOLEAN_VALUE);
+        this.add("doMobSpawning", "true", GameRules__Type.BOOLEAN_VALUE);
+        this.add("doMobLoot", "true", GameRules__Type.BOOLEAN_VALUE);
+        this.add("doTileDrops", "true", GameRules__Type.BOOLEAN_VALUE);
+        this.add("commandBlockOutput", "true", GameRules__Type.BOOLEAN_VALUE);
+        this.add("naturalRegeneration", "true", GameRules__Type.BOOLEAN_VALUE);
+        this.add("doDaylightCycle", "true", GameRules__Type.BOOLEAN_VALUE);
+        this.add("logAdminCommands", "true", GameRules__Type.BOOLEAN_VALUE);
+        this.add("showDeathMessages", "true", GameRules__Type.BOOLEAN_VALUE);
+        this.add("randomTickSpeed", "3", GameRules__Type.NUMERICAL_VALUE);
+        this.add("sendCommandFeedback", "true", GameRules__Type.BOOLEAN_VALUE);
+        this.add("reducedDebugInfo", "false", GameRules__Type.BOOLEAN_VALUE);
     }
 
-    public void add(String var1, String var2) {
-        this.values.put(var1, new GameRules__Value(var2));
+    public void add(String var1, String var2, GameRules__Type var3) {
+        this.values.put(var1, new GameRules__Value(var2, var3));
     }
 
     public void set(String var1, String var2) {
@@ -32,7 +32,7 @@ public class GameRules {
         if (var3 != null) {
             var3.set(var2);
         } else {
-            this.add(var1, var2);
+            this.add(var1, var2, GameRules__Type.ANY_VALUE);
         }
     }
 
@@ -76,6 +76,11 @@ public class GameRules {
 
     public boolean contains(String var1) {
         return this.values.containsKey(var1);
+    }
+
+    public boolean isType(String var1, GameRules__Type var2) {
+        GameRules__Value var3 = (GameRules__Value)this.values.get(var1);
+        return var3 != null && (var3.getType() == var2 || var2 == GameRules__Type.ANY_VALUE);
     }
 }
 

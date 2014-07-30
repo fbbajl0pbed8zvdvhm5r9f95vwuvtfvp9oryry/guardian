@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screen.inventory.menu;
 
+import io.netty.buffer.Unpooled;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -14,10 +15,10 @@ import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.menu.InventoryMenuListener;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
+import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
 import net.minecraft.resource.Identifier;
 import net.minecraft.world.World;
-import org.apache.commons.io.Charsets;
 import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
@@ -110,7 +111,7 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
         }
 
         this.menu.setItemName(var1);
-        this.minecraft.player.networkHandler.sendPacket(new CustomPayloadC2SPacket("MC|ItemName", var1.getBytes(Charsets.UTF_8)));
+        this.minecraft.player.networkHandler.sendPacket(new CustomPayloadC2SPacket("MC|ItemName", new PacketByteBuf(Unpooled.buffer()).writeString(var1)));
     }
 
     @Override

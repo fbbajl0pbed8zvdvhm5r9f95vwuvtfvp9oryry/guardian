@@ -265,7 +265,7 @@ public class GameOptions {
                 this.minecraft.getBlocksAtlas().setMaxMipLevel(this.mipmapLevels);
                 this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
                 this.minecraft.getBlocksAtlas().setFilter(false, this.mipmapLevels > 0);
-                this.minecraft.onApplyServerResourcePack();
+                this.minecraft.reloadResourcesAsync();
             }
         }
 

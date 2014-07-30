@@ -14,7 +14,7 @@ class ReadOnlyServerWorld__5821080 implements WorldBorderListener {
     }
 
     @Override
-    public void onSizeChanged(WorldBorder var1, double var2, double var4, int var6) {
+    public void onSizeChanged(WorldBorder var1, double var2, double var4, long var6) {
         this.f_8151583.getWorldBorder().setSize(var2, var4, var6);
     }
 

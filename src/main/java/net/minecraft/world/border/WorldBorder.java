@@ -126,8 +126,8 @@ public class WorldBorder {
         return this.size;
     }
 
-    public int getLerpTime() {
-        return this.getStatus() != BorderStatus.STATIONARY ? (int)(this.sizeChangeEnd - System.currentTimeMillis()) : 0;
+    public long getLerpTime() {
+        return this.getStatus() != BorderStatus.STATIONARY ? this.sizeChangeEnd - System.currentTimeMillis() : 0L;
     }
 
     public double getSizeLerpTarget() {
@@ -145,14 +145,14 @@ public class WorldBorder {
         }
     }
 
-    public void setSize(double var1, double var3, int var5) {
+    public void setSize(double var1, double var3, long var5) {
         this.size = var1;
         this.sizeLerpTarget = var3;
         this.sizeChangeStart = System.currentTimeMillis();
         this.sizeChangeEnd = this.sizeChangeStart + var5;
 
-        for (WorldBorderListener var7 : this.getListeners()) {
-            var7.onSizeChanged(this, var1, var3, var5);
+        for (WorldBorderListener var8 : this.getListeners()) {
+            var8.onSizeChanged(this, var1, var3, var5);
         }
     }
 

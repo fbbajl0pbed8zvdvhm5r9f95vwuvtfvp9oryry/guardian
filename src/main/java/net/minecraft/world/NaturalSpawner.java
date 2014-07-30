@@ -61,7 +61,7 @@ public final class NaturalSpawner {
                 int var42 = var1.getEntityCount(var41.getType());
                 int var43 = var41.getCap() * var5 / MOB_CAPACITY_CHUNK_AREA;
                 if (var42 <= var43) {
-                    label126:
+                    label129:
                     for (ChunkPos var15 : this.mobSpawningChunks) {
                         BlockPos var16 = getRandomPosInChunk(var1, var15.x, var15.z);
                         int var17 = var16.getX();
@@ -94,29 +94,31 @@ public final class NaturalSpawner {
                                             }
                                         }
 
-                                        MobEntity var33;
-                                        try {
-                                            var33 = (MobEntity)var27.type.getConstructor(World.class).newInstance(var1);
-                                        } catch (Exception var35) {
-                                            var35.printStackTrace();
-                                            return var36;
-                                        }
-
-                                        if (isValidSpawnPos(var33.getSpawnEnvironment(), var1, var30)) {
-                                            var33.setPositionAndAngles(var31, var24, var32, var1.random.nextFloat() * 360.0F, 0.0F);
-                                            if (var33.canSpawn() && var33.isUnobstructed()) {
-                                                var28 = var33.initialize(var1.getLocalDifficulty(new BlockPos(var33)), var28);
-                                                if (var33.isUnobstructed()) {
-                                                    var21++;
-                                                    var1.addEntity(var33);
-                                                }
-
-                                                if (var21 >= var33.getLimitPerChunk()) {
-                                                    continue label126;
-                                                }
+                                        if (var1.isValidSpawnEntry(var41, var27, var30)) {
+                                            MobEntity var33;
+                                            try {
+                                                var33 = (MobEntity)var27.type.getConstructor(World.class).newInstance(var1);
+                                            } catch (Exception var35) {
+                                                var35.printStackTrace();
+                                                return var36;
                                             }
 
-                                            var36 += var21;
+                                            if (isValidSpawnPos(var33.getSpawnEnvironment(), var1, var30)) {
+                                                var33.setPositionAndAngles(var31, var24, var32, var1.random.nextFloat() * 360.0F, 0.0F);
+                                                if (var33.canSpawn() && var33.isUnobstructed()) {
+                                                    var28 = var33.initialize(var1.getLocalDifficulty(new BlockPos(var33)), var28);
+                                                    if (var33.isUnobstructed()) {
+                                                        var21++;
+                                                        var1.addEntity(var33);
+                                                    }
+
+                                                    if (var21 >= var33.getLimitPerChunk()) {
+                                                        continue label129;
+                                                    }
+                                                }
+
+                                                var36 += var21;
+                                            }
                                         }
                                     }
                                 }
@@ -152,12 +154,13 @@ public final class NaturalSpawner {
         }
 
         BlockPos var4 = var2.down();
-        return !World.hasSolidTop(var1, var4)
-            ? false
-            : var1.getBlockState(var4).getBlock() != Blocks.BEDROCK
-                && !var3.isSolid()
-                && !var3.getMaterial().isLiquid()
-                && !var1.getBlockState(var2.up()).getBlock().isSolid();
+        if (!World.hasSolidTop(var1, var4)) {
+            return false;
+        }
+
+        Block var5 = var1.getBlockState(var4).getBlock();
+        boolean var6 = var5 != Blocks.BEDROCK && var5 != Blocks.BARRIER;
+        return var6 && !var3.isSolid() && !var3.getMaterial().isLiquid() && !var1.getBlockState(var2.up()).getBlock().isSolid();
     }
 
     public static void populateChunk(World var0, Biome var1, int var2, int var3, int var4, int var5, Random var6) {

@@ -60,10 +60,10 @@ public abstract class GiantTreeFeature extends AbstractTreeFeature {
         BlockPos var3 = var1.down();
         Block var4 = var2.getBlockState(var3).getBlock();
         if ((var4 == Blocks.GRASS || var4 == Blocks.DIRT) && var1.getY() >= 2) {
-            var2.setBlockState(var3, Blocks.DIRT.defaultState(), 2);
-            var2.setBlockState(var3.east(), Blocks.DIRT.defaultState(), 2);
-            var2.setBlockState(var3.south(), Blocks.DIRT.defaultState(), 2);
-            var2.setBlockState(var3.south().east(), Blocks.DIRT.defaultState(), 2);
+            this.placeDirt(var2, var3);
+            this.placeDirt(var2, var3.east());
+            this.placeDirt(var2, var3.south());
+            this.placeDirt(var2, var3.south().east());
             return true;
         } else {
             return false;

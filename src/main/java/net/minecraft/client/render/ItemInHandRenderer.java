@@ -84,7 +84,7 @@ public class ItemInHandRenderer {
     }
 
     private void setHandLightColor(ClientPlayerEntity var1) {
-        int var2 = this.minecraft.world.getLightColor(new BlockPos(var1), 0);
+        int var2 = this.minecraft.world.getLightColor(new BlockPos(var1.x, var1.y + var1.getEyeHeight(), var1.z), 0);
         float var3 = var2 & 65535;
         float var4 = var2 >> 16;
         GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var3, var4);

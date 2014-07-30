@@ -176,7 +176,6 @@ public class Stats {
         mergeBlockStats(var0, Blocks.POWERED_COMPARATOR, Blocks.COMPARATOR);
         mergeBlockStats(var0, Blocks.REDSTONE_TORCH, Blocks.UNLIT_REDSTONE_TORCH);
         mergeBlockStats(var0, Blocks.LIT_REDSTONE_LAMP, Blocks.REDSTONE_LAMP);
-        mergeBlockStats(var0, Blocks.RED_MUSHROOM, Blocks.BROWN_MUSHROOM);
         mergeBlockStats(var0, Blocks.DOUBLE_STONE_SLAB, Blocks.STONE_SLAB);
         mergeBlockStats(var0, Blocks.DOUBLE_WOODEN_SLAB, Blocks.WOODEN_SLAB);
         mergeBlockStats(var0, Blocks.GRASS, Blocks.DIRT);

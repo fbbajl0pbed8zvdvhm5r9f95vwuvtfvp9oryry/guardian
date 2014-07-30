@@ -768,6 +768,10 @@ public abstract class MobEntity extends LivingEntity {
         }
 
         if (this.leashed) {
+            if (!this.isAlive()) {
+                this.detachLeash(true, true);
+            }
+
             if (this.leashHolder == null || this.leashHolder.removed) {
                 this.detachLeash(true, true);
             }

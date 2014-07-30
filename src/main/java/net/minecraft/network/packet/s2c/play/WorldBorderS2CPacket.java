@@ -14,7 +14,7 @@ public class WorldBorderS2CPacket implements Packet {
     private double centerZ;
     private double sizeLerpTarget;
     private double lerpSize;
-    private int lerpTime;
+    private long lerpTime;
     private int warningTime;
     private int warningBlocks;
 
@@ -43,7 +43,7 @@ public class WorldBorderS2CPacket implements Packet {
             case LERP_SIZE:
                 this.lerpSize = var1.readDouble();
                 this.sizeLerpTarget = var1.readDouble();
-                this.lerpTime = var1.readVarInt();
+                this.lerpTime = var1.readVarLong();
                 break;
             case SET_CENTER:
                 this.centerX = var1.readDouble();
@@ -60,7 +60,7 @@ public class WorldBorderS2CPacket implements Packet {
                 this.centerZ = var1.readDouble();
                 this.lerpSize = var1.readDouble();
                 this.sizeLerpTarget = var1.readDouble();
-                this.lerpTime = var1.readVarInt();
+                this.lerpTime = var1.readVarLong();
                 this.maxSize = var1.readVarInt();
                 this.warningBlocks = var1.readVarInt();
                 this.warningTime = var1.readVarInt();
@@ -77,7 +77,7 @@ public class WorldBorderS2CPacket implements Packet {
             case LERP_SIZE:
                 var1.writeDouble(this.lerpSize);
                 var1.writeDouble(this.sizeLerpTarget);
-                var1.writeVarInt(this.lerpTime);
+                var1.writeVarLong(this.lerpTime);
                 break;
             case SET_CENTER:
                 var1.writeDouble(this.centerX);
@@ -94,7 +94,7 @@ public class WorldBorderS2CPacket implements Packet {
                 var1.writeDouble(this.centerZ);
                 var1.writeDouble(this.lerpSize);
                 var1.writeDouble(this.sizeLerpTarget);
-                var1.writeVarInt(this.lerpTime);
+                var1.writeVarLong(this.lerpTime);
                 var1.writeVarInt(this.maxSize);
                 var1.writeVarInt(this.warningBlocks);
                 var1.writeVarInt(this.warningTime);
@@ -125,7 +125,7 @@ public class WorldBorderS2CPacket implements Packet {
                 break;
             case INITIALIZE:
                 var1.setCenter(this.centerX, this.centerZ);
-                if (this.lerpTime > 0) {
+                if (this.lerpTime > 0L) {
                     var1.setSize(this.lerpSize, this.sizeLerpTarget, this.lerpTime);
                 } else {
                     var1.setSize(this.sizeLerpTarget);

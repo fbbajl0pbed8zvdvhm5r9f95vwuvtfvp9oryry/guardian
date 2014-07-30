@@ -32,7 +32,8 @@ public class ItemSpriteRenderer extends EntityRenderer {
         GlStateManager.translatef((float)var2, (float)var4, (float)var6);
         GlStateManager.enableRescaleNormal();
         GlStateManager.scalef(0.5F, 0.5F, 0.5F);
-        GlStateManager.rotatef(90.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotatef(-this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotatef(this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
         this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
         this.itemRenderer.renderItemInHand(new ItemStack(this.item, 1, this.sprite));
         GlStateManager.disableRescaleNormal();

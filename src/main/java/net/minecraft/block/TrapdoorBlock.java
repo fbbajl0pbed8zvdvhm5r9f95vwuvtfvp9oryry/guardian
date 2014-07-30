@@ -112,8 +112,9 @@ public class TrapdoorBlock extends Block {
             return true;
         }
 
-        var1.setBlockState(var2, var3.next(OPEN), 2);
-        var1.doEvent(var4, 1003, var2, 0);
+        var3 = var3.next(OPEN);
+        var1.setBlockState(var2, var3, 2);
+        var1.doEvent(var4, var3.get(OPEN) ? 1003 : 1006, var2, 0);
         return true;
     }
 
@@ -130,7 +131,7 @@ public class TrapdoorBlock extends Block {
                     boolean var7 = (Boolean)var3.get(OPEN);
                     if (var7 != var6) {
                         var1.setBlockState(var2, var3.set(OPEN, var6), 2);
-                        var1.doEvent(null, 1003, var2, 0);
+                        var1.doEvent(null, var6 ? 1003 : 1006, var2, 0);
                     }
                 }
             }

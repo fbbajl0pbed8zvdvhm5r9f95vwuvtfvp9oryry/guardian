@@ -17,49 +17,53 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.SERVER)
 public class ServerWatchdog implements Runnable {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final MinecraftServer server;
+    private final DedicatedServer server;
+    private final long maxTickTime;
 
-    public ServerWatchdog(MinecraftServer var1) {
+    public ServerWatchdog(DedicatedServer var1) {
         this.server = var1;
+        this.maxTickTime = var1.getMaxTickTime();
     }
 
     @Override
     public void run() {
         while (this.server.isRunning()) {
-            long var1 = MinecraftServer.getTimeMillis() - this.server.getNextTickTime();
-            if (var1 > 30000L) {
+            long var1 = this.server.getNextTickTime();
+            long var3 = MinecraftServer.getTimeMillis();
+            long var5 = var3 - var1;
+            if (var5 > this.maxTickTime) {
                 LOGGER.fatal(
                     "A single server tick took "
-                        + String.format("%.2f", (float)var1 / 1000.0F)
+                        + String.format("%.2f", (float)var5 / 1000.0F)
                         + " seconds (should be max "
                         + String.format("%.2f", 0.05F)
                         + ")"
                 );
                 LOGGER.fatal("Considering it to be crashed, server will forcibly shutdown.");
-                ThreadMXBean var3 = ManagementFactory.getThreadMXBean();
-                ThreadInfo[] var4 = var3.dumpAllThreads(true, true);
-                StringBuilder var5 = new StringBuilder();
-                Error var6 = new Error();
+                ThreadMXBean var7 = ManagementFactory.getThreadMXBean();
+                ThreadInfo[] var8 = var7.dumpAllThreads(true, true);
+                StringBuilder var9 = new StringBuilder();
+                Error var10 = new Error();
 
-                for (ThreadInfo var10 : var4) {
-                    if (var10.getThreadId() == this.server.getThread().getId()) {
-                        var6.setStackTrace(var10.getStackTrace());
+                for (ThreadInfo var14 : var8) {
+                    if (var14.getThreadId() == this.server.getThread().getId()) {
+                        var10.setStackTrace(var14.getStackTrace());
                     }
 
-                    var5.append(var10);
-                    var5.append("\n");
+                    var9.append(var14);
+                    var9.append("\n");
                 }
 
-                CrashReport var12 = new CrashReport("Watching Server", var6);
-                this.server.populateCrashReport(var12);
-                CrashReportCategory var13 = var12.addCategory("Thread Dump");
-                var13.add("Threads", var5);
-                File var14 = new File(
+                CrashReport var16 = new CrashReport("Watching Server", var10);
+                this.server.populateCrashReport(var16);
+                CrashReportCategory var17 = var16.addCategory("Thread Dump");
+                var17.add("Threads", var9);
+                File var18 = new File(
                     new File(this.server.getRunDir(), "crash-reports"),
                     "crash-" + new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date()) + "-server.txt"
                 );
-                if (var12.writeToFile(var14)) {
-                    LOGGER.error("This crash report has been saved to: " + var14.getAbsolutePath());
+                if (var16.writeToFile(var18)) {
+                    LOGGER.error("This crash report has been saved to: " + var18.getAbsolutePath());
                 } else {
                     LOGGER.error("We were unable to save this crash report to disk.");
                 }
@@ -68,8 +72,8 @@ public class ServerWatchdog implements Runnable {
             }
 
             try {
-                Thread.sleep(30000L);
-            } catch (InterruptedException var11) {
+                Thread.sleep(var1 + this.maxTickTime - var3);
+            } catch (InterruptedException var15) {
             }
         }
     }

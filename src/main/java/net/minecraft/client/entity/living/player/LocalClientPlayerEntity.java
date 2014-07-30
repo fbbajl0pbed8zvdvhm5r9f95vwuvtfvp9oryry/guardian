@@ -515,7 +515,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
 
         this.lastPortalTime = this.portalTime;
         if (this.inPortal) {
-            if (this.minecraft.screen != null) {
+            if (this.minecraft.screen != null && !this.minecraft.screen.shouldPauseGame()) {
                 this.minecraft.openScreen(null);
             }
 

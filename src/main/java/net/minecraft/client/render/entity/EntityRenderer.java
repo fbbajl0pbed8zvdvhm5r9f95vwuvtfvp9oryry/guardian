@@ -13,6 +13,7 @@ import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -249,7 +250,7 @@ public abstract class EntityRenderer {
             }
         }
 
-        if (var1.shouldRenderOnFire()) {
+        if (var1.shouldRenderOnFire() && (!(var1 instanceof PlayerEntity) || !((PlayerEntity)var1).isSpectator())) {
             this.renderOnFire(var1, var2, var4, var6, var9);
         }
     }

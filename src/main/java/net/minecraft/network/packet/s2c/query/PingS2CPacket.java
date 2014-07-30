@@ -1,7 +1,5 @@
 package net.minecraft.network.packet.s2c.query;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientQueryPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
@@ -28,11 +26,6 @@ public class PingS2CPacket implements Packet {
 
     public void handle(ClientQueryPacketHandler var1) {
         var1.handlePing(this);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public long getTime() {
-        return this.time;
     }
 }
 

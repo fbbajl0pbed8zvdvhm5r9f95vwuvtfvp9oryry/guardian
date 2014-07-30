@@ -2,14 +2,20 @@ package net.minecraft.client.resource.pack;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
+import com.google.common.hash.Hashing;
+import com.google.common.io.Files;
+import com.google.common.util.concurrent.Futures;
+import com.google.common.util.concurrent.ListenableFuture;
+import com.google.common.util.concurrent.SettableFuture;
 import java.io.File;
 import java.io.FileFilter;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.locks.ReentrantLock;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -17,6 +23,7 @@ import net.minecraft.client.gui.screen.ProgressScreen;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.resource.metadata.ResourceMetadataSerializerRegistry;
 import net.minecraft.util.HttpUtil;
+import org.apache.commons.io.FileUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -29,7 +36,8 @@ public class ResourcePacks {
     private final File serverPackDir;
     public final ResourceMetadataSerializerRegistry metadataSerializers;
     private ResourcePack serverPack;
-    private boolean awaitingServerResourcePack;
+    private final ReentrantLock lock = new ReentrantLock();
+    private ListenableFuture serverPackFuture;
     private List availablePacks = Lists.newArrayList();
     private List appliedPacks = Lists.newArrayList();
 
@@ -107,37 +115,59 @@ public class ResourcePacks {
         return this.dir;
     }
 
-    public void downloadServerPack(String var1) {
-        String var2 = var1.substring(var1.lastIndexOf("/") + 1);
-        if (var2.contains("?")) {
-            var2 = var2.substring(0, var2.indexOf("?"));
-        }
-
-        if (var2.endsWith(".zip")) {
-            File var3 = new File(this.serverPackDir, var2.replaceAll("\\W", ""));
-            this.removeServerPack();
-            this.downloadServerPack(var1, var3);
-        }
-    }
-
-    private void downloadServerPack(String var1, File var2) {
-        HashMap var3 = Maps.newHashMap();
-        ProgressScreen var4 = new ProgressScreen();
-        var3.put("X-Minecraft-Username", Minecraft.getInstance().getSession().getUsername());
-        var3.put("X-Minecraft-UUID", Minecraft.getInstance().getSession().getUuid());
-        var3.put("X-Minecraft-Version", "14w30c");
-        this.awaitingServerResourcePack = true;
-        Minecraft.getInstance().openScreen(var4);
-        HttpUtil.downloadServerResourcePack(var2, var1, new ResourcePacks__3426620(this), var3, 52428800, var4, Minecraft.getInstance().getNetworkProxy());
-    }
-
-    public void applyServerPack(File var1, boolean var2) {
-        this.serverPack = new ZippedResourcePack(var1);
-        if (var2) {
-            Minecraft.getInstance().onApplyServerResourcePack();
+    public ListenableFuture downloadServerPack(String var1, String var2) {
+        String var3;
+        if (var2.matches("^[a-f0-9]{40}$")) {
+            var3 = var2;
         } else {
-            Minecraft.getInstance().reloadResources();
+            var3 = var1.substring(var1.lastIndexOf("/") + 1);
+            if (var3.contains("?")) {
+                var3 = var3.substring(0, var3.indexOf("?"));
+            }
+
+            if (!var3.endsWith(".zip")) {
+                return Futures.immediateFailedFuture(new IllegalArgumentException("Invalid filename; must end in .zip"));
+            }
+
+            var3 = "legacy_" + var3.replaceAll("\\W", "");
         }
+
+        File var4 = new File(this.serverPackDir, var3);
+        this.lock.lock();
+
+        try {
+            this.removeServerPack();
+            if (var4.exists() && var2.length() == 40) {
+                try {
+                    String var5 = Hashing.sha1().hashBytes(Files.toByteArray(var4)).toString();
+                    if (var5.equals(var2)) {
+                        return this.applyServerPack(var4);
+                    }
+
+                    LOGGER.warn("File " + var4 + " had wrong hash (expected " + var2 + ", found " + var5 + "). Deleting it.");
+                    FileUtils.deleteQuietly(var4);
+                } catch (IOException var13) {
+                    LOGGER.warn("File " + var4 + " couldn't be hashed. Deleting it.", var13);
+                    FileUtils.deleteQuietly(var4);
+                }
+            }
+
+            ProgressScreen var16 = new ProgressScreen();
+            Map var6 = Minecraft.getHttpRequestProperties();
+            Minecraft var7 = Minecraft.getInstance();
+            Futures.getUnchecked(var7.execute(new ResourcePacks__0947588(this, var7, var16)));
+            SettableFuture var8 = SettableFuture.create();
+            this.serverPackFuture = HttpUtil.downloadServerResourcePack(var4, var1, var6, 52428800, var16, var7.getNetworkProxy());
+            Futures.addCallback(this.serverPackFuture, new ResourcePacks__9073908(this, var4, var8));
+            return this.serverPackFuture;
+        } finally {
+            this.lock.unlock();
+        }
+    }
+
+    public ListenableFuture applyServerPack(File var1) {
+        this.serverPack = new ZippedResourcePack(var1);
+        return Minecraft.getInstance().reloadResourcesAsync();
     }
 
     public ResourcePack getServerPack() {
@@ -145,8 +175,18 @@ public class ResourcePacks {
     }
 
     public void removeServerPack() {
-        this.serverPack = null;
-        this.awaitingServerResourcePack = false;
+        this.lock.lock();
+
+        try {
+            if (this.serverPackFuture != null) {
+                this.serverPackFuture.cancel(true);
+            }
+
+            this.serverPackFuture = null;
+            this.serverPack = null;
+        } finally {
+            this.lock.unlock();
+        }
     }
 }
 

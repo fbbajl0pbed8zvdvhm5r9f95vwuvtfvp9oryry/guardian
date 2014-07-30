@@ -118,6 +118,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     private boolean bonusChestEnabled;
     private boolean stopping;
     private String resourcePackUrl;
+    private String resourcePackHash;
     private boolean loading;
     private long lastWarnTime;
     private String loadingStage;
@@ -128,7 +129,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     private long lastPlayerSampleUpdate;
     private final GameProfileRepository gameProfileRepository;
     private final GameProfileCache gameProfileCache;
-    private final Queue pendingEvents;
+    protected final Queue pendingEvents;
     private Thread thread;
     private long nextTickTime;
 
@@ -136,6 +137,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     public MinecraftServer(Proxy var1, File var2) {
         this.averageTickTimes = new long[100];
         this.resourcePackUrl = "";
+        this.resourcePackHash = "";
         this.lastPlayerSampleUpdate = 0L;
         this.pendingEvents = Queues.newArrayDeque();
         this.nextTickTime = getTimeMillis();
@@ -154,6 +156,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     public MinecraftServer(File var1, Proxy var2, File var3) {
         this.averageTickTimes = new long[100];
         this.resourcePackUrl = "";
+        this.resourcePackHash = "";
         this.lastPlayerSampleUpdate = 0L;
         this.pendingEvents = Queues.newArrayDeque();
         this.nextTickTime = getTimeMillis();
@@ -283,7 +286,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     protected void findResourcePack(String var1, WorldStorage var2) {
         File var3 = new File(var2.getDirectory(), "resources.zip");
         if (var3.isFile()) {
-            this.setResourcePack("level://" + var1 + "/" + var3.getName());
+            this.setResourcePack("level://" + var1 + "/" + var3.getName(), "");
         }
     }
 
@@ -380,7 +383,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                 this.nextTickTime = getTimeMillis();
                 long var1 = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus__Version("14w30c", 31));
+                this.status.setVersion(new ServerStatus__Version("14w31a", 32));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -732,7 +735,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     }
 
     public String getGameVersion() {
-        return "14w30c";
+        return "14w31a";
     }
 
     public int getPlayerCount() {
@@ -956,36 +959,45 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return this.resourcePackUrl;
     }
 
-    public void setResourcePack(String var1) {
+    public String getResourcePackHash() {
+        return this.resourcePackHash;
+    }
+
+    public void setResourcePack(String var1, String var2) {
         this.resourcePackUrl = var1;
+        this.resourcePackHash = var2;
     }
 
     @Override
     public void populateSnooper(Snooper var1) {
         var1.putDynamic("whitelist_enabled", false);
         var1.putDynamic("whitelist_count", 0);
-        var1.putDynamic("players_current", this.getPlayerCount());
-        var1.putDynamic("players_max", this.getMaxPlayerCount());
-        var1.putDynamic("players_seen", this.playerManager.getSavedIds().length);
+        if (this.playerManager != null) {
+            var1.putDynamic("players_current", this.getPlayerCount());
+            var1.putDynamic("players_max", this.getMaxPlayerCount());
+            var1.putDynamic("players_seen", this.playerManager.getSavedIds().length);
+        }
+
         var1.putDynamic("uses_auth", this.onlineMode);
         var1.putDynamic("gui_state", this.hasGui() ? "enabled" : "disabled");
         var1.putDynamic("run_time", (getTimeMillis() - var1.getInitTime()) / 60L * 1000L);
         var1.putDynamic("avg_tick_ms", (int)(MathHelper.average(this.averageTickTimes) * 1.0E-6));
         int var2 = 0;
-
-        for (int var3 = 0; var3 < this.worlds.length; var3++) {
-            if (this.worlds[var3] != null) {
-                ServerWorld var4 = this.worlds[var3];
-                WorldData var5 = var4.getData();
-                var1.putDynamic("world[" + var2 + "][dimension]", var4.dimension.getId());
-                var1.putDynamic("world[" + var2 + "][mode]", var5.getDefaultGamemode());
-                var1.putDynamic("world[" + var2 + "][difficulty]", var4.getDifficulty());
-                var1.putDynamic("world[" + var2 + "][hardcore]", var5.isHardcore());
-                var1.putDynamic("world[" + var2 + "][generator_name]", var5.getGeneratorType().getKey());
-                var1.putDynamic("world[" + var2 + "][generator_version]", var5.getGeneratorType().getVersion());
-                var1.putDynamic("world[" + var2 + "][height]", this.worldHeight);
-                var1.putDynamic("world[" + var2 + "][chunks_loaded]", var4.getChunkSource().size());
-                var2++;
+        if (this.worlds != null) {
+            for (int var3 = 0; var3 < this.worlds.length; var3++) {
+                if (this.worlds[var3] != null) {
+                    ServerWorld var4 = this.worlds[var3];
+                    WorldData var5 = var4.getData();
+                    var1.putDynamic("world[" + var2 + "][dimension]", var4.dimension.getId());
+                    var1.putDynamic("world[" + var2 + "][mode]", var5.getDefaultGamemode());
+                    var1.putDynamic("world[" + var2 + "][difficulty]", var4.getDifficulty());
+                    var1.putDynamic("world[" + var2 + "][hardcore]", var5.isHardcore());
+                    var1.putDynamic("world[" + var2 + "][generator_name]", var5.getGeneratorType().getKey());
+                    var1.putDynamic("world[" + var2 + "][generator_version]", var5.getGeneratorType().getVersion());
+                    var1.putDynamic("world[" + var2 + "][height]", this.worldHeight);
+                    var1.putDynamic("world[" + var2 + "][chunks_loaded]", var4.getChunkSource().size());
+                    var2++;
+                }
             }
         }
 
@@ -1088,13 +1100,13 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return this.connection;
     }
 
+    public boolean hasGui() {
+        return false;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean isLoading() {
         return this.loading;
-    }
-
-    public boolean hasGui() {
-        return false;
     }
 
     public abstract String publish(WorldSettings__GameMode worldSettings__GameMode, boolean bl);
@@ -1107,14 +1119,14 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         this.profiling = true;
     }
 
-    @Environment(EnvType.CLIENT)
-    public Snooper getSnooper() {
-        return this.snooper;
-    }
-
     @Override
     public BlockPos getCommandSourceBlockPos() {
         return BlockPos.ORIGIN;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Snooper getSnooper() {
+        return this.snooper;
     }
 
     @Override

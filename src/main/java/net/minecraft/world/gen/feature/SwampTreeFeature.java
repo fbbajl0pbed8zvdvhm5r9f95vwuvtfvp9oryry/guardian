@@ -57,7 +57,7 @@ public class SwampTreeFeature extends AbstractTreeFeature {
 
             Block var17 = var1.getBlockState(var3.down()).getBlock();
             if ((var17 == Blocks.GRASS || var17 == Blocks.DIRT) && var3.getY() < 256 - var4 - 1) {
-                this.setBlock(var1, var3.down(), Blocks.DIRT);
+                this.placeDirt(var1, var3.down());
 
                 for (int var18 = var3.getY() - 3 + var4; var18 <= var3.getY() + var4; var18++) {
                     int var21 = var18 - (var3.getY() + var4);

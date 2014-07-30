@@ -46,7 +46,7 @@ public class RealmsConnect__8609806 extends Thread {
                 return;
             }
 
-            RealmsConnect.access$100(this.f_2474510).send(new HandshakeC2SPacket(31, this.f_5550380, this.f_5495839, NetworkProtocol.LOGIN));
+            RealmsConnect.access$100(this.f_2474510).send(new HandshakeC2SPacket(32, this.f_5550380, this.f_5495839, NetworkProtocol.LOGIN));
             if (RealmsConnect.access$000(this.f_2474510)) {
                 return;
             }

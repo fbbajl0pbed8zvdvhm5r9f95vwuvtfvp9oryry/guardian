@@ -302,6 +302,7 @@ public class ItemRenderer implements ResourceReloadListener {
         BakedModel var4 = this.modelShaper.getModel(var1);
         GlStateManager.pushMatrix();
         this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
+        this.textureManager.get(TextureAtlas.BLOCKS_LOCATION).pushFilter(false, false);
         GlStateManager.enableRescaleNormal();
         GlStateManager.enableAlphaTest();
         GlStateManager.alphaFunc(516, 0.1F);
@@ -315,6 +316,8 @@ public class ItemRenderer implements ResourceReloadListener {
         GlStateManager.disableRescaleNormal();
         GlStateManager.disableLighting();
         GlStateManager.popMatrix();
+        this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
+        this.textureManager.get(TextureAtlas.BLOCKS_LOCATION).popFilter();
     }
 
     private void prepareGuiItemRender(int var1, int var2, boolean var3) {

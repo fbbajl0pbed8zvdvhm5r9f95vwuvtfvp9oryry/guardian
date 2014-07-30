@@ -61,7 +61,7 @@ public class TreeFeature extends AbstractTreeFeature {
 
             Block var19 = var1.getBlockState(var3.down()).getBlock();
             if ((var19 == Blocks.GRASS || var19 == Blocks.DIRT || var19 == Blocks.FARMLAND) && var3.getY() < 256 - var4 - 1) {
-                this.setBlock(var1, var3.down(), Blocks.DIRT);
+                this.placeDirt(var1, var3.down());
                 byte var20 = 3;
                 byte var21 = 0;
 

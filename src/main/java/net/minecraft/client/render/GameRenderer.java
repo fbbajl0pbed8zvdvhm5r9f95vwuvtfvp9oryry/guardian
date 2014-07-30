@@ -1024,7 +1024,7 @@ public class GameRenderer implements ResourceReloadListener {
         this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
         Lighting.turnOff();
         this.minecraft.profiler.swap("terrain_setup");
-        var5.setupRender(var9, var2, var8, this.frameId++);
+        var5.setupRender(var9, var2, var8, this.frameId++, this.minecraft.player.isSpectator());
         if (var1 == 0 || var1 == 2) {
             this.minecraft.profiler.swap("updatechunks");
             this.minecraft.worldRenderer.compileChunksUntil(var3);

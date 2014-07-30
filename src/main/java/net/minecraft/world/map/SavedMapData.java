@@ -29,6 +29,14 @@ public class SavedMapData extends SavedData {
         super(var1);
     }
 
+    public void updateCenter(double var1, double var3, int var5) {
+        int var6 = 128 * (1 << var5);
+        int var7 = MathHelper.floor((var1 + 64.0) / var6);
+        int var8 = MathHelper.floor((var3 + 64.0) / var6);
+        this.centerX = var7 * var6 + var6 / 2 - 64;
+        this.centerZ = var8 * var6 + var6 / 2 - 64;
+    }
+
     @Override
     public void readNbt(NbtCompound var1) {
         this.dimension = var1.getByte("dimension");

@@ -49,9 +49,7 @@ public class FilledMapItem extends NetworkSyncedItem {
             var3 = "map_" + var1.getMetadata();
             var4 = new SavedMapData(var3);
             var4.scale = 3;
-            int var5 = 128 * (1 << var4.scale);
-            var4.centerX = Math.round((float)var2.getData().getSpawnX() / var5) * var5;
-            var4.centerZ = Math.round(var2.getData().getSpawnZ() / var5) * var5;
+            var4.updateCenter(var2.getData().getSpawnX(), var2.getData().getSpawnZ(), var4.scale);
             var4.dimension = (byte)var2.dimension.getId();
             var4.markDirty();
             var2.setSavedData(var3, var4);
@@ -205,8 +203,7 @@ public class FilledMapItem extends NetworkSyncedItem {
                 var5.scale = 4;
             }
 
-            var5.centerX = var4.centerX;
-            var5.centerZ = var4.centerZ;
+            var5.updateCenter(var4.centerX, var4.centerZ, var5.scale);
             var5.dimension = var4.dimension;
             var5.markDirty();
             var2.setSavedData("map_" + var1.getMetadata(), var5);

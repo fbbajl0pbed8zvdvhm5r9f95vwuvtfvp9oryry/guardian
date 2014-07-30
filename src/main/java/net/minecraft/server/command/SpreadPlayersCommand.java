@@ -8,7 +8,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
-import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.server.MinecraftServer;
@@ -58,7 +58,7 @@ public class SpreadPlayersCommand extends AbstractCommand {
         while (var3 < var2.length) {
             String var15 = var2[var3++];
             if (TargetSelector.isValid(var15)) {
-                List var16 = TargetSelector.select(var1, var15, LivingEntity.class);
+                List var16 = TargetSelector.select(var1, var15, Entity.class);
                 if (var16.size() == 0) {
                     throw new EntityNotFoundException();
                 }
@@ -80,7 +80,7 @@ public class SpreadPlayersCommand extends AbstractCommand {
         }
 
         var1.sendMessage(new TranslatableText("commands.spreadplayers.spreading." + (var13 ? "teams" : "players"), var14.size(), var11, var5, var7, var9));
-        this.spreadPlayers(var1, var14, new SpreadPlayersCommand__Pile(var5, var7), var9, var11, ((LivingEntity)var14.get(0)).world, var13);
+        this.spreadPlayers(var1, var14, new SpreadPlayersCommand__Pile(var5, var7), var9, var11, ((Entity)var14.get(0)).world, var13);
     }
 
     private void spreadPlayers(CommandSource var1, List var2, SpreadPlayersCommand__Pile var3, double var4, double var6, World var8, boolean var9) {
@@ -101,9 +101,9 @@ public class SpreadPlayersCommand extends AbstractCommand {
     private int getTeamCount(List var1) {
         HashSet var2 = Sets.newHashSet();
 
-        for (LivingEntity var4 : var1) {
+        for (Entity var4 : var1) {
             if (var4 instanceof PlayerEntity) {
-                var2.add(var4.getScoreboardTeam());
+                var2.add(((PlayerEntity)var4).getScoreboardTeam());
             } else {
                 var2.add(null);
             }
@@ -194,10 +194,10 @@ public class SpreadPlayersCommand extends AbstractCommand {
         HashMap var8 = Maps.newHashMap();
 
         for (int var9 = 0; var9 < var1.size(); var9++) {
-            LivingEntity var10 = (LivingEntity)var1.get(var9);
+            Entity var10 = (Entity)var1.get(var9);
             SpreadPlayersCommand__Pile var11;
             if (var4) {
-                AbstractTeam var12 = var10 instanceof PlayerEntity ? var10.getScoreboardTeam() : null;
+                AbstractTeam var12 = var10 instanceof PlayerEntity ? ((PlayerEntity)var10).getScoreboardTeam() : null;
                 if (!var8.containsKey(var12)) {
                     var8.put(var12, var3[var7++]);
                 }

@@ -5,8 +5,10 @@ class GameRules__Value {
     private boolean booleanValue;
     private int intValue;
     private double doubleValue;
+    private final GameRules__Type type;
 
-    public GameRules__Value(String var1) {
+    public GameRules__Value(String var1, GameRules__Type var2) {
+        this.type = var2;
         this.set(var1);
     }
 
@@ -36,6 +38,10 @@ class GameRules__Value {
 
     public int getInt() {
         return this.intValue;
+    }
+
+    public GameRules__Type getType() {
+        return this.type;
     }
 }
 

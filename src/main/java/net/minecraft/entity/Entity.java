@@ -1730,12 +1730,16 @@ public abstract class Entity implements CommandSource {
         return this.syncedData.getByte(3) == 1;
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean shouldShowNameTag() {
-        return this.isCustomNameVisible();
+    public void teleport(double var1, double var3, double var5) {
+        this.setPositionAndAngles(var1, var3, var5, this.yaw, this.pitch);
     }
 
     public void onDataValueChanged(int var1) {
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean shouldShowNameTag() {
+        return this.isCustomNameVisible();
     }
 
     public Direction getHorizontalFacing() {

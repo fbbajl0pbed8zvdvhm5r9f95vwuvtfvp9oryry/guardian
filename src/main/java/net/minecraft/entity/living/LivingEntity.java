@@ -181,13 +181,14 @@ public abstract class LivingEntity extends Entity {
         this.lastAttackAnimationProgress = this.attackAnimationProgress;
         super.baseTick();
         this.world.profiler.push("livingEntityBaseTick");
+        boolean var1 = this instanceof PlayerEntity;
         if (this.isAlive()) {
             if (this.isInWall()) {
                 this.takeDamage(DamageSource.IN_WALL, 1.0F);
-            } else if (!this.world.getWorldBorder().contains(this.getShape())) {
-                double var1 = this.world.getWorldBorder().getDistanceFrom(this) + this.world.getWorldBorder().getSafeZone();
-                if (var1 < 0.0) {
-                    this.takeDamage(DamageSource.IN_WALL, Math.max(1, MathHelper.floor(-var1 * this.world.getWorldBorder().getDamagePerBlock())));
+            } else if (var1 && !this.world.getWorldBorder().contains(this.getShape())) {
+                double var2 = this.world.getWorldBorder().getDistanceFrom(this) + this.world.getWorldBorder().getSafeZone();
+                if (var2 < 0.0) {
+                    this.takeDamage(DamageSource.IN_WALL, Math.max(1, MathHelper.floor(-var2 * this.world.getWorldBorder().getDamagePerBlock())));
                 }
             }
         }
@@ -196,19 +197,19 @@ public abstract class LivingEntity extends Entity {
             this.extinguish();
         }
 
-        boolean var6 = this instanceof PlayerEntity && ((PlayerEntity)this).abilities.invulnerable;
+        boolean var7 = var1 && ((PlayerEntity)this).abilities.invulnerable;
         if (this.isAlive() && this.isSubmergedIn(Material.WATER)) {
-            if (!this.canBreatheUnderwater() && !this.hasStatusEffect(StatusEffect.WATER_BREATHING.id) && !var6) {
+            if (!this.canBreatheUnderwater() && !this.hasStatusEffect(StatusEffect.WATER_BREATHING.id) && !var7) {
                 this.setBreath(this.updateBreathUnderwater(this.getBreath()));
                 if (this.getBreath() == -20) {
                     this.setBreath(0);
 
-                    for (int var2 = 0; var2 < 8; var2++) {
-                        float var3 = this.random.nextFloat() - this.random.nextFloat();
+                    for (int var3 = 0; var3 < 8; var3++) {
                         float var4 = this.random.nextFloat() - this.random.nextFloat();
                         float var5 = this.random.nextFloat() - this.random.nextFloat();
+                        float var6 = this.random.nextFloat() - this.random.nextFloat();
                         this.world
-                            .addParticle(ParticleType.WATER_BUBBLE, this.x + var3, this.y + var4, this.z + var5, this.velocityX, this.velocityY, this.velocityZ);
+                            .addParticle(ParticleType.WATER_BUBBLE, this.x + var4, this.y + var5, this.z + var6, this.velocityX, this.velocityY, this.velocityZ);
                     }
 
                     this.takeDamage(DamageSource.DROWN, 2.0F);
@@ -1055,10 +1056,6 @@ public abstract class LivingEntity extends Entity {
         return this.getHealth() <= 0.0F;
     }
 
-    public void teleport(double var1, double var3, double var5) {
-        this.setPositionAndAngles(var1, var3, var5, this.yaw, this.pitch);
-    }
-
     public void dismountRider(Entity var1) {
         double var3 = var1.x;
         double var5 = var1.getShape().minY + var1.height;
@@ -1091,14 +1088,14 @@ public abstract class LivingEntity extends Entity {
         this.teleport(var3, var5, var7);
     }
 
-    protected float getJumpStrength() {
-        return 0.42F;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldShowNameTag() {
         return false;
+    }
+
+    protected float getJumpStrength() {
+        return 0.42F;
     }
 
     protected void jump() {
@@ -1509,6 +1506,10 @@ public abstract class LivingEntity extends Entity {
         this.fallDistance = 0.0F;
     }
 
+    public void setJumping(boolean var1) {
+        this.jumping = var1;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void lerpPositionAndAngles(double var1, double var3, double var5, float var7, float var8, int var9, boolean var10) {
@@ -1518,10 +1519,6 @@ public abstract class LivingEntity extends Entity {
         this.lerpYaw = var7;
         this.lerpPitch = var8;
         this.lerpSteps = var9;
-    }
-
-    public void setJumping(boolean var1) {
-        this.jumping = var1;
     }
 
     public void sendPickup(Entity var1, int var2) {
@@ -1561,10 +1558,6 @@ public abstract class LivingEntity extends Entity {
         return this.getRotationVector(var2, var3);
     }
 
-    public boolean isLocallyControlled() {
-        return !this.world.isClient;
-    }
-
     @Environment(EnvType.CLIENT)
     public float getAttackAnimationProgress(float var1) {
         float var2 = this.attackAnimationProgress - this.lastAttackAnimationProgress;
@@ -1573,6 +1566,10 @@ public abstract class LivingEntity extends Entity {
         }
 
         return this.lastAttackAnimationProgress + var2 * var1;
+    }
+
+    public boolean isLocallyControlled() {
+        return !this.world.isClient;
     }
 
     @Override
