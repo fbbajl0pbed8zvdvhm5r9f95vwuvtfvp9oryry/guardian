@@ -135,7 +135,7 @@ public class SkullBlock extends BlockWithBlockEntity {
                         var6.getNbt().put("SkullOwner", var7);
                     }
 
-                    this.dropItem(var1, var2, var6);
+                    dropItem(var1, var2, var6);
                 }
             }
 

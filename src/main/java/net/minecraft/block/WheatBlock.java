@@ -122,7 +122,7 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
 
                 for (int var8 = 0; var8 < var7; var8++) {
                     if (var1.random.nextInt(15) <= var6) {
-                        this.dropItem(var1, var2, new ItemStack(this.getSeedItem(), 1, 0));
+                        dropItem(var1, var2, new ItemStack(this.getSeedItem(), 1, 0));
                     }
                 }
             }

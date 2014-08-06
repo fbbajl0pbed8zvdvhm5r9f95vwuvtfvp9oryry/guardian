@@ -146,7 +146,7 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
     public void onRemoved(World var1, BlockPos var2, BlockState var3) {
         FlowerPotBlockEntity var4 = this.getFlowerPotBlockEntity(var1, var2);
         if (var4 != null && var4.getPlant() != null) {
-            this.dropItem(var1, var2, new ItemStack(var4.getPlant(), 1, var4.getMetadata()));
+            dropItem(var1, var2, new ItemStack(var4.getPlant(), 1, var4.getMetadata()));
         }
 
         super.onRemoved(var1, var2, var3);

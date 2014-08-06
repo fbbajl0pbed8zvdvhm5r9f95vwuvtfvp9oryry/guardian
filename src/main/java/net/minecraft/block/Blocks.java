@@ -183,6 +183,10 @@ public class Blocks {
     public static final Block SEA_LANTERN;
     public static final Block STANDING_BANNER;
     public static final Block WALL_BANNER;
+    public static final Block RED_SANDSTONE;
+    public static final Block RED_SANDSTONE_STAIRS;
+    public static final SlabBlock DOUBLE_RED_SANDSTONE_SLAB;
+    public static final SlabBlock RED_SANDSTONE_SLAB;
 
     private static Block getOrThrow(String var0) {
         return (Block)Block.REGISTRY.get(new Identifier(var0));
@@ -372,6 +376,10 @@ public class Blocks {
         SEA_LANTERN = getOrThrow("sea_lantern");
         STANDING_BANNER = getOrThrow("standing_banner");
         WALL_BANNER = getOrThrow("wall_banner");
+        RED_SANDSTONE = getOrThrow("red_sandstone");
+        RED_SANDSTONE_STAIRS = getOrThrow("red_sandstone_stairs");
+        DOUBLE_RED_SANDSTONE_SLAB = (SlabBlock)getOrThrow("double_stone_slab2");
+        RED_SANDSTONE_SLAB = (SlabBlock)getOrThrow("stone_slab2");
     }
 }
 

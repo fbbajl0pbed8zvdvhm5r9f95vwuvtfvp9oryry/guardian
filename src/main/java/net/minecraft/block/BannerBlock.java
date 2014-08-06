@@ -80,7 +80,7 @@ public class BannerBlock extends BlockWithBlockEntity {
             var8.remove("z");
             var8.remove("id");
             var7.addToNbt("BlockEntityTag", var8);
-            this.dropItem(var1, var2, var7);
+            dropItem(var1, var2, var7);
         } else {
             super.dropItems(var1, var2, var3, var4, var5);
         }
@@ -103,7 +103,7 @@ public class BannerBlock extends BlockWithBlockEntity {
             var7.remove("z");
             var7.remove("id");
             var6.addToNbt("BlockEntityTag", var7);
-            this.dropItem(var1, var3, var6);
+            dropItem(var1, var3, var6);
         } else {
             super.afterMinedByPlayer(var1, var2, var3, var4, null);
         }

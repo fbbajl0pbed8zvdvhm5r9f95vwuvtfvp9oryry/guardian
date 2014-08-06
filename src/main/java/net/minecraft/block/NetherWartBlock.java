@@ -56,7 +56,7 @@ public class NetherWartBlock extends PlantBlock {
             }
 
             for (int var7 = 0; var7 < var6; var7++) {
-                this.dropItem(var1, var2, new ItemStack(Items.NETHER_WART));
+                dropItem(var1, var2, new ItemStack(Items.NETHER_WART));
             }
         }
     }

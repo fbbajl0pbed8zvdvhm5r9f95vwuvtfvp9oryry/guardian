@@ -31,17 +31,17 @@ public class MinecartItem extends Item {
                 AbstractRailBlock__Shape var10 = var9.getBlock() instanceof AbstractRailBlock
                     ? (AbstractRailBlock__Shape)var9.get(((AbstractRailBlock)var9.getBlock()).getShapeProperty())
                     : AbstractRailBlock__Shape.NORTH_SOUTH;
-                float var11 = 0.0F;
+                double var11 = 0.0;
                 if (var10.isAscending()) {
-                    var11 = 0.5F;
+                    var11 = 0.5;
                 }
 
-                MinecartEntity var12 = MinecartEntity.create(var3, var4.getX() + 0.5F, var4.getY() + 0.0625F + var11, var4.getZ() + 0.5F, this.type);
+                MinecartEntity var13 = MinecartEntity.create(var3, var4.getX() + 0.5, var4.getY() + 0.0625 + var11, var4.getZ() + 0.5, this.type);
                 if (var1.hasCustomHoverName()) {
-                    var12.setCustomName(var1.getHoverName());
+                    var13.setCustomName(var1.getHoverName());
                 }
 
-                var3.addEntity(var12);
+                var3.addEntity(var13);
             }
 
             var1.size--;

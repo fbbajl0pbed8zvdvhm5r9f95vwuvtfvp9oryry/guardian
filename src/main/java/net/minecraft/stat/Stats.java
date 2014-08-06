@@ -178,6 +178,7 @@ public class Stats {
         mergeBlockStats(var0, Blocks.LIT_REDSTONE_LAMP, Blocks.REDSTONE_LAMP);
         mergeBlockStats(var0, Blocks.DOUBLE_STONE_SLAB, Blocks.STONE_SLAB);
         mergeBlockStats(var0, Blocks.DOUBLE_WOODEN_SLAB, Blocks.WOODEN_SLAB);
+        mergeBlockStats(var0, Blocks.DOUBLE_RED_SANDSTONE_SLAB, Blocks.RED_SANDSTONE_SLAB);
         mergeBlockStats(var0, Blocks.GRASS, Blocks.DIRT);
         mergeBlockStats(var0, Blocks.FARMLAND, Blocks.DIRT);
     }

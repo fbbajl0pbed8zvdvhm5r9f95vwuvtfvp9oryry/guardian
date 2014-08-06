@@ -4,6 +4,8 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.DirtBlock__Variant;
 import net.minecraft.block.PrismarineBlock;
 import net.minecraft.block.QuartzBlock__Variant;
+import net.minecraft.block.RedSandstoneBlock__Type;
+import net.minecraft.block.RedSandstoneSlab__Variant;
 import net.minecraft.block.SandBlock__Variant;
 import net.minecraft.block.SandstoneBlock__Type;
 import net.minecraft.block.StoneBlock__Variant;
@@ -21,6 +23,7 @@ public class BlockRecipes {
         var1.registerShaped(new ItemStack(Blocks.FURNACE), "###", "# #", "###", '#', Blocks.COBBLESTONE);
         var1.registerShaped(new ItemStack(Blocks.CRAFTING_TABLE), "##", "##", '#', Blocks.PLANKS);
         var1.registerShaped(new ItemStack(Blocks.SANDSTONE), "##", "##", '#', new ItemStack(Blocks.SAND, 1, SandBlock__Variant.SAND.getId()));
+        var1.registerShaped(new ItemStack(Blocks.RED_SANDSTONE), "##", "##", '#', new ItemStack(Blocks.SAND, 1, SandBlock__Variant.RED_SAND.getId()));
         var1.registerShaped(
             new ItemStack(Blocks.SANDSTONE, 4, SandstoneBlock__Type.SMOOTH.getId()),
             "##",
@@ -29,11 +32,25 @@ public class BlockRecipes {
             new ItemStack(Blocks.SANDSTONE, 1, SandstoneBlock__Type.DEFAULT.getId())
         );
         var1.registerShaped(
+            new ItemStack(Blocks.RED_SANDSTONE, 4, RedSandstoneBlock__Type.SMOOTH.getId()),
+            "##",
+            "##",
+            '#',
+            new ItemStack(Blocks.RED_SANDSTONE, 1, RedSandstoneBlock__Type.DEFAULT.getId())
+        );
+        var1.registerShaped(
             new ItemStack(Blocks.SANDSTONE, 1, SandstoneBlock__Type.CHISELED.getId()),
             "#",
             "#",
             '#',
             new ItemStack(Blocks.STONE_SLAB, 1, StoneSlabBlock__Variant.SAND.getId())
+        );
+        var1.registerShaped(
+            new ItemStack(Blocks.RED_SANDSTONE, 1, RedSandstoneBlock__Type.CHISELED.getId()),
+            "#",
+            "#",
+            '#',
+            new ItemStack(Blocks.RED_SANDSTONE_SLAB, 1, RedSandstoneSlab__Variant.RED_SANDSTONE.getId())
         );
         var1.registerShaped(
             new ItemStack(Blocks.QUARTZ_BLOCK, 1, QuartzBlock__Variant.CHISELED.getId()),

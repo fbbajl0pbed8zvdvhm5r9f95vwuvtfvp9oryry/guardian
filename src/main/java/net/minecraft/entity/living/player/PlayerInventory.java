@@ -209,52 +209,39 @@ public class PlayerInventory implements Inventory {
     private int addItemStack(ItemStack var1) {
         Item var2 = var1.getItem();
         int var3 = var1.size;
-        if (var1.getMaxSize() == 1) {
-            int var7 = this.getEmptySlot();
-            if (var7 < 0) {
-                return var3;
-            }
+        int var4 = this.getSlotWithSpace(var1);
+        if (var4 < 0) {
+            var4 = this.getEmptySlot();
+        }
 
-            if (this.items[var7] == null) {
-                this.items[var7] = ItemStack.copyOf(var1);
-            }
-
-            return 0;
-        } else {
-            int var4 = this.getSlotWithSpace(var1);
-            if (var4 < 0) {
-                var4 = this.getEmptySlot();
-            }
-
-            if (var4 < 0) {
-                return var3;
-            }
-
-            if (this.items[var4] == null) {
-                this.items[var4] = new ItemStack(var2, 0, var1.getMetadata());
-                if (var1.hasNbt()) {
-                    this.items[var4].setNbt((NbtCompound)var1.getNbt().copy());
-                }
-            }
-
-            int var5 = var3;
-            if (var5 > this.items[var4].getMaxSize() - this.items[var4].size) {
-                var5 = this.items[var4].getMaxSize() - this.items[var4].size;
-            }
-
-            if (var5 > this.getMaxStackSize() - this.items[var4].size) {
-                var5 = this.getMaxStackSize() - this.items[var4].size;
-            }
-
-            if (var5 == 0) {
-                return var3;
-            }
-
-            var3 -= var5;
-            this.items[var4].size += var5;
-            this.items[var4].popAnimationTime = 5;
+        if (var4 < 0) {
             return var3;
         }
+
+        if (this.items[var4] == null) {
+            this.items[var4] = new ItemStack(var2, 0, var1.getMetadata());
+            if (var1.hasNbt()) {
+                this.items[var4].setNbt((NbtCompound)var1.getNbt().copy());
+            }
+        }
+
+        int var5 = var3;
+        if (var5 > this.items[var4].getMaxSize() - this.items[var4].size) {
+            var5 = this.items[var4].getMaxSize() - this.items[var4].size;
+        }
+
+        if (var5 > this.getMaxStackSize() - this.items[var4].size) {
+            var5 = this.getMaxStackSize() - this.items[var4].size;
+        }
+
+        if (var5 == 0) {
+            return var3;
+        }
+
+        var3 -= var5;
+        this.items[var4].size += var5;
+        this.items[var4].popAnimationTime = 5;
+        return var3;
     }
 
     @Environment(EnvType.CLIENT)

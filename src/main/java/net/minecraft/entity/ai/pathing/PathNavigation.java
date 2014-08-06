@@ -1,11 +1,5 @@
 package net.minecraft.entity.ai.pathing;
 
-import com.google.common.util.concurrent.Futures;
-import com.google.common.util.concurrent.ListenableFuture;
-import com.google.common.util.concurrent.ListeningExecutorService;
-import com.google.common.util.concurrent.MoreExecutors;
-import com.google.common.util.concurrent.ThreadFactoryBuilder;
-import java.util.concurrent.Executors;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
@@ -17,9 +11,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldRegion;
 
 public abstract class PathNavigation {
-    private static final ListeningExecutorService f_94969755 = MoreExecutors.listeningDecorator(
-        Executors.newCachedThreadPool(new ThreadFactoryBuilder().setDaemon(true).build())
-    );
     protected MobEntity mob;
     protected World world;
     protected Path path;
@@ -29,12 +20,13 @@ public abstract class PathNavigation {
     private int lastStuckCheckTime;
     private Vec3d lastStuckCheckPos = new Vec3d(0.0, 0.0, 0.0);
     private float offset = 1.0F;
-    private ListenableFuture f_17536495 = Futures.immediateCancelledFuture();
+    private final PathFinder pathFinder;
 
     public PathNavigation(MobEntity var1, World var2) {
         this.mob = var1;
         this.world = var2;
         this.followRange = var1.getAttribute(EntityAttributes.FOLLOW_RANGE);
+        this.pathFinder = this.createPathFinder();
     }
 
     protected abstract PathFinder createPathFinder();
@@ -61,7 +53,7 @@ public abstract class PathNavigation {
         BlockPos var3 = new BlockPos(this.mob);
         int var4 = (int)(var2 + 8.0F);
         WorldRegion var5 = new WorldRegion(this.world, var3.add(-var4, -var4, -var4), var3.add(var4, var4, var4), 0);
-        Path var6 = this.createPathFinder().findPath(var5, this.mob, var1, var2);
+        Path var6 = this.pathFinder.findPath(var5, this.mob, var1, var2);
         this.world.profiler.pop();
         return var6;
     }
@@ -85,16 +77,14 @@ public abstract class PathNavigation {
         BlockPos var3 = new BlockPos(this.mob).up();
         int var4 = (int)(var2 + 16.0F);
         WorldRegion var5 = new WorldRegion(this.world, var3.add(-var4, -var4, -var4), var3.add(var4, var4, var4), 0);
-        Path var6 = this.createPathFinder().findPath(var5, this.mob, var1, var2);
+        Path var6 = this.pathFinder.findPath(var5, this.mob, var1, var2);
         this.world.profiler.pop();
         return var6;
     }
 
     public boolean moveTo(Entity var1, double var2) {
-        this.f_17536495.cancel(true);
-        this.f_17536495 = f_94969755.submit(new PathNavigation__93827292(this, var1));
-        Futures.addCallback(this.f_17536495, new PathNavigation__23690931(this, var2));
-        return true;
+        Path var4 = this.findPath(var1);
+        return var4 != null ? this.moveAlong(var4, var2) : false;
     }
 
     public boolean moveAlong(Path var1, double var2) {

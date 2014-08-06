@@ -1,7 +1,5 @@
 package net.minecraft.util.math;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.world.HitResult;
 
 public class Box {
@@ -78,7 +76,6 @@ public class Box {
         return new Box(var2, var4, var6, var8, var10, var12);
     }
 
-    @Environment(EnvType.CLIENT)
     public static Box of(double var0, double var2, double var4, double var6, double var8, double var10) {
         double var12 = Math.min(var0, var6);
         double var14 = Math.min(var2, var8);

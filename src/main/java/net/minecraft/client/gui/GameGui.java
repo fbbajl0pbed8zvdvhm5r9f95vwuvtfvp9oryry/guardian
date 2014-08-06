@@ -3,6 +3,7 @@ package net.minecraft.client.gui;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import java.awt.Color;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -74,6 +75,8 @@ public class GameGui extends GuiElement {
     private int titleFadeInTime;
     private int titleDuration;
     private int titleFadeOutTime;
+    private int displayHealth = 0;
+    private long lastHealthTime = 0L;
 
     public GameGui(Minecraft var1) {
         this.minecraft = var1;
@@ -354,7 +357,11 @@ public class GameGui extends GuiElement {
     public void renderMainHandMessage(Window var1) {
         this.minecraft.profiler.push("toolHighlight");
         if (this.mainHandMessageTimer > 0 && this.itemInMainHand != null) {
-            String var2 = this.itemInMainHand.getDisplayName().getFormattedString();
+            Serializable var2 = this.itemInMainHand.getHoverName();
+            if (this.itemInMainHand.hasCustomHoverName()) {
+                var2 = Formatting.ITALIC + var2;
+            }
+
             int var3 = (var1.getWidth() - this.getTextRenderer().getWidth(var2)) / 2;
             int var4 = var1.getHeight() - 59;
             if (!this.minecraft.interactionManager.hasStatusBars()) {
@@ -474,7 +481,12 @@ public class GameGui extends GuiElement {
             }
 
             int var4 = MathHelper.ceil(var2.getHealth());
-            int var5 = MathHelper.ceil(var2.prevHealth);
+            if (Minecraft.getTime() - this.lastHealthTime > 1000L) {
+                this.displayHealth = var4;
+                this.lastHealthTime = Minecraft.getTime();
+            }
+
+            int var5 = this.displayHealth;
             this.random.setSeed(this.ticks * 312871);
             boolean var6 = false;
             HungerManager var7 = var2.getHungerManager();

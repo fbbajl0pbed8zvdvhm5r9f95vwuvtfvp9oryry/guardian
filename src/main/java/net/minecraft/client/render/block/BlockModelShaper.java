@@ -28,6 +28,8 @@ import net.minecraft.block.Log2Block;
 import net.minecraft.block.LogBlock;
 import net.minecraft.block.PlanksBlock;
 import net.minecraft.block.PrismarineBlock;
+import net.minecraft.block.RedSandstoneBlock;
+import net.minecraft.block.RedSandstoneSlab;
 import net.minecraft.block.RedstoneWireBlock;
 import net.minecraft.block.SandBlock;
 import net.minecraft.block.SandstoneBlock;
@@ -196,11 +198,13 @@ public class BlockModelShaper {
         );
         this.register(Blocks.STAINED_GLASS, new VariantBlockModelProvider__Builder().setProperty(ColoredBlock.COLOR).setVariant("_stained_glass").build());
         this.register(Blocks.SANDSTONE, new VariantBlockModelProvider__Builder().setProperty(SandstoneBlock.TYPE).build());
+        this.register(Blocks.RED_SANDSTONE, new VariantBlockModelProvider__Builder().setProperty(RedSandstoneBlock.TYPE).build());
         this.register(Blocks.TALLGRASS, new VariantBlockModelProvider__Builder().setProperty(TallPlantBlock.TYPE).build());
         this.register(Blocks.BED, new VariantBlockModelProvider__Builder().setUnusedProperties(BedBlock.OCCUPIED).build());
         this.register(Blocks.YELLOW_FLOWER, new VariantBlockModelProvider__Builder().setProperty(Blocks.YELLOW_FLOWER.getTypeProperty()).build());
         this.register(Blocks.RED_FLOWER, new VariantBlockModelProvider__Builder().setProperty(Blocks.RED_FLOWER.getTypeProperty()).build());
         this.register(Blocks.STONE_SLAB, new VariantBlockModelProvider__Builder().setProperty(StoneSlabBlock.VARIANT).setVariant("_slab").build());
+        this.register(Blocks.RED_SANDSTONE_SLAB, new VariantBlockModelProvider__Builder().setProperty(RedSandstoneSlab.VARIANT).setVariant("_slab").build());
         this.register(Blocks.MONSTER_EGG, new VariantBlockModelProvider__Builder().setProperty(InfestedBlock.VARIANT).setVariant("_monster_egg").build());
         this.register(Blocks.STONE_BRICKS, new VariantBlockModelProvider__Builder().setProperty(StonebrickBlock.VARIANT).build());
         this.register(Blocks.DISPENSER, new VariantBlockModelProvider__Builder().setUnusedProperties(DispenserBlock.TRIGGERED).build());
@@ -218,6 +222,7 @@ public class BlockModelShaper {
         this.register(Blocks.MELON_STEM, new BlockModelShaper__07095970(this));
         this.register(Blocks.DIRT, new BlockModelShaper__65799272(this));
         this.register(Blocks.DOUBLE_STONE_SLAB, new BlockModelShaper__43673028(this));
+        this.register(Blocks.DOUBLE_RED_SANDSTONE_SLAB, new BlockModelShaper__98084989(this));
     }
 }
 

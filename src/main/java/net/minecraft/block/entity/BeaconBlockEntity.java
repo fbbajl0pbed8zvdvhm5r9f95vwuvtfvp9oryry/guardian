@@ -1,17 +1,24 @@
 package net.minecraft.block.entity;
 
+import com.google.common.collect.Lists;
+import java.util.Arrays;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.StainedGlassBlock;
+import net.minecraft.block.StainedGlassPaneBlock;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
+import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.BeaconMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
+import net.minecraft.item.DyeColor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -26,6 +33,7 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
     public static final StatusEffect[][] EFFECTS = new StatusEffect[][]{
         {StatusEffect.SPEED, StatusEffect.HASTE}, {StatusEffect.RESISTANCE, StatusEffect.JUMP_BOOST}, {StatusEffect.STRENGTH}, {StatusEffect.REGENERATION}
     };
+    private final List beamSections = Lists.newArrayList();
     @Environment(EnvType.CLIENT)
     private long lastBeamRenderTime;
     @Environment(EnvType.CLIENT)
@@ -40,9 +48,13 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
     @Override
     public void tick() {
         if (this.world.getTime() % 80L == 0L) {
-            this.updateLevels();
-            this.spreadEffects();
+            this.update();
         }
+    }
+
+    public void update() {
+        this.updateLevels();
+        this.spreadEffects();
     }
 
     private void spreadEffects() {
@@ -76,12 +88,12 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
         int var2 = this.pos.getX();
         int var3 = this.pos.getY();
         int var4 = this.pos.getZ();
+        this.levels = 0;
+        this.beamSections.clear();
         if (!this.world.hasSkyAccess(this.pos.up())) {
             this.active = false;
-            this.levels = 0;
         } else {
             this.active = true;
-            this.levels = 0;
 
             for (int var5 = 1; var5 <= 4; this.levels = var5++) {
                 int var6 = var3 - var5;
@@ -112,10 +124,52 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
         }
 
         if (!this.world.isClient && this.levels == 4 && var1 < this.levels) {
-            for (PlayerEntity var12 : this.world.getEntitiesOfType(PlayerEntity.class, new Box(var2, var3, var4, var2, var3 - 4, var4).grown(10.0, 5.0, 10.0))) {
-                var12.incrementStat(Achievements.ACTIVATE_MAX_BEACON);
+            for (PlayerEntity var13 : this.world.getEntitiesOfType(PlayerEntity.class, new Box(var2, var3, var4, var2, var3 - 4, var4).grown(10.0, 5.0, 10.0))) {
+                var13.incrementStat(Achievements.ACTIVATE_MAX_BEACON);
             }
         }
+
+        if (this.active) {
+            BeaconBlockEntity__BeamSection var12 = new BeaconBlockEntity__BeamSection(SheepEntity.getColorRgb(DyeColor.WHITE));
+            this.beamSections.add(var12);
+            boolean var14 = true;
+
+            for (int var15 = var3 + 1; var15 < this.world.getDimensionHeight(); var15++) {
+                BlockPos var16 = new BlockPos(var2, var15, var4);
+                BlockState var17 = this.world.getBlockState(var16);
+                float[] var18;
+                if (var17.getBlock() == Blocks.STAINED_GLASS) {
+                    var18 = SheepEntity.getColorRgb((DyeColor)var17.get(StainedGlassBlock.COLOR));
+                } else {
+                    if (var17.getBlock() != Blocks.STAINED_GLASS_PANE) {
+                        var12.incrementHeight();
+                        continue;
+                    }
+
+                    var18 = SheepEntity.getColorRgb((DyeColor)var17.get(StainedGlassPaneBlock.COLOR));
+                }
+
+                if (!var14) {
+                    var18 = new float[]{
+                        (var12.getColor()[0] + var18[0]) / 2.0F, (var12.getColor()[1] + var18[1]) / 2.0F, (var12.getColor()[2] + var18[2]) / 2.0F
+                    };
+                }
+
+                if (Arrays.equals(var18, var12.getColor())) {
+                    var12.incrementHeight();
+                } else {
+                    var12 = new BeaconBlockEntity__BeamSection(var18);
+                    this.beamSections.add(var12);
+                }
+
+                var14 = false;
+            }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public List getBeamSections() {
+        return this.beamSections;
     }
 
     @Environment(EnvType.CLIENT)

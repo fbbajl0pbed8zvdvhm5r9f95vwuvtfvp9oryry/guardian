@@ -101,7 +101,7 @@ public abstract class Entity implements CommandSource {
     private int onFireTimer;
     protected boolean inWater;
     public int invulnerableTimer;
-    private boolean firstTick;
+    protected boolean firstTick;
     protected boolean immuneToFire;
     protected SyncedData syncedData;
     private double ridingEntityPitchDelta;
@@ -1478,7 +1478,7 @@ public abstract class Entity implements CommandSource {
     }
 
     public void struckByLightning(LightningBoltEntity var1) {
-        this.takeFireDamage(5);
+        this.takeDamage(DamageSource.LIGHTNING_BOLT, 5.0F);
         this.onFireTimer++;
         if (this.onFireTimer == 0) {
             this.setOnFireFor(8);
@@ -1826,6 +1826,18 @@ public abstract class Entity implements CommandSource {
 
     public void copyCommandResults(Entity var1) {
         this.commandResults.copy(var1.getCommandResults());
+    }
+
+    public NbtCompound getSyncedNbt() {
+        return null;
+    }
+
+    public boolean interactAt(PlayerEntity var1, Vec3d var2) {
+        return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void syncNbt(NbtCompound var1) {
     }
 }
 

@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.EndermiteEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.world.HitResult;
@@ -60,6 +61,16 @@ public class EnderPearlEntity extends ThrownEntity {
             }
 
             this.remove();
+        }
+    }
+
+    @Override
+    public void tick() {
+        LivingEntity var1 = this.getThrower();
+        if (var1 != null && var1 instanceof PlayerEntity && !var1.isAlive()) {
+            this.remove();
+        } else {
+            super.tick();
         }
     }
 }

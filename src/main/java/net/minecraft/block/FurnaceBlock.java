@@ -69,27 +69,27 @@ public class FurnaceBlock extends BlockWithBlockEntity {
     public void randomDisplayTick(World var1, BlockPos var2, BlockState var3, Random var4) {
         if (this.lit) {
             Direction var5 = (Direction)var3.get(FACING);
-            float var6 = var2.getX() + 0.5F;
-            float var7 = var2.getY() + 0.0F + var4.nextFloat() * 6.0F / 16.0F;
-            float var8 = var2.getZ() + 0.5F;
-            float var9 = 0.52F;
-            float var10 = var4.nextFloat() * 0.6F - 0.3F;
+            double var6 = var2.getX() + 0.5;
+            double var8 = var2.getY() + var4.nextDouble() * 6.0 / 16.0;
+            double var10 = var2.getZ() + 0.5;
+            double var12 = 0.52;
+            double var14 = var4.nextDouble() * 0.6 - 0.3;
             switch (var5) {
                 case WEST:
-                    var1.addParticle(ParticleType.SMOKE_NORMAL, var6 - var9, var7, var8 + var10, 0.0, 0.0, 0.0);
-                    var1.addParticle(ParticleType.FLAME, var6 - var9, var7, var8 + var10, 0.0, 0.0, 0.0);
+                    var1.addParticle(ParticleType.SMOKE_NORMAL, var6 - var12, var8, var10 + var14, 0.0, 0.0, 0.0);
+                    var1.addParticle(ParticleType.FLAME, var6 - var12, var8, var10 + var14, 0.0, 0.0, 0.0);
                     break;
                 case EAST:
-                    var1.addParticle(ParticleType.SMOKE_NORMAL, var6 + var9, var7, var8 + var10, 0.0, 0.0, 0.0);
-                    var1.addParticle(ParticleType.FLAME, var6 + var9, var7, var8 + var10, 0.0, 0.0, 0.0);
+                    var1.addParticle(ParticleType.SMOKE_NORMAL, var6 + var12, var8, var10 + var14, 0.0, 0.0, 0.0);
+                    var1.addParticle(ParticleType.FLAME, var6 + var12, var8, var10 + var14, 0.0, 0.0, 0.0);
                     break;
                 case NORTH:
-                    var1.addParticle(ParticleType.SMOKE_NORMAL, var6 + var10, var7, var8 - var9, 0.0, 0.0, 0.0);
-                    var1.addParticle(ParticleType.FLAME, var6 + var10, var7, var8 - var9, 0.0, 0.0, 0.0);
+                    var1.addParticle(ParticleType.SMOKE_NORMAL, var6 + var14, var8, var10 - var12, 0.0, 0.0, 0.0);
+                    var1.addParticle(ParticleType.FLAME, var6 + var14, var8, var10 - var12, 0.0, 0.0, 0.0);
                     break;
                 case SOUTH:
-                    var1.addParticle(ParticleType.SMOKE_NORMAL, var6 + var10, var7, var8 + var9, 0.0, 0.0, 0.0);
-                    var1.addParticle(ParticleType.FLAME, var6 + var10, var7, var8 + var9, 0.0, 0.0, 0.0);
+                    var1.addParticle(ParticleType.SMOKE_NORMAL, var6 + var14, var8, var10 + var12, 0.0, 0.0, 0.0);
+                    var1.addParticle(ParticleType.FLAME, var6 + var14, var8, var10 + var12, 0.0, 0.0, 0.0);
             }
         }
     }

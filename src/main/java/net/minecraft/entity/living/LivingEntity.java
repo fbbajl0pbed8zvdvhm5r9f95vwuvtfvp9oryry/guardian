@@ -66,7 +66,6 @@ public abstract class LivingEntity extends Entity {
     public boolean armSwinging;
     public int armSwingingTicks;
     public int arrowDespawnTimer;
-    public float prevHealth;
     public int damagedTimer;
     public int damagedTime;
     public float damagedSwingDir;
@@ -648,7 +647,6 @@ public abstract class LivingEntity extends Entity {
             var3 = false;
         } else {
             this.lastDamageTaken = var2;
-            this.prevHealth = this.getHealth();
             this.invulnerableTimer = this.invulnerableTicks;
             this.applyDamage(var1, var2);
             this.damagedTimer = this.damagedTime = 10;

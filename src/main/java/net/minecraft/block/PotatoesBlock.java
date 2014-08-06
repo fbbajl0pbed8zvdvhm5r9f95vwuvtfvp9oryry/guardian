@@ -23,7 +23,7 @@ public class PotatoesBlock extends WheatBlock {
         super.dropItems(var1, var2, var3, var4, var5);
         if (!var1.isClient) {
             if ((Integer)var3.get(AGE) >= 7 && var1.random.nextInt(50) == 0) {
-                this.dropItem(var1, var2, new ItemStack(Items.POISONOUS_POTATO));
+                dropItem(var1, var2, new ItemStack(Items.POISONOUS_POTATO));
             }
         }
     }

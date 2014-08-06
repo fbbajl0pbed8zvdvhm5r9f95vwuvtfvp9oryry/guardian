@@ -19,6 +19,7 @@ import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.LeadKnotEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
+import net.minecraft.entity.living.ArmorStandEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributeContainer;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
@@ -38,6 +39,7 @@ import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.AddEntityS2CPacket;
 import net.minecraft.network.packet.s2c.play.AddExperienceOrbS2CPacket;
@@ -53,6 +55,7 @@ import net.minecraft.network.packet.s2c.play.EntityMoveS2CPacket__Angles;
 import net.minecraft.network.packet.s2c.play.EntityMoveS2CPacket__Position;
 import net.minecraft.network.packet.s2c.play.EntityMoveS2CPacket__PositionAndAngles;
 import net.minecraft.network.packet.s2c.play.EntityStatusEffectS2CPacket;
+import net.minecraft.network.packet.s2c.play.EntitySyncS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityTeleportS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityVelocityS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerSleepS2CPacket;
@@ -305,11 +308,16 @@ public class TrackedEntity {
                         var1.networkHandler.sendPacket(new EntityDataS2CPacket(this.entity.getNetworkId(), this.entity.getSyncedData(), true));
                     }
 
+                    NbtCompound var3 = this.entity.getSyncedNbt();
+                    if (var3 != null) {
+                        var1.networkHandler.sendPacket(new EntitySyncS2CPacket(this.entity.getNetworkId(), var3));
+                    }
+
                     if (this.entity instanceof LivingEntity) {
-                        EntityAttributeContainer var3 = (EntityAttributeContainer)((LivingEntity)this.entity).getAttributes();
-                        Collection var4 = var3.getTrackable();
-                        if (!var4.isEmpty()) {
-                            var1.networkHandler.sendPacket(new EntityAttributesS2CPacket(this.entity.getNetworkId(), var4));
+                        EntityAttributeContainer var4 = (EntityAttributeContainer)((LivingEntity)this.entity).getAttributes();
+                        Collection var5 = var4.getTrackable();
+                        if (!var5.isEmpty()) {
+                            var1.networkHandler.sendPacket(new EntityAttributesS2CPacket(this.entity.getNetworkId(), var5));
                         }
                     }
 
@@ -332,26 +340,26 @@ public class TrackedEntity {
                     }
 
                     if (this.entity instanceof LivingEntity) {
-                        for (int var6 = 0; var6 < 5; var6++) {
-                            ItemStack var9 = ((LivingEntity)this.entity).getEquipment(var6);
-                            if (var9 != null) {
-                                var1.networkHandler.sendPacket(new EntityEquipmentS2CPacket(this.entity.getNetworkId(), var6, var9));
+                        for (int var7 = 0; var7 < 5; var7++) {
+                            ItemStack var10 = ((LivingEntity)this.entity).getEquipment(var7);
+                            if (var10 != null) {
+                                var1.networkHandler.sendPacket(new EntityEquipmentS2CPacket(this.entity.getNetworkId(), var7, var10));
                             }
                         }
                     }
 
                     if (this.entity instanceof PlayerEntity) {
-                        PlayerEntity var7 = (PlayerEntity)this.entity;
-                        if (var7.isSleeping()) {
-                            var1.networkHandler.sendPacket(new PlayerSleepS2CPacket(var7, new BlockPos(this.entity)));
+                        PlayerEntity var8 = (PlayerEntity)this.entity;
+                        if (var8.isSleeping()) {
+                            var1.networkHandler.sendPacket(new PlayerSleepS2CPacket(var8, new BlockPos(this.entity)));
                         }
                     }
 
                     if (this.entity instanceof LivingEntity) {
-                        LivingEntity var8 = (LivingEntity)this.entity;
+                        LivingEntity var9 = (LivingEntity)this.entity;
 
-                        for (StatusEffectInstance var5 : var8.getStatusEffects()) {
-                            var1.networkHandler.sendPacket(new EntityStatusEffectS2CPacket(this.entity.getNetworkId(), var5));
+                        for (StatusEffectInstance var6 : var9.getStatusEffects()) {
+                            var1.networkHandler.sendPacket(new EntityStatusEffectS2CPacket(this.entity.getNetworkId(), var6));
                         }
                     }
                 }
@@ -472,6 +480,8 @@ public class TrackedEntity {
         } else if (this.entity instanceof FallingBlockEntity) {
             FallingBlockEntity var5 = (FallingBlockEntity)this.entity;
             return new AddEntityS2CPacket(this.entity, 70, Block.serialize(var5.getBlock()));
+        } else if (this.entity instanceof ArmorStandEntity) {
+            return new AddEntityS2CPacket(this.entity, 78);
         } else if (this.entity instanceof PaintingEntity) {
             return new AddPaintingS2CPacket((PaintingEntity)this.entity);
         } else if (this.entity instanceof ItemFrameEntity) {

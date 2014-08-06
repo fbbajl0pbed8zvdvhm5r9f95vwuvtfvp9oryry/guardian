@@ -12,6 +12,7 @@ import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.LeadKnotEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
 import net.minecraft.entity.global.LightningBoltEntity;
+import net.minecraft.entity.living.ArmorStandEntity;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.SnowGolemEntity;
@@ -235,6 +236,7 @@ public class Entities {
         register(PrimedTntEntity.class, "PrimedTnt", 20);
         register(FallingBlockEntity.class, "FallingSand", 21);
         register(FireworksEntity.class, "FireworksRocketEntity", 22);
+        register(ArmorStandEntity.class, "ArmorStand", 30);
         register(BoatEntity.class, "Boat", 41);
         register(RideableMinecartEntity.class, MinecartEntity__Type.RIDEABLE.getName(), 42);
         register(ChestMinecartEntity.class, MinecartEntity__Type.CHEST.getName(), 43);

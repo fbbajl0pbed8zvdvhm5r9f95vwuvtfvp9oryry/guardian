@@ -441,6 +441,12 @@ public class Item {
         register(Blocks.STAINED_GLASS_PANE, new ColoredBlockItem(Blocks.STAINED_GLASS_PANE).setKey("stainedGlassPane"));
         register(Blocks.PRISMARINE, new VariantBlockItem(Blocks.PRISMARINE, Blocks.PRISMARINE, new Item__84068518()).setKey("prismarine"));
         register(Blocks.SEA_LANTERN);
+        register(Blocks.RED_SANDSTONE, new VariantBlockItem(Blocks.RED_SANDSTONE, Blocks.RED_SANDSTONE, new Item__64538043()).setKey("redSandStone"));
+        register(Blocks.RED_SANDSTONE_STAIRS);
+        register(
+            Blocks.RED_SANDSTONE_SLAB,
+            new SlabItem(Blocks.RED_SANDSTONE_SLAB, Blocks.RED_SANDSTONE_SLAB, Blocks.DOUBLE_RED_SANDSTONE_SLAB).setKey("stoneSlab2")
+        );
         register(256, "iron_shovel", new ShovelItem(Item__Tier.IRON).setKey("shovelIron"));
         register(257, "iron_pickaxe", new PickaxeItem(Item__Tier.IRON).setKey("pickaxeIron"));
         register(258, "iron_axe", new AxeItem(Item__Tier.IRON).setKey("hatchetIron"));
@@ -602,7 +608,11 @@ public class Item {
         register(393, "baked_potato", new FoodItem(5, 0.6F, false).setKey("potatoBaked"));
         register(394, "poisonous_potato", new FoodItem(2, 0.3F, false).setStatusEffect(StatusEffect.POISON.id, 5, 0, 0.6F).setKey("potatoPoisonous"));
         register(395, "map", new EmptyMapItem().setKey("emptyMap"));
-        register(396, "golden_carrot", new FoodItem(6, 1.2F, false).setKey("carrotGolden").setPotionIngredient(PotionHelper.GOLDEN_CARROT));
+        register(
+            396,
+            "golden_carrot",
+            new FoodItem(6, 1.2F, false).setKey("carrotGolden").setPotionIngredient(PotionHelper.GOLDEN_CARROT).setCreativeModeTab(CreativeModeTab.BREWING)
+        );
         register(397, "skull", new SkullItem().setKey("skull"));
         register(398, "carrot_on_a_stick", new CarrotOnAStickItem().setKey("carrotOnAStick"));
         register(399, "nether_star", new NetherStarItem().setKey("netherStar").setCreativeModeTab(CreativeModeTab.MATERIALS));
@@ -622,6 +632,7 @@ public class Item {
         register(413, "rabbit_stew", new StewItem(10).setKey("rabbitStew"));
         register(414, "rabbit_foot", new Item().setKey("rabbitFoot").setPotionIngredient(PotionHelper.JUMP_BOOST).setCreativeModeTab(CreativeModeTab.BREWING));
         register(415, "rabbit_hide", new Item().setKey("rabbitHide").setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register(416, "armor_stand", new ArmorStandItem().setKey("armorStand").setMaxStackSize(16));
         register(417, "iron_horse_armor", new Item().setKey("horsearmormetal").setMaxStackSize(1).setCreativeModeTab(CreativeModeTab.MISC));
         register(418, "golden_horse_armor", new Item().setKey("horsearmorgold").setMaxStackSize(1).setCreativeModeTab(CreativeModeTab.MISC));
         register(419, "diamond_horse_armor", new Item().setKey("horsearmordiamond").setMaxStackSize(1).setCreativeModeTab(CreativeModeTab.MISC));

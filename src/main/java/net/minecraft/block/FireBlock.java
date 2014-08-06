@@ -327,55 +327,55 @@ public class FireBlock extends Block {
 
         if (!World.hasSolidTop(var1, var2.down()) && !Blocks.FIRE.isFlammable(var1, var2.down())) {
             if (Blocks.FIRE.isFlammable(var1, var2.west())) {
-                for (int var9 = 0; var9 < 2; var9++) {
-                    float var14 = var2.getX() + var4.nextFloat() * 0.1F;
-                    float var19 = var2.getY() + var4.nextFloat();
-                    float var24 = var2.getZ() + var4.nextFloat();
-                    var1.addParticle(ParticleType.SMOKE_LARGE, var14, var19, var24, 0.0, 0.0, 0.0);
-                }
-            }
-
-            if (Blocks.FIRE.isFlammable(var1, var2.east())) {
-                for (int var10 = 0; var10 < 2; var10++) {
-                    float var15 = var2.getX() + 1 - var4.nextFloat() * 0.1F;
-                    float var20 = var2.getY() + var4.nextFloat();
-                    float var25 = var2.getZ() + var4.nextFloat();
-                    var1.addParticle(ParticleType.SMOKE_LARGE, var15, var20, var25, 0.0, 0.0, 0.0);
-                }
-            }
-
-            if (Blocks.FIRE.isFlammable(var1, var2.north())) {
-                for (int var11 = 0; var11 < 2; var11++) {
-                    float var16 = var2.getX() + var4.nextFloat();
-                    float var21 = var2.getY() + var4.nextFloat();
-                    float var26 = var2.getZ() + var4.nextFloat() * 0.1F;
-                    var1.addParticle(ParticleType.SMOKE_LARGE, var16, var21, var26, 0.0, 0.0, 0.0);
-                }
-            }
-
-            if (Blocks.FIRE.isFlammable(var1, var2.south())) {
                 for (int var12 = 0; var12 < 2; var12++) {
-                    float var17 = var2.getX() + var4.nextFloat();
-                    float var22 = var2.getY() + var4.nextFloat();
-                    float var27 = var2.getZ() + 1 - var4.nextFloat() * 0.1F;
+                    double var17 = var2.getX() + var4.nextDouble() * 0.1F;
+                    double var22 = var2.getY() + var4.nextDouble();
+                    double var27 = var2.getZ() + var4.nextDouble();
                     var1.addParticle(ParticleType.SMOKE_LARGE, var17, var22, var27, 0.0, 0.0, 0.0);
                 }
             }
 
-            if (Blocks.FIRE.isFlammable(var1, var2.up())) {
+            if (Blocks.FIRE.isFlammable(var1, var2.east())) {
                 for (int var13 = 0; var13 < 2; var13++) {
-                    float var18 = var2.getX() + var4.nextFloat();
-                    float var23 = var2.getY() + 1 - var4.nextFloat() * 0.1F;
-                    float var28 = var2.getZ() + var4.nextFloat();
+                    double var18 = var2.getX() + 1 - var4.nextDouble() * 0.1F;
+                    double var23 = var2.getY() + var4.nextDouble();
+                    double var28 = var2.getZ() + var4.nextDouble();
                     var1.addParticle(ParticleType.SMOKE_LARGE, var18, var23, var28, 0.0, 0.0, 0.0);
+                }
+            }
+
+            if (Blocks.FIRE.isFlammable(var1, var2.north())) {
+                for (int var14 = 0; var14 < 2; var14++) {
+                    double var19 = var2.getX() + var4.nextDouble();
+                    double var24 = var2.getY() + var4.nextDouble();
+                    double var29 = var2.getZ() + var4.nextDouble() * 0.1F;
+                    var1.addParticle(ParticleType.SMOKE_LARGE, var19, var24, var29, 0.0, 0.0, 0.0);
+                }
+            }
+
+            if (Blocks.FIRE.isFlammable(var1, var2.south())) {
+                for (int var15 = 0; var15 < 2; var15++) {
+                    double var20 = var2.getX() + var4.nextDouble();
+                    double var25 = var2.getY() + var4.nextDouble();
+                    double var30 = var2.getZ() + 1 - var4.nextDouble() * 0.1F;
+                    var1.addParticle(ParticleType.SMOKE_LARGE, var20, var25, var30, 0.0, 0.0, 0.0);
+                }
+            }
+
+            if (Blocks.FIRE.isFlammable(var1, var2.up())) {
+                for (int var16 = 0; var16 < 2; var16++) {
+                    double var21 = var2.getX() + var4.nextDouble();
+                    double var26 = var2.getY() + 1 - var4.nextDouble() * 0.1F;
+                    double var31 = var2.getZ() + var4.nextDouble();
+                    var1.addParticle(ParticleType.SMOKE_LARGE, var21, var26, var31, 0.0, 0.0, 0.0);
                 }
             }
         } else {
             for (int var5 = 0; var5 < 3; var5++) {
-                float var6 = var2.getX() + var4.nextFloat();
-                float var7 = var2.getY() + var4.nextFloat() * 0.5F + 0.5F;
-                float var8 = var2.getZ() + var4.nextFloat();
-                var1.addParticle(ParticleType.SMOKE_LARGE, var6, var7, var8, 0.0, 0.0, 0.0);
+                double var6 = var2.getX() + var4.nextDouble();
+                double var8 = var2.getY() + var4.nextDouble() * 0.5 + 0.5;
+                double var10 = var2.getZ() + var4.nextDouble();
+                var1.addParticle(ParticleType.SMOKE_LARGE, var6, var8, var10, 0.0, 0.0, 0.0);
             }
         }
     }

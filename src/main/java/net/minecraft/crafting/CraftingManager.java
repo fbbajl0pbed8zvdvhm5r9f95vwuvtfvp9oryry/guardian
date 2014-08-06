@@ -9,6 +9,7 @@ import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.PlanksBlock__Variant;
+import net.minecraft.block.RedSandstoneSlab__Variant;
 import net.minecraft.block.StoneBlock__Variant;
 import net.minecraft.block.StoneSlabBlock__Variant;
 import net.minecraft.block.WallBlock__Variant;
@@ -79,6 +80,7 @@ public class CraftingManager {
         this.registerShaped(new ItemStack(Blocks.STONE_SLAB, 6, StoneSlabBlock__Variant.SMOOTHBRICK.getId()), "###", '#', Blocks.STONE_BRICKS);
         this.registerShaped(new ItemStack(Blocks.STONE_SLAB, 6, StoneSlabBlock__Variant.NETHERBRICK.getId()), "###", '#', Blocks.NETHER_BRICKS);
         this.registerShaped(new ItemStack(Blocks.STONE_SLAB, 6, StoneSlabBlock__Variant.QUARTZ.getId()), "###", '#', Blocks.QUARTZ_BLOCK);
+        this.registerShaped(new ItemStack(Blocks.RED_SANDSTONE_SLAB, 6, RedSandstoneSlab__Variant.RED_SANDSTONE.getId()), "###", '#', Blocks.RED_SANDSTONE);
         this.registerShaped(new ItemStack(Blocks.WOODEN_SLAB, 6, 0), "###", '#', new ItemStack(Blocks.PLANKS, 1, 0));
         this.registerShaped(
             new ItemStack(Blocks.WOODEN_SLAB, 6, PlanksBlock__Variant.BIRCH.getId()),
@@ -189,6 +191,7 @@ public class CraftingManager {
         this.registerShaped(new ItemStack(Blocks.STONE_BRICK_STAIRS, 4), "#  ", "## ", "###", '#', Blocks.STONE_BRICKS);
         this.registerShaped(new ItemStack(Blocks.NETHER_BRICK_STAIRS, 4), "#  ", "## ", "###", '#', Blocks.NETHER_BRICKS);
         this.registerShaped(new ItemStack(Blocks.SANDSTONE_STAIRS, 4), "#  ", "## ", "###", '#', Blocks.SANDSTONE);
+        this.registerShaped(new ItemStack(Blocks.RED_SANDSTONE_STAIRS, 4), "#  ", "## ", "###", '#', Blocks.RED_SANDSTONE);
         this.registerShaped(new ItemStack(Blocks.QUARTZ_STAIRS, 4), "#  ", "## ", "###", '#', Blocks.QUARTZ_BLOCK);
         this.registerShaped(new ItemStack(Items.PAINTING, 1), "###", "#X#", "###", '#', Items.STICK, 'X', Blocks.WOOL);
         this.registerShaped(new ItemStack(Items.ITEM_FRAME, 1), "###", "#X#", "###", '#', Items.STICK, 'X', Items.LEATHER);
@@ -246,6 +249,7 @@ public class CraftingManager {
         this.registerShapeless(new ItemStack(Items.FIRE_CHARGE, 3), Items.GUNPOWDER, Items.BLAZE_POWDER, new ItemStack(Items.COAL, 1, 1));
         this.registerShaped(new ItemStack(Blocks.DAYLIGHT_DETECTOR), "GGG", "QQQ", "WWW", 'G', Blocks.GLASS, 'Q', Items.QUARTZ, 'W', Blocks.WOODEN_SLAB);
         this.registerShaped(new ItemStack(Blocks.HOPPER), "I I", "ICI", " I ", 'I', Items.IRON_INGOT, 'C', Blocks.CHEST);
+        this.registerShaped(new ItemStack(Items.ARMOR_STAND, 1), "///", " / ", "/_/", '/', Items.STICK, '_', Blocks.STONE_SLAB);
         Collections.sort(this.recipes, new CraftingManager__57536588(this));
     }
 

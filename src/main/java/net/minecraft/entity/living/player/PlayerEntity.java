@@ -648,10 +648,10 @@ public abstract class PlayerEntity extends LivingEntity {
             ItemStack var5 = this.inventory.getSelectedItem();
             if (var4 > 0 && var5 != null) {
                 float var6 = var4 * var4 + 1;
-                if (!var5.canMineBlock(var1) && !(var3 > 1.0F)) {
-                    var3 += var6 * 0.08F;
-                } else {
+                if (var5.canMineBlock(var1)) {
                     var3 += var6;
+                } else {
+                    var3 += var6 * 0.08F;
                 }
             }
         }

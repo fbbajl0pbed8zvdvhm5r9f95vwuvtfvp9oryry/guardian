@@ -122,7 +122,7 @@ public class StemBlock extends PlantBlock implements Fertilizable {
 
                 for (int var8 = 0; var8 < 3; var8++) {
                     if (var1.random.nextInt(15) <= var7) {
-                        this.dropItem(var1, var2, new ItemStack(var6));
+                        dropItem(var1, var2, new ItemStack(var6));
                     }
                 }
             }

@@ -52,7 +52,7 @@ public class FallingBlock extends Block {
                     var1.setBlockState(var5.up(), this.defaultState());
                 }
             } else if (!var1.isClient) {
-                FallingBlockEntity var4 = new FallingBlockEntity(var1, var2.getX() + 0.5F, var2.getY(), var2.getZ() + 0.5F, var1.getBlockState(var2));
+                FallingBlockEntity var4 = new FallingBlockEntity(var1, var2.getX() + 0.5, var2.getY(), var2.getZ() + 0.5, var1.getBlockState(var2));
                 this.beforeStartFalling(var4);
                 var1.addEntity(var4);
             }

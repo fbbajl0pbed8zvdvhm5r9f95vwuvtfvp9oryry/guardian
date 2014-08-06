@@ -64,6 +64,7 @@ import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.LeadKnotEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
 import net.minecraft.entity.global.LightningBoltEntity;
+import net.minecraft.entity.living.ArmorStandEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AbstractEntityAttributeContainer;
 import net.minecraft.entity.living.attribute.AttributeModifier;
@@ -140,6 +141,7 @@ import net.minecraft.network.packet.s2c.play.EntityMoveS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityPickupS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityRemoveStatusEffectS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityStatusEffectS2CPacket;
+import net.minecraft.network.packet.s2c.play.EntitySyncS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityTeleportS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityVelocityS2CPacket;
 import net.minecraft.network.packet.s2c.play.ExplosionS2CPacket;
@@ -321,6 +323,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             var8 = new BoatEntity(this.world, var2, var4, var6);
         } else if (var1.getType() == 50) {
             var8 = new PrimedTntEntity(this.world, var2, var4, var6, null);
+        } else if (var1.getType() == 78) {
+            var8 = new ArmorStandEntity(this.world, var2, var4, var6);
         } else if (var1.getType() == 51) {
             var8 = new EnderCrystalEntity(this.world, var2, var4, var6);
         } else if (var1.getType() == 2) {
@@ -1302,6 +1306,15 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             } else {
                 this.minecraft.executeTask(new ClientPlayNetworkHandler__10912577(this, var3, var2));
             }
+        }
+    }
+
+    @Override
+    public void handleEntitySync(EntitySyncS2CPacket var1) {
+        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
+        Entity var2 = var1.getEntity(this.world);
+        if (var2 != null) {
+            var2.syncNbt(var1.getNbt());
         }
     }
 
