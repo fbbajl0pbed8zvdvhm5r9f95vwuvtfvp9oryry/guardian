@@ -13,6 +13,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FlowerBlock__Type;
+import net.minecraft.block.SandBlock;
+import net.minecraft.block.SandBlock__Variant;
 import net.minecraft.block.TallPlantBlock__Type;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
@@ -496,7 +498,9 @@ public abstract class Biome {
                         var3.set(var14, var15, var13, var10);
                         if (var11 == 0 && var10.getBlock() == Blocks.SAND) {
                             var11 = var2.nextInt(4) + Math.max(0, var15 - 63);
-                            var10 = Blocks.SANDSTONE.defaultState();
+                            var10 = var10.get(SandBlock.VARIANT) == SandBlock__Variant.RED_SAND
+                                ? Blocks.RED_SANDSTONE.defaultState()
+                                : Blocks.SANDSTONE.defaultState();
                         }
                     }
                 }

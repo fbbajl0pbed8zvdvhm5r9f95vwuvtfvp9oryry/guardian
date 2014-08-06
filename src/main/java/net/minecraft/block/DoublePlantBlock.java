@@ -174,7 +174,7 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
 
         var4.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)]);
         int var6 = (var5 == DoublePlantBlock__Variant.GRASS ? TallPlantBlock__Type.GRASS : TallPlantBlock__Type.FERN).getId();
-        this.dropItem(var1, var2, new ItemStack(Blocks.TALLGRASS, 2, var6));
+        dropItem(var1, var2, new ItemStack(Blocks.TALLGRASS, 2, var6));
         return true;
     }
 
@@ -204,7 +204,7 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
 
     @Override
     public void grow(World var1, Random var2, BlockPos var3, BlockState var4) {
-        this.dropItem(var1, var3, new ItemStack(this, 1, this.getVariant(var1, var3).getId()));
+        dropItem(var1, var3, new ItemStack(this, 1, this.getVariant(var1, var3).getId()));
     }
 
     @Override

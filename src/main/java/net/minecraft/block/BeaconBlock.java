@@ -67,6 +67,14 @@ public class BeaconBlock extends BlockWithBlockEntity {
         }
     }
 
+    @Override
+    public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
+        BlockEntity var5 = var1.getBlockEntity(var2);
+        if (var5 instanceof BeaconBlockEntity) {
+            ((BeaconBlockEntity)var5).update();
+        }
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {

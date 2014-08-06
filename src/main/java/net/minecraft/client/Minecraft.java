@@ -480,7 +480,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 14w31a");
+        Display.setTitle("Minecraft 14w32a");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -1179,7 +1179,9 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         } else {
             switch (this.crosshairTarget.type) {
                 case ENTITY:
-                    if (this.interactionManager.interactEntity(this.player, this.crosshairTarget.entity)) {
+                    if (this.interactionManager.interactEntityAt(this.player, this.crosshairTarget.entity, this.crosshairTarget)) {
+                        var1 = false;
+                    } else if (this.interactionManager.interactEntity(this.player, this.crosshairTarget.entity)) {
                         var1 = false;
                     }
                     break;
@@ -1687,7 +1689,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress var11 = this.server.getConnection().bindLocal();
         Connection var12 = Connection.connectLocal(var11);
         var12.setListener(new ClientLoginNetworkHandler(var12, this, null));
-        var12.send(new HandshakeC2SPacket(32, var11.toString(), 0, NetworkProtocol.LOGIN));
+        var12.send(new HandshakeC2SPacket(33, var11.toString(), 0, NetworkProtocol.LOGIN));
         var12.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = var12;
     }
@@ -2303,7 +2305,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         HashMap var0 = Maps.newHashMap();
         var0.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         var0.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        var0.put("X-Minecraft-Version", "14w31a");
+        var0.put("X-Minecraft-Version", "14w32a");
         return var0;
     }
 }

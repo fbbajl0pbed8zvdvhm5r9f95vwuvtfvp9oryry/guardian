@@ -90,8 +90,10 @@ public class DebugOverlay extends GuiElement {
         BlockPos var1 = new BlockPos(this.minecraft.getCamera().x, this.minecraft.getCamera().getShape().minY, this.minecraft.getCamera().z);
         if (this.showReducedInfo()) {
             return Lists.newArrayList(
-                "Minecraft 14w31a - " + this.minecraft.fpsDebugInfo,
+                "Minecraft 14w32a (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+                this.minecraft.fpsDebugInfo,
                 this.minecraft.worldRenderer.getChunkDebugInfo(),
+                this.minecraft.worldRenderer.getEntityDebugInfo(),
                 "P: " + this.minecraft.particleManager.getDebugInfo() + ". T: " + this.minecraft.world.getDebugInfo(),
                 this.minecraft.world.getChunkSourceDebugInfo(),
                 "",
@@ -117,7 +119,7 @@ public class DebugOverlay extends GuiElement {
         }
 
         ArrayList var5 = Lists.newArrayList(
-            "Minecraft 14w31a (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+            "Minecraft 14w32a (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
             this.minecraft.fpsDebugInfo,
             this.minecraft.worldRenderer.getChunkDebugInfo(),
             this.minecraft.worldRenderer.getEntityDebugInfo(),

@@ -84,7 +84,7 @@ public class ZombieEntity extends MonsterEntity {
     @Override
     protected void initAttributes() {
         super.initAttributes();
-        this.getAttribute(EntityAttributes.FOLLOW_RANGE).setBase(40.0);
+        this.getAttribute(EntityAttributes.FOLLOW_RANGE).setBase(35.0);
         this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.23F);
         this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(3.0);
         this.getAttributes().register(REINFORCEMENTS_ATTRIBUTE).setBase(this.random.nextDouble() * 0.1F);
@@ -212,7 +212,8 @@ public class ZombieEntity extends MonsterEntity {
                     if (World.hasSolidTop(this.world, new BlockPos(var9, var10 - 1, var11))
                         && this.world.getRawBrightness(new BlockPos(var9, var10, var11)) < 10) {
                         var7.setPosition(var9, var10, var11);
-                        if (this.world.isUnobstructed(var7.getShape(), var7)
+                        if (!this.world.isPlayerWithinRange(var9, var10, var11, 7.0)
+                            && this.world.isUnobstructed(var7.getShape(), var7)
                             && this.world.getCollisions(var7, var7.getShape()).isEmpty()
                             && !this.world.containsLiquid(var7.getShape())) {
                             this.world.addEntity(var7);

@@ -438,7 +438,12 @@ public final class ItemStack {
     @Environment(EnvType.CLIENT)
     public List getTooltip(PlayerEntity var1, boolean var2) {
         ArrayList var3 = Lists.newArrayList();
-        String var4 = this.getDisplayName().getFormattedString();
+        String var4 = this.getHoverName();
+        if (this.hasCustomHoverName()) {
+            var4 = Formatting.ITALIC + var4;
+        }
+
+        var4 = var4 + Formatting.RESET;
         if (var2) {
             String var5 = "";
             if (var4.length() > 0) {
@@ -457,22 +462,22 @@ public final class ItemStack {
         }
 
         var3.add(var4);
-        int var14 = 0;
+        int var15 = 0;
         if (this.hasNbt() && this.nbt.contains("HideFlags", 99)) {
-            var14 = this.nbt.getInt("HideFlags");
+            var15 = this.nbt.getInt("HideFlags");
         }
 
-        if ((var14 & 32) == 0) {
+        if ((var15 & 32) == 0) {
             this.item.addHoverText(this, var1, var3, var2);
         }
 
         if (this.hasNbt()) {
-            if ((var14 & 1) == 0) {
-                NbtList var15 = this.getEnchantments();
-                if (var15 != null) {
-                    for (int var7 = 0; var7 < var15.size(); var7++) {
-                        short var8 = var15.getCompound(var7).getShort("id");
-                        short var9 = var15.getCompound(var7).getShort("lvl");
+            if ((var15 & 1) == 0) {
+                NbtList var16 = this.getEnchantments();
+                if (var16 != null) {
+                    for (int var7 = 0; var7 < var16.size(); var7++) {
+                        short var8 = var16.getCompound(var7).getShort("id");
+                        short var9 = var16.getCompound(var7).getShort("lvl");
                         if (Enchantment.byId(var8) != null) {
                             var3.add(Enchantment.byId(var8).getName(var9));
                         }
@@ -481,39 +486,39 @@ public final class ItemStack {
             }
 
             if (this.nbt.contains("display", 10)) {
-                NbtCompound var16 = this.nbt.getCompound("display");
-                if (var16.contains("color", 3)) {
+                NbtCompound var17 = this.nbt.getCompound("display");
+                if (var17.contains("color", 3)) {
                     if (var2) {
-                        var3.add("Color: #" + Integer.toHexString(var16.getInt("color")).toUpperCase());
+                        var3.add("Color: #" + Integer.toHexString(var17.getInt("color")).toUpperCase());
                     } else {
                         var3.add(Formatting.ITALIC + I18n.translate("item.dyed"));
                     }
                 }
 
-                if (var16.getType("Lore") == 9) {
-                    NbtList var18 = var16.getList("Lore", 8);
-                    if (var18.size() > 0) {
-                        for (int var22 = 0; var22 < var18.size(); var22++) {
-                            var3.add(Formatting.DARK_PURPLE + "" + Formatting.ITALIC + var18.getString(var22));
+                if (var17.getType("Lore") == 9) {
+                    NbtList var19 = var17.getList("Lore", 8);
+                    if (var19.size() > 0) {
+                        for (int var23 = 0; var23 < var19.size(); var23++) {
+                            var3.add(Formatting.DARK_PURPLE + "" + Formatting.ITALIC + var19.getString(var23));
                         }
                     }
                 }
             }
         }
 
-        Multimap var17 = this.getAttributeModifiers();
-        if (!var17.isEmpty() && (var14 & 2) == 0) {
+        Multimap var18 = this.getAttributeModifiers();
+        if (!var18.isEmpty() && (var15 & 2) == 0) {
             var3.add("");
 
-            for (Entry var23 : var17.entries()) {
-                AttributeModifier var26 = (AttributeModifier)var23.getValue();
-                double var10 = var26.get();
-                if (var26.getId() == Item.ATTACK_DAMAGE_MODIFIER_UUID) {
+            for (Entry var24 : var18.entries()) {
+                AttributeModifier var27 = (AttributeModifier)var24.getValue();
+                double var10 = var27.get();
+                if (var27.getId() == Item.ATTACK_DAMAGE_MODIFIER_UUID) {
                     var10 += EnchantmentHelper.modifyDamage(this, MobType.UNDEFINED);
                 }
 
                 double var12;
-                if (var26.getOperation() != 1 && var26.getOperation() != 2) {
+                if (var27.getOperation() != 1 && var27.getOperation() != 2) {
                     var12 = var10;
                 } else {
                     var12 = var10 * 100.0;
@@ -523,9 +528,9 @@ public final class ItemStack {
                     var3.add(
                         Formatting.BLUE
                             + I18n.translate(
-                                "attribute.modifier.plus." + var26.getOperation(),
+                                "attribute.modifier.plus." + var27.getOperation(),
                                 MODIFIER_FORMAT.format(var12),
-                                I18n.translate("attribute.name." + (String)var23.getKey())
+                                I18n.translate("attribute.name." + (String)var24.getKey())
                             )
                     );
                 } else if (var10 < 0.0) {
@@ -533,29 +538,29 @@ public final class ItemStack {
                     var3.add(
                         Formatting.RED
                             + I18n.translate(
-                                "attribute.modifier.take." + var26.getOperation(),
+                                "attribute.modifier.take." + var27.getOperation(),
                                 MODIFIER_FORMAT.format(var12),
-                                I18n.translate("attribute.name." + (String)var23.getKey())
+                                I18n.translate("attribute.name." + (String)var24.getKey())
                             )
                     );
                 }
             }
         }
 
-        if (this.hasNbt() && this.getNbt().getBoolean("Unbreakable") && (var14 & 4) == 0) {
+        if (this.hasNbt() && this.getNbt().getBoolean("Unbreakable") && (var15 & 4) == 0) {
             var3.add(Formatting.BLUE + I18n.translate("item.unbreakable"));
         }
 
-        if (this.hasNbt() && this.nbt.contains("CanDestroy", 9) && (var14 & 8) == 0) {
-            NbtList var20 = this.nbt.getList("CanDestroy", 8);
-            if (var20.size() > 0) {
+        if (this.hasNbt() && this.nbt.contains("CanDestroy", 9) && (var15 & 8) == 0) {
+            NbtList var21 = this.nbt.getList("CanDestroy", 8);
+            if (var21.size() > 0) {
                 var3.add("");
                 var3.add(Formatting.GRAY + I18n.translate("item.canBreak"));
 
-                for (int var24 = 0; var24 < var20.size(); var24++) {
-                    Block var27 = Block.byKey(var20.getString(var24));
-                    if (var27 != null) {
-                        var3.add(Formatting.DARK_GRAY + var27.getName());
+                for (int var25 = 0; var25 < var21.size(); var25++) {
+                    Block var28 = Block.byKey(var21.getString(var25));
+                    if (var28 != null) {
+                        var3.add(Formatting.DARK_GRAY + var28.getName());
                     } else {
                         var3.add(Formatting.DARK_GRAY + "missingno");
                     }
@@ -563,16 +568,16 @@ public final class ItemStack {
             }
         }
 
-        if (this.hasNbt() && this.nbt.contains("CanPlaceOn", 9) && (var14 & 16) == 0) {
-            NbtList var21 = this.nbt.getList("CanPlaceOn", 8);
-            if (var21.size() > 0) {
+        if (this.hasNbt() && this.nbt.contains("CanPlaceOn", 9) && (var15 & 16) == 0) {
+            NbtList var22 = this.nbt.getList("CanPlaceOn", 8);
+            if (var22.size() > 0) {
                 var3.add("");
                 var3.add(Formatting.GRAY + I18n.translate("item.canPlace"));
 
-                for (int var25 = 0; var25 < var21.size(); var25++) {
-                    Block var28 = Block.byKey(var21.getString(var25));
-                    if (var28 != null) {
-                        var3.add(Formatting.DARK_GRAY + var28.getName());
+                for (int var26 = 0; var26 < var22.size(); var26++) {
+                    Block var29 = Block.byKey(var22.getString(var26));
+                    if (var29 != null) {
+                        var3.add(Formatting.DARK_GRAY + var29.getName());
                     } else {
                         var3.add(Formatting.DARK_GRAY + "missingno");
                     }

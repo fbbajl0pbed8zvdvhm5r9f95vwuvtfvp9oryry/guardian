@@ -40,7 +40,7 @@ public class JukeboxBlock extends BlockWithBlockEntity {
         if (!var1.isClient) {
             BlockEntity var5 = var1.getBlockEntity(var2);
             if (var5 instanceof JukeboxBlock__JukeboxBlockEntity) {
-                ((JukeboxBlock__JukeboxBlockEntity)var5).setRecord(var4.copy());
+                ((JukeboxBlock__JukeboxBlockEntity)var5).setRecord(new ItemStack(var4.getItem(), 1, var4.getMetadata()));
                 var1.setBlockState(var2, var3.set(HAS_RECORD, true), 2);
             }
         }

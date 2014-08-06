@@ -59,6 +59,7 @@ import net.minecraft.network.packet.s2c.play.EntityMoveS2CPacket__PositionAndAng
 import net.minecraft.network.packet.s2c.play.EntityPickupS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityRemoveStatusEffectS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityStatusEffectS2CPacket;
+import net.minecraft.network.packet.s2c.play.EntitySyncS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityTeleportS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityVelocityS2CPacket;
 import net.minecraft.network.packet.s2c.play.ExplosionS2CPacket;
@@ -175,6 +176,7 @@ enum NetworkProtocol__8208686 {
         this.register(PacketFlow.CLIENTBOUND, CompressionThresholdS2CPacket.class);
         this.register(PacketFlow.CLIENTBOUND, TabListS2CPacket.class);
         this.register(PacketFlow.CLIENTBOUND, ResourcePackS2CPacket.class);
+        this.register(PacketFlow.CLIENTBOUND, EntitySyncS2CPacket.class);
         this.register(PacketFlow.SERVERBOUND, KeepAliveC2SPacket.class);
         this.register(PacketFlow.SERVERBOUND, ChatMessageC2SPacket.class);
         this.register(PacketFlow.SERVERBOUND, PlayerInteractEntityC2SPacket.class);

@@ -13,6 +13,8 @@ import net.minecraft.block.MushroomBlock__Variant;
 import net.minecraft.block.PlanksBlock__Variant;
 import net.minecraft.block.PrismarineBlock__Variant;
 import net.minecraft.block.QuartzBlock__Variant;
+import net.minecraft.block.RedSandstoneBlock__Type;
+import net.minecraft.block.RedSandstoneSlab__Variant;
 import net.minecraft.block.SandBlock__Variant;
 import net.minecraft.block.SandstoneBlock__Type;
 import net.minecraft.block.StoneBlock__Variant;
@@ -482,6 +484,9 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Blocks.SANDSTONE, SandstoneBlock__Type.CHISELED.getId(), "chiseled_sandstone");
         this.registerModel(Blocks.SANDSTONE, SandstoneBlock__Type.DEFAULT.getId(), "sandstone");
         this.registerModel(Blocks.SANDSTONE, SandstoneBlock__Type.SMOOTH.getId(), "smooth_sandstone");
+        this.registerModel(Blocks.RED_SANDSTONE, RedSandstoneBlock__Type.CHISELED.getId(), "chiseled_red_sandstone");
+        this.registerModel(Blocks.RED_SANDSTONE, RedSandstoneBlock__Type.DEFAULT.getId(), "red_sandstone");
+        this.registerModel(Blocks.RED_SANDSTONE, RedSandstoneBlock__Type.SMOOTH.getId(), "smooth_red_sandstone");
         this.registerModel(Blocks.SAPLING, PlanksBlock__Variant.ACACIA.getId(), "acacia_sapling");
         this.registerModel(Blocks.SAPLING, PlanksBlock__Variant.BIRCH.getId(), "birch_sapling");
         this.registerModel(Blocks.SAPLING, PlanksBlock__Variant.DARK_OAK.getId(), "dark_oak_sapling");
@@ -556,6 +561,7 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock__Variant.SAND.getId(), "sandstone_slab");
         this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock__Variant.SMOOTHBRICK.getId(), "stone_brick_slab");
         this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock__Variant.STONE.getId(), "stone_slab");
+        this.registerModel(Blocks.RED_SANDSTONE_SLAB, RedSandstoneSlab__Variant.RED_SANDSTONE.getId(), "red_sandstone_slab");
         this.registerModel(Blocks.TALLGRASS, TallPlantBlock__Type.DEAD_BUSH.getId(), "dead_bush");
         this.registerModel(Blocks.TALLGRASS, TallPlantBlock__Type.FERN.getId(), "fern");
         this.registerModel(Blocks.TALLGRASS, TallPlantBlock__Type.GRASS.getId(), "tall_grass");
@@ -660,6 +666,7 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Blocks.REDSTONE_TORCH, "redstone_torch");
         this.registerModel(Blocks.RED_MUSHROOM, "red_mushroom");
         this.registerModel(Blocks.SANDSTONE_STAIRS, "sandstone_stairs");
+        this.registerModel(Blocks.RED_SANDSTONE_STAIRS, "red_sandstone_stairs");
         this.registerModel(Blocks.SEA_LANTERN, "sea_lantern");
         this.registerModel(Blocks.SLIME, "slime");
         this.registerModel(Blocks.SNOW, "snow");
@@ -869,6 +876,7 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Items.QUARTZ, "quartz");
         this.registerModel(Items.TNT_MINECART, "tnt_minecart");
         this.registerModel(Items.HOPPER_MINECART, "hopper_minecart");
+        this.registerModel(Items.ARMOR_STAND, "armor_stand");
         this.registerModel(Items.IRON_HORSE_ARMOR, "iron_horse_armor");
         this.registerModel(Items.GOLDEN_HORSE_ARMOR, "golden_horse_armor");
         this.registerModel(Items.DIAMOND_HORSE_ARMOR, "diamond_horse_armor");

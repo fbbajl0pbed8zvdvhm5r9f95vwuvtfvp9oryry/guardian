@@ -30,6 +30,7 @@ public class PickaxeItem extends ToolItem {
         Blocks.RAIL,
         Blocks.REDSTONE_ORE,
         Blocks.SANDSTONE,
+        Blocks.RED_SANDSTONE,
         Blocks.STONE,
         Blocks.STONE_SLAB
     );

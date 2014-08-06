@@ -42,6 +42,7 @@ import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.LeadKnotEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
 import net.minecraft.entity.global.LightningBoltEntity;
+import net.minecraft.entity.living.ArmorStandEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.SnowGolemEntity;
@@ -174,6 +175,7 @@ public class EntityRenderDispatcher {
         this.renderers.put(ExperienceOrbEntity.class, new ExperienceOrbRenderer(this));
         this.renderers.put(PrimedTntEntity.class, new PrimedTntRenderer(this));
         this.renderers.put(FallingBlockEntity.class, new FallingBlockRenderer(this));
+        this.renderers.put(ArmorStandEntity.class, new ArmorStandRenderer(this));
         this.renderers.put(TntMinecartEntity.class, new TntMinecartRenderer(this));
         this.renderers.put(SpawnerMinecartEntity.class, new SpawnerMinecartRenderer(this));
         this.renderers.put(MinecartEntity.class, new MinecartRenderer(this));

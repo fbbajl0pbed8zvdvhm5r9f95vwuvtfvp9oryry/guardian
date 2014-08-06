@@ -38,7 +38,7 @@ public class DeadBushBlock extends PlantBlock {
     public void afterMinedByPlayer(World var1, PlayerEntity var2, BlockPos var3, BlockState var4, BlockEntity var5) {
         if (!var1.isClient && var2.getItemInHand() != null && var2.getItemInHand().getItem() == Items.SHEARS) {
             var2.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)]);
-            this.dropItem(var1, var3, new ItemStack(Blocks.DEADBUSH, 1, 0));
+            dropItem(var1, var3, new ItemStack(Blocks.DEADBUSH, 1, 0));
         } else {
             super.afterMinedByPlayer(var1, var2, var3, var4, var5);
         }

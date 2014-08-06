@@ -410,6 +410,7 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon, M
                             && var13 != Blocks.OBSIDIAN
                             && var13 != Blocks.END_STONE
                             && var13 != Blocks.BEDROCK
+                            && var13 != Blocks.COMMAND_BLOCK
                             && this.world.getGameRules().getBoolean("mobGriefing")) {
                             var9 = this.world.removeBlock(new BlockPos(var10, var11, var12)) || var9;
                         } else {

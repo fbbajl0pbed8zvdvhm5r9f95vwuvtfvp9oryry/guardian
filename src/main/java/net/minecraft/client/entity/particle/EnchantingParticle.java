@@ -16,9 +16,12 @@ public class EnchantingParticle extends Particle {
         this.velocityX = var8;
         this.velocityY = var10;
         this.velocityZ = var12;
-        this.startX = this.x = var2;
-        this.startY = this.y = var4;
-        this.startZ = this.z = var6;
+        this.startX = var2;
+        this.startY = var4;
+        this.startZ = var6;
+        this.x = this.lastX = var2 + var8;
+        this.y = this.lastY = var4 + var10;
+        this.z = this.lastZ = var6 + var12;
         float var14 = this.random.nextFloat() * 0.6F + 0.4F;
         this.baseScale = this.size = this.random.nextFloat() * 0.5F + 0.2F;
         this.red = this.green = this.blue = 1.0F * var14;

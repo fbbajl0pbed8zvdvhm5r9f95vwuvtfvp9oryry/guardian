@@ -13,6 +13,7 @@ public class DisconnectedScreen extends Screen {
     private Text reason;
     private List textLines;
     private final Screen parent;
+    private int textHeight;
 
     public DisconnectedScreen(Screen var1, String var2, Text var3) {
         this.parent = var1;
@@ -27,8 +28,10 @@ public class DisconnectedScreen extends Screen {
     @Override
     public void init() {
         this.buttons.clear();
-        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 120 + 12, I18n.translate("gui.toMenu")));
         this.textLines = this.textRenderer.split(this.reason.getFormattedString(), this.width - 50);
+        this.textHeight = this.textLines.size() * this.textRenderer.fontHeight;
+        this.buttons
+            .add(new ButtonWidget(0, this.width / 2 - 100, this.height / 2 + this.textHeight / 2 + this.textRenderer.fontHeight, I18n.translate("gui.toMenu")));
     }
 
     @Override
@@ -41,8 +44,10 @@ public class DisconnectedScreen extends Screen {
     @Override
     public void render(int var1, int var2, float var3) {
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, this.title, this.width / 2, this.height / 2 - 50, 11184810);
-        int var4 = this.height / 2 - 30;
+        this.drawCenteredString(
+            this.textRenderer, this.title, this.width / 2, this.height / 2 - this.textHeight / 2 - this.textRenderer.fontHeight * 2, 11184810
+        );
+        int var4 = this.height / 2 - this.textHeight / 2;
         if (this.textLines != null) {
             for (String var6 : this.textLines) {
                 this.drawCenteredString(this.textRenderer, var6, this.width / 2, var4, 16777215);

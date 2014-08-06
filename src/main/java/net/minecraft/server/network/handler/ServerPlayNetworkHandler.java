@@ -686,6 +686,8 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
             if (this.player.squaredDistanceTo(var3) < var5) {
                 if (var1.getAction() == PlayerInteractEntityC2SPacket__Action.INTERACT) {
                     this.player.interact(var3);
+                } else if (var1.getAction() == PlayerInteractEntityC2SPacket__Action.INTERACT_AT) {
+                    var3.interactAt(this.player, var1.getOffset());
                 } else if (var1.getAction() == PlayerInteractEntityC2SPacket__Action.ATTACK) {
                     if (var3 instanceof ItemEntity || var3 instanceof ExperienceOrbEntity || var3 instanceof ArrowEntity || var3 == this.player) {
                         this.disconnect("Attempting to attack an invalid entity");

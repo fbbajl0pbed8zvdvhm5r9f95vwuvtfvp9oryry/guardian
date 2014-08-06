@@ -12,6 +12,7 @@ import net.minecraft.world.explosion.Explosion;
 
 public class DamageSource {
     public static DamageSource FIRE = new DamageSource("inFire").setFire();
+    public static DamageSource LIGHTNING_BOLT = new DamageSource("lightningBolt");
     public static DamageSource ON_FIRE = new DamageSource("onFire").setBypassesArmor().setFire();
     public static DamageSource LAVA = new DamageSource("lava").setFire();
     public static DamageSource IN_WALL = new DamageSource("inWall").setBypassesArmor();

@@ -108,6 +108,7 @@ public class ItemEntity extends Entity {
                 this.age++;
             }
 
+            this.checkWaterCollisions();
             if (!this.world.isClient && this.age >= 6000) {
                 this.remove();
             }
@@ -181,7 +182,17 @@ public class ItemEntity extends Entity {
 
     @Override
     public boolean checkWaterCollisions() {
-        return this.world.applyLiquidDrag(this.getShape(), Material.WATER, this);
+        if (this.world.applyLiquidDrag(this.getShape(), Material.WATER, this)) {
+            if (!this.inWater && !this.firstTick) {
+                this.doSplashEffect();
+            }
+
+            this.inWater = true;
+        } else {
+            this.inWater = false;
+        }
+
+        return this.inWater;
     }
 
     @Override

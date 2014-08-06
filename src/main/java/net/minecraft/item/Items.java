@@ -164,6 +164,7 @@ public class Items {
     public static final Item QUARTZ;
     public static final Item TNT_MINECART;
     public static final Item HOPPER_MINECART;
+    public static final ArmorStandItem ARMOR_STAND;
     public static final Item IRON_HORSE_ARMOR;
     public static final Item GOLDEN_HORSE_ARMOR;
     public static final Item DIAMOND_HORSE_ARMOR;
@@ -355,6 +356,7 @@ public class Items {
         QUARTZ = getOrThrow("quartz");
         TNT_MINECART = getOrThrow("tnt_minecart");
         HOPPER_MINECART = getOrThrow("hopper_minecart");
+        ARMOR_STAND = (ArmorStandItem)getOrThrow("armor_stand");
         IRON_HORSE_ARMOR = getOrThrow("iron_horse_armor");
         GOLDEN_HORSE_ARMOR = getOrThrow("golden_horse_armor");
         DIAMOND_HORSE_ARMOR = getOrThrow("diamond_horse_armor");

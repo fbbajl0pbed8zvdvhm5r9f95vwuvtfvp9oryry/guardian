@@ -128,7 +128,7 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
         }
 
         for (int var8 = 0; var8 < var7; var8++) {
-            this.dropItem(var1, var2, new ItemStack(Items.DYE, 1, DyeColor.BROWN.getMetadata()));
+            dropItem(var1, var2, new ItemStack(Items.DYE, 1, DyeColor.BROWN.getMetadata()));
         }
     }
 

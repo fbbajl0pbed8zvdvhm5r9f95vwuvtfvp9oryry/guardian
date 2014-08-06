@@ -46,6 +46,10 @@ public class GameRuleCommand extends AbstractCommand {
                 var1.addResult(CommandResults__Type.QUERY_RESULT, var3.getInt(var4));
                 break;
             default:
+                if (var3.isType(var4, GameRules__Type.BOOLEAN_VALUE) && !"true".equals(var5) && !"false".equals(var5)) {
+                    throw new CommandException("commands.generic.boolean.invalid", var5);
+                }
+
                 var3.set(var4, var5);
                 dispatchEntityEvent(var3, var4);
                 sendSuccess(var1, this, "commands.gamerule.success");

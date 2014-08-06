@@ -31,6 +31,7 @@ import net.minecraft.network.packet.s2c.play.EntityMoveS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityPickupS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityRemoveStatusEffectS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityStatusEffectS2CPacket;
+import net.minecraft.network.packet.s2c.play.EntitySyncS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityTeleportS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityVelocityS2CPacket;
 import net.minecraft.network.packet.s2c.play.ExplosionS2CPacket;
@@ -212,5 +213,7 @@ public interface ClientPlayPacketHandler extends PacketHandler {
     void handleTabList(TabListS2CPacket tabListS2CPacket);
 
     void handleResourcePack(ResourcePackS2CPacket resourcePackS2CPacket);
+
+    void handleEntitySync(EntitySyncS2CPacket entitySyncS2CPacket);
 }
 

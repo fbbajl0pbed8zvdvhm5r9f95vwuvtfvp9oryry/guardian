@@ -163,11 +163,11 @@ public class TorchBlock extends Block {
     @Override
     public void randomDisplayTick(World var1, BlockPos var2, BlockState var3, Random var4) {
         Direction var5 = (Direction)var3.get(FACING);
-        double var6 = var2.getX() + 0.5F;
-        double var8 = var2.getY() + 0.7F;
-        double var10 = var2.getZ() + 0.5F;
-        double var12 = 0.22F;
-        double var14 = 0.27F;
+        double var6 = var2.getX() + 0.5;
+        double var8 = var2.getY() + 0.7;
+        double var10 = var2.getZ() + 0.5;
+        double var12 = 0.22;
+        double var14 = 0.27;
         if (var5.getAxis().isHorizontal()) {
             Direction var16 = var5.getOpposite();
             var1.addParticle(ParticleType.SMOKE_NORMAL, var6 + var14 * var16.getOffsetX(), var8 + var12, var10 + var14 * var16.getOffsetZ(), 0.0, 0.0, 0.0);

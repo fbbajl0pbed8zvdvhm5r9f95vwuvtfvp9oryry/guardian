@@ -299,6 +299,7 @@ public class ModelBakery {
         this.itemVariants.put(Item.byBlock(Blocks.LEAVES), Lists.newArrayList("oak_leaves", "spruce_leaves", "birch_leaves", "jungle_leaves"));
         this.itemVariants.put(Item.byBlock(Blocks.SPONGE), Lists.newArrayList("sponge", "sponge_wet"));
         this.itemVariants.put(Item.byBlock(Blocks.SANDSTONE), Lists.newArrayList("sandstone", "chiseled_sandstone", "smooth_sandstone"));
+        this.itemVariants.put(Item.byBlock(Blocks.RED_SANDSTONE), Lists.newArrayList("red_sandstone", "chiseled_red_sandstone", "smooth_red_sandstone"));
         this.itemVariants.put(Item.byBlock(Blocks.TALLGRASS), Lists.newArrayList("dead_bush", "tall_grass", "fern"));
         this.itemVariants.put(Item.byBlock(Blocks.DEADBUSH), Lists.newArrayList("dead_bush"));
         this.itemVariants
@@ -334,6 +335,7 @@ public class ModelBakery {
                 Item.byBlock(Blocks.STONE_SLAB),
                 Lists.newArrayList("stone_slab", "sandstone_slab", "cobblestone_slab", "brick_slab", "stone_brick_slab", "nether_brick_slab", "quartz_slab")
             );
+        this.itemVariants.put(Item.byBlock(Blocks.RED_SANDSTONE_SLAB), Lists.newArrayList("red_sandstone_slab"));
         this.itemVariants
             .put(
                 Item.byBlock(Blocks.STAINED_GLASS),

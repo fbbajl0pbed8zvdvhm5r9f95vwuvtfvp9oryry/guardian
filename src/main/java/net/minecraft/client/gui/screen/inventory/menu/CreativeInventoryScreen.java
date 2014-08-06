@@ -263,7 +263,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
             boolean var13 = false;
 
             for (String var7 : var12.getTooltip(this.minecraft.player, this.minecraft.options.advancedItemTooltips)) {
-                if (var7.toLowerCase().contains(var11)) {
+                if (Formatting.strip(var7).toLowerCase().contains(var11)) {
                     var13 = true;
                     break;
                 }

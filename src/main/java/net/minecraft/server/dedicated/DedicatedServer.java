@@ -54,7 +54,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         DedicatedServer__1484193 var1 = new DedicatedServer__1484193(this, "Server console handler");
         var1.setDaemon(true);
         var1.start();
-        LOGGER.info("Starting minecraft server version 14w31a");
+        LOGGER.info("Starting minecraft server version 14w32a");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -184,10 +184,13 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
             this.rconServer.start();
         }
 
-        Thread var15 = new Thread(new ServerWatchdog(this));
-        var15.setName("Server Watchdog");
-        var15.setDaemon(true);
-        var15.start();
+        if (this.getMaxTickTime() > 0L) {
+            Thread var15 = new Thread(new ServerWatchdog(this));
+            var15.setName("Server Watchdog");
+            var15.setDaemon(true);
+            var15.start();
+        }
+
         return true;
     }
 

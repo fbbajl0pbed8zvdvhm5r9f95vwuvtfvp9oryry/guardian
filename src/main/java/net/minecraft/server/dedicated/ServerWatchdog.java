@@ -6,6 +6,7 @@ import java.lang.management.ThreadInfo;
 import java.lang.management.ThreadMXBean;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.Timer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.server.MinecraftServer;
@@ -68,13 +69,23 @@ public class ServerWatchdog implements Runnable {
                     LOGGER.error("We were unable to save this crash report to disk.");
                 }
 
-                System.exit(1);
+                this.exit();
             }
 
             try {
                 Thread.sleep(var1 + this.maxTickTime - var3);
             } catch (InterruptedException var15) {
             }
+        }
+    }
+
+    private void exit() {
+        try {
+            Timer var1 = new Timer();
+            var1.schedule(new ServerWatchdog__1383407(this), 10000L);
+            System.exit(1);
+        } catch (Throwable var2) {
+            Runtime.getRuntime().halt(1);
         }
     }
 }

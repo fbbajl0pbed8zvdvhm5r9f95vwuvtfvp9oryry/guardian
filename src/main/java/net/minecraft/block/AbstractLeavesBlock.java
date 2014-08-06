@@ -193,7 +193,7 @@ public abstract class AbstractLeavesBlock extends TranslucentBlock {
 
             if (var1.random.nextInt(var6) == 0) {
                 Item var7 = this.getDropItem(var3, var1.random, var5);
-                this.dropItem(var1, var2, new ItemStack(var7, 1, this.getDropItemMetadata(var3)));
+                dropItem(var1, var2, new ItemStack(var7, 1, this.getDropItemMetadata(var3)));
             }
 
             var6 = 200;

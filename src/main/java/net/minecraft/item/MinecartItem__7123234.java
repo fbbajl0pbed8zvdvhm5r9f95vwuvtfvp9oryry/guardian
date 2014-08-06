@@ -20,9 +20,9 @@ final class MinecartItem__7123234 extends DispenseItemBehavior {
     public ItemStack dispenseItem(IBlockSource var1, ItemStack var2) {
         Direction var3 = DispenserBlock.getDirection(var1.getBlockMetadata());
         World var4 = var1.getWorld();
-        double var5 = var1.getX() + var3.getOffsetX() * 1.125F;
+        double var5 = var1.getX() + var3.getOffsetX() * 1.125;
         double var7 = Math.floor(var1.getY()) + var3.getOffsetY();
-        double var9 = var1.getZ() + var3.getOffsetZ() * 1.125F;
+        double var9 = var1.getZ() + var3.getOffsetZ() * 1.125;
         BlockPos var11 = var1.getPos().offset(var3);
         BlockState var12 = var4.getBlockState(var11);
         AbstractRailBlock__Shape var13 = var12.getBlock() instanceof AbstractRailBlock

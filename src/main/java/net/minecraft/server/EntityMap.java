@@ -15,6 +15,7 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.PrimedTntEntity;
 import net.minecraft.entity.SpawnableEntity;
 import net.minecraft.entity.decoration.DecorationEntity;
+import net.minecraft.entity.living.ArmorStandEntity;
 import net.minecraft.entity.living.mob.ambient.BatEntity;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.entity.living.mob.monster.boss.WitherEntity;
@@ -106,6 +107,9 @@ public class EntityMap {
             this.startTracking(var1, 160, 20, true);
         } else if (var1 instanceof DecorationEntity) {
             this.startTracking(var1, 160, Integer.MAX_VALUE, false);
+        } else if (var1 instanceof ArmorStandEntity) {
+            boolean var5 = ((ArmorStandEntity)var1).isNoGravity();
+            this.startTracking(var1, 160, var5 ? Integer.MAX_VALUE : 3, true);
         } else if (var1 instanceof ExperienceOrbEntity) {
             this.startTracking(var1, 160, 20, true);
         } else if (var1 instanceof EnderCrystalEntity) {

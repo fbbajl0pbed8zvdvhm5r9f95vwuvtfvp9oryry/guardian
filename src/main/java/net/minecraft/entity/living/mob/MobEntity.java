@@ -129,6 +129,7 @@ public abstract class MobEntity extends LivingEntity {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
+        this.syncedData.register(15, (byte)0);
     }
 
     public int getAmbientSoundInterval() {
@@ -281,6 +282,10 @@ public abstract class MobEntity extends LivingEntity {
 
             var1.put("Leash", var8);
         }
+
+        if (this.isNoAi()) {
+            var1.putBoolean("NoAI", this.isNoAi());
+        }
     }
 
     @Override
@@ -311,6 +316,8 @@ public abstract class MobEntity extends LivingEntity {
         if (this.leashed && var1.contains("Leash", 10)) {
             this.leashNbt = var1.getCompound("Leash");
         }
+
+        this.setNoAi(var1.getBoolean("NoAI"));
     }
 
     public void setForwardsSpeed(float var1) {
@@ -861,6 +868,19 @@ public abstract class MobEntity extends LivingEntity {
 
         this.setEquipment(var3, var2);
         return true;
+    }
+
+    @Override
+    public boolean isLocallyControlled() {
+        return super.isLocallyControlled() && !this.isNoAi();
+    }
+
+    protected void setNoAi(boolean var1) {
+        this.syncedData.update(15, Byte.valueOf((byte)(var1 ? 1 : 0)));
+    }
+
+    private boolean isNoAi() {
+        return this.syncedData.getByte(15) != 0;
     }
 }
 

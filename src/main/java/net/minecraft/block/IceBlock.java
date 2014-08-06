@@ -37,7 +37,7 @@ public class IceBlock extends TransparentBlock {
         if (this.hasSilkTouchDrops() && EnchantmentHelper.hasSilkTouch(var2)) {
             ItemStack var8 = this.getSilkTouchDrop(var4);
             if (var8 != null) {
-                this.dropItem(var1, var3, var8);
+                dropItem(var1, var3, var8);
             }
         } else {
             if (var1.dimension.yeetsWater()) {

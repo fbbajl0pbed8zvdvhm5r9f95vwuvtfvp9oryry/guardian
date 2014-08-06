@@ -29,6 +29,7 @@ import net.minecraft.stat.PlayerStats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldSettings__GameMode;
 
@@ -281,9 +282,9 @@ public class ClientPlayerInteractionManager {
 
     public boolean useBlock(LocalClientPlayerEntity var1, ClientWorld var2, ItemStack var3, BlockPos var4, Direction var5, Vec3d var6) {
         this.updateSelectedHotbarSlot();
-        float var7 = (float)var6.x - var4.getX();
-        float var8 = (float)var6.y - var4.getY();
-        float var9 = (float)var6.z - var4.getZ();
+        float var7 = (float)(var6.x - var4.getX());
+        float var8 = (float)(var6.y - var4.getY());
+        float var9 = (float)(var6.z - var4.getZ());
         boolean var10 = false;
         if (!this.minecraft.world.getWorldBorder().contains(var4)) {
             return false;
@@ -357,6 +358,13 @@ public class ClientPlayerInteractionManager {
         this.updateSelectedHotbarSlot();
         this.networkHandler.sendPacket(new PlayerInteractEntityC2SPacket(var2, PlayerInteractEntityC2SPacket__Action.INTERACT));
         return this.gameMode != WorldSettings__GameMode.SPECTATOR && var1.interact(var2);
+    }
+
+    public boolean interactEntityAt(PlayerEntity var1, Entity var2, HitResult var3) {
+        this.updateSelectedHotbarSlot();
+        Vec3d var4 = new Vec3d(var3.facePos.x - var2.x, var3.facePos.y - var2.y, var3.facePos.z - var2.z);
+        this.networkHandler.sendPacket(new PlayerInteractEntityC2SPacket(var2, var4));
+        return this.gameMode != WorldSettings__GameMode.SPECTATOR && var2.interactAt(var1, var4);
     }
 
     public ItemStack clickSlot(int var1, int var2, int var3, int var4, PlayerEntity var5) {

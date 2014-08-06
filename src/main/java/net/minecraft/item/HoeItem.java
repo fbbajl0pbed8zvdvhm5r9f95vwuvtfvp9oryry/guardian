@@ -4,7 +4,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.DirtBlock;
+import net.minecraft.block.DirtBlock__Variant;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -26,27 +29,42 @@ public class HoeItem extends Item {
             return false;
         }
 
-        Block var9 = var3.getBlockState(var4).getBlock();
-        if (var5 != Direction.DOWN && var3.getBlockState(var4.up()).getBlock().getMaterial() == Material.AIR && (var9 == Blocks.GRASS || var9 == Blocks.DIRT)) {
-            Block var10 = Blocks.FARMLAND;
-            var3.playSound(
-                var4.getX() + 0.5F,
-                var4.getY() + 0.5F,
-                var4.getZ() + 0.5F,
-                var10.sounds.getStepping(),
-                (var10.sounds.getVolume() + 1.0F) / 2.0F,
-                var10.sounds.getPitch() * 0.8F
-            );
-            if (var3.isClient) {
-                return true;
+        BlockState var9 = var3.getBlockState(var4);
+        Block var10 = var9.getBlock();
+        if (var5 != Direction.DOWN && var3.getBlockState(var4.up()).getBlock().getMaterial() == Material.AIR) {
+            if (var10 == Blocks.GRASS) {
+                return this.tillBlock(var1, var2, var3, var4, Blocks.FARMLAND.defaultState());
             }
 
-            var3.setBlockState(var4, var10.defaultState());
-            var1.takeDamageAndBreak(1, var2);
-            return true;
-        } else {
-            return false;
+            if (var10 == Blocks.DIRT) {
+                switch ((DirtBlock__Variant)var9.get(DirtBlock.VARIANT)) {
+                    case DIRT:
+                        return this.tillBlock(var1, var2, var3, var4, Blocks.FARMLAND.defaultState());
+                    case COARSE_DIRT:
+                        return this.tillBlock(var1, var2, var3, var4, Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock__Variant.DIRT));
+                }
+            }
         }
+
+        return false;
+    }
+
+    protected boolean tillBlock(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, BlockState var5) {
+        var3.playSound(
+            var4.getX() + 0.5F,
+            var4.getY() + 0.5F,
+            var4.getZ() + 0.5F,
+            var5.getBlock().sounds.getStepping(),
+            (var5.getBlock().sounds.getVolume() + 1.0F) / 2.0F,
+            var5.getBlock().sounds.getPitch() * 0.8F
+        );
+        if (var3.isClient) {
+            return true;
+        }
+
+        var3.setBlockState(var4, var5);
+        var1.takeDamageAndBreak(1, var2);
+        return true;
     }
 
     @Environment(EnvType.CLIENT)

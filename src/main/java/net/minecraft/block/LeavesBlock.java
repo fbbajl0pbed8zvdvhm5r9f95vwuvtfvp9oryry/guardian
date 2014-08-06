@@ -50,7 +50,7 @@ public class LeavesBlock extends AbstractLeavesBlock {
     @Override
     protected void dropAppleWithChance(World var1, BlockPos var2, BlockState var3, int var4) {
         if (var3.get(VARIANT) == PlanksBlock__Variant.OAK && var1.random.nextInt(var4) == 0) {
-            this.dropItem(var1, var2, new ItemStack(Items.APPLE, 1, 0));
+            dropItem(var1, var2, new ItemStack(Items.APPLE, 1, 0));
         }
     }
 
@@ -112,7 +112,7 @@ public class LeavesBlock extends AbstractLeavesBlock {
     public void afterMinedByPlayer(World var1, PlayerEntity var2, BlockPos var3, BlockState var4, BlockEntity var5) {
         if (!var1.isClient && var2.getItemInHand() != null && var2.getItemInHand().getItem() == Items.SHEARS) {
             var2.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)]);
-            this.dropItem(var1, var3, new ItemStack(Item.byBlock(this), 1, ((PlanksBlock__Variant)var4.get(VARIANT)).getId()));
+            dropItem(var1, var3, new ItemStack(Item.byBlock(this), 1, ((PlanksBlock__Variant)var4.get(VARIANT)).getId()));
         } else {
             super.afterMinedByPlayer(var1, var2, var3, var4, var5);
         }

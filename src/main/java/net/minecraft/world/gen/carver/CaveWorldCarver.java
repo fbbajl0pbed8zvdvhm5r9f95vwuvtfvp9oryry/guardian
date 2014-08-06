@@ -3,6 +3,8 @@ package net.minecraft.world.gen.carver;
 import com.google.common.base.Objects;
 import java.util.Random;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.SandBlock;
+import net.minecraft.block.SandBlock__Variant;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
@@ -189,7 +191,14 @@ public class CaveWorldCarver extends Generator {
                                                 } else {
                                                     var5.set(var62, var49, var64, Blocks.AIR.defaultState());
                                                     if (var53.getBlock() == Blocks.SAND) {
-                                                        var5.set(var62, var49 + 1, var64, Blocks.SANDSTONE.defaultState());
+                                                        var5.set(
+                                                            var62,
+                                                            var49 + 1,
+                                                            var64,
+                                                            var53.get(SandBlock.VARIANT) == SandBlock__Variant.RED_SAND
+                                                                ? Blocks.RED_SANDSTONE.defaultState()
+                                                                : Blocks.SANDSTONE.defaultState()
+                                                        );
                                                     }
 
                                                     if (var48 && var5.get(var62, var49 - 1, var64).getBlock() == Blocks.DIRT) {
@@ -235,6 +244,8 @@ public class CaveWorldCarver extends Generator {
         } else if (var1.getBlock() == Blocks.STAINED_HARDENED_CLAY) {
             return true;
         } else if (var1.getBlock() == Blocks.SANDSTONE) {
+            return true;
+        } else if (var1.getBlock() == Blocks.RED_SANDSTONE) {
             return true;
         } else if (var1.getBlock() == Blocks.MYCELIUM) {
             return true;

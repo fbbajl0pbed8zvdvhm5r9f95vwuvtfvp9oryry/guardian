@@ -385,22 +385,22 @@ public class Block {
                 if (!(var1.random.nextFloat() > var4)) {
                     Item var8 = this.getDropItem(var3, var1.random, var5);
                     if (var8 != null) {
-                        this.dropItem(var1, var2, new ItemStack(var8, 1, this.getDropItemMetadata(var3)));
+                        dropItem(var1, var2, new ItemStack(var8, 1, this.getDropItemMetadata(var3)));
                     }
                 }
             }
         }
     }
 
-    protected void dropItem(World var1, BlockPos var2, ItemStack var3) {
-        if (!var1.isClient && var1.getGameRules().getBoolean("doTileDrops")) {
-            float var4 = 0.5F;
-            double var5 = var1.random.nextFloat() * var4 + (1.0F - var4) * 0.5;
-            double var7 = var1.random.nextFloat() * var4 + (1.0F - var4) * 0.5;
-            double var9 = var1.random.nextFloat() * var4 + (1.0F - var4) * 0.5;
-            ItemEntity var11 = new ItemEntity(var1, var2.getX() + var5, var2.getY() + var7, var2.getZ() + var9, var3);
-            var11.setDefaultPickUpDelay();
-            var1.addEntity(var11);
+    public static void dropItem(World var0, BlockPos var1, ItemStack var2) {
+        if (!var0.isClient && var0.getGameRules().getBoolean("doTileDrops")) {
+            float var3 = 0.5F;
+            double var4 = var0.random.nextFloat() * var3 + (1.0F - var3) * 0.5;
+            double var6 = var0.random.nextFloat() * var3 + (1.0F - var3) * 0.5;
+            double var8 = var0.random.nextFloat() * var3 + (1.0F - var3) * 0.5;
+            ItemEntity var10 = new ItemEntity(var0, var1.getX() + var4, var1.getY() + var6, var1.getZ() + var8, var2);
+            var10.setDefaultPickUpDelay();
+            var0.addEntity(var10);
         }
     }
 
@@ -634,7 +634,7 @@ public class Block {
         if (this.hasSilkTouchDrops() && EnchantmentHelper.hasSilkTouch(var2)) {
             ItemStack var7 = this.getSilkTouchDrop(var4);
             if (var7 != null) {
-                this.dropItem(var1, var3, var7);
+                dropItem(var1, var3, var7);
             }
         } else {
             int var6 = EnchantmentHelper.getFortuneLevel(var2);
@@ -1121,30 +1121,43 @@ public class Block {
         register(176, "standing_banner", new BannerBlock__Standing().setStrength(1.0F).setSounds(WOOD_SOUNDS).setKey("banner").disableStats());
         register(177, "wall_banner", new BannerBlock__Wall().setStrength(1.0F).setSounds(WOOD_SOUNDS).setKey("banner").disableStats());
         register(178, "daylight_detector_inverted", new DaylightDetectorBlock(true));
+        Block var10 = new RedSandstoneBlock().setSounds(STONE_SOUNDS).setStrength(0.8F).setKey("redSandStone");
+        register(179, "red_sandstone", var10);
+        register(
+            180,
+            "red_sandstone_stairs",
+            new StairsBlock(var10.defaultState().set(RedSandstoneBlock.TYPE, RedSandstoneBlock__Type.SMOOTH)).setKey("stairsRedSandStone")
+        );
+        register(
+            181,
+            "double_stone_slab2",
+            new DoubleRedSandstoneSlabBlock().setStrength(2.0F).setBlastResistance(10.0F).setSounds(STONE_SOUNDS).setKey("stoneSlab2")
+        );
+        register(182, "stone_slab2", new SingleRedSandstoneSlabBlock().setStrength(2.0F).setBlastResistance(10.0F).setSounds(STONE_SOUNDS).setKey("stoneSlab2"));
         REGISTRY.validate();
 
-        for (Block var11 : REGISTRY) {
-            if (var11.material == Material.AIR) {
-                var11.useNeighborLight = false;
+        for (Block var12 : REGISTRY) {
+            if (var12.material == Material.AIR) {
+                var12.useNeighborLight = false;
             } else {
-                boolean var12 = false;
-                boolean var13 = var11 instanceof StairsBlock;
-                boolean var14 = var11 instanceof SlabBlock;
-                boolean var15 = var11 == var4;
-                boolean var16 = var11.isTranslucent;
-                boolean var17 = var11.opacity == 0;
-                if (var13 || var14 || var15 || var16 || var17) {
-                    var12 = true;
+                boolean var13 = false;
+                boolean var14 = var12 instanceof StairsBlock;
+                boolean var15 = var12 instanceof SlabBlock;
+                boolean var16 = var12 == var4;
+                boolean var17 = var12.isTranslucent;
+                boolean var18 = var12.opacity == 0;
+                if (var14 || var15 || var16 || var17 || var18) {
+                    var13 = true;
                 }
 
-                var11.useNeighborLight = var12;
+                var12.useNeighborLight = var13;
             }
         }
 
-        for (Block var19 : REGISTRY) {
-            for (BlockState var21 : var19.stateDefinition().all()) {
-                int var22 = REGISTRY.getId(var19) << 4 | var19.getMetadataFromState(var21);
-                STATE_REGISTRY.put(var21, var22);
+        for (Block var20 : REGISTRY) {
+            for (BlockState var22 : var20.stateDefinition().all()) {
+                int var23 = REGISTRY.getId(var20) << 4 | var20.getMetadataFromState(var22);
+                STATE_REGISTRY.put(var22, var23);
             }
         }
     }
