@@ -119,7 +119,7 @@ public abstract class SlabBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     private static boolean isSingleSlab(Block var0) {
-        return var0 == Blocks.STONE_SLAB || var0 == Blocks.WOODEN_SLAB;
+        return var0 == Blocks.STONE_SLAB || var0 == Blocks.WOODEN_SLAB || var0 == Blocks.RED_SANDSTONE_SLAB;
     }
 
     public abstract String getName(int i);
@@ -136,8 +136,10 @@ public abstract class SlabBlock extends Block {
             return Item.byBlock(this);
         } else if (this == Blocks.DOUBLE_STONE_SLAB) {
             return Item.byBlock(Blocks.STONE_SLAB);
+        } else if (this == Blocks.DOUBLE_WOODEN_SLAB) {
+            return Item.byBlock(Blocks.WOODEN_SLAB);
         } else {
-            return this == Blocks.DOUBLE_WOODEN_SLAB ? Item.byBlock(Blocks.WOODEN_SLAB) : Item.byBlock(Blocks.STONE_SLAB);
+            return this == Blocks.DOUBLE_RED_SANDSTONE_SLAB ? Item.byBlock(Blocks.RED_SANDSTONE_SLAB) : Item.byBlock(Blocks.STONE_SLAB);
         }
     }
 

@@ -9,6 +9,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.entity.vehicle.MinecartEntity__Type;
 import net.minecraft.item.ArmorItem;
@@ -258,63 +259,66 @@ public class ArmorStandEntity extends LivingEntity {
 
     @Override
     public boolean interactAt(PlayerEntity var1, Vec3d var2) {
-        if (this.world.isClient) {
-            return true;
-        }
+        if (!this.world.isClient && !var1.isSpectator()) {
+            byte var3 = 0;
+            ItemStack var4 = var1.getItemInHand();
+            boolean var5 = var4 != null;
+            if (var5 && var4.getItem() instanceof ArmorItem) {
+                ArmorItem var6 = (ArmorItem)var4.getItem();
+                if (var6.slot == 3) {
+                    var3 = 1;
+                } else if (var6.slot == 2) {
+                    var3 = 2;
+                } else if (var6.slot == 1) {
+                    var3 = 3;
+                } else if (var6.slot == 0) {
+                    var3 = 4;
+                }
+            }
 
-        byte var3 = 0;
-        ItemStack var4 = var1.getItemInHand();
-        boolean var5 = var4 != null;
-        if (var5 && var4.getItem() instanceof ArmorItem) {
-            ArmorItem var6 = (ArmorItem)var4.getItem();
-            if (var6.slot == 3) {
-                var3 = 1;
-            } else if (var6.slot == 2) {
-                var3 = 2;
-            } else if (var6.slot == 1) {
-                var3 = 3;
-            } else if (var6.slot == 0) {
+            if (var5 && (var4.getItem() == Items.SKULL || var4.getItem() == Item.byBlock(Blocks.PUMPKIN))) {
                 var3 = 4;
             }
-        }
 
-        if (var5 && (var4.getItem() == Items.SKULL || var4.getItem() == Item.byBlock(Blocks.PUMPKIN))) {
-            var3 = 4;
-        }
+            double var19 = 0.1;
+            double var8 = 0.9;
+            double var10 = 0.4;
+            double var12 = 1.6;
+            byte var14 = 0;
+            boolean var15 = this.isSmall();
+            double var16 = var15 ? var2.y * 2.0 : var2.y;
+            if (var16 >= 0.1 && var16 < 0.1 + (var15 ? 0.8 : 0.45) && this.equipment[1] != null) {
+                var14 = 1;
+            } else if (var16 >= 0.9 + (var15 ? 0.3 : 0.0) && var16 < 0.9 + (var15 ? 1.0 : 0.7) && this.equipment[3] != null) {
+                var14 = 3;
+            } else if (var16 >= 0.4 && var16 < 0.4 + (var15 ? 1.0 : 0.8) && this.equipment[2] != null) {
+                var14 = 2;
+            } else if (var16 >= 1.6 && var16 < 1.6 + (var15 ? 0.8 : 0.4) && this.equipment[4] != null) {
+                var14 = 4;
+            }
 
-        double var19 = 0.1;
-        double var8 = 0.9;
-        double var10 = 0.4;
-        double var12 = 1.6;
-        byte var14 = 0;
-        boolean var15 = this.isSmall();
-        double var16 = var15 ? var2.y * 2.0 : var2.y;
-        if (var16 >= 0.1 && var16 < 0.1 + (var15 ? 0.8 : 0.45) && this.equipment[1] != null) {
-            var14 = 1;
-        } else if (var16 >= 0.9 + (var15 ? 0.3 : 0.0) && var16 < 0.9 + (var15 ? 1.0 : 0.7) && this.equipment[3] != null) {
-            var14 = 3;
-        } else if (var16 >= 0.4 && var16 < 0.4 + (var15 ? 1.0 : 0.8) && this.equipment[2] != null) {
-            var14 = 2;
-        } else if (var16 >= 1.6 && var16 < 1.6 + (var15 ? 0.8 : 0.4) && this.equipment[4] != null) {
-            var14 = 4;
-        }
+            boolean var18 = this.equipment[var14] != null;
+            if ((this.getDisabledSlots & 1 << var14) != 0 || (this.getDisabledSlots & 1 << var3) != 0) {
+                var14 = var3;
+                if ((this.getDisabledSlots & 1 << var14) != 0) {
+                    return true;
+                }
+            }
 
-        boolean var18 = this.equipment[var14] != null;
-        if ((this.getDisabledSlots & 1 << var14) != 0) {
+            if (var5 && var3 == 0 && !this.isShowArms()) {
+                return true;
+            }
+
+            if (var5) {
+                this.swapItem(var1, var3);
+            } else if (var18) {
+                this.swapItem(var1, var14);
+            }
+
+            return true;
+        } else {
             return true;
         }
-
-        if (var5 && var3 == 0 && !this.isShowArms()) {
-            return true;
-        }
-
-        if (var5) {
-            this.swapItem(var1, var3);
-        } else if (var18) {
-            this.swapItem(var1, var14);
-        }
-
-        return true;
     }
 
     private void swapItem(PlayerEntity var1, int var2) {
@@ -337,24 +341,33 @@ public class ArmorStandEntity extends LivingEntity {
             return false;
         }
 
-        if (!(var1.getAttacker() instanceof PlayerEntity)) {
-            return false;
-        }
+        boolean var3 = "arrow".equals(var1.getName());
+        if (var1.getAttacker() instanceof PlayerEntity && ("player".equals(var1.getName()) || var3)) {
+            if (var1.getSource() instanceof ArrowEntity) {
+                var1.getSource().remove();
+            }
 
-        if (var1.isCreativePlayer()) {
-            this.remove();
-            return false;
-        }
+            if (!((PlayerEntity)var1.getAttacker()).abilities.canModifyWorld) {
+                return false;
+            }
 
-        long var3 = this.world.getTime();
-        if (var3 - this.lastDamageTime <= 5L) {
-            this.onBrokenByPlayer();
-            this.remove();
+            if (var1.isCreativePlayer()) {
+                this.remove();
+                return false;
+            }
+
+            long var4 = this.world.getTime();
+            if (var4 - this.lastDamageTime > 5L && !var3) {
+                this.lastDamageTime = var4;
+            } else {
+                this.onBrokenByPlayer();
+                this.remove();
+            }
+
+            return false;
         } else {
-            this.lastDamageTime = var3;
+            return false;
         }
-
-        return false;
     }
 
     private void onBrokenByPlayer() {
@@ -408,6 +421,11 @@ public class ArmorStandEntity extends LivingEntity {
     @Override
     public void discard() {
         this.remove();
+    }
+
+    @Override
+    public boolean isImmuneToExplosions() {
+        return this.isInvisible();
     }
 
     private void setSmall(boolean var1) {

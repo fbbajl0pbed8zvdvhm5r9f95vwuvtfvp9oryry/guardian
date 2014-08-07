@@ -370,6 +370,11 @@ public class Item {
         register(Blocks.CLAY);
         register(Blocks.JUKEBOX);
         register(Blocks.FENCE);
+        register(Blocks.SPRUCE_FENCE);
+        register(Blocks.BIRCH_FENCE);
+        register(Blocks.JUNGLE_FENCE);
+        register(Blocks.DARK_OAK_FENCE);
+        register(Blocks.ACACIA_FENCE);
         register(Blocks.PUMPKIN);
         register(Blocks.NETHERRACK);
         register(Blocks.SOUL_SAND);
@@ -385,6 +390,11 @@ public class Item {
         register(Blocks.MELON_BLOCK);
         register(Blocks.VINE, new PlantBlockItem(Blocks.VINE, false));
         register(Blocks.FENCE_GATE);
+        register(Blocks.SPRUCE_FENCE_GATE);
+        register(Blocks.BIRCH_FENCE_GATE);
+        register(Blocks.JUNGLE_FENCE_GATE);
+        register(Blocks.DARK_OAK_FENCE_GATE);
+        register(Blocks.ACACIA_FENCE_GATE);
         register(Blocks.BRICK_STAIRS);
         register(Blocks.STONE_BRICK_STAIRS);
         register(Blocks.MYCELIUM);

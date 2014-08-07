@@ -110,30 +110,22 @@ public class BeaconScreen extends InventoryMenuScreen {
         } else if (var1.id == -1) {
             String var2 = "MC|Beacon";
             PacketByteBuf var3 = new PacketByteBuf(Unpooled.buffer());
-
-            try {
-                var3.writeInt(this.inventory.getData(1));
-                var3.writeInt(this.inventory.getData(2));
-                this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket(var2, var3));
-            } catch (Exception var8) {
-                LOGGER.error("Couldn't send beacon info", var8);
-            } finally {
-                var3.release();
-            }
-
+            var3.writeInt(this.inventory.getData(1));
+            var3.writeInt(this.inventory.getData(2));
+            this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket(var2, var3));
             this.minecraft.openScreen(null);
         } else if (var1 instanceof BeaconScreen__EffectButtonWidget) {
             if (((BeaconScreen__EffectButtonWidget)var1).isDisabled()) {
                 return;
             }
 
-            int var10 = var1.id;
-            int var11 = var10 & 0xFF;
-            int var4 = var10 >> 8;
+            int var5 = var1.id;
+            int var6 = var5 & 0xFF;
+            int var4 = var5 >> 8;
             if (var4 < 3) {
-                this.inventory.setData(1, var11);
+                this.inventory.setData(1, var6);
             } else {
-                this.inventory.setData(2, var11);
+                this.inventory.setData(2, var6);
             }
 
             this.buttons.clear();

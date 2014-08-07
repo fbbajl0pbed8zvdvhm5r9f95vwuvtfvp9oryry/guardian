@@ -20,12 +20,12 @@ public class Frustum extends FrustumData {
         return INSTANCE;
     }
 
-    private void normalize(float[][] var1, int var2) {
-        float var3 = MathHelper.sqrt(var1[var2][0] * var1[var2][0] + var1[var2][1] * var1[var2][1] + var1[var2][2] * var1[var2][2]);
-        var1[var2][0] = var1[var2][0] / var3;
-        var1[var2][1] = var1[var2][1] / var3;
-        var1[var2][2] = var1[var2][2] / var3;
-        var1[var2][3] = var1[var2][3] / var3;
+    private void normalize(float[] var1) {
+        float var2 = MathHelper.sqrt(var1[0] * var1[0] + var1[1] * var1[1] + var1[2] * var1[2]);
+        var1[0] /= var2;
+        var1[1] /= var2;
+        var1[2] /= var2;
+        var1[3] /= var2;
     }
 
     public void compute() {
@@ -34,104 +34,64 @@ public class Frustum extends FrustumData {
         ((Buffer)this.clipBuffer).clear();
         GlStateManager.getFloat(2983, this.projectionBuffer);
         GlStateManager.getFloat(2982, this.modelBuffer);
+        float[] var1 = this.projectionMatrix;
+        float[] var2 = this.modelMatrix;
         ((Buffer)this.projectionBuffer).flip().limit(16);
-        this.projectionBuffer.get(this.projectionMatrix);
+        this.projectionBuffer.get(var1);
         ((Buffer)this.modelBuffer).flip().limit(16);
-        this.modelBuffer.get(this.modelMatrix);
-        this.clipMatrix[0] = this.modelMatrix[0] * this.projectionMatrix[0]
-            + this.modelMatrix[1] * this.projectionMatrix[4]
-            + this.modelMatrix[2] * this.projectionMatrix[8]
-            + this.modelMatrix[3] * this.projectionMatrix[12];
-        this.clipMatrix[1] = this.modelMatrix[0] * this.projectionMatrix[1]
-            + this.modelMatrix[1] * this.projectionMatrix[5]
-            + this.modelMatrix[2] * this.projectionMatrix[9]
-            + this.modelMatrix[3] * this.projectionMatrix[13];
-        this.clipMatrix[2] = this.modelMatrix[0] * this.projectionMatrix[2]
-            + this.modelMatrix[1] * this.projectionMatrix[6]
-            + this.modelMatrix[2] * this.projectionMatrix[10]
-            + this.modelMatrix[3] * this.projectionMatrix[14];
-        this.clipMatrix[3] = this.modelMatrix[0] * this.projectionMatrix[3]
-            + this.modelMatrix[1] * this.projectionMatrix[7]
-            + this.modelMatrix[2] * this.projectionMatrix[11]
-            + this.modelMatrix[3] * this.projectionMatrix[15];
-        this.clipMatrix[4] = this.modelMatrix[4] * this.projectionMatrix[0]
-            + this.modelMatrix[5] * this.projectionMatrix[4]
-            + this.modelMatrix[6] * this.projectionMatrix[8]
-            + this.modelMatrix[7] * this.projectionMatrix[12];
-        this.clipMatrix[5] = this.modelMatrix[4] * this.projectionMatrix[1]
-            + this.modelMatrix[5] * this.projectionMatrix[5]
-            + this.modelMatrix[6] * this.projectionMatrix[9]
-            + this.modelMatrix[7] * this.projectionMatrix[13];
-        this.clipMatrix[6] = this.modelMatrix[4] * this.projectionMatrix[2]
-            + this.modelMatrix[5] * this.projectionMatrix[6]
-            + this.modelMatrix[6] * this.projectionMatrix[10]
-            + this.modelMatrix[7] * this.projectionMatrix[14];
-        this.clipMatrix[7] = this.modelMatrix[4] * this.projectionMatrix[3]
-            + this.modelMatrix[5] * this.projectionMatrix[7]
-            + this.modelMatrix[6] * this.projectionMatrix[11]
-            + this.modelMatrix[7] * this.projectionMatrix[15];
-        this.clipMatrix[8] = this.modelMatrix[8] * this.projectionMatrix[0]
-            + this.modelMatrix[9] * this.projectionMatrix[4]
-            + this.modelMatrix[10] * this.projectionMatrix[8]
-            + this.modelMatrix[11] * this.projectionMatrix[12];
-        this.clipMatrix[9] = this.modelMatrix[8] * this.projectionMatrix[1]
-            + this.modelMatrix[9] * this.projectionMatrix[5]
-            + this.modelMatrix[10] * this.projectionMatrix[9]
-            + this.modelMatrix[11] * this.projectionMatrix[13];
-        this.clipMatrix[10] = this.modelMatrix[8] * this.projectionMatrix[2]
-            + this.modelMatrix[9] * this.projectionMatrix[6]
-            + this.modelMatrix[10] * this.projectionMatrix[10]
-            + this.modelMatrix[11] * this.projectionMatrix[14];
-        this.clipMatrix[11] = this.modelMatrix[8] * this.projectionMatrix[3]
-            + this.modelMatrix[9] * this.projectionMatrix[7]
-            + this.modelMatrix[10] * this.projectionMatrix[11]
-            + this.modelMatrix[11] * this.projectionMatrix[15];
-        this.clipMatrix[12] = this.modelMatrix[12] * this.projectionMatrix[0]
-            + this.modelMatrix[13] * this.projectionMatrix[4]
-            + this.modelMatrix[14] * this.projectionMatrix[8]
-            + this.modelMatrix[15] * this.projectionMatrix[12];
-        this.clipMatrix[13] = this.modelMatrix[12] * this.projectionMatrix[1]
-            + this.modelMatrix[13] * this.projectionMatrix[5]
-            + this.modelMatrix[14] * this.projectionMatrix[9]
-            + this.modelMatrix[15] * this.projectionMatrix[13];
-        this.clipMatrix[14] = this.modelMatrix[12] * this.projectionMatrix[2]
-            + this.modelMatrix[13] * this.projectionMatrix[6]
-            + this.modelMatrix[14] * this.projectionMatrix[10]
-            + this.modelMatrix[15] * this.projectionMatrix[14];
-        this.clipMatrix[15] = this.modelMatrix[12] * this.projectionMatrix[3]
-            + this.modelMatrix[13] * this.projectionMatrix[7]
-            + this.modelMatrix[14] * this.projectionMatrix[11]
-            + this.modelMatrix[15] * this.projectionMatrix[15];
-        this.frustum[0][0] = this.clipMatrix[3] - this.clipMatrix[0];
-        this.frustum[0][1] = this.clipMatrix[7] - this.clipMatrix[4];
-        this.frustum[0][2] = this.clipMatrix[11] - this.clipMatrix[8];
-        this.frustum[0][3] = this.clipMatrix[15] - this.clipMatrix[12];
-        this.normalize(this.frustum, 0);
-        this.frustum[1][0] = this.clipMatrix[3] + this.clipMatrix[0];
-        this.frustum[1][1] = this.clipMatrix[7] + this.clipMatrix[4];
-        this.frustum[1][2] = this.clipMatrix[11] + this.clipMatrix[8];
-        this.frustum[1][3] = this.clipMatrix[15] + this.clipMatrix[12];
-        this.normalize(this.frustum, 1);
-        this.frustum[2][0] = this.clipMatrix[3] + this.clipMatrix[1];
-        this.frustum[2][1] = this.clipMatrix[7] + this.clipMatrix[5];
-        this.frustum[2][2] = this.clipMatrix[11] + this.clipMatrix[9];
-        this.frustum[2][3] = this.clipMatrix[15] + this.clipMatrix[13];
-        this.normalize(this.frustum, 2);
-        this.frustum[3][0] = this.clipMatrix[3] - this.clipMatrix[1];
-        this.frustum[3][1] = this.clipMatrix[7] - this.clipMatrix[5];
-        this.frustum[3][2] = this.clipMatrix[11] - this.clipMatrix[9];
-        this.frustum[3][3] = this.clipMatrix[15] - this.clipMatrix[13];
-        this.normalize(this.frustum, 3);
-        this.frustum[4][0] = this.clipMatrix[3] - this.clipMatrix[2];
-        this.frustum[4][1] = this.clipMatrix[7] - this.clipMatrix[6];
-        this.frustum[4][2] = this.clipMatrix[11] - this.clipMatrix[10];
-        this.frustum[4][3] = this.clipMatrix[15] - this.clipMatrix[14];
-        this.normalize(this.frustum, 4);
-        this.frustum[5][0] = this.clipMatrix[3] + this.clipMatrix[2];
-        this.frustum[5][1] = this.clipMatrix[7] + this.clipMatrix[6];
-        this.frustum[5][2] = this.clipMatrix[11] + this.clipMatrix[10];
-        this.frustum[5][3] = this.clipMatrix[15] + this.clipMatrix[14];
-        this.normalize(this.frustum, 5);
+        this.modelBuffer.get(var2);
+        this.clipMatrix[0] = var2[0] * var1[0] + var2[1] * var1[4] + var2[2] * var1[8] + var2[3] * var1[12];
+        this.clipMatrix[1] = var2[0] * var1[1] + var2[1] * var1[5] + var2[2] * var1[9] + var2[3] * var1[13];
+        this.clipMatrix[2] = var2[0] * var1[2] + var2[1] * var1[6] + var2[2] * var1[10] + var2[3] * var1[14];
+        this.clipMatrix[3] = var2[0] * var1[3] + var2[1] * var1[7] + var2[2] * var1[11] + var2[3] * var1[15];
+        this.clipMatrix[4] = var2[4] * var1[0] + var2[5] * var1[4] + var2[6] * var1[8] + var2[7] * var1[12];
+        this.clipMatrix[5] = var2[4] * var1[1] + var2[5] * var1[5] + var2[6] * var1[9] + var2[7] * var1[13];
+        this.clipMatrix[6] = var2[4] * var1[2] + var2[5] * var1[6] + var2[6] * var1[10] + var2[7] * var1[14];
+        this.clipMatrix[7] = var2[4] * var1[3] + var2[5] * var1[7] + var2[6] * var1[11] + var2[7] * var1[15];
+        this.clipMatrix[8] = var2[8] * var1[0] + var2[9] * var1[4] + var2[10] * var1[8] + var2[11] * var1[12];
+        this.clipMatrix[9] = var2[8] * var1[1] + var2[9] * var1[5] + var2[10] * var1[9] + var2[11] * var1[13];
+        this.clipMatrix[10] = var2[8] * var1[2] + var2[9] * var1[6] + var2[10] * var1[10] + var2[11] * var1[14];
+        this.clipMatrix[11] = var2[8] * var1[3] + var2[9] * var1[7] + var2[10] * var1[11] + var2[11] * var1[15];
+        this.clipMatrix[12] = var2[12] * var1[0] + var2[13] * var1[4] + var2[14] * var1[8] + var2[15] * var1[12];
+        this.clipMatrix[13] = var2[12] * var1[1] + var2[13] * var1[5] + var2[14] * var1[9] + var2[15] * var1[13];
+        this.clipMatrix[14] = var2[12] * var1[2] + var2[13] * var1[6] + var2[14] * var1[10] + var2[15] * var1[14];
+        this.clipMatrix[15] = var2[12] * var1[3] + var2[13] * var1[7] + var2[14] * var1[11] + var2[15] * var1[15];
+        float[] var3 = this.frustum[0];
+        var3[0] = this.clipMatrix[3] - this.clipMatrix[0];
+        var3[1] = this.clipMatrix[7] - this.clipMatrix[4];
+        var3[2] = this.clipMatrix[11] - this.clipMatrix[8];
+        var3[3] = this.clipMatrix[15] - this.clipMatrix[12];
+        this.normalize(var3);
+        float[] var4 = this.frustum[1];
+        var4[0] = this.clipMatrix[3] + this.clipMatrix[0];
+        var4[1] = this.clipMatrix[7] + this.clipMatrix[4];
+        var4[2] = this.clipMatrix[11] + this.clipMatrix[8];
+        var4[3] = this.clipMatrix[15] + this.clipMatrix[12];
+        this.normalize(var4);
+        float[] var5 = this.frustum[2];
+        var5[0] = this.clipMatrix[3] + this.clipMatrix[1];
+        var5[1] = this.clipMatrix[7] + this.clipMatrix[5];
+        var5[2] = this.clipMatrix[11] + this.clipMatrix[9];
+        var5[3] = this.clipMatrix[15] + this.clipMatrix[13];
+        this.normalize(var5);
+        float[] var6 = this.frustum[3];
+        var6[0] = this.clipMatrix[3] - this.clipMatrix[1];
+        var6[1] = this.clipMatrix[7] - this.clipMatrix[5];
+        var6[2] = this.clipMatrix[11] - this.clipMatrix[9];
+        var6[3] = this.clipMatrix[15] - this.clipMatrix[13];
+        this.normalize(var6);
+        float[] var7 = this.frustum[4];
+        var7[0] = this.clipMatrix[3] - this.clipMatrix[2];
+        var7[1] = this.clipMatrix[7] - this.clipMatrix[6];
+        var7[2] = this.clipMatrix[11] - this.clipMatrix[10];
+        var7[3] = this.clipMatrix[15] - this.clipMatrix[14];
+        this.normalize(var7);
+        float[] var8 = this.frustum[5];
+        var8[0] = this.clipMatrix[3] + this.clipMatrix[2];
+        var8[1] = this.clipMatrix[7] + this.clipMatrix[6];
+        var8[2] = this.clipMatrix[11] + this.clipMatrix[10];
+        var8[3] = this.clipMatrix[15] + this.clipMatrix[14];
+        this.normalize(var8);
     }
 }
 

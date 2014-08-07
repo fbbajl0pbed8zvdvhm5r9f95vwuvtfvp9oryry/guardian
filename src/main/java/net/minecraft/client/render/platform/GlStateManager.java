@@ -29,6 +29,14 @@ public class GlStateManager {
     private static GlStateManager__Color COLOR = new GlStateManager__Color();
     private static GlStateManager__Viewport VIEWPORT = new GlStateManager__Viewport(null);
 
+    public static void pushLightingAttributes() {
+        GL11.glPushAttrib(8256);
+    }
+
+    public static void popAttributes() {
+        GL11.glPopAttrib();
+    }
+
     public static void disableAlphaTest() {
         ALPHA_TEST.state.disable();
     }

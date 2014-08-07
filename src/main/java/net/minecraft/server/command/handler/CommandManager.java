@@ -13,6 +13,7 @@ import net.minecraft.server.command.DefaultGameModeCommand;
 import net.minecraft.server.command.DifficultyCommand;
 import net.minecraft.server.command.EffectCommand;
 import net.minecraft.server.command.EnchantCommand;
+import net.minecraft.server.command.EntityDataCommand;
 import net.minecraft.server.command.ExecuteCommand;
 import net.minecraft.server.command.ExperienceCommand;
 import net.minecraft.server.command.FillCommand;
@@ -111,6 +112,7 @@ public class CommandManager extends CommandRegistry implements CommandListener {
         this.register(new TellRawCommand());
         this.register(new WorldBorderCommand());
         this.register(new TitleCommand());
+        this.register(new EntityDataCommand());
         if (MinecraftServer.getInstance().isDedicated()) {
             this.register(new OpCommand());
             this.register(new DeOpCommand());

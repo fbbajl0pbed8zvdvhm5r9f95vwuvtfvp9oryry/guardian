@@ -11,6 +11,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.HttpUtil;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -72,6 +73,7 @@ public class BeaconBlock extends BlockWithBlockEntity {
         BlockEntity var5 = var1.getBlockEntity(var2);
         if (var5 instanceof BeaconBlockEntity) {
             ((BeaconBlockEntity)var5).update();
+            var1.addBlockEvent(var2, this, 1, 0);
         }
     }
 
@@ -79,6 +81,10 @@ public class BeaconBlock extends BlockWithBlockEntity {
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;
+    }
+
+    public static void updateBeam(World var0, BlockPos var1) {
+        HttpUtil.DOWNLOAD_THREAD_FACTORY.submit(new BeaconBlock__7564364(var0, var1));
     }
 }
 

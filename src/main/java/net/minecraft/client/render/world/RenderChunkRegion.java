@@ -4,6 +4,7 @@ import java.util.Arrays;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3i;
@@ -24,6 +25,13 @@ public class RenderChunkRegion extends WorldRegion {
         this.light = new int[8000];
         Arrays.fill(this.light, -1);
         this.blocks = new BlockState[8000];
+    }
+
+    @Override
+    public BlockEntity getBlockEntity(BlockPos var1) {
+        int var2 = (var1.getX() >> 4) - this.chunkX;
+        int var3 = (var1.getZ() >> 4) - this.chunkZ;
+        return this.chunks[var2][var3].getBlockEntity(var1, false);
     }
 
     @Override

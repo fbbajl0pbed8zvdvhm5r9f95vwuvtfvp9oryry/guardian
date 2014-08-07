@@ -119,25 +119,27 @@ public class Explosion {
 
         for (int var39 = 0; var39 < var38.size(); var39++) {
             Entity var13 = (Entity)var38.get(var39);
-            double var40 = var13.distanceTo(this.x, this.y, this.z) / var30;
-            if (var40 <= 1.0) {
-                double var16 = var13.x - this.x;
-                double var18 = var13.y + var13.getEyeHeight() - this.y;
-                double var20 = var13.z - this.z;
-                double var44 = MathHelper.sqrt(var16 * var16 + var18 * var18 + var20 * var20);
-                if (var44 != 0.0) {
-                    var16 /= var44;
-                    var18 /= var44;
-                    var20 /= var44;
-                    double var45 = this.world.getBlockDensity(var11, var13.getShape());
-                    double var26 = (1.0 - var40) * var45;
-                    var13.takeDamage(DamageSource.explosion(this), (int)((var26 * var26 + var26) / 2.0 * 8.0 * var30 + 1.0));
-                    double var28 = ProtectionEnchantment.modifyExplosionDamage(var13, var26);
-                    var13.velocityX += var16 * var28;
-                    var13.velocityY += var18 * var28;
-                    var13.velocityZ += var20 * var28;
-                    if (var13 instanceof PlayerEntity) {
-                        this.damagedPlayers.put((PlayerEntity)var13, new Vec3d(var16 * var26, var18 * var26, var20 * var26));
+            if (!var13.isImmuneToExplosions()) {
+                double var40 = var13.distanceTo(this.x, this.y, this.z) / var30;
+                if (var40 <= 1.0) {
+                    double var16 = var13.x - this.x;
+                    double var18 = var13.y + var13.getEyeHeight() - this.y;
+                    double var20 = var13.z - this.z;
+                    double var44 = MathHelper.sqrt(var16 * var16 + var18 * var18 + var20 * var20);
+                    if (var44 != 0.0) {
+                        var16 /= var44;
+                        var18 /= var44;
+                        var20 /= var44;
+                        double var45 = this.world.getBlockDensity(var11, var13.getShape());
+                        double var26 = (1.0 - var40) * var45;
+                        var13.takeDamage(DamageSource.explosion(this), (int)((var26 * var26 + var26) / 2.0 * 8.0 * var30 + 1.0));
+                        double var28 = ProtectionEnchantment.modifyExplosionDamage(var13, var26);
+                        var13.velocityX += var16 * var28;
+                        var13.velocityY += var18 * var28;
+                        var13.velocityZ += var20 * var28;
+                        if (var13 instanceof PlayerEntity) {
+                            this.damagedPlayers.put((PlayerEntity)var13, new Vec3d(var16 * var26, var18 * var26, var20 * var26));
+                        }
                     }
                 }
             }

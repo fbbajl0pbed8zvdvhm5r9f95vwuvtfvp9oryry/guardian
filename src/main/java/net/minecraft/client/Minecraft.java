@@ -120,6 +120,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.LeadKnotEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
+import net.minecraft.entity.living.ArmorStandEntity;
 import net.minecraft.entity.living.player.PlayerEntity__ChatVisibility;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.entity.vehicle.BoatEntity;
@@ -480,7 +481,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 14w32a");
+        Display.setTitle("Minecraft 14w32b");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -1689,7 +1690,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress var11 = this.server.getConnection().bindLocal();
         Connection var12 = Connection.connectLocal(var11);
         var12.setListener(new ClientLoginNetworkHandler(var12, this, null));
-        var12.send(new HandshakeC2SPacket(33, var11.toString(), 0, NetworkProtocol.LOGIN));
+        var12.send(new HandshakeC2SPacket(34, var11.toString(), 0, NetworkProtocol.LOGIN));
         var12.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = var12;
     }
@@ -1880,6 +1881,8 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                     }
                 } else if (this.crosshairTarget.entity instanceof BoatEntity) {
                     var2 = Items.BOAT;
+                } else if (this.crosshairTarget.entity instanceof ArmorStandEntity) {
+                    var2 = Items.ARMOR_STAND;
                 } else {
                     var2 = Items.SPAWN_EGG;
                     var3 = Entities.getId(this.crosshairTarget.entity);
@@ -2305,7 +2308,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         HashMap var0 = Maps.newHashMap();
         var0.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         var0.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        var0.put("X-Minecraft-Version", "14w32a");
+        var0.put("X-Minecraft-Version", "14w32b");
         return var0;
     }
 }

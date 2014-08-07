@@ -477,6 +477,8 @@ public class ModelBakery {
             );
         this.itemVariants.put(Items.POTION, Lists.newArrayList("bottle_drinkable", "bottle_splash"));
         this.itemVariants.put(Items.SKULL, Lists.newArrayList("skull_skeleton", "skull_wither", "skull_zombie", "skull_char", "skull_creeper"));
+        this.itemVariants.put(Item.byBlock(Blocks.FENCE_GATE), Lists.newArrayList("oak_fence_gate"));
+        this.itemVariants.put(Item.byBlock(Blocks.FENCE), Lists.newArrayList("oak_fence"));
     }
 
     private List getItemVariants(Item var1) {

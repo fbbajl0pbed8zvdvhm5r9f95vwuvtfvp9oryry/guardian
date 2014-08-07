@@ -2,46 +2,45 @@ package net.minecraft.client.render.block;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.SharedConstants;
 import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
 public enum BlockFace {
     DOWN(
-        new BlockFace__Vertex(SharedConstants.WEST, SharedConstants.DOWN, SharedConstants.SOUTH, null),
-        new BlockFace__Vertex(SharedConstants.WEST, SharedConstants.DOWN, SharedConstants.NORTH, null),
-        new BlockFace__Vertex(SharedConstants.EAST, SharedConstants.DOWN, SharedConstants.NORTH, null),
-        new BlockFace__Vertex(SharedConstants.EAST, SharedConstants.DOWN, SharedConstants.SOUTH, null)
+        new BlockFace__Vertex(BlockFace__Constants.MIN_X, BlockFace__Constants.MIN_Y, BlockFace__Constants.MAX_Z, null),
+        new BlockFace__Vertex(BlockFace__Constants.MIN_X, BlockFace__Constants.MIN_Y, BlockFace__Constants.MIN_Z, null),
+        new BlockFace__Vertex(BlockFace__Constants.MAX_X, BlockFace__Constants.MIN_Y, BlockFace__Constants.MIN_Z, null),
+        new BlockFace__Vertex(BlockFace__Constants.MAX_X, BlockFace__Constants.MIN_Y, BlockFace__Constants.MAX_Z, null)
     ),
     UP(
-        new BlockFace__Vertex(SharedConstants.WEST, SharedConstants.UP, SharedConstants.NORTH, null),
-        new BlockFace__Vertex(SharedConstants.WEST, SharedConstants.UP, SharedConstants.SOUTH, null),
-        new BlockFace__Vertex(SharedConstants.EAST, SharedConstants.UP, SharedConstants.SOUTH, null),
-        new BlockFace__Vertex(SharedConstants.EAST, SharedConstants.UP, SharedConstants.NORTH, null)
+        new BlockFace__Vertex(BlockFace__Constants.MIN_X, BlockFace__Constants.MAX_Y, BlockFace__Constants.MIN_Z, null),
+        new BlockFace__Vertex(BlockFace__Constants.MIN_X, BlockFace__Constants.MAX_Y, BlockFace__Constants.MAX_Z, null),
+        new BlockFace__Vertex(BlockFace__Constants.MAX_X, BlockFace__Constants.MAX_Y, BlockFace__Constants.MAX_Z, null),
+        new BlockFace__Vertex(BlockFace__Constants.MAX_X, BlockFace__Constants.MAX_Y, BlockFace__Constants.MIN_Z, null)
     ),
     NORTH(
-        new BlockFace__Vertex(SharedConstants.EAST, SharedConstants.UP, SharedConstants.NORTH, null),
-        new BlockFace__Vertex(SharedConstants.EAST, SharedConstants.DOWN, SharedConstants.NORTH, null),
-        new BlockFace__Vertex(SharedConstants.WEST, SharedConstants.DOWN, SharedConstants.NORTH, null),
-        new BlockFace__Vertex(SharedConstants.WEST, SharedConstants.UP, SharedConstants.NORTH, null)
+        new BlockFace__Vertex(BlockFace__Constants.MAX_X, BlockFace__Constants.MAX_Y, BlockFace__Constants.MIN_Z, null),
+        new BlockFace__Vertex(BlockFace__Constants.MAX_X, BlockFace__Constants.MIN_Y, BlockFace__Constants.MIN_Z, null),
+        new BlockFace__Vertex(BlockFace__Constants.MIN_X, BlockFace__Constants.MIN_Y, BlockFace__Constants.MIN_Z, null),
+        new BlockFace__Vertex(BlockFace__Constants.MIN_X, BlockFace__Constants.MAX_Y, BlockFace__Constants.MIN_Z, null)
     ),
     SOUTH(
-        new BlockFace__Vertex(SharedConstants.WEST, SharedConstants.UP, SharedConstants.SOUTH, null),
-        new BlockFace__Vertex(SharedConstants.WEST, SharedConstants.DOWN, SharedConstants.SOUTH, null),
-        new BlockFace__Vertex(SharedConstants.EAST, SharedConstants.DOWN, SharedConstants.SOUTH, null),
-        new BlockFace__Vertex(SharedConstants.EAST, SharedConstants.UP, SharedConstants.SOUTH, null)
+        new BlockFace__Vertex(BlockFace__Constants.MIN_X, BlockFace__Constants.MAX_Y, BlockFace__Constants.MAX_Z, null),
+        new BlockFace__Vertex(BlockFace__Constants.MIN_X, BlockFace__Constants.MIN_Y, BlockFace__Constants.MAX_Z, null),
+        new BlockFace__Vertex(BlockFace__Constants.MAX_X, BlockFace__Constants.MIN_Y, BlockFace__Constants.MAX_Z, null),
+        new BlockFace__Vertex(BlockFace__Constants.MAX_X, BlockFace__Constants.MAX_Y, BlockFace__Constants.MAX_Z, null)
     ),
     WEST(
-        new BlockFace__Vertex(SharedConstants.WEST, SharedConstants.UP, SharedConstants.NORTH, null),
-        new BlockFace__Vertex(SharedConstants.WEST, SharedConstants.DOWN, SharedConstants.NORTH, null),
-        new BlockFace__Vertex(SharedConstants.WEST, SharedConstants.DOWN, SharedConstants.SOUTH, null),
-        new BlockFace__Vertex(SharedConstants.WEST, SharedConstants.UP, SharedConstants.SOUTH, null)
+        new BlockFace__Vertex(BlockFace__Constants.MIN_X, BlockFace__Constants.MAX_Y, BlockFace__Constants.MIN_Z, null),
+        new BlockFace__Vertex(BlockFace__Constants.MIN_X, BlockFace__Constants.MIN_Y, BlockFace__Constants.MIN_Z, null),
+        new BlockFace__Vertex(BlockFace__Constants.MIN_X, BlockFace__Constants.MIN_Y, BlockFace__Constants.MAX_Z, null),
+        new BlockFace__Vertex(BlockFace__Constants.MIN_X, BlockFace__Constants.MAX_Y, BlockFace__Constants.MAX_Z, null)
     ),
     EAST(
-        new BlockFace__Vertex(SharedConstants.EAST, SharedConstants.UP, SharedConstants.SOUTH, null),
-        new BlockFace__Vertex(SharedConstants.EAST, SharedConstants.DOWN, SharedConstants.SOUTH, null),
-        new BlockFace__Vertex(SharedConstants.EAST, SharedConstants.DOWN, SharedConstants.NORTH, null),
-        new BlockFace__Vertex(SharedConstants.EAST, SharedConstants.UP, SharedConstants.NORTH, null)
+        new BlockFace__Vertex(BlockFace__Constants.MAX_X, BlockFace__Constants.MAX_Y, BlockFace__Constants.MAX_Z, null),
+        new BlockFace__Vertex(BlockFace__Constants.MAX_X, BlockFace__Constants.MIN_Y, BlockFace__Constants.MAX_Z, null),
+        new BlockFace__Vertex(BlockFace__Constants.MAX_X, BlockFace__Constants.MIN_Y, BlockFace__Constants.MIN_Z, null),
+        new BlockFace__Vertex(BlockFace__Constants.MAX_X, BlockFace__Constants.MAX_Y, BlockFace__Constants.MIN_Z, null)
     );
 
     private static final BlockFace[] ALL = new BlockFace[6];
@@ -60,12 +59,12 @@ public enum BlockFace {
     }
 
     static {
-        ALL[SharedConstants.DOWN] = DOWN;
-        ALL[SharedConstants.UP] = UP;
-        ALL[SharedConstants.NORTH] = NORTH;
-        ALL[SharedConstants.SOUTH] = SOUTH;
-        ALL[SharedConstants.WEST] = WEST;
-        ALL[SharedConstants.EAST] = EAST;
+        ALL[BlockFace__Constants.MIN_Y] = DOWN;
+        ALL[BlockFace__Constants.MAX_Y] = UP;
+        ALL[BlockFace__Constants.MIN_Z] = NORTH;
+        ALL[BlockFace__Constants.MAX_Z] = SOUTH;
+        ALL[BlockFace__Constants.MIN_X] = WEST;
+        ALL[BlockFace__Constants.MAX_X] = EAST;
     }
 }
 

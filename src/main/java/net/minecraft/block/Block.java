@@ -1134,6 +1134,16 @@ public class Block {
             new DoubleRedSandstoneSlabBlock().setStrength(2.0F).setBlastResistance(10.0F).setSounds(STONE_SOUNDS).setKey("stoneSlab2")
         );
         register(182, "stone_slab2", new SingleRedSandstoneSlabBlock().setStrength(2.0F).setBlastResistance(10.0F).setSounds(STONE_SOUNDS).setKey("stoneSlab2"));
+        register(183, "spruce_fence_gate", new FenceGateBlock().setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("spruceFenceGate"));
+        register(184, "birch_fence_gate", new FenceGateBlock().setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("birchFenceGate"));
+        register(185, "jungle_fence_gate", new FenceGateBlock().setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("jungleFenceGate"));
+        register(186, "dark_oak_fence_gate", new FenceGateBlock().setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("darkOakFenceGate"));
+        register(187, "acacia_fence_gate", new FenceGateBlock().setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("acaciaFenceGate"));
+        register(188, "spruce_fence", new FenceBlock(Material.WOOD).setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("spruceFence"));
+        register(189, "birch_fence", new FenceBlock(Material.WOOD).setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("birchFence"));
+        register(190, "jungle_fence", new FenceBlock(Material.WOOD).setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("jungleFence"));
+        register(191, "dark_oak_fence", new FenceBlock(Material.WOOD).setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("darkOakFence"));
+        register(192, "acacia_fence", new FenceBlock(Material.WOOD).setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("acaciaFence"));
         REGISTRY.validate();
 
         for (Block var12 : REGISTRY) {

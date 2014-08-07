@@ -76,9 +76,9 @@ public class ArmorStandModel extends ArmorStandArmorModel {
             float var9 = (var8.getLeftLegRotation().getPitch() + var8.getRightLegRotation().getPitch()) / 2.0F;
             float var10 = (var8.getLeftLegRotation().getYaw() + var8.getRightLegRotation().getYaw()) / 2.0F;
             float var11 = (var8.getLeftLegRotation().getRoll() + var8.getRightLegRotation().getRoll()) / 2.0F;
-            this.basePlate.rotationX = (float) (Math.PI / 180.0) * var9;
-            this.basePlate.rotationY = (float) (Math.PI / 180.0) * (var10 - var7.yaw);
-            this.basePlate.rotationZ = (float) (Math.PI / 180.0) * var11;
+            this.basePlate.rotationX = 0.0F;
+            this.basePlate.rotationY = (float) (Math.PI / 180.0) * -var7.yaw;
+            this.basePlate.rotationZ = 0.0F;
         }
     }
 

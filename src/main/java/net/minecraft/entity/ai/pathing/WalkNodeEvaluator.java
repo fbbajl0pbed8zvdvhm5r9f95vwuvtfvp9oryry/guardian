@@ -4,6 +4,7 @@ import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FenceBlock;
+import net.minecraft.block.FenceGateBlock;
 import net.minecraft.block.WallBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
@@ -182,7 +183,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                                 return -3;
                             }
                         } else if (!var17.canWalkThrough(var0, var16) && (!var9 || var17 != Blocks.WOODEN_DOOR)) {
-                            if (var17 instanceof FenceBlock || var17 == Blocks.FENCE_GATE || var17 instanceof WallBlock) {
+                            if (var17 instanceof FenceBlock || var17 instanceof FenceGateBlock || var17 instanceof WallBlock) {
                                 return -3;
                             }
 

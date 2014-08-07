@@ -92,6 +92,11 @@ public class Blocks {
     public static final SugarCaneBlock REEDS;
     public static final Block JUKEBOX;
     public static final Block FENCE;
+    public static final Block SPRUCE_FENCE;
+    public static final Block BIRCH_FENCE;
+    public static final Block JUNGLE_FENCE;
+    public static final Block DARK_OAK_FENCE;
+    public static final Block ACACIA_FENCE;
     public static final Block PUMPKIN;
     public static final Block NETHERRACK;
     public static final Block SOUL_SAND;
@@ -113,6 +118,11 @@ public class Blocks {
     public static final Block MELON_STEM;
     public static final Block VINE;
     public static final Block FENCE_GATE;
+    public static final Block SPRUCE_FENCE_GATE;
+    public static final Block BIRCH_FENCE_GATE;
+    public static final Block JUNGLE_FENCE_GATE;
+    public static final Block DARK_OAK_FENCE_GATE;
+    public static final Block ACACIA_FENCE_GATE;
     public static final Block BRICK_STAIRS;
     public static final Block STONE_BRICK_STAIRS;
     public static final MyceliumBlock MYCELIUM;
@@ -285,6 +295,11 @@ public class Blocks {
         REEDS = (SugarCaneBlock)getOrThrow("reeds");
         JUKEBOX = getOrThrow("jukebox");
         FENCE = getOrThrow("fence");
+        SPRUCE_FENCE = getOrThrow("spruce_fence");
+        BIRCH_FENCE = getOrThrow("birch_fence");
+        JUNGLE_FENCE = getOrThrow("jungle_fence");
+        DARK_OAK_FENCE = getOrThrow("dark_oak_fence");
+        ACACIA_FENCE = getOrThrow("acacia_fence");
         PUMPKIN = getOrThrow("pumpkin");
         NETHERRACK = getOrThrow("netherrack");
         SOUL_SAND = getOrThrow("soul_sand");
@@ -306,6 +321,11 @@ public class Blocks {
         MELON_STEM = getOrThrow("melon_stem");
         VINE = getOrThrow("vine");
         FENCE_GATE = getOrThrow("fence_gate");
+        SPRUCE_FENCE_GATE = getOrThrow("spruce_fence_gate");
+        BIRCH_FENCE_GATE = getOrThrow("birch_fence_gate");
+        JUNGLE_FENCE_GATE = getOrThrow("jungle_fence_gate");
+        DARK_OAK_FENCE_GATE = getOrThrow("dark_oak_fence_gate");
+        ACACIA_FENCE_GATE = getOrThrow("acacia_fence_gate");
         BRICK_STAIRS = getOrThrow("brick_stairs");
         STONE_BRICK_STAIRS = getOrThrow("stone_brick_stairs");
         MYCELIUM = (MyceliumBlock)getOrThrow("mycelium");

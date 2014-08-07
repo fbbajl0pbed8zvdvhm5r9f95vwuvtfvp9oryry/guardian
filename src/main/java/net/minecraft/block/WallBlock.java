@@ -109,7 +109,7 @@ public class WallBlock extends Block {
         Block var3 = var1.getBlockState(var2).getBlock();
         if (var3 == Blocks.BARRIER) {
             return false;
-        } else if (var3 == this || var3 == Blocks.FENCE_GATE) {
+        } else if (var3 == this || var3 instanceof FenceGateBlock) {
             return true;
         } else {
             return var3.material.isSolidBlocking() && var3.isCube() ? var3.material != Material.PUMPKIN : false;

@@ -1,14 +1,6 @@
 package net.minecraft;
 
-import net.minecraft.util.math.Direction;
-
 public class SharedConstants {
-    public static final int WEST = Direction.WEST.getId();
-    public static final int DOWN = Direction.DOWN.getId();
-    public static final int NORTH = Direction.NORTH.getId();
-    public static final int EAST = Direction.EAST.getId();
-    public static final int UP = Direction.UP.getId();
-    public static final int SOUTH = Direction.SOUTH.getId();
     public static final char[] INVALID_FILE_CHARS = new char[]{'/', '\n', '\r', '\t', '\u0000', '\f', '`', '?', '*', '\\', '<', '>', '|', '"', ':'};
 
     public static boolean isValidChatChar(char var0) {

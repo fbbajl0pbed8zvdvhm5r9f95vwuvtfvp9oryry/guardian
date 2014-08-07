@@ -75,8 +75,10 @@ public class GameGui extends GuiElement {
     private int titleFadeInTime;
     private int titleDuration;
     private int titleFadeOutTime;
+    private int lastHealth = 0;
     private int displayHealth = 0;
     private long lastHealthTime = 0L;
+    private long lastHealthAnimationTime = 0L;
 
     public GameGui(Minecraft var1) {
         this.minecraft = var1;
@@ -475,17 +477,23 @@ public class GameGui extends GuiElement {
     private void renderStatusBars(Window var1) {
         if (this.minecraft.getCamera() instanceof PlayerEntity) {
             PlayerEntity var2 = (PlayerEntity)this.minecraft.getCamera();
-            boolean var3 = var2.invulnerableTimer / 3 % 2 == 1;
-            if (var2.invulnerableTimer < 10) {
-                var3 = false;
+            int var3 = MathHelper.ceil(var2.getHealth());
+            boolean var4 = this.lastHealthAnimationTime > this.ticks && (this.lastHealthAnimationTime - this.ticks) / 3L % 2L == 1L;
+            if (var3 < this.lastHealth && var2.invulnerableTimer > 0) {
+                this.lastHealthTime = Minecraft.getTime();
+                this.lastHealthAnimationTime = this.ticks + 20;
+            } else if (var3 > this.lastHealth && var2.invulnerableTimer > 0) {
+                this.lastHealthTime = Minecraft.getTime();
+                this.lastHealthAnimationTime = this.ticks + 10;
             }
 
-            int var4 = MathHelper.ceil(var2.getHealth());
             if (Minecraft.getTime() - this.lastHealthTime > 1000L) {
-                this.displayHealth = var4;
+                this.lastHealth = var3;
+                this.displayHealth = var3;
                 this.lastHealthTime = Minecraft.getTime();
             }
 
+            this.lastHealth = var3;
             int var5 = this.displayHealth;
             this.random.setSeed(this.ticks * 312871);
             boolean var6 = false;
@@ -538,14 +546,14 @@ public class GameGui extends GuiElement {
                 }
 
                 byte var24 = 0;
-                if (var3) {
+                if (var4) {
                     var24 = 1;
                 }
 
                 int var25 = MathHelper.ceil((var34 + 1) / 10.0F) - 1;
                 int var26 = var11 + var34 % 10 * 8;
                 int var27 = var13 - var25 * var17;
-                if (var4 <= 4) {
+                if (var3 <= 4) {
                     var27 += this.random.nextInt(2);
                 }
 
@@ -559,7 +567,7 @@ public class GameGui extends GuiElement {
                 }
 
                 this.drawTexture(var26, var27, 16 + var24 * 9, 9 * var28, 9, 9);
-                if (var3) {
+                if (var4) {
                     if (var34 * 2 + 1 < var5) {
                         this.drawTexture(var26, var27, var36 + 54, 9 * var28, 9, 9);
                     }
@@ -578,11 +586,11 @@ public class GameGui extends GuiElement {
 
                     var19 -= 2.0F;
                 } else {
-                    if (var34 * 2 + 1 < var4) {
+                    if (var34 * 2 + 1 < var3) {
                         this.drawTexture(var26, var27, var36 + 36, 9 * var28, 9, 9);
                     }
 
-                    if (var34 * 2 + 1 == var4) {
+                    if (var34 * 2 + 1 == var3) {
                         this.drawTexture(var26, var27, var36 + 45, 9 * var28, 9, 9);
                     }
                 }
