@@ -4,6 +4,7 @@ import net.minecraft.block.DispenserBlock;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Direction__Axis;
 import net.minecraft.util.math.IPosition;
 import net.minecraft.world.IBlockSource;
 import net.minecraft.world.World;
@@ -27,8 +28,14 @@ public class DispenseItemBehavior implements DispenseBehavior {
 
     public static void spawnItem(World var0, ItemStack var1, int var2, Direction var3, IPosition var4) {
         double var5 = var4.getX();
-        double var7 = var4.getY() - (var3 != Direction.UP ? 0.3 : 0.0);
+        double var7 = var4.getY();
         double var9 = var4.getZ();
+        if (var3.getAxis() == Direction__Axis.Y) {
+            var7 -= 0.125;
+        } else {
+            var7 -= 0.15625;
+        }
+
         ItemEntity var11 = new ItemEntity(var0, var5, var7, var9, var1);
         double var12 = var0.random.nextDouble() * 0.1 + 0.2;
         var11.velocityX = var3.getOffsetX() * var12;

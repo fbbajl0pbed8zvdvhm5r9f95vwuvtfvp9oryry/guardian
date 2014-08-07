@@ -180,6 +180,11 @@ public class BlockModelShaper {
         this.register(Blocks.COBBLESTONE_WALL, new VariantBlockModelProvider__Builder().setProperty(WallBlock.VARIANT).setVariant("_wall").build());
         this.register(Blocks.DOUBLE_PLANT, new VariantBlockModelProvider__Builder().setProperty(DoublePlantBlock.VARIANT).build());
         this.register(Blocks.FENCE_GATE, new VariantBlockModelProvider__Builder().setUnusedProperties(FenceGateBlock.POWERED).build());
+        this.register(Blocks.SPRUCE_FENCE_GATE, new VariantBlockModelProvider__Builder().setUnusedProperties(FenceGateBlock.POWERED).build());
+        this.register(Blocks.BIRCH_FENCE_GATE, new VariantBlockModelProvider__Builder().setUnusedProperties(FenceGateBlock.POWERED).build());
+        this.register(Blocks.JUNGLE_FENCE_GATE, new VariantBlockModelProvider__Builder().setUnusedProperties(FenceGateBlock.POWERED).build());
+        this.register(Blocks.DARK_OAK_FENCE_GATE, new VariantBlockModelProvider__Builder().setUnusedProperties(FenceGateBlock.POWERED).build());
+        this.register(Blocks.ACACIA_FENCE_GATE, new VariantBlockModelProvider__Builder().setUnusedProperties(FenceGateBlock.POWERED).build());
         this.register(Blocks.TRIPWIRE, new VariantBlockModelProvider__Builder().setUnusedProperties(TripwireBlock.DISARMED, TripwireBlock.POWERED).build());
         this.register(Blocks.DOUBLE_WOODEN_SLAB, new VariantBlockModelProvider__Builder().setProperty(PlanksBlock.VARIANT).setVariant("_double_slab").build());
         this.register(Blocks.WOODEN_SLAB, new VariantBlockModelProvider__Builder().setProperty(PlanksBlock.VARIANT).setVariant("_slab").build());

@@ -1637,7 +1637,7 @@ public abstract class World implements WorldView {
         }
 
         if (var2 == null) {
-            var2 = this.getChunk(var1).getBlockEntity(var1);
+            var2 = this.getChunk(var1).getBlockEntity(var1, true);
         }
 
         if (var2 == null) {

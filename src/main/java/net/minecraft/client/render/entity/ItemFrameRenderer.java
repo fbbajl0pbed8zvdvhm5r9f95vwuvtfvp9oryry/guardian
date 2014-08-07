@@ -20,6 +20,7 @@ import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.item.SkullItem;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -117,13 +118,15 @@ public class ItemFrameRenderer extends EntityRenderer {
                 }
 
                 GlStateManager.scalef(0.5F, 0.5F, 0.5F);
-                if (!this.itemRenderer.isGui3d(var3.getItem())) {
+                if (!this.itemRenderer.isGui3d(var3.getItem()) || var4 instanceof SkullItem) {
                     GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
                 }
 
+                GlStateManager.pushLightingAttributes();
                 Lighting.turnOn();
                 this.itemRenderer.renderItemInHand(var3.getItem());
                 Lighting.turnOff();
+                GlStateManager.popAttributes();
                 if (var12 != null && var12.getFrameCount() > 0) {
                     var12.tick();
                 }

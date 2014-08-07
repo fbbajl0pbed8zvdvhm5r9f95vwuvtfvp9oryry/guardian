@@ -1839,5 +1839,9 @@ public abstract class Entity implements CommandSource {
     @Environment(EnvType.CLIENT)
     public void syncNbt(NbtCompound var1) {
     }
+
+    public boolean isImmuneToExplosions() {
+        return false;
+    }
 }
 

@@ -14,6 +14,8 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 
 public class StainedGlassBlock extends TransparentBlock {
     public static final EnumProperty COLOR = EnumProperty.of("color", DyeColor.class);
@@ -66,6 +68,20 @@ public class StainedGlassBlock extends TransparentBlock {
     @Override
     public BlockState getStateFromMetadata(int var1) {
         return this.defaultState().set(COLOR, DyeColor.byId(var1));
+    }
+
+    @Override
+    public void onAdded(World var1, BlockPos var2, BlockState var3) {
+        if (!var1.isClient) {
+            BeaconBlock.updateBeam(var1, var2);
+        }
+    }
+
+    @Override
+    public void onRemoved(World var1, BlockPos var2, BlockState var3) {
+        if (!var1.isClient) {
+            BeaconBlock.updateBeam(var1, var2);
+        }
     }
 
     @Override

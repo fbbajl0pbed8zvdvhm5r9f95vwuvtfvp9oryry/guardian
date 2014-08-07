@@ -488,7 +488,7 @@ public class WorldChunk {
         }
 
         if (var10 instanceof BlockEntityProvider) {
-            BlockEntity var15 = this.getBlockEntity(var1);
+            BlockEntity var15 = this.getBlockEntity(var1, true);
             if (var15 != null) {
                 var15.clearBlockCache();
             }
@@ -499,7 +499,7 @@ public class WorldChunk {
         }
 
         if (var9 instanceof BlockEntityProvider) {
-            BlockEntity var16 = this.getBlockEntity(var1);
+            BlockEntity var16 = this.getBlockEntity(var1, true);
             if (var16 == null) {
                 var16 = ((BlockEntityProvider)var9).createBlockEntity(this.world, var9.getMetadataFromState(var2));
                 this.world.setBlockEntity(var1, var16);
@@ -615,23 +615,23 @@ public class WorldChunk {
         return var3 >= this.heightMap[var4 << 4 | var2];
     }
 
-    public BlockEntity getBlockEntity(BlockPos var1) {
-        BlockEntity var2 = (BlockEntity)this.blockEntities.get(var1);
-        if (var2 == null) {
-            Block var3 = this.getBlock(var1);
-            if (!var3.hasBlockEntity()) {
+    public BlockEntity getBlockEntity(BlockPos var1, boolean var2) {
+        BlockEntity var3 = (BlockEntity)this.blockEntities.get(var1);
+        if (var3 == null && var2) {
+            Block var4 = this.getBlock(var1);
+            if (!var4.hasBlockEntity()) {
                 return null;
             }
 
-            var2 = ((BlockEntityProvider)var3).createBlockEntity(this.world, this.getBlockMetadata(var1));
-            this.world.setBlockEntity(var1, var2);
+            var3 = ((BlockEntityProvider)var4).createBlockEntity(this.world, this.getBlockMetadata(var1));
+            this.world.setBlockEntity(var1, var3);
         }
 
-        if (var2 != null && var2.isRemoved()) {
+        if (var3 != null && var3.isRemoved()) {
             this.blockEntities.remove(var1);
             return null;
         } else {
-            return var2;
+            return var3;
         }
     }
 

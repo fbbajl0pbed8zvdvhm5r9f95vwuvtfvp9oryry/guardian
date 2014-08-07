@@ -54,7 +54,7 @@ public class WorldRegion implements WorldView {
     public BlockEntity getBlockEntity(BlockPos var1) {
         int var2 = (var1.getX() >> 4) - this.chunkX;
         int var3 = (var1.getZ() >> 4) - this.chunkZ;
-        return this.chunks[var2][var3].getBlockEntity(var1);
+        return this.chunks[var2][var3].getBlockEntity(var1, true);
     }
 
     @Override

@@ -11,12 +11,12 @@ public class Box {
     public final double maxZ;
 
     public Box(double var1, double var3, double var5, double var7, double var9, double var11) {
-        this.minX = var1;
-        this.minY = var3;
-        this.minZ = var5;
-        this.maxX = var7;
-        this.maxY = var9;
-        this.maxZ = var11;
+        this.minX = Math.min(var1, var7);
+        this.minY = Math.min(var3, var9);
+        this.minZ = Math.min(var5, var11);
+        this.maxX = Math.max(var1, var7);
+        this.maxY = Math.max(var3, var9);
+        this.maxZ = Math.max(var5, var11);
     }
 
     public Box(BlockPos var1, BlockPos var2) {

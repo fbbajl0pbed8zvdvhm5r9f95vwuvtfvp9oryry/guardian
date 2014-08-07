@@ -1,5 +1,6 @@
 package net.minecraft.client.network;
 
+import java.net.IDN;
 import java.util.Hashtable;
 import javax.naming.directory.Attributes;
 import javax.naming.directory.InitialDirContext;
@@ -17,7 +18,7 @@ public class ServerAddress {
     }
 
     public String getAddress() {
-        return this.address;
+        return IDN.toASCII(this.address);
     }
 
     public int getPort() {

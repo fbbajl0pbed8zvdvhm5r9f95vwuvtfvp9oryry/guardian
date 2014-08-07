@@ -90,30 +90,66 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
         int var4 = this.pos.getZ();
         this.levels = 0;
         this.beamSections.clear();
-        if (!this.world.hasSkyAccess(this.pos.up())) {
-            this.active = false;
-        } else {
-            this.active = true;
+        this.active = true;
+        BeaconBlockEntity__BeamSection var5 = new BeaconBlockEntity__BeamSection(SheepEntity.getColorRgb(DyeColor.WHITE));
+        this.beamSections.add(var5);
+        boolean var6 = true;
 
-            for (int var5 = 1; var5 <= 4; this.levels = var5++) {
-                int var6 = var3 - var5;
-                if (var6 < 0) {
+        for (int var7 = var3 + 1; var7 < this.world.getDimensionHeight(); var7++) {
+            BlockPos var8 = new BlockPos(var2, var7, var4);
+            BlockState var9 = this.world.getBlockState(var8);
+            float[] var10;
+            if (var9.getBlock() == Blocks.STAINED_GLASS) {
+                var10 = SheepEntity.getColorRgb((DyeColor)var9.get(StainedGlassBlock.COLOR));
+            } else {
+                if (var9.getBlock() != Blocks.STAINED_GLASS_PANE) {
+                    if (var9.getBlock().getOpacity() >= 15) {
+                        this.active = false;
+                        this.beamSections.clear();
+                        break;
+                    }
+
+                    var5.incrementHeight();
+                    continue;
+                }
+
+                var10 = SheepEntity.getColorRgb((DyeColor)var9.get(StainedGlassPaneBlock.COLOR));
+            }
+
+            if (!var6) {
+                var10 = new float[]{(var5.getColor()[0] + var10[0]) / 2.0F, (var5.getColor()[1] + var10[1]) / 2.0F, (var5.getColor()[2] + var10[2]) / 2.0F};
+            }
+
+            if (Arrays.equals(var10, var5.getColor())) {
+                var5.incrementHeight();
+            } else {
+                var5 = new BeaconBlockEntity__BeamSection(var10);
+                this.beamSections.add(var5);
+            }
+
+            var6 = false;
+        }
+
+        if (this.active) {
+            for (int var13 = 1; var13 <= 4; this.levels = var13++) {
+                int var15 = var3 - var13;
+                if (var15 < 0) {
                     break;
                 }
 
-                boolean var7 = true;
+                boolean var17 = true;
 
-                for (int var8 = var2 - var5; var8 <= var2 + var5 && var7; var8++) {
-                    for (int var9 = var4 - var5; var9 <= var4 + var5; var9++) {
-                        Block var10 = this.world.getBlockState(new BlockPos(var8, var6, var9)).getBlock();
-                        if (var10 != Blocks.EMERALD_BLOCK && var10 != Blocks.GOLD_BLOCK && var10 != Blocks.DIAMOND_BLOCK && var10 != Blocks.IRON_BLOCK) {
-                            var7 = false;
+                for (int var18 = var2 - var13; var18 <= var2 + var13 && var17; var18++) {
+                    for (int var11 = var4 - var13; var11 <= var4 + var13; var11++) {
+                        Block var12 = this.world.getBlockState(new BlockPos(var18, var15, var11)).getBlock();
+                        if (var12 != Blocks.EMERALD_BLOCK && var12 != Blocks.GOLD_BLOCK && var12 != Blocks.DIAMOND_BLOCK && var12 != Blocks.IRON_BLOCK) {
+                            var17 = false;
                             break;
                         }
                     }
                 }
 
-                if (!var7) {
+                if (!var17) {
                     break;
                 }
             }
@@ -124,45 +160,8 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
         }
 
         if (!this.world.isClient && this.levels == 4 && var1 < this.levels) {
-            for (PlayerEntity var13 : this.world.getEntitiesOfType(PlayerEntity.class, new Box(var2, var3, var4, var2, var3 - 4, var4).grown(10.0, 5.0, 10.0))) {
-                var13.incrementStat(Achievements.ACTIVATE_MAX_BEACON);
-            }
-        }
-
-        if (this.active) {
-            BeaconBlockEntity__BeamSection var12 = new BeaconBlockEntity__BeamSection(SheepEntity.getColorRgb(DyeColor.WHITE));
-            this.beamSections.add(var12);
-            boolean var14 = true;
-
-            for (int var15 = var3 + 1; var15 < this.world.getDimensionHeight(); var15++) {
-                BlockPos var16 = new BlockPos(var2, var15, var4);
-                BlockState var17 = this.world.getBlockState(var16);
-                float[] var18;
-                if (var17.getBlock() == Blocks.STAINED_GLASS) {
-                    var18 = SheepEntity.getColorRgb((DyeColor)var17.get(StainedGlassBlock.COLOR));
-                } else {
-                    if (var17.getBlock() != Blocks.STAINED_GLASS_PANE) {
-                        var12.incrementHeight();
-                        continue;
-                    }
-
-                    var18 = SheepEntity.getColorRgb((DyeColor)var17.get(StainedGlassPaneBlock.COLOR));
-                }
-
-                if (!var14) {
-                    var18 = new float[]{
-                        (var12.getColor()[0] + var18[0]) / 2.0F, (var12.getColor()[1] + var18[1]) / 2.0F, (var12.getColor()[2] + var18[2]) / 2.0F
-                    };
-                }
-
-                if (Arrays.equals(var18, var12.getColor())) {
-                    var12.incrementHeight();
-                } else {
-                    var12 = new BeaconBlockEntity__BeamSection(var18);
-                    this.beamSections.add(var12);
-                }
-
-                var14 = false;
+            for (PlayerEntity var16 : this.world.getEntitiesOfType(PlayerEntity.class, new Box(var2, var3, var4, var2, var3 - 4, var4).grown(10.0, 5.0, 10.0))) {
+                var16.incrementStat(Achievements.ACTIVATE_MAX_BEACON);
             }
         }
     }
@@ -351,6 +350,16 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
     @Override
     public void clear() {
         this.inventory = null;
+    }
+
+    @Override
+    public boolean doEvent(int var1, int var2) {
+        if (var1 == 1) {
+            this.update();
+            return true;
+        } else {
+            return super.doEvent(var1, var2);
+        }
     }
 }
 

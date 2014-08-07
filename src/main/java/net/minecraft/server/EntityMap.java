@@ -108,8 +108,7 @@ public class EntityMap {
         } else if (var1 instanceof DecorationEntity) {
             this.startTracking(var1, 160, Integer.MAX_VALUE, false);
         } else if (var1 instanceof ArmorStandEntity) {
-            boolean var5 = ((ArmorStandEntity)var1).isNoGravity();
-            this.startTracking(var1, 160, var5 ? Integer.MAX_VALUE : 3, true);
+            this.startTracking(var1, 160, 3, true);
         } else if (var1 instanceof ExperienceOrbEntity) {
             this.startTracking(var1, 160, 20, true);
         } else if (var1 instanceof EnderCrystalEntity) {

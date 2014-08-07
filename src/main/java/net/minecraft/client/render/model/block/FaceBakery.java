@@ -6,8 +6,8 @@ import javax.vecmath.Vector3d;
 import javax.vecmath.Vector3f;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.SharedConstants;
 import net.minecraft.client.render.block.BlockFace;
+import net.minecraft.client.render.block.BlockFace__Constants;
 import net.minecraft.client.render.block.BlockFace__Vertex;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.resource.model.BakedQuad;
@@ -82,12 +82,12 @@ public class FaceBakery {
 
     private float[] getShape(Vector3f var1, Vector3f var2) {
         float[] var3 = new float[Direction.values().length];
-        var3[SharedConstants.WEST] = var1.x / 16.0F;
-        var3[SharedConstants.DOWN] = var1.y / 16.0F;
-        var3[SharedConstants.NORTH] = var1.z / 16.0F;
-        var3[SharedConstants.EAST] = var2.x / 16.0F;
-        var3[SharedConstants.UP] = var2.y / 16.0F;
-        var3[SharedConstants.SOUTH] = var2.z / 16.0F;
+        var3[BlockFace__Constants.MIN_X] = var1.x / 16.0F;
+        var3[BlockFace__Constants.MIN_Y] = var1.y / 16.0F;
+        var3[BlockFace__Constants.MIN_Z] = var1.z / 16.0F;
+        var3[BlockFace__Constants.MAX_X] = var2.x / 16.0F;
+        var3[BlockFace__Constants.MAX_Y] = var2.y / 16.0F;
+        var3[BlockFace__Constants.MAX_Z] = var2.z / 16.0F;
         return var3;
     }
 
@@ -223,40 +223,40 @@ public class FaceBakery {
         int[] var3 = new int[var1.length];
         System.arraycopy(var1, 0, var3, 0, var1.length);
         float[] var4 = new float[Direction.values().length];
-        var4[SharedConstants.WEST] = 999.0F;
-        var4[SharedConstants.DOWN] = 999.0F;
-        var4[SharedConstants.NORTH] = 999.0F;
-        var4[SharedConstants.EAST] = -999.0F;
-        var4[SharedConstants.UP] = -999.0F;
-        var4[SharedConstants.SOUTH] = -999.0F;
+        var4[BlockFace__Constants.MIN_X] = 999.0F;
+        var4[BlockFace__Constants.MIN_Y] = 999.0F;
+        var4[BlockFace__Constants.MIN_Z] = 999.0F;
+        var4[BlockFace__Constants.MAX_X] = -999.0F;
+        var4[BlockFace__Constants.MAX_Y] = -999.0F;
+        var4[BlockFace__Constants.MAX_Z] = -999.0F;
 
         for (int var5 = 0; var5 < 4; var5++) {
             int var6 = 7 * var5;
             float var7 = Float.intBitsToFloat(var3[var6]);
             float var8 = Float.intBitsToFloat(var3[var6 + 1]);
             float var9 = Float.intBitsToFloat(var3[var6 + 2]);
-            if (var7 < var4[SharedConstants.WEST]) {
-                var4[SharedConstants.WEST] = var7;
+            if (var7 < var4[BlockFace__Constants.MIN_X]) {
+                var4[BlockFace__Constants.MIN_X] = var7;
             }
 
-            if (var8 < var4[SharedConstants.DOWN]) {
-                var4[SharedConstants.DOWN] = var8;
+            if (var8 < var4[BlockFace__Constants.MIN_Y]) {
+                var4[BlockFace__Constants.MIN_Y] = var8;
             }
 
-            if (var9 < var4[SharedConstants.NORTH]) {
-                var4[SharedConstants.NORTH] = var9;
+            if (var9 < var4[BlockFace__Constants.MIN_Z]) {
+                var4[BlockFace__Constants.MIN_Z] = var9;
             }
 
-            if (var7 > var4[SharedConstants.EAST]) {
-                var4[SharedConstants.EAST] = var7;
+            if (var7 > var4[BlockFace__Constants.MAX_X]) {
+                var4[BlockFace__Constants.MAX_X] = var7;
             }
 
-            if (var8 > var4[SharedConstants.UP]) {
-                var4[SharedConstants.UP] = var8;
+            if (var8 > var4[BlockFace__Constants.MAX_Y]) {
+                var4[BlockFace__Constants.MAX_Y] = var8;
             }
 
-            if (var9 > var4[SharedConstants.SOUTH]) {
-                var4[SharedConstants.SOUTH] = var9;
+            if (var9 > var4[BlockFace__Constants.MAX_Z]) {
+                var4[BlockFace__Constants.MAX_Z] = var9;
             }
         }
 

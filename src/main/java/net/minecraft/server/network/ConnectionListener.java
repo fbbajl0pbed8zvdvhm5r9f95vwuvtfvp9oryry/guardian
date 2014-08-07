@@ -75,7 +75,11 @@ public class ConnectionListener {
         this.open = false;
 
         for (ChannelFuture var2 : this.channels) {
-            var2.channel().close().syncUninterruptibly();
+            try {
+                var2.channel().close().sync();
+            } catch (InterruptedException var4) {
+                LOGGER.error("Interrupted whilst closing channel");
+            }
         }
     }
 

@@ -78,7 +78,18 @@ public class FireBlock extends Block {
         Blocks.FIRE.setFlammable(Blocks.PLANKS, 5, 20);
         Blocks.FIRE.setFlammable(Blocks.DOUBLE_WOODEN_SLAB, 5, 20);
         Blocks.FIRE.setFlammable(Blocks.WOODEN_SLAB, 5, 20);
+        Blocks.FIRE.setFlammable(Blocks.FENCE_GATE, 5, 20);
+        Blocks.FIRE.setFlammable(Blocks.SPRUCE_FENCE_GATE, 5, 20);
+        Blocks.FIRE.setFlammable(Blocks.BIRCH_FENCE_GATE, 5, 20);
+        Blocks.FIRE.setFlammable(Blocks.JUNGLE_FENCE_GATE, 5, 20);
+        Blocks.FIRE.setFlammable(Blocks.DARK_OAK_FENCE_GATE, 5, 20);
+        Blocks.FIRE.setFlammable(Blocks.ACACIA_FENCE_GATE, 5, 20);
         Blocks.FIRE.setFlammable(Blocks.FENCE, 5, 20);
+        Blocks.FIRE.setFlammable(Blocks.SPRUCE_FENCE, 5, 20);
+        Blocks.FIRE.setFlammable(Blocks.BIRCH_FENCE, 5, 20);
+        Blocks.FIRE.setFlammable(Blocks.JUNGLE_FENCE, 5, 20);
+        Blocks.FIRE.setFlammable(Blocks.DARK_OAK_FENCE, 5, 20);
+        Blocks.FIRE.setFlammable(Blocks.ACACIA_FENCE, 5, 20);
         Blocks.FIRE.setFlammable(Blocks.OAK_STAIRS, 5, 20);
         Blocks.FIRE.setFlammable(Blocks.BIRCH_STAIRS, 5, 20);
         Blocks.FIRE.setFlammable(Blocks.SPRUCE_STAIRS, 5, 20);
