@@ -71,6 +71,11 @@ public class Blocks {
     public static final Block LIT_FURNACE;
     public static final Block STANDING_SIGN;
     public static final Block WOODEN_DOOR;
+    public static final Block SPRUCE_DOOR;
+    public static final Block BIRCH_DOOR;
+    public static final Block JUNGLE_DOOR;
+    public static final Block ACACIA_DOOR;
+    public static final Block DARK_OAK_DOOR;
     public static final Block LADDER;
     public static final Block RAIL;
     public static final Block STONE_STAIRS;
@@ -274,6 +279,11 @@ public class Blocks {
         LIT_FURNACE = getOrThrow("lit_furnace");
         STANDING_SIGN = getOrThrow("standing_sign");
         WOODEN_DOOR = getOrThrow("wooden_door");
+        SPRUCE_DOOR = getOrThrow("spruce_door");
+        BIRCH_DOOR = getOrThrow("birch_door");
+        JUNGLE_DOOR = getOrThrow("jungle_door");
+        ACACIA_DOOR = getOrThrow("acacia_door");
+        DARK_OAK_DOOR = getOrThrow("dark_oak_door");
         LADDER = getOrThrow("ladder");
         RAIL = getOrThrow("rail");
         STONE_STAIRS = getOrThrow("stone_stairs");

@@ -4,7 +4,9 @@ import com.google.common.collect.Lists;
 import java.util.Iterator;
 import java.util.List;
 import java.util.TreeMap;
-import net.minecraft.block.Blocks;
+import net.minecraft.block.Block;
+import net.minecraft.block.DoorBlock;
+import net.minecraft.block.material.Material;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
@@ -305,7 +307,8 @@ public class Village {
     }
 
     private boolean isWoodenDoor(BlockPos var1) {
-        return this.world.getBlockState(var1).getBlock() == Blocks.WOODEN_DOOR;
+        Block var2 = this.world.getBlockState(var1).getBlock();
+        return var2 instanceof DoorBlock ? var2.getMaterial() == Material.WOOD : false;
     }
 
     private void updateCenterAndRadius() {

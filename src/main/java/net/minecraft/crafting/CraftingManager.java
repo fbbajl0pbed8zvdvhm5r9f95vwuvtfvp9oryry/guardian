@@ -183,7 +183,14 @@ public class CraftingManager {
             new ItemStack(Blocks.PLANKS, 1, 4 + PlanksBlock__Variant.DARK_OAK.getId() - 4)
         );
         this.registerShaped(new ItemStack(Blocks.LADDER, 3), "# #", "###", "# #", '#', Items.STICK);
-        this.registerShaped(new ItemStack(Items.WOODEN_DOOR, 3), "##", "##", "##", '#', Blocks.PLANKS);
+        this.registerShaped(new ItemStack(Items.WOODEN_DOOR, 3), "##", "##", "##", '#', new ItemStack(Blocks.PLANKS, 1, PlanksBlock__Variant.OAK.getId()));
+        this.registerShaped(new ItemStack(Items.SPRUCE_DOOR, 3), "##", "##", "##", '#', new ItemStack(Blocks.PLANKS, 1, PlanksBlock__Variant.SPRUCE.getId()));
+        this.registerShaped(new ItemStack(Items.BIRCH_DOOR, 3), "##", "##", "##", '#', new ItemStack(Blocks.PLANKS, 1, PlanksBlock__Variant.BIRCH.getId()));
+        this.registerShaped(new ItemStack(Items.JUNGLE_DOOR, 3), "##", "##", "##", '#', new ItemStack(Blocks.PLANKS, 1, PlanksBlock__Variant.JUNGLE.getId()));
+        this.registerShaped(new ItemStack(Items.ACACIA_DOOR, 3), "##", "##", "##", '#', new ItemStack(Blocks.PLANKS, 1, PlanksBlock__Variant.ACACIA.getId()));
+        this.registerShaped(
+            new ItemStack(Items.DARK_OAK_DOOR, 3), "##", "##", "##", '#', new ItemStack(Blocks.PLANKS, 1, PlanksBlock__Variant.DARK_OAK.getId())
+        );
         this.registerShaped(new ItemStack(Blocks.TRAPDOOR, 2), "###", "###", '#', Blocks.PLANKS);
         this.registerShaped(new ItemStack(Items.IRON_DOOR, 3), "##", "##", "##", '#', Items.IRON_INGOT);
         this.registerShaped(new ItemStack(Blocks.IRON_TRAPDOOR, 1), "##", "##", '#', Items.IRON_INGOT);

@@ -192,6 +192,11 @@ public class BlockModelShaper {
         this.register(Blocks.FIRE, new VariantBlockModelProvider__Builder().setUnusedProperties(FireBlock.AGE).build());
         this.register(Blocks.REDSTONE_WIRE, new VariantBlockModelProvider__Builder().setUnusedProperties(RedstoneWireBlock.POWER).build());
         this.register(Blocks.WOODEN_DOOR, new VariantBlockModelProvider__Builder().setUnusedProperties(DoorBlock.POWERED).build());
+        this.register(Blocks.SPRUCE_DOOR, new VariantBlockModelProvider__Builder().setUnusedProperties(DoorBlock.POWERED).build());
+        this.register(Blocks.BIRCH_DOOR, new VariantBlockModelProvider__Builder().setUnusedProperties(DoorBlock.POWERED).build());
+        this.register(Blocks.JUNGLE_DOOR, new VariantBlockModelProvider__Builder().setUnusedProperties(DoorBlock.POWERED).build());
+        this.register(Blocks.ACACIA_DOOR, new VariantBlockModelProvider__Builder().setUnusedProperties(DoorBlock.POWERED).build());
+        this.register(Blocks.DARK_OAK_DOOR, new VariantBlockModelProvider__Builder().setUnusedProperties(DoorBlock.POWERED).build());
         this.register(Blocks.IRON_DOOR, new VariantBlockModelProvider__Builder().setUnusedProperties(DoorBlock.POWERED).build());
         this.register(Blocks.WOOL, new VariantBlockModelProvider__Builder().setProperty(ColoredBlock.COLOR).setVariant("_wool").build());
         this.register(Blocks.CARPET, new VariantBlockModelProvider__Builder().setProperty(ColoredBlock.COLOR).setVariant("_carpet").build());

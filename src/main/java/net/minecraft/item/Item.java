@@ -11,7 +11,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
@@ -529,14 +528,14 @@ public class Item {
             new GoldenAppleItem(4, 1.2F, false).setAlwaysEdible().setStatusEffect(StatusEffect.REGENERATION.id, 5, 1, 1.0F).setKey("appleGold")
         );
         register(323, "sign", new SignItem().setKey("sign"));
-        register(324, "wooden_door", new DoorItem(Material.WOOD).setKey("doorWood"));
+        register(324, "wooden_door", new DoorItem(Blocks.WOODEN_DOOR).setKey("doorWood"));
         Item var0 = new BucketItem(Blocks.AIR).setKey("bucket").setMaxStackSize(16);
         register(325, "bucket", var0);
         register(326, "water_bucket", new BucketItem(Blocks.FLOWING_WATER).setKey("bucketWater").setRecipeRemainder(var0));
         register(327, "lava_bucket", new BucketItem(Blocks.FLOWING_LAVA).setKey("bucketLava").setRecipeRemainder(var0));
         register(328, "minecart", new MinecartItem(MinecartEntity__Type.RIDEABLE).setKey("minecart"));
         register(329, "saddle", new SaddleItem().setKey("saddle"));
-        register(330, "iron_door", new DoorItem(Material.IRON).setKey("doorIron"));
+        register(330, "iron_door", new DoorItem(Blocks.IRON_DOOR).setKey("doorIron"));
         register(331, "redstone", new RedstoneItem().setKey("redstone").setPotionIngredient(PotionHelper.REDSTONE));
         register(332, "snowball", new SnowballItem().setKey("snowball"));
         register(333, "boat", new BoatItem().setKey("boat"));
@@ -652,6 +651,11 @@ public class Item {
         register(423, "mutton", new FoodItem(2, 0.3F, true).setKey("muttonRaw"));
         register(424, "cooked_mutton", new FoodItem(6, 0.8F, true).setKey("muttonCooked"));
         register(425, "banner", new BannerItem().setKey("banner"));
+        register(427, "spruce_door", new DoorItem(Blocks.SPRUCE_DOOR).setKey("doorSpruce"));
+        register(428, "birch_door", new DoorItem(Blocks.BIRCH_DOOR).setKey("doorBirch"));
+        register(429, "jungle_door", new DoorItem(Blocks.JUNGLE_DOOR).setKey("doorJungle"));
+        register(430, "acacia_door", new DoorItem(Blocks.ACACIA_DOOR).setKey("doorAcacia"));
+        register(431, "dark_oak_door", new DoorItem(Blocks.DARK_OAK_DOOR).setKey("doorDarkOak"));
         register(2256, "record_13", new MusicDiscItem("13").setKey("record"));
         register(2257, "record_cat", new MusicDiscItem("cat").setKey("record"));
         register(2258, "record_blocks", new MusicDiscItem("blocks").setKey("record"));

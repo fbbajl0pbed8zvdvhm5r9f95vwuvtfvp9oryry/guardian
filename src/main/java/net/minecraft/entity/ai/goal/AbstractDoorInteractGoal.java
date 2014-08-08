@@ -1,8 +1,8 @@
 package net.minecraft.entity.ai.goal;
 
 import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
+import net.minecraft.block.material.Material;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathNode;
@@ -76,7 +76,7 @@ public abstract class AbstractDoorInteractGoal extends Goal {
 
     private DoorBlock getDoorBlock(BlockPos var1) {
         Block var2 = this.mob.world.getBlockState(var1).getBlock();
-        return var2 != Blocks.WOODEN_DOOR ? null : (DoorBlock)var2;
+        return var2 instanceof DoorBlock && var2.getMaterial() == Material.WOOD ? (DoorBlock)var2 : null;
     }
 }
 

@@ -3,6 +3,7 @@ package net.minecraft.entity.ai.pathing;
 import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.DoorBlock;
 import net.minecraft.block.FenceBlock;
 import net.minecraft.block.FenceGateBlock;
 import net.minecraft.block.WallBlock;
@@ -166,7 +167,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                         if (var17 == Blocks.TRAPDOOR || var17 == Blocks.IRON_TRAPDOOR) {
                             var11 = true;
                         } else if (var17 != Blocks.FLOWING_WATER && var17 != Blocks.WATER) {
-                            if (!var10 && var17 == Blocks.WOODEN_DOOR) {
+                            if (!var10 && var17 instanceof DoorBlock && var17.getMaterial() == Material.WOOD) {
                                 return 0;
                             }
                         } else {
@@ -182,7 +183,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                                 && !(var1.world.getBlockState(var12.down()).getBlock() instanceof AbstractRailBlock)) {
                                 return -3;
                             }
-                        } else if (!var17.canWalkThrough(var0, var16) && (!var9 || var17 != Blocks.WOODEN_DOOR)) {
+                        } else if (!var17.canWalkThrough(var0, var16) && (!var9 || !(var17 instanceof DoorBlock) || var17.getMaterial() != Material.WOOD)) {
                             if (var17 instanceof FenceBlock || var17 instanceof FenceGateBlock || var17 instanceof WallBlock) {
                                 return -3;
                             }

@@ -3,8 +3,9 @@ package net.minecraft.world.village;
 import com.google.common.collect.Lists;
 import java.util.Iterator;
 import java.util.List;
-import net.minecraft.block.Blocks;
+import net.minecraft.block.Block;
 import net.minecraft.block.DoorBlock;
+import net.minecraft.block.material.Material;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.math.BlockPos;
@@ -189,7 +190,8 @@ public class SavedVillageData extends SavedData {
     }
 
     private boolean isWoodenDoor(BlockPos var1) {
-        return this.world.getBlockState(var1).getBlock() == Blocks.WOODEN_DOOR;
+        Block var2 = this.world.getBlockState(var1).getBlock();
+        return var2 instanceof DoorBlock ? var2.getMaterial() == Material.WOOD : false;
     }
 
     @Override
