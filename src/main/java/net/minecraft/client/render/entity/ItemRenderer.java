@@ -556,6 +556,7 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Blocks.STONE_BRICKS, StonebrickBlock__Variant.MOSSY.getId(), "mossy_stonebrick");
         this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock__Variant.BRICK.getId(), "brick_slab");
         this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock__Variant.COBBLESTONE.getId(), "cobblestone_slab");
+        this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock__Variant.WOOD.getId(), "old_wood_slab");
         this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock__Variant.NETHERBRICK.getId(), "nether_brick_slab");
         this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock__Variant.QUARTZ.getId(), "quartz_slab");
         this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock__Variant.SAND.getId(), "sandstone_slab");
@@ -775,6 +776,11 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Items.GOLDEN_APPLE, 1, "golden_apple");
         this.registerModel(Items.SIGN, "sign");
         this.registerModel(Items.WOODEN_DOOR, "wooden_door");
+        this.registerModel(Items.SPRUCE_DOOR, "spruce_door");
+        this.registerModel(Items.BIRCH_DOOR, "birch_door");
+        this.registerModel(Items.JUNGLE_DOOR, "jungle_door");
+        this.registerModel(Items.ACACIA_DOOR, "acacia_door");
+        this.registerModel(Items.DARK_OAK_DOOR, "dark_oak_door");
         this.registerModel(Items.BUCKET, "bucket");
         this.registerModel(Items.WATER_BUCKET, "water_bucket");
         this.registerModel(Items.LAVA_BUCKET, "lava_bucket");

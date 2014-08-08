@@ -1,11 +1,9 @@
 package net.minecraft.item;
 
 import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.DoorBlock__Half;
 import net.minecraft.block.DoorBlock__Hinge;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
@@ -13,10 +11,10 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class DoorItem extends Item {
-    private Material material;
+    private Block block;
 
-    public DoorItem(Material var1) {
-        this.material = var1;
+    public DoorItem(Block var1) {
+        this.block = var1;
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
     }
 
@@ -32,16 +30,15 @@ public class DoorItem extends Item {
             var4 = var4.offset(var5);
         }
 
-        Block var11 = this.material == Material.WOOD ? Blocks.WOODEN_DOOR : Blocks.IRON_DOOR;
         if (!var2.canUseItemOn(var4, var5, var1)) {
             return false;
         }
 
-        if (!var11.canBePlaced(var3, var4)) {
+        if (!this.block.canBePlaced(var3, var4)) {
             return false;
         }
 
-        place(var3, var4, Direction.byRotation(var2.yaw), var11);
+        place(var3, var4, Direction.byRotation(var2.yaw), this.block);
         var1.size--;
         return true;
     }

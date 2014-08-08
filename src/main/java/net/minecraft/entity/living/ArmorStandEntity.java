@@ -63,24 +63,24 @@ public class ArmorStandEntity extends LivingEntity {
     protected void registerSyncedData() {
         super.registerSyncedData();
         this.syncedData.register(10, (byte)0);
-        this.syncedData.register(14, DEFAULT_HEAD_ROTATION.getPitch());
-        this.syncedData.register(15, DEFAULT_HEAD_ROTATION.getYaw());
-        this.syncedData.register(16, DEFAULT_HEAD_ROTATION.getRoll());
-        this.syncedData.register(17, DEFAULT_BODY_ROTATION.getPitch());
-        this.syncedData.register(18, DEFAULT_BODY_ROTATION.getYaw());
-        this.syncedData.register(19, DEFAULT_BODY_ROTATION.getRoll());
-        this.syncedData.register(20, DEFAULT_LEFT_ARM_ROTATION.getPitch());
-        this.syncedData.register(21, DEFAULT_LEFT_ARM_ROTATION.getYaw());
-        this.syncedData.register(22, DEFAULT_LEFT_ARM_ROTATION.getRoll());
-        this.syncedData.register(23, DEFAULT_RIGHT_ARM_ROTATION.getPitch());
-        this.syncedData.register(24, DEFAULT_RIGHT_ARM_ROTATION.getYaw());
-        this.syncedData.register(25, DEFAULT_RIGHT_ARM_ROTATION.getRoll());
-        this.syncedData.register(26, DEFAULT_LEFT_LEG_ROTATION.getPitch());
-        this.syncedData.register(27, DEFAULT_LEFT_LEG_ROTATION.getYaw());
-        this.syncedData.register(28, DEFAULT_LEFT_LEG_ROTATION.getRoll());
-        this.syncedData.register(29, DEFAULT_RIGHT_LEG_ROTATION.getPitch());
-        this.syncedData.register(30, DEFAULT_RIGHT_LEG_ROTATION.getYaw());
-        this.syncedData.register(31, DEFAULT_RIGHT_LEG_ROTATION.getRoll());
+        this.syncedData.register(11, DEFAULT_HEAD_ROTATION.getPitch());
+        this.syncedData.register(12, DEFAULT_HEAD_ROTATION.getYaw());
+        this.syncedData.register(13, DEFAULT_HEAD_ROTATION.getRoll());
+        this.syncedData.register(14, DEFAULT_BODY_ROTATION.getPitch());
+        this.syncedData.register(15, DEFAULT_BODY_ROTATION.getYaw());
+        this.syncedData.register(16, DEFAULT_BODY_ROTATION.getRoll());
+        this.syncedData.register(17, DEFAULT_LEFT_ARM_ROTATION.getPitch());
+        this.syncedData.register(18, DEFAULT_LEFT_ARM_ROTATION.getYaw());
+        this.syncedData.register(19, DEFAULT_LEFT_ARM_ROTATION.getRoll());
+        this.syncedData.register(20, DEFAULT_RIGHT_ARM_ROTATION.getPitch());
+        this.syncedData.register(21, DEFAULT_RIGHT_ARM_ROTATION.getYaw());
+        this.syncedData.register(22, DEFAULT_RIGHT_ARM_ROTATION.getRoll());
+        this.syncedData.register(23, DEFAULT_LEFT_LEG_ROTATION.getPitch());
+        this.syncedData.register(24, DEFAULT_LEFT_LEG_ROTATION.getYaw());
+        this.syncedData.register(25, DEFAULT_LEFT_LEG_ROTATION.getRoll());
+        this.syncedData.register(26, DEFAULT_RIGHT_LEG_ROTATION.getPitch());
+        this.syncedData.register(27, DEFAULT_RIGHT_LEG_ROTATION.getYaw());
+        this.syncedData.register(28, DEFAULT_RIGHT_LEG_ROTATION.getRoll());
     }
 
     @Override
@@ -434,7 +434,7 @@ public class ArmorStandEntity extends LivingEntity {
     @Override
     public void tick() {
         super.tick();
-        int var1 = 14;
+        int var1 = 11;
         float var2 = this.syncedData.getFloat(var1++);
         float var3 = this.syncedData.getFloat(var1++);
         float var4 = this.syncedData.getFloat(var1);
@@ -442,7 +442,7 @@ public class ArmorStandEntity extends LivingEntity {
             this.setHeadRotation(new Rotation(var2, var3, var4));
         }
 
-        var1 = 17;
+        var1 = 14;
         var2 = this.syncedData.getFloat(var1++);
         var3 = this.syncedData.getFloat(var1++);
         var4 = this.syncedData.getFloat(var1);
@@ -450,7 +450,7 @@ public class ArmorStandEntity extends LivingEntity {
             this.setBodyRotation(new Rotation(var2, var3, var4));
         }
 
-        var1 = 20;
+        var1 = 17;
         var2 = this.syncedData.getFloat(var1++);
         var3 = this.syncedData.getFloat(var1++);
         var4 = this.syncedData.getFloat(var1);
@@ -458,7 +458,7 @@ public class ArmorStandEntity extends LivingEntity {
             this.setLeftArmRotation(new Rotation(var2, var3, var4));
         }
 
-        var1 = 23;
+        var1 = 20;
         var2 = this.syncedData.getFloat(var1++);
         var3 = this.syncedData.getFloat(var1++);
         var4 = this.syncedData.getFloat(var1);
@@ -466,7 +466,7 @@ public class ArmorStandEntity extends LivingEntity {
             this.setRightArmRotation(new Rotation(var2, var3, var4));
         }
 
-        var1 = 26;
+        var1 = 23;
         var2 = this.syncedData.getFloat(var1++);
         var3 = this.syncedData.getFloat(var1++);
         var4 = this.syncedData.getFloat(var1);
@@ -474,7 +474,7 @@ public class ArmorStandEntity extends LivingEntity {
             this.setLeftLegRotation(new Rotation(var2, var3, var4));
         }
 
-        var1 = 29;
+        var1 = 26;
         var2 = this.syncedData.getFloat(var1++);
         var3 = this.syncedData.getFloat(var1++);
         var4 = this.syncedData.getFloat(var1);
@@ -571,7 +571,7 @@ public class ArmorStandEntity extends LivingEntity {
 
     public void setHeadRotation(Rotation var1) {
         this.headRotation = var1;
-        int var2 = 14;
+        int var2 = 11;
         this.syncedData.update(var2++, var1.getPitch());
         this.syncedData.update(var2++, var1.getYaw());
         this.syncedData.update(var2, var1.getRoll());
@@ -579,7 +579,7 @@ public class ArmorStandEntity extends LivingEntity {
 
     public void setBodyRotation(Rotation var1) {
         this.bodyRotation = var1;
-        int var2 = 17;
+        int var2 = 14;
         this.syncedData.update(var2++, var1.getPitch());
         this.syncedData.update(var2++, var1.getYaw());
         this.syncedData.update(var2, var1.getRoll());
@@ -587,7 +587,7 @@ public class ArmorStandEntity extends LivingEntity {
 
     public void setLeftArmRotation(Rotation var1) {
         this.leftArmRotation = var1;
-        int var2 = 20;
+        int var2 = 17;
         this.syncedData.update(var2++, var1.getPitch());
         this.syncedData.update(var2++, var1.getYaw());
         this.syncedData.update(var2, var1.getRoll());
@@ -595,7 +595,7 @@ public class ArmorStandEntity extends LivingEntity {
 
     public void setRightArmRotation(Rotation var1) {
         this.rightArmRotation = var1;
-        int var2 = 23;
+        int var2 = 20;
         this.syncedData.update(var2++, var1.getPitch());
         this.syncedData.update(var2++, var1.getYaw());
         this.syncedData.update(var2, var1.getRoll());
@@ -603,7 +603,7 @@ public class ArmorStandEntity extends LivingEntity {
 
     public void setLeftLegRotation(Rotation var1) {
         this.leftLegRotation = var1;
-        int var2 = 26;
+        int var2 = 23;
         this.syncedData.update(var2++, var1.getPitch());
         this.syncedData.update(var2++, var1.getYaw());
         this.syncedData.update(var2, var1.getRoll());
@@ -611,7 +611,7 @@ public class ArmorStandEntity extends LivingEntity {
 
     public void setRightLegRotation(Rotation var1) {
         this.rightLegRotation = var1;
-        int var2 = 29;
+        int var2 = 26;
         this.syncedData.update(var2++, var1.getPitch());
         this.syncedData.update(var2++, var1.getYaw());
         this.syncedData.update(var2, var1.getRoll());

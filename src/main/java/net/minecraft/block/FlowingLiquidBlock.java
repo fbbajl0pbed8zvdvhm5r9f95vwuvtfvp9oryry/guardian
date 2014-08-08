@@ -182,7 +182,7 @@ public class FlowingLiquidBlock extends LiquidBlock {
 
     private boolean isLiquidBlocking(World var1, BlockPos var2, BlockState var3) {
         Block var4 = var1.getBlockState(var2).getBlock();
-        if (var4 == Blocks.WOODEN_DOOR || var4 == Blocks.IRON_DOOR || var4 == Blocks.STANDING_SIGN || var4 == Blocks.LADDER || var4 == Blocks.REEDS) {
+        if (var4 instanceof DoorBlock || var4 == Blocks.STANDING_SIGN || var4 == Blocks.LADDER || var4 == Blocks.REEDS) {
             return true;
         } else {
             return var4.material == Material.PORTAL ? true : var4.material.blocksMovement();

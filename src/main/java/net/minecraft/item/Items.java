@@ -73,6 +73,11 @@ public class Items {
     public static final Item GOLDEN_APPLE;
     public static final Item SIGN;
     public static final Item WOODEN_DOOR;
+    public static final Item SPRUCE_DOOR;
+    public static final Item BIRCH_DOOR;
+    public static final Item JUNGLE_DOOR;
+    public static final Item ACACIA_DOOR;
+    public static final Item DARK_OAK_DOOR;
     public static final Item BUCKET;
     public static final Item WATER_BUCKET;
     public static final Item LAVA_BUCKET;
@@ -265,6 +270,11 @@ public class Items {
         GOLDEN_APPLE = getOrThrow("golden_apple");
         SIGN = getOrThrow("sign");
         WOODEN_DOOR = getOrThrow("wooden_door");
+        SPRUCE_DOOR = getOrThrow("spruce_door");
+        BIRCH_DOOR = getOrThrow("birch_door");
+        JUNGLE_DOOR = getOrThrow("jungle_door");
+        ACACIA_DOOR = getOrThrow("acacia_door");
+        DARK_OAK_DOOR = getOrThrow("dark_oak_door");
         BUCKET = getOrThrow("bucket");
         WATER_BUCKET = getOrThrow("water_bucket");
         LAVA_BUCKET = getOrThrow("lava_bucket");
