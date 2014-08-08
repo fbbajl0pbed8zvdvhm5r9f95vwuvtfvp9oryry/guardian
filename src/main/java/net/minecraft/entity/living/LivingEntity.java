@@ -130,7 +130,7 @@ public abstract class LivingEntity extends Entity {
         this.f_26584770 = (float)Math.random() * 12398.0F;
         this.yaw = (float)(Math.random() * (float) Math.PI * 2.0);
         this.headYaw = this.yaw;
-        this.stepHeight = 0.5F;
+        this.stepHeight = 0.6F;
     }
 
     @Override

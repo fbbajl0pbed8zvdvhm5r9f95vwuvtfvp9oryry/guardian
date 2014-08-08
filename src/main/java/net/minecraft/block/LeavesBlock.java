@@ -27,12 +27,16 @@ public class LeavesBlock extends AbstractLeavesBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getColor(int var1) {
-        PlanksBlock__Variant var2 = PlanksBlock__Variant.byId(var1);
-        if (var2 == PlanksBlock__Variant.SPRUCE) {
-            return FoliageColors.getSpruceColor();
+    public int getColor(BlockState var1) {
+        if (var1.getBlock() != this) {
+            return super.getColor(var1);
         } else {
-            return var2 == PlanksBlock__Variant.BIRCH ? FoliageColors.getBirchColor() : super.getColor(var1);
+            PlanksBlock__Variant var2 = (PlanksBlock__Variant)var1.get(VARIANT);
+            if (var2 == PlanksBlock__Variant.SPRUCE) {
+                return FoliageColors.getSpruceColor();
+            } else {
+                return var2 == PlanksBlock__Variant.BIRCH ? FoliageColors.getBirchColor() : super.getColor(var1);
+            }
         }
     }
 

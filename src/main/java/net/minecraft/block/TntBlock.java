@@ -69,22 +69,22 @@ public class TntBlock extends Block {
 
     @Override
     public boolean use(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
-        if (var4.getItemInHand() == null) {
-            return super.use(var1, var2, var3, var4, var5, var6, var7, var8);
-        }
+        if (var4.getItemInHand() != null) {
+            Item var9 = var4.getItemInHand().getItem();
+            if (var9 == Items.FLINT_AND_STEEL || var9 == Items.FIRE_CHARGE) {
+                this.ignite(var1, var2, var3.set(EXPLODE, true), var4);
+                var1.removeBlock(var2);
+                if (var9 == Items.FLINT_AND_STEEL) {
+                    var4.getItemInHand().takeDamageAndBreak(1, var4);
+                } else if (!var4.abilities.creativeMode) {
+                    var4.getItemInHand().size--;
+                }
 
-        Item var9 = var4.getItemInHand().getItem();
-        if (var9 == Items.FLINT_AND_STEEL || var9 == Items.FIRE_CHARGE) {
-            this.ignite(var1, var2, var3.set(EXPLODE, true), var4);
-            var1.removeBlock(var2);
-            if (var9 == Items.FLINT_AND_STEEL) {
-                var4.getItemInHand().takeDamageAndBreak(1, var4);
-            } else if (!var4.abilities.creativeMode) {
-                var4.getItemInHand().size--;
+                return true;
             }
         }
 
-        return true;
+        return super.use(var1, var2, var3, var4, var5, var6, var7, var8);
     }
 
     @Override

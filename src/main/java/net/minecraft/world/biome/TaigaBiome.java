@@ -2,6 +2,7 @@ package net.minecraft.world.biome;
 
 import java.util.Random;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.DirtBlock;
 import net.minecraft.block.DirtBlock__Variant;
 import net.minecraft.block.DoublePlantBlock__Variant;
 import net.minecraft.block.TallPlantBlock__Type;
@@ -85,9 +86,9 @@ public class TaigaBiome extends Biome {
             this.surfaceBlock = Blocks.GRASS.defaultState();
             this.subsurfaceBlock = Blocks.DIRT.defaultState();
             if (var6 > 1.75) {
-                this.surfaceBlock = Blocks.DIRT.getStateFromMetadata(DirtBlock__Variant.COARSE_DIRT.getId());
+                this.surfaceBlock = Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock__Variant.COARSE_DIRT);
             } else if (var6 > -0.95) {
-                this.surfaceBlock = Blocks.DIRT.getStateFromMetadata(DirtBlock__Variant.PODZOL.getId());
+                this.surfaceBlock = Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock__Variant.PODZOL);
             }
         }
 

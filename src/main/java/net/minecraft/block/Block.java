@@ -51,6 +51,7 @@ public class Block {
     public static final Block__Sounds SNOW_SOUNDS = new Block__Sounds("snow", 1.0F, 1.0F);
     public static final Block__Sounds LADDER_SOUNDS = new Block__48198598("ladder", 1.0F, 1.0F);
     public static final Block__Sounds ANVIL_SOUNDS = new Block__23487049("anvil", 0.3F, 1.0F);
+    public static final Block__Sounds SLIME_SOUNDS = new Block__66925778("slime", 1.0F, 1.0F);
     protected boolean opaqueCube;
     protected int opacity;
     protected boolean isTranslucent;
@@ -596,7 +597,7 @@ public class Block {
     }
 
     @Environment(EnvType.CLIENT)
-    public int getColor(int var1) {
+    public int getColor(BlockState var1) {
         return 16777215;
     }
 
@@ -774,8 +775,8 @@ public class Block {
     }
 
     @Environment(EnvType.CLIENT)
-    public int getMetadataForRendering(int var1) {
-        return -1;
+    public BlockState getStateForRendering(BlockState var1) {
+        return var1;
     }
 
     public StateDefinition stateDefinition() {
@@ -1096,7 +1097,7 @@ public class Block {
         register(
             164, "dark_oak_stairs", new StairsBlock(var1.defaultState().set(PlanksBlock.VARIANT, PlanksBlock__Variant.DARK_OAK)).setKey("stairsWoodDarkOak")
         );
-        register(165, "slime", new SlimeBlock().setKey("slime"));
+        register(165, "slime", new SlimeBlock().setKey("slime").setSounds(SLIME_SOUNDS));
         register(166, "barrier", new BarrierBlock().setKey("barrier"));
         register(167, "iron_trapdoor", new TrapdoorBlock(Material.IRON).setStrength(5.0F).setSounds(METAL_SOUNDS).setKey("ironTrapdoor").disableStats());
         register(168, "prismarine", new PrismarineBlock().setStrength(1.5F).setBlastResistance(10.0F).setSounds(STONE_SOUNDS).setKey("prismarine"));

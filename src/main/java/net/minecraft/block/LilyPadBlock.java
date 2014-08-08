@@ -48,7 +48,7 @@ public class LilyPadBlock extends PlantBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getColor(int var1) {
+    public int getColor(BlockState var1) {
         return 7455580;
     }
 

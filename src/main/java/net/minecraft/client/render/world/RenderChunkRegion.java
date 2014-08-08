@@ -10,6 +10,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldRegion;
+import net.minecraft.world.chunk.WorldChunk__BlockEntityCreationType;
 
 @Environment(EnvType.CLIENT)
 public class RenderChunkRegion extends WorldRegion {
@@ -31,7 +32,7 @@ public class RenderChunkRegion extends WorldRegion {
     public BlockEntity getBlockEntity(BlockPos var1) {
         int var2 = (var1.getX() >> 4) - this.chunkX;
         int var3 = (var1.getZ() >> 4) - this.chunkZ;
-        return this.chunks[var2][var3].getBlockEntity(var1, false);
+        return this.chunks[var2][var3].getBlockEntity(var1, WorldChunk__BlockEntityCreationType.QUEUED);
     }
 
     @Override

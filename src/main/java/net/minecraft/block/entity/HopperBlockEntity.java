@@ -412,7 +412,11 @@ public class HopperBlockEntity extends InventoryBlockEntity implements Hopper, T
 
             if (var5) {
                 if (var0 instanceof HopperBlockEntity) {
-                    ((HopperBlockEntity)var0).setCooldown(8);
+                    HopperBlockEntity var8 = (HopperBlockEntity)var0;
+                    if (var8.canTransferNextTick()) {
+                        var8.setCooldown(8);
+                    }
+
                     var0.markDirty();
                 }
 
@@ -495,6 +499,10 @@ public class HopperBlockEntity extends InventoryBlockEntity implements Hopper, T
 
     public boolean isOnCooldown() {
         return this.transferCooldown > 0;
+    }
+
+    public boolean canTransferNextTick() {
+        return this.transferCooldown <= 1;
     }
 
     @Override

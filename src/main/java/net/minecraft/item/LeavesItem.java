@@ -22,7 +22,7 @@ public class LeavesItem extends BlockItem {
     @Environment(EnvType.CLIENT)
     @Override
     public int getDisplayColor(ItemStack var1, int var2) {
-        return this.block.getColor(var1.getMetadata());
+        return this.block.getColor(this.block.getStateFromMetadata(var1.getMetadata()));
     }
 
     @Override

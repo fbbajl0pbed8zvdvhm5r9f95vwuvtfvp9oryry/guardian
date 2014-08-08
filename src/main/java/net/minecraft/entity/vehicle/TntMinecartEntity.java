@@ -3,7 +3,6 @@ package net.minecraft.entity.vehicle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.AbstractRailBlock;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
@@ -33,8 +32,8 @@ public class TntMinecartEntity extends MinecartEntity {
     }
 
     @Override
-    public Block getDefaultDisplayBlock() {
-        return Blocks.TNT;
+    public BlockState getDefaultDisplayBlock() {
+        return Blocks.TNT.defaultState();
     }
 
     @Override

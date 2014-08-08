@@ -34,7 +34,7 @@ public class PrimedTntRenderer extends EntityRenderer {
         float var16 = (1.0F - (var1.fuseTimer - var9 + 1.0F) / 100.0F) * 0.8F;
         this.bindTexture(var1);
         GlStateManager.translatef(-0.5F, -0.5F, 0.5F);
-        var10.renderAsItem(Blocks.TNT, 0, var1.getBrightness(var9));
+        var10.renderAsItem(Blocks.TNT.defaultState(), var1.getBrightness(var9));
         GlStateManager.translatef(0.0F, 0.0F, 1.0F);
         if (var1.fuseTimer / 5 % 2 == 0) {
             GlStateManager.disableTexture();
@@ -44,7 +44,7 @@ public class PrimedTntRenderer extends EntityRenderer {
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, var16);
             GlStateManager.polygonOffset(-3.0F, -3.0F);
             GlStateManager.enablePolygonOffset();
-            var10.renderAsItem(Blocks.TNT, 0, 1.0F);
+            var10.renderAsItem(Blocks.TNT.defaultState(), 1.0F);
             GlStateManager.polygonOffset(0.0F, 0.0F);
             GlStateManager.disablePolygonOffset();
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);

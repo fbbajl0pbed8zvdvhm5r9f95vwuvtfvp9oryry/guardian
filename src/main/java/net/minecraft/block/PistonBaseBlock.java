@@ -324,13 +324,14 @@ public class PistonBaseBlock extends Block {
 
         BlockPos var17 = var2.offset(var3);
         if (var4) {
-            int var20 = var3.getId() | (this.sticky ? 8 : 0);
-            BlockState var24 = Blocks.MOVING_BLOCK
+            PistonHeadBlock__Type var20 = this.sticky ? PistonHeadBlock__Type.STICKY : PistonHeadBlock__Type.DEFAULT;
+            BlockState var24 = Blocks.PISTON_HEAD.defaultState().set(PistonHeadBlock.FACING, var3).set(PistonHeadBlock.TYPE, var20);
+            BlockState var25 = Blocks.MOVING_BLOCK
                 .defaultState()
                 .set(MovingBlock.FACING, var3)
                 .set(MovingBlock.TYPE, this.sticky ? PistonHeadBlock__Type.STICKY : PistonHeadBlock__Type.DEFAULT);
-            var1.setBlockState(var17, var24, 4);
-            var1.setBlockEntity(var17, MovingBlock.createMovingBlockEntity(Blocks.PISTON_HEAD.getStateFromMetadata(var20), var3, true, false));
+            var1.setBlockState(var17, var25, 4);
+            var1.setBlockEntity(var17, MovingBlock.createMovingBlockEntity(var24, var3, true, false));
         }
 
         for (int var21 = var7.size() - 1; var21 >= 0; var21--) {
@@ -351,8 +352,8 @@ public class PistonBaseBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getMetadataForRendering(int var1) {
-        return Direction.UP.getId();
+    public BlockState getStateForRendering(BlockState var1) {
+        return this.defaultState().set(FACING, Direction.UP);
     }
 
     @Override

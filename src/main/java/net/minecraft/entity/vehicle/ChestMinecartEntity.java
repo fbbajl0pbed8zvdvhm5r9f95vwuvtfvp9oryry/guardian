@@ -1,7 +1,8 @@
 package net.minecraft.entity.vehicle;
 
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.ChestBlock;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
@@ -37,13 +38,8 @@ public class ChestMinecartEntity extends InventoryMinecartEntity {
     }
 
     @Override
-    public Block getDefaultDisplayBlock() {
-        return Blocks.CHEST;
-    }
-
-    @Override
-    public int getDefaultDisplayBlockMetadata() {
-        return Direction.NORTH.getId();
+    public BlockState getDefaultDisplayBlock() {
+        return Blocks.CHEST.defaultState().set(ChestBlock.FACING, Direction.NORTH);
     }
 
     @Override

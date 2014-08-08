@@ -85,7 +85,7 @@ public class EmptyChunk extends WorldChunk {
     }
 
     @Override
-    public BlockEntity getBlockEntity(BlockPos var1, boolean var2) {
+    public BlockEntity getBlockEntity(BlockPos var1, WorldChunk__BlockEntityCreationType var2) {
         return null;
     }
 

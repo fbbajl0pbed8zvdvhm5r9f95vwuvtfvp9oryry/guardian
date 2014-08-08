@@ -42,7 +42,7 @@ public class BlockParticle extends Particle {
             return this;
         }
 
-        int var2 = var1.getColor(var1.getMetadataFromState(this.state));
+        int var2 = var1.getColor(this.state);
         this.red *= (var2 >> 16 & 0xFF) / 255.0F;
         this.green *= (var2 >> 8 & 0xFF) / 255.0F;
         this.blue *= (var2 & 0xFF) / 255.0F;

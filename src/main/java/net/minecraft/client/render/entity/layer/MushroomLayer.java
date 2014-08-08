@@ -30,13 +30,13 @@ public class MushroomLayer implements EntityRenderLayer {
             GlStateManager.rotatef(42.0F, 0.0F, 1.0F, 0.0F);
             GlStateManager.pushMatrix();
             GlStateManager.translatef(-0.5F, -0.5F, 0.5F);
-            var9.renderAsItem(Blocks.RED_MUSHROOM, 0, 1.0F);
+            var9.renderAsItem(Blocks.RED_MUSHROOM.defaultState(), 1.0F);
             GlStateManager.popMatrix();
             GlStateManager.pushMatrix();
             GlStateManager.translatef(0.1F, 0.0F, -0.6F);
             GlStateManager.rotatef(42.0F, 0.0F, 1.0F, 0.0F);
             GlStateManager.translatef(-0.5F, -0.5F, 0.5F);
-            var9.renderAsItem(Blocks.RED_MUSHROOM, 0, 1.0F);
+            var9.renderAsItem(Blocks.RED_MUSHROOM.defaultState(), 1.0F);
             GlStateManager.popMatrix();
             GlStateManager.popMatrix();
             GlStateManager.pushMatrix();
@@ -45,7 +45,7 @@ public class MushroomLayer implements EntityRenderLayer {
             GlStateManager.translatef(0.0F, 0.7F, -0.2F);
             GlStateManager.rotatef(12.0F, 0.0F, 1.0F, 0.0F);
             GlStateManager.translatef(-0.5F, -0.5F, 0.5F);
-            var9.renderAsItem(Blocks.RED_MUSHROOM, 0, 1.0F);
+            var9.renderAsItem(Blocks.RED_MUSHROOM.defaultState(), 1.0F);
             GlStateManager.popMatrix();
             GlStateManager.disableCull();
         }

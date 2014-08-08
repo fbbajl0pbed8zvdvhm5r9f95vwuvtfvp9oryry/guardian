@@ -86,17 +86,22 @@ public class StemBlock extends PlantBlock implements Fertilizable {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getColor(int var1) {
-        int var2 = var1 * 32;
-        int var3 = 255 - var1 * 8;
-        int var4 = var1 * 4;
-        return var2 << 16 | var3 << 8 | var4;
+    public int getColor(BlockState var1) {
+        if (var1.getBlock() != this) {
+            return super.getColor(var1);
+        }
+
+        int var2 = (Integer)var1.get(AGE);
+        int var3 = var2 * 32;
+        int var4 = 255 - var2 * 8;
+        int var5 = var2 * 4;
+        return var3 << 16 | var4 << 8 | var5;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public int getColor(WorldView var1, BlockPos var2, int var3) {
-        return this.getColor((Integer)var1.getBlockState(var2).get(AGE));
+        return this.getColor(var1.getBlockState(var2));
     }
 
     @Override
