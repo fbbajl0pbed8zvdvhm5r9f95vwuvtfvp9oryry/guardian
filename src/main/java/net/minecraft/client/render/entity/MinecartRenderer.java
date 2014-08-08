@@ -2,7 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.entity.MinecartModel;
@@ -63,26 +63,25 @@ public class MinecartRenderer extends EntityRenderer {
         GlStateManager.translatef((float)var2, (float)var4 + 0.375F, (float)var6);
         GlStateManager.rotatef(180.0F - var8, 0.0F, 1.0F, 0.0F);
         GlStateManager.rotatef(-var24, 0.0F, 0.0F, 1.0F);
-        float var32 = var1.getDamagedTimer() - var9;
-        float var33 = var1.getDamage() - var9;
-        if (var33 < 0.0F) {
-            var33 = 0.0F;
+        float var31 = var1.getDamagedTimer() - var9;
+        float var32 = var1.getDamage() - var9;
+        if (var32 < 0.0F) {
+            var32 = 0.0F;
         }
 
-        if (var32 > 0.0F) {
-            GlStateManager.rotatef(MathHelper.sin(var32) * var32 * var33 / 10.0F * var1.getDamagedSwingDirection(), 1.0F, 0.0F, 0.0F);
+        if (var31 > 0.0F) {
+            GlStateManager.rotatef(MathHelper.sin(var31) * var31 * var32 / 10.0F * var1.getDamagedSwingDirection(), 1.0F, 0.0F, 0.0F);
         }
 
-        int var35 = var1.getDisplayBlockOffset();
-        Block var28 = var1.getDisplayBlock();
-        int var29 = var1.getDisplayBlockMetadata();
-        if (var28.getRenderType() != -1) {
+        int var34 = var1.getDisplayBlockOffset();
+        BlockState var28 = var1.getDisplayBlock();
+        if (var28.getBlock().getRenderType() != -1) {
             GlStateManager.pushMatrix();
             this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
-            float var30 = 0.75F;
-            GlStateManager.scalef(var30, var30, var30);
-            GlStateManager.translatef(-0.5F, (var35 - 8) / 16.0F, 0.5F);
-            this.renderBlockInMinecart(var1, var9, var28, var29);
+            float var29 = 0.75F;
+            GlStateManager.scalef(var29, var29, var29);
+            GlStateManager.translatef(-0.5F, (var34 - 8) / 16.0F, 0.5F);
+            this.renderBlockInMinecart(var1, var9, var28);
             GlStateManager.popMatrix();
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.bindTexture(var1);
@@ -98,9 +97,9 @@ public class MinecartRenderer extends EntityRenderer {
         return MINECART_LOCATION;
     }
 
-    protected void renderBlockInMinecart(MinecartEntity var1, float var2, Block var3, int var4) {
+    protected void renderBlockInMinecart(MinecartEntity var1, float var2, BlockState var3) {
         GlStateManager.pushMatrix();
-        Minecraft.getInstance().getBlockRenderDispatcher().renderAsItem(var3, var4, var1.getBrightness(var2));
+        Minecraft.getInstance().getBlockRenderDispatcher().renderAsItem(var3, var1.getBrightness(var2));
         GlStateManager.popMatrix();
     }
 }

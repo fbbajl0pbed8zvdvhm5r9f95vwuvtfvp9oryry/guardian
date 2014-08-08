@@ -189,8 +189,8 @@ public class DispenserBlock extends BlockWithBlockEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getMetadataForRendering(int var1) {
-        return Direction.SOUTH.getId();
+    public BlockState getStateForRendering(BlockState var1) {
+        return this.defaultState().set(FACING, Direction.SOUTH);
     }
 
     @Override

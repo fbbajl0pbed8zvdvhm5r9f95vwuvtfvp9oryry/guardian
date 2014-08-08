@@ -609,18 +609,23 @@ public abstract class MinecartEntity extends Entity implements Nameable {
     @Override
     protected void readCustomNbt(NbtCompound var1) {
         if (var1.getBoolean("CustomDisplayTile")) {
+            int var2 = var1.getInt("DisplayData");
             if (var1.contains("DisplayTile", 8)) {
-                Block var2 = Block.byKey(var1.getString("DisplayTile"));
-                if (var2 == null) {
-                    this.setDisplayBlock(Block.getId(Blocks.AIR));
+                Block var3 = Block.byKey(var1.getString("DisplayTile"));
+                if (var3 == null) {
+                    this.setDisplayBlock(Blocks.AIR.defaultState());
                 } else {
-                    this.setDisplayBlock(Block.getId(var2));
+                    this.setDisplayBlock(var3.getStateFromMetadata(var2));
                 }
             } else {
-                this.setDisplayBlock(var1.getInt("DisplayTile"));
+                Block var4 = Block.byId(var1.getInt("DisplayTile"));
+                if (var4 == null) {
+                    this.setDisplayBlock(Blocks.AIR.defaultState());
+                } else {
+                    this.setDisplayBlock(var4.getStateFromMetadata(var2));
+                }
             }
 
-            this.setDisplayBlockMetadata(var1.getInt("DisplayData"));
             this.setDisplayBlockOffset(var1.getInt("DisplayOffset"));
         }
 
@@ -633,9 +638,10 @@ public abstract class MinecartEntity extends Entity implements Nameable {
     protected void writeCustomNbt(NbtCompound var1) {
         if (this.hasCustomDisplayBlock()) {
             var1.putBoolean("CustomDisplayTile", true);
-            Identifier var2 = (Identifier)Block.REGISTRY.getKey(this.getDisplayBlock());
-            var1.putString("DisplayTile", var2 == null ? "" : var2.toString());
-            var1.putInt("DisplayData", this.getDisplayBlockMetadata());
+            BlockState var2 = this.getDisplayBlock();
+            Identifier var3 = (Identifier)Block.REGISTRY.getKey(var2.getBlock());
+            var1.putString("DisplayTile", var3 == null ? "" : var3.toString());
+            var1.putInt("DisplayData", var2.getBlock().getMetadataFromState(var2));
             var1.putInt("DisplayOffset", this.getDisplayBlockOffset());
         }
 
@@ -776,25 +782,12 @@ public abstract class MinecartEntity extends Entity implements Nameable {
 
     public abstract MinecartEntity__Type getMinecartType();
 
-    public Block getDisplayBlock() {
-        if (!this.hasCustomDisplayBlock()) {
-            return this.getDefaultDisplayBlock();
-        }
-
-        int var1 = this.getSyncedData().getInt(20) & 65535;
-        return Block.byId(var1);
+    public BlockState getDisplayBlock() {
+        return !this.hasCustomDisplayBlock() ? this.getDefaultDisplayBlock() : Block.deserialize(this.getSyncedData().getInt(20));
     }
 
-    public Block getDefaultDisplayBlock() {
-        return Blocks.AIR;
-    }
-
-    public int getDisplayBlockMetadata() {
-        return !this.hasCustomDisplayBlock() ? this.getDefaultDisplayBlockMetadata() : this.getSyncedData().getInt(20) >> 16;
-    }
-
-    public int getDefaultDisplayBlockMetadata() {
-        return 0;
+    public BlockState getDefaultDisplayBlock() {
+        return Blocks.AIR.defaultState();
     }
 
     public int getDisplayBlockOffset() {
@@ -805,13 +798,8 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         return 6;
     }
 
-    public void setDisplayBlock(int var1) {
-        this.getSyncedData().update(20, var1 & 65535 | this.getDisplayBlockMetadata() << 16);
-        this.setHasCustomDisplayBlock(true);
-    }
-
-    public void setDisplayBlockMetadata(int var1) {
-        this.getSyncedData().update(20, Block.getId(this.getDisplayBlock()) & 65535 | var1 << 16);
+    public void setDisplayBlock(BlockState var1) {
+        this.getSyncedData().update(20, Block.serialize(var1));
         this.setHasCustomDisplayBlock(true);
     }
 

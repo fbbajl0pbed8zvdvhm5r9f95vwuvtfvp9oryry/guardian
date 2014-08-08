@@ -1,9 +1,9 @@
 package net.minecraft.entity.vehicle;
 
 import java.util.List;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.HopperBlockEntity;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.damage.DamageSource;
@@ -36,8 +36,8 @@ public class HopperMinecartEntity extends InventoryMinecartEntity implements Hop
     }
 
     @Override
-    public Block getDefaultDisplayBlock() {
-        return Blocks.HOPPER;
+    public BlockState getDefaultDisplayBlock() {
+        return Blocks.HOPPER.defaultState();
     }
 
     @Override

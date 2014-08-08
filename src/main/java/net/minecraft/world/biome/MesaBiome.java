@@ -5,7 +5,10 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.ColoredBlock;
+import net.minecraft.block.DirtBlock;
 import net.minecraft.block.DirtBlock__Variant;
+import net.minecraft.block.SandBlock;
 import net.minecraft.block.SandBlock__Variant;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
@@ -17,7 +20,7 @@ import net.minecraft.world.gen.feature.AbstractTreeFeature;
 import net.minecraft.world.gen.noise.PerlinSimplexNoise;
 
 public class MesaBiome extends Biome {
-    private byte[] clayLayers;
+    private BlockState[] clayLayers;
     private long seed;
     private PerlinSimplexNoise clayPillarNoise;
     private PerlinSimplexNoise claySurfaceNoise;
@@ -32,7 +35,7 @@ public class MesaBiome extends Biome {
         this.disableRain();
         this.setTemperatureAndDownfall(2.0F, 0.0F);
         this.passiveEntries.clear();
-        this.surfaceBlock = Blocks.SAND.getStateFromMetadata(SandBlock__Variant.RED_SAND.getId());
+        this.surfaceBlock = Blocks.SAND.defaultState().set(SandBlock.VARIANT, SandBlock__Variant.RED_SAND);
         this.subsurfaceBlock = Blocks.STAINED_HARDENED_CLAY.defaultState();
         this.decorator.treeAttempts = -999;
         this.decorator.deadBushAttempts = 20;
@@ -138,24 +141,21 @@ public class MesaBiome extends Biome {
                         if (var19 >= 62) {
                             if (this.hasTrees && var19 > 86 + var15 * 2) {
                                 if (var28) {
-                                    int var30 = DirtBlock__Variant.COARSE_DIRT.getId() & 0xFF;
-                                    var3.set(var25, var19, var24, Blocks.DIRT.getStateFromMetadata(var30));
+                                    var3.set(var25, var19, var24, Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock__Variant.COARSE_DIRT));
                                 } else {
                                     var3.set(var25, var19, var24, Blocks.GRASS.defaultState());
                                 }
                             } else if (var19 > 66 + var15) {
-                                byte var21 = 16;
+                                BlockState var21;
                                 if (var19 < 64 || var19 > 127) {
-                                    var21 = (byte)(~DyeColor.ORANGE.getMetadata() & 15);
-                                } else if (!var28) {
+                                    var21 = Blocks.STAINED_HARDENED_CLAY.defaultState().set(ColoredBlock.COLOR, DyeColor.ORANGE);
+                                } else if (var28) {
+                                    var21 = Blocks.HARDENED_CLAY.defaultState();
+                                } else {
                                     var21 = this.getClayLayer(var4, var19, var5);
                                 }
 
-                                if (var21 < 16) {
-                                    var3.set(var25, var19, var24, Blocks.STAINED_HARDENED_CLAY.getStateFromMetadata(var21));
-                                } else {
-                                    var3.set(var25, var19, var24, Blocks.HARDENED_CLAY.defaultState());
-                                }
+                                var3.set(var25, var19, var24, var21);
                             } else {
                                 var3.set(var25, var19, var24, this.surfaceBlock);
                                 var29 = true;
@@ -163,20 +163,16 @@ public class MesaBiome extends Biome {
                         } else {
                             var3.set(var25, var19, var24, var27);
                             if (var27.getBlock() == Blocks.STAINED_HARDENED_CLAY) {
-                                var3.set(var25, var19, var24, var27.getBlock().getStateFromMetadata(~DyeColor.ORANGE.getMetadata() & 15));
+                                var3.set(var25, var19, var24, var27.getBlock().defaultState().set(ColoredBlock.COLOR, DyeColor.ORANGE));
                             }
                         }
                     } else if (var17 > 0) {
                         var17--;
                         if (var29) {
-                            var3.set(var25, var19, var24, Blocks.STAINED_HARDENED_CLAY.getStateFromMetadata(~DyeColor.ORANGE.getMetadata() & 15));
+                            var3.set(var25, var19, var24, Blocks.STAINED_HARDENED_CLAY.defaultState().set(ColoredBlock.COLOR, DyeColor.ORANGE));
                         } else {
-                            byte var31 = this.getClayLayer(var4, var19, var5);
-                            if (var31 < 16) {
-                                var3.set(var25, var19, var24, Blocks.STAINED_HARDENED_CLAY.getStateFromMetadata(var31));
-                            } else {
-                                var3.set(var25, var19, var24, Blocks.HARDENED_CLAY.defaultState());
-                            }
+                            BlockState var30 = this.getClayLayer(var4, var19, var5);
+                            var3.set(var25, var19, var24, var30);
                         }
                     }
                 }
@@ -185,15 +181,15 @@ public class MesaBiome extends Biome {
     }
 
     private void placeClayLayers(long var1) {
-        this.clayLayers = new byte[64];
-        Arrays.fill(this.clayLayers, (byte)16);
+        this.clayLayers = new BlockState[64];
+        Arrays.fill(this.clayLayers, Blocks.HARDENED_CLAY.defaultState());
         Random var3 = new Random(var1);
         this.clayOffsetNoise = new PerlinSimplexNoise(var3, 1);
 
         for (int var12 = 0; var12 < 64; var12++) {
             var12 += var3.nextInt(5) + 1;
             if (var12 < 64) {
-                this.clayLayers[var12] = (byte)(~DyeColor.ORANGE.getMetadata() & 15);
+                this.clayLayers[var12] = Blocks.STAINED_HARDENED_CLAY.defaultState().set(ColoredBlock.COLOR, DyeColor.ORANGE);
             }
         }
 
@@ -204,7 +200,7 @@ public class MesaBiome extends Biome {
             int var7 = var3.nextInt(64);
 
             for (int var8 = 0; var7 + var8 < 64 && var8 < var6; var8++) {
-                this.clayLayers[var7 + var8] = (byte)(~DyeColor.YELLOW.getMetadata() & 15);
+                this.clayLayers[var7 + var8] = Blocks.STAINED_HARDENED_CLAY.defaultState().set(ColoredBlock.COLOR, DyeColor.YELLOW);
             }
         }
 
@@ -215,7 +211,7 @@ public class MesaBiome extends Biome {
             int var20 = var3.nextInt(64);
 
             for (int var9 = 0; var20 + var9 < 64 && var9 < var17; var9++) {
-                this.clayLayers[var20 + var9] = (byte)(~DyeColor.BROWN.getMetadata() & 15);
+                this.clayLayers[var20 + var9] = Blocks.STAINED_HARDENED_CLAY.defaultState().set(ColoredBlock.COLOR, DyeColor.BROWN);
             }
         }
 
@@ -226,7 +222,7 @@ public class MesaBiome extends Biome {
             int var23 = var3.nextInt(64);
 
             for (int var10 = 0; var23 + var10 < 64 && var10 < var21; var10++) {
-                this.clayLayers[var23 + var10] = (byte)(~DyeColor.RED.getMetadata() & 15);
+                this.clayLayers[var23 + var10] = Blocks.STAINED_HARDENED_CLAY.defaultState().set(ColoredBlock.COLOR, DyeColor.RED);
             }
         }
 
@@ -238,19 +234,19 @@ public class MesaBiome extends Biome {
             var22 += var3.nextInt(16) + 4;
 
             for (int var11 = 0; var22 + var11 < 64 && var11 < var25; var11++) {
-                this.clayLayers[var22 + var11] = (byte)(~DyeColor.WHITE.getMetadata() & 15);
+                this.clayLayers[var22 + var11] = Blocks.STAINED_HARDENED_CLAY.defaultState().set(ColoredBlock.COLOR, DyeColor.WHITE);
                 if (var22 + var11 > 1 && var3.nextBoolean()) {
-                    this.clayLayers[var22 + var11 - 1] = (byte)(~DyeColor.SILVER.getMetadata() & 15);
+                    this.clayLayers[var22 + var11 - 1] = Blocks.STAINED_HARDENED_CLAY.defaultState().set(ColoredBlock.COLOR, DyeColor.SILVER);
                 }
 
                 if (var22 + var11 < 63 && var3.nextBoolean()) {
-                    this.clayLayers[var22 + var11 + 1] = (byte)(~DyeColor.SILVER.getMetadata() & 15);
+                    this.clayLayers[var22 + var11 + 1] = Blocks.STAINED_HARDENED_CLAY.defaultState().set(ColoredBlock.COLOR, DyeColor.SILVER);
                 }
             }
         }
     }
 
-    private byte getClayLayer(int var1, int var2, int var3) {
+    private BlockState getClayLayer(int var1, int var2, int var3) {
         int var4 = (int)Math.round(this.clayOffsetNoise.getValue(var1 * 1.0 / 512.0, var1 * 1.0 / 512.0) * 2.0);
         return this.clayLayers[(var2 + var4 + 64) % 64];
     }

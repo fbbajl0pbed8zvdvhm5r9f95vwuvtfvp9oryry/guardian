@@ -52,6 +52,7 @@ import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.world.chunk.WorldChunk__BlockEntityCreationType;
 import net.minecraft.world.dimension.Dimension;
 import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.gen.WorldGeneratorType;
@@ -1637,7 +1638,7 @@ public abstract class World implements WorldView {
         }
 
         if (var2 == null) {
-            var2 = this.getChunk(var1).getBlockEntity(var1, true);
+            var2 = this.getChunk(var1).getBlockEntity(var1, WorldChunk__BlockEntityCreationType.IMMEDIATE);
         }
 
         if (var2 == null) {

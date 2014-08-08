@@ -464,29 +464,29 @@ public abstract class Entity implements CommandSource {
                 }
             }
 
-            List var37 = this.world.getCollisions(this, this.getShape().expanded(var1, var3, var5));
+            List var56 = this.world.getCollisions(this, this.getShape().expanded(var1, var3, var5));
             Box var21 = this.getShape();
 
-            for (Box var23 : var37) {
+            for (Box var23 : var56) {
                 var3 = var23.intersectY(this.getShape(), var3);
             }
 
             this.setShape(this.getShape().moved(0.0, var3, 0.0));
-            boolean var38 = this.onGround || var15 != var3 && var15 < 0.0;
+            boolean var57 = this.onGround || var15 != var3 && var15 < 0.0;
 
-            for (Box var24 : var37) {
+            for (Box var24 : var56) {
                 var1 = var24.intersectX(this.getShape(), var1);
             }
 
             this.setShape(this.getShape().moved(var1, 0.0, 0.0));
 
-            for (Box var43 : var37) {
-                var5 = var43.intersectZ(this.getShape(), var5);
+            for (Box var62 : var56) {
+                var5 = var62.intersectZ(this.getShape(), var5);
             }
 
             this.setShape(this.getShape().moved(0.0, 0.0, var5));
-            if (this.stepHeight > 0.0F && var38 && (var13 != var1 || var17 != var5)) {
-                double var41 = var1;
+            if (this.stepHeight > 0.0F && var57 && (var13 != var1 || var17 != var5)) {
+                double var60 = var1;
                 double var25 = var3;
                 double var27 = var5;
                 Box var29 = this.getShape();
@@ -495,33 +495,72 @@ public abstract class Entity implements CommandSource {
                 var3 = this.stepHeight;
                 var5 = var17;
                 List var30 = this.world.getCollisions(this, this.getShape().expanded(var1, var3, var5));
+                Box var31 = this.getShape();
+                Box var32 = var31.expanded(var1, 0.0, var5);
+                double var33 = var3;
 
-                for (Box var32 : var30) {
-                    var3 = var32.intersectY(this.getShape().expanded(var1, 0.0, var5), var3);
+                for (Box var36 : var30) {
+                    var33 = var36.intersectY(var32, var33);
                 }
 
-                this.setShape(this.getShape().moved(0.0, var3, 0.0));
+                var31 = var31.moved(0.0, var33, 0.0);
+                double var75 = var1;
 
-                for (Box var55 : var30) {
-                    var1 = var55.intersectX(this.getShape(), var1);
+                for (Box var38 : var30) {
+                    var75 = var38.intersectX(var31, var75);
                 }
 
-                this.setShape(this.getShape().moved(var1, 0.0, 0.0));
+                var31 = var31.moved(var75, 0.0, 0.0);
+                double var76 = var5;
 
-                for (Box var56 : var30) {
-                    var5 = var56.intersectZ(this.getShape(), var5);
+                for (Box var40 : var30) {
+                    var76 = var40.intersectZ(var31, var76);
                 }
 
-                this.setShape(this.getShape().moved(0.0, 0.0, var5));
+                var31 = var31.moved(0.0, 0.0, var76);
+                Box var77 = this.getShape();
+                double var81 = var3;
+
+                for (Box var43 : var30) {
+                    var81 = var43.intersectY(var77, var81);
+                }
+
+                var77 = var77.moved(0.0, var81, 0.0);
+                double var82 = var1;
+
+                for (Box var45 : var30) {
+                    var82 = var45.intersectX(var77, var82);
+                }
+
+                var77 = var77.moved(var82, 0.0, 0.0);
+                double var83 = var5;
+
+                for (Box var47 : var30) {
+                    var83 = var47.intersectZ(var77, var83);
+                }
+
+                var77 = var77.moved(0.0, 0.0, var83);
+                double var84 = var75 * var75 + var76 * var76;
+                double var48 = var82 * var82 + var83 * var83;
+                if (var84 > var48) {
+                    var1 = var75;
+                    var5 = var76;
+                    this.setShape(var31);
+                } else {
+                    var1 = var82;
+                    var5 = var83;
+                    this.setShape(var77);
+                }
+
                 var3 = -this.stepHeight;
 
-                for (Box var57 : var30) {
-                    var3 = var57.intersectY(this.getShape(), var3);
+                for (Box var51 : var30) {
+                    var3 = var51.intersectY(this.getShape(), var3);
                 }
 
                 this.setShape(this.getShape().moved(0.0, var3, 0.0));
-                if (var41 * var41 + var27 * var27 >= var1 * var1 + var5 * var5) {
-                    var1 = var41;
+                if (var60 * var60 + var27 * var27 >= var1 * var1 + var5 * var5) {
+                    var1 = var60;
                     var3 = var25;
                     var5 = var27;
                     this.setShape(var29);
@@ -535,20 +574,20 @@ public abstract class Entity implements CommandSource {
             this.collidingVertically = var15 != var3;
             this.onGround = this.collidingVertically && var15 < 0.0;
             this.colliding = this.collidingHorizontally || this.collidingVertically;
-            int var42 = MathHelper.floor(this.x);
-            int var44 = MathHelper.floor(this.y - 0.2F);
-            int var45 = MathHelper.floor(this.z);
-            BlockPos var26 = new BlockPos(var42, var44, var45);
-            Block var46 = this.world.getBlockState(var26).getBlock();
-            if (var46.getMaterial() == Material.AIR) {
+            int var61 = MathHelper.floor(this.x);
+            int var63 = MathHelper.floor(this.y - 0.2F);
+            int var64 = MathHelper.floor(this.z);
+            BlockPos var26 = new BlockPos(var61, var63, var64);
+            Block var65 = this.world.getBlockState(var26).getBlock();
+            if (var65.getMaterial() == Material.AIR) {
                 Block var28 = this.world.getBlockState(var26.down()).getBlock();
                 if (var28 instanceof FenceBlock || var28 instanceof WallBlock || var28 instanceof FenceGateBlock) {
-                    var46 = var28;
+                    var65 = var28;
                     var26 = var26.down();
                 }
             }
 
-            this.checkFallDamage(var3, this.onGround, var46, var26);
+            this.checkFallDamage(var3, this.onGround, var65, var26);
             if (var13 != var1) {
                 this.velocityX = 0.0;
             }
@@ -558,24 +597,24 @@ public abstract class Entity implements CommandSource {
             }
 
             if (var15 != var3) {
-                var46.beforeCollision(this.world, this);
+                var65.beforeCollision(this.world, this);
             }
 
             if (this.makesSteps() && !var19 && this.vehicle == null) {
-                double var47 = this.x - var7;
-                double var50 = this.y - var9;
-                double var58 = this.z - var11;
-                if (var46 != Blocks.LADDER) {
-                    var50 = 0.0;
+                double var66 = this.x - var7;
+                double var69 = this.y - var9;
+                double var74 = this.z - var11;
+                if (var65 != Blocks.LADDER) {
+                    var69 = 0.0;
                 }
 
-                if (var46 != null && this.onGround) {
-                    var46.onSteppedOn(this.world, var26, this);
+                if (var65 != null && this.onGround) {
+                    var65.onSteppedOn(this.world, var26, this);
                 }
 
-                this.walkDistance = (float)(this.walkDistance + MathHelper.sqrt(var47 * var47 + var58 * var58) * 0.6);
-                this.distanceMoved = (float)(this.distanceMoved + MathHelper.sqrt(var47 * var47 + var50 * var50 + var58 * var58) * 0.6);
-                if (this.distanceMoved > this.blocksWalkedOn && var46.getMaterial() != Material.AIR) {
+                this.walkDistance = (float)(this.walkDistance + MathHelper.sqrt(var66 * var66 + var74 * var74) * 0.6);
+                this.distanceMoved = (float)(this.distanceMoved + MathHelper.sqrt(var66 * var66 + var69 * var69 + var74 * var74) * 0.6);
+                if (this.distanceMoved > this.blocksWalkedOn && var65.getMaterial() != Material.AIR) {
                     this.blocksWalkedOn = (int)this.distanceMoved + 1;
                     if (this.isInWater()) {
                         float var34 = MathHelper.sqrt(
@@ -589,23 +628,23 @@ public abstract class Entity implements CommandSource {
                         this.playSound(this.getSwimSound(), var34, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
                     }
 
-                    this.playStepSound(var26, var46);
+                    this.playStepSound(var26, var65);
                 }
             }
 
             try {
                 this.checkBlockCollisions();
-            } catch (Throwable var35) {
-                CrashReport var49 = CrashReport.of(var35, "Checking entity block collision");
-                CrashReportCategory var51 = var49.addCategory("Entity being checked for collision");
-                this.populateCrashReport(var51);
-                throw new CrashException(var49);
+            } catch (Throwable var52) {
+                CrashReport var68 = CrashReport.of(var52, "Checking entity block collision");
+                CrashReportCategory var70 = var68.addCategory("Entity being checked for collision");
+                this.populateCrashReport(var70);
+                throw new CrashException(var68);
             }
 
-            boolean var48 = this.isInWaterOrRain();
+            boolean var67 = this.isInWaterOrRain();
             if (this.world.containsFireSource(this.getShape().contract(0.001, 0.001, 0.001))) {
                 this.takeFireDamage(1);
-                if (!var48) {
+                if (!var67) {
                     this.onFireTimer++;
                     if (this.onFireTimer == 0) {
                         this.setOnFireFor(8);
@@ -615,7 +654,7 @@ public abstract class Entity implements CommandSource {
                 this.onFireTimer = -this.safeOnFireTime;
             }
 
-            if (var48 && this.onFireTimer > 0) {
+            if (var67 && this.onFireTimer > 0) {
                 this.playSound("random.fizz", 0.7F, 1.6F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
                 this.onFireTimer = -this.safeOnFireTime;
             }

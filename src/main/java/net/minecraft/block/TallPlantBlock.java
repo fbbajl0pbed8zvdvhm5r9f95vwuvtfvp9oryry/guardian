@@ -48,8 +48,13 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getColor(int var1) {
-        return var1 == TallPlantBlock__Type.DEAD_BUSH.getId() ? 16777215 : GrassColors.getColor(0.5, 1.0);
+    public int getColor(BlockState var1) {
+        if (var1.getBlock() != this) {
+            return super.getColor(var1);
+        }
+
+        TallPlantBlock__Type var2 = (TallPlantBlock__Type)var1.get(TYPE);
+        return var2 == TallPlantBlock__Type.DEAD_BUSH ? 16777215 : GrassColors.getColor(0.5, 1.0);
     }
 
     @Environment(EnvType.CLIENT)

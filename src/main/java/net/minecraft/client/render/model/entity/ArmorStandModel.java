@@ -62,6 +62,7 @@ public class ArmorStandModel extends ArmorStandArmorModel {
             ArmorStandEntity var8 = (ArmorStandEntity)var7;
             this.leftArm.visible = var8.isShowArms();
             this.rightArm.visible = var8.isShowArms();
+            this.basePlate.visible = !var8.isBasePlateVisible();
             this.leftLeg.setPos(1.9F, 12.0F, 0.0F);
             this.rightLeg.setPos(-1.9F, 12.0F, 0.0F);
             this.rightBodyStick.rotationX = (float) (Math.PI / 180.0) * var8.getBodyRotation().getPitch();

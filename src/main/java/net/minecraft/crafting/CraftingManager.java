@@ -66,7 +66,7 @@ public class CraftingManager {
             new ItemStack(Blocks.SPRUCE_FENCE, 3), "W#W", "W#W", '#', Items.STICK, 'W', new ItemStack(Blocks.PLANKS, 1, PlanksBlock__Variant.SPRUCE.getId())
         );
         this.registerShaped(
-            new ItemStack(Blocks.SPRUCE_FENCE, 3), "W#W", "W#W", '#', Items.STICK, 'W', new ItemStack(Blocks.PLANKS, 1, PlanksBlock__Variant.JUNGLE.getId())
+            new ItemStack(Blocks.JUNGLE_FENCE, 3), "W#W", "W#W", '#', Items.STICK, 'W', new ItemStack(Blocks.PLANKS, 1, PlanksBlock__Variant.JUNGLE.getId())
         );
         this.registerShaped(
             new ItemStack(Blocks.ACACIA_FENCE, 3),
@@ -105,7 +105,7 @@ public class CraftingManager {
             new ItemStack(Blocks.PLANKS, 1, PlanksBlock__Variant.SPRUCE.getId())
         );
         this.registerShaped(
-            new ItemStack(Blocks.SPRUCE_FENCE_GATE, 1),
+            new ItemStack(Blocks.JUNGLE_FENCE_GATE, 1),
             "#W#",
             "#W#",
             '#',

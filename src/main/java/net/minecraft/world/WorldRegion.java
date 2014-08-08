@@ -10,6 +10,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.world.chunk.WorldChunk__BlockEntityCreationType;
 import net.minecraft.world.gen.WorldGeneratorType;
 
 public class WorldRegion implements WorldView {
@@ -54,7 +55,7 @@ public class WorldRegion implements WorldView {
     public BlockEntity getBlockEntity(BlockPos var1) {
         int var2 = (var1.getX() >> 4) - this.chunkX;
         int var3 = (var1.getZ() >> 4) - this.chunkZ;
-        return this.chunks[var2][var3].getBlockEntity(var1, true);
+        return this.chunks[var2][var3].getBlockEntity(var1, WorldChunk__BlockEntityCreationType.IMMEDIATE);
     }
 
     @Override

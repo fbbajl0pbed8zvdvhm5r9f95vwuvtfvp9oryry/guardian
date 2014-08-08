@@ -126,10 +126,10 @@ public class FenceBlock extends Block {
         Block var3 = var1.getBlockState(var2).getBlock();
         if (var3 == Blocks.BARRIER) {
             return false;
-        } else if (var3 instanceof FenceBlock || var3 instanceof FenceGateBlock) {
-            return true;
-        } else {
+        } else if ((!(var3 instanceof FenceBlock) || var3.material != this.material) && !(var3 instanceof FenceGateBlock)) {
             return var3.material.isSolidBlocking() && var3.isCube() ? var3.material != Material.PUMPKIN : false;
+        } else {
+            return true;
         }
     }
 

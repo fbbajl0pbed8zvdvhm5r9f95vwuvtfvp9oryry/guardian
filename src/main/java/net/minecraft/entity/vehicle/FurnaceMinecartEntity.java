@@ -1,7 +1,7 @@
 package net.minecraft.entity.vehicle;
 
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.FurnaceBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -10,6 +10,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -153,13 +154,8 @@ public class FurnaceMinecartEntity extends MinecartEntity {
     }
 
     @Override
-    public Block getDefaultDisplayBlock() {
-        return this.isLit() ? Blocks.LIT_FURNACE : Blocks.FURNACE;
-    }
-
-    @Override
-    public int getDefaultDisplayBlockMetadata() {
-        return 2;
+    public BlockState getDefaultDisplayBlock() {
+        return (this.isLit() ? Blocks.LIT_FURNACE : Blocks.FURNACE).defaultState().set(FurnaceBlock.FACING, Direction.NORTH);
     }
 }
 

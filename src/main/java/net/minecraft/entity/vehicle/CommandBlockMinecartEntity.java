@@ -1,7 +1,7 @@
 package net.minecraft.entity.vehicle;
 
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.command.source.CommandExecutor;
@@ -47,8 +47,8 @@ public class CommandBlockMinecartEntity extends MinecartEntity {
     }
 
     @Override
-    public Block getDefaultDisplayBlock() {
-        return Blocks.COMMAND_BLOCK;
+    public BlockState getDefaultDisplayBlock() {
+        return Blocks.COMMAND_BLOCK.defaultState();
     }
 
     public CommandExecutor getCommandExecutor() {

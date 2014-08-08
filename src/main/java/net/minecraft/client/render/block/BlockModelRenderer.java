@@ -310,27 +310,23 @@ public class BlockModelRenderer {
         this.renderQuads(var2, var3, var4, var5, var1.getQuads());
     }
 
-    public void render(BakedModel var1, Block var2, int var3, float var4, boolean var5) {
-        var2.resetShape();
+    public void render(BakedModel var1, BlockState var2, float var3, boolean var4) {
+        Block var5 = var2.getBlock();
+        var5.resetShape();
         GlStateManager.rotatef(90.0F, 0.0F, 1.0F, 0.0F);
-        int var6 = var2.getMetadataForRendering(var3);
-        if (var6 != -1) {
-            var3 = var6;
-        }
-
-        int var7 = var2.getColor(var3);
+        int var6 = var5.getColor(var5.getStateForRendering(var2));
         if (GameRenderer.anaglyphEnabled) {
-            var7 = TextureUtil.getAnaglyphColor(var7);
+            var6 = TextureUtil.getAnaglyphColor(var6);
         }
 
-        float var8 = (var7 >> 16 & 0xFF) / 255.0F;
-        float var9 = (var7 >> 8 & 0xFF) / 255.0F;
-        float var10 = (var7 & 0xFF) / 255.0F;
-        if (!var5) {
-            GlStateManager.color4f(var4, var4, var4, 1.0F);
+        float var7 = (var6 >> 16 & 0xFF) / 255.0F;
+        float var8 = (var6 >> 8 & 0xFF) / 255.0F;
+        float var9 = (var6 & 0xFF) / 255.0F;
+        if (!var4) {
+            GlStateManager.color4f(var3, var3, var3, 1.0F);
         }
 
-        this.render(var1, var4, var8, var9, var10);
+        this.render(var1, var3, var7, var8, var9);
     }
 
     private void renderQuads(float var1, float var2, float var3, float var4, List var5) {

@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.render.platform.GlStateManager;
@@ -84,35 +85,36 @@ class CustomizeFlatWorldScreen__LayerListWidget extends ListWidget {
         FlatWorldLayer var7 = (FlatWorldLayer)CustomizeFlatWorldScreen.getHelper(this.parent)
             .getLayers()
             .get(CustomizeFlatWorldScreen.getHelper(this.parent).getLayers().size() - var1 - 1);
-        Block var8 = var7.getBlock();
-        Item var9 = Item.byBlock(var8);
-        ItemStack var10 = var8 != Blocks.AIR && var9 != null ? new ItemStack(var9, 1, var7.getBlockMetadata()) : null;
-        String var11 = var10 == null ? "Air" : var9.getName(var10);
-        if (var9 == null) {
-            if (var8 == Blocks.WATER || var8 == Blocks.FLOWING_WATER) {
-                var9 = Items.WATER_BUCKET;
-            } else if (var8 == Blocks.LAVA || var8 == Blocks.FLOWING_LAVA) {
-                var9 = Items.LAVA_BUCKET;
+        BlockState var8 = var7.getBlockState();
+        Block var9 = var8.getBlock();
+        Item var10 = Item.byBlock(var9);
+        ItemStack var11 = var9 != Blocks.AIR && var10 != null ? new ItemStack(var10, 1, var9.getMetadataFromState(var8)) : null;
+        String var12 = var11 == null ? "Air" : var10.getName(var11);
+        if (var10 == null) {
+            if (var9 == Blocks.WATER || var9 == Blocks.FLOWING_WATER) {
+                var10 = Items.WATER_BUCKET;
+            } else if (var9 == Blocks.LAVA || var9 == Blocks.FLOWING_LAVA) {
+                var10 = Items.LAVA_BUCKET;
             }
 
-            if (var9 != null) {
-                var10 = new ItemStack(var9, 1, var7.getBlockMetadata());
-                var11 = var8.getName();
+            if (var10 != null) {
+                var11 = new ItemStack(var10, 1, var9.getMetadataFromState(var8));
+                var12 = var9.getName();
             }
         }
 
-        this.renderIcon(var2, var3, var10);
-        this.parent.textRenderer.draw(var11, var2 + 18 + 5, var3 + 3, 16777215);
-        String var12;
+        this.renderIcon(var2, var3, var11);
+        this.parent.textRenderer.draw(var12, var2 + 18 + 5, var3 + 3, 16777215);
+        String var13;
         if (var1 == 0) {
-            var12 = I18n.translate("createWorld.customize.flat.layer.top", var7.getSize());
+            var13 = I18n.translate("createWorld.customize.flat.layer.top", var7.getSize());
         } else if (var1 == CustomizeFlatWorldScreen.getHelper(this.parent).getLayers().size() - 1) {
-            var12 = I18n.translate("createWorld.customize.flat.layer.bottom", var7.getSize());
+            var13 = I18n.translate("createWorld.customize.flat.layer.bottom", var7.getSize());
         } else {
-            var12 = I18n.translate("createWorld.customize.flat.layer", var7.getSize());
+            var13 = I18n.translate("createWorld.customize.flat.layer", var7.getSize());
         }
 
-        this.parent.textRenderer.draw(var12, var2 + 2 + 213 - this.parent.textRenderer.getWidth(var12), var3 + 3, 16777215);
+        this.parent.textRenderer.draw(var13, var2 + 2 + 213 - this.parent.textRenderer.getWidth(var13), var3 + 3, 16777215);
     }
 
     @Override

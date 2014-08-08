@@ -54,7 +54,7 @@ public class LilyPadItem extends PlantBlockItem {
     @Environment(EnvType.CLIENT)
     @Override
     public int getDisplayColor(ItemStack var1, int var2) {
-        return Blocks.LILY_PAD.getColor(var1.getMetadata());
+        return Blocks.LILY_PAD.getColor(Blocks.LILY_PAD.getStateFromMetadata(var1.getMetadata()));
     }
 }
 

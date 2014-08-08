@@ -79,13 +79,13 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         return this.modelRenderer;
     }
 
-    private BakedModel getModel(Block var1, int var2, BlockPos var3) {
-        BakedModel var4 = this.modelShaper.getModel(var1.getStateFromMetadata(var2));
-        if (var3 != null && this.options.allowBlockAlternatives && var4 instanceof WeightedBakedModel) {
-            var4 = ((WeightedBakedModel)var4).pick(MathHelper.hashCode(var3));
+    private BakedModel getModel(BlockState var1, BlockPos var2) {
+        BakedModel var3 = this.modelShaper.getModel(var1);
+        if (var2 != null && this.options.allowBlockAlternatives && var3 instanceof WeightedBakedModel) {
+            var3 = ((WeightedBakedModel)var3).pick(MathHelper.hashCode(var2));
         }
 
-        return var4;
+        return var3;
     }
 
     public BakedModel getModel(BlockState var1, WorldView var2, BlockPos var3) {
@@ -105,19 +105,19 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         return var5;
     }
 
-    public void renderAsItem(Block var1, int var2, float var3) {
-        int var4 = var1.getRenderType();
-        if (var4 != -1) {
-            switch (var4) {
+    public void renderAsItem(BlockState var1, float var2) {
+        int var3 = var1.getBlock().getRenderType();
+        if (var3 != -1) {
+            switch (var3) {
                 case 1:
                 default:
                     break;
                 case 2:
-                    this.blockEntityRenderer.render(var1, var3);
+                    this.blockEntityRenderer.render(var1.getBlock(), var2);
                     break;
                 case 3:
-                    BakedModel var5 = this.getModel(var1, var2, null);
-                    this.modelRenderer.render(var5, var1, var2, var3, true);
+                    BakedModel var4 = this.getModel(var1, null);
+                    this.modelRenderer.render(var4, var1, var2, true);
             }
         }
     }

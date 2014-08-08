@@ -9,6 +9,7 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -56,8 +57,14 @@ public class MobEntityPlayerTargetGoal extends Goal {
             return false;
         }
 
-        double var2 = this.getFollowRange();
-        return this.mob.squaredDistanceTo(var1) > var2 * var2
+        AbstractTeam var2 = this.mob.getScoreboardTeam();
+        AbstractTeam var3 = var1.getScoreboardTeam();
+        if (var2 != null && var3 == var2 && !var2.allowFriendlyFire()) {
+            return false;
+        }
+
+        double var4 = this.getFollowRange();
+        return this.mob.squaredDistanceTo(var1) > var4 * var4
             ? false
             : !(var1 instanceof ServerPlayerEntity) || !((ServerPlayerEntity)var1).interactionManager.isCreative();
     }

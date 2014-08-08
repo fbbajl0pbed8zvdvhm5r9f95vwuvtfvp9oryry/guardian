@@ -40,7 +40,7 @@ public class GrassBlock extends Block implements Fertilizable {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getColor(int var1) {
+    public int getColor(BlockState var1) {
         return this.getColor();
     }
 

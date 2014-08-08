@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.PortalBlock;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.Long2ObjectHashMap;
 import net.minecraft.util.math.BlockPos;
@@ -326,7 +327,7 @@ public class PortalForcer {
             }
         }
 
-        int var40 = var37 != 0 ? PortalBlock.getMetadata(Direction__Axis.X) : PortalBlock.getMetadata(Direction__Axis.Z);
+        BlockState var40 = Blocks.NETHER_PORTAL.defaultState().set(PortalBlock.AXIS, var37 != 0 ? Direction__Axis.X : Direction__Axis.Z);
 
         for (int var43 = 0; var43 < 4; var43++) {
             for (int var46 = 0; var46 < 4; var46++) {
@@ -335,10 +336,7 @@ public class PortalForcer {
                     int var60 = var15 + var50;
                     int var66 = var35 + (var46 - 1) * var18;
                     boolean var69 = var46 == 0 || var46 == 3 || var50 == -1 || var50 == 3;
-                    this.world
-                        .setBlockState(
-                            new BlockPos(var56, var60, var66), var69 ? Blocks.OBSIDIAN.defaultState() : Blocks.NETHER_PORTAL.getStateFromMetadata(var40), 2
-                        );
+                    this.world.setBlockState(new BlockPos(var56, var60, var66), var69 ? Blocks.OBSIDIAN.defaultState() : var40, 2);
                 }
             }
 

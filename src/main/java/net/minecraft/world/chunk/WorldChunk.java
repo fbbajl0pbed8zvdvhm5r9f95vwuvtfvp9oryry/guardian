@@ -2,10 +2,12 @@ package net.minecraft.world.chunk;
 
 import com.google.common.base.Predicate;
 import com.google.common.collect.Maps;
+import com.google.common.collect.Queues;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -58,6 +60,7 @@ public class WorldChunk {
     private int lowestHeight;
     private long inhabitedTime;
     private int nextBorderLightCheck = 4096;
+    private ConcurrentLinkedQueue blockEntitiesToCreate = Queues.newConcurrentLinkedQueue();
 
     public WorldChunk(World var1, int var2, int var3) {
         this.entities = new TypeInstanceMultiMap[16];
@@ -488,7 +491,7 @@ public class WorldChunk {
         }
 
         if (var10 instanceof BlockEntityProvider) {
-            BlockEntity var15 = this.getBlockEntity(var1, true);
+            BlockEntity var15 = this.getBlockEntity(var1, WorldChunk__BlockEntityCreationType.IMMEDIATE);
             if (var15 != null) {
                 var15.clearBlockCache();
             }
@@ -499,7 +502,7 @@ public class WorldChunk {
         }
 
         if (var9 instanceof BlockEntityProvider) {
-            BlockEntity var16 = this.getBlockEntity(var1, true);
+            BlockEntity var16 = this.getBlockEntity(var1, WorldChunk__BlockEntityCreationType.IMMEDIATE);
             if (var16 == null) {
                 var16 = ((BlockEntityProvider)var9).createBlockEntity(this.world, var9.getMetadataFromState(var2));
                 this.world.setBlockEntity(var1, var16);
@@ -615,24 +618,26 @@ public class WorldChunk {
         return var3 >= this.heightMap[var4 << 4 | var2];
     }
 
-    public BlockEntity getBlockEntity(BlockPos var1, boolean var2) {
+    private BlockEntity createBlockEntity(BlockPos var1) {
+        Block var2 = this.getBlock(var1);
+        return !var2.hasBlockEntity() ? null : ((BlockEntityProvider)var2).createBlockEntity(this.world, this.getBlockMetadata(var1));
+    }
+
+    public BlockEntity getBlockEntity(BlockPos var1, WorldChunk__BlockEntityCreationType var2) {
         BlockEntity var3 = (BlockEntity)this.blockEntities.get(var1);
-        if (var3 == null && var2) {
-            Block var4 = this.getBlock(var1);
-            if (!var4.hasBlockEntity()) {
-                return null;
+        if (var3 == null) {
+            if (var2 == WorldChunk__BlockEntityCreationType.IMMEDIATE) {
+                var3 = this.createBlockEntity(var1);
+                this.world.setBlockEntity(var1, var3);
+            } else if (var2 == WorldChunk__BlockEntityCreationType.QUEUED) {
+                this.blockEntitiesToCreate.add(var1);
             }
-
-            var3 = ((BlockEntityProvider)var4).createBlockEntity(this.world, this.getBlockMetadata(var1));
-            this.world.setBlockEntity(var1, var3);
-        }
-
-        if (var3 != null && var3.isRemoved()) {
+        } else if (var3.isRemoved()) {
             this.blockEntities.remove(var1);
             return null;
-        } else {
-            return var3;
         }
+
+        return var3;
     }
 
     public void addBlockEntity(BlockEntity var1) {
@@ -835,6 +840,14 @@ public class WorldChunk {
         if (!this.lightPopulated && this.terrainPopulated) {
             this.populateLight();
         }
+
+        for (BlockPos var3 : this.blockEntitiesToCreate) {
+            if (this.getBlockEntity(var3, WorldChunk__BlockEntityCreationType.CHECK) == null) {
+                BlockEntity var4 = this.createBlockEntity(var3);
+                this.world.setBlockEntity(var3, var4);
+                this.world.notifyRegionChanged(var3, var3);
+            }
+        }
     }
 
     public boolean isPopulated() {
@@ -872,20 +885,6 @@ public class WorldChunk {
                 this.sections[var2] = var1[var2];
             }
         }
-    }
-
-    public Biome getBiome(BlockPos var1, BiomeSource var2) {
-        int var3 = var1.getX() & 15;
-        int var4 = var1.getZ() & 15;
-        int var5 = this.biomes[var4 << 4 | var3] & 255;
-        if (var5 == 255) {
-            Biome var6 = var2.getBiome(var1, Biome.PLAINS);
-            var5 = var6.id;
-            this.biomes[var4 << 4 | var3] = (byte)(var5 & 0xFF);
-        }
-
-        Biome var7 = Biome.byId(var5);
-        return var7 == null ? Biome.PLAINS : var7;
     }
 
     @Environment(EnvType.CLIENT)
@@ -946,6 +945,20 @@ public class WorldChunk {
         for (BlockEntity var16 : this.blockEntities.values()) {
             var16.clearBlockCache();
         }
+    }
+
+    public Biome getBiome(BlockPos var1, BiomeSource var2) {
+        int var3 = var1.getX() & 15;
+        int var4 = var1.getZ() & 15;
+        int var5 = this.biomes[var4 << 4 | var3] & 255;
+        if (var5 == 255) {
+            Biome var6 = var2.getBiome(var1, Biome.PLAINS);
+            var5 = var6.id;
+            this.biomes[var4 << 4 | var3] = (byte)(var5 & 0xFF);
+        }
+
+        Biome var7 = Biome.byId(var5);
+        return var7 == null ? Biome.PLAINS : var7;
     }
 
     public byte[] getBiomes() {
@@ -1092,13 +1105,13 @@ public class WorldChunk {
         return this.loaded;
     }
 
-    public World getWorld() {
-        return this.world;
-    }
-
     @Environment(EnvType.CLIENT)
     public void setLoaded(boolean var1) {
         this.loaded = var1;
+    }
+
+    public World getWorld() {
+        return this.world;
     }
 
     public int[] getHeightMap() {

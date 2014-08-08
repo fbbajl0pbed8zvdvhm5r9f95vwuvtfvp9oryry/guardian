@@ -9,6 +9,7 @@ import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.Tameable;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import org.apache.commons.lang3.StringUtils;
@@ -42,8 +43,14 @@ public abstract class TrackTargetGoal extends Goal {
             return false;
         }
 
-        double var2 = this.getFollowRange();
-        if (this.mob.squaredDistanceTo(var1) > var2 * var2) {
+        AbstractTeam var2 = this.mob.getScoreboardTeam();
+        AbstractTeam var3 = var1.getScoreboardTeam();
+        if (var2 != null && var3 == var2 && !var2.allowFriendlyFire()) {
+            return false;
+        }
+
+        double var4 = this.getFollowRange();
+        if (this.mob.squaredDistanceTo(var1) > var4 * var4) {
             return false;
         }
 
@@ -89,6 +96,12 @@ public abstract class TrackTargetGoal extends Goal {
         }
 
         if (!var0.canAttack(var1.getClass())) {
+            return false;
+        }
+
+        AbstractTeam var4 = var0.getScoreboardTeam();
+        AbstractTeam var5 = var1.getScoreboardTeam();
+        if (var4 != null && var5 == var4 && !var4.allowFriendlyFire()) {
             return false;
         }
 

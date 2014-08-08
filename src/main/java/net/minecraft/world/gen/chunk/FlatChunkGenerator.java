@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.MobCategory;
@@ -82,9 +81,9 @@ public class FlatChunkGenerator implements ChunkSource {
 
         for (FlatWorldLayer var11 : this.settings.getLayers()) {
             for (int var8 = var11.getY(); var8 < var11.getY() + var11.getSize(); var8++) {
-                Block var9 = var11.getBlock();
-                if (var9 != null && var9 != Blocks.AIR) {
-                    this.blocks[var8] = var9.getStateFromMetadata(var11.getBlockMetadata());
+                BlockState var9 = var11.getBlockState();
+                if (var9.getBlock() != Blocks.AIR) {
+                    this.blocks[var8] = var9;
                 }
             }
         }

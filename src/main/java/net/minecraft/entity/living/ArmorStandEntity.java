@@ -62,9 +62,25 @@ public class ArmorStandEntity extends LivingEntity {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(16, (byte)0);
-        this.syncedData.register(17, (byte)0);
-        this.syncedData.register(18, (byte)0);
+        this.syncedData.register(10, (byte)0);
+        this.syncedData.register(14, DEFAULT_HEAD_ROTATION.getPitch());
+        this.syncedData.register(15, DEFAULT_HEAD_ROTATION.getYaw());
+        this.syncedData.register(16, DEFAULT_HEAD_ROTATION.getRoll());
+        this.syncedData.register(17, DEFAULT_BODY_ROTATION.getPitch());
+        this.syncedData.register(18, DEFAULT_BODY_ROTATION.getYaw());
+        this.syncedData.register(19, DEFAULT_BODY_ROTATION.getRoll());
+        this.syncedData.register(20, DEFAULT_LEFT_ARM_ROTATION.getPitch());
+        this.syncedData.register(21, DEFAULT_LEFT_ARM_ROTATION.getYaw());
+        this.syncedData.register(22, DEFAULT_LEFT_ARM_ROTATION.getRoll());
+        this.syncedData.register(23, DEFAULT_RIGHT_ARM_ROTATION.getPitch());
+        this.syncedData.register(24, DEFAULT_RIGHT_ARM_ROTATION.getYaw());
+        this.syncedData.register(25, DEFAULT_RIGHT_ARM_ROTATION.getRoll());
+        this.syncedData.register(26, DEFAULT_LEFT_LEG_ROTATION.getPitch());
+        this.syncedData.register(27, DEFAULT_LEFT_LEG_ROTATION.getYaw());
+        this.syncedData.register(28, DEFAULT_LEFT_LEG_ROTATION.getRoll());
+        this.syncedData.register(29, DEFAULT_RIGHT_LEG_ROTATION.getPitch());
+        this.syncedData.register(30, DEFAULT_RIGHT_LEG_ROTATION.getYaw());
+        this.syncedData.register(31, DEFAULT_RIGHT_LEG_ROTATION.getRoll());
     }
 
     @Override
@@ -137,6 +153,7 @@ public class ArmorStandEntity extends LivingEntity {
         var1.putBoolean("ShowArms", this.isShowArms());
         var1.putInt("DisabledSlots", this.getDisabledSlots);
         var1.putBoolean("NoGravity", this.isNoGravity());
+        var1.putBoolean("NoBasePlate", this.isBasePlateVisible());
         var1.put("Pose", this.getPose());
     }
 
@@ -156,51 +173,53 @@ public class ArmorStandEntity extends LivingEntity {
         this.setShowArms(var1.getBoolean("ShowArms"));
         this.getDisabledSlots = var1.getInt("DisabledSlots");
         this.setNoGravity(var1.getBoolean("NoGravity"));
+        this.setArmsVisible(var1.getBoolean("NoBasePlate"));
         this.noClip = this.isNoGravity();
         NbtCompound var4 = var1.getCompound("Pose");
         this.setPose(var4);
     }
 
-    @Override
-    public NbtCompound getSyncedNbt() {
-        return this.getPose();
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void syncNbt(NbtCompound var1) {
-        this.setPose(var1);
-    }
-
     private void setPose(NbtCompound var1) {
         NbtList var2 = var1.getList("Head", 5);
         if (var2.size() > 0) {
-            this.headRotation = new Rotation(var2);
+            this.setHeadRotation(new Rotation(var2));
+        } else {
+            this.setHeadRotation(DEFAULT_HEAD_ROTATION);
         }
 
         NbtList var3 = var1.getList("Body", 5);
         if (var3.size() > 0) {
-            this.bodyRotation = new Rotation(var3);
+            this.setBodyRotation(new Rotation(var3));
+        } else {
+            this.setBodyRotation(DEFAULT_BODY_ROTATION);
         }
 
         NbtList var4 = var1.getList("LeftArm", 5);
         if (var4.size() > 0) {
-            this.leftArmRotation = new Rotation(var4);
+            this.setLeftArmRotation(new Rotation(var4));
+        } else {
+            this.setLeftArmRotation(DEFAULT_LEFT_ARM_ROTATION);
         }
 
         NbtList var5 = var1.getList("RightArm", 5);
         if (var5.size() > 0) {
-            this.rightArmRotation = new Rotation(var5);
+            this.setRightArmRotation(new Rotation(var5));
+        } else {
+            this.setRightArmRotation(DEFAULT_RIGHT_ARM_ROTATION);
         }
 
         NbtList var6 = var1.getList("LeftLeg", 5);
         if (var6.size() > 0) {
-            this.leftLegRotation = new Rotation(var6);
+            this.setLeftLegRotation(new Rotation(var6));
+        } else {
+            this.setLeftLegRotation(DEFAULT_LEFT_LEG_ROTATION);
         }
 
         NbtList var7 = var1.getList("RightLeg", 5);
         if (var7.size() > 0) {
-            this.rightLegRotation = new Rotation(var7);
+            this.setRightLegRotation(new Rotation(var7));
+        } else {
+            this.setRightLegRotation(DEFAULT_RIGHT_LEG_ROTATION);
         }
     }
 
@@ -301,7 +320,11 @@ public class ArmorStandEntity extends LivingEntity {
             if ((this.getDisabledSlots & 1 << var14) != 0 || (this.getDisabledSlots & 1 << var3) != 0) {
                 var14 = var3;
                 if ((this.getDisabledSlots & 1 << var14) != 0) {
-                    return true;
+                    if ((this.getDisabledSlots & 1) != 0) {
+                        return true;
+                    }
+
+                    var14 = 0;
                 }
             }
 
@@ -323,10 +346,16 @@ public class ArmorStandEntity extends LivingEntity {
 
     private void swapItem(PlayerEntity var1, int var2) {
         ItemStack var3 = this.equipment[var2];
-        int var4 = var1.inventory.selectedSlot;
-        ItemStack var5 = var1.inventory.getItem(var4);
-        this.setEquipment(var2, var5);
-        var1.inventory.setItem(var4, var3);
+        if (var3 == null || (this.getDisabledSlots & 1 << var2 + 8) == 0) {
+            if (var3 != null || (this.getDisabledSlots & 1 << var2 + 16) == 0) {
+                int var4 = var1.inventory.selectedSlot;
+                ItemStack var5 = var1.inventory.getItem(var4);
+                this.setEquipment(var2, var5);
+                if (!var1.abilities.creativeMode || var3 != null && var3.getItem() != Item.byBlock(Blocks.AIR)) {
+                    var1.inventory.setItem(var4, var3);
+                }
+            }
+        }
     }
 
     @Override
@@ -403,6 +432,58 @@ public class ArmorStandEntity extends LivingEntity {
     }
 
     @Override
+    public void tick() {
+        super.tick();
+        int var1 = 14;
+        float var2 = this.syncedData.getFloat(var1++);
+        float var3 = this.syncedData.getFloat(var1++);
+        float var4 = this.syncedData.getFloat(var1);
+        if (var2 != this.headRotation.getPitch() || var3 != this.headRotation.getYaw() || var4 != this.headRotation.getRoll()) {
+            this.setHeadRotation(new Rotation(var2, var3, var4));
+        }
+
+        var1 = 17;
+        var2 = this.syncedData.getFloat(var1++);
+        var3 = this.syncedData.getFloat(var1++);
+        var4 = this.syncedData.getFloat(var1);
+        if (var2 != this.bodyRotation.getPitch() || var3 != this.bodyRotation.getYaw() || var4 != this.bodyRotation.getRoll()) {
+            this.setBodyRotation(new Rotation(var2, var3, var4));
+        }
+
+        var1 = 20;
+        var2 = this.syncedData.getFloat(var1++);
+        var3 = this.syncedData.getFloat(var1++);
+        var4 = this.syncedData.getFloat(var1);
+        if (var2 != this.leftArmRotation.getPitch() || var3 != this.leftArmRotation.getYaw() || var4 != this.leftArmRotation.getRoll()) {
+            this.setLeftArmRotation(new Rotation(var2, var3, var4));
+        }
+
+        var1 = 23;
+        var2 = this.syncedData.getFloat(var1++);
+        var3 = this.syncedData.getFloat(var1++);
+        var4 = this.syncedData.getFloat(var1);
+        if (var2 != this.rightArmRotation.getPitch() || var3 != this.rightArmRotation.getYaw() || var4 != this.rightArmRotation.getRoll()) {
+            this.setRightArmRotation(new Rotation(var2, var3, var4));
+        }
+
+        var1 = 26;
+        var2 = this.syncedData.getFloat(var1++);
+        var3 = this.syncedData.getFloat(var1++);
+        var4 = this.syncedData.getFloat(var1);
+        if (var2 != this.leftLegRotation.getPitch() || var3 != this.leftLegRotation.getYaw() || var4 != this.leftLegRotation.getRoll()) {
+            this.setLeftLegRotation(new Rotation(var2, var3, var4));
+        }
+
+        var1 = 29;
+        var2 = this.syncedData.getFloat(var1++);
+        var3 = this.syncedData.getFloat(var1++);
+        var4 = this.syncedData.getFloat(var1);
+        if (var2 != this.rightLegRotation.getPitch() || var3 != this.rightLegRotation.getYaw() || var4 != this.rightLegRotation.getRoll()) {
+            this.setRightLegRotation(new Rotation(var2, var3, var4));
+        }
+    }
+
+    @Override
     protected void updateVisibility() {
         this.setInvisible(this.invisible);
     }
@@ -429,35 +510,111 @@ public class ArmorStandEntity extends LivingEntity {
     }
 
     private void setSmall(boolean var1) {
-        this.syncedData.update(16, Byte.valueOf((byte)(var1 ? 1 : 0)));
+        byte var2 = this.syncedData.getByte(10);
+        if (var1) {
+            var2 = (byte)(var2 | 1);
+        } else {
+            var2 = (byte)(var2 & -2);
+        }
+
+        this.syncedData.update(10, var2);
     }
 
     public boolean isSmall() {
-        return this.syncedData.getByte(16) != 0;
+        return (this.syncedData.getByte(10) & 1) != 0;
     }
 
     private void setNoGravity(boolean var1) {
-        this.syncedData.update(17, Byte.valueOf((byte)(var1 ? 1 : 0)));
+        byte var2 = this.syncedData.getByte(10);
+        if (var1) {
+            var2 = (byte)(var2 | 2);
+        } else {
+            var2 = (byte)(var2 & -3);
+        }
+
+        this.syncedData.update(10, var2);
     }
 
     public boolean isNoGravity() {
-        return this.syncedData.getByte(17) != 0;
+        return (this.syncedData.getByte(10) & 2) != 0;
     }
 
     private void setShowArms(boolean var1) {
-        this.syncedData.update(18, Byte.valueOf((byte)(var1 ? 1 : 0)));
+        byte var2 = this.syncedData.getByte(10);
+        if (var1) {
+            var2 = (byte)(var2 | 4);
+        } else {
+            var2 = (byte)(var2 & -5);
+        }
+
+        this.syncedData.update(10, var2);
     }
 
     public boolean isShowArms() {
-        return this.syncedData.getByte(18) != 0;
+        return (this.syncedData.getByte(10) & 4) != 0;
+    }
+
+    private void setArmsVisible(boolean var1) {
+        byte var2 = this.syncedData.getByte(10);
+        if (var1) {
+            var2 = (byte)(var2 | 8);
+        } else {
+            var2 = (byte)(var2 & -9);
+        }
+
+        this.syncedData.update(10, var2);
+    }
+
+    public boolean isBasePlateVisible() {
+        return (this.syncedData.getByte(10) & 8) != 0;
     }
 
     public void setHeadRotation(Rotation var1) {
         this.headRotation = var1;
+        int var2 = 14;
+        this.syncedData.update(var2++, var1.getPitch());
+        this.syncedData.update(var2++, var1.getYaw());
+        this.syncedData.update(var2, var1.getRoll());
     }
 
     public void setBodyRotation(Rotation var1) {
         this.bodyRotation = var1;
+        int var2 = 17;
+        this.syncedData.update(var2++, var1.getPitch());
+        this.syncedData.update(var2++, var1.getYaw());
+        this.syncedData.update(var2, var1.getRoll());
+    }
+
+    public void setLeftArmRotation(Rotation var1) {
+        this.leftArmRotation = var1;
+        int var2 = 20;
+        this.syncedData.update(var2++, var1.getPitch());
+        this.syncedData.update(var2++, var1.getYaw());
+        this.syncedData.update(var2, var1.getRoll());
+    }
+
+    public void setRightArmRotation(Rotation var1) {
+        this.rightArmRotation = var1;
+        int var2 = 23;
+        this.syncedData.update(var2++, var1.getPitch());
+        this.syncedData.update(var2++, var1.getYaw());
+        this.syncedData.update(var2, var1.getRoll());
+    }
+
+    public void setLeftLegRotation(Rotation var1) {
+        this.leftLegRotation = var1;
+        int var2 = 26;
+        this.syncedData.update(var2++, var1.getPitch());
+        this.syncedData.update(var2++, var1.getYaw());
+        this.syncedData.update(var2, var1.getRoll());
+    }
+
+    public void setRightLegRotation(Rotation var1) {
+        this.rightLegRotation = var1;
+        int var2 = 29;
+        this.syncedData.update(var2++, var1.getPitch());
+        this.syncedData.update(var2++, var1.getYaw());
+        this.syncedData.update(var2, var1.getRoll());
     }
 
     public Rotation getHeadRotation() {
