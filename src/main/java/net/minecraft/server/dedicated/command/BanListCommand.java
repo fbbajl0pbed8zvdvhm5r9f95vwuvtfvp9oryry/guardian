@@ -6,6 +6,7 @@ import net.minecraft.server.command.AbstractCommand;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.math.BlockPos;
 
 public class BanListCommand extends AbstractCommand {
     @Override
@@ -44,7 +45,7 @@ public class BanListCommand extends AbstractCommand {
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2) {
+    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
         return var2.length == 1 ? suggestMatching(var2, "players", "ips") : null;
     }
 }

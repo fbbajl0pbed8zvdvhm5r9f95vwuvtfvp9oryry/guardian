@@ -144,7 +144,12 @@ public class CraftingManager {
         this.registerShaped(new ItemStack(Blocks.WOOL, 1), "##", "##", '#', Items.STRING);
         this.registerShaped(new ItemStack(Blocks.TNT, 1), "X#X", "#X#", "X#X", 'X', Items.GUNPOWDER, '#', Blocks.SAND);
         this.registerShaped(new ItemStack(Blocks.STONE_SLAB, 6, StoneSlabBlock__Variant.COBBLESTONE.getId()), "###", '#', Blocks.COBBLESTONE);
-        this.registerShaped(new ItemStack(Blocks.STONE_SLAB, 6, StoneSlabBlock__Variant.STONE.getId()), "###", '#', Blocks.STONE);
+        this.registerShaped(
+            new ItemStack(Blocks.STONE_SLAB, 6, StoneSlabBlock__Variant.STONE.getId()),
+            "###",
+            '#',
+            new ItemStack(Blocks.STONE, StoneBlock__Variant.STONE.getId())
+        );
         this.registerShaped(new ItemStack(Blocks.STONE_SLAB, 6, StoneSlabBlock__Variant.SAND.getId()), "###", '#', Blocks.SANDSTONE);
         this.registerShaped(new ItemStack(Blocks.STONE_SLAB, 6, StoneSlabBlock__Variant.BRICK.getId()), "###", '#', Blocks.BRICKS);
         this.registerShaped(new ItemStack(Blocks.STONE_SLAB, 6, StoneSlabBlock__Variant.SMOOTHBRICK.getId()), "###", '#', Blocks.STONE_BRICKS);

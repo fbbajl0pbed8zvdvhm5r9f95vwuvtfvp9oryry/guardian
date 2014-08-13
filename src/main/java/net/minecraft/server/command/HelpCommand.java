@@ -15,6 +15,7 @@ import net.minecraft.text.ClickEvent;
 import net.minecraft.text.ClickEvent__Action;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 
 public class HelpCommand extends AbstractCommand {
@@ -91,10 +92,10 @@ public class HelpCommand extends AbstractCommand {
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2) {
+    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
         if (var2.length == 1) {
-            Set var3 = this.getCommands().keySet();
-            return suggestMatching(var2, var3.toArray(new String[var3.size()]));
+            Set var4 = this.getCommands().keySet();
+            return suggestMatching(var2, var4.toArray(new String[var4.size()]));
         } else {
             return null;
         }

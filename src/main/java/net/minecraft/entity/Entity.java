@@ -1840,6 +1840,11 @@ public abstract class Entity implements CommandSource {
     }
 
     @Override
+    public Vec3d getCommandSourcePos() {
+        return new Vec3d(this.x, this.y, this.z);
+    }
+
+    @Override
     public World getCommandSourceWorld() {
         return this.world;
     }
@@ -1871,12 +1876,12 @@ public abstract class Entity implements CommandSource {
         return null;
     }
 
-    public boolean interactAt(PlayerEntity var1, Vec3d var2) {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     public void syncNbt(NbtCompound var1) {
+    }
+
+    public boolean interactAt(PlayerEntity var1, Vec3d var2) {
+        return false;
     }
 
     public boolean isImmuneToExplosions() {

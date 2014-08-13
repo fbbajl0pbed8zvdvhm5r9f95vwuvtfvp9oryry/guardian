@@ -750,8 +750,12 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
             case 162:
                 if (var2 < 0.0F) {
                     return I18n.translate("gui.all");
+                } else if ((int)var2 >= Biome.HELL.id) {
+                    Biome var4 = Biome.getAll()[(int)var2 + 2];
+                    return var4 != null ? var4.name : "?";
                 } else {
-                    return (int)var2 >= Biome.HELL.id ? Biome.getAll()[(int)var2 + 2].name : Biome.getAll()[(int)var2].name;
+                    Biome var3 = Biome.getAll()[(int)var2];
+                    return var3 != null ? var3.name : "?";
                 }
         }
     }

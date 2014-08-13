@@ -10,10 +10,6 @@ public class Mouse {
     public int y;
 
     public void lock() {
-        if (Minecraft.IS_MAC && !org.lwjgl.input.Mouse.isInsideWindow()) {
-            org.lwjgl.input.Mouse.setCursorPosition(Display.getWidth() / 2, Display.getHeight() / 2);
-        }
-
         org.lwjgl.input.Mouse.setGrabbed(true);
         this.x = 0;
         this.y = 0;

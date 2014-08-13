@@ -164,7 +164,11 @@ public final class ItemStack {
     }
 
     public boolean isDamageable() {
-        return this.item.getMaxDamage() <= 0 ? false : !this.hasNbt() || !this.getNbt().getBoolean("Unbreakable");
+        if (this.item == null) {
+            return false;
+        } else {
+            return this.item.getMaxDamage() <= 0 ? false : !this.hasNbt() || !this.getNbt().getBoolean("Unbreakable");
+        }
     }
 
     public boolean hasCustomData() {

@@ -57,12 +57,7 @@ public class TorchBlock extends Block {
     @Override
     public boolean canBePlaced(World var1, BlockPos var2) {
         for (Direction var4 : FACING.values()) {
-            Direction var5 = var4.getOpposite();
-            if (var4.getAxis().isHorizontal() && var1.isSolidBlockingCube(var2.offset(var5), true)) {
-                return true;
-            }
-
-            if (var4.getAxis().isVertical() && this.canSitOnTop(var1, var2.offset(var5))) {
+            if (this.canAttach(var1, var2, var4)) {
                 return true;
             }
         }
@@ -70,22 +65,25 @@ public class TorchBlock extends Block {
         return false;
     }
 
+    private boolean canAttach(World var1, BlockPos var2, Direction var3) {
+        BlockPos var4 = var2.offset(var3.getOpposite());
+        boolean var5 = var3.getAxis().isHorizontal();
+        return var5 && var1.isSolidBlockingCube(var4, true) || !var5 && this.canSitOnTop(var1, var4);
+    }
+
     @Override
     public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        if ((!var3.getAxis().isHorizontal() || !var1.isSolidBlockingCube(var2.offset(var3.getOpposite()), true))
-            && (var3 != Direction.UP || !this.canSitOnTop(var1, var2.offset(var3.getOpposite())))) {
-            if (var3 == Direction.DOWN) {
-                for (Direction var10 : Direction__Plane.HORIZONTAL) {
-                    if (var1.isSolidBlockingCube(var2.offset(var10.getOpposite()), true)) {
-                        return this.defaultState().set(FACING, var10);
-                    }
-                }
-            }
-
-            return this.defaultState();
-        } else {
+        if (this.canAttach(var1, var2, var3)) {
             return this.defaultState().set(FACING, var3);
         }
+
+        for (Direction var10 : Direction__Plane.HORIZONTAL) {
+            if (var1.isSolidBlockingCube(var2.offset(var10.getOpposite()), true)) {
+                return this.defaultState().set(FACING, var10);
+            }
+        }
+
+        return this.defaultState();
     }
 
     @Override

@@ -3,7 +3,6 @@ package net.minecraft.item;
 import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.AbstractRailBlock__Shape;
 import net.minecraft.block.DispenserBlock;
-import net.minecraft.block.RailBlock;
 import net.minecraft.block.dispenser.DispenseItemBehavior;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
@@ -42,7 +41,7 @@ final class MinecartItem__7123234 extends DispenseItemBehavior {
 
             BlockState var16 = var4.getBlockState(var11.down());
             AbstractRailBlock__Shape var17 = var16.getBlock() instanceof AbstractRailBlock
-                ? (AbstractRailBlock__Shape)var16.get(((RailBlock)var16.getBlock()).getShapeProperty())
+                ? (AbstractRailBlock__Shape)var16.get(((AbstractRailBlock)var16.getBlock()).getShapeProperty())
                 : AbstractRailBlock__Shape.NORTH_SOUTH;
             if (var3 != Direction.DOWN && var17.isAscending()) {
                 var14 = -0.4;

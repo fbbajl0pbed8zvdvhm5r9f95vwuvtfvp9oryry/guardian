@@ -43,12 +43,19 @@ public class LeavesBlock extends AbstractLeavesBlock {
     @Environment(EnvType.CLIENT)
     @Override
     public int getColor(WorldView var1, BlockPos var2, int var3) {
-        PlanksBlock__Variant var4 = (PlanksBlock__Variant)var1.getBlockState(var2).get(VARIANT);
-        if (var4 == PlanksBlock__Variant.SPRUCE) {
-            return FoliageColors.getSpruceColor();
-        } else {
-            return var4 == PlanksBlock__Variant.BIRCH ? FoliageColors.getBirchColor() : super.getColor(var1, var2, var3);
+        BlockState var4 = var1.getBlockState(var2);
+        if (var4.getBlock() == this) {
+            PlanksBlock__Variant var5 = (PlanksBlock__Variant)var4.get(VARIANT);
+            if (var5 == PlanksBlock__Variant.SPRUCE) {
+                return FoliageColors.getSpruceColor();
+            }
+
+            if (var5 == PlanksBlock__Variant.BIRCH) {
+                return FoliageColors.getBirchColor();
+            }
         }
+
+        return super.getColor(var1, var2, var3);
     }
 
     @Override

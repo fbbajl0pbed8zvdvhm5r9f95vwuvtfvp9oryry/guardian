@@ -125,12 +125,6 @@ public class BlockEntityRenderDispatcher {
 
     public void setWorld(World var1) {
         this.world = var1;
-
-        for (BlockEntityRenderer var3 : this.renderers.values()) {
-            if (var3 != null) {
-                var3.setWorld(var1);
-            }
-        }
     }
 
     public TextRenderer getTextRenderer() {

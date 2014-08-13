@@ -13,6 +13,7 @@ import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.util.math.BlockPos;
 
 public class TriggerCommand extends AbstractCommand {
     @Override
@@ -81,18 +82,18 @@ public class TriggerCommand extends AbstractCommand {
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2) {
+    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
         if (var2.length == 1) {
-            Scoreboard var3 = MinecraftServer.getInstance().getWorld(0).getScoreboard();
-            ArrayList var4 = Lists.newArrayList();
+            Scoreboard var4 = MinecraftServer.getInstance().getWorld(0).getScoreboard();
+            ArrayList var5 = Lists.newArrayList();
 
-            for (ScoreboardObjective var6 : var3.getObjectives()) {
-                if (var6.getCriterion() == ScoreboardCriterion.TRIGGER) {
-                    var4.add(var6.getName());
+            for (ScoreboardObjective var7 : var4.getObjectives()) {
+                if (var7.getCriterion() == ScoreboardCriterion.TRIGGER) {
+                    var5.add(var7.getName());
                 }
             }
 
-            return suggestMatching(var2, var4.toArray(new String[var4.size()]));
+            return suggestMatching(var2, var5.toArray(new String[var5.size()]));
         } else {
             return var2.length == 2 ? suggestMatching(var2, "add", "set") : null;
         }

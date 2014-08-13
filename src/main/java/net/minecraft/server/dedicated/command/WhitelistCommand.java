@@ -9,6 +9,7 @@ import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.math.BlockPos;
 
 public class WhitelistCommand extends AbstractCommand {
     @Override
@@ -78,7 +79,7 @@ public class WhitelistCommand extends AbstractCommand {
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2) {
+    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
         if (var2.length == 1) {
             return suggestMatching(var2, "on", "off", "list", "add", "remove", "reload");
         }

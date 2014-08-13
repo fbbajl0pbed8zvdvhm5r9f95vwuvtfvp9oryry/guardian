@@ -528,7 +528,7 @@ public class Item {
             new GoldenAppleItem(4, 1.2F, false).setAlwaysEdible().setStatusEffect(StatusEffect.REGENERATION.id, 5, 1, 1.0F).setKey("appleGold")
         );
         register(323, "sign", new SignItem().setKey("sign"));
-        register(324, "wooden_door", new DoorItem(Blocks.WOODEN_DOOR).setKey("doorWood"));
+        register(324, "wooden_door", new DoorItem(Blocks.WOODEN_DOOR).setKey("doorOak"));
         Item var0 = new BucketItem(Blocks.AIR).setKey("bucket").setMaxStackSize(16);
         register(325, "bucket", var0);
         register(326, "water_bucket", new BucketItem(Blocks.FLOWING_WATER).setKey("bucketWater").setRecipeRemainder(var0));

@@ -811,6 +811,12 @@ public class GameRenderer implements ResourceReloadListener {
         }
 
         this.minecraft.profiler.push("mouse");
+        if (var2 && Minecraft.IS_MAC && this.minecraft.focused && !Mouse.isInsideWindow()) {
+            Mouse.setGrabbed(false);
+            Mouse.setCursorPosition(Display.getWidth() / 2, Display.getHeight() / 2);
+            Mouse.setGrabbed(true);
+        }
+
         if (this.minecraft.focused && var2) {
             this.minecraft.mouse.tick();
             float var3 = this.minecraft.options.mouseSensitivity * 0.6F + 0.2F;

@@ -139,12 +139,14 @@ public class DoorBlock extends Block {
 
     public void updateOpenState(World var1, BlockPos var2, boolean var3) {
         BlockState var4 = var1.getBlockState(var2);
-        BlockPos var5 = var4.get(HALF) == DoorBlock__Half.LOWER ? var2 : var2.down();
-        BlockState var6 = var2 == var5 ? var4 : var1.getBlockState(var5);
-        if (var6.getBlock() == this && (Boolean)var6.get(OPEN) != var3) {
-            var1.setBlockState(var5, var6.set(OPEN, var3), 2);
-            var1.notifyRegionChanged(var5, var2);
-            var1.doEvent(null, var3 ? 1003 : 1006, var2, 0);
+        if (var4.getBlock() == this) {
+            BlockPos var5 = var4.get(HALF) == DoorBlock__Half.LOWER ? var2 : var2.down();
+            BlockState var6 = var2 == var5 ? var4 : var1.getBlockState(var5);
+            if (var6.getBlock() == this && (Boolean)var6.get(OPEN) != var3) {
+                var1.setBlockState(var5, var6.set(OPEN, var3), 2);
+                var1.notifyRegionChanged(var5, var2);
+                var1.doEvent(null, var3 ? 1003 : 1006, var2, 0);
+            }
         }
     }
 
@@ -195,11 +197,7 @@ public class DoorBlock extends Block {
 
     @Override
     public Item getDropItem(BlockState var1, Random var2, int var3) {
-        if (var1.get(HALF) == DoorBlock__Half.UPPER) {
-            return null;
-        } else {
-            return this.material == Material.IRON ? Items.IRON_DOOR : Items.WOODEN_DOOR;
-        }
+        return var1.get(HALF) == DoorBlock__Half.UPPER ? null : this.getItem();
     }
 
     @Override
@@ -233,24 +231,34 @@ public class DoorBlock extends Block {
         return getLowerHalfMetadata(var7) | (var4 ? 8 : 0) | (var11 ? 16 : 0) | (var12 ? 32 : 0);
     }
 
-    @Override
-    public void beforeMinedByPlayer(World var1, BlockPos var2, BlockState var3, PlayerEntity var4) {
-        BlockPos var5 = var2.down();
-        if (var4.abilities.creativeMode && var3.get(HALF) == DoorBlock__Half.UPPER && var1.getBlockState(var5).getBlock() == this) {
-            var1.removeBlock(var5);
+    private Item getItem() {
+        if (this == Blocks.IRON_DOOR) {
+            return Items.IRON_DOOR;
+        } else if (this == Blocks.SPRUCE_DOOR) {
+            return Items.SPRUCE_DOOR;
+        } else if (this == Blocks.BIRCH_DOOR) {
+            return Items.BIRCH_DOOR;
+        } else if (this == Blocks.JUNGLE_DOOR) {
+            return Items.JUNGLE_DOOR;
+        } else if (this == Blocks.ACACIA_DOOR) {
+            return Items.ACACIA_DOOR;
+        } else {
+            return this == Blocks.DARK_OAK_DOOR ? Items.DARK_OAK_DOOR : Items.WOODEN_DOOR;
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public Item getPickItem(World var1, BlockPos var2) {
-        return this.material == Material.IRON ? Items.IRON_DOOR : Items.WOODEN_DOOR;
+        return this.getItem();
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public BlockLayer getRenderLayer() {
-        return BlockLayer.CUTOUT;
+    public void beforeMinedByPlayer(World var1, BlockPos var2, BlockState var3, PlayerEntity var4) {
+        BlockPos var5 = var2.down();
+        if (var4.abilities.creativeMode && var3.get(HALF) == DoorBlock__Half.UPPER && var1.getBlockState(var5).getBlock() == this) {
+            var1.removeBlock(var5);
+        }
     }
 
     @Override
@@ -268,6 +276,12 @@ public class DoorBlock extends Block {
         }
 
         return var1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.CUTOUT;
     }
 
     @Override

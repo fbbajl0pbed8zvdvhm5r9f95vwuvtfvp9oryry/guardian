@@ -11,6 +11,7 @@ import net.minecraft.server.command.source.CommandResults__Type;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.math.BlockPos;
 
 public class ClearCommand extends AbstractCommand {
     @Override
@@ -66,7 +67,7 @@ public class ClearCommand extends AbstractCommand {
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2) {
+    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
         if (var2.length == 1) {
             return suggestMatching(var2, this.getPlayerNames());
         } else {

@@ -20,7 +20,6 @@ import net.minecraft.entity.decoration.LeadKnotEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AttributeModifier;
 import net.minecraft.entity.living.attribute.EntityAttributes;
-import net.minecraft.entity.living.mob.monster.CreeperEntity;
 import net.minecraft.entity.living.mob.monster.GhastEntity;
 import net.minecraft.entity.living.mob.monster.Monster;
 import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
@@ -120,7 +119,7 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     public boolean canAttack(Class var1) {
-        return CreeperEntity.class != var1 && GhastEntity.class != var1;
+        return var1 != GhastEntity.class;
     }
 
     public void onEatingGrass() {

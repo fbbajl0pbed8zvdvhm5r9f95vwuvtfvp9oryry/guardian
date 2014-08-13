@@ -390,12 +390,28 @@ public class BookEditScreen extends Screen {
             return false;
         }
 
-        boolean var3 = super.handleClickEvent(var1);
-        if (var3 && var2.getAction() == ClickEvent__Action.RUN_COMMAND) {
-            this.minecraft.openScreen(null);
-        }
+        if (var2.getAction() == ClickEvent__Action.CHANGE_PAGE) {
+            String var6 = var2.getValue();
 
-        return var3;
+            try {
+                int var4 = Integer.parseInt(var6) - 1;
+                if (var4 >= 0 && var4 < this.verticalMargin && var4 != this.currentPage) {
+                    this.currentPage = var4;
+                    this.updateButtons();
+                    return true;
+                }
+            } catch (Throwable var5) {
+            }
+
+            return false;
+        } else {
+            boolean var3 = super.handleClickEvent(var1);
+            if (var3 && var2.getAction() == ClickEvent__Action.RUN_COMMAND) {
+                this.minecraft.openScreen(null);
+            }
+
+            return var3;
+        }
     }
 
     public Text getHoveredText(int var1, int var2) {

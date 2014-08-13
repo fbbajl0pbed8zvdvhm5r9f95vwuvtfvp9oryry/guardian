@@ -8,6 +8,7 @@ import net.minecraft.server.command.source.CommandResults__Type;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.LiteralText;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.GameRules__Type;
 
@@ -67,14 +68,14 @@ public class GameRuleCommand extends AbstractCommand {
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2) {
+    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
         if (var2.length == 1) {
             return suggestMatching(var2, this.getGameRules().getAll());
         }
 
         if (var2.length == 2) {
-            GameRules var3 = this.getGameRules();
-            if (var3.isType(var2[0], GameRules__Type.BOOLEAN_VALUE)) {
+            GameRules var4 = this.getGameRules();
+            if (var4.isType(var2[0], GameRules__Type.BOOLEAN_VALUE)) {
                 return suggestMatching(var2, "true", "false");
             }
         }

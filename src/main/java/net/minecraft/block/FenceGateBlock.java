@@ -123,8 +123,8 @@ public class FenceGateBlock extends HorizontalFacingBlock {
                 } else if (!var5 && (Boolean)var3.get(OPEN) && (Boolean)var3.get(POWERED)) {
                     var1.setBlockState(var2, var3.set(OPEN, false).set(POWERED, false), 2);
                     var1.doEvent(null, 1006, var2, 0);
-                } else if (var5 && (Boolean)var3.get(OPEN) && !(Boolean)var3.get(POWERED)) {
-                    var1.setBlockState(var2, var3.set(POWERED, true), 2);
+                } else if (var5 != (Boolean)var3.get(POWERED)) {
+                    var1.setBlockState(var2, var3.set(POWERED, var5), 2);
                 }
             }
         }

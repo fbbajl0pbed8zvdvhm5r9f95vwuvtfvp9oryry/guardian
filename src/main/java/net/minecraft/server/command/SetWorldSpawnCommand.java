@@ -1,5 +1,6 @@
 package net.minecraft.server.command;
 
+import java.util.List;
 import net.minecraft.network.packet.s2c.play.SpawnPointS2CPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.IncorrectUsageException;
@@ -38,6 +39,11 @@ public class SetWorldSpawnCommand extends AbstractCommand {
         var1.getCommandSourceWorld().setSpawnPoint(var3);
         MinecraftServer.getInstance().getPlayerManager().sendPacket(new SpawnPointS2CPacket(var3));
         sendSuccess(var1, this, "commands.setworldspawn.success", var3.getX(), var3.getY(), var3.getZ());
+    }
+
+    @Override
+    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
+        return var2.length > 0 && var2.length <= 3 ? suggestCoordinate(var2, 0, var3) : null;
     }
 }
 

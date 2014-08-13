@@ -290,6 +290,9 @@ public class FaceBakery {
         float var7 = Float.intBitsToFloat(var2[var6]);
         float var8 = Float.intBitsToFloat(var2[var6 + 1]);
         float var9 = Float.intBitsToFloat(var2[var6 + 2]);
+        var7 -= MathHelper.floor(var7);
+        var8 -= MathHelper.floor(var8);
+        var9 -= MathHelper.floor(var9);
         float var10 = 0.0F;
         float var11 = 0.0F;
         switch (var3) {

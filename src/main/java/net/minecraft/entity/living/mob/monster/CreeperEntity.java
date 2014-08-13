@@ -227,7 +227,7 @@ public class CreeperEntity extends MonsterEntity {
     }
 
     public boolean shouldDropMobHead() {
-        return this.mobHeadDropCount < 1;
+        return this.mobHeadDropCount < 1 && this.world.getGameRules().getBoolean("doMobLoot");
     }
 
     public void addMobHeadDrop() {

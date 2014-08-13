@@ -72,12 +72,12 @@ import org.apache.logging.log4j.Logger;
 
 public class Entities {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static Map KEY_TO_TYPE = Maps.newHashMap();
-    private static Map TYPE_TO_KEY = Maps.newHashMap();
-    private static Map ID_TO_TYPE = Maps.newHashMap();
-    private static Map TYPE_TO_ID = Maps.newHashMap();
-    private static Map KEY_TO_ID = Maps.newHashMap();
-    public static Map SPAWN_EGG_DATA = Maps.newLinkedHashMap();
+    private static final Map KEY_TO_TYPE = Maps.newHashMap();
+    private static final Map TYPE_TO_KEY = Maps.newHashMap();
+    private static final Map ID_TO_TYPE = Maps.newHashMap();
+    private static final Map TYPE_TO_ID = Maps.newHashMap();
+    private static final Map KEY_TO_ID = Maps.newHashMap();
+    public static final Map SPAWN_EGG_DATA = Maps.newLinkedHashMap();
 
     private static void register(Class var0, String var1, int var2) {
         if (KEY_TO_TYPE.containsKey(var1)) {
@@ -86,6 +86,14 @@ public class Entities {
 
         if (ID_TO_TYPE.containsKey(var2)) {
             throw new IllegalArgumentException("ID is already registered: " + var2);
+        }
+
+        if (var2 == 0) {
+            throw new IllegalArgumentException("Cannot register to reserved id: " + var2);
+        }
+
+        if (var0 == null) {
+            throw new IllegalArgumentException("Cannot register null clazz for id: " + var2);
         }
 
         KEY_TO_TYPE.put(var1, var0);
@@ -160,8 +168,8 @@ public class Entities {
     }
 
     public static int getId(Entity var0) {
-        Class var1 = var0.getClass();
-        return TYPE_TO_ID.containsKey(var1) ? (Integer)TYPE_TO_ID.get(var1) : 0;
+        Integer var1 = (Integer)TYPE_TO_ID.get(var0.getClass());
+        return var1 == null ? 0 : var1;
     }
 
     public static Class getType(int var0) {
@@ -179,8 +187,7 @@ public class Entities {
     }
 
     public static String getKey(int var0) {
-        Class var1 = getType(var0);
-        return var1 != null ? (String)TYPE_TO_KEY.get(var1) : null;
+        return (String)TYPE_TO_KEY.get(getType(var0));
     }
 
     public static void init() {
@@ -197,6 +204,7 @@ public class Entities {
             }
         }
 
+        var1.add("LightningBolt");
         return var1;
     }
 
@@ -212,10 +220,7 @@ public class Entities {
     }
 
     public static boolean isKey(String var0) {
-        List var1 = getKeys();
-        var1.add("Player");
-        var1.add("LightningBolt");
-        return var1.contains(var0);
+        return "Player".equals(var0) || getKeys().contains(var0);
     }
 
     static {

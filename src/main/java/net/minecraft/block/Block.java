@@ -845,7 +845,7 @@ public class Block {
         Block var2 = new SandstoneBlock().setSounds(STONE_SOUNDS).setStrength(0.8F).setKey("sandStone");
         register(24, "sandstone", var2);
         register(25, "noteblock", new NoteBlock().setStrength(0.8F).setKey("musicBlock"));
-        register(26, "bed", new BedBlock().setStrength(0.2F).setKey("bed").disableStats());
+        register(26, "bed", new BedBlock().setSounds(WOOD_SOUNDS).setStrength(0.2F).setKey("bed").disableStats());
         register(27, "golden_rail", new PoweredRailBlock().setStrength(0.7F).setSounds(METAL_SOUNDS).setKey("goldenRail"));
         register(28, "detector_rail", new DetectorRailBlock().setStrength(0.7F).setSounds(METAL_SOUNDS).setKey("detectorRail"));
         register(29, "sticky_piston", new PistonBaseBlock(true).setKey("pistonStickyBase"));
@@ -903,7 +903,7 @@ public class Block {
         );
         register(62, "lit_furnace", new FurnaceBlock(true).setStrength(3.5F).setSounds(STONE_SOUNDS).setLight(0.875F).setKey("furnace"));
         register(63, "standing_sign", new StandingSignBlock().setStrength(1.0F).setSounds(WOOD_SOUNDS).setKey("sign").disableStats());
-        register(64, "wooden_door", new DoorBlock(Material.WOOD).setStrength(3.0F).setSounds(WOOD_SOUNDS).setKey("doorWood").disableStats());
+        register(64, "wooden_door", new DoorBlock(Material.WOOD).setStrength(3.0F).setSounds(WOOD_SOUNDS).setKey("doorOak").disableStats());
         register(65, "ladder", new LadderBlock().setStrength(0.4F).setSounds(LADDER_SOUNDS).setKey("ladder"));
         register(66, "rail", new RailBlock().setStrength(0.7F).setSounds(METAL_SOUNDS).setKey("rail"));
         register(67, "stone_stairs", new StairsBlock(var0.defaultState()).setKey("stairsStone"));
@@ -912,7 +912,10 @@ public class Block {
         register(
             70,
             "stone_pressure_plate",
-            new PressurePlateBlock(Material.STONE, PressurePlateBlock__ActivationRule.MOBS).setStrength(0.5F).setSounds(STONE_SOUNDS).setKey("pressurePlate")
+            new PressurePlateBlock(Material.STONE, PressurePlateBlock__ActivationRule.MOBS)
+                .setStrength(0.5F)
+                .setSounds(STONE_SOUNDS)
+                .setKey("pressurePlateStone")
         );
         register(71, "iron_door", new DoorBlock(Material.IRON).setStrength(5.0F).setSounds(METAL_SOUNDS).setKey("doorIron").disableStats());
         register(
@@ -921,7 +924,7 @@ public class Block {
             new PressurePlateBlock(Material.WOOD, PressurePlateBlock__ActivationRule.EVERYTHING)
                 .setStrength(0.5F)
                 .setSounds(WOOD_SOUNDS)
-                .setKey("pressurePlate")
+                .setKey("pressurePlateWood")
         );
         register(
             73,

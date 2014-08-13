@@ -479,7 +479,8 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
 
     @Override
     public boolean isSneaking() {
-        return this.input.sneaking && !this.sleeping;
+        boolean var1 = this.input != null ? this.input.sneaking : false;
+        return var1 && !this.sleeping;
     }
 
     @Override

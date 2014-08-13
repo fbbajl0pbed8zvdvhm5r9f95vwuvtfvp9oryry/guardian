@@ -13,6 +13,7 @@ import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
 import net.minecraft.stat.achievement.AchievementStat;
 import net.minecraft.stat.achievement.Achievements;
+import net.minecraft.util.math.BlockPos;
 
 public class AchievementCommand extends AbstractCommand {
     @Override
@@ -107,7 +108,7 @@ public class AchievementCommand extends AbstractCommand {
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2) {
+    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
         if (var2.length == 1) {
             return suggestMatching(var2, "give", "take");
         }
@@ -116,13 +117,13 @@ public class AchievementCommand extends AbstractCommand {
             return var2.length == 3 ? suggestMatching(var2, MinecraftServer.getInstance().getPlayerNames()) : null;
         }
 
-        ArrayList var3 = Lists.newArrayList();
+        ArrayList var4 = Lists.newArrayList();
 
-        for (Stat var5 : Stats.ALL) {
-            var3.add(var5.key);
+        for (Stat var6 : Stats.ALL) {
+            var4.add(var6.key);
         }
 
-        return suggestMatching(var2, var3);
+        return suggestMatching(var2, var4);
     }
 
     @Override

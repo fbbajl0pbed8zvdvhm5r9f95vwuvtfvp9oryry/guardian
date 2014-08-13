@@ -2,6 +2,7 @@ package net.minecraft.server.command;
 
 import java.util.List;
 import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.util.math.BlockPos;
 
 public interface Command extends Comparable {
     String getName();
@@ -14,7 +15,7 @@ public interface Command extends Comparable {
 
     boolean canUse(CommandSource commandSource);
 
-    List getSuggestions(CommandSource commandSource, String[] strings);
+    List getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos);
 
     boolean hasTargetSelectorAt(String[] strings, int i);
 }

@@ -891,7 +891,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         PacketUtils.ensureOnSameThread(var1, this, this.player.getServerWorld());
         ArrayList var2 = Lists.newArrayList();
 
-        for (String var4 : this.server.getCommandSuggestions(this.player, var1.getCommand())) {
+        for (String var4 : this.server.getCommandSuggestions(this.player, var1.getCommand(), var1.getPos())) {
             var2.add(var4);
         }
 

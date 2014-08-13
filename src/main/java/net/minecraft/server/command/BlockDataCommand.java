@@ -1,5 +1,6 @@
 package net.minecraft.server.command;
 
+import java.util.List;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtException;
@@ -69,6 +70,11 @@ public class BlockDataCommand extends AbstractCommand {
         var4.notifyBlockChanged(var3);
         var1.addResult(CommandResults__Type.AFFECTED_BLOCKS, 1);
         sendSuccess(var1, this, "commands.blockdata.success", var6.toString());
+    }
+
+    @Override
+    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
+        return var2.length > 0 && var2.length <= 3 ? suggestCoordinate(var2, 0, var3) : null;
     }
 }
 

@@ -8,7 +8,9 @@ import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.network.packet.c2s.play.CommandSuggestionsC2SPacket;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.HitResult__Type;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -171,7 +173,12 @@ public class ChatScreen extends Screen {
 
     private void goThroughHistory(String var1, String var2) {
         if (var1.length() >= 1) {
-            this.minecraft.player.networkHandler.sendPacket(new CommandSuggestionsC2SPacket(var1));
+            BlockPos var3 = null;
+            if (this.minecraft.crosshairTarget != null && this.minecraft.crosshairTarget.type == HitResult__Type.BLOCK) {
+                var3 = this.minecraft.crosshairTarget.getPos();
+            }
+
+            this.minecraft.player.networkHandler.sendPacket(new CommandSuggestionsC2SPacket(var1, var3));
             this.completed = true;
         }
     }

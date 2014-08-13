@@ -40,7 +40,7 @@ public class ExecuteCommand extends AbstractCommand {
         double var8 = parseCoordinate(var3.z, var2[3], false);
         BlockPos var10 = new BlockPos(var4, var6, var8);
         byte var11 = 4;
-        if (var2[4].equals("detect") && var2.length > 10) {
+        if ("detect".equals(var2[4]) && var2.length > 10) {
             World var12 = var1.getCommandSourceWorld();
             double var13 = parseCoordinate(var4, var2[5], false);
             double var15 = parseCoordinate(var6, var2[6], false);
@@ -58,7 +58,7 @@ public class ExecuteCommand extends AbstractCommand {
 
         String var24 = parseString(var2, var11);
         CommandSource var25 = var1;
-        ExecuteCommand__9697597 var14 = new ExecuteCommand__9697597(this, var3, var25, var10, var1);
+        ExecuteCommand__9697597 var14 = new ExecuteCommand__9697597(this, var3, var25, var10, var4, var6, var8);
         CommandHandler var26 = MinecraftServer.getInstance().getCommandHandler();
 
         try {
@@ -72,8 +72,16 @@ public class ExecuteCommand extends AbstractCommand {
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2) {
-        return var2.length == 1 ? suggestMatching(var2, MinecraftServer.getInstance().getPlayerNames()) : null;
+    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
+        if (var2.length == 1) {
+            return suggestMatching(var2, MinecraftServer.getInstance().getPlayerNames());
+        } else if (var2.length > 1 && var2.length <= 4) {
+            return suggestCoordinate(var2, 1, var3);
+        } else if (var2.length > 5 && var2.length <= 8 && "detect".equals(var2[4])) {
+            return suggestCoordinate(var2, 5, var3);
+        } else {
+            return var2.length == 9 && "detect".equals(var2[4]) ? suggestMatching(var2, Block.REGISTRY.keySet()) : null;
+        }
     }
 
     @Override

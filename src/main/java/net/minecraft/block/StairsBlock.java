@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -28,7 +29,7 @@ public class StairsBlock extends Block {
     public static final DirectionProperty FACING = DirectionProperty.of("facing", Direction__Plane.HORIZONTAL);
     public static final EnumProperty HALF = EnumProperty.of("half", StairsBlock__Half.class);
     public static final EnumProperty SHAPE = EnumProperty.of("shape", StairsBlock__Shape.class);
-    private static final int[][] ROTATIONS = new int[][]{{2, 6}, {3, 7}, {2, 3}, {6, 7}, {0, 4}, {1, 5}, {0, 1}, {4, 5}};
+    private static final int[][] ROTATIONS = new int[][]{{4, 5}, {5, 7}, {6, 7}, {4, 6}, {0, 1}, {1, 3}, {2, 3}, {0, 2}};
     private final Block baseBlock;
     private final BlockState baseState;
     private boolean isCorner;
@@ -53,11 +54,11 @@ public class StairsBlock extends Block {
         if (this.isCorner) {
             this.setShape(
                 0.5F * (this.stairType % 2),
-                0.5F * (this.stairType / 2 % 2),
                 0.5F * (this.stairType / 4 % 2),
+                0.5F * (this.stairType / 2 % 2),
                 0.5F + 0.5F * (this.stairType % 2),
-                0.5F + 0.5F * (this.stairType / 2 % 2),
-                0.5F + 0.5F * (this.stairType / 4 % 2)
+                0.5F + 0.5F * (this.stairType / 4 % 2),
+                0.5F + 0.5F * (this.stairType / 2 % 2)
             );
         } else {
             this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
@@ -516,28 +517,24 @@ public class StairsBlock extends Block {
 
         for (int var10 = 0; var10 < 8; var10++) {
             this.stairType = var10;
-
-            for (int var14 : var9) {
-                if (var14 == var10) {
-                }
+            if (Arrays.binarySearch(var9, var10) < 0) {
+                var5[var10] = super.rayTrace(var1, var2, var3, var4);
             }
-
-            var5[var10] = super.rayTrace(var1, var2, var3, var4);
         }
 
-        for (int var24 : var9) {
-            var5[var24] = null;
+        for (int var13 : var9) {
+            var5[var13] = null;
         }
 
         HitResult var20 = null;
-        double var22 = 0.0;
+        double var21 = 0.0;
 
         for (HitResult var16 : var5) {
             if (var16 != null) {
                 double var17 = var16.facePos.squaredDistanceTo(var4);
-                if (var17 > var22) {
+                if (var17 > var21) {
                     var20 = var16;
-                    var22 = var17;
+                    var21 = var17;
                 }
             }
         }

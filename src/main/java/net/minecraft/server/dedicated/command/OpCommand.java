@@ -9,6 +9,7 @@ import net.minecraft.server.command.AbstractCommand;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.util.math.BlockPos;
 
 public class OpCommand extends AbstractCommand {
     @Override
@@ -43,18 +44,18 @@ public class OpCommand extends AbstractCommand {
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2) {
+    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
         if (var2.length == 1) {
-            String var3 = var2[var2.length - 1];
-            ArrayList var4 = Lists.newArrayList();
+            String var4 = var2[var2.length - 1];
+            ArrayList var5 = Lists.newArrayList();
 
-            for (GameProfile var8 : MinecraftServer.getInstance().getGameProfiles()) {
-                if (!MinecraftServer.getInstance().getPlayerManager().isOp(var8) && doesStringStartWith(var3, var8.getName())) {
-                    var4.add(var8.getName());
+            for (GameProfile var9 : MinecraftServer.getInstance().getGameProfiles()) {
+                if (!MinecraftServer.getInstance().getPlayerManager().isOp(var9) && doesStringStartWith(var4, var9.getName())) {
+                    var5.add(var9.getName());
                 }
             }
 
-            return var4;
+            return var5;
         } else {
             return null;
         }

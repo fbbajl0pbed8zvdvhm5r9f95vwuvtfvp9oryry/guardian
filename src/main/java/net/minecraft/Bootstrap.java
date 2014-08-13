@@ -1,5 +1,8 @@
 package net.minecraft;
 
+import java.io.PrintStream;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DispenserBlock;
@@ -7,10 +10,12 @@ import net.minecraft.block.FireBlock;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.stat.Stats;
+import net.minecraft.util.PrintStreamLogger;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class Bootstrap {
+    private static final PrintStream SYSOUT = System.out;
     private static boolean initialized = false;
     private static final Logger LOGGER = LogManager.getLogger();
 
@@ -43,12 +48,26 @@ public class Bootstrap {
     public static void init() {
         if (!initialized) {
             initialized = true;
+            if (LOGGER.isDebugEnabled()) {
+                wrapPrintStreams();
+            }
+
             Block.init();
             FireBlock.init();
             Item.init();
             Stats.init();
             registerDispenseBehaviors();
         }
+    }
+
+    private static void wrapPrintStreams() {
+        System.setErr(new PrintStreamLogger("STDERR", System.err));
+        System.setOut(new PrintStreamLogger("STDOUT", SYSOUT));
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static void sysout(String var0) {
+        SYSOUT.println(var0);
     }
 }
 

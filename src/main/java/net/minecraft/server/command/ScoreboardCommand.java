@@ -29,6 +29,7 @@ import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.math.BlockPos;
 
 public class ScoreboardCommand extends AbstractCommand {
     @Override
@@ -761,7 +762,7 @@ public class ScoreboardCommand extends AbstractCommand {
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2) {
+    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
         if (var2.length == 1) {
             return suggestMatching(var2, "objectives", "players", "teams");
         }
@@ -773,8 +774,8 @@ public class ScoreboardCommand extends AbstractCommand {
 
             if (var2[1].equalsIgnoreCase("add")) {
                 if (var2.length == 4) {
-                    Set var3 = ScoreboardCriterion.BY_NAME.keySet();
-                    return suggestMatching(var2, var3);
+                    Set var4 = ScoreboardCriterion.BY_NAME.keySet();
+                    return suggestMatching(var2, var4);
                 }
             } else if (var2[1].equalsIgnoreCase("remove")) {
                 if (var2.length == 3) {

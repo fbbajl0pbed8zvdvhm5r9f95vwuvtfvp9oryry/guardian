@@ -390,10 +390,9 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
         LivingEntity var7 = this.getLastAttacker();
         if (var7 != null) {
-            int var8 = Entities.getId(var7);
-            Entities__SpawnEggData var9 = (Entities__SpawnEggData)Entities.SPAWN_EGG_DATA.get(var8);
-            if (var9 != null) {
-                this.incrementStat(var9.entityKilledByStat);
+            Entities__SpawnEggData var8 = (Entities__SpawnEggData)Entities.SPAWN_EGG_DATA.get(Entities.getId(var7));
+            if (var8 != null) {
+                this.incrementStat(var8.entityKilledByStat);
             }
 
             var7.takeKillScore(this, this.score);

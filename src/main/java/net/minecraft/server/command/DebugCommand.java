@@ -162,7 +162,7 @@ public class DebugCommand extends AbstractCommand {
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2) {
+    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
         return var2.length == 1 ? suggestMatching(var2, "start", "stop") : null;
     }
 }

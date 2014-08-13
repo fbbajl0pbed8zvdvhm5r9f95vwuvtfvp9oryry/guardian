@@ -51,8 +51,9 @@ public abstract class AbstractRailBlock extends Block {
 
     @Override
     public void updateShape(WorldView var1, BlockPos var2) {
-        AbstractRailBlock__Shape var3 = (AbstractRailBlock__Shape)var1.getBlockState(var2).get(this.getShapeProperty());
-        if (var3.isAscending()) {
+        BlockState var3 = var1.getBlockState(var2);
+        AbstractRailBlock__Shape var4 = var3.getBlock() == this ? (AbstractRailBlock__Shape)var3.get(this.getShapeProperty()) : null;
+        if (var4 != null && var4.isAscending()) {
             this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.625F, 1.0F);
         } else {
             this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.125F, 1.0F);
