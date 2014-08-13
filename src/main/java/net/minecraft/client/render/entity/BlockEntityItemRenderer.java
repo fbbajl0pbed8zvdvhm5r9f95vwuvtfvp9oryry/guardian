@@ -11,6 +11,7 @@ import net.minecraft.block.entity.EnderChestBlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.render.block.entity.SkullRenderer;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -45,7 +46,13 @@ public class BlockEntityItemRenderer {
             }
 
             if (SkullRenderer.INSTANCE != null) {
+                GlStateManager.pushMatrix();
+                GlStateManager.translatef(-0.5F, 0.0F, -0.5F);
+                GlStateManager.scalef(2.0F, 2.0F, 2.0F);
+                GlStateManager.disableCull();
                 SkullRenderer.INSTANCE.render(0.0F, 0.0F, 0.0F, Direction.UP, 0.0F, var1.getMetadata(), var2, -1);
+                GlStateManager.enableCull();
+                GlStateManager.popMatrix();
             }
         } else {
             Block var5 = Block.byItem(var1.getItem());

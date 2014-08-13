@@ -39,21 +39,21 @@ public class WornSkullLayer implements EntityRenderLayer {
                 GlStateManager.translatef(0.0F, 0.2F, 0.0F);
             }
 
-            this.model.transform(0.0625F);
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            boolean var12 = var1 instanceof VillagerEntity || var1 instanceof ZombieEntity && ((ZombieEntity)var1).isVillager();
             if (var1.isBaby()) {
-                float var13 = 2.0F;
-                GlStateManager.scalef(1.5F / var13, 1.5F / var13, 1.5F / var13);
+                float var12 = 2.0F;
+                GlStateManager.scalef(1.5F / var12, 1.5F / var12, 1.5F / var12);
                 GlStateManager.translatef(0.0F, 16.0F * var8, 0.0F);
             }
 
+            this.model.transform(0.0625F);
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            boolean var16 = var1 instanceof VillagerEntity || var1 instanceof ZombieEntity && ((ZombieEntity)var1).isVillager();
             if (var10 instanceof BlockItem) {
-                float var16 = 0.625F;
+                float var13 = 0.625F;
                 GlStateManager.translatef(0.0F, -0.25F, 0.0F);
                 GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
-                GlStateManager.scalef(var16, -var16, -var16);
-                if (var12) {
+                GlStateManager.scalef(var13, -var13, -var13);
+                if (var16) {
                     GlStateManager.translatef(0.0F, 0.1875F, 0.0F);
                 }
 
@@ -61,7 +61,7 @@ public class WornSkullLayer implements EntityRenderLayer {
             } else if (var10 == Items.SKULL) {
                 float var17 = 1.1875F;
                 GlStateManager.scalef(var17, -var17, -var17);
-                if (var12) {
+                if (var16) {
                     GlStateManager.translatef(0.0F, 0.0625F, 0.0F);
                 }
 

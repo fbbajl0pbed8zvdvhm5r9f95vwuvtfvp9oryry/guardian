@@ -80,6 +80,10 @@ public class SkullBlockEntity extends BlockEntity {
                 return var0;
             }
 
+            if (MinecraftServer.getInstance() == null) {
+                return var0;
+            }
+
             GameProfile var1 = MinecraftServer.getInstance().getGameProfileCache().get(var0.getName());
             if (var1 == null) {
                 return var0;

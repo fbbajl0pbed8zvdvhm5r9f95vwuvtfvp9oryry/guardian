@@ -169,8 +169,12 @@ public class FillCommand extends AbstractCommand {
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2) {
-        if (var2.length == 7) {
+    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
+        if (var2.length > 0 && var2.length <= 3) {
+            return suggestCoordinate(var2, 0, var3);
+        } else if (var2.length > 3 && var2.length <= 6) {
+            return suggestCoordinate(var2, 3, var3);
+        } else if (var2.length == 7) {
             return suggestMatching(var2, Block.REGISTRY.keySet());
         } else {
             return var2.length == 9 ? suggestMatching(var2, "replace", "destroy", "keep", "hollow", "outline") : null;

@@ -49,6 +49,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
+import net.minecraft.text.Formatting;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -365,8 +366,12 @@ public class ItemRenderer implements ResourceReloadListener {
 
     public void renderGuiItemDecorations(TextRenderer var1, ItemStack var2, int var3, int var4, String var5) {
         if (var2 != null) {
-            if (var2.size > 1 || var5 != null) {
+            if (var2.size != 1 || var5 != null) {
                 String var6 = var5 == null ? String.valueOf(var2.size) : var5;
+                if (var5 == null && var2.size < 1) {
+                    var6 = Formatting.RED + String.valueOf(var2.size);
+                }
+
                 GlStateManager.disableLighting();
                 GlStateManager.disableDepthTest();
                 GlStateManager.disableBlend();
@@ -775,7 +780,7 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Items.GOLDEN_APPLE, "golden_apple");
         this.registerModel(Items.GOLDEN_APPLE, 1, "golden_apple");
         this.registerModel(Items.SIGN, "sign");
-        this.registerModel(Items.WOODEN_DOOR, "wooden_door");
+        this.registerModel(Items.WOODEN_DOOR, "oak_door");
         this.registerModel(Items.SPRUCE_DOOR, "spruce_door");
         this.registerModel(Items.BIRCH_DOOR, "birch_door");
         this.registerModel(Items.JUNGLE_DOOR, "jungle_door");
@@ -878,7 +883,7 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Items.POISONOUS_POTATO, "poisonous_potato");
         this.registerModel(Items.EMPTY_MAP, "map");
         this.registerModel(Items.GOLDEN_CARROT, "golden_carrot");
-        this.registerModel(Items.SKULL, "skull_skeleton");
+        this.registerModel(Items.SKULL, 0, "skull_skeleton");
         this.registerModel(Items.SKULL, 1, "skull_wither");
         this.registerModel(Items.SKULL, 2, "skull_zombie");
         this.registerModel(Items.SKULL, 3, "skull_char");

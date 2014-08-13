@@ -7,6 +7,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.text.Text__Serializer;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 class CommandBlockMinecartEntity__99305685 extends CommandExecutor {
@@ -35,6 +36,11 @@ class CommandBlockMinecartEntity__99305685 extends CommandExecutor {
     @Override
     public BlockPos getCommandSourceBlockPos() {
         return new BlockPos(this.minecart.x, this.minecart.y + 0.5, this.minecart.z);
+    }
+
+    @Override
+    public Vec3d getCommandSourcePos() {
+        return new Vec3d(this.minecart.x, this.minecart.y, this.minecart.z);
     }
 
     @Override

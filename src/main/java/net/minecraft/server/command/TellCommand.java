@@ -11,6 +11,7 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.math.BlockPos;
 
 public class TellCommand extends AbstractCommand {
     @Override
@@ -54,7 +55,7 @@ public class TellCommand extends AbstractCommand {
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2) {
+    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
         return suggestMatching(var2, MinecraftServer.getInstance().getPlayerNames());
     }
 

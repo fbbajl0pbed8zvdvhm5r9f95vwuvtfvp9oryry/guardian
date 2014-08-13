@@ -109,8 +109,16 @@ public class TestForBlocksCommand extends AbstractCommand {
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2) {
-        return var2.length == 10 ? suggestMatching(var2, "masked", "all") : null;
+    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
+        if (var2.length > 0 && var2.length <= 3) {
+            return suggestCoordinate(var2, 0, var3);
+        } else if (var2.length > 3 && var2.length <= 6) {
+            return suggestCoordinate(var2, 3, var3);
+        } else if (var2.length > 6 && var2.length <= 9) {
+            return suggestCoordinate(var2, 6, var3);
+        } else {
+            return var2.length == 10 ? suggestMatching(var2, "masked", "all") : null;
+        }
     }
 }
 

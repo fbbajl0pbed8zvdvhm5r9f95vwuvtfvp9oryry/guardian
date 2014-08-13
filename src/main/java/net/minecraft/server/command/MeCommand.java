@@ -7,6 +7,7 @@ import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.math.BlockPos;
 
 public class MeCommand extends AbstractCommand {
     @Override
@@ -35,7 +36,7 @@ public class MeCommand extends AbstractCommand {
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2) {
+    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
         return suggestMatching(var2, MinecraftServer.getInstance().getPlayerNames());
     }
 }

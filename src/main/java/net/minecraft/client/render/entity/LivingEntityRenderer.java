@@ -401,7 +401,7 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
                 if (var1.isSneaking()) {
                     TextRenderer var13 = this.getTextRenderer();
                     GlStateManager.pushMatrix();
-                    GlStateManager.translatef((float)var2, (float)var4 + var1.height + 0.5F - (var1.isBaby() ? 1.0F : 0.0F), (float)var6);
+                    GlStateManager.translatef((float)var2, (float)var4 + var1.height + 0.5F - (var1.isBaby() ? var1.height / 2.0F : 0.0F), (float)var6);
                     GL11.glNormal3f(0.0F, 1.0F, 0.0F);
                     GlStateManager.rotatef(-this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
                     GlStateManager.rotatef(this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
@@ -430,7 +430,7 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
                     GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
                     GlStateManager.popMatrix();
                 } else {
-                    this.renderNameTag(var1, var2, var4 - (var1.isBaby() ? 1.0 : 0.0), var6, var11, 0.02666667F, var8);
+                    this.renderNameTag(var1, var2, var4 - (var1.isBaby() ? var1.height / 2.0F : 0.0), var6, var11, 0.02666667F, var8);
                 }
             }
         }

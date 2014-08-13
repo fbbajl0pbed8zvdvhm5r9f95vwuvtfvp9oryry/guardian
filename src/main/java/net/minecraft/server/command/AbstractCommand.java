@@ -43,7 +43,7 @@ public abstract class AbstractCommand implements Command {
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2) {
+    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
         return null;
     }
 
@@ -411,6 +411,27 @@ public abstract class AbstractCommand implements Command {
 
     public static String listArgs(Collection var0) {
         return listArgs(var0.toArray(new String[var0.size()]));
+    }
+
+    public static List suggestCoordinate(String[] var0, int var1, BlockPos var2) {
+        if (var2 == null) {
+            return null;
+        }
+
+        String var3;
+        if (var0.length - 1 == var1) {
+            var3 = Integer.toString(var2.getX());
+        } else if (var0.length - 1 == var1 + 1) {
+            var3 = Integer.toString(var2.getY());
+        } else {
+            if (var0.length - 1 != var1 + 2) {
+                return null;
+            }
+
+            var3 = Integer.toString(var2.getZ());
+        }
+
+        return Lists.newArrayList(var3);
     }
 
     public static boolean doesStringStartWith(String var0, String var1) {

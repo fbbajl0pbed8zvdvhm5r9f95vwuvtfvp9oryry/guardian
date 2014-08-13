@@ -10,6 +10,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.util.math.BlockPos;
 
 public class EntityDataCommand extends AbstractCommand {
     @Override
@@ -61,8 +62,8 @@ public class EntityDataCommand extends AbstractCommand {
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2) {
-        return suggestMatching(var2, MinecraftServer.getInstance().getPlayerNames());
+    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
+        return var2.length == 1 ? suggestMatching(var2, MinecraftServer.getInstance().getPlayerNames()) : null;
     }
 
     @Override

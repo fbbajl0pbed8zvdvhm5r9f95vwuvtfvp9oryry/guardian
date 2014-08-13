@@ -41,9 +41,6 @@ public abstract class BlockEntityRenderer {
         this.dispatcher = var1;
     }
 
-    public void setWorld(World var1) {
-    }
-
     public TextRenderer getTextRenderer() {
         return this.dispatcher.getTextRenderer();
     }

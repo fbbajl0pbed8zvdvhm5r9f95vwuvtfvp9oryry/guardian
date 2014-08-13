@@ -418,6 +418,10 @@ public class WorldData {
         return this.hardcore;
     }
 
+    public void setHardcore(boolean var1) {
+        this.hardcore = var1;
+    }
+
     public WorldGeneratorType getGeneratorType() {
         return this.generatorType;
     }

@@ -9,6 +9,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.entity.vehicle.MinecartEntity__Type;
@@ -19,6 +20,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Rotation;
 import net.minecraft.util.math.Vec3d;
@@ -312,7 +314,7 @@ public class ArmorStandEntity extends LivingEntity {
                 var14 = 3;
             } else if (var16 >= 0.4 && var16 < 0.4 + (var15 ? 1.0 : 0.8) && this.equipment[2] != null) {
                 var14 = 2;
-            } else if (var16 >= 1.6 && var16 < 1.6 + (var15 ? 0.8 : 0.4) && this.equipment[4] != null) {
+            } else if (var16 >= 1.6 && this.equipment[4] != null) {
                 var14 = 4;
             }
 
@@ -350,8 +352,17 @@ public class ArmorStandEntity extends LivingEntity {
             if (var3 != null || (this.getDisabledSlots & 1 << var2 + 16) == 0) {
                 int var4 = var1.inventory.selectedSlot;
                 ItemStack var5 = var1.inventory.getItem(var4);
-                this.setEquipment(var2, var5);
-                if (!var1.abilities.creativeMode || var3 != null && var3.getItem() != Item.byBlock(Blocks.AIR)) {
+                if (var1.abilities.creativeMode && (var3 == null || var3.getItem() == Item.byBlock(Blocks.AIR)) && var5 != null) {
+                    ItemStack var7 = var5.copy();
+                    var7.size = 1;
+                    this.setEquipment(var2, var7);
+                } else if (var5 != null && var5.size > 1) {
+                    ItemStack var6 = var5.copy();
+                    var6.size = 1;
+                    this.setEquipment(var2, var6);
+                    var5.size--;
+                } else {
+                    this.setEquipment(var2, var5);
                     var1.inventory.setItem(var4, var3);
                 }
             }
@@ -364,38 +375,94 @@ public class ArmorStandEntity extends LivingEntity {
             return false;
         }
 
+        if (DamageSource.OUT_OF_WORLD.equals(var1)) {
+            this.remove();
+            return false;
+        }
+
+        if (this.isInvulnerable(var1)) {
+            return false;
+        }
+
         if (var1.isExplosive()) {
             this.onBroken();
             this.remove();
             return false;
         }
 
-        boolean var3 = "arrow".equals(var1.getName());
-        if (var1.getAttacker() instanceof PlayerEntity && ("player".equals(var1.getName()) || var3)) {
-            if (var1.getSource() instanceof ArrowEntity) {
-                var1.getSource().remove();
-            }
-
-            if (!((PlayerEntity)var1.getAttacker()).abilities.canModifyWorld) {
-                return false;
-            }
-
-            if (var1.isCreativePlayer()) {
-                this.remove();
-                return false;
-            }
-
-            long var4 = this.world.getTime();
-            if (var4 - this.lastDamageTime > 5L && !var3) {
-                this.lastDamageTime = var4;
+        if (DamageSource.FIRE.equals(var1)) {
+            if (!this.isOnFire()) {
+                this.setOnFireFor(5);
             } else {
-                this.onBrokenByPlayer();
-                this.remove();
+                this.takeFireDamage(0.15F);
             }
 
             return false;
         } else {
+            if (DamageSource.ON_FIRE.equals(var1) && this.getHealth() > 0.5F) {
+                this.takeFireDamage(4.0F);
+                return false;
+            }
+
+            boolean var3 = "arrow".equals(var1.getName());
+            boolean var4 = "player".equals(var1.getName());
+            if (!var4 && !var3) {
+                return false;
+            }
+
+            if (var1.getSource() instanceof ArrowEntity) {
+                var1.getSource().remove();
+            }
+
+            if (var1.getAttacker() instanceof PlayerEntity && !((PlayerEntity)var1.getAttacker()).abilities.canModifyWorld) {
+                return false;
+            }
+
+            if (var1.isCreativePlayer()) {
+                this.addBreakingParticles();
+                this.remove();
+                return false;
+            }
+
+            long var5 = this.world.getTime();
+            if (var5 - this.lastDamageTime > 5L && !var3) {
+                this.lastDamageTime = var5;
+            } else {
+                this.onBrokenByPlayer();
+                this.addBreakingParticles();
+                this.remove();
+            }
+
             return false;
+        }
+    }
+
+    private void addBreakingParticles() {
+        if (this.world instanceof ServerWorld) {
+            ((ServerWorld)this.world)
+                .addParticle(
+                    ParticleType.BLOCK_DUST,
+                    this.x,
+                    this.y + this.height / 1.5,
+                    this.z,
+                    10,
+                    this.width / 4.0F,
+                    this.height / 4.0F,
+                    this.width / 4.0F,
+                    0.05,
+                    Block.serialize(Blocks.PLANKS.defaultState())
+                );
+        }
+    }
+
+    private void takeFireDamage(float var1) {
+        float var2 = this.getHealth();
+        var2 -= var1;
+        if (var2 <= 0.5F) {
+            this.onBroken();
+            this.remove();
+        } else {
+            this.setHealth(var2);
         }
     }
 
@@ -406,8 +473,8 @@ public class ArmorStandEntity extends LivingEntity {
 
     private void onBroken() {
         for (int var1 = 0; var1 < this.equipment.length; var1++) {
-            if (this.equipment[var1] != null) {
-                Block.dropItem(this.world, new BlockPos(this), this.equipment[var1]);
+            if (this.equipment[var1] != null && this.equipment[var1].size > 0) {
+                Block.dropItem(this.world, new BlockPos(this).up(), this.equipment[var1]);
             }
         }
     }

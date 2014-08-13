@@ -8,6 +8,7 @@ import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 @Environment(EnvType.SERVER)
@@ -50,6 +51,11 @@ public class Console implements CommandSource {
     @Override
     public BlockPos getCommandSourceBlockPos() {
         return new BlockPos(0, 0, 0);
+    }
+
+    @Override
+    public Vec3d getCommandSourcePos() {
+        return new Vec3d(0.0, 0.0, 0.0);
     }
 
     @Override

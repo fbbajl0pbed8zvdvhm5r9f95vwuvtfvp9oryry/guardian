@@ -38,8 +38,12 @@ public class SpawnPointCommand extends AbstractCommand {
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2) {
-        return var2.length != 1 && var2.length != 2 ? null : suggestMatching(var2, MinecraftServer.getInstance().getPlayerNames());
+    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
+        if (var2.length == 1) {
+            return suggestMatching(var2, MinecraftServer.getInstance().getPlayerNames());
+        } else {
+            return var2.length > 1 && var2.length <= 4 ? suggestCoordinate(var2, 1, var3) : null;
+        }
     }
 
     @Override

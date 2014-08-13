@@ -158,8 +158,12 @@ public class TestForBlockCommand extends AbstractCommand {
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2) {
-        return var2.length == 4 ? suggestMatching(var2, Block.REGISTRY.keySet()) : null;
+    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
+        if (var2.length > 0 && var2.length <= 3) {
+            return suggestCoordinate(var2, 0, var3);
+        } else {
+            return var2.length == 4 ? suggestMatching(var2, Block.REGISTRY.keySet()) : null;
+        }
     }
 }
 

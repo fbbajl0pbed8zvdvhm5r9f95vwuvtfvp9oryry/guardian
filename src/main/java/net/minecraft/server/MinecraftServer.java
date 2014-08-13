@@ -60,6 +60,7 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
@@ -383,7 +384,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                 this.nextTickTime = getTimeMillis();
                 long var1 = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus__Version("14w32d", 36));
+                this.status.setVersion(new ServerStatus__Version("14w33a", 37));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -455,7 +456,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
 
     @Environment(EnvType.CLIENT)
     protected void setInstance() {
-        instance = null;
+        instance = this;
     }
 
     private void setStatus(ServerStatus var1) {
@@ -735,7 +736,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     }
 
     public String getGameVersion() {
-        return "14w32d";
+        return "14w33a";
     }
 
     public int getPlayerCount() {
@@ -796,34 +797,34 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return var1;
     }
 
-    public List getCommandSuggestions(CommandSource var1, String var2) {
-        ArrayList var3 = Lists.newArrayList();
+    public List getCommandSuggestions(CommandSource var1, String var2, BlockPos var3) {
+        ArrayList var4 = Lists.newArrayList();
         if (var2.startsWith("/")) {
             var2 = var2.substring(1);
-            boolean var11 = !var2.contains(" ");
-            List var12 = this.commandHandler.getSuggestions(var1, var2);
-            if (var12 != null) {
-                for (String var14 : var12) {
-                    if (var11) {
-                        var3.add("/" + var14);
+            boolean var12 = !var2.contains(" ");
+            List var13 = this.commandHandler.getSuggestions(var1, var2, var3);
+            if (var13 != null) {
+                for (String var15 : var13) {
+                    if (var12) {
+                        var4.add("/" + var15);
                     } else {
-                        var3.add(var14);
+                        var4.add(var15);
                     }
                 }
             }
 
-            return var3;
+            return var4;
         } else {
-            String[] var4 = var2.split(" ", -1);
-            String var5 = var4[var4.length - 1];
+            String[] var5 = var2.split(" ", -1);
+            String var6 = var5[var5.length - 1];
 
-            for (String var9 : this.playerManager.getNames()) {
-                if (AbstractCommand.doesStringStartWith(var5, var9)) {
-                    var3.add(var9);
+            for (String var10 : this.playerManager.getNames()) {
+                if (AbstractCommand.doesStringStartWith(var6, var10)) {
+                    var4.add(var10);
                 }
             }
 
-            return var3;
+            return var4;
         }
     }
 
@@ -1127,6 +1128,11 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     @Environment(EnvType.CLIENT)
     public Snooper getSnooper() {
         return this.snooper;
+    }
+
+    @Override
+    public Vec3d getCommandSourcePos() {
+        return new Vec3d(0.0, 0.0, 0.0);
     }
 
     @Override

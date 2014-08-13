@@ -6,6 +6,7 @@ import net.minecraft.server.command.source.CommandResults__Type;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 class SignBlockEntity__24254726 implements CommandSource {
@@ -36,6 +37,11 @@ class SignBlockEntity__24254726 implements CommandSource {
     @Override
     public BlockPos getCommandSourceBlockPos() {
         return this.f_72237281.pos;
+    }
+
+    @Override
+    public Vec3d getCommandSourcePos() {
+        return new Vec3d(this.f_72237281.pos.getX() + 0.5, this.f_72237281.pos.getY() + 0.5, this.f_72237281.pos.getZ() + 0.5);
     }
 
     @Override

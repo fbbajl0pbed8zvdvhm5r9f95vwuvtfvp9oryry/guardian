@@ -168,7 +168,7 @@ public class WorldBorderCommand extends AbstractCommand {
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2) {
+    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
         if (var2.length == 1) {
             return suggestMatching(var2, "set", "center", "damage", "warning", "add", "get");
         } else if (var2.length == 2 && var2[0].equals("damage")) {

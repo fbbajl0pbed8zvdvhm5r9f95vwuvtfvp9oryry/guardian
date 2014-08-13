@@ -570,10 +570,7 @@ public abstract class World implements WorldView {
             if (this.isChunkLoaded(var2)) {
                 WorldChunk var4 = this.getChunk(var2);
                 var4.setLight(var1, var2, var3);
-
-                for (int var5 = 0; var5 < this.eventListeners.size(); var5++) {
-                    ((WorldEventListener)this.eventListeners.get(var5)).notifyLightChanged(var2);
-                }
+                this.notifyLightChanged(var2);
             }
         }
     }

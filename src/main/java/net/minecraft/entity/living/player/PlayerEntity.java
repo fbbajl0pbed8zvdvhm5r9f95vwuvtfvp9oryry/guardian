@@ -753,6 +753,10 @@ public abstract class PlayerEntity extends LivingEntity {
         this.hungerManager.writeNbt(var1);
         this.abilities.writeNbt(var1);
         var1.put("EnderItems", this.enderchest.toNbt());
+        ItemStack var2 = this.inventory.getSelectedItem();
+        if (var2 != null && var2.getItem() != null) {
+            var1.put("SelectedItem", var2.writeNbt(new NbtCompound()));
+        }
     }
 
     @Override
@@ -1399,10 +1403,9 @@ public abstract class PlayerEntity extends LivingEntity {
             this.incrementStat(Achievements.KILL_ENEMY);
         }
 
-        int var2 = Entities.getId(var1);
-        Entities__SpawnEggData var3 = (Entities__SpawnEggData)Entities.SPAWN_EGG_DATA.get(var2);
-        if (var3 != null) {
-            this.incrementStat(var3.killEntityStat);
+        Entities__SpawnEggData var2 = (Entities__SpawnEggData)Entities.SPAWN_EGG_DATA.get(Entities.getId(var1));
+        if (var2 != null) {
+            this.incrementStat(var2.killEntityStat);
         }
     }
 

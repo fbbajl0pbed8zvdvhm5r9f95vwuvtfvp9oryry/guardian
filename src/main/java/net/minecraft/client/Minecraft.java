@@ -481,7 +481,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 14w32d");
+        Display.setTitle("Minecraft 14w33a");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -568,15 +568,15 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     public void gameCrashed(CrashReport var1) {
         File var2 = new File(getInstance().gameDir, "crash-reports");
         File var3 = new File(var2, "crash-" + new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date()) + "-client.txt");
-        System.out.println(var1.build());
+        Bootstrap.sysout(var1.build());
         if (var1.getFile() != null) {
-            System.out.println("#@!@# Game crashed! Crash report saved to: #@!@# " + var1.getFile());
+            Bootstrap.sysout("#@!@# Game crashed! Crash report saved to: #@!@# " + var1.getFile());
             System.exit(-1);
         } else if (var1.writeToFile(var3)) {
-            System.out.println("#@!@# Game crashed! Crash report saved to: #@!@# " + var3.getAbsolutePath());
+            Bootstrap.sysout("#@!@# Game crashed! Crash report saved to: #@!@# " + var3.getAbsolutePath());
             System.exit(-1);
         } else {
-            System.out.println("#@?@# Game crashed! Crash report could not be saved. #@?@#");
+            Bootstrap.sysout("#@?@# Game crashed! Crash report could not be saved. #@?@#");
             System.exit(-2);
         }
     }
@@ -1690,7 +1690,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress var11 = this.server.getConnection().bindLocal();
         Connection var12 = Connection.connectLocal(var11);
         var12.setListener(new ClientLoginNetworkHandler(var12, this, null));
-        var12.send(new HandshakeC2SPacket(36, var11.toString(), 0, NetworkProtocol.LOGIN));
+        var12.send(new HandshakeC2SPacket(37, var11.toString(), 0, NetworkProtocol.LOGIN));
         var12.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = var12;
     }
@@ -1887,7 +1887,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                     var2 = Items.SPAWN_EGG;
                     var3 = Entities.getId(this.crosshairTarget.entity);
                     var4 = true;
-                    if (var3 <= 0 || !Entities.SPAWN_EGG_DATA.containsKey(var3)) {
+                    if (!Entities.SPAWN_EGG_DATA.containsKey(var3)) {
                         return;
                     }
                 }
@@ -2308,7 +2308,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         HashMap var0 = Maps.newHashMap();
         var0.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         var0.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        var0.put("X-Minecraft-Version", "14w32d");
+        var0.put("X-Minecraft-Version", "14w33a");
         return var0;
     }
 }

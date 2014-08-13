@@ -18,6 +18,7 @@ import net.minecraft.server.command.source.CommandResults__Type;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.math.BlockPos;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -118,24 +119,24 @@ public class CommandRegistry implements CommandHandler {
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String var2) {
-        String[] var3 = var2.split(" ", -1);
-        String var4 = var3[0];
-        if (var3.length == 1) {
-            ArrayList var8 = Lists.newArrayList();
+    public List getSuggestions(CommandSource var1, String var2, BlockPos var3) {
+        String[] var4 = var2.split(" ", -1);
+        String var5 = var4[0];
+        if (var4.length == 1) {
+            ArrayList var9 = Lists.newArrayList();
 
-            for (Entry var7 : this.commandsByName.entrySet()) {
-                if (AbstractCommand.doesStringStartWith(var4, (String)var7.getKey()) && ((Command)var7.getValue()).canUse(var1)) {
-                    var8.add(var7.getKey());
+            for (Entry var8 : this.commandsByName.entrySet()) {
+                if (AbstractCommand.doesStringStartWith(var5, (String)var8.getKey()) && ((Command)var8.getValue()).canUse(var1)) {
+                    var9.add(var8.getKey());
                 }
             }
 
-            return var8;
+            return var9;
         } else {
-            if (var3.length > 1) {
-                Command var5 = (Command)this.commandsByName.get(var4);
-                if (var5 != null && var5.canUse(var1)) {
-                    return var5.getSuggestions(var1, getCommandArgs(var3));
+            if (var4.length > 1) {
+                Command var6 = (Command)this.commandsByName.get(var5);
+                if (var6 != null && var6.canUse(var1)) {
+                    return var6.getSuggestions(var1, getCommandArgs(var4), var3);
                 }
             }
 

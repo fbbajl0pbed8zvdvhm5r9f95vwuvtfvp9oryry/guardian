@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 class CommandBlockBlockEntity__80984080 extends CommandExecutor {
@@ -16,6 +17,11 @@ class CommandBlockBlockEntity__80984080 extends CommandExecutor {
     @Override
     public BlockPos getCommandSourceBlockPos() {
         return this.f_66376764.pos;
+    }
+
+    @Override
+    public Vec3d getCommandSourcePos() {
+        return new Vec3d(this.f_66376764.pos.getX() + 0.5, this.f_66376764.pos.getY() + 0.5, this.f_66376764.pos.getZ() + 0.5);
     }
 
     @Override

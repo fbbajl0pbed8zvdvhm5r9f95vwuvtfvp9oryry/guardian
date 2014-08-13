@@ -87,7 +87,8 @@ public class RedstoneWireBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public int getColor(WorldView var1, BlockPos var2, int var3) {
-        return this.getColorForPower((Integer)var1.getBlockState(var2).get(POWER));
+        BlockState var4 = var1.getBlockState(var2);
+        return var4.getBlock() != this ? super.getColor(var1, var2, var3) : this.getColorForPower((Integer)var4.get(POWER));
     }
 
     @Override

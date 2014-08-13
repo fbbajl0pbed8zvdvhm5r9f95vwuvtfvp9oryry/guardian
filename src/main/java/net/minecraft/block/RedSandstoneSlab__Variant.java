@@ -8,16 +8,10 @@ public enum RedSandstoneSlab__Variant implements StringSerializable {
     private static final RedSandstoneSlab__Variant[] BY_ID = new RedSandstoneSlab__Variant[values().length];
     private final int id;
     private final String name;
-    private final String key;
 
     RedSandstoneSlab__Variant(int var3, String var4) {
-        this(var3, var4, var4);
-    }
-
-    RedSandstoneSlab__Variant(int var3, String var4, String var5) {
         this.id = var3;
         this.name = var4;
-        this.key = var5;
     }
 
     public int getId() {
@@ -43,7 +37,7 @@ public enum RedSandstoneSlab__Variant implements StringSerializable {
     }
 
     public String getKey() {
-        return this.key;
+        return this.name;
     }
 
     static {
