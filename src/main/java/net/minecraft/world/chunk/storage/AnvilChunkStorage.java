@@ -194,7 +194,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
                 NbtCompound var11 = new NbtCompound();
                 var11.putByte("Y", (byte)(var10.getOffsetY() >> 4 & 0xFF));
                 byte[] var12 = new byte[var10.getBlockStates().length];
-                ChunkNibbleStorage var13 = new ChunkNibbleStorage(var10.getBlockStates().length, 4);
+                ChunkNibbleStorage var13 = new ChunkNibbleStorage();
                 ChunkNibbleStorage var14 = null;
 
                 for (int var15 = 0; var15 < var10.getBlockStates().length; var15++) {
@@ -204,7 +204,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
                     int var19 = var15 >> 4 & 15;
                     if (var16 >> '\f' != 0) {
                         if (var14 == null) {
-                            var14 = new ChunkNibbleStorage(var10.getBlockStates().length, 4);
+                            var14 = new ChunkNibbleStorage();
                         }
 
                         var14.set(var17, var18, var19, var16 >> '\f');
@@ -295,8 +295,8 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             byte var12 = var11.getByte("Y");
             WorldChunkSection var13 = new WorldChunkSection(var12 << 4, var9);
             byte[] var14 = var11.getByteArray("Blocks");
-            ChunkNibbleStorage var15 = new ChunkNibbleStorage(var11.getByteArray("Data"), 4);
-            ChunkNibbleStorage var16 = var11.contains("Add", 7) ? new ChunkNibbleStorage(var11.getByteArray("Add"), 4) : null;
+            ChunkNibbleStorage var15 = new ChunkNibbleStorage(var11.getByteArray("Data"));
+            ChunkNibbleStorage var16 = var11.contains("Add", 7) ? new ChunkNibbleStorage(var11.getByteArray("Add")) : null;
             char[] var17 = new char[var14.length];
 
             for (int var18 = 0; var18 < var17.length; var18++) {
@@ -308,9 +308,9 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             }
 
             var13.setBlockStates(var17);
-            var13.setBlockLightStorage(new ChunkNibbleStorage(var11.getByteArray("BlockLight"), 4));
+            var13.setBlockLightStorage(new ChunkNibbleStorage(var11.getByteArray("BlockLight")));
             if (var9) {
-                var13.setSkyLightStorage(new ChunkNibbleStorage(var11.getByteArray("SkyLight"), 4));
+                var13.setSkyLightStorage(new ChunkNibbleStorage(var11.getByteArray("SkyLight")));
             }
 
             var13.validateBlockCounters();

@@ -5,8 +5,8 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class RealmsSharedConstants {
-    public static int NETWORK_PROTOCOL_VERSION = 37;
+    public static int NETWORK_PROTOCOL_VERSION = 38;
     public static int TICKS_PER_SECOND = 20;
-    public static String VERSION_STRING = "14w33a";
+    public static String VERSION_STRING = "14w33b";
 }
 

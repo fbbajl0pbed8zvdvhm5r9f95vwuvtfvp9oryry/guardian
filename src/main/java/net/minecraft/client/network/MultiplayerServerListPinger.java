@@ -36,7 +36,7 @@ public class MultiplayerServerListPinger {
         var3.setListener(new MultiplayerServerListPinger__3247465(this, var1, var3));
 
         try {
-            var3.send(new HandshakeC2SPacket(37, var2.getAddress(), var2.getPort(), NetworkProtocol.STATUS));
+            var3.send(new HandshakeC2SPacket(38, var2.getAddress(), var2.getPort(), NetworkProtocol.STATUS));
             var3.send(new ServerStatusC2SPacket());
         } catch (Throwable var5) {
             LOGGER.error(var5);

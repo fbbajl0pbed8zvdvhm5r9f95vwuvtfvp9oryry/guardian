@@ -62,176 +62,236 @@ public class TargetSelector {
         Matcher var3 = TARGET_SELECTOR_PATTERN.matcher(var1);
         if (var3.matches() && var0.canUseCommand(1, "@")) {
             Map var4 = parseArgs(var3.group(2));
-            String var5 = var3.group(1);
-            BlockPos var6 = parsePos(var4, var0.getCommandSourceBlockPos());
-            int var7 = parseInt(var4, "rm", -1);
-            int var8 = parseInt(var4, "r", -1);
-            int var9 = parseInt(var4, "dx", -1);
-            int var10 = parseInt(var4, "dy", -1);
-            int var11 = parseInt(var4, "dz", -1);
-            int var12 = parseInt(var4, "c", !var5.equals("a") && !var5.equals("e") ? 1 : 0);
-            int var13 = parseInt(var4, "m", WorldSettings__GameMode.NOT_SET.getId());
-            int var14 = parseInt(var4, "lm", -1);
-            int var15 = parseInt(var4, "l", -1);
-            Map var16 = parseScoreboardScores(var4);
-            String var17 = getArg(var4, "type");
-            String var18 = getArg(var4, "name");
-            String var19 = getArg(var4, "team");
-            boolean var20 = var18 != null && var18.startsWith("!");
-            boolean var21 = var19 != null && var19.startsWith("!");
-            boolean var22 = var17 != null && var17.startsWith("!");
-            if (var20) {
-                var18 = var18.substring(1);
-            }
-
-            if (var21) {
-                var19 = var19.substring(1);
-            }
-
-            if (var22) {
-                var17 = var17.substring(1);
-            }
-
-            String var23 = var18;
-            String var24 = var19;
-            String var25 = var17;
-            if (var17 != null && !Entities.isKey(var25)) {
-                TranslatableText var40 = new TranslatableText("commands.generic.entity.invalidType", var25);
-                var40.getStyle().setColor(Formatting.RED);
-                var0.sendMessage(var40);
+            if (!hasTypeArg(var0, var4)) {
                 return Collections.emptyList();
             }
 
-            ArrayList var26 = Lists.newArrayList();
-            if (hasPosArg(var4)) {
-                var26.add(var0.getCommandSourceWorld());
-            } else {
-                Collections.addAll(var26, MinecraftServer.getInstance().worlds);
-            }
+            String var5 = var3.group(1);
+            BlockPos var6 = parsePos(var4, var0.getCommandSourceBlockPos());
+            List var7 = getWorlds(var0, var4);
+            ArrayList var8 = Lists.newArrayList();
 
-            List var27 = Lists.newArrayList();
-
-            for (World var29 : var26) {
-                if (var29 != null) {
-                    ArrayList var30 = Lists.newArrayList();
-                    boolean var31 = !var5.equals("e");
-                    boolean var32 = var5.equals("r") && var17 != null;
-                    if ((var17 == null || !var5.equals("e")) && !var32) {
-                        if (var31) {
-                            var30.add(new TargetSelector__8122720());
-                        }
-                    } else {
-                        var30.add(new TargetSelector__8752770(var25, var22));
-                    }
-
-                    if (var14 > -1 || var15 > -1) {
-                        var30.add(new TargetSelector__2862430(var14, var15));
-                    }
-
-                    if (var13 != WorldSettings__GameMode.NOT_SET.getId()) {
-                        var30.add(new TargetSelector__9272309(var13));
-                    }
-
-                    if (var19 != null) {
-                        var30.add(new TargetSelector__8356814(var24, var21));
-                    }
-
-                    if (var16 != null && var16.size() > 0) {
-                        var30.add(new TargetSelector__0262898(var16));
-                    }
-
-                    if (var18 != null) {
-                        var30.add(new TargetSelector__6016944(var23, var20));
-                    }
-
-                    if (var6 != null && (var7 >= 0 || var8 >= 0)) {
-                        int var33 = var7 * var7;
-                        int var34 = var8 * var8;
-                        var30.add(new TargetSelector__3098759(var6, var7, var33, var8, var34));
-                    }
-
-                    if (var4.containsKey("rym") || var4.containsKey("ry")) {
-                        int var42 = wrapDegrees(parseInt(var4, "rym", 0));
-                        int var45 = wrapDegrees(parseInt(var4, "ry", 359));
-                        var30.add(new TargetSelector__1850345(var42, var45));
-                    }
-
-                    if (var4.containsKey("rxm") || var4.containsKey("rx")) {
-                        int var43 = wrapDegrees(parseInt(var4, "rxm", 0));
-                        int var46 = wrapDegrees(parseInt(var4, "rx", 359));
-                        var30.add(new TargetSelector__2897779(var43, var46));
-                    }
-
-                    Predicate var44 = Predicates.and(var30);
-                    Predicate var47 = Predicates.and(EntityFilter.ALIVE, var44);
-                    if (var6 != null) {
-                        int var35 = var29.players.size();
-                        int var36 = var29.entities.size();
-                        boolean var37 = var35 < var36 / 16;
-                        if (var9 >= 0 || var10 >= 0 || var11 >= 0) {
-                            Box var48 = new Box(var6.getX(), var6.getY(), var6.getZ(), var6.getX() + var9 + 1, var6.getY() + var10 + 1, var6.getZ() + var11 + 1);
-                            if (var31 && var37 && !var32) {
-                                TargetSelector__6485688 var39 = new TargetSelector__6485688(var48);
-                                var27.addAll(var29.getPlayers(var2, Predicates.and(var47, var39)));
-                            } else {
-                                var27.addAll(var29.getEntitiesOfType(var2, var48, var47));
-                            }
-                        } else if (var8 >= 0) {
-                            Box var38 = new Box(
-                                var6.getX() - var8,
-                                var6.getY() - var8,
-                                var6.getZ() - var8,
-                                var6.getX() + var8 + 1,
-                                var6.getY() + var8 + 1,
-                                var6.getZ() + var8 + 1
-                            );
-                            if (var31 && var37 && !var32) {
-                                var27.addAll(var29.getPlayers(var2, var47));
-                            } else {
-                                var27.addAll(var29.getEntitiesOfType(var2, var38, var47));
-                            }
-                        } else if (var5.equals("a")) {
-                            var27.addAll(var29.getPlayers(var2, var44));
-                        } else if (!var5.equals("p") && (!var5.equals("r") || var32)) {
-                            var27.addAll(var29.getEntities(var2, var47));
-                        } else {
-                            var27.addAll(var29.getPlayers(var2, var47));
-                        }
-                    } else if (var5.equals("a")) {
-                        var27.addAll(var29.getPlayers(var2, var44));
-                    } else if (!var5.equals("p") && (!var5.equals("r") || var32)) {
-                        var27.addAll(var29.getEntities(var2, var47));
-                    } else {
-                        var27.addAll(var29.getPlayers(var2, var47));
-                    }
+            for (World var10 : var7) {
+                if (var10 != null) {
+                    ArrayList var11 = Lists.newArrayList();
+                    addTypePredicates(var11, var4, var5);
+                    addXpPredicates(var11, var4);
+                    addGameModePredicates(var11, var4);
+                    addTeamPredicates(var11, var4);
+                    addScoreboardPredicates(var11, var4);
+                    addNamePredicates(var11, var4);
+                    addDistancePredicates(var11, var4, var6);
+                    addRotationPredicates(var11, var4);
+                    select(var8, var4, var2, var11, var5, var10, var6);
                 }
             }
 
-            if (!var5.equals("p") && !var5.equals("a") && !var5.equals("e")) {
-                if (var5.equals("r")) {
-                    Collections.shuffle(var27);
-                }
-            } else if (var6 != null) {
-                Collections.sort(var27, new TargetSelector__1522442(var6));
-            }
-
-            Entity var41 = var0.asEntity();
-            if (var41 != null && var2.isAssignableFrom(var41.getClass()) && var12 == 1 && var27.contains(var41) && !"r".equals(var5)) {
-                var27 = Lists.newArrayList(var41);
-            }
-
-            if (var12 != 0) {
-                if (var12 < 0) {
-                    Collections.reverse(var27);
-                }
-
-                var27 = var27.subList(0, Math.min(Math.abs(var12), var27.size()));
-            }
-
-            return var27;
+            return filterSelection(var8, var4, var0, var2, var5, var6);
         } else {
             return Collections.emptyList();
         }
+    }
+
+    private static List getWorlds(CommandSource var0, Map var1) {
+        ArrayList var2 = Lists.newArrayList();
+        if (hasPosArg(var1)) {
+            var2.add(var0.getCommandSourceWorld());
+        } else {
+            Collections.addAll(var2, MinecraftServer.getInstance().worlds);
+        }
+
+        return var2;
+    }
+
+    private static boolean hasTypeArg(CommandSource var0, Map var1) {
+        String var2 = getArg(var1, "type");
+        var2 = var2 != null && var2.startsWith("!") ? var2.substring(1) : var2;
+        if (var2 != null && !Entities.isKey(var2)) {
+            TranslatableText var3 = new TranslatableText("commands.generic.entity.invalidType", var2);
+            var3.getStyle().setColor(Formatting.RED);
+            var0.sendMessage(var3);
+            return false;
+        } else {
+            return true;
+        }
+    }
+
+    private static void addTypePredicates(List var0, Map var1, String var2) {
+        String var3 = getArg(var1, "type");
+        boolean var4 = var3 != null && var3.startsWith("!");
+        if (var4) {
+            var3 = var3.substring(1);
+        }
+
+        String var5 = var3;
+        boolean var6 = !var2.equals("e");
+        boolean var7 = var2.equals("r") && var3 != null;
+        if ((var3 == null || !var2.equals("e")) && !var7) {
+            if (var6) {
+                var0.add(new TargetSelector__8122720());
+            }
+        } else {
+            var0.add(new TargetSelector__8752770(var5, var4));
+        }
+    }
+
+    private static void addXpPredicates(List var0, Map var1) {
+        int var2 = parseInt(var1, "lm", -1);
+        int var3 = parseInt(var1, "l", -1);
+        if (var2 > -1 || var3 > -1) {
+            var0.add(new TargetSelector__2862430(var2, var3));
+        }
+    }
+
+    private static void addGameModePredicates(List var0, Map var1) {
+        int var2 = parseInt(var1, "m", WorldSettings__GameMode.NOT_SET.getId());
+        if (var2 != WorldSettings__GameMode.NOT_SET.getId()) {
+            var0.add(new TargetSelector__9272309(var2));
+        }
+    }
+
+    private static void addTeamPredicates(List var0, Map var1) {
+        String var2 = getArg(var1, "team");
+        boolean var3 = var2 != null && var2.startsWith("!");
+        if (var3) {
+            var2 = var2.substring(1);
+        }
+
+        String var4 = var2;
+        if (var2 != null) {
+            var0.add(new TargetSelector__8356814(var4, var3));
+        }
+    }
+
+    private static void addScoreboardPredicates(List var0, Map var1) {
+        Map var2 = parseScoreboardScores(var1);
+        if (var2 != null && var2.size() > 0) {
+            var0.add(new TargetSelector__0262898(var2));
+        }
+    }
+
+    private static void addNamePredicates(List var0, Map var1) {
+        String var2 = getArg(var1, "name");
+        boolean var3 = var2 != null && var2.startsWith("!");
+        if (var3) {
+            var2 = var2.substring(1);
+        }
+
+        String var4 = var2;
+        if (var2 != null) {
+            var0.add(new TargetSelector__6016944(var4, var3));
+        }
+    }
+
+    private static void addDistancePredicates(List var0, Map var1, BlockPos var2) {
+        int var3 = parseInt(var1, "rm", -1);
+        int var4 = parseInt(var1, "r", -1);
+        if (var2 != null && (var3 >= 0 || var4 >= 0)) {
+            int var5 = var3 * var3;
+            int var6 = var4 * var4;
+            var0.add(new TargetSelector__3098759(var2, var3, var5, var4, var6));
+        }
+    }
+
+    private static void addRotationPredicates(List var0, Map var1) {
+        if (var1.containsKey("rym") || var1.containsKey("ry")) {
+            int var2 = wrapDegrees(parseInt(var1, "rym", 0));
+            int var3 = wrapDegrees(parseInt(var1, "ry", 359));
+            var0.add(new TargetSelector__1850345(var2, var3));
+        }
+
+        if (var1.containsKey("rxm") || var1.containsKey("rx")) {
+            int var4 = wrapDegrees(parseInt(var1, "rxm", 0));
+            int var5 = wrapDegrees(parseInt(var1, "rx", 359));
+            var0.add(new TargetSelector__2897779(var4, var5));
+        }
+    }
+
+    private static void select(List var0, Map var1, Class var2, List var3, String var4, World var5, BlockPos var6) {
+        String var7 = getArg(var1, "type");
+        var7 = var7 != null && var7.startsWith("!") ? var7.substring(1) : var7;
+        boolean var8 = !var4.equals("e");
+        boolean var9 = var4.equals("r") && var7 != null;
+        int var10 = parseInt(var1, "dx", 0);
+        int var11 = parseInt(var1, "dy", 0);
+        int var12 = parseInt(var1, "dz", 0);
+        int var13 = parseInt(var1, "r", -1);
+        Predicate var14 = Predicates.and(var3);
+        Predicate var15 = Predicates.and(EntityFilter.ALIVE, var14);
+        if (var6 != null) {
+            int var16 = var5.players.size();
+            int var17 = var5.entities.size();
+            boolean var18 = var16 < var17 / 16;
+            if (var1.containsKey("dx") || var1.containsKey("dy") || var1.containsKey("dz")) {
+                Box var22 = getBox(var6, var10, var11, var12);
+                if (var8 && var18 && !var9) {
+                    TargetSelector__6485688 var20 = new TargetSelector__6485688(var22);
+                    var0.addAll(var5.getPlayers(var2, Predicates.and(var15, var20)));
+                } else {
+                    var0.addAll(var5.getEntitiesOfType(var2, var22, var15));
+                }
+            } else if (var13 >= 0) {
+                Box var19 = new Box(
+                    var6.getX() - var13, var6.getY() - var13, var6.getZ() - var13, var6.getX() + var13 + 1, var6.getY() + var13 + 1, var6.getZ() + var13 + 1
+                );
+                if (var8 && var18 && !var9) {
+                    var0.addAll(var5.getPlayers(var2, var15));
+                } else {
+                    var0.addAll(var5.getEntitiesOfType(var2, var19, var15));
+                }
+            } else if (var4.equals("a")) {
+                var0.addAll(var5.getPlayers(var2, var14));
+            } else if (!var4.equals("p") && (!var4.equals("r") || var9)) {
+                var0.addAll(var5.getEntities(var2, var15));
+            } else {
+                var0.addAll(var5.getPlayers(var2, var15));
+            }
+        } else if (var4.equals("a")) {
+            var0.addAll(var5.getPlayers(var2, var14));
+        } else if (!var4.equals("p") && (!var4.equals("r") || var9)) {
+            var0.addAll(var5.getEntities(var2, var15));
+        } else {
+            var0.addAll(var5.getPlayers(var2, var15));
+        }
+    }
+
+    private static List filterSelection(List var0, Map var1, CommandSource var2, Class var3, String var4, BlockPos var5) {
+        int var6 = parseInt(var1, "c", !var4.equals("a") && !var4.equals("e") ? 1 : 0);
+        if (!var4.equals("p") && !var4.equals("a") && !var4.equals("e")) {
+            if (var4.equals("r")) {
+                Collections.shuffle(var0);
+            }
+        } else if (var5 != null) {
+            Collections.sort(var0, new TargetSelector__1522442(var5));
+        }
+
+        Entity var7 = var2.asEntity();
+        if (var7 != null && var3.isAssignableFrom(var7.getClass()) && var6 == 1 && var0.contains(var7) && !"r".equals(var4)) {
+            var0 = Lists.newArrayList(var7);
+        }
+
+        if (var6 != 0) {
+            if (var6 < 0) {
+                Collections.reverse(var0);
+            }
+
+            var0 = var0.subList(0, Math.min(Math.abs(var6), var0.size()));
+        }
+
+        return var0;
+    }
+
+    private static Box getBox(BlockPos var0, int var1, int var2, int var3) {
+        boolean var4 = var1 < 0;
+        boolean var5 = var2 < 0;
+        boolean var6 = var3 < 0;
+        int var7 = var0.getX() + (var4 ? var1 : 0);
+        int var8 = var0.getY() + (var5 ? var2 : 0);
+        int var9 = var0.getZ() + (var6 ? var3 : 0);
+        int var10 = var0.getX() + (var4 ? 0 : var1) + 1;
+        int var11 = var0.getY() + (var5 ? 0 : var2) + 1;
+        int var12 = var0.getZ() + (var6 ? 0 : var3) + 1;
+        return new Box(var7, var8, var9, var10, var11, var12);
     }
 
     public static int wrapDegrees(int var0) {

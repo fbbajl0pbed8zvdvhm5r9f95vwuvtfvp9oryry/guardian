@@ -50,7 +50,7 @@ public class FishingBobberRenderer extends EntityRenderer {
         if (var1.thrower != null) {
             float var21 = var1.thrower.getAttackAnimationProgress(var9);
             float var22 = MathHelper.sin(MathHelper.sqrt(var21) * (float) Math.PI);
-            Vec3d var23 = new Vec3d(-0.4, 0.03, 0.4);
+            Vec3d var23 = new Vec3d(-0.36, 0.03, 0.35);
             var23 = var23.rotateX(-(var1.thrower.lastPitch + (var1.thrower.pitch - var1.thrower.lastPitch) * var9) * (float) Math.PI / 180.0F);
             var23 = var23.rotateY(-(var1.thrower.lastYaw + (var1.thrower.yaw - var1.thrower.lastYaw) * var9) * (float) Math.PI / 180.0F);
             var23 = var23.rotateY(var22 * 0.5F);
@@ -63,9 +63,12 @@ public class FishingBobberRenderer extends EntityRenderer {
                 float var32 = (var1.thrower.lastBodyYaw + (var1.thrower.bodyYaw - var1.thrower.lastBodyYaw) * var9) * (float) Math.PI / 180.0F;
                 double var33 = MathHelper.sin(var32);
                 double var35 = MathHelper.cos(var32);
-                var24 = var1.thrower.lastX + (var1.thrower.x - var1.thrower.lastX) * var9 - var35 * 0.35 - var33 * 0.85;
+                double var37 = 0.35;
+                double var39 = 0.8;
+                var24 = var1.thrower.lastX + (var1.thrower.x - var1.thrower.lastX) * var9 - var35 * 0.35 - var33 * 0.8;
                 var26 = var1.thrower.lastY + var30 + (var1.thrower.y - var1.thrower.lastY) * var9 - 0.45;
-                var28 = var1.thrower.lastZ + (var1.thrower.z - var1.thrower.lastZ) * var9 - var33 * 0.35 + var35 * 0.85;
+                var28 = var1.thrower.lastZ + (var1.thrower.z - var1.thrower.lastZ) * var9 - var33 * 0.35 + var35 * 0.8;
+                var30 = var1.thrower.isSneaking() ? -0.1875 : 0.0;
             }
 
             double var51 = var1.lastX + (var1.x - var1.lastX) * var9;

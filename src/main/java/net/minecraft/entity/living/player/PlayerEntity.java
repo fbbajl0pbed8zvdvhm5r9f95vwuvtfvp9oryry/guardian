@@ -609,24 +609,22 @@ public abstract class PlayerEntity extends LivingEntity {
             var6.setThrower(this.getName());
         }
 
-        float var7 = 0.1F;
         if (var2) {
-            float var8 = this.random.nextFloat() * 0.5F;
-            float var9 = this.random.nextFloat() * (float) Math.PI * 2.0F;
-            var6.velocityX = -MathHelper.sin(var9) * var8;
-            var6.velocityZ = MathHelper.cos(var9) * var8;
+            float var7 = this.random.nextFloat() * 0.5F;
+            float var8 = this.random.nextFloat() * (float) Math.PI * 2.0F;
+            var6.velocityX = -MathHelper.sin(var8) * var7;
+            var6.velocityZ = MathHelper.cos(var8) * var7;
             var6.velocityY = 0.2F;
         } else {
-            var7 = 0.3F;
-            var6.velocityX = -MathHelper.sin(this.yaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.pitch / 180.0F * (float) Math.PI) * var7;
-            var6.velocityZ = MathHelper.cos(this.yaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.pitch / 180.0F * (float) Math.PI) * var7;
-            var6.velocityY = -MathHelper.sin(this.pitch / 180.0F * (float) Math.PI) * var7 + 0.1F;
-            var7 = 0.02F;
-            float var13 = this.random.nextFloat() * (float) Math.PI * 2.0F;
-            var7 *= this.random.nextFloat();
-            var6.velocityX = var6.velocityX + Math.cos(var13) * var7;
+            float var9 = 0.3F;
+            var6.velocityX = -MathHelper.sin(this.yaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.pitch / 180.0F * (float) Math.PI) * var9;
+            var6.velocityZ = MathHelper.cos(this.yaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.pitch / 180.0F * (float) Math.PI) * var9;
+            var6.velocityY = -MathHelper.sin(this.pitch / 180.0F * (float) Math.PI) * var9 + 0.1F;
+            float var11 = this.random.nextFloat() * (float) Math.PI * 2.0F;
+            var9 = 0.02F * this.random.nextFloat();
+            var6.velocityX = var6.velocityX + Math.cos(var11) * var9;
             var6.velocityY = var6.velocityY + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F;
-            var6.velocityZ = var6.velocityZ + Math.sin(var13) * var7;
+            var6.velocityZ = var6.velocityZ + Math.sin(var11) * var9;
         }
 
         this.spawnItem(var6);
@@ -641,54 +639,49 @@ public abstract class PlayerEntity extends LivingEntity {
         this.world.addEntity(var1);
     }
 
-    public float getMiningSpeed(Block var1, boolean var2) {
-        float var3 = this.inventory.getMiningSpeed(var1);
-        if (var3 > 1.0F) {
-            int var4 = EnchantmentHelper.getEfficiencyLevel(this);
-            ItemStack var5 = this.inventory.getSelectedItem();
-            if (var4 > 0 && var5 != null) {
-                float var6 = var4 * var4 + 1;
-                if (var5.canMineBlock(var1)) {
-                    var3 += var6;
-                } else {
-                    var3 += var6 * 0.08F;
-                }
+    public float getMiningSpeed(Block var1) {
+        float var2 = this.inventory.getMiningSpeed(var1);
+        if (var2 > 1.0F) {
+            int var3 = EnchantmentHelper.getEfficiencyLevel(this);
+            ItemStack var4 = this.inventory.getSelectedItem();
+            if (var3 > 0 && var4 != null) {
+                var2 += var3 * var3 + 1;
             }
         }
 
         if (this.hasStatusEffect(StatusEffect.HASTE)) {
-            var3 *= 1.0F + (this.getEffectInstance(StatusEffect.HASTE).getAmplifier() + 1) * 0.2F;
+            var2 *= 1.0F + (this.getEffectInstance(StatusEffect.HASTE).getAmplifier() + 1) * 0.2F;
         }
 
         if (this.hasStatusEffect(StatusEffect.MINING_FATIGUE)) {
-            float var7 = 1.0F;
+            float var5 = 1.0F;
             switch (this.getEffectInstance(StatusEffect.MINING_FATIGUE).getAmplifier()) {
                 case 0:
-                    var7 = 0.3F;
+                    var5 = 0.3F;
                     break;
                 case 1:
-                    var7 = 0.09F;
+                    var5 = 0.09F;
                     break;
                 case 2:
-                    var7 = 0.0027F;
+                    var5 = 0.0027F;
                     break;
                 case 3:
                 default:
-                    var7 = 8.1E-4F;
+                    var5 = 8.1E-4F;
             }
 
-            var3 *= var7;
+            var2 *= var5;
         }
 
         if (this.isSubmergedIn(Material.WATER) && !EnchantmentHelper.getAquaAffinityLevel(this)) {
-            var3 /= 5.0F;
+            var2 /= 5.0F;
         }
 
         if (!this.onGround) {
-            var3 /= 5.0F;
+            var2 /= 5.0F;
         }
 
-        return var3;
+        return var2;
     }
 
     public boolean canMineBlock(Block var1) {

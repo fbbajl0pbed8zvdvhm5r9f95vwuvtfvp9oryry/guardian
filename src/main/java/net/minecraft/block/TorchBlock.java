@@ -68,7 +68,7 @@ public class TorchBlock extends Block {
     private boolean canAttach(World var1, BlockPos var2, Direction var3) {
         BlockPos var4 = var2.offset(var3.getOpposite());
         boolean var5 = var3.getAxis().isHorizontal();
-        return var5 && var1.isSolidBlockingCube(var4, true) || !var5 && this.canSitOnTop(var1, var4);
+        return var5 && var1.isSolidBlockingCube(var4, true) || var3.equals(Direction.UP) && this.canSitOnTop(var1, var4);
     }
 
     @Override
@@ -121,7 +121,7 @@ public class TorchBlock extends Block {
     }
 
     protected boolean canSurviveOrBreak(World var1, BlockPos var2, BlockState var3) {
-        if (this.canBePlaced(var1, var2)) {
+        if (var3.getBlock() == this && this.canAttach(var1, var2, (Direction)var3.get(FACING))) {
             return true;
         }
 

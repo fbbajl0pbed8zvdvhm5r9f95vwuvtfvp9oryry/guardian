@@ -63,9 +63,9 @@ public class RegionChunkConverter {
 
             if (!var6) {
                 byte[] var19 = new byte[4096];
-                ChunkNibbleStorage var21 = new ChunkNibbleStorage(var19.length, 4);
-                ChunkNibbleStorage var22 = new ChunkNibbleStorage(var19.length, 4);
-                ChunkNibbleStorage var23 = new ChunkNibbleStorage(var19.length, 4);
+                ChunkNibbleStorage var21 = new ChunkNibbleStorage();
+                ChunkNibbleStorage var22 = new ChunkNibbleStorage();
+                ChunkNibbleStorage var23 = new ChunkNibbleStorage();
 
                 for (int var24 = 0; var24 < 16; var24++) {
                     for (int var12 = 0; var12 < 16; var12++) {

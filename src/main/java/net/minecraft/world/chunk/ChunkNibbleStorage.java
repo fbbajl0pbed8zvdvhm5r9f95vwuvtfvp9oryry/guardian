@@ -2,37 +2,50 @@ package net.minecraft.world.chunk;
 
 public class ChunkNibbleStorage {
     private final byte[] data;
-    private final int zBitOffset;
-    private final int yBitOffset;
 
-    public ChunkNibbleStorage(int var1, int var2) {
-        this.data = new byte[var1 >> 1];
-        this.zBitOffset = var2;
-        this.yBitOffset = var2 + 4;
+    public ChunkNibbleStorage() {
+        this.data = new byte[2048];
     }
 
-    public ChunkNibbleStorage(byte[] var1, int var2) {
+    public ChunkNibbleStorage(byte[] var1) {
         this.data = var1;
-        this.zBitOffset = var2;
-        this.yBitOffset = var2 + 4;
+        if (var1.length != 2048) {
+            throw new IllegalArgumentException("ChunkNibbleArrays should be 2048 bytes not: " + var1.length);
+        }
     }
 
     public int get(int var1, int var2, int var3) {
-        int var4 = var2 << this.yBitOffset | var3 << this.zBitOffset | var1;
-        int var5 = var4 >> 1;
-        int var6 = var4 & 1;
-        return var6 == 0 ? this.data[var5] & 15 : this.data[var5] >> 4 & 15;
+        return this.get(this.getId(var1, var2, var3));
     }
 
     public void set(int var1, int var2, int var3, int var4) {
-        int var5 = var2 << this.yBitOffset | var3 << this.zBitOffset | var1;
-        int var6 = var5 >> 1;
-        int var7 = var5 & 1;
-        if (var7 == 0) {
-            this.data[var6] = (byte)(this.data[var6] & 240 | var4 & 15);
+        this.set(this.getId(var1, var2, var3), var4);
+    }
+
+    private int getId(int var1, int var2, int var3) {
+        return var2 << 8 | var3 << 4 | var1;
+    }
+
+    public int get(int var1) {
+        int var2 = this.getIndex(var1);
+        return this.isLower(var1) ? this.data[var2] & 15 : this.data[var2] >> 4 & 15;
+    }
+
+    public void set(int var1, int var2) {
+        int var3 = this.getIndex(var1);
+        if (this.isLower(var1)) {
+            this.data[var3] = (byte)(this.data[var3] & 240 | var2 & 15);
         } else {
-            this.data[var6] = (byte)(this.data[var6] & 15 | (var4 & 15) << 4);
+            this.data[var3] = (byte)(this.data[var3] & 15 | (var2 & 15) << 4);
         }
+    }
+
+    private boolean isLower(int var1) {
+        return (var1 & 1) == 0;
+    }
+
+    private int getIndex(int var1) {
+        return var1 >> 1;
     }
 
     public byte[] getData() {

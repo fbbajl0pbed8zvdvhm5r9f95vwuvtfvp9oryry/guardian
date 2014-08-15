@@ -71,6 +71,9 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
             if (!Arrays.equals(var1, this.hasPotion)) {
                 this.hasPotion = var1;
                 BlockState var2 = this.world.getBlockState(this.getPos());
+                if (!(var2.getBlock() instanceof BrewingStandBlock)) {
+                    return;
+                }
 
                 for (int var3 = 0; var3 < BrewingStandBlock.HAS_BOTTLE.length; var3++) {
                     var2 = var2.set(BrewingStandBlock.HAS_BOTTLE[var3], var1[var3]);
