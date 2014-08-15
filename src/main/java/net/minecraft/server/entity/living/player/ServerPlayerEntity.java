@@ -256,7 +256,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
             if (!var6.isEmpty()) {
                 if (var6.size() == 1) {
-                    this.networkHandler.sendPacket(new WorldChunkS2CPacket((WorldChunk)var6.get(0), true, 15));
+                    this.networkHandler.sendPacket(new WorldChunkS2CPacket((WorldChunk)var6.get(0), true, 65535));
                 } else {
                     this.networkHandler.sendPacket(new WorldChunksS2CPacket(var6));
                 }
