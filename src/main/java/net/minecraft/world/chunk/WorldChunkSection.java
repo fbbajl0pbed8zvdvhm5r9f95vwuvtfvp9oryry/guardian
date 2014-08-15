@@ -15,9 +15,9 @@ public class WorldChunkSection {
     public WorldChunkSection(int var1, boolean var2) {
         this.offsetY = var1;
         this.blockStates = new char[4096];
-        this.blockLight = new ChunkNibbleStorage(this.blockStates.length, 4);
+        this.blockLight = new ChunkNibbleStorage();
         if (var2) {
-            this.skyLight = new ChunkNibbleStorage(this.blockStates.length, 4);
+            this.skyLight = new ChunkNibbleStorage();
         }
     }
 

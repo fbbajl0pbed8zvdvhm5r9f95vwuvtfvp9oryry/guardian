@@ -290,10 +290,12 @@ public class FishingBobberEntity extends Entity {
                 double var36 = 0.0;
 
                 for (int var37 = 0; var37 < var35; var37++) {
-                    double var14 = this.getShape().minY + (this.getShape().maxY - this.getShape().minY) * (var37 + 0) / var35 - 0.125 + 0.125;
-                    double var16 = this.getShape().minY + (this.getShape().maxY - this.getShape().minY) * (var37 + 1) / var35 - 0.125 + 0.125;
-                    Box var18 = new Box(this.getShape().minX, var14, this.getShape().minZ, this.getShape().maxX, var16, this.getShape().maxZ);
-                    if (this.world.containsLiquid(var18, Material.WATER)) {
+                    Box var14 = this.getShape();
+                    double var15 = var14.maxY - var14.minY;
+                    double var17 = var14.minY + var15 * var37 / var35;
+                    double var19 = var14.minY + var15 * (var37 + 1) / var35;
+                    Box var21 = new Box(var14.minX, var17, var14.minZ, var14.maxX, var19, var14.maxZ);
+                    if (this.world.containsLiquid(var21, Material.WATER)) {
                         var36 += 1.0 / var35;
                     }
                 }
@@ -301,12 +303,12 @@ public class FishingBobberEntity extends Entity {
                 if (!this.world.isClient && var36 > 0.0) {
                     ServerWorld var38 = (ServerWorld)this.world;
                     int var40 = 1;
-                    BlockPos var15 = new BlockPos(this).up();
-                    if (this.random.nextFloat() < 0.25F && this.world.isRaining(var15)) {
+                    BlockPos var41 = new BlockPos(this).up();
+                    if (this.random.nextFloat() < 0.25F && this.world.isRaining(var41)) {
                         var40 = 2;
                     }
 
-                    if (this.random.nextFloat() < 0.5F && !this.world.hasSkyAccess(var15)) {
+                    if (this.random.nextFloat() < 0.5F && !this.world.hasSkyAccess(var41)) {
                         var40--;
                     }
 
@@ -321,30 +323,30 @@ public class FishingBobberEntity extends Entity {
                         if (this.fishTravelTimer <= 0) {
                             this.velocityY -= 0.2F;
                             this.playSound("random.splash", 0.25F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
-                            float var41 = MathHelper.floor(this.getShape().minY);
+                            float var16 = MathHelper.floor(this.getShape().minY);
                             var38.addParticle(
-                                ParticleType.WATER_BUBBLE, this.x, var41 + 1.0F, this.z, (int)(1.0F + this.width * 20.0F), this.width, 0.0, this.width, 0.2F
+                                ParticleType.WATER_BUBBLE, this.x, var16 + 1.0F, this.z, (int)(1.0F + this.width * 20.0F), this.width, 0.0, this.width, 0.2F
                             );
                             var38.addParticle(
-                                ParticleType.WATER_WAKE, this.x, var41 + 1.0F, this.z, (int)(1.0F + this.width * 20.0F), this.width, 0.0, this.width, 0.2F
+                                ParticleType.WATER_WAKE, this.x, var16 + 1.0F, this.z, (int)(1.0F + this.width * 20.0F), this.width, 0.0, this.width, 0.2F
                             );
                             this.selfHitTimer = MathHelper.nextInt(this.random, 10, 30);
                         } else {
                             this.fishAngle = (float)(this.fishAngle + this.random.nextGaussian() * 4.0);
                             float var42 = this.fishAngle * (float) (Math.PI / 180.0);
-                            float var17 = MathHelper.sin(var42);
-                            float var45 = MathHelper.cos(var42);
-                            double var19 = this.x + var17 * this.fishTravelTimer * 0.1F;
-                            double var21 = MathHelper.floor(this.getShape().minY) + 1.0F;
-                            double var23 = this.z + var45 * this.fishTravelTimer * 0.1F;
+                            float var44 = MathHelper.sin(var42);
+                            float var18 = MathHelper.cos(var42);
+                            double var47 = this.x + var44 * this.fishTravelTimer * 0.1F;
+                            double var49 = MathHelper.floor(this.getShape().minY) + 1.0F;
+                            double var23 = this.z + var18 * this.fishTravelTimer * 0.1F;
                             if (this.random.nextFloat() < 0.15F) {
-                                var38.addParticle(ParticleType.WATER_BUBBLE, var19, var21 - 0.1F, var23, 1, var17, 0.1, var45, 0.0);
+                                var38.addParticle(ParticleType.WATER_BUBBLE, var47, var49 - 0.1F, var23, 1, var44, 0.1, var18, 0.0);
                             }
 
-                            float var25 = var17 * 0.04F;
-                            float var26 = var45 * 0.04F;
-                            var38.addParticle(ParticleType.WATER_WAKE, var19, var21, var23, 0, var26, 0.01, -var25, 1.0);
-                            var38.addParticle(ParticleType.WATER_WAKE, var19, var21, var23, 0, -var26, 0.01, var25, 1.0);
+                            float var25 = var44 * 0.04F;
+                            float var26 = var18 * 0.04F;
+                            var38.addParticle(ParticleType.WATER_WAKE, var47, var49, var23, 0, var26, 0.01, -var25, 1.0);
+                            var38.addParticle(ParticleType.WATER_WAKE, var47, var49, var23, 0, -var26, 0.01, var25, 1.0);
                         }
                     } else if (this.catchTimer > 0) {
                         this.catchTimer -= var40;
@@ -358,12 +360,12 @@ public class FishingBobberEntity extends Entity {
                         }
 
                         if (this.random.nextFloat() < var43) {
-                            float var44 = MathHelper.nextFloat(this.random, 0.0F, 360.0F) * (float) (Math.PI / 180.0);
+                            float var45 = MathHelper.nextFloat(this.random, 0.0F, 360.0F) * (float) (Math.PI / 180.0);
                             float var46 = MathHelper.nextFloat(this.random, 25.0F, 60.0F);
-                            double var47 = this.x + MathHelper.sin(var44) * var46 * 0.1F;
-                            double var48 = MathHelper.floor(this.getShape().minY) + 1.0F;
-                            double var49 = this.z + MathHelper.cos(var44) * var46 * 0.1F;
-                            var38.addParticle(ParticleType.WATER_SPLASH, var47, var48, var49, 2 + this.random.nextInt(2), 0.1F, 0.0, 0.1F, 0.0);
+                            double var48 = this.x + MathHelper.sin(var45) * var46 * 0.1F;
+                            double var50 = MathHelper.floor(this.getShape().minY) + 1.0F;
+                            double var51 = this.z + MathHelper.cos(var45) * var46 * 0.1F;
+                            var38.addParticle(ParticleType.WATER_SPLASH, var48, var50, var51, 2 + this.random.nextInt(2), 0.1F, 0.0, 0.1F, 0.0);
                         }
 
                         if (this.catchTimer <= 0) {

@@ -370,7 +370,7 @@ public class Block {
         if (var4 < 0.0F) {
             return 0.0F;
         } else {
-            return !var1.canMineBlock(this) ? var1.getMiningSpeed(this, false) / var4 / 100.0F : var1.getMiningSpeed(this, true) / var4 / 30.0F;
+            return !var1.canMineBlock(this) ? var1.getMiningSpeed(this) / var4 / 100.0F : var1.getMiningSpeed(this) / var4 / 30.0F;
         }
     }
 

@@ -1,11 +1,12 @@
 package net.minecraft.network.packet.s2c.play;
 
+import com.google.common.collect.Lists;
+import java.util.ArrayList;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
-import net.minecraft.world.chunk.ChunkNibbleStorage;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.chunk.WorldChunkSection;
 
@@ -54,9 +55,9 @@ public class WorldChunkS2CPacket implements Packet {
     }
 
     protected static int findBufferSize(int var0, boolean var1, boolean var2) {
-        int var3 = var0 * 8192;
-        int var4 = var0 * 4096 / 2;
-        int var5 = var1 ? var0 * 4096 / 2 : 0;
+        int var3 = var0 * 2 * 16 * 16 * 16;
+        int var4 = var0 * 16 * 16 * 16 / 2;
+        int var5 = var1 ? var0 * 16 * 16 * 16 / 2 : 0;
         int var6 = var2 ? 256 : 0;
         return var3 + var4 + var5 + var6;
     }
@@ -64,52 +65,48 @@ public class WorldChunkS2CPacket implements Packet {
     public static WorldChunkS2CPacket__ChunkData writeChunkData(WorldChunk var0, boolean var1, boolean var2, int var3) {
         WorldChunkSection[] var4 = var0.getSections();
         WorldChunkS2CPacket__ChunkData var5 = new WorldChunkS2CPacket__ChunkData();
+        ArrayList var6 = Lists.newArrayList();
 
-        for (int var6 = 0; var6 < var4.length; var6++) {
-            if (var4[var6] != null && (!var1 || !var4[var6].isEmpty()) && (var3 & 1 << var6) != 0) {
-                var5.sections |= 1 << var6;
+        for (int var7 = 0; var7 < var4.length; var7++) {
+            WorldChunkSection var8 = var4[var7];
+            if (var8 != null && (!var1 || !var8.isEmpty()) && (var3 & 1 << var7) != 0) {
+                var5.sections |= 1 << var7;
+                var6.add(var8);
             }
         }
 
         var5.bytes = new byte[findBufferSize(Integer.bitCount(var5.sections), var2, var1)];
-        int var13 = 0;
+        int var15 = 0;
 
-        for (int var7 = 0; var7 < var4.length; var7++) {
-            if (var4[var7] != null && (!var1 || !var4[var7].isEmpty()) && (var3 & 1 << var7) != 0) {
-                char[] var8 = var4[var7].getBlockStates();
+        for (WorldChunkSection var9 : var6) {
+            char[] var10 = var9.getBlockStates();
 
-                for (char var12 : var8) {
-                    var5.bytes[var13++] = (byte)(var12 & 0xFF);
-                    var5.bytes[var13++] = (byte)(var12 >> '\b' & 0xFF);
-                }
+            for (char var14 : var10) {
+                var5.bytes[var15++] = (byte)(var14 & 0xFF);
+                var5.bytes[var15++] = (byte)(var14 >> '\b' & 0xFF);
             }
         }
 
-        for (int var16 = 0; var16 < var4.length; var16++) {
-            if (var4[var16] != null && (!var1 || !var4[var16].isEmpty()) && (var3 & 1 << var16) != 0) {
-                ChunkNibbleStorage var19 = var4[var16].getBlockLightStorage();
-                System.arraycopy(var19.getData(), 0, var5.bytes, var13, var19.getData().length);
-                var13 += var19.getData().length;
-            }
+        for (WorldChunkSection var20 : var6) {
+            var15 = arrayCopy(var20.getBlockLightStorage().getData(), var5.bytes, var15);
         }
 
         if (var2) {
-            for (int var17 = 0; var17 < var4.length; var17++) {
-                if (var4[var17] != null && (!var1 || !var4[var17].isEmpty()) && (var3 & 1 << var17) != 0) {
-                    ChunkNibbleStorage var20 = var4[var17].getSkyLightStorage();
-                    System.arraycopy(var20.getData(), 0, var5.bytes, var13, var20.getData().length);
-                    var13 += var20.getData().length;
-                }
+            for (WorldChunkSection var21 : var6) {
+                var15 = arrayCopy(var21.getSkyLightStorage().getData(), var5.bytes, var15);
             }
         }
 
         if (var1) {
-            byte[] var18 = var0.getBiomes();
-            System.arraycopy(var18, 0, var5.bytes, var13, var18.length);
-            var13 += var18.length;
+            arrayCopy(var0.getBiomes(), var5.bytes, var15);
         }
 
         return var5;
+    }
+
+    private static int arrayCopy(byte[] var0, byte[] var1, int var2) {
+        System.arraycopy(var0, 0, var1, var2, var0.length);
+        return var2 + var0.length;
     }
 
     @Environment(EnvType.CLIENT)

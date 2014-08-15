@@ -37,31 +37,21 @@ public class ItemInHandLayer implements EntityRenderLayer {
 
             ((HumanoidModel)this.parent.getModel()).translateRightArm(0.0625F);
             GlStateManager.translatef(-0.0625F, 0.4375F, 0.0625F);
-            Object var15 = null;
-            boolean var11 = false;
-            if (var1 instanceof PlayerEntity) {
-                PlayerEntity var12 = (PlayerEntity)var1;
-                if (var12.fishingBobber != null) {
-                    var9 = new ItemStack(Items.STICK);
-                }
-
-                if (var12.getItemUseTimer() > 0) {
-                    var15 = var9.getUseAction();
-                    var11 = true;
-                }
+            if (var1 instanceof PlayerEntity && ((PlayerEntity)var1).fishingBobber != null) {
+                var9 = new ItemStack(Items.FISHING_ROD, 0);
             }
 
-            Item var18 = var9.getItem();
-            Minecraft var13 = Minecraft.getInstance();
-            if (var18 instanceof BlockItem && Block.byItem(var18).getRenderType() == 2) {
+            Item var13 = var9.getItem();
+            Minecraft var11 = Minecraft.getInstance();
+            if (var13 instanceof BlockItem && Block.byItem(var13).getRenderType() == 2) {
                 GlStateManager.translatef(0.0F, 0.1875F, -0.3125F);
                 GlStateManager.rotatef(20.0F, 1.0F, 0.0F, 0.0F);
                 GlStateManager.rotatef(45.0F, 0.0F, 1.0F, 0.0F);
-                float var14 = 0.375F;
-                GlStateManager.scalef(-var14, -var14, var14);
+                float var12 = 0.375F;
+                GlStateManager.scalef(-var12, -var12, var12);
             }
 
-            var13.getItemInHandRenderer().render(var1, var9, ModelTransformations__Type.THIRD_PERSON);
+            var11.getItemInHandRenderer().render(var1, var9, ModelTransformations__Type.THIRD_PERSON);
             GlStateManager.popMatrix();
         }
     }

@@ -301,7 +301,7 @@ public class Item {
 
     public static void init() {
         register(Blocks.STONE, new VariantBlockItem(Blocks.STONE, Blocks.STONE, new Item__29070181()).setKey("stone"));
-        register(Blocks.GRASS, new PlantBlockItem(Blocks.GRASS, true));
+        register(Blocks.GRASS, new PlantBlockItem(Blocks.GRASS, false));
         register(Blocks.DIRT, new VariantBlockItem(Blocks.DIRT, Blocks.DIRT, new Item__05372643()).setKey("dirt"));
         register(Blocks.COBBLESTONE);
         register(Blocks.PLANKS, new VariantBlockItem(Blocks.PLANKS, Blocks.PLANKS, new Item__72718955()).setKey("wood"));
