@@ -52,7 +52,7 @@ public class ArmorStandItem extends Item {
             var20.setPositionAndAngles(var13 + 0.5, var15, var17 + 0.5, var21, 0.0F);
             this.pickRotation(var20, var3.random);
             NbtCompound var22 = var1.getNbt();
-            if (var22.contains("EntityTag", 10)) {
+            if (var22 != null && var22.contains("EntityTag", 10)) {
                 NbtCompound var23 = new NbtCompound();
                 var20.writeNbtIfNotMount(var23);
                 var23.merge(var22.getCompound("EntityTag"));

@@ -317,7 +317,7 @@ public final class ItemStack {
     }
 
     public boolean matchesItem(ItemStack var1) {
-        return this.item == var1.item && this.metadata == var1.metadata;
+        return var1 != null && this.item == var1.item && this.metadata == var1.metadata;
     }
 
     public String getTranslationKey() {
