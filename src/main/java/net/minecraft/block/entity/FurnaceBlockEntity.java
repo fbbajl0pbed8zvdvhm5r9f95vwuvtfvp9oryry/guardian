@@ -81,12 +81,13 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
 
     @Override
     public void setItem(int var1, ItemStack var2) {
+        boolean var3 = var2 != null && var2.matchesItem(this.inventory[var1]) && ItemStack.matchesNbt(var2, this.inventory[var1]);
         this.inventory[var1] = var2;
         if (var2 != null && var2.size > this.getMaxStackSize()) {
             var2.size = this.getMaxStackSize();
         }
 
-        if (var1 == 0) {
+        if (var1 == 0 && !var3) {
             this.totalCookTime = this.getTotalCookTime(var2);
             this.cookTime = 0;
             this.markDirty();

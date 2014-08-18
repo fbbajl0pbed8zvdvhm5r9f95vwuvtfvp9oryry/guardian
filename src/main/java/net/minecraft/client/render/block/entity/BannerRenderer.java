@@ -61,6 +61,7 @@ public class BannerRenderer extends BlockEntityRenderer {
         BlockPos var20 = var1.getPos();
         float var21 = var20.getX() * 7 + var20.getY() * 9 + var20.getZ() * 13 + (float)var13 + var8;
         this.model.flag.rotationX = (-0.0125F + 0.01F * MathHelper.cos(var21 * (float) Math.PI * 0.02F)) * (float) Math.PI;
+        GlStateManager.enableRescaleNormal();
         Identifier var18 = this.getTexture(var1);
         if (var18 != null) {
             this.bindTexture(var18);

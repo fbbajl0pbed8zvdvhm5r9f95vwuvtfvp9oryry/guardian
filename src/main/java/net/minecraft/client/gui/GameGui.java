@@ -87,7 +87,7 @@ public class GameGui extends GuiElement {
         this.spectatorGui = new SpectatorGui(var1);
         this.chat = new ChatGui(var1);
         this.streamOverlay = new StreamOverlay(var1);
-        this.playerTabOverlay = new PlayerTabOverlay(var1);
+        this.playerTabOverlay = new PlayerTabOverlay(var1, this);
         this.resetTitleTimes();
     }
 
@@ -272,8 +272,11 @@ public class GameGui extends GuiElement {
         this.minecraft.profiler.pop();
         GlStateManager.popMatrix();
         var24 = var15.getDisplayObjective(0);
-        if (this.minecraft.options.playerListKey.isPressed()
-            && (!this.minecraft.isIntegratedServerRunning() || this.minecraft.player.networkHandler.getOnlinePlayers().size() > 1 || var24 != null)) {
+        if (!this.minecraft.options.playerListKey.isPressed()
+            || this.minecraft.isIntegratedServerRunning() && this.minecraft.player.networkHandler.getOnlinePlayers().size() <= 1 && var24 == null) {
+            this.playerTabOverlay.setVisible(false);
+        } else {
+            this.playerTabOverlay.setVisible(true);
             this.playerTabOverlay.render(var3, var15, var24);
         }
 

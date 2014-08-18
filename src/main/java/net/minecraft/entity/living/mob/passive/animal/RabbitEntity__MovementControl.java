@@ -14,8 +14,6 @@ class RabbitEntity__MovementControl extends MovementControl {
     public void tick() {
         if (this.rabbit.onGround && !this.rabbit.isJumping()) {
             this.rabbit.setSpeed(0.0);
-        } else {
-            this.rabbit.setSpeed(1.5);
         }
 
         super.tick();

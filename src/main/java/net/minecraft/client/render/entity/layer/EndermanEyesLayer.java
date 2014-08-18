@@ -36,6 +36,7 @@ public class EndermanEyesLayer implements EntityRenderLayer {
         GlStateManager.enableLighting();
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.parent.getModel().render(var1, var2, var3, var5, var6, var7, var8);
+        this.parent.setLightColor(var1, var4);
         GlStateManager.disableBlend();
         GlStateManager.enableAlphaTest();
     }

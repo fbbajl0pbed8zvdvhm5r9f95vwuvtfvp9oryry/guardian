@@ -20,11 +20,9 @@ public class MobEntityPlayerTargetGoal extends Goal {
     private final Predicate targetFilter;
     private final ActiveTargetGoal__EntityDistanceComparator comparator;
     private LivingEntity target;
-    private Class type;
 
     public MobEntityPlayerTargetGoal(MobEntity var1) {
         this.mob = var1;
-        this.type = this.type;
         if (var1 instanceof PathFinderMobEntity) {
             LOGGER.warn("Use NearestAttackableTargetGoal.class for PathfinerMob mobs!");
         }
@@ -59,7 +57,7 @@ public class MobEntityPlayerTargetGoal extends Goal {
 
         AbstractTeam var2 = this.mob.getScoreboardTeam();
         AbstractTeam var3 = var1.getScoreboardTeam();
-        if (var2 != null && var3 == var2 && !var2.allowFriendlyFire()) {
+        if (var2 != null && var3 == var2) {
             return false;
         }
 

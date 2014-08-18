@@ -303,28 +303,7 @@ public abstract class Entity implements CommandSource {
             this.world.profiler.pop();
         }
 
-        if (this.isSprinting() && !this.isInWater()) {
-            int var7 = MathHelper.floor(this.x);
-            int var8 = MathHelper.floor(this.y - 0.2F);
-            int var9 = MathHelper.floor(this.z);
-            BlockPos var4 = new BlockPos(var7, var8, var9);
-            BlockState var5 = this.world.getBlockState(var4);
-            Block var6 = var5.getBlock();
-            if (var6.getRenderType() != -1) {
-                this.world
-                    .addParticle(
-                        ParticleType.BLOCK_CRACK,
-                        this.x + (this.random.nextFloat() - 0.5) * this.width,
-                        this.getShape().minY + 0.1,
-                        this.z + (this.random.nextFloat() - 0.5) * this.width,
-                        -this.velocityX * 4.0,
-                        1.5,
-                        -this.velocityZ * 4.0,
-                        Block.serialize(var5)
-                    );
-            }
-        }
-
+        this.tickSprintingEffect();
         this.checkWaterCollisions();
         if (this.world.isClient) {
             this.onFireTimer = 0;
@@ -815,6 +794,34 @@ public abstract class Entity implements CommandSource {
             float var7 = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
             float var8 = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
             this.world.addParticle(ParticleType.WATER_SPLASH, this.x + var7, var2 + 1.0F, this.z + var8, this.velocityX, this.velocityY, this.velocityZ);
+        }
+    }
+
+    public void tickSprintingEffect() {
+        if (this.isSprinting() && !this.isInWater()) {
+            this.doSprintingEffect();
+        }
+    }
+
+    protected void doSprintingEffect() {
+        int var1 = MathHelper.floor(this.x);
+        int var2 = MathHelper.floor(this.y - 0.2F);
+        int var3 = MathHelper.floor(this.z);
+        BlockPos var4 = new BlockPos(var1, var2, var3);
+        BlockState var5 = this.world.getBlockState(var4);
+        Block var6 = var5.getBlock();
+        if (var6.getRenderType() != -1) {
+            this.world
+                .addParticle(
+                    ParticleType.BLOCK_CRACK,
+                    this.x + (this.random.nextFloat() - 0.5) * this.width,
+                    this.getShape().minY + 0.1,
+                    this.z + (this.random.nextFloat() - 0.5) * this.width,
+                    -this.velocityX * 4.0,
+                    1.5,
+                    -this.velocityZ * 4.0,
+                    Block.serialize(var5)
+                );
         }
     }
 

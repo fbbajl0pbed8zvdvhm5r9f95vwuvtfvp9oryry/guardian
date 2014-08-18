@@ -14,11 +14,6 @@ class RabbitEntity__FleeEntityGoal extends FleeEntityGoal {
     @Override
     public void tick() {
         super.tick();
-        if (this.mob.squaredDistanceTo(this.target) < 49.0) {
-            this.rabbit.setAction(RabbitEntity__Action.SPRINT);
-        } else {
-            this.rabbit.setAction(RabbitEntity__Action.HOP);
-        }
     }
 }
 

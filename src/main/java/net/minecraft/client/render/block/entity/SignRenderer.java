@@ -60,6 +60,7 @@ public class SignRenderer extends BlockEntityRenderer {
             this.bindTexture(BACKGROUND_LOCATION);
         }
 
+        GlStateManager.enableRescaleNormal();
         GlStateManager.pushMatrix();
         GlStateManager.scalef(var11, -var11, -var11);
         this.model.render();

@@ -28,7 +28,6 @@ import net.minecraft.entity.living.mob.monster.SkeletonEntity;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
-import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.entity.projectile.ArrowEntity;
@@ -67,7 +66,7 @@ public class WolfEntity extends TameableEntity {
         this.targetSelector.addGoal(1, new AttackWithOwnerGoal(this));
         this.targetSelector.addGoal(2, new OwnerHurtGoal(this));
         this.targetSelector.addGoal(3, new RevengeGoal(this, true));
-        this.targetSelector.addGoal(4, new UntamedActiveTargetGoal(this, SheepEntity.class, false));
+        this.targetSelector.addGoal(4, new UntamedActiveTargetGoal(this, AnimalEntity.class, false, new WolfEntity__6033763(this)));
         this.targetSelector.addGoal(5, new ActiveTargetGoal(this, SkeletonEntity.class, false));
         this.setTamed(false);
     }

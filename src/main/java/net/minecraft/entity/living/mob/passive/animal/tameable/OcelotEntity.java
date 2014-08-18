@@ -50,7 +50,7 @@ public class OcelotEntity extends TameableEntity {
         this.goalSelector.addGoal(9, new AnimalBreedGoal(this, 0.8));
         this.goalSelector.addGoal(10, new WanderAroundGoal(this, 0.8));
         this.goalSelector.addGoal(11, new LookAtEntityGoal(this, PlayerEntity.class, 10.0F));
-        this.targetSelector.addGoal(1, new UntamedActiveTargetGoal(this, ChickenEntity.class, false));
+        this.targetSelector.addGoal(1, new UntamedActiveTargetGoal(this, ChickenEntity.class, false, null));
     }
 
     @Override

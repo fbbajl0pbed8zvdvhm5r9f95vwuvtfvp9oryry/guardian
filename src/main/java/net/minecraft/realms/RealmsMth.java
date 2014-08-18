@@ -4,6 +4,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.math.MathHelper;
+import org.apache.commons.lang3.StringUtils;
 
 @Environment(EnvType.CLIENT)
 public class RealmsMth {
@@ -44,7 +45,7 @@ public class RealmsMth {
     }
 
     public static boolean isEmpty(String var0) {
-        return MathHelper.isEmpty(var0);
+        return StringUtils.isEmpty(var0);
     }
 
     public static long lfloor(double var0) {

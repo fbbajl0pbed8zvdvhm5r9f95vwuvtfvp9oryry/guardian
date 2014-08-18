@@ -1241,10 +1241,10 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
         super.render(var1, var2, var3);
         if (this.queuedButtonId != 0) {
             fill(0, 0, this.width, this.height, Integer.MIN_VALUE);
-            this.drawHorizontalLine(this.width / 2 - 91, this.width / 2 + 91, 99, -2039584);
-            this.drawHorizontalLine(this.width / 2 - 91, this.width / 2 + 91, 186, -6250336);
-            this.drawVerticalLine(this.width / 2 - 91, 99, 186, -2039584);
-            this.drawVerticalLine(this.width / 2 + 91, 99, 186, -6250336);
+            this.drawHorizontalLine(this.width / 2 - 91, this.width / 2 + 90, 99, -2039584);
+            this.drawHorizontalLine(this.width / 2 - 91, this.width / 2 + 90, 185, -6250336);
+            this.drawVerticalLine(this.width / 2 - 91, 99, 185, -2039584);
+            this.drawVerticalLine(this.width / 2 + 90, 99, 185, -6250336);
             float var4 = 85.0F;
             float var5 = 180.0F;
             GlStateManager.disableLighting();

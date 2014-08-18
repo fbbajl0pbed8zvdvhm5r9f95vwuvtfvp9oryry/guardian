@@ -12,13 +12,13 @@ import net.minecraft.client.gui.screen.FatalErrorScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings__GameMode;
 import net.minecraft.world.storage.WorldSaveInfo;
 import net.minecraft.world.storage.WorldStorage;
 import net.minecraft.world.storage.WorldStorageSource;
 import net.minecraft.world.storage.exception.WorldStorageException;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -87,7 +87,7 @@ public class SelectWorldScreen extends Screen implements ConfirmationListener {
 
     protected String getWorldName(int var1) {
         String var2 = ((WorldSaveInfo)this.saves.get(var1)).getName();
-        if (var2 == null || MathHelper.isEmpty(var2)) {
+        if (StringUtils.isEmpty(var2)) {
             var2 = I18n.translate("selectWorld.world") + " " + (var1 + 1);
         }
 

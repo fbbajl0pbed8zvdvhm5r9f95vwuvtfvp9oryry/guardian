@@ -445,6 +445,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
     protected void resetDirtyChunks() {
         this.dirtyChunks.clear();
+        this.chunkRenderDispatcher.runTasks();
     }
 
     public void onResolutionChanged(int var1, int var2) {
@@ -723,6 +724,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                         WorldRenderer__RenderChunkInfo var33 = new WorldRenderer__RenderChunkInfo(this, var32, var31, var38.step + 1, null);
                         var33.culling.addAll(var38.culling);
                         var33.culling.add(var31);
+                        var33.distanceToCamera = var32.getOrigin().squaredDistanceTo(var20.getOrigin());
                         var22.add(var33);
                     }
                 }
@@ -742,7 +744,14 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             RenderChunk var42 = var39.chunk;
             if (var42.isDirty() || var42.isPending() || var35.contains(var42)) {
                 this.viewChanged = true;
-                this.dirtyChunks.add(var42);
+                if (var39.distanceToCamera < 867.0) {
+                    this.minecraft.profiler.push("build near");
+                    this.chunkRenderDispatcher.rebuildSync(var42);
+                    var42.setDirty(false);
+                    this.minecraft.profiler.pop();
+                } else {
+                    this.dirtyChunks.add(var42);
+                }
             }
         }
 

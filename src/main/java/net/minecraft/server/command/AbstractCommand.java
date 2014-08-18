@@ -7,6 +7,7 @@ import com.google.common.primitives.Doubles;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.block.Block;
@@ -34,7 +35,7 @@ public abstract class AbstractCommand implements Command {
 
     @Override
     public List getAliases() {
-        return null;
+        return Collections.emptyList();
     }
 
     @Override
@@ -195,14 +196,7 @@ public abstract class AbstractCommand implements Command {
     }
 
     public static List parseEntities(CommandSource var0, String var1) {
-        List var2;
-        if (TargetSelector.isValid(var1)) {
-            var2 = TargetSelector.select(var0, var1, Entity.class);
-        } else {
-            var2 = Lists.newArrayList(parseEntity(var0, var1));
-        }
-
-        return var2;
+        return TargetSelector.isValid(var1) ? TargetSelector.select(var0, var1, Entity.class) : Lists.newArrayList(parseEntity(var0, var1));
     }
 
     public static String parsePlayerName(CommandSource var0, String var1) {
@@ -248,10 +242,12 @@ public abstract class AbstractCommand implements Command {
             Text var6 = new LiteralText(var1[var5]);
             if (var3) {
                 Text var7 = TargetSelector.getSelectionAsText(var0, var1[var5]);
-                if (var7 != null) {
+                if (var7 == null) {
+                    if (TargetSelector.isValid(var1[var5])) {
+                        throw new PlayerNotFoundException();
+                    }
+                } else {
                     var6 = var7;
-                } else if (TargetSelector.isValid(var1[var5])) {
-                    throw new PlayerNotFoundException();
                 }
             }
 

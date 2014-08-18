@@ -1021,7 +1021,7 @@ public class GameRenderer implements ResourceReloadListener {
 
         this.setupFog(0, var2);
         GlStateManager.shadeModel(7425);
-        if (var9.y < 128.0) {
+        if (var9.y + var9.getEyeHeight() < 128.0) {
             this.renderClouds(var5, var2, var1);
         }
 
@@ -1126,7 +1126,7 @@ public class GameRenderer implements ResourceReloadListener {
         GlStateManager.enableCull();
         GlStateManager.disableBlend();
         GlStateManager.disableFog();
-        if (var9.y >= 128.0) {
+        if (var9.y + var9.getEyeHeight() >= 128.0) {
             this.minecraft.profiler.swap("aboveClouds");
             this.renderClouds(var5, var2, var1);
         }

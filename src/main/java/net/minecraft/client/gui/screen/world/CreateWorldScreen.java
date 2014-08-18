@@ -9,12 +9,12 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.resource.language.I18n;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.WorldSettings__GameMode;
 import net.minecraft.world.gen.WorldGeneratorType;
 import net.minecraft.world.storage.WorldStorageSource;
+import org.apache.commons.lang3.StringUtils;
 import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
@@ -119,7 +119,7 @@ public class CreateWorldScreen extends Screen {
             this.worldSaveName = this.worldSaveName.replace(var4, '_');
         }
 
-        if (MathHelper.isEmpty(this.worldSaveName)) {
+        if (StringUtils.isEmpty(this.worldSaveName)) {
             this.worldSaveName = "World";
         }
 
@@ -190,7 +190,7 @@ public class CreateWorldScreen extends Screen {
                 this.creatingLevel = true;
                 long var2 = new Random().nextLong();
                 String var4 = this.seedField.getText();
-                if (!MathHelper.isEmpty(var4)) {
+                if (!StringUtils.isEmpty(var4)) {
                     try {
                         long var5 = Long.parseLong(var4);
                         if (var5 != 0L) {

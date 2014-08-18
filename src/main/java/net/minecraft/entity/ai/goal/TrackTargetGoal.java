@@ -45,7 +45,7 @@ public abstract class TrackTargetGoal extends Goal {
 
         AbstractTeam var2 = this.mob.getScoreboardTeam();
         AbstractTeam var3 = var1.getScoreboardTeam();
-        if (var2 != null && var3 == var2 && !var2.allowFriendlyFire()) {
+        if (var2 != null && var3 == var2) {
             return false;
         }
 
@@ -101,7 +101,7 @@ public abstract class TrackTargetGoal extends Goal {
 
         AbstractTeam var4 = var0.getScoreboardTeam();
         AbstractTeam var5 = var1.getScoreboardTeam();
-        if (var4 != null && var5 == var4 && !var4.allowFriendlyFire()) {
+        if (var4 != null && var5 == var4) {
             return false;
         }
 

@@ -12,6 +12,7 @@ class WorldRenderer__RenderChunkInfo {
     final Direction sourceDir;
     final Set culling;
     final int step;
+    public double distanceToCamera;
 
     private WorldRenderer__RenderChunkInfo(WorldRenderer var1, RenderChunk var2, Direction var3, int var4) {
         this.f_5625177 = var1;

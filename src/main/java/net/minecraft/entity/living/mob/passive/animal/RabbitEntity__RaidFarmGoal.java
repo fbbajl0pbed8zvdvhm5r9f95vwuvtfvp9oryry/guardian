@@ -34,7 +34,7 @@ class RabbitEntity__RaidFarmGoal extends GoToBlockGoal {
 
     @Override
     public boolean shouldContinue() {
-        return this.hasTarget && !this.rabbit.isTamed() && super.shouldContinue();
+        return this.hasTarget && super.shouldContinue();
     }
 
     @Override

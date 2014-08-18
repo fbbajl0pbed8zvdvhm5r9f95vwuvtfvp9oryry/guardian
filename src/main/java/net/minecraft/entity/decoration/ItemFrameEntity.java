@@ -118,6 +118,10 @@ public class ItemFrameEntity extends DecorationEntity {
     }
 
     public void setDisplayItem(ItemStack var1) {
+        this.setDisplayItem(var1, true);
+    }
+
+    private void setDisplayItem(ItemStack var1, boolean var2) {
         if (var1 != null) {
             var1 = var1.copy();
             var1.size = 1;
@@ -126,7 +130,7 @@ public class ItemFrameEntity extends DecorationEntity {
 
         this.getSyncedData().update(8, var1);
         this.getSyncedData().markDirty(8);
-        if (this.pos != null) {
+        if (var2 && this.pos != null) {
             this.world.updateNeighborComparators(this.pos, Blocks.AIR);
         }
     }
@@ -136,8 +140,12 @@ public class ItemFrameEntity extends DecorationEntity {
     }
 
     public void setItemRotation(int var1) {
+        this.setItemRotation(var1, true);
+    }
+
+    private void setItemRotation(int var1, boolean var2) {
         this.getSyncedData().update(9, (byte)(var1 % 8));
-        if (this.pos != null) {
+        if (var2 && this.pos != null) {
             this.world.updateNeighborComparators(this.pos, Blocks.AIR);
         }
     }
@@ -157,14 +165,14 @@ public class ItemFrameEntity extends DecorationEntity {
     public void readCustomNbt(NbtCompound var1) {
         NbtCompound var2 = var1.getCompound("Item");
         if (var2 != null && !var2.isEmpty()) {
-            this.setDisplayItem(ItemStack.fromNbt(var2));
-            this.setItemRotation(var1.getByte("ItemRotation"));
+            this.setDisplayItem(ItemStack.fromNbt(var2), false);
+            this.setItemRotation(var1.getByte("ItemRotation"), false);
             if (var1.contains("ItemDropChance", 99)) {
                 this.setDropChance = var1.getFloat("ItemDropChance");
             }
 
             if (var1.contains("Direction")) {
-                this.setItemRotation(this.rotation() * 2);
+                this.setItemRotation(this.rotation() * 2, false);
             }
         }
 

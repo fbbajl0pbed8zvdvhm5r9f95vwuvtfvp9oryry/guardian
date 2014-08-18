@@ -28,12 +28,17 @@ public class SpiderEyesLayer implements EntityRenderLayer {
             GlStateManager.depthMask(true);
         }
 
-        char var9 = '\uf0f0';
+        int var9 = 61680;
         int var10 = var9 % 65536;
         int var11 = var9 / 65536;
         GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var10 / 1.0F, var11 / 1.0F);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.parent.getModel().render(var1, var2, var3, var5, var6, var7, var8);
+        var9 = var1.getLightLevel(var4);
+        var10 = var9 % 65536;
+        var11 = var9 / 65536;
+        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var10 / 1.0F, var11 / 1.0F);
+        this.parent.setLightColor(var1, var4);
         GlStateManager.disableBlend();
         GlStateManager.enableAlphaTest();
     }

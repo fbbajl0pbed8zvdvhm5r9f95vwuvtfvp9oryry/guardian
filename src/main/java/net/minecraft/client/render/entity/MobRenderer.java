@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.model.Model;
+import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.Tesselator;
@@ -35,6 +36,13 @@ public abstract class MobRenderer extends LivingEntityRenderer {
     public void render(MobEntity var1, double var2, double var4, double var6, float var8, float var9) {
         super.render(var1, var2, var4, var6, var8, var9);
         this.renderRiders(var1, var2, var4, var6, var8, var9);
+    }
+
+    public void setLightColor(MobEntity var1, float var2) {
+        int var3 = var1.getLightLevel(var2);
+        int var4 = var3 % 65536;
+        int var5 = var3 / 65536;
+        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var4 / 1.0F, var5 / 1.0F);
     }
 
     private double lerp(double var1, double var3, double var5) {
