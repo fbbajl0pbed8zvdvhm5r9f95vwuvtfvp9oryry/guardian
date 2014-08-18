@@ -118,12 +118,21 @@ public abstract class PathNavigation {
         if (!this.isDone()) {
             if (this.canUpdatePath()) {
                 this.updatePath();
+            } else if (this.path != null && this.path.getCurrentIndex() < this.path.length()) {
+                Vec3d var1 = this.getTempPos();
+                Vec3d var2 = this.path.getPos(this.mob, this.path.getCurrentIndex());
+                if (var1.y > var2.y
+                    && !this.mob.onGround
+                    && MathHelper.floor(var1.x) == MathHelper.floor(var2.x)
+                    && MathHelper.floor(var1.z) == MathHelper.floor(var2.z)) {
+                    this.path.setCurrentIndex(this.path.getCurrentIndex() + 1);
+                }
             }
 
             if (!this.isDone()) {
-                Vec3d var1 = this.path.getCurrentPos(this.mob);
-                if (var1 != null) {
-                    this.mob.getMovementControl().update(var1.x, var1.y, var1.z, this.speed);
+                Vec3d var3 = this.path.getCurrentPos(this.mob);
+                if (var3 != null) {
+                    this.mob.getMovementControl().update(var3.x, var3.y, var3.z, this.speed);
                 }
             }
         }
@@ -143,17 +152,18 @@ public abstract class PathNavigation {
         float var8 = this.mob.width * this.mob.width * this.offset;
 
         for (int var4 = this.path.getCurrentIndex(); var4 < var2; var4++) {
-            if (var1.squaredDistanceTo(this.path.getPos(this.mob, var4)) < var8) {
+            Vec3d var5 = this.path.getPos(this.mob, var4);
+            if (var1.squaredDistanceTo(var5) < var8) {
                 this.path.setCurrentIndex(var4 + 1);
             }
         }
 
         int var9 = MathHelper.ceil(this.mob.width);
-        int var5 = (int)this.mob.height + 1;
+        int var10 = (int)this.mob.height + 1;
         int var6 = var9;
 
         for (int var7 = var2 - 1; var7 >= this.path.getCurrentIndex(); var7--) {
-            if (this.canMoveDirectly(var1, this.path.getPos(this.mob, var7), var9, var5, var6)) {
+            if (this.canMoveDirectly(var1, this.path.getPos(this.mob, var7), var9, var10, var6)) {
                 this.path.setCurrentIndex(var7);
                 break;
             }

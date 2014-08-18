@@ -14,7 +14,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.util.ProgressListener;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeSource;
@@ -25,6 +24,7 @@ import net.minecraft.world.chunk.storage.RegionFile;
 import net.minecraft.world.chunk.storage.RegionIo;
 import net.minecraft.world.gen.WorldGeneratorType;
 import net.minecraft.world.storage.exception.WorldStorageException;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -55,7 +55,7 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
                     if (var8 != null && (var8.getVersion() == 19132 || var8.getVersion() == 19133)) {
                         boolean var9 = var8.getVersion() != this.getVersion();
                         String var10 = var8.getName();
-                        if (var10 == null || MathHelper.isEmpty(var10)) {
+                        if (StringUtils.isEmpty(var10)) {
                             var10 = var7;
                         }
 

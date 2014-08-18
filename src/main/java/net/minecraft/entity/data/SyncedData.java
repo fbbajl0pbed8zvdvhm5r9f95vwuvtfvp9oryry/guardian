@@ -16,6 +16,7 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Rotation;
 import org.apache.commons.lang3.ObjectUtils;
 
 public class SyncedData {
@@ -98,6 +99,10 @@ public class SyncedData {
 
         this.lock.readLock().unlock();
         return var2;
+    }
+
+    public Rotation getRotation(int var1) {
+        return (Rotation)this.getEntry(var1).getValue();
     }
 
     public void update(int var1, Object var2) {
@@ -199,14 +204,20 @@ public class SyncedData {
                 var0.writeString((String)var1.getValue());
                 break;
             case 5:
-                ItemStack var4 = (ItemStack)var1.getValue();
-                var0.writeItem(var4);
+                ItemStack var3 = (ItemStack)var1.getValue();
+                var0.writeItem(var3);
                 break;
             case 6:
-                BlockPos var3 = (BlockPos)var1.getValue();
-                var0.writeInt(var3.getX());
-                var0.writeInt(var3.getY());
-                var0.writeInt(var3.getZ());
+                BlockPos var4 = (BlockPos)var1.getValue();
+                var0.writeInt(var4.getX());
+                var0.writeInt(var4.getY());
+                var0.writeInt(var4.getZ());
+                break;
+            case 7:
+                Rotation var5 = (Rotation)var1.getValue();
+                var0.writeFloat(var5.getPitch());
+                var0.writeFloat(var5.getYaw());
+                var0.writeFloat(var5.getRoll());
         }
     }
 
@@ -245,6 +256,12 @@ public class SyncedData {
                     int var7 = var0.readInt();
                     int var8 = var0.readInt();
                     var5 = new SyncedData__Entry(var3, var4, new BlockPos(var6, var7, var8));
+                    break;
+                case 7:
+                    float var9 = var0.readFloat();
+                    float var10 = var0.readFloat();
+                    float var11 = var0.readFloat();
+                    var5 = new SyncedData__Entry(var3, var4, new Rotation(var9, var10, var11));
             }
 
             var1.add(var5);
@@ -285,6 +302,7 @@ public class SyncedData {
         DATA_TYPES.put(String.class, 4);
         DATA_TYPES.put(ItemStack.class, 5);
         DATA_TYPES.put(BlockPos.class, 6);
+        DATA_TYPES.put(Rotation.class, 7);
     }
 }
 

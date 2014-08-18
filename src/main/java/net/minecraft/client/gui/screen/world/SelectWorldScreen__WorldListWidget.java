@@ -7,8 +7,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.text.Formatting;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.storage.WorldSaveInfo;
+import org.apache.commons.lang3.StringUtils;
 
 @Environment(EnvType.CLIENT)
 class SelectWorldScreen__WorldListWidget extends ListWidget {
@@ -54,7 +54,7 @@ class SelectWorldScreen__WorldListWidget extends ListWidget {
     protected void renderEntry(int var1, int var2, int var3, int var4, int var5, int var6) {
         WorldSaveInfo var7 = (WorldSaveInfo)SelectWorldScreen.getSaves(this.parent).get(var1);
         String var8 = var7.getName();
-        if (var8 == null || MathHelper.isEmpty(var8)) {
+        if (StringUtils.isEmpty(var8)) {
             var8 = SelectWorldScreen.getWorldText(this.parent) + " " + (var1 + 1);
         }
 

@@ -73,8 +73,10 @@ public class ChatGui extends GuiElement {
                                 int var16 = -var9 * 9;
                                 fill(var15, var16 - 9, var15 + var8 + 4, var16, var14 / 2 << 24);
                                 String var17 = var10.getText().getFormattedString();
+                                GlStateManager.enableBlend();
                                 this.minecraft.textRenderer.drawWithShadow(var17, var15, var16 - 8, 16777215 + (var14 << 24));
                                 GlStateManager.disableAlphaTest();
+                                GlStateManager.disableBlend();
                             }
                         }
                     }

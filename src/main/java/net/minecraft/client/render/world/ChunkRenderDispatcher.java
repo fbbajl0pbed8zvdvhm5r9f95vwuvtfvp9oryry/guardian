@@ -6,6 +6,7 @@ import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.ListenableFutureTask;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Queue;
 import java.util.concurrent.BlockingQueue;
@@ -48,7 +49,7 @@ public class ChunkRenderDispatcher {
             this.availableBuffers.add(new ChunkBufferBuilders());
         }
 
-        this.localWorker = null;
+        this.localWorker = new ChunkRenderWorker(this, new ChunkBufferBuilders());
     }
 
     public String getChunkDebugInfo() {
@@ -94,6 +95,41 @@ public class ChunkRenderDispatcher {
         } finally {
             var1.getTaskLock().unlock();
         }
+    }
+
+    public boolean rebuildSync(RenderChunk var1) {
+        var1.getTaskLock().lock();
+
+        try {
+            ChunkCompileTask var2 = var1.startCompile();
+
+            try {
+                this.localWorker.runTask(var2);
+            } catch (InterruptedException var7) {
+            }
+
+            return true;
+        } finally {
+            var1.getTaskLock().unlock();
+        }
+    }
+
+    public void runTasks() {
+        this.clear();
+
+        while (this.runTasksUntil(0L)) {
+        }
+
+        ArrayList var1 = Lists.newArrayList();
+
+        while (var1.size() != 5) {
+            try {
+                var1.add(this.takeBuffer());
+            } catch (InterruptedException var3) {
+            }
+        }
+
+        this.availableBuffers.addAll(var1);
     }
 
     public void releaseBuffer(ChunkBufferBuilders var1) {

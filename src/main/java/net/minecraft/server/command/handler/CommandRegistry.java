@@ -97,15 +97,13 @@ public class CommandRegistry implements CommandHandler {
     }
 
     public Command register(Command var1) {
-        List var2 = var1.getAliases();
         this.commandsByName.put(var1.getName(), var1);
         this.commands.add(var1);
-        if (var2 != null) {
-            for (String var4 : var2) {
-                Command var5 = (Command)this.commandsByName.get(var4);
-                if (var5 == null || !var5.getName().equals(var4)) {
-                    this.commandsByName.put(var4, var1);
-                }
+
+        for (String var3 : var1.getAliases()) {
+            Command var4 = (Command)this.commandsByName.get(var3);
+            if (var4 == null || !var4.getName().equals(var3)) {
+                this.commandsByName.put(var3, var1);
             }
         }
 

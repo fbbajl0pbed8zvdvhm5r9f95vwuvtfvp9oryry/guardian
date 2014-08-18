@@ -41,17 +41,17 @@ public class BanIpCommand extends AbstractCommand {
     @Override
     public void run(CommandSource var1, String[] var2) {
         if (var2.length >= 1 && var2[0].length() > 1) {
-            Matcher var3 = REGEX_PATTERN.matcher(var2[0]);
-            Text var4 = var2.length >= 2 ? parseText(var1, var2, 1) : null;
-            if (var3.matches()) {
-                this.banIp(var1, var2[0], var4 == null ? null : var4.getString());
+            Text var3 = var2.length >= 2 ? parseText(var1, var2, 1) : null;
+            Matcher var4 = REGEX_PATTERN.matcher(var2[0]);
+            if (var4.matches()) {
+                this.banIp(var1, var2[0], var3 == null ? null : var3.getString());
             } else {
                 ServerPlayerEntity var5 = MinecraftServer.getInstance().getPlayerManager().get(var2[0]);
                 if (var5 == null) {
                     throw new PlayerNotFoundException("commands.banip.invalid");
                 }
 
-                this.banIp(var1, var5.getIp(), var4 == null ? null : var4.getString());
+                this.banIp(var1, var5.getIp(), var3 == null ? null : var3.getString());
             }
         } else {
             throw new IncorrectUsageException("commands.banip.usage");

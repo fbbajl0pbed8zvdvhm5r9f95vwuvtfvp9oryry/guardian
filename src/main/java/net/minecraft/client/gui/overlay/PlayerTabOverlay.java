@@ -5,10 +5,13 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GameGui;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.network.PlayerInfo;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
+import net.minecraft.client.render.model.PlayerModelPart;
 import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion__RenderType;
@@ -22,17 +25,29 @@ import net.minecraft.world.WorldSettings__GameMode;
 public class PlayerTabOverlay extends GuiElement {
     private static final Ordering PLAYER_ORDERING = Ordering.from(new PlayerTabOverlay__PlayerInfoComparator(null));
     private final Minecraft minecraft;
+    private final GameGui gui;
     private Text footer;
     private Text header;
+    private long visibility;
+    private boolean visible;
 
-    public PlayerTabOverlay(Minecraft var1) {
+    public PlayerTabOverlay(Minecraft var1, GameGui var2) {
         this.minecraft = var1;
+        this.gui = var2;
     }
 
     public String getDisplayName(PlayerInfo var1) {
         return var1.getDisplayName() != null
             ? var1.getDisplayName().getFormattedString()
             : Team.getMemberDisplayName(var1.getTeam(), var1.getProfile().getName());
+    }
+
+    public void setVisible(boolean var1) {
+        if (var1 && !this.visible) {
+            this.visibility = Minecraft.getTime();
+        }
+
+        this.visible = var1;
     }
 
     public void render(int var1, Scoreboard var2, ScoreboardObjective var3) {
@@ -50,12 +65,13 @@ public class PlayerTabOverlay extends GuiElement {
             }
         }
 
-        int var28 = var5.size();
-        int var29 = var28;
+        var5 = var5.subList(0, Math.min(var5.size(), 100));
+        int var29 = var5.size();
+        int var30 = var29;
 
-        int var31;
-        for (var31 = 1; var29 > 20; var29 = (var28 + var31 - 1) / var31) {
-            var31++;
+        int var32;
+        for (var32 = 1; var30 > 20; var30 = (var29 + var32 - 1) / var32) {
+            var32++;
         }
 
         boolean var11 = this.minecraft.isIntegratedServerRunning() || this.minecraft.getNetworkHandler().getConnection().isEncrypted();
@@ -70,10 +86,10 @@ public class PlayerTabOverlay extends GuiElement {
             var12 = 0;
         }
 
-        int var13 = Math.min(var31 * ((var11 ? 9 : 0) + var6 + var12 + 13), var1 - 50) / var31;
-        int var14 = var1 / 2 - (var13 * var31 + (var31 - 1) * 5) / 2;
+        int var13 = Math.min(var32 * ((var11 ? 9 : 0) + var6 + var12 + 13), var1 - 50) / var32;
+        int var14 = var1 / 2 - (var13 * var32 + (var32 - 1) * 5) / 2;
         int var15 = 10;
-        int var16 = var13 * var31 + (var31 - 1) * 5;
+        int var16 = var13 * var32 + (var32 - 1) * 5;
         List var17 = null;
         List var18 = null;
         if (this.header != null) {
@@ -87,8 +103,8 @@ public class PlayerTabOverlay extends GuiElement {
         if (this.footer != null) {
             var18 = this.minecraft.textRenderer.split(this.footer.getFormattedString(), var1 - 50);
 
-            for (String var37 : var18) {
-                var16 = Math.max(var16, this.minecraft.textRenderer.getWidth(var37));
+            for (String var38 : var18) {
+                var16 = Math.max(var16, this.minecraft.textRenderer.getWidth(var38));
             }
         }
 
@@ -97,34 +113,38 @@ public class PlayerTabOverlay extends GuiElement {
                 var1 / 2 - var16 / 2 - 1, var15 - 1, var1 / 2 + var16 / 2 + 1, var15 + var17.size() * this.minecraft.textRenderer.fontHeight, Integer.MIN_VALUE
             );
 
-            for (String var38 : var17) {
-                int var21 = this.minecraft.textRenderer.getWidth(var38);
-                this.minecraft.textRenderer.drawWithShadow(var38, var1 / 2 - var21 / 2, var15, -1);
+            for (String var39 : var17) {
+                int var21 = this.minecraft.textRenderer.getWidth(var39);
+                this.minecraft.textRenderer.drawWithShadow(var39, var1 / 2 - var21 / 2, var15, -1);
                 var15 += this.minecraft.textRenderer.fontHeight;
             }
 
             var15++;
         }
 
-        fill(var1 / 2 - var16 / 2 - 1, var15 - 1, var1 / 2 + var16 / 2 + 1, var15 + var29 * 9, Integer.MIN_VALUE);
+        fill(var1 / 2 - var16 / 2 - 1, var15 - 1, var1 / 2 + var16 / 2 + 1, var15 + var30 * 9, Integer.MIN_VALUE);
 
-        for (int var35 = 0; var35 < var28; var35++) {
-            int var39 = var35 / var29;
-            int var41 = var35 % var29;
-            int var22 = var14 + var39 * var13 + var39 * 5;
-            int var23 = var15 + var41 * 9;
+        for (int var36 = 0; var36 < var29; var36++) {
+            int var40 = var36 / var30;
+            int var42 = var36 % var30;
+            int var22 = var14 + var40 * var13 + var40 * 5;
+            int var23 = var15 + var42 * 9;
             fill(var22, var23, var22 + var13, var23 + 8, 553648127);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateManager.enableAlphaTest();
             GlStateManager.enableBlend();
             GlStateManager.blendFuncSeparate(770, 771, 1, 0);
-            if (var35 < var5.size()) {
-                PlayerInfo var24 = (PlayerInfo)var5.get(var35);
+            if (var36 < var5.size()) {
+                PlayerInfo var24 = (PlayerInfo)var5.get(var36);
                 String var25 = this.getDisplayName(var24);
                 if (var11) {
                     this.minecraft.getTextureManager().bind(var24.getSkinTexture());
                     GuiElement.drawTexture(var22, var23, 8.0F, 8.0F, 8, 8, 8, 8, 64.0F, 64.0F);
-                    GuiElement.drawTexture(var22, var23, 40.0F, 8.0F, 8, 8, 8, 8, 64.0F, 64.0F);
+                    PlayerEntity var26 = this.minecraft.world.getPlayer(var24.getProfile().getId());
+                    if (var26 != null && var26.isModelPartVisible(PlayerModelPart.HAT)) {
+                        GuiElement.drawTexture(var22, var23, 40.0F, 8.0F, 8, 8, 8, 8, 64.0F, 64.0F);
+                    }
+
                     var22 += 9;
                 }
 
@@ -136,10 +156,10 @@ public class PlayerTabOverlay extends GuiElement {
                 }
 
                 if (var3 != null && var24.getGameMode() != WorldSettings__GameMode.SPECTATOR) {
-                    int var26 = var22 + var6 + 1;
-                    int var27 = var26 + var12;
-                    if (var27 - var26 > 5) {
-                        this.renderDisplayScore(var3, var23, var24.getProfile().getName(), var26, var27);
+                    int var45 = var22 + var6 + 1;
+                    int var27 = var45 + var12;
+                    if (var27 - var45 > 5) {
+                        this.renderDisplayScore(var3, var23, var24.getProfile().getName(), var45, var27, var24);
                     }
                 }
 
@@ -148,14 +168,14 @@ public class PlayerTabOverlay extends GuiElement {
         }
 
         if (var18 != null) {
-            var15 += var29 * 9 + 1;
+            var15 += var30 * 9 + 1;
             fill(
                 var1 / 2 - var16 / 2 - 1, var15 - 1, var1 / 2 + var16 / 2 + 1, var15 + var18.size() * this.minecraft.textRenderer.fontHeight, Integer.MIN_VALUE
             );
 
-            for (String var40 : var18) {
-                int var42 = this.minecraft.textRenderer.getWidth(var40);
-                this.minecraft.textRenderer.drawWithShadow(var40, var1 / 2 - var42 / 2, var15, -1);
+            for (String var41 : var18) {
+                int var43 = this.minecraft.textRenderer.getWidth(var41);
+                this.minecraft.textRenderer.drawWithShadow(var41, var1 / 2 - var43 / 2, var15, -1);
                 var15 += this.minecraft.textRenderer.fontHeight;
             }
         }
@@ -185,43 +205,73 @@ public class PlayerTabOverlay extends GuiElement {
         this.drawOffset -= 100.0F;
     }
 
-    private void renderDisplayScore(ScoreboardObjective var1, int var2, String var3, int var4, int var5) {
-        int var6 = var1.getScoreboard().getScore(var3, var1).get();
+    private void renderDisplayScore(ScoreboardObjective var1, int var2, String var3, int var4, int var5, PlayerInfo var6) {
+        int var7 = var1.getScoreboard().getScore(var3, var1).get();
         if (var1.getRenderType() == ScoreboardCriterion__RenderType.HEARTS) {
             this.minecraft.getTextureManager().bind(ICONS_LOCATION);
-            int var7 = var6 / 2;
-            int var8 = Math.max(MathHelper.ceil(var6 / 2), 10);
-            boolean var9 = var6 % 2 != 0;
-            if (var7 > 0 || var9) {
-                float var10 = Math.min((float)(var5 - var4 - 4) / var8, 9.0F);
-                if (var10 > 3.0F) {
-                    for (int var11 = var7; var11 < var8; var11++) {
-                        this.drawTexture(var4 + var11 * var10, var2, 16, 0, 9, 9);
+            if (this.visibility == var6.getRenderVisibility()) {
+                if (var7 < var6.getLastHealth()) {
+                    var6.setLastHealthUpdateTime(Minecraft.getTime());
+                    var6.setLastHealthAnimationTime(this.gui.getTicks() + 20);
+                } else if (var7 > var6.getLastHealth()) {
+                    var6.setLastHealthUpdateTime(Minecraft.getTime());
+                    var6.setLastHealthAnimationTime(this.gui.getTicks() + 10);
+                }
+            }
+
+            if (Minecraft.getTime() - var6.getLastHealthUpdateTime() > 1000L || this.visibility != var6.getRenderVisibility()) {
+                var6.setLastHealth(var7);
+                var6.setHealth(var7);
+                var6.setLastHealthUpdateTime(Minecraft.getTime());
+            }
+
+            var6.setRenderVisibility(this.visibility);
+            var6.setLastHealth(var7);
+            int var8 = MathHelper.ceil(Math.max(var7, var6.getHealth()) / 2.0F);
+            int var9 = Math.max(MathHelper.ceil(var7 / 2), Math.max(MathHelper.ceil(var6.getHealth() / 2), 10));
+            boolean var10 = var6.getLastHealthAnimationTime() > this.gui.getTicks()
+                && (var6.getLastHealthAnimationTime() - this.gui.getTicks()) / 3L % 2L == 1L;
+            if (var8 > 0) {
+                float var11 = Math.min((float)(var5 - var4 - 4) / var9, 9.0F);
+                if (var11 > 3.0F) {
+                    for (int var12 = var8; var12 < var9; var12++) {
+                        this.drawTexture(var4 + var12 * var11, var2, var10 ? 25 : 16, 0, 9, 9);
                     }
 
-                    for (int var15 = 0; var15 < var7; var15++) {
-                        this.drawTexture(var4 + var15 * var10, var2, 16, 0, 9, 9);
-                        this.drawTexture(var4 + var15 * var10, var2, 52, 0, 9, 9);
-                    }
+                    for (int var16 = 0; var16 < var8; var16++) {
+                        this.drawTexture(var4 + var16 * var11, var2, var10 ? 25 : 16, 0, 9, 9);
+                        if (var10) {
+                            if (var16 * 2 + 1 < var6.getHealth()) {
+                                this.drawTexture(var4 + var16 * var11, var2, 70, 0, 9, 9);
+                            }
 
-                    if (var9) {
-                        this.drawTexture(var4 + var7 * var10, var2, 16, 0, 9, 9);
-                        this.drawTexture(var4 + var7 * var10, var2, 61, 0, 9, 9);
+                            if (var16 * 2 + 1 == var6.getHealth()) {
+                                this.drawTexture(var4 + var16 * var11, var2, 79, 0, 9, 9);
+                            }
+                        }
+
+                        if (var16 * 2 + 1 < var7) {
+                            this.drawTexture(var4 + var16 * var11, var2, var16 >= 10 ? 160 : 52, 0, 9, 9);
+                        }
+
+                        if (var16 * 2 + 1 == var7) {
+                            this.drawTexture(var4 + var16 * var11, var2, var16 >= 10 ? 169 : 61, 0, 9, 9);
+                        }
                     }
                 } else {
-                    float var16 = MathHelper.clamp(var6 / 20.0F, 0.0F, 1.0F);
-                    int var12 = (int)((1.0F - var16) * 255.0F) << 16 | (int)(var16 * 255.0F) << 8;
-                    String var13 = "" + var6 / 2.0F;
-                    if (var5 - this.minecraft.textRenderer.getWidth(var13 + "hp") >= var4) {
-                        var13 = var13 + "hp";
+                    float var17 = MathHelper.clamp(var7 / 20.0F, 0.0F, 1.0F);
+                    int var13 = (int)((1.0F - var17) * 255.0F) << 16 | (int)(var17 * 255.0F) << 8;
+                    String var14 = "" + var7 / 2.0F;
+                    if (var5 - this.minecraft.textRenderer.getWidth(var14 + "hp") >= var4) {
+                        var14 = var14 + "hp";
                     }
 
-                    this.minecraft.textRenderer.drawWithShadow(var13, (var5 + var4) / 2 - this.minecraft.textRenderer.getWidth(var13) / 2, var2, var12);
+                    this.minecraft.textRenderer.drawWithShadow(var14, (var5 + var4) / 2 - this.minecraft.textRenderer.getWidth(var14) / 2, var2, var13);
                 }
             }
         } else {
-            String var14 = Formatting.YELLOW + "" + var6;
-            this.minecraft.textRenderer.drawWithShadow(var14, var5 - this.minecraft.textRenderer.getWidth(var14), var2, 16777215);
+            String var15 = Formatting.YELLOW + "" + var7;
+            this.minecraft.textRenderer.drawWithShadow(var15, var5 - this.minecraft.textRenderer.getWidth(var15), var2, 16777215);
         }
     }
 

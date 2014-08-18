@@ -68,9 +68,10 @@ public class BannerItem extends BlockItem {
 
     @Override
     public String getName(ItemStack var1) {
-        String var2 = "item.banner.name";
+        String var2 = "item.banner.";
         DyeColor var3 = this.getBaseColor(var1);
-        return I18n.translate(var2, I18n.translate("item.fireworksCharge." + var3.getName()));
+        var2 = var2 + var3.getName() + ".name";
+        return I18n.translate(var2);
     }
 
     @Environment(EnvType.CLIENT)
@@ -85,7 +86,7 @@ public class BannerItem extends BlockItem {
                 DyeColor var9 = DyeColor.byMetadata(var8.getInt("Color"));
                 BannerBlockEntity__Pattern var10 = BannerBlockEntity__Pattern.byHash(var8.getString("Pattern"));
                 if (var10 != null) {
-                    var3.add(I18n.translate("item.banner." + var10.getKey(), I18n.translate("item.fireworksCharge." + var9.getName())));
+                    var3.add(I18n.translate("item.banner." + var10.getKey() + "." + var9.getName()));
                 }
             }
         }

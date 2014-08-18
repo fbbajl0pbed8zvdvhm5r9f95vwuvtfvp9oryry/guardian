@@ -17,9 +17,15 @@ import org.apache.logging.log4j.Logger;
 public class ChunkRenderWorker implements Runnable {
     private static final Logger LOGGER = LogManager.getLogger();
     private final ChunkRenderDispatcher dispatcher;
+    private final ChunkBufferBuilders fixedBuffers;
 
     public ChunkRenderWorker(ChunkRenderDispatcher var1) {
+        this(var1, null);
+    }
+
+    public ChunkRenderWorker(ChunkRenderDispatcher var1, ChunkBufferBuilders var2) {
         this.dispatcher = var1;
+        this.fixedBuffers = var2;
     }
 
     @Override
@@ -59,7 +65,7 @@ public class ChunkRenderWorker implements Runnable {
         if (var2 == null) {
             var1.cancel();
         } else {
-            var1.setBuffers(this.dispatcher.takeBuffer());
+            var1.setBuffers(this.takeBuffers());
             float var3 = (float)var2.x;
             float var4 = (float)var2.y + var2.getEyeHeight();
             float var5 = (float)var2.z;
@@ -105,8 +111,14 @@ public class ChunkRenderWorker implements Runnable {
         }
     }
 
+    private ChunkBufferBuilders takeBuffers() {
+        return this.fixedBuffers != null ? this.fixedBuffers : this.dispatcher.takeBuffer();
+    }
+
     private void releaseBuffer(ChunkCompileTask var1) {
-        this.dispatcher.releaseBuffer(var1.getBuffers());
+        if (this.fixedBuffers == null) {
+            this.dispatcher.releaseBuffer(var1.getBuffers());
+        }
     }
 }
 

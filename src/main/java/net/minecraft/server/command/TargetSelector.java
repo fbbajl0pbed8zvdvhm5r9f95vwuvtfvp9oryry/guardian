@@ -312,15 +312,13 @@ public class TargetSelector {
     }
 
     private static boolean hasPosArg(Map var0) {
-        boolean var1 = false;
-
-        for (String var3 : POS_ARGS) {
-            if (var0.containsKey(var3)) {
-                var1 = true;
+        for (String var2 : POS_ARGS) {
+            if (var0.containsKey(var2)) {
+                return true;
             }
         }
 
-        return var1;
+        return false;
     }
 
     private static int parseInt(Map var0, String var1, int var2) {
@@ -351,16 +349,12 @@ public class TargetSelector {
 
         Map var2 = parseArgs(var1.group(2));
         String var3 = var1.group(1);
-        return parseInt(var2, "c", !var3.equals("a") && !var3.equals("e") ? 1 : 0) != 1;
-    }
-
-    public static boolean matchesRawTarget(String var0, String var1) {
-        Matcher var2 = TARGET_SELECTOR_PATTERN.matcher(var0);
-        return var2.matches() && (var1 == null || var1.equals(var2.group(1)));
+        int var4 = !"a".equals(var3) && !"e".equals(var3) ? 1 : 0;
+        return parseInt(var2, "c", var4) != 1;
     }
 
     public static boolean isValid(String var0) {
-        return matchesRawTarget(var0, null);
+        return TARGET_SELECTOR_PATTERN.matcher(var0).matches();
     }
 
     private static Map parseArgs(String var0) {

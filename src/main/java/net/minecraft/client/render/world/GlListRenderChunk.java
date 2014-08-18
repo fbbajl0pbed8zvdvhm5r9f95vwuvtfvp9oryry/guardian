@@ -9,11 +9,10 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class GlListRenderChunk extends RenderChunk {
-    private int list = -1;
+    private final int list = MemoryTracker.getLists(BlockLayer.values().length);
 
     public GlListRenderChunk(World var1, WorldRenderer var2, BlockPos var3, int var4) {
         super(var1, var2, var3, var4);
-        this.list = MemoryTracker.getLists(BlockLayer.values().length);
     }
 
     public int getGlList(BlockLayer var1, CompiledChunk var2) {
@@ -23,10 +22,7 @@ public class GlListRenderChunk extends RenderChunk {
     @Override
     public void delete() {
         super.delete();
-        if (this.list != -1) {
-            MemoryTracker.releaseLists(this.list, BlockLayer.values().length);
-            this.list = -1;
-        }
+        MemoryTracker.releaseLists(this.list, BlockLayer.values().length);
     }
 }
 

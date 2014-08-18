@@ -1,5 +1,6 @@
 package net.minecraft.client.entity.particle;
 
+import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.vertex.BufferBuilder;
@@ -9,10 +10,11 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class SpellParticle extends Particle {
+    private static final Random RANDOM = new Random();
     private int miscTexOffset = 128;
 
     protected SpellParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
-        super(var1, var2, var4, var6, var8, var10, var12);
+        super(var1, var2, var4, var6, 0.5 - RANDOM.nextDouble(), var10, 0.5 - RANDOM.nextDouble());
         this.velocityY *= 0.2F;
         if (var8 == 0.0 && var12 == 0.0) {
             this.velocityX *= 0.1F;

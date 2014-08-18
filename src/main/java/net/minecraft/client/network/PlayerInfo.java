@@ -24,6 +24,11 @@ public class PlayerInfo {
     private Identifier skinTexture;
     private Identifier capeTexture;
     private Text displayName;
+    private int lastHealth = 0;
+    private int health = 0;
+    private long lastHealthUpdateTime = 0L;
+    private long lastHealthAnimationTime = 0L;
+    private long renderVisibility = 0L;
 
     public PlayerInfo(GameProfile var1) {
         this.profile = var1;
@@ -106,6 +111,46 @@ public class PlayerInfo {
 
     public Text getDisplayName() {
         return this.displayName;
+    }
+
+    public int getLastHealth() {
+        return this.lastHealth;
+    }
+
+    public void setLastHealth(int var1) {
+        this.lastHealth = var1;
+    }
+
+    public int getHealth() {
+        return this.health;
+    }
+
+    public void setHealth(int var1) {
+        this.health = var1;
+    }
+
+    public long getLastHealthUpdateTime() {
+        return this.lastHealthUpdateTime;
+    }
+
+    public void setLastHealthUpdateTime(long var1) {
+        this.lastHealthUpdateTime = var1;
+    }
+
+    public long getLastHealthAnimationTime() {
+        return this.lastHealthAnimationTime;
+    }
+
+    public void setLastHealthAnimationTime(long var1) {
+        this.lastHealthAnimationTime = var1;
+    }
+
+    public long getRenderVisibility() {
+        return this.renderVisibility;
+    }
+
+    public void setRenderVisibility(long var1) {
+        this.renderVisibility = var1;
     }
 }
 

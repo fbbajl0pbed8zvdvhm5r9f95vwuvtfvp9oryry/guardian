@@ -142,12 +142,13 @@ public class RabbitModel extends Model {
 
     @Override
     public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
-        RabbitEntity var8 = (RabbitEntity)var7;
+        float var8 = var3 - var7.ticks;
+        RabbitEntity var9 = (RabbitEntity)var7;
         this.nose.rotationX = this.head.rotationX = this.rightEar.rotationX = this.leftEar.rotationX = var5 * (float) (Math.PI / 180.0);
         this.nose.rotationY = this.head.rotationY = var4 * (float) (Math.PI / 180.0);
         this.rightEar.rotationY = this.nose.rotationY - (float) (Math.PI / 12);
         this.leftEar.rotationY = this.nose.rotationY + (float) (Math.PI / 12);
-        this.jumpRotation = MathHelper.sin(var8.getJumpProgress() * (float) Math.PI);
+        this.jumpRotation = MathHelper.sin(var9.getJumpCompletion(var8) * (float) Math.PI);
         this.leftHaunch.rotationX = this.rightHaunch.rotationX = (this.jumpRotation * 50.0F - 21.0F) * (float) (Math.PI / 180.0);
         this.backLeftLeg.rotationX = this.backRightLeg.rotationX = this.jumpRotation * 50.0F * (float) (Math.PI / 180.0);
         this.frontLeftLeg.rotationX = this.frontRightLeg.rotationX = (this.jumpRotation * -40.0F - 11.0F) * (float) (Math.PI / 180.0);

@@ -464,7 +464,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             double var7 = var2.lastKnownZ / 32.0;
             float var9 = var1.getYaw() * 360 / 256.0F;
             float var10 = var1.getPitch() * 360 / 256.0F;
-            if (!(Math.abs(var2.x - var3) >= 0.03125) && !(Math.abs(var2.y - var5) >= 0.0234375) && !(Math.abs(var2.z - var7) >= 0.03125)) {
+            if (!(Math.abs(var2.x - var3) >= 0.03125) && !(Math.abs(var2.y - var5) >= 0.015625) && !(Math.abs(var2.z - var7) >= 0.03125)) {
                 var2.lerpPositionAndAngles(var2.x, var2.y, var2.z, var9, var10, 3, true);
             } else {
                 var2.lerpPositionAndAngles(var3, var5, var7, var9, var10, 3, true);
