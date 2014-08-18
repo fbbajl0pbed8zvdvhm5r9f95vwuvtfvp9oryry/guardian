@@ -35,7 +35,7 @@ public class WrittenBookItem extends Item {
         }
 
         String var1 = var0.getString("title");
-        return var1 == null || var1.length() > 16 ? false : var0.contains("author", 8);
+        return var1 == null || var1.length() > 32 ? false : var0.contains("author", 8);
     }
 
     public static int getGeneration(ItemStack var0) {
