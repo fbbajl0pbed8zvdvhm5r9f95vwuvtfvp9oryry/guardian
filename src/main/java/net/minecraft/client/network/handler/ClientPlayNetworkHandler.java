@@ -28,6 +28,7 @@ import net.minecraft.client.ClientPlayerInteractionManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.entity.living.player.RemoteClientPlayerEntity;
+import net.minecraft.client.entity.particle.EntityPickupParticle;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.gui.screen.CreditsScreen;
 import net.minecraft.client.gui.screen.DemoScreen;
@@ -641,7 +642,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 this.world.playSound((Entity)var2, "random.pop", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
             }
 
-            this.world.addParticle(ParticleType.ITEM_TAKE, var2.x, var2.y, var2.z, var2.velocityX, var2.velocityY, var2.velocityZ);
+            this.minecraft.particleManager.add(new EntityPickupParticle(this.world, var2, var3, 0.5F));
             this.world.removeEntity(var1.getId());
         }
     }

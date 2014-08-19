@@ -5,7 +5,6 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonSyntaxException;
 import java.io.IOException;
-import java.util.Collection;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
@@ -99,7 +98,6 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
     private static final Identifier WORLD_BORDER_LOCATION = new Identifier("textures/misc/forcefield.png");
     private final Minecraft minecraft;
     private final TextureManager textureManager;
-    private final Set blockEntitiesToBeRendered = Sets.newHashSet();
     private final EntityRenderDispatcher entityRenderDispatcher;
     private ClientWorld world;
     private Set dirtyChunks = Sets.newLinkedHashSet();
@@ -430,7 +428,6 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             }
 
             this.resetDirtyChunks();
-            this.blockEntitiesToBeRendered.clear();
             this.chunkStorage = new RenderChunkStorage(this.world, this.minecraft.options.viewDistance, this, this.chunkFactory);
             if (this.world != null) {
                 Entity var2 = this.minecraft.getCamera();
@@ -501,14 +498,14 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 Lighting.turnOff();
                 this.entityRenderDispatcher.setSolidRender(true);
 
-                for (int var27 = 0; var27 < var17.size(); var27++) {
-                    Entity var31 = (Entity)var17.get(var27);
+                for (int var25 = 0; var25 < var17.size(); var25++) {
+                    Entity var29 = (Entity)var17.get(var25);
                     boolean var20 = this.minecraft.getCamera() instanceof LivingEntity && ((LivingEntity)this.minecraft.getCamera()).isSleeping();
-                    boolean var21 = var31.shouldRender(var4, var6, var8)
-                        && (var31.ignoreCameraFrustum || var2.isVisible(var31.getShape()) || var31.rider == this.minecraft.player)
-                        && var31 instanceof PlayerEntity;
-                    if ((var31 != this.minecraft.getCamera() || this.minecraft.options.perspective != 0 || var20) && var21) {
-                        this.entityRenderDispatcher.render(var31, var3);
+                    boolean var21 = var29.shouldRender(var4, var6, var8)
+                        && (var29.ignoreCameraFrustum || var2.isVisible(var29.getShape()) || var29.rider == this.minecraft.player)
+                        && var29 instanceof PlayerEntity;
+                    if ((var29 != this.minecraft.getCamera() || this.minecraft.options.perspective != 0 || var20) && var21) {
+                        this.entityRenderDispatcher.render(var29, var3);
                     }
                 }
 
@@ -526,10 +523,10 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
             this.world.profiler.swap("entities");
 
-            for (WorldRenderer__RenderChunkInfo var32 : this.compiledChunks) {
-                WorldChunk var35 = this.world.getChunk(var32.chunk.getOrigin());
+            for (WorldRenderer__RenderChunkInfo var30 : this.compiledChunks) {
+                WorldChunk var33 = this.world.getChunk(var30.chunk.getOrigin());
 
-                for (Entity var22 : var35.getEntities()[var32.chunk.getOrigin().getY() / 16]) {
+                for (Entity var22 : var33.getEntities()[var30.chunk.getOrigin().getY() / 16]) {
                     boolean var23 = this.entityRenderDispatcher.shouldRender(var22, var2, var4, var6, var8) || var22.rider == this.minecraft.player;
                     if (var23) {
                         boolean var24 = this.minecraft.getCamera() instanceof LivingEntity ? ((LivingEntity)this.minecraft.getCamera()).isSleeping() : false;
@@ -550,34 +547,35 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
             this.world.profiler.swap("blockentities");
             Lighting.turnOn();
-            synchronized (this.blockEntitiesToBeRendered) {
-                for (BlockEntity var36 : this.blockEntitiesToBeRendered) {
-                    BlockEntityRenderDispatcher.INSTANCE.render(var36, var3, -1);
+
+            for (WorldRenderer__RenderChunkInfo var31 : this.compiledChunks) {
+                for (BlockEntity var39 : var31.chunk.getCompiledChunk().getRenderableBlockEntities()) {
+                    BlockEntityRenderDispatcher.INSTANCE.render(var39, var3, -1);
                 }
             }
 
             this.setupMiningProgressState();
-            Iterator var30 = this.customMiningProgress.values().iterator();
+            Iterator var28 = this.customMiningProgress.values().iterator();
 
-            while (var30.hasNext()) {
-                BlockMiningProgress var34 = (BlockMiningProgress)var30.next();
-                BlockPos var37 = var34.getPos();
-                BlockEntity var41 = this.world.getBlockEntity(var37);
-                if (var41 instanceof ChestBlockEntity) {
-                    ChestBlockEntity var42 = (ChestBlockEntity)var41;
-                    if (var42.westNeighbor != null) {
-                        var37 = var37.offset(Direction.WEST);
-                        var41 = this.world.getBlockEntity(var37);
-                    } else if (var42.northNeighbor != null) {
-                        var37 = var37.offset(Direction.NORTH);
-                        var41 = this.world.getBlockEntity(var37);
+            while (var28.hasNext()) {
+                BlockMiningProgress var32 = (BlockMiningProgress)var28.next();
+                BlockPos var35 = var32.getPos();
+                BlockEntity var40 = this.world.getBlockEntity(var35);
+                if (var40 instanceof ChestBlockEntity) {
+                    ChestBlockEntity var41 = (ChestBlockEntity)var40;
+                    if (var41.westNeighbor != null) {
+                        var35 = var35.offset(Direction.WEST);
+                        var40 = this.world.getBlockEntity(var35);
+                    } else if (var41.northNeighbor != null) {
+                        var35 = var35.offset(Direction.NORTH);
+                        var40 = this.world.getBlockEntity(var35);
                     }
                 }
 
-                if (var41 != null) {
-                    BlockEntityRenderDispatcher.INSTANCE.render(var41, var3, var34.getProgress());
+                if (var40 != null) {
+                    BlockEntityRenderDispatcher.INSTANCE.render(var40, var3, var32.getProgress());
                 } else {
-                    var30.remove();
+                    var28.remove();
                 }
             }
 
@@ -2081,13 +2079,6 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             var6.setLastUpdateTick(this.ticks);
         } else {
             var4.remove(var1);
-        }
-    }
-
-    public void updateBlockEntitiesToBeRendered(Collection var1, Collection var2) {
-        synchronized (this.blockEntitiesToBeRendered) {
-            this.blockEntitiesToBeRendered.removeAll(var1);
-            this.blockEntitiesToBeRendered.addAll(var2);
         }
     }
 

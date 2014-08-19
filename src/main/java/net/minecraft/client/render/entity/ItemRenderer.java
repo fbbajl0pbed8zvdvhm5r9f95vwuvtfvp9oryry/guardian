@@ -143,16 +143,15 @@ public class ItemRenderer implements ResourceReloadListener {
         float var6 = 0.96000004F;
         GlStateManager.matrixMode(5890);
         GlStateManager.pushMatrix();
-        float var7 = 8.0F;
-        GlStateManager.scalef(var7, var7, var7);
-        float var8 = (float)(Minecraft.getTime() % 3000L) / 3000.0F / 8.0F;
-        GlStateManager.translatef(var8, 0.0F, 0.0F);
+        GlStateManager.scalef(8.0F, 8.0F, 8.0F);
+        float var7 = (float)(Minecraft.getTime() % 3000L) / 3000.0F / 8.0F;
+        GlStateManager.translatef(var7, 0.0F, 0.0F);
         GlStateManager.rotatef(-50.0F, 0.0F, 0.0F, 1.0F);
         this.render(var2, var1, 0.6F, 0.3F, 0.96000004F);
         GlStateManager.popMatrix();
         GlStateManager.pushMatrix();
-        GlStateManager.scalef(var7, var7, var7);
-        var8 = (float)(Minecraft.getTime() % 4873L) / 4873.0F / 8.0F;
+        GlStateManager.scalef(8.0F, 8.0F, 8.0F);
+        float var8 = (float)(Minecraft.getTime() % 4873L) / 4873.0F / 8.0F;
         GlStateManager.translatef(-var8, 0.0F, 0.0F);
         GlStateManager.rotatef(10.0F, 0.0F, 0.0F, 1.0F);
         this.render(var2, var1, 0.6F, 0.3F, 0.96000004F);
@@ -172,9 +171,10 @@ public class ItemRenderer implements ResourceReloadListener {
             GlStateManager.color4f(var3, var4, var5, 1.0F);
         }
 
+        var7.begin();
+        var7.format(DefaultVertexFormat.BLOCK_NORMALS);
+
         for (BakedQuad var9 : var1) {
-            var7.begin();
-            var7.format(DefaultVertexFormat.BLOCK_NORMALS);
             var7.vertices(var9.getVertices());
             float var10 = 1.0F;
             float var11 = 1.0F;
@@ -199,9 +199,9 @@ public class ItemRenderer implements ResourceReloadListener {
             var7.setColor(var10, var11, var12, 1.0F, 1);
             Vec3i var17 = var9.getFace().getNormal();
             var7.postNormal(var17.getX(), var17.getY(), var17.getZ());
-            var6.end();
         }
 
+        var6.end();
         if (this.useCustomDisplayColor) {
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         }

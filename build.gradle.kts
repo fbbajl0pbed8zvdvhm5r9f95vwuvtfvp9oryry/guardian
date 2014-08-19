@@ -50,7 +50,7 @@ dependencies {
     implementation("net.java.jinput:jinput:2.0.5")
     implementation("net.java.jutils:jutils:1.0.0")
     implementation("com.google.code.gson:gson:2.2.4")
-    implementation("com.mojang:authlib:1.5.16")
+    implementation("com.mojang:authlib:1.5.17")
     implementation("com.mojang:realms:1.5")
     implementation("org.apache.commons:commons-compress:1.8.1")
     implementation("org.apache.httpcomponents:httpclient:4.3.3")

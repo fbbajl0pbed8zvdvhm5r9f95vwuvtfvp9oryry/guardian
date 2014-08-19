@@ -4,7 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.entity.particle.EntityPickupParticle;
 import net.minecraft.client.gui.screen.CommandBlockScreen;
 import net.minecraft.client.gui.screen.inventory.BookEditScreen;
 import net.minecraft.client.gui.screen.inventory.menu.AnvilScreen;
@@ -470,11 +469,6 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     @Override
     public void addEnchantedCritParticles(Entity var1) {
         this.minecraft.particleManager.addEmitter(var1, ParticleType.CRIT_MAGIC);
-    }
-
-    @Override
-    public void sendPickup(Entity var1, int var2) {
-        this.minecraft.particleManager.add(new EntityPickupParticle(this.minecraft.world, var1, this, -0.5F));
     }
 
     @Override

@@ -19,6 +19,7 @@ import java.net.Proxy;
 import java.net.SocketAddress;
 import java.nio.Buffer;
 import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -481,7 +482,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 14w34b");
+        Display.setTitle("Minecraft 14w34c");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -1327,10 +1328,10 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                 try {
                     this.screen.tick();
                 } catch (Throwable var6) {
-                    CrashReport var13 = CrashReport.of(var6, "Ticking screen");
-                    CrashReportCategory var16 = var13.addCategory("Affected screen");
-                    var16.add("Screen name", new Minecraft__5160100(this));
-                    throw new CrashException(var13);
+                    CrashReport var12 = CrashReport.of(var6, "Ticking screen");
+                    CrashReportCategory var17 = var12.addCategory("Affected screen");
+                    var17.add("Screen name", new Minecraft__5160100(this));
+                    throw new CrashException(var12);
                 }
             }
         }
@@ -1349,8 +1350,8 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                     }
                 }
 
-                long var14 = getTime() - this.lastTickTime;
-                if (var14 <= 200L) {
+                long var13 = getTime() - this.lastTickTime;
+                if (var13 <= 200L) {
                     int var4 = org.lwjgl.input.Mouse.getEventDWheel();
                     if (var4 != 0) {
                         if (this.player.isSpectator()) {
@@ -1383,9 +1384,10 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             this.profiler.swap("keyboard");
 
             while (Keyboard.next()) {
-                KeyBinding.set(Keyboard.getEventKey(), Keyboard.getEventKeyState());
+                int var9 = Keyboard.getEventKey() == 0 ? Keyboard.getEventCharacter() + 256 : Keyboard.getEventKey();
+                KeyBinding.set(var9, Keyboard.getEventKeyState());
                 if (Keyboard.getEventKeyState()) {
-                    KeyBinding.click(Keyboard.getEventKey());
+                    KeyBinding.click(var9);
                 }
 
                 if (this.f3CTime > 0L) {
@@ -1402,72 +1404,72 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
                 this.handleGuiKeyBindings();
                 if (Keyboard.getEventKeyState()) {
-                    if (Keyboard.getEventKey() == 62 && this.gameRenderer != null) {
+                    if (var9 == 62 && this.gameRenderer != null) {
                         this.gameRenderer.disableShader();
                     }
 
                     if (this.screen != null) {
                         this.screen.handleKeyboard();
                     } else {
-                        if (Keyboard.getEventKey() == 1) {
+                        if (var9 == 1) {
                             this.pauseGame();
                         }
 
-                        if (Keyboard.getEventKey() == 32 && Keyboard.isKeyDown(61) && this.gui != null) {
+                        if (var9 == 32 && Keyboard.isKeyDown(61) && this.gui != null) {
                             this.gui.getChat().clear();
                         }
 
-                        if (Keyboard.getEventKey() == 31 && Keyboard.isKeyDown(61)) {
+                        if (var9 == 31 && Keyboard.isKeyDown(61)) {
                             this.reloadResources();
                         }
 
-                        if (Keyboard.getEventKey() == 17 && Keyboard.isKeyDown(61)) {
+                        if (var9 == 17 && Keyboard.isKeyDown(61)) {
                         }
 
-                        if (Keyboard.getEventKey() == 18 && Keyboard.isKeyDown(61)) {
+                        if (var9 == 18 && Keyboard.isKeyDown(61)) {
                         }
 
-                        if (Keyboard.getEventKey() == 47 && Keyboard.isKeyDown(61)) {
+                        if (var9 == 47 && Keyboard.isKeyDown(61)) {
                         }
 
-                        if (Keyboard.getEventKey() == 38 && Keyboard.isKeyDown(61)) {
+                        if (var9 == 38 && Keyboard.isKeyDown(61)) {
                         }
 
-                        if (Keyboard.getEventKey() == 22 && Keyboard.isKeyDown(61)) {
+                        if (var9 == 22 && Keyboard.isKeyDown(61)) {
                         }
 
-                        if (Keyboard.getEventKey() == 20 && Keyboard.isKeyDown(61)) {
+                        if (var9 == 20 && Keyboard.isKeyDown(61)) {
                             this.reloadResources();
                         }
 
-                        if (Keyboard.getEventKey() == 33 && Keyboard.isKeyDown(61)) {
-                            boolean var9 = Keyboard.isKeyDown(42) | Keyboard.isKeyDown(54);
-                            this.options.set(GameOptions__Option.RENDER_DISTANCE, var9 ? -1 : 1);
+                        if (var9 == 33 && Keyboard.isKeyDown(61)) {
+                            boolean var14 = Keyboard.isKeyDown(42) | Keyboard.isKeyDown(54);
+                            this.options.set(GameOptions__Option.RENDER_DISTANCE, var14 ? -1 : 1);
                         }
 
-                        if (Keyboard.getEventKey() == 30 && Keyboard.isKeyDown(61)) {
+                        if (var9 == 30 && Keyboard.isKeyDown(61)) {
                             this.worldRenderer.reload();
                         }
 
-                        if (Keyboard.getEventKey() == 35 && Keyboard.isKeyDown(61)) {
+                        if (var9 == 35 && Keyboard.isKeyDown(61)) {
                             this.options.advancedItemTooltips = !this.options.advancedItemTooltips;
                             this.options.save();
                         }
 
-                        if (Keyboard.getEventKey() == 48 && Keyboard.isKeyDown(61)) {
+                        if (var9 == 48 && Keyboard.isKeyDown(61)) {
                             this.entityRenderDispatcher.setRenderHitboxes(!this.entityRenderDispatcher.shouldRenderHitboxes());
                         }
 
-                        if (Keyboard.getEventKey() == 25 && Keyboard.isKeyDown(61)) {
+                        if (var9 == 25 && Keyboard.isKeyDown(61)) {
                             this.options.pauseOnUnfocus = !this.options.pauseOnUnfocus;
                             this.options.save();
                         }
 
-                        if (Keyboard.getEventKey() == 59) {
+                        if (var9 == 59) {
                             this.options.hideGui = !this.options.hideGui;
                         }
 
-                        if (Keyboard.getEventKey() == 61) {
+                        if (var9 == 61) {
                             this.options.debugEnabled = !this.options.debugEnabled;
                             this.options.debugProfilerEnabled = Screen.isShiftDown();
                         }
@@ -1491,30 +1493,30 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                     }
 
                     if (this.options.debugEnabled && this.options.debugProfilerEnabled) {
-                        if (Keyboard.getEventKey() == 11) {
+                        if (var9 == 11) {
                             this.selectProfilerChartSection(0);
                         }
 
-                        for (int var10 = 0; var10 < 9; var10++) {
-                            if (Keyboard.getEventKey() == 2 + var10) {
-                                this.selectProfilerChartSection(var10 + 1);
+                        for (int var15 = 0; var15 < 9; var15++) {
+                            if (var9 == 2 + var15) {
+                                this.selectProfilerChartSection(var15 + 1);
                             }
                         }
                     }
                 }
             }
 
-            for (int var11 = 0; var11 < 9; var11++) {
-                if (this.options.hotbarKeyBindings[var11].consumeClick()) {
+            for (int var10 = 0; var10 < 9; var10++) {
+                if (this.options.hotbarKeyBindings[var10].consumeClick()) {
                     if (this.player.isSpectator()) {
-                        this.gui.getSpectatorGui().selectSlot(var11);
+                        this.gui.getSpectatorGui().selectSlot(var10);
                     } else {
-                        this.player.inventory.selectedSlot = var11;
+                        this.player.inventory.selectedSlot = var10;
                     }
                 }
             }
 
-            boolean var12 = this.options.chatVisibility != PlayerEntity__ChatVisibility.HIDDEN;
+            boolean var11 = this.options.chatVisibility != PlayerEntity__ChatVisibility.HIDDEN;
 
             while (this.options.inventoryKey.consumeClick()) {
                 if (this.interactionManager.hasRidingInventory()) {
@@ -1531,11 +1533,11 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                 }
             }
 
-            while (this.options.chatKey.consumeClick() && var12) {
+            while (this.options.chatKey.consumeClick() && var11) {
                 this.openScreen(new ChatScreen());
             }
 
-            if (this.screen == null && this.options.commandKey.consumeClick() && var12) {
+            if (this.screen == null && this.options.commandKey.consumeClick() && var11) {
                 this.openScreen(new ChatScreen("/"));
             }
 
@@ -1614,15 +1616,15 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                 try {
                     this.world.tick();
                 } catch (Throwable var8) {
-                    CrashReport var15 = CrashReport.of(var8, "Exception in world tick");
+                    CrashReport var16 = CrashReport.of(var8, "Exception in world tick");
                     if (this.world == null) {
-                        CrashReportCategory var17 = var15.addCategory("Affected level");
-                        var17.add("Problem", "Level is null!");
+                        CrashReportCategory var18 = var16.addCategory("Affected level");
+                        var18.add("Problem", "Level is null!");
                     } else {
-                        this.world.populateCrashReport(var15);
+                        this.world.populateCrashReport(var16);
                     }
 
-                    throw new CrashException(var15);
+                    throw new CrashException(var16);
                 }
             }
 
@@ -1690,7 +1692,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress var11 = this.server.getConnection().bindLocal();
         Connection var12 = Connection.connectLocal(var11);
         var12.setListener(new ClientLoginNetworkHandler(var12, this, null));
-        var12.send(new HandshakeC2SPacket(41, var11.toString(), 0, NetworkProtocol.LOGIN));
+        var12.send(new HandshakeC2SPacket(42, var11.toString(), 0, NetworkProtocol.LOGIN));
         var12.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = var12;
     }
@@ -1949,11 +1951,13 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         var1.putDynamic("display_frequency", Display.getDisplayMode().getFrequency());
         var1.putDynamic("display_type", this.fullscreen ? "fullscreen" : "windowed");
         var1.putDynamic("run_time", (MinecraftServer.getTimeMillis() - var1.getInitTime()) / 60L * 1000L);
+        String var2 = ByteOrder.nativeOrder() == ByteOrder.LITTLE_ENDIAN ? "little" : "big";
+        var1.putDynamic("endianness", var2);
         var1.putDynamic("resource_packs", this.resourcePacks.getApplied().size());
-        int var2 = 0;
+        int var3 = 0;
 
-        for (ResourcePacks__Entry var4 : this.resourcePacks.getApplied()) {
-            var1.putDynamic("resource_pack[" + var2++ + "]", var4.getName());
+        for (ResourcePacks__Entry var5 : this.resourcePacks.getApplied()) {
+            var1.putDynamic("resource_pack[" + var3++ + "]", var5.getName());
         }
 
         if (this.server != null && this.server.getSnooper() != null) {
@@ -2199,7 +2203,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     }
 
     public void handleGuiKeyBindings() {
-        int var1 = Keyboard.getEventKey();
+        int var1 = Keyboard.getEventKey() == 0 ? Keyboard.getEventCharacter() : Keyboard.getEventKey();
         if (var1 != 0 && !Keyboard.isRepeatEvent()) {
             if (!(this.screen instanceof ControlsOptionsScreen) || ((ControlsOptionsScreen)this.screen).time <= getTime() - 20L) {
                 if (Keyboard.getEventKeyState()) {
@@ -2308,7 +2312,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         HashMap var0 = Maps.newHashMap();
         var0.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         var0.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        var0.put("X-Minecraft-Version", "14w34b");
+        var0.put("X-Minecraft-Version", "14w34c");
         return var0;
     }
 }

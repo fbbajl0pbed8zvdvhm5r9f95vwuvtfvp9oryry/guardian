@@ -88,6 +88,10 @@ public class ExperienceOrbEntity extends Entity {
             this.lastTargetUpdateTick = this.renderTicks;
         }
 
+        if (this.igniter != null && this.igniter.isSpectator()) {
+            this.igniter = null;
+        }
+
         if (this.igniter != null) {
             double var3 = (this.igniter.x - this.x) / var1;
             double var5 = (this.igniter.y + this.igniter.getEyeHeight() - this.y) / var1;

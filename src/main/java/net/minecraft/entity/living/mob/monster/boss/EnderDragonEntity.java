@@ -476,7 +476,7 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon, M
         }
 
         if (!this.world.isClient) {
-            if (this.ticksSinceDeath > 150 && this.ticksSinceDeath % 5 == 0) {
+            if (this.ticksSinceDeath > 150 && this.ticksSinceDeath % 5 == 0 && this.world.getGameRules().getBoolean("doMobLoot")) {
                 int var4 = 1000;
 
                 while (var4 > 0) {

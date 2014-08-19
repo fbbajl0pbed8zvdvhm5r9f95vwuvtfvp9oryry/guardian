@@ -45,13 +45,13 @@ public class SkinManager {
         Texture var5 = this.textureManager.get(var4);
         if (var5 != null) {
             if (var3 != null) {
-                var3.textureAvailable(var2, var4);
+                var3.textureAvailable(var2, var4, var1);
             }
         } else {
             File var6 = new File(this.skinsDir, var1.getHash().substring(0, 2));
             File var7 = new File(var6, var1.getHash());
             SkinImageProcessor var8 = var2 == Type.SKIN ? new SkinImageProcessor() : null;
-            HttpTexture var9 = new HttpTexture(var7, var1.getUrl(), STEVE_LOCATION, new SkinManager__7829140(this, var8, var3, var2, var4));
+            HttpTexture var9 = new HttpTexture(var7, var1.getUrl(), STEVE_LOCATION, new SkinManager__7829140(this, var8, var3, var2, var4, var1));
             this.textureManager.register(var4, var9);
         }
 

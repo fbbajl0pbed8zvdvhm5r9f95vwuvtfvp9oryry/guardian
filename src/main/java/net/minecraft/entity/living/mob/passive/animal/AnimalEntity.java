@@ -121,24 +121,28 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
         ItemStack var2 = var1.inventory.getSelectedItem();
         if (var2 != null) {
             if (this.isBreedingItem(var2) && this.getBreedingAge() == 0 && this.inLoveTimer <= 0) {
-                if (!var1.abilities.creativeMode) {
-                    var2.size--;
-                    if (var2.size <= 0) {
-                        var1.inventory.setItem(var1.inventory.selectedSlot, null);
-                    }
-                }
-
+                this.eat(var1, var2);
                 this.lovePlayer(var1);
                 return true;
             }
 
             if (this.isBaby() && this.isBreedingItem(var2)) {
+                this.eat(var1, var2);
                 this.growUp((int)(-this.getBreedingAge() / 20 * 0.1F), true);
                 return true;
             }
         }
 
         return super.interactMob(var1);
+    }
+
+    protected void eat(PlayerEntity var1, ItemStack var2) {
+        if (!var1.abilities.creativeMode) {
+            var2.size--;
+            if (var2.size <= 0) {
+                var1.inventory.setItem(var1.inventory.selectedSlot, null);
+            }
+        }
     }
 
     public void lovePlayer(PlayerEntity var1) {

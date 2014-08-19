@@ -164,11 +164,6 @@ public abstract class Dimension {
     }
 
     @Environment(EnvType.CLIENT)
-    public boolean hasFog() {
-        return this.generatorType != WorldGeneratorType.FLAT && !this.noSky;
-    }
-
-    @Environment(EnvType.CLIENT)
     public double getFogSize() {
         return this.generatorType == WorldGeneratorType.FLAT ? 1.0 : 0.03125;
     }

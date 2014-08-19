@@ -43,7 +43,7 @@ public class EnderPearlEntity extends ThrownEntity {
             if (var2 instanceof ServerPlayerEntity) {
                 ServerPlayerEntity var5 = (ServerPlayerEntity)var2;
                 if (var5.networkHandler.getConnection().isConnected() && var5.world == this.world) {
-                    if (this.random.nextFloat() < 0.05F) {
+                    if (this.random.nextFloat() < 0.05F && this.world.getGameRules().getBoolean("doMobSpawning")) {
                         EndermiteEntity var4 = new EndermiteEntity(this.world);
                         var4.setPlayerSpawned(true);
                         var4.setPositionAndAngles(var2.x, var2.y, var2.z, var2.yaw, var2.pitch);
