@@ -673,8 +673,8 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 WorldRenderer__RenderChunkInfo var41 = new WorldRenderer__RenderChunkInfo(this, var20, null, 0, null);
                 Set var44 = this.getOpenChunkFaces(var35);
                 if (!var44.isEmpty() && var44.size() == 1) {
-                    Vector3f var46 = this.getLookVector(var1, var2);
-                    Direction var29 = Direction.getNearest(var46.x, var46.y, var46.z).getOpposite();
+                    Vector3f var47 = this.getLookVector(var1, var2);
+                    Direction var29 = Direction.getNearest(var47.x, var47.y, var47.z).getOpposite();
                     var44.remove(var29);
                 }
 
@@ -710,11 +710,11 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 WorldRenderer__RenderChunkInfo var39 = (WorldRenderer__RenderChunkInfo)var23.poll();
                 RenderChunk var42 = var39.chunk;
                 Direction var45 = var39.sourceDir;
-                BlockPos var47 = var42.getOrigin();
+                BlockPos var48 = var42.getOrigin();
                 this.compiledChunks.add(var39);
 
                 for (Direction var32 : Direction.values()) {
-                    RenderChunk var33 = this.getNeighborChunk(var35, var47, var32);
+                    RenderChunk var33 = this.getNeighborChunk(var35, var48, var32);
                     if ((!var24 || !var39.culling.contains(var32.getOpposite()))
                         && (!var24 || var45 == null || var42.getCompiledChunk().isVisible(var45.getOpposite(), var32))
                         && var33 != null
@@ -743,11 +743,15 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             RenderChunk var43 = var40.chunk;
             if (var43.isDirty() || var43.isPending() || var36.contains(var43)) {
                 this.viewChanged = true;
-                if (var40.distanceToCamera < 867.0) {
-                    this.minecraft.profiler.push("build near");
-                    this.chunkRenderDispatcher.rebuildSync(var43);
-                    var43.setDirty(false);
-                    this.minecraft.profiler.pop();
+                if (var40.distanceToCamera < 192.0) {
+                    BlockPos var46 = var43.getOrigin();
+                    int var49 = var46.getX() + var46.getY() + var46.getZ();
+                    if ((var5 & 1) == (var49 & 1)) {
+                        this.minecraft.profiler.push("build near");
+                        this.chunkRenderDispatcher.rebuildSync(var43);
+                        var43.setDirty(false);
+                        this.minecraft.profiler.pop();
+                    }
                 } else {
                     this.dirtyChunks.add(var43);
                 }

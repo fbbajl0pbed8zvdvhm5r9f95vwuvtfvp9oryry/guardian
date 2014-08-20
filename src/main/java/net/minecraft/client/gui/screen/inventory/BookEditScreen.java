@@ -220,28 +220,26 @@ public class BookEditScreen extends Screen {
     }
 
     private void handleBookKeyPresses(char var1, int var2) {
-        switch (var1) {
-            case '\u0016':
-                this.handleClipboardPaste(Screen.getClipboard());
-                return;
-            default:
-                switch (var2) {
-                    case 14:
-                        String var3 = this.getCurrentPageContent();
-                        if (var3.length() > 0) {
-                            this.setPageContent(var3.substring(0, var3.length() - 1));
-                        }
+        if (Screen.isPaste(var2)) {
+            this.handleClipboardPaste(Screen.getClipboard());
+        } else {
+            switch (var2) {
+                case 14:
+                    String var3 = this.getCurrentPageContent();
+                    if (var3.length() > 0) {
+                        this.setPageContent(var3.substring(0, var3.length() - 1));
+                    }
 
-                        return;
-                    case 28:
-                    case 156:
-                        this.handleClipboardPaste("\n");
-                        return;
-                    default:
-                        if (SharedConstants.isValidChatChar(var1)) {
-                            this.handleClipboardPaste(Character.toString(var1));
-                        }
-                }
+                    return;
+                case 28:
+                case 156:
+                    this.handleClipboardPaste("\n");
+                    return;
+                default:
+                    if (SharedConstants.isValidChatChar(var1)) {
+                        this.handleClipboardPaste(Character.toString(var1));
+                    }
+            }
         }
     }
 

@@ -13,6 +13,8 @@ import net.minecraft.block.state.property.Property;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 
 public abstract class StoneSlabBlock extends SlabBlock {
     public static final BooleanProperty SEAMLESS = BooleanProperty.of("seamless");
@@ -36,9 +38,10 @@ public abstract class StoneSlabBlock extends SlabBlock {
         return Item.byBlock(Blocks.STONE_SLAB);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    protected ItemStack getSilkTouchDrop(BlockState var1) {
-        return new ItemStack(Item.byBlock(Blocks.STONE_SLAB), 2, ((StoneSlabBlock__Variant)var1.get(VARIANT)).getId());
+    public Item getPickItem(World var1, BlockPos var2) {
+        return Item.byBlock(Blocks.STONE_SLAB);
     }
 
     @Override
@@ -56,18 +59,6 @@ public abstract class StoneSlabBlock extends SlabBlock {
         return StoneSlabBlock__Variant.byId(var1.getMetadata() & 7);
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
-        if (var1 != Item.byBlock(Blocks.DOUBLE_STONE_SLAB)) {
-            for (StoneSlabBlock__Variant var7 : StoneSlabBlock__Variant.values()) {
-                if (var7 != StoneSlabBlock__Variant.WOOD) {
-                    var3.add(new ItemStack(var1, 1, var7.getId()));
-                }
-            }
-        }
-    }
-
     @Override
     public BlockState getStateFromMetadata(int var1) {
         BlockState var2 = this.defaultState().set(VARIANT, StoneSlabBlock__Variant.byId(var1 & 7));
@@ -78,6 +69,18 @@ public abstract class StoneSlabBlock extends SlabBlock {
         }
 
         return var2;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
+        if (var1 != Item.byBlock(Blocks.DOUBLE_STONE_SLAB)) {
+            for (StoneSlabBlock__Variant var7 : StoneSlabBlock__Variant.values()) {
+                if (var7 != StoneSlabBlock__Variant.WOOD) {
+                    var3.add(new ItemStack(var1, 1, var7.getId()));
+                }
+            }
+        }
     }
 
     @Override

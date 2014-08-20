@@ -68,7 +68,7 @@ public class SquidEntity extends WaterMobEntity {
 
     @Override
     protected Item getDropItem() {
-        return Item.byId(0);
+        return null;
     }
 
     @Override

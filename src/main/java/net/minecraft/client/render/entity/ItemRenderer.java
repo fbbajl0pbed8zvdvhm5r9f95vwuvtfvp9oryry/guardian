@@ -103,12 +103,26 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(var1, 0, var2);
     }
 
-    private void render(BakedModel var1, ItemStack var2, float var3, float var4, float var5) {
+    private void render(BakedModel var1, ItemStack var2) {
+        this.render(var1, -1, var2);
+    }
+
+    private void render(BakedModel var1, int var2) {
+        this.render(var1, var2, null);
+    }
+
+    private void render(BakedModel var1, int var2, ItemStack var3) {
+        Tesselator var4 = Tesselator.getInstance();
+        BufferBuilder var5 = var4.getBuffer();
+        var5.begin();
+        var5.format(DefaultVertexFormat.BLOCK_NORMALS);
+
         for (Direction var9 : Direction.values()) {
-            this.renderQuads(var1.getQuads(var9), var2, var3, var4, var5);
+            this.renderQuads(var5, var1.getQuads(var9), var2, var3);
         }
 
-        this.renderQuads(var1.getQuads(), var2, var3, var4, var5);
+        this.renderQuads(var5, var1.getQuads(), var2, var3);
+        var4.end();
     }
 
     public void renderItem(ItemStack var1, BakedModel var2) {
@@ -122,39 +136,35 @@ public class ItemRenderer implements ResourceReloadListener {
             BlockEntityItemRenderer.INSTANCE.render(var1);
         } else {
             GlStateManager.translatef(-0.5F, -0.5F, -0.5F);
-            this.render(var2, var1, 1.0F, 1.0F, 1.0F);
+            this.render(var2, var1);
             if (var1.hasEnchantmentGlint()) {
-                this.renderEnchantmentGlint(var1, var2);
+                this.renderEnchantmentGlint(var2);
             }
         }
 
         GlStateManager.popMatrix();
     }
 
-    private void renderEnchantmentGlint(ItemStack var1, BakedModel var2) {
+    private void renderEnchantmentGlint(BakedModel var1) {
         GlStateManager.depthMask(false);
         GlStateManager.depthFunc(514);
         GlStateManager.disableLighting();
         GlStateManager.blendFunc(768, 1);
         this.textureManager.bind(ENCHANTMENT_GLINT_LOCATION);
-        float var3 = 1.2F;
-        float var4 = 0.6F;
-        float var5 = 0.3F;
-        float var6 = 0.96000004F;
         GlStateManager.matrixMode(5890);
         GlStateManager.pushMatrix();
         GlStateManager.scalef(8.0F, 8.0F, 8.0F);
-        float var7 = (float)(Minecraft.getTime() % 3000L) / 3000.0F / 8.0F;
-        GlStateManager.translatef(var7, 0.0F, 0.0F);
+        float var2 = (float)(Minecraft.getTime() % 3000L) / 3000.0F / 8.0F;
+        GlStateManager.translatef(var2, 0.0F, 0.0F);
         GlStateManager.rotatef(-50.0F, 0.0F, 0.0F, 1.0F);
-        this.render(var2, var1, 0.6F, 0.3F, 0.96000004F);
+        this.render(var1, -8372020);
         GlStateManager.popMatrix();
         GlStateManager.pushMatrix();
         GlStateManager.scalef(8.0F, 8.0F, 8.0F);
-        float var8 = (float)(Minecraft.getTime() % 4873L) / 4873.0F / 8.0F;
-        GlStateManager.translatef(-var8, 0.0F, 0.0F);
+        float var3 = (float)(Minecraft.getTime() % 4873L) / 4873.0F / 8.0F;
+        GlStateManager.translatef(-var3, 0.0F, 0.0F);
         GlStateManager.rotatef(10.0F, 0.0F, 0.0F, 1.0F);
-        this.render(var2, var1, 0.6F, 0.3F, 0.96000004F);
+        this.render(var1, -8372020);
         GlStateManager.popMatrix();
         GlStateManager.matrixMode(5888);
         GlStateManager.blendFunc(770, 771);
@@ -164,46 +174,32 @@ public class ItemRenderer implements ResourceReloadListener {
         this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
     }
 
-    private void renderQuads(List var1, ItemStack var2, float var3, float var4, float var5) {
-        Tesselator var6 = Tesselator.getInstance();
-        BufferBuilder var7 = var6.getBuffer();
-        if (this.useCustomDisplayColor) {
-            GlStateManager.color4f(var3, var4, var5, 1.0F);
-        }
+    private void applyNormal(BufferBuilder var1, BakedQuad var2) {
+        Vec3i var3 = var2.getFace().getNormal();
+        var1.postNormal(var3.getX(), var3.getY(), var3.getZ());
+    }
 
-        var7.begin();
-        var7.format(DefaultVertexFormat.BLOCK_NORMALS);
+    private void renderQuad(BufferBuilder var1, BakedQuad var2, int var3) {
+        var1.vertices(var2.getVertices());
+        var1.setQuadColor(var3);
+        this.applyNormal(var1, var2);
+    }
 
-        for (BakedQuad var9 : var1) {
-            var7.vertices(var9.getVertices());
-            float var10 = 1.0F;
-            float var11 = 1.0F;
-            float var12 = 1.0F;
-            if (var9.hasTint()) {
-                int var13 = var2.getItem().getDisplayColor(var2, var9.getTintIndex());
+    private void renderQuads(BufferBuilder var1, List var2, int var3, ItemStack var4) {
+        boolean var5 = var3 == -1 && var4 != null;
+
+        for (BakedQuad var7 : var2) {
+            int var8 = var3;
+            if (var5 && var7.hasTint()) {
+                var8 = var4.getItem().getDisplayColor(var4, var7.getTintIndex());
                 if (GameRenderer.anaglyphEnabled) {
-                    var13 = TextureUtil.getAnaglyphColor(var13);
+                    var8 = TextureUtil.getAnaglyphColor(var8);
                 }
 
-                var10 = (var13 >> 16 & 0xFF) / 255.0F;
-                var11 = (var13 >> 8 & 0xFF) / 255.0F;
-                var12 = (var13 & 0xFF) / 255.0F;
+                var8 |= -16777216;
             }
 
-            var10 *= var3;
-            var11 *= var4;
-            var12 *= var5;
-            var7.setColor(var10, var11, var12, 1.0F, 4);
-            var7.setColor(var10, var11, var12, 1.0F, 3);
-            var7.setColor(var10, var11, var12, 1.0F, 2);
-            var7.setColor(var10, var11, var12, 1.0F, 1);
-            Vec3i var17 = var9.getFace().getNormal();
-            var7.postNormal(var17.getX(), var17.getY(), var17.getZ());
-        }
-
-        var6.end();
-        if (this.useCustomDisplayColor) {
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            this.renderQuad(var1, var7, var8);
         }
     }
 

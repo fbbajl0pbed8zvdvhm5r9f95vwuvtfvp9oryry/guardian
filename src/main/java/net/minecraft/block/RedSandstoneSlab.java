@@ -13,6 +13,8 @@ import net.minecraft.block.state.property.Property;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 
 public abstract class RedSandstoneSlab extends SlabBlock {
     public static final BooleanProperty SEAMLESS = BooleanProperty.of("seamless");
@@ -36,9 +38,10 @@ public abstract class RedSandstoneSlab extends SlabBlock {
         return Item.byBlock(Blocks.RED_SANDSTONE_SLAB);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    protected ItemStack getSilkTouchDrop(BlockState var1) {
-        return new ItemStack(Item.byBlock(Blocks.RED_SANDSTONE_SLAB), 2, ((RedSandstoneSlab__Variant)var1.get(VARIANT)).getId());
+    public Item getPickItem(World var1, BlockPos var2) {
+        return Item.byBlock(Blocks.RED_SANDSTONE_SLAB);
     }
 
     @Override
@@ -56,16 +59,6 @@ public abstract class RedSandstoneSlab extends SlabBlock {
         return RedSandstoneSlab__Variant.byId(var1.getMetadata() & 7);
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
-        if (var1 != Item.byBlock(Blocks.DOUBLE_RED_SANDSTONE_SLAB)) {
-            for (RedSandstoneSlab__Variant var7 : RedSandstoneSlab__Variant.values()) {
-                var3.add(new ItemStack(var1, 1, var7.getId()));
-            }
-        }
-    }
-
     @Override
     public BlockState getStateFromMetadata(int var1) {
         BlockState var2 = this.defaultState().set(VARIANT, RedSandstoneSlab__Variant.byId(var1 & 7));
@@ -76,6 +69,16 @@ public abstract class RedSandstoneSlab extends SlabBlock {
         }
 
         return var2;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
+        if (var1 != Item.byBlock(Blocks.DOUBLE_RED_SANDSTONE_SLAB)) {
+            for (RedSandstoneSlab__Variant var7 : RedSandstoneSlab__Variant.values()) {
+                var3.add(new ItemStack(var1, 1, var7.getId()));
+            }
+        }
     }
 
     @Override

@@ -206,7 +206,7 @@ public class MovingBlock extends BlockWithBlockEntity {
     @Environment(EnvType.CLIENT)
     @Override
     public Item getPickItem(World var1, BlockPos var2) {
-        return Item.byId(0);
+        return null;
     }
 
     @Override

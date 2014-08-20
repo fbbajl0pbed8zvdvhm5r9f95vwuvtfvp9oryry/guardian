@@ -482,7 +482,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 14w34c");
+        Display.setTitle("Minecraft 14w34d");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -841,10 +841,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         }
 
         this.profiler.pop();
-        if (!Display.isActive() && this.fullscreen) {
-            this.toggleFullscreen();
-        }
-
         if (this.options.debugEnabled && this.options.debugProfilerEnabled && !this.options.hideGui) {
             if (!this.profiler.profiling) {
                 this.profiler.reset();
@@ -1692,7 +1688,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress var11 = this.server.getConnection().bindLocal();
         Connection var12 = Connection.connectLocal(var11);
         var12.setListener(new ClientLoginNetworkHandler(var12, this, null));
-        var12.send(new HandshakeC2SPacket(42, var11.toString(), 0, NetworkProtocol.LOGIN));
+        var12.send(new HandshakeC2SPacket(43, var11.toString(), 0, NetworkProtocol.LOGIN));
         var12.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = var12;
     }
@@ -1834,7 +1830,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                     return;
                 }
 
-                if (var1 && (Keyboard.isKeyDown(29) || Keyboard.isKeyDown(157))) {
+                if (var1 && Screen.isControlDown()) {
                     var5 = this.world.getBlockEntity(var6);
                 }
 
@@ -2312,7 +2308,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         HashMap var0 = Maps.newHashMap();
         var0.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         var0.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        var0.put("X-Minecraft-Version", "14w34c");
+        var0.put("X-Minecraft-Version", "14w34d");
         return var0;
     }
 }

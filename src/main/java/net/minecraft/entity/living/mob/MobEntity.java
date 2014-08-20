@@ -224,7 +224,7 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     protected Item getDropItem() {
-        return Item.byId(0);
+        return null;
     }
 
     @Override

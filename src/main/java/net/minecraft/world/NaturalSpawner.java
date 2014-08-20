@@ -136,7 +136,7 @@ public final class NaturalSpawner {
         WorldChunk var3 = var0.getChunkAt(var1, var2);
         int var4 = var1 * 16 + var0.random.nextInt(16);
         int var5 = var2 * 16 + var0.random.nextInt(16);
-        int var6 = MathHelper.roundUp(var3.getHeight(new BlockPos(var4, 0, var5)), 16);
+        int var6 = MathHelper.roundUp(var3.getHeight(new BlockPos(var4, 0, var5)) + 1, 16);
         int var7 = var0.random.nextInt(var6 > 0 ? var6 : var3.getHighestSectionOffset() + 16 - 1);
         return new BlockPos(var4, var7, var5);
     }

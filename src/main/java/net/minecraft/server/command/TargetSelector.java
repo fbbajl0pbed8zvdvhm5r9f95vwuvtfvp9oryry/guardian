@@ -74,15 +74,15 @@ public class TargetSelector {
             for (World var10 : var7) {
                 if (var10 != null) {
                     ArrayList var11 = Lists.newArrayList();
-                    addTypePredicates(var11, var4, var5);
-                    addXpPredicates(var11, var4);
-                    addGameModePredicates(var11, var4);
-                    addTeamPredicates(var11, var4);
-                    addScoreboardPredicates(var11, var4);
-                    addNamePredicates(var11, var4);
-                    addDistancePredicates(var11, var4, var6);
-                    addRotationPredicates(var11, var4);
-                    select(var8, var4, var2, var11, var5, var10, var6);
+                    var11.addAll(getTypePredicates(var4, var5));
+                    var11.addAll(getXpPredicates(var4));
+                    var11.addAll(getGameModePredicates(var4));
+                    var11.addAll(getTeamPredicates(var4));
+                    var11.addAll(getScoreboardPredicates(var4));
+                    var11.addAll(getNamePredicates(var4));
+                    var11.addAll(getDistancePredicates(var4, var6));
+                    var11.addAll(getRotationPredicates(var4));
+                    var8.addAll(select(var4, var2, var11, var5, var10, var6));
                 }
             }
 
@@ -116,42 +116,52 @@ public class TargetSelector {
         }
     }
 
-    private static void addTypePredicates(List var0, Map var1, String var2) {
-        String var3 = getArg(var1, "type");
+    private static List getTypePredicates(Map var0, String var1) {
+        ArrayList var2 = Lists.newArrayList();
+        String var3 = getArg(var0, "type");
         boolean var4 = var3 != null && var3.startsWith("!");
         if (var4) {
             var3 = var3.substring(1);
         }
 
         String var5 = var3;
-        boolean var6 = !var2.equals("e");
-        boolean var7 = var2.equals("r") && var3 != null;
-        if ((var3 == null || !var2.equals("e")) && !var7) {
+        boolean var6 = !var1.equals("e");
+        boolean var7 = var1.equals("r") && var3 != null;
+        if ((var3 == null || !var1.equals("e")) && !var7) {
             if (var6) {
-                var0.add(new TargetSelector__8122720());
+                var2.add(new TargetSelector__8122720());
             }
         } else {
-            var0.add(new TargetSelector__8752770(var5, var4));
+            var2.add(new TargetSelector__8752770(var5, var4));
         }
+
+        return var2;
     }
 
-    private static void addXpPredicates(List var0, Map var1) {
-        int var2 = parseInt(var1, "lm", -1);
-        int var3 = parseInt(var1, "l", -1);
+    private static List getXpPredicates(Map var0) {
+        ArrayList var1 = Lists.newArrayList();
+        int var2 = parseInt(var0, "lm", -1);
+        int var3 = parseInt(var0, "l", -1);
         if (var2 > -1 || var3 > -1) {
-            var0.add(new TargetSelector__2862430(var2, var3));
+            var1.add(new TargetSelector__2862430(var2, var3));
         }
+
+        return var1;
     }
 
-    private static void addGameModePredicates(List var0, Map var1) {
-        int var2 = parseInt(var1, "m", WorldSettings__GameMode.NOT_SET.getId());
+    private static List getGameModePredicates(Map var0) {
+        ArrayList var1 = Lists.newArrayList();
+        int var2 = parseInt(var0, "m", WorldSettings__GameMode.NOT_SET.getId());
         if (var2 != WorldSettings__GameMode.NOT_SET.getId()) {
-            var0.add(new TargetSelector__9272309(var2));
+            var1.add(new TargetSelector__9272309(var2));
         }
+
+        return var1;
     }
 
-    private static void addTeamPredicates(List var0, Map var1) {
-        String var2 = getArg(var1, "team");
+    private static List getTeamPredicates(Map var0) {
+        ArrayList var1 = Lists.newArrayList();
+        String var2 = getArg(var0, "team");
         boolean var3 = var2 != null && var2.startsWith("!");
         if (var3) {
             var2 = var2.substring(1);
@@ -159,19 +169,25 @@ public class TargetSelector {
 
         String var4 = var2;
         if (var2 != null) {
-            var0.add(new TargetSelector__8356814(var4, var3));
+            var1.add(new TargetSelector__8356814(var4, var3));
         }
+
+        return var1;
     }
 
-    private static void addScoreboardPredicates(List var0, Map var1) {
-        Map var2 = parseScoreboardScores(var1);
+    private static List getScoreboardPredicates(Map var0) {
+        ArrayList var1 = Lists.newArrayList();
+        Map var2 = parseScoreboardScores(var0);
         if (var2 != null && var2.size() > 0) {
-            var0.add(new TargetSelector__0262898(var2));
+            var1.add(new TargetSelector__0262898(var2));
         }
+
+        return var1;
     }
 
-    private static void addNamePredicates(List var0, Map var1) {
-        String var2 = getArg(var1, "name");
+    private static List getNamePredicates(Map var0) {
+        ArrayList var1 = Lists.newArrayList();
+        String var2 = getArg(var0, "name");
         boolean var3 = var2 != null && var2.startsWith("!");
         if (var3) {
             var2 = var2.substring(1);
@@ -179,80 +195,91 @@ public class TargetSelector {
 
         String var4 = var2;
         if (var2 != null) {
-            var0.add(new TargetSelector__6016944(var4, var3));
+            var1.add(new TargetSelector__6016944(var4, var3));
         }
+
+        return var1;
     }
 
-    private static void addDistancePredicates(List var0, Map var1, BlockPos var2) {
-        int var3 = parseInt(var1, "rm", -1);
-        int var4 = parseInt(var1, "r", -1);
-        if (var2 != null && (var3 >= 0 || var4 >= 0)) {
+    private static List getDistancePredicates(Map var0, BlockPos var1) {
+        ArrayList var2 = Lists.newArrayList();
+        int var3 = parseInt(var0, "rm", -1);
+        int var4 = parseInt(var0, "r", -1);
+        if (var1 != null && (var3 >= 0 || var4 >= 0)) {
             int var5 = var3 * var3;
             int var6 = var4 * var4;
-            var0.add(new TargetSelector__3098759(var2, var3, var5, var4, var6));
+            var2.add(new TargetSelector__3098759(var1, var3, var5, var4, var6));
         }
+
+        return var2;
     }
 
-    private static void addRotationPredicates(List var0, Map var1) {
-        if (var1.containsKey("rym") || var1.containsKey("ry")) {
-            int var2 = wrapDegrees(parseInt(var1, "rym", 0));
-            int var3 = wrapDegrees(parseInt(var1, "ry", 359));
-            var0.add(new TargetSelector__1850345(var2, var3));
+    private static List getRotationPredicates(Map var0) {
+        ArrayList var1 = Lists.newArrayList();
+        if (var0.containsKey("rym") || var0.containsKey("ry")) {
+            int var2 = wrapDegrees(parseInt(var0, "rym", 0));
+            int var3 = wrapDegrees(parseInt(var0, "ry", 359));
+            var1.add(new TargetSelector__1850345(var2, var3));
         }
 
-        if (var1.containsKey("rxm") || var1.containsKey("rx")) {
-            int var4 = wrapDegrees(parseInt(var1, "rxm", 0));
-            int var5 = wrapDegrees(parseInt(var1, "rx", 359));
-            var0.add(new TargetSelector__2897779(var4, var5));
+        if (var0.containsKey("rxm") || var0.containsKey("rx")) {
+            int var4 = wrapDegrees(parseInt(var0, "rxm", 0));
+            int var5 = wrapDegrees(parseInt(var0, "rx", 359));
+            var1.add(new TargetSelector__2897779(var4, var5));
         }
+
+        return var1;
     }
 
-    private static void select(List var0, Map var1, Class var2, List var3, String var4, World var5, BlockPos var6) {
-        String var7 = getArg(var1, "type");
+    private static List select(Map var0, Class var1, List var2, String var3, World var4, BlockPos var5) {
+        ArrayList var6 = Lists.newArrayList();
+        String var7 = getArg(var0, "type");
         var7 = var7 != null && var7.startsWith("!") ? var7.substring(1) : var7;
-        boolean var8 = !var4.equals("e");
-        boolean var9 = var4.equals("r") && var7 != null;
-        int var10 = parseInt(var1, "dx", 0);
-        int var11 = parseInt(var1, "dy", 0);
-        int var12 = parseInt(var1, "dz", 0);
-        int var13 = parseInt(var1, "r", -1);
-        Predicate var14 = Predicates.and(var3);
+        boolean var8 = !var3.equals("e");
+        boolean var9 = var3.equals("r") && var7 != null;
+        int var10 = parseInt(var0, "dx", 0);
+        int var11 = parseInt(var0, "dy", 0);
+        int var12 = parseInt(var0, "dz", 0);
+        int var13 = parseInt(var0, "r", -1);
+        Predicate var14 = Predicates.and(var2);
         Predicate var15 = Predicates.and(EntityFilter.ALIVE, var14);
-        if (var6 != null) {
-            int var16 = var5.players.size();
-            int var17 = var5.entities.size();
+        if (var5 != null) {
+            int var16 = var4.players.size();
+            int var17 = var4.entities.size();
             boolean var18 = var16 < var17 / 16;
-            if (var1.containsKey("dx") || var1.containsKey("dy") || var1.containsKey("dz")) {
-                Box var22 = getBox(var6, var10, var11, var12);
+            if (var0.containsKey("dx") || var0.containsKey("dy") || var0.containsKey("dz")) {
+                Box var22 = getBox(var5, var10, var11, var12);
                 if (var8 && var18 && !var9) {
                     TargetSelector__6485688 var20 = new TargetSelector__6485688(var22);
-                    var0.addAll(var5.getPlayers(var2, Predicates.and(var15, var20)));
+                    var6.addAll(var4.getPlayers(var1, Predicates.and(var15, var20)));
                 } else {
-                    var0.addAll(var5.getEntitiesOfType(var2, var22, var15));
+                    var6.addAll(var4.getEntitiesOfType(var1, var22, var15));
                 }
             } else if (var13 >= 0) {
                 Box var19 = new Box(
-                    var6.getX() - var13, var6.getY() - var13, var6.getZ() - var13, var6.getX() + var13 + 1, var6.getY() + var13 + 1, var6.getZ() + var13 + 1
+                    var5.getX() - var13, var5.getY() - var13, var5.getZ() - var13, var5.getX() + var13 + 1, var5.getY() + var13 + 1, var5.getZ() + var13 + 1
                 );
                 if (var8 && var18 && !var9) {
-                    var0.addAll(var5.getPlayers(var2, var15));
+                    var6.addAll(var4.getPlayers(var1, var15));
                 } else {
-                    var0.addAll(var5.getEntitiesOfType(var2, var19, var15));
+                    var6.addAll(var4.getEntitiesOfType(var1, var19, var15));
                 }
-            } else if (var4.equals("a")) {
-                var0.addAll(var5.getPlayers(var2, var14));
-            } else if (!var4.equals("p") && (!var4.equals("r") || var9)) {
-                var0.addAll(var5.getEntities(var2, var15));
+            } else if (var3.equals("a")) {
+                var6.addAll(var4.getPlayers(var1, var14));
+            } else if (!var3.equals("p") && (!var3.equals("r") || var9)) {
+                var6.addAll(var4.getEntities(var1, var15));
             } else {
-                var0.addAll(var5.getPlayers(var2, var15));
+                var6.addAll(var4.getPlayers(var1, var15));
             }
-        } else if (var4.equals("a")) {
-            var0.addAll(var5.getPlayers(var2, var14));
-        } else if (!var4.equals("p") && (!var4.equals("r") || var9)) {
-            var0.addAll(var5.getEntities(var2, var15));
+        } else if (var3.equals("a")) {
+            var6.addAll(var4.getPlayers(var1, var14));
+        } else if (!var3.equals("p") && (!var3.equals("r") || var9)) {
+            var6.addAll(var4.getEntities(var1, var15));
         } else {
-            var0.addAll(var5.getPlayers(var2, var15));
+            var6.addAll(var4.getPlayers(var1, var15));
         }
+
+        return var6;
     }
 
     private static List filterSelection(List var0, Map var1, CommandSource var2, Class var3, String var4, BlockPos var5) {

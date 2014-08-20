@@ -90,7 +90,7 @@ public abstract class MobSpawner {
                         .getEntitiesOfType(
                             var14.getClass(),
                             new Box(var1.getX(), var1.getY(), var1.getZ(), var1.getX() + 1, var1.getY() + 1, var1.getZ() + 1)
-                                .grown(this.spawnRange, 4.0, this.spawnRange)
+                                .grown(this.spawnRange, this.spawnRange, this.spawnRange)
                         )
                         .size();
                     if (var5 >= this.maxNearbyEntities) {

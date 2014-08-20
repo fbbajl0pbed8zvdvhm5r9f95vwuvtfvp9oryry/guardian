@@ -210,7 +210,7 @@ public class OverworldGeneratorOptionsWidget extends EntryListWidget {
     public void keyPressed(char var1, int var2) {
         if (this.selected instanceof TextFieldWidget) {
             TextFieldWidget var3 = (TextFieldWidget)this.selected;
-            if (var1 != 22) {
+            if (!Screen.isPaste(var2)) {
                 if (var2 == 15) {
                     var3.setFocused(false);
                     int var13 = this.textFields.indexOf(this.selected);
