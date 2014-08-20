@@ -338,15 +338,9 @@ public class BlockModelRenderer {
             var7.format(DefaultVertexFormat.BLOCK_NORMALS);
             var7.vertices(var9.getVertices());
             if (var9.hasTint()) {
-                var7.setColor(var2 * var1, var3 * var1, var4 * var1, 1.0F, 4);
-                var7.setColor(var2 * var1, var3 * var1, var4 * var1, 1.0F, 3);
-                var7.setColor(var2 * var1, var3 * var1, var4 * var1, 1.0F, 2);
-                var7.setColor(var2 * var1, var3 * var1, var4 * var1, 1.0F, 1);
+                var7.setQuadColor(var2 * var1, var3 * var1, var4 * var1);
             } else {
-                var7.setColor(var1, var1, var1, 1.0F, 4);
-                var7.setColor(var1, var1, var1, 1.0F, 3);
-                var7.setColor(var1, var1, var1, 1.0F, 2);
-                var7.setColor(var1, var1, var1, 1.0F, 1);
+                var7.setQuadColor(var1, var1, var1);
             }
 
             Vec3i var10 = var9.getFace().getNormal();

@@ -21,8 +21,6 @@ public class PlayerInventory implements Inventory {
     public ItemStack[] items = new ItemStack[36];
     public ItemStack[] armor = new ItemStack[4];
     public int selectedSlot;
-    @Environment(EnvType.CLIENT)
-    private ItemStack prevSelectedItem;
     public PlayerEntity player;
     private ItemStack cursorItem;
     public boolean dirty;
@@ -88,24 +86,27 @@ public class PlayerInventory implements Inventory {
 
     @Environment(EnvType.CLIENT)
     public void selectSlot(Item var1, int var2, boolean var3, boolean var4) {
-        int var5 = -1;
-        this.prevSelectedItem = this.getSelectedItem();
-        if (var3) {
-            var5 = this.getSlot(var1, var2);
-        } else {
-            var5 = this.getSlot(var1);
-        }
+        ItemStack var5 = this.getSelectedItem();
+        int var6 = var3 ? this.getSlot(var1, var2) : this.getSlot(var1);
+        if (var6 >= 0 && var6 < 9) {
+            this.selectedSlot = var6;
+        } else if (var4 && var1 != null) {
+            int var7 = this.getEmptySlot();
+            if (var7 >= 0 && var7 < 9) {
+                this.selectedSlot = var7;
+            }
 
-        if (var5 >= 0 && var5 < 9) {
-            this.selectedSlot = var5;
-        } else {
-            if (var4 && var1 != null) {
-                int var6 = this.getEmptySlot();
-                if (var6 >= 0 && var6 < 9) {
-                    this.selectedSlot = var6;
+            if (var5 == null || !var5.isEnchantable() || this.getSlot(var5.getItem(), var5.getDamage()) != this.selectedSlot) {
+                int var8 = this.getSlot(var1, var2);
+                int var9;
+                if (var8 >= 0) {
+                    var9 = this.items[var8].size;
+                    this.items[var8] = this.items[this.selectedSlot];
+                } else {
+                    var9 = 1;
                 }
 
-                this.creativePickItem(var1, var2);
+                this.items[this.selectedSlot] = new ItemStack(var1, var9, var2);
             }
         }
     }
@@ -242,26 +243,6 @@ public class PlayerInventory implements Inventory {
         this.items[var4].size += var5;
         this.items[var4].popAnimationTime = 5;
         return var3;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void creativePickItem(Item var1, int var2) {
-        if (var1 != null) {
-            if (this.prevSelectedItem != null
-                && this.prevSelectedItem.isEnchantable()
-                && this.getSlot(this.prevSelectedItem.getItem(), this.prevSelectedItem.getDamage()) == this.selectedSlot) {
-                return;
-            }
-
-            int var3 = this.getSlot(var1, var2);
-            if (var3 >= 0) {
-                int var4 = this.items[var3].size;
-                this.items[var3] = this.items[this.selectedSlot];
-                this.items[this.selectedSlot] = new ItemStack(var1, var4, var2);
-            } else {
-                this.items[this.selectedSlot] = new ItemStack(var1, 1, var2);
-            }
-        }
     }
 
     public void tick() {

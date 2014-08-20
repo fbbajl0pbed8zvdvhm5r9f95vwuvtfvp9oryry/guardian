@@ -16,7 +16,6 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.WheatSeedsItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -131,7 +130,7 @@ public class ChickenEntity extends AnimalEntity {
 
     @Override
     public boolean isBreedingItem(ItemStack var1) {
-        return var1 != null && var1.getItem() instanceof WheatSeedsItem;
+        return var1 != null && var1.getItem() == Items.WHEAT_SEEDS;
     }
 
     @Override

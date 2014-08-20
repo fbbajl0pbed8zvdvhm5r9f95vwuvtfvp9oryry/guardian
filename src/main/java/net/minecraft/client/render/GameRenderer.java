@@ -1513,19 +1513,19 @@ public class GameRenderer implements ResourceReloadListener {
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         Block var5 = Camera.getBlockInside(this.minecraft.world, var3, var2);
         if (var3 instanceof LivingEntity && ((LivingEntity)var3).hasStatusEffect(StatusEffect.BLINDNESS)) {
-            float var10 = 5.0F;
-            int var12 = ((LivingEntity)var3).getEffectInstance(StatusEffect.BLINDNESS).getDuration();
-            if (var12 < 20) {
-                var10 = 5.0F + (this.renderDistance - 5.0F) * (1.0F - var12 / 20.0F);
+            float var9 = 5.0F;
+            int var7 = ((LivingEntity)var3).getEffectInstance(StatusEffect.BLINDNESS).getDuration();
+            if (var7 < 20) {
+                var9 = 5.0F + (this.renderDistance - 5.0F) * (1.0F - var7 / 20.0F);
             }
 
             GlStateManager.fogMode(9729);
             if (var1 == -1) {
                 GlStateManager.fogStart(0.0F);
-                GlStateManager.fogEnd(var10 * 0.8F);
+                GlStateManager.fogEnd(var9 * 0.8F);
             } else {
-                GlStateManager.fogStart(var10 * 0.25F);
-                GlStateManager.fogEnd(var10);
+                GlStateManager.fogStart(var9 * 0.25F);
+                GlStateManager.fogEnd(var9);
             }
 
             if (GLContext.getCapabilities().GL_NV_fog_distance) {
@@ -1546,25 +1546,6 @@ public class GameRenderer implements ResourceReloadListener {
             GlStateManager.fogDensity(2.0F);
         } else {
             float var6 = this.renderDistance;
-            if (this.minecraft.world.dimension.hasFog() && !var4) {
-                double var7 = ((var3.getLightLevel(var2) & 15728640) >> 20) / 16.0 + (var3.prevY + (var3.y - var3.prevY) * var2 + 4.0) / 32.0;
-                if (var7 < 1.0) {
-                    if (var7 < 0.0) {
-                        var7 = 0.0;
-                    }
-
-                    var7 *= var7;
-                    float var9 = 100.0F * (float)var7;
-                    if (var9 < 5.0F) {
-                        var9 = 5.0F;
-                    }
-
-                    if (var6 > var9) {
-                        var6 = var9;
-                    }
-                }
-            }
-
             GlStateManager.fogMode(9729);
             if (var1 == -1) {
                 GlStateManager.fogStart(0.0F);

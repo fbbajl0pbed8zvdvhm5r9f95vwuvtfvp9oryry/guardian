@@ -1,5 +1,6 @@
 package net.minecraft.client.network;
 
+import com.mojang.authlib.minecraft.MinecraftProfileTexture;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture.Type;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -13,10 +14,11 @@ class PlayerInfo__71417623 implements SkinManager__SkinTextureCallback {
     }
 
     @Override
-    public void textureAvailable(Type var1, Identifier var2) {
+    public void textureAvailable(Type var1, Identifier var2, MinecraftProfileTexture var3) {
         switch (var1) {
             case SKIN:
                 PlayerInfo.m_35808321(this.f_77611974, var2);
+                PlayerInfo.m_08324090(this.f_77611974, var3.getMetadata("model"));
                 break;
             case CAPE:
                 PlayerInfo.m_98806377(this.f_77611974, var2);

@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
+import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Random;
@@ -54,31 +55,37 @@ public class SpongeBlock extends Block {
 
     private boolean removeWater(World var1, BlockPos var2) {
         LinkedList var3 = Lists.newLinkedList();
+        ArrayList var4 = Lists.newArrayList();
         var3.add(new Pair(var2, 0));
-        int var4 = 0;
+        int var5 = 0;
 
         while (!var3.isEmpty()) {
-            Pair var5 = (Pair)var3.poll();
-            BlockPos var6 = (BlockPos)var5.getLeft();
-            int var7 = (Integer)var5.getRight();
+            Pair var6 = (Pair)var3.poll();
+            BlockPos var7 = (BlockPos)var6.getLeft();
+            int var8 = (Integer)var6.getRight();
 
-            for (Direction var11 : Direction.values()) {
-                BlockPos var12 = var6.offset(var11);
-                if (var1.getBlockState(var12).getBlock().getMaterial() == Material.WATER) {
-                    var1.removeBlock(var12);
-                    var4++;
-                    if (var7 < 6) {
-                        var3.add(new Pair(var12, var7 + 1));
+            for (Direction var12 : Direction.values()) {
+                BlockPos var13 = var7.offset(var12);
+                if (var1.getBlockState(var13).getBlock().getMaterial() == Material.WATER) {
+                    var1.setBlockState(var13, Blocks.AIR.defaultState(), 2);
+                    var4.add(var13);
+                    var5++;
+                    if (var8 < 6) {
+                        var3.add(new Pair(var13, var8 + 1));
                     }
                 }
             }
 
-            if (var4 > 64) {
+            if (var5 > 64) {
                 break;
             }
         }
 
-        return var4 > 0;
+        for (BlockPos var15 : var4) {
+            var1.updateNeighbors(var15, Blocks.AIR);
+        }
+
+        return var5 > 0;
     }
 
     @Environment(EnvType.CLIENT)

@@ -11,6 +11,7 @@ import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 import net.minecraft.stat.ItemStat;
 import net.minecraft.stat.Stat;
@@ -181,13 +182,15 @@ abstract class StatsScreen__AbstractStatsListWidget extends ListWidget {
     protected void renderStat(ItemStat var1, int var2, int var3) {
         if (var1 != null) {
             Item var4 = var1.getItem();
-            String var5 = ("" + I18n.translate(var4.getTranslationKey() + ".name")).trim();
-            if (var5.length() > 0) {
-                int var6 = var2 + 12;
-                int var7 = var3 - 12;
-                int var8 = StatsScreen.m_57575264(this.f_78239547).getWidth(var5);
-                StatsScreen.m_61893581(this.f_78239547, var6 - 3, var7 - 3, var6 + var8 + 3, var7 + 8 + 3, -1073741824, -1073741824);
-                StatsScreen.m_14645378(this.f_78239547).drawWithShadow(var5, var6, var7, -1);
+            ItemStack var5 = new ItemStack(var4);
+            String var6 = var5.getTranslationKey();
+            String var7 = ("" + I18n.translate(var6 + ".name")).trim();
+            if (var7.length() > 0) {
+                int var8 = var2 + 12;
+                int var9 = var3 - 12;
+                int var10 = StatsScreen.m_57575264(this.f_78239547).getWidth(var7);
+                StatsScreen.m_61893581(this.f_78239547, var8 - 3, var9 - 3, var8 + var10 + 3, var9 + 8 + 3, -1073741824, -1073741824);
+                StatsScreen.m_14645378(this.f_78239547).drawWithShadow(var7, var8, var9, -1);
             }
         }
     }

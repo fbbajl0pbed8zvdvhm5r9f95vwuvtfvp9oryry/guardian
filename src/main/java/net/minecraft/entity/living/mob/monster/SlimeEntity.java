@@ -225,7 +225,7 @@ public class SlimeEntity extends MobEntity implements Monster {
 
     @Override
     protected Item getDropItem() {
-        return this.getSize() == 1 ? Items.SLIME_BALL : Item.byId(0);
+        return this.getSize() == 1 ? Items.SLIME_BALL : null;
     }
 
     @Override
@@ -235,7 +235,7 @@ public class SlimeEntity extends MobEntity implements Monster {
             return false;
         }
 
-        if (this.getSize() == 1 || this.world.getDifficulty() != Difficulty.PEACEFUL) {
+        if (this.world.getDifficulty() != Difficulty.PEACEFUL) {
             Biome var2 = this.world.getBiome(new BlockPos(MathHelper.floor(this.x), 0, MathHelper.floor(this.z)));
             if (var2 == Biome.SWAMPLAND
                 && this.y > 50.0

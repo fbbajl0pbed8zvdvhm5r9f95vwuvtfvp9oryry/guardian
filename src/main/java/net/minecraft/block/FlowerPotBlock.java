@@ -158,7 +158,7 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
         if (var4.abilities.creativeMode) {
             FlowerPotBlockEntity var5 = this.getFlowerPotBlockEntity(var1, var2);
             if (var5 != null) {
-                var5.setPlant(Item.byId(0), 0);
+                var5.setPlant(null, 0);
             }
         }
     }

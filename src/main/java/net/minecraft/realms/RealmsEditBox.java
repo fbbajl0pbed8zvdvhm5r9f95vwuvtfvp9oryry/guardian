@@ -203,104 +203,107 @@ public class RealmsEditBox {
             return false;
         }
 
-        switch (var1) {
-            case '\u0001':
-                this.m_00041180();
-                this.m_45099209(0);
-                return true;
-            case '\u0003':
-                Screen.setClipboard(this.m_93772934());
-                return true;
-            case '\u0016':
-                if (this.f_80003981) {
-                    this.m_73618394(Screen.getClipboard());
-                }
+        if (Screen.isSelectAll(var2)) {
+            this.m_00041180();
+            this.m_45099209(0);
+            return true;
+        }
 
-                return true;
-            case '\u0018':
-                Screen.setClipboard(this.m_93772934());
-                if (this.f_80003981) {
-                    this.m_73618394("");
-                }
+        if (Screen.isCopy(var2)) {
+            Screen.setClipboard(this.m_93772934());
+            return true;
+        }
 
-                return true;
-            default:
-                switch (var2) {
-                    case 14:
+        if (Screen.isPaste(var2)) {
+            if (this.f_80003981) {
+                this.m_73618394(Screen.getClipboard());
+            }
+
+            return true;
+        } else if (Screen.isCut(var2)) {
+            Screen.setClipboard(this.m_93772934());
+            if (this.f_80003981) {
+                this.m_73618394("");
+            }
+
+            return true;
+        } else {
+            switch (var2) {
+                case 14:
+                    if (Screen.isControlDown()) {
+                        if (this.f_80003981) {
+                            this.m_46390371(-1);
+                        }
+                    } else if (this.f_80003981) {
+                        this.m_66846231(-1);
+                    }
+
+                    return true;
+                case 199:
+                    if (Screen.isShiftDown()) {
+                        this.m_45099209(0);
+                    } else {
+                        this.m_89941123();
+                    }
+
+                    return true;
+                case 203:
+                    if (Screen.isShiftDown()) {
                         if (Screen.isControlDown()) {
-                            if (this.f_80003981) {
-                                this.m_46390371(-1);
-                            }
-                        } else if (this.f_80003981) {
-                            this.m_66846231(-1);
-                        }
-
-                        return true;
-                    case 199:
-                        if (Screen.isShiftDown()) {
-                            this.m_45099209(0);
+                            this.m_45099209(this.m_72047551(-1, this.m_23915270()));
                         } else {
-                            this.m_89941123();
+                            this.m_45099209(this.m_23915270() - 1);
                         }
+                    } else if (Screen.isControlDown()) {
+                        this.m_59141019(this.m_56555615(-1));
+                    } else {
+                        this.m_05630357(-1);
+                    }
 
-                        return true;
-                    case 203:
-                        if (Screen.isShiftDown()) {
-                            if (Screen.isControlDown()) {
-                                this.m_45099209(this.m_72047551(-1, this.m_23915270()));
-                            } else {
-                                this.m_45099209(this.m_23915270() - 1);
-                            }
-                        } else if (Screen.isControlDown()) {
-                            this.m_59141019(this.m_56555615(-1));
-                        } else {
-                            this.m_05630357(-1);
-                        }
-
-                        return true;
-                    case 205:
-                        if (Screen.isShiftDown()) {
-                            if (Screen.isControlDown()) {
-                                this.m_45099209(this.m_72047551(1, this.m_23915270()));
-                            } else {
-                                this.m_45099209(this.m_23915270() + 1);
-                            }
-                        } else if (Screen.isControlDown()) {
-                            this.m_59141019(this.m_56555615(1));
-                        } else {
-                            this.m_05630357(1);
-                        }
-
-                        return true;
-                    case 207:
-                        if (Screen.isShiftDown()) {
-                            this.m_45099209(this.f_17618642.length());
-                        } else {
-                            this.m_00041180();
-                        }
-
-                        return true;
-                    case 211:
+                    return true;
+                case 205:
+                    if (Screen.isShiftDown()) {
                         if (Screen.isControlDown()) {
-                            if (this.f_80003981) {
-                                this.m_46390371(1);
-                            }
-                        } else if (this.f_80003981) {
-                            this.m_66846231(1);
+                            this.m_45099209(this.m_72047551(1, this.m_23915270()));
+                        } else {
+                            this.m_45099209(this.m_23915270() + 1);
+                        }
+                    } else if (Screen.isControlDown()) {
+                        this.m_59141019(this.m_56555615(1));
+                    } else {
+                        this.m_05630357(1);
+                    }
+
+                    return true;
+                case 207:
+                    if (Screen.isShiftDown()) {
+                        this.m_45099209(this.f_17618642.length());
+                    } else {
+                        this.m_00041180();
+                    }
+
+                    return true;
+                case 211:
+                    if (Screen.isControlDown()) {
+                        if (this.f_80003981) {
+                            this.m_46390371(1);
+                        }
+                    } else if (this.f_80003981) {
+                        this.m_66846231(1);
+                    }
+
+                    return true;
+                default:
+                    if (SharedConstants.isValidChatChar(var1)) {
+                        if (this.f_80003981) {
+                            this.m_73618394(Character.toString(var1));
                         }
 
                         return true;
-                    default:
-                        if (SharedConstants.isValidChatChar(var1)) {
-                            if (this.f_80003981) {
-                                this.m_73618394(Character.toString(var1));
-                            }
-
-                            return true;
-                        } else {
-                            return false;
-                        }
-                }
+                    } else {
+                        return false;
+                    }
+            }
         }
     }
 

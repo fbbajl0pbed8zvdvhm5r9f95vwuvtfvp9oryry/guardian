@@ -98,8 +98,10 @@ public class ControlsOptionsScreen extends Screen {
         if (this.selectedKeyBinding != null) {
             if (var2 == 1) {
                 this.options.setKeyCode(this.selectedKeyBinding, 0);
-            } else {
+            } else if (var2 != 0) {
                 this.options.setKeyCode(this.selectedKeyBinding, var2);
+            } else if (var1 > 0) {
+                this.options.setKeyCode(this.selectedKeyBinding, var1 + 256);
             }
 
             this.selectedKeyBinding = null;

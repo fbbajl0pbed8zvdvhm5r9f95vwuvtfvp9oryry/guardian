@@ -1286,7 +1286,7 @@ public abstract class PlayerEntity extends LivingEntity {
         if (this.abilities.flying && this.vehicle == null) {
             double var9 = this.velocityY;
             float var11 = this.flyingSpeed;
-            this.flyingSpeed = this.abilities.getFlySpeed();
+            this.flyingSpeed = this.abilities.getFlySpeed() * (this.isSprinting() ? 2 : 1);
             super.moveRelative(var1, var2);
             this.velocityY = var9 * 0.6;
             this.flyingSpeed = var11;

@@ -12,10 +12,6 @@ import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
 public class EnderPearlEntity extends ThrownEntity {
-    public EnderPearlEntity(World var1) {
-        super(var1);
-    }
-
     public EnderPearlEntity(World var1, LivingEntity var2) {
         super(var1, var2);
     }
@@ -42,8 +38,8 @@ public class EnderPearlEntity extends ThrownEntity {
         if (!this.world.isClient) {
             if (var2 instanceof ServerPlayerEntity) {
                 ServerPlayerEntity var5 = (ServerPlayerEntity)var2;
-                if (var5.networkHandler.getConnection().isConnected() && var5.world == this.world) {
-                    if (this.random.nextFloat() < 0.05F) {
+                if (var5.networkHandler.getConnection().isConnected() && var5.world == this.world && !var5.isSleeping()) {
+                    if (this.random.nextFloat() < 0.05F && this.world.getGameRules().getBoolean("doMobSpawning")) {
                         EndermiteEntity var4 = new EndermiteEntity(this.world);
                         var4.setPlayerSpawned(true);
                         var4.setPositionAndAngles(var2.x, var2.y, var2.z, var2.yaw, var2.pitch);

@@ -156,7 +156,7 @@ public class StemBlock extends PlantBlock implements Fertilizable {
     @Override
     public Item getPickItem(World var1, BlockPos var2) {
         Item var3 = this.getSeedsItem();
-        return var3 != null ? var3 : Item.byId(0);
+        return var3 != null ? var3 : null;
     }
 
     @Override

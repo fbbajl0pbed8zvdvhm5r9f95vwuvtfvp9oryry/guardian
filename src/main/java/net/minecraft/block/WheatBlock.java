@@ -142,7 +142,7 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
 
     @Override
     public boolean canGrow(World var1, BlockPos var2, BlockState var3, boolean var4) {
-        return (Integer)var3.get(AGE) <= 7;
+        return (Integer)var3.get(AGE) < 7;
     }
 
     @Override

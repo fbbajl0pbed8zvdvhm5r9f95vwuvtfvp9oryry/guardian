@@ -1,8 +1,6 @@
 package net.minecraft.client.render.world;
 
-import com.google.common.collect.Sets;
 import java.nio.FloatBuffer;
-import java.util.HashSet;
 import java.util.concurrent.locks.ReentrantLock;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -233,14 +231,6 @@ public class RenderChunk {
         this.compileLock.lock();
 
         try {
-            CompiledChunk var2 = this.compiled;
-            HashSet var3 = Sets.newHashSet();
-            HashSet var4 = Sets.newHashSet();
-            var3.addAll(var1.getRenderableBlockEntities());
-            var3.removeAll(var2.getRenderableBlockEntities());
-            var4.addAll(var2.getRenderableBlockEntities());
-            var4.removeAll(var1.getRenderableBlockEntities());
-            this.renderer.updateBlockEntitiesToBeRendered(var4, var3);
             this.compiled = var1;
         } finally {
             this.compileLock.unlock();

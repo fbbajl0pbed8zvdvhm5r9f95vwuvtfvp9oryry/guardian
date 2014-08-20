@@ -491,7 +491,7 @@ public class WorldChunk {
         }
 
         if (var10 instanceof BlockEntityProvider) {
-            BlockEntity var15 = this.getBlockEntity(var1, WorldChunk__BlockEntityCreationType.IMMEDIATE);
+            BlockEntity var15 = this.getBlockEntity(var1, WorldChunk__BlockEntityCreationType.CHECK);
             if (var15 != null) {
                 var15.clearBlockCache();
             }
@@ -502,7 +502,7 @@ public class WorldChunk {
         }
 
         if (var9 instanceof BlockEntityProvider) {
-            BlockEntity var16 = this.getBlockEntity(var1, WorldChunk__BlockEntityCreationType.IMMEDIATE);
+            BlockEntity var16 = this.getBlockEntity(var1, WorldChunk__BlockEntityCreationType.CHECK);
             if (var16 == null) {
                 var16 = ((BlockEntityProvider)var9).createBlockEntity(this.world, var9.getMetadataFromState(var2));
                 this.world.setBlockEntity(var1, var16);
@@ -841,11 +841,12 @@ public class WorldChunk {
             this.populateLight();
         }
 
-        for (BlockPos var3 : this.blockEntitiesToCreate) {
-            if (this.getBlockEntity(var3, WorldChunk__BlockEntityCreationType.CHECK) == null) {
-                BlockEntity var4 = this.createBlockEntity(var3);
-                this.world.setBlockEntity(var3, var4);
-                this.world.notifyRegionChanged(var3, var3);
+        while (!this.blockEntitiesToCreate.isEmpty()) {
+            BlockPos var2 = (BlockPos)this.blockEntitiesToCreate.poll();
+            if (this.getBlockEntity(var2, WorldChunk__BlockEntityCreationType.CHECK) == null && this.getBlock(var2).hasBlockEntity()) {
+                BlockEntity var3 = this.createBlockEntity(var2);
+                this.world.setBlockEntity(var2, var3);
+                this.world.notifyRegionChanged(var2, var2);
             }
         }
     }

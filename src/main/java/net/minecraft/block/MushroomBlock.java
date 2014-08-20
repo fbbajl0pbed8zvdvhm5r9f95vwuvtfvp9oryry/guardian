@@ -15,12 +15,12 @@ import net.minecraft.world.World;
 
 public class MushroomBlock extends Block {
     public static final EnumProperty VARIANT = EnumProperty.of("variant", MushroomBlock__Variant.class);
-    private final int variant;
+    private final Block plant;
 
-    public MushroomBlock(Material var1, int var2) {
+    public MushroomBlock(Material var1, Block var2) {
         super(var1);
         this.setDefaultState(this.stateDefinition.any().set(VARIANT, MushroomBlock__Variant.ALL_OUTSIDE));
-        this.variant = var2;
+        this.plant = var2;
     }
 
     @Override
@@ -30,13 +30,13 @@ public class MushroomBlock extends Block {
 
     @Override
     public Item getDropItem(BlockState var1, Random var2, int var3) {
-        return Item.byId(Block.getId(Blocks.BROWN_MUSHROOM) + this.variant);
+        return Item.byBlock(this.plant);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public Item getPickItem(World var1, BlockPos var2) {
-        return Item.byId(Block.getId(Blocks.BROWN_MUSHROOM) + this.variant);
+        return Item.byBlock(this.plant);
     }
 
     @Override

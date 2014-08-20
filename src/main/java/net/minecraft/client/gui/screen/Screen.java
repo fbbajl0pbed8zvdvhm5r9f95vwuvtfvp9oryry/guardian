@@ -66,10 +66,6 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
     private int multiTouch;
     private URI link;
 
-    public void resize(Minecraft var1, int var2, int var3) {
-        this.init(var1, var2, var3);
-    }
-
     public void render(int var1, int var2, float var3) {
         for (int var4 = 0; var4 < this.buttons.size(); var4++) {
             ((ButtonWidget)this.buttons.get(var4)).render(this.minecraft, var1, var2);
@@ -484,6 +480,26 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
 
     public static boolean isAltDown() {
         return Keyboard.isKeyDown(56) || Keyboard.isKeyDown(184);
+    }
+
+    public static boolean isCut(int var0) {
+        return var0 == 45 && isControlDown();
+    }
+
+    public static boolean isPaste(int var0) {
+        return var0 == 47 && isControlDown();
+    }
+
+    public static boolean isCopy(int var0) {
+        return var0 == 46 && isControlDown();
+    }
+
+    public static boolean isSelectAll(int var0) {
+        return var0 == 30 && isControlDown();
+    }
+
+    public void resize(Minecraft var1, int var2, int var3) {
+        this.init(var1, var2, var3);
     }
 }
 

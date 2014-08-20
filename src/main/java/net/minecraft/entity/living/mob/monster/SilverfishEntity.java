@@ -82,7 +82,7 @@ public class SilverfishEntity extends MonsterEntity {
 
     @Override
     protected Item getDropItem() {
-        return Item.byId(0);
+        return null;
     }
 
     @Override

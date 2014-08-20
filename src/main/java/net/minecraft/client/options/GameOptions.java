@@ -200,7 +200,11 @@ public class GameOptions {
     }
 
     public static String getKeyName(int var0) {
-        return var0 < 0 ? I18n.translate("key.mouseButton", var0 + 101) : Keyboard.getKeyName(var0);
+        if (var0 < 0) {
+            return I18n.translate("key.mouseButton", var0 + 101);
+        } else {
+            return var0 < 256 ? Keyboard.getKeyName(var0) : String.format("%c", (char)(var0 - 256)).toUpperCase();
+        }
     }
 
     public static boolean isPressed(KeyBinding var0) {

@@ -74,7 +74,7 @@ public class EndermiteEntity extends MonsterEntity {
 
     @Override
     protected Item getDropItem() {
-        return Item.byId(0);
+        return null;
     }
 
     @Override

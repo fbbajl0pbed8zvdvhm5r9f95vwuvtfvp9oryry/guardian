@@ -10,7 +10,6 @@ import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.block.state.property.Property;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -30,6 +29,11 @@ public abstract class SlabBlock extends Block {
         }
 
         this.setOpacity(255);
+    }
+
+    @Override
+    protected boolean hasSilkTouchDrops() {
+        return false;
     }
 
     @Override
@@ -118,7 +122,7 @@ public abstract class SlabBlock extends Block {
     }
 
     @Environment(EnvType.CLIENT)
-    private static boolean isSingleSlab(Block var0) {
+    protected static boolean isSingleSlab(Block var0) {
         return var0 == Blocks.STONE_SLAB || var0 == Blocks.WOODEN_SLAB || var0 == Blocks.RED_SANDSTONE_SLAB;
     }
 
@@ -127,20 +131,6 @@ public abstract class SlabBlock extends Block {
     @Override
     public int getPickItemMetadata(World var1, BlockPos var2) {
         return super.getPickItemMetadata(var1, var2) & 7;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Item getPickItem(World var1, BlockPos var2) {
-        if (isSingleSlab(this)) {
-            return Item.byBlock(this);
-        } else if (this == Blocks.DOUBLE_STONE_SLAB) {
-            return Item.byBlock(Blocks.STONE_SLAB);
-        } else if (this == Blocks.DOUBLE_WOODEN_SLAB) {
-            return Item.byBlock(Blocks.WOODEN_SLAB);
-        } else {
-            return this == Blocks.DOUBLE_RED_SANDSTONE_SLAB ? Item.byBlock(Blocks.RED_SANDSTONE_SLAB) : Item.byBlock(Blocks.STONE_SLAB);
-        }
     }
 
     public abstract boolean isDouble();

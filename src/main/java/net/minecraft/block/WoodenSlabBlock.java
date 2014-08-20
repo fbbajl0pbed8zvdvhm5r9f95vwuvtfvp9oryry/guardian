@@ -12,6 +12,8 @@ import net.minecraft.block.state.property.Property;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 
 public abstract class WoodenSlabBlock extends SlabBlock {
     public static final EnumProperty VARIANT = EnumProperty.of("variant", PlanksBlock__Variant.class);
@@ -32,9 +34,10 @@ public abstract class WoodenSlabBlock extends SlabBlock {
         return Item.byBlock(Blocks.WOODEN_SLAB);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    protected ItemStack getSilkTouchDrop(BlockState var1) {
-        return new ItemStack(Item.byBlock(Blocks.WOODEN_SLAB), 2, ((PlanksBlock__Variant)var1.get(VARIANT)).getId());
+    public Item getPickItem(World var1, BlockPos var2) {
+        return Item.byBlock(Blocks.WOODEN_SLAB);
     }
 
     @Override
@@ -52,16 +55,6 @@ public abstract class WoodenSlabBlock extends SlabBlock {
         return PlanksBlock__Variant.byId(var1.getMetadata() & 7);
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
-        if (var1 != Item.byBlock(Blocks.DOUBLE_WOODEN_SLAB)) {
-            for (PlanksBlock__Variant var7 : PlanksBlock__Variant.values()) {
-                var3.add(new ItemStack(var1, 1, var7.getId()));
-            }
-        }
-    }
-
     @Override
     public BlockState getStateFromMetadata(int var1) {
         BlockState var2 = this.defaultState().set(VARIANT, PlanksBlock__Variant.byId(var1 & 7));
@@ -70,6 +63,16 @@ public abstract class WoodenSlabBlock extends SlabBlock {
         }
 
         return var2;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
+        if (var1 != Item.byBlock(Blocks.DOUBLE_WOODEN_SLAB)) {
+            for (PlanksBlock__Variant var7 : PlanksBlock__Variant.values()) {
+                var3.add(new ItemStack(var1, 1, var7.getId()));
+            }
+        }
     }
 
     @Override

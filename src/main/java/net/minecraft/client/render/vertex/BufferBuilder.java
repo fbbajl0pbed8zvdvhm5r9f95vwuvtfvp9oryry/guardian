@@ -175,8 +175,12 @@ public class BufferBuilder {
         }
     }
 
+    private int getColorIndex(int var1) {
+        return ((this.vertexCount - var1) * this.format.getVertexSize() + this.format.getColorOffset()) / 4;
+    }
+
     public void multiplyColor(float var1, float var2, float var3, int var4) {
-        int var5 = ((this.vertexCount - var4) * this.format.getVertexSize() + this.format.getColorOffset()) / 4;
+        int var5 = this.getColorIndex(var4);
         int var6 = this.intBuffer.get(var5);
         if (ByteOrder.nativeOrder() == ByteOrder.LITTLE_ENDIAN) {
             int var7 = (int)((var6 & 0xFF) * var1);
@@ -199,16 +203,28 @@ public class BufferBuilder {
         this.intBuffer.put(var5, var6);
     }
 
-    public void setColor(float var1, float var2, float var3, float var4, int var5) {
-        int var6 = ((this.vertexCount - var5) * this.format.getVertexSize() + this.format.getColorOffset()) / 4;
-        int var7 = MathHelper.clamp((int)(var1 * 255.0F), 0, 255);
-        int var8 = MathHelper.clamp((int)(var2 * 255.0F), 0, 255);
-        int var9 = MathHelper.clamp((int)(var3 * 255.0F), 0, 255);
-        int var10 = MathHelper.clamp((int)(var4 * 255.0F), 0, 255);
+    private void setColor(int var1, int var2) {
+        int var3 = this.getColorIndex(var2);
+        int var4 = var1 >> 16 & 0xFF;
+        int var5 = var1 >> 8 & 0xFF;
+        int var6 = var1 & 0xFF;
+        int var7 = var1 >> 24 & 0xFF;
+        this.setColor(var3, var4, var5, var6, var7);
+    }
+
+    public void setColor(float var1, float var2, float var3, int var4) {
+        int var5 = this.getColorIndex(var4);
+        int var6 = MathHelper.clamp((int)(var1 * 255.0F), 0, 255);
+        int var7 = MathHelper.clamp((int)(var2 * 255.0F), 0, 255);
+        int var8 = MathHelper.clamp((int)(var3 * 255.0F), 0, 255);
+        this.setColor(var5, var6, var7, var8, 255);
+    }
+
+    private void setColor(int var1, int var2, int var3, int var4, int var5) {
         if (ByteOrder.nativeOrder() == ByteOrder.LITTLE_ENDIAN) {
-            this.intBuffer.put(var6, var10 << 24 | var9 << 16 | var8 << 8 | var7);
+            this.intBuffer.put(var1, var5 << 24 | var4 << 16 | var3 << 8 | var2);
         } else {
-            this.intBuffer.put(var6, var7 << 24 | var8 << 16 | var9 << 8 | var10);
+            this.intBuffer.put(var1, var2 << 24 | var3 << 16 | var4 << 8 | var5);
         }
     }
 
@@ -397,6 +413,18 @@ public class BufferBuilder {
 
     public int getDrawMode() {
         return this.drawMode;
+    }
+
+    public void setQuadColor(int var1) {
+        for (int var2 = 0; var2 < 4; var2++) {
+            this.setColor(var1, var2 + 1);
+        }
+    }
+
+    public void setQuadColor(float var1, float var2, float var3) {
+        for (int var4 = 0; var4 < 4; var4++) {
+            this.setColor(var1, var2, var3, var4 + 1);
+        }
     }
 }
 

@@ -463,7 +463,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
         if (var2 == 4) {
             return Items.BONE;
         } else if (var2 == 3) {
-            return var1 ? Item.byId(0) : Items.ROTTEN_FLESH;
+            return var1 ? null : Items.ROTTEN_FLESH;
         } else {
             return Items.LEATHER;
         }
