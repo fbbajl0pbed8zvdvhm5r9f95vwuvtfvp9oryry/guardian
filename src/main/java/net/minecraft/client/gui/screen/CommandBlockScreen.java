@@ -137,10 +137,5 @@ public class CommandBlockScreen extends Screen {
             this.output.setText("-");
         }
     }
-
-    @Override
-    public boolean shouldPauseGame() {
-        return false;
-    }
 }
 

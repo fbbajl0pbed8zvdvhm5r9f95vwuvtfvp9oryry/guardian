@@ -9,6 +9,7 @@ import net.minecraft.client.render.texture.HttpTexture;
 import net.minecraft.client.render.texture.SkinImageProcessor;
 import net.minecraft.client.render.texture.Texture;
 import net.minecraft.client.render.texture.TextureManager;
+import net.minecraft.client.resource.skin.DefaultSkinUtils;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -20,7 +21,6 @@ import net.minecraft.world.WorldSettings__GameMode;
 
 @Environment(EnvType.CLIENT)
 public abstract class ClientPlayerEntity extends PlayerEntity {
-    public static final Identifier STEVE_LOCATION = new Identifier("textures/entity/steve.png");
     private PlayerInfo player;
 
     public ClientPlayerEntity(World var1, GameProfile var2) {
@@ -52,7 +52,7 @@ public abstract class ClientPlayerEntity extends PlayerEntity {
 
     public Identifier getSkinTextureLocation() {
         PlayerInfo var1 = this.getInfo();
-        return var1 == null ? STEVE_LOCATION : var1.getSkinTexture();
+        return var1 == null ? DefaultSkinUtils.getDefaultSkin(this.getUuid()) : var1.getSkinTexture();
     }
 
     public Identifier getCapeTextureLocation() {
@@ -67,7 +67,7 @@ public abstract class ClientPlayerEntity extends PlayerEntity {
             var3 = new HttpTexture(
                 null,
                 String.format("http://skins.minecraft.net/MinecraftSkins/%s.png", StringUtils.stripFormatting(var1)),
-                STEVE_LOCATION,
+                DefaultSkinUtils.getDefaultSkin(getUuidForOffline(var1)),
                 new SkinImageProcessor()
             );
             var2.register(var0, var3);
@@ -82,7 +82,7 @@ public abstract class ClientPlayerEntity extends PlayerEntity {
 
     public String getModelType() {
         PlayerInfo var1 = this.getInfo();
-        return var1 == null ? "default" : var1.getModelType();
+        return var1 == null ? DefaultSkinUtils.getDefaultModelType(this.getUuid()) : var1.getModelType();
     }
 
     public float getFovModifier() {

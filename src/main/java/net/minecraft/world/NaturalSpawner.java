@@ -10,6 +10,7 @@ import net.minecraft.entity.EntityData;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.MobEntity__SpawnEnvironment;
+import net.minecraft.entity.living.mob.SpawnPlacement;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.WeightedPicker;
@@ -94,7 +95,8 @@ public final class NaturalSpawner {
                                             }
                                         }
 
-                                        if (var1.isValidSpawnEntry(var41, var27, var30)) {
+                                        if (var1.isValidSpawnEntry(var41, var27, var30)
+                                            && isValidSpawnPos(SpawnPlacement.getEnvironment(var27.type), var1, var30)) {
                                             MobEntity var33;
                                             try {
                                                 var33 = (MobEntity)var27.type.getConstructor(World.class).newInstance(var1);
@@ -103,22 +105,20 @@ public final class NaturalSpawner {
                                                 return var36;
                                             }
 
-                                            if (isValidSpawnPos(var33.getSpawnEnvironment(), var1, var30)) {
-                                                var33.setPositionAndAngles(var31, var24, var32, var1.random.nextFloat() * 360.0F, 0.0F);
-                                                if (var33.canSpawn() && var33.isUnobstructed()) {
-                                                    var28 = var33.initialize(var1.getLocalDifficulty(new BlockPos(var33)), var28);
-                                                    if (var33.isUnobstructed()) {
-                                                        var21++;
-                                                        var1.addEntity(var33);
-                                                    }
-
-                                                    if (var21 >= var33.getLimitPerChunk()) {
-                                                        continue label129;
-                                                    }
+                                            var33.setPositionAndAngles(var31, var24, var32, var1.random.nextFloat() * 360.0F, 0.0F);
+                                            if (var33.canSpawn() && var33.isUnobstructed()) {
+                                                var28 = var33.initialize(var1.getLocalDifficulty(new BlockPos(var33)), var28);
+                                                if (var33.isUnobstructed()) {
+                                                    var21++;
+                                                    var1.addEntity(var33);
                                                 }
 
-                                                var36 += var21;
+                                                if (var21 >= var33.getLimitPerChunk()) {
+                                                    continue label129;
+                                                }
                                             }
+
+                                            var36 += var21;
                                         }
                                     }
                                 }

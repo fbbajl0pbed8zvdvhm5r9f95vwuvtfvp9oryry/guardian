@@ -13,7 +13,7 @@ final class Bootstrap__8418764 extends DispenseItemBehavior {
     protected ItemStack dispenseItem(IBlockSource var1, ItemStack var2) {
         World var3 = var1.getWorld();
         BlockPos var4 = var1.getPos().offset(DispenserBlock.getDirection(var1.getBlockMetadata()));
-        PrimedTntEntity var5 = new PrimedTntEntity(var3, var4.getX() + 0.5F, var4.getY() + 0.5F, var4.getZ() + 0.5F, null);
+        PrimedTntEntity var5 = new PrimedTntEntity(var3, var4.getX() + 0.5, var4.getY(), var4.getZ() + 0.5, null);
         var3.addEntity(var5);
         var3.playSound(var5, "game.tnt.primed", 1.0F, 1.0F);
         var2.size--;

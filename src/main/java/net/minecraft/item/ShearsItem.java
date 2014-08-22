@@ -16,7 +16,12 @@ public class ShearsItem extends Item {
 
     @Override
     public boolean mineBlock(ItemStack var1, World var2, Block var3, BlockPos var4, LivingEntity var5) {
-        if (var3.getMaterial() != Material.LEAVES && var3 != Blocks.WEB && var3 != Blocks.TALLGRASS && var3 != Blocks.VINE && var3 != Blocks.TRIPWIRE) {
+        if (var3.getMaterial() != Material.LEAVES
+            && var3 != Blocks.WEB
+            && var3 != Blocks.TALLGRASS
+            && var3 != Blocks.VINE
+            && var3 != Blocks.TRIPWIRE
+            && var3 != Blocks.WOOL) {
             return super.mineBlock(var1, var2, var3, var4, var5);
         }
 

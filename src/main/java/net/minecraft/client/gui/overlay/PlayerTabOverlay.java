@@ -65,7 +65,7 @@ public class PlayerTabOverlay extends GuiElement {
             }
         }
 
-        var5 = var5.subList(0, Math.min(var5.size(), 100));
+        var5 = var5.subList(0, Math.min(var5.size(), 80));
         int var29 = var5.size();
         int var30 = var29;
 

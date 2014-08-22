@@ -35,9 +35,19 @@ class EndermanEntity__PlaceBlockGoal extends Goal {
         BlockPos var6 = new BlockPos(var3, var4, var5);
         Block var7 = var2.getBlockState(var6).getBlock();
         Block var8 = var2.getBlockState(var6.down()).getBlock();
-        if (var7.getMaterial() == Material.AIR && var8.getMaterial() != Material.AIR && var8.isCube()) {
+        if (this.canPlaceBlock(var2, var6, this.enderman.getCarriedBlock().getBlock(), var7, var8)) {
             var2.setBlockState(var6, this.enderman.getCarriedBlock(), 3);
             this.enderman.setCarriedBlock(Blocks.AIR.defaultState());
+        }
+    }
+
+    private boolean canPlaceBlock(World var1, BlockPos var2, Block var3, Block var4, Block var5) {
+        if (!var3.canBePlaced(var1, var2)) {
+            return false;
+        } else if (var4.getMaterial() != Material.AIR) {
+            return false;
+        } else {
+            return var5.getMaterial() == Material.AIR ? false : var5.isCube();
         }
     }
 }

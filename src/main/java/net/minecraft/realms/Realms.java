@@ -1,8 +1,8 @@
 package net.minecraft.realms;
 
 import com.mojang.authlib.GameProfile;
+import com.mojang.util.UUIDTypeAdapter;
 import java.net.Proxy;
-import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -42,12 +42,7 @@ public class Realms {
     }
 
     public static String uuidToName(String var0) {
-        return Minecraft.getInstance()
-            .getSessionService()
-            .fillProfileProperties(
-                new GameProfile(UUID.fromString(var0.replaceAll("(\\w{8})(\\w{4})(\\w{4})(\\w{4})(\\w{12})", "$1-$2-$3-$4-$5")), null), false
-            )
-            .getName();
+        return Minecraft.getInstance().getSessionService().fillProfileProperties(new GameProfile(UUIDTypeAdapter.fromString(var0), null), false).getName();
     }
 
     public static void setScreen(RealmsScreen var0) {

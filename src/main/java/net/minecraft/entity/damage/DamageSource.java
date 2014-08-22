@@ -64,7 +64,7 @@ public class DamageSource {
     }
 
     public static DamageSource thorns(Entity var0) {
-        return new EntityDamageSource("thorns", var0).isMagic();
+        return new EntityDamageSource("thorns", var0).setThorns().isMagic();
     }
 
     public static DamageSource explosion(Explosion var0) {

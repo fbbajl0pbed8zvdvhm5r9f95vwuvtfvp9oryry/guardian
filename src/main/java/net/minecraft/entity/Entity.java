@@ -14,6 +14,7 @@ import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.WallBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.ProtectionEnchantment;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.SyncedData;
@@ -1893,6 +1894,14 @@ public abstract class Entity implements CommandSource {
 
     public boolean isImmuneToExplosions() {
         return false;
+    }
+
+    protected void damageEntity(LivingEntity var1, Entity var2) {
+        if (var2 instanceof LivingEntity) {
+            EnchantmentHelper.applyProtectionWildcard((LivingEntity)var2, var1);
+        }
+
+        EnchantmentHelper.applyDamageWildcard(var1, var2);
     }
 }
 

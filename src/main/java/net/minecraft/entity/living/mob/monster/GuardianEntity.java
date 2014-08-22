@@ -19,7 +19,6 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
-import net.minecraft.entity.living.mob.MobEntity__SpawnEnvironment;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.FishItem__Type;
@@ -223,11 +222,6 @@ public class GuardianEntity extends MonsterEntity {
     }
 
     @Override
-    public MobEntity__SpawnEnvironment getSpawnEnvironment() {
-        return MobEntity__SpawnEnvironment.IN_WATER;
-    }
-
-    @Override
     public float getEyeHeight() {
         return this.height * 0.5F;
     }
@@ -341,10 +335,6 @@ public class GuardianEntity extends MonsterEntity {
         super.mobTick();
     }
 
-    public float getBeamProgress(float var1) {
-        return (this.beamTicks + var1) / this.getAttackChargeTime();
-    }
-
     @Environment(EnvType.CLIENT)
     public float getTailAngle(float var1) {
         return this.prevTailAngle + (this.tailAngle - this.prevTailAngle) * var1;
@@ -353,6 +343,10 @@ public class GuardianEntity extends MonsterEntity {
     @Environment(EnvType.CLIENT)
     public float getSpikesExtension(float var1) {
         return this.prevSpikesExtension + (this.spikesExtension - this.prevSpikesExtension) * var1;
+    }
+
+    public float getBeamProgress(float var1) {
+        return (this.beamTicks + var1) / this.getAttackChargeTime();
     }
 
     @Override
@@ -407,6 +401,11 @@ public class GuardianEntity extends MonsterEntity {
     @Override
     protected boolean canSpawnAtLightLevel() {
         return true;
+    }
+
+    @Override
+    public boolean isUnobstructed() {
+        return this.world.isUnobstructed(this.getShape(), this) && this.world.getCollisions(this, this.getShape()).isEmpty();
     }
 
     @Override

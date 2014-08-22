@@ -1669,10 +1669,14 @@ public abstract class PlayerEntity extends LivingEntity {
     public static UUID getUuid(GameProfile var0) {
         UUID var1 = var0.getId();
         if (var1 == null) {
-            var1 = UUID.nameUUIDFromBytes(("OfflinePlayer:" + var0.getName()).getBytes(Charsets.UTF_8));
+            var1 = getUuidForOffline(var0.getName());
         }
 
         return var1;
+    }
+
+    public static UUID getUuidForOffline(String var0) {
+        return UUID.nameUUIDFromBytes(("OfflinePlayer:" + var0).getBytes(Charsets.UTF_8));
     }
 
     public boolean canUnlockInventory(InventoryLock var1) {
@@ -1684,14 +1688,14 @@ public abstract class PlayerEntity extends LivingEntity {
         return var2 != null && var2.hasCustomHoverName() ? var2.getHoverName().equals(var1.getKey()) : false;
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean isModelPartVisible(PlayerModelPart var1) {
-        return (this.getSyncedData().getByte(10) & var1.getFlag()) == var1.getFlag();
-    }
-
     @Override
     public boolean sendCommandSuccessToOps() {
         return MinecraftServer.getInstance().worlds[0].getGameRules().getBoolean("sendCommandFeedback");
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isModelPartVisible(PlayerModelPart var1) {
+        return (this.getSyncedData().getByte(10) & var1.getFlag()) == var1.getFlag();
     }
 
     @Override

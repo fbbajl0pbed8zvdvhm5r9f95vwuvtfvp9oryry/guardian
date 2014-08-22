@@ -261,6 +261,11 @@ public class GameRenderer implements ResourceReloadListener {
             this.lastTickDelta = 0.0F;
             this.totalMouseDX = 0.0F;
             this.totalMouseDY = 0.0F;
+        } else {
+            this.smoothMouseDX = 0.0F;
+            this.smoothMouseDY = 0.0F;
+            this.smoothUtilMouseX.reset();
+            this.smoothUtilMouseY.reset();
         }
 
         if (this.minecraft.getCamera() == null) {
@@ -837,6 +842,8 @@ public class GameRenderer implements ResourceReloadListener {
                 var6 = this.smoothMouseDY * var8;
                 this.minecraft.player.updateLocalPlayerCamera(var5, var6 * var7);
             } else {
+                this.totalMouseDX = 0.0F;
+                this.totalMouseDY = 0.0F;
                 this.minecraft.player.updateLocalPlayerCamera(var5, var6 * var7);
             }
         }

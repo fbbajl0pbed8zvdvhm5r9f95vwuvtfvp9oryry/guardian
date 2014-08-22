@@ -35,7 +35,7 @@ public class SnowLayerBlock extends Block {
 
     @Override
     public boolean canWalkThrough(WorldView var1, BlockPos var2) {
-        return (Integer)var1.getBlockState(var2).get(LAYERS) >= 5;
+        return (Integer)var1.getBlockState(var2).get(LAYERS) < 5;
     }
 
     @Override

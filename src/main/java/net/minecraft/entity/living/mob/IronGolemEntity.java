@@ -157,6 +157,7 @@ public class IronGolemEntity extends GolemEntity {
         boolean var2 = var1.takeDamage(DamageSource.mob(this), 7 + this.random.nextInt(15));
         if (var2) {
             var1.velocityY += 0.4F;
+            this.damageEntity(this, var1);
         }
 
         this.playSound("mob.irongolem.throw", 1.0F, 1.0F);
