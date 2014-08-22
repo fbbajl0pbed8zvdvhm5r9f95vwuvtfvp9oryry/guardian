@@ -11,10 +11,6 @@ import net.minecraft.world.World;
 public class FireballEntity extends ProjectileEntity {
     public int explosionPower = 1;
 
-    public FireballEntity(World var1) {
-        super(var1);
-    }
-
     @Environment(EnvType.CLIENT)
     public FireballEntity(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
         super(var1, var2, var4, var6, var8, var10, var12);
@@ -29,6 +25,7 @@ public class FireballEntity extends ProjectileEntity {
         if (!this.world.isClient) {
             if (var1.entity != null) {
                 var1.entity.takeDamage(DamageSource.fireball(this, this.shooter), 6.0F);
+                this.damageEntity(this.shooter, var1.entity);
             }
 
             boolean var2 = this.world.getGameRules().getBoolean("mobGriefing");

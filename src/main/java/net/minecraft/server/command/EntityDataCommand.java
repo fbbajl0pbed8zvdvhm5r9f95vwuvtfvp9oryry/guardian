@@ -40,7 +40,7 @@ public class EntityDataCommand extends AbstractCommand {
         }
 
         NbtCompound var4 = new NbtCompound();
-        var3.writeNbtIfNotMount(var4);
+        var3.writeNbtWithoutId(var4);
         NbtCompound var5 = (NbtCompound)var4.copy();
 
         NbtCompound var6;

@@ -28,16 +28,20 @@ public class SmallFireballEntity extends ProjectileEntity {
     protected void onHit(HitResult var1) {
         if (!this.world.isClient) {
             if (var1.entity != null) {
-                if (!var1.entity.isImmuneToFire() && var1.entity.takeDamage(DamageSource.fireball(this, this.shooter), 5.0F)) {
-                    var1.entity.setOnFireFor(5);
+                boolean var2 = var1.entity.takeDamage(DamageSource.fireball(this, this.shooter), 5.0F);
+                if (var2) {
+                    this.damageEntity(this.shooter, var1.entity);
+                    if (!var1.entity.isImmuneToFire()) {
+                        var1.entity.setOnFireFor(5);
+                    }
                 }
             } else {
-                boolean var2 = true;
+                boolean var4 = true;
                 if (this.shooter != null && this.shooter instanceof MobEntity) {
-                    var2 = this.world.getGameRules().getBoolean("mobGriefing");
+                    var4 = this.world.getGameRules().getBoolean("mobGriefing");
                 }
 
-                if (var2) {
+                if (var4) {
                     BlockPos var3 = var1.getPos().offset(var1.face);
                     if (this.world.isAir(var3)) {
                         this.world.setBlockState(var3, Blocks.FIRE.defaultState());

@@ -102,11 +102,7 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
                 var1.setOnFireFor(var5 * 4);
             }
 
-            if (var1 instanceof LivingEntity) {
-                EnchantmentHelper.applyProtectionWildcard((LivingEntity)var1, this);
-            }
-
-            EnchantmentHelper.applyDamageWildcard(this, var1);
+            this.damageEntity(this, var1);
         }
 
         return var4;

@@ -272,7 +272,12 @@ public class WolfEntity extends TameableEntity {
 
     @Override
     public boolean tryDamage(Entity var1) {
-        return var1.takeDamage(DamageSource.mob(this), (int)this.getAttribute(EntityAttributes.ATTACK_DAMAGE).get());
+        boolean var2 = var1.takeDamage(DamageSource.mob(this), (int)this.getAttribute(EntityAttributes.ATTACK_DAMAGE).get());
+        if (var2) {
+            this.damageEntity(this, var1);
+        }
+
+        return var2;
     }
 
     @Override

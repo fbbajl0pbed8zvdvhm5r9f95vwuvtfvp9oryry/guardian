@@ -4,14 +4,16 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture.Type;
 import java.util.Map;
+import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.render.model.block.entity.HumanoidSkullModel;
 import net.minecraft.client.render.model.block.entity.SkullModel;
 import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.resource.skin.DefaultSkinUtils;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.Direction;
 
@@ -60,12 +62,15 @@ public class SkullRenderer extends BlockEntityRenderer {
                     break;
                 case 3:
                     var9 = this.humanoidModel;
-                    Identifier var10 = ClientPlayerEntity.STEVE_LOCATION;
+                    Identifier var10 = DefaultSkinUtils.getDefaultSkin();
                     if (var7 != null) {
                         Minecraft var11 = Minecraft.getInstance();
                         Map var12 = var11.getSkinManager().getTextures(var7);
                         if (var12.containsKey(Type.SKIN)) {
                             var10 = var11.getSkinManager().register((MinecraftProfileTexture)var12.get(Type.SKIN), Type.SKIN);
+                        } else {
+                            UUID var13 = PlayerEntity.getUuid(var7);
+                            var10 = DefaultSkinUtils.getDefaultSkin(var13);
                         }
                     }
 
@@ -100,11 +105,11 @@ public class SkullRenderer extends BlockEntityRenderer {
             GlStateManager.translatef(var1 + 0.5F, var2, var3 + 0.5F);
         }
 
-        float var13 = 0.0625F;
+        float var14 = 0.0625F;
         GlStateManager.enableRescaleNormal();
         GlStateManager.scalef(-1.0F, -1.0F, 1.0F);
         GlStateManager.enableAlphaTest();
-        var9.render(null, 0.0F, 0.0F, 0.0F, var5, 0.0F, var13);
+        var9.render(null, 0.0F, 0.0F, 0.0F, var5, 0.0F, var14);
         GlStateManager.popMatrix();
         if (var8 >= 0) {
             GlStateManager.matrixMode(5890);

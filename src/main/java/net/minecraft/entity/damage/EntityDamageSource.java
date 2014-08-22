@@ -10,10 +10,20 @@ import net.minecraft.text.TranslatableText;
 
 public class EntityDamageSource extends DamageSource {
     protected Entity source;
+    private boolean thorns = false;
 
     public EntityDamageSource(String var1, Entity var2) {
         super(var1);
         this.source = var2;
+    }
+
+    public EntityDamageSource setThorns() {
+        this.thorns = true;
+        return this;
+    }
+
+    public boolean hasThorns() {
+        return this.thorns;
     }
 
     @Override

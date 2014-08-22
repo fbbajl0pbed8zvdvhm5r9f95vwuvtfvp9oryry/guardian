@@ -11,6 +11,7 @@ import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.network.PlayerInfo;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.resource.skin.DefaultSkinUtils;
 import net.minecraft.resource.Identifier;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.text.LiteralText;
@@ -40,7 +41,7 @@ class TeleportToTeamCategory__TeamMenuItem implements SpectatorMenuItem {
             this.textures = ClientPlayerEntity.getSkinTextureLocation(var6);
             ClientPlayerEntity.loadSkinTexture(this.textures, var6);
         } else {
-            this.textures = ClientPlayerEntity.STEVE_LOCATION;
+            this.textures = DefaultSkinUtils.getDefaultSkin();
         }
     }
 

@@ -22,7 +22,6 @@ import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class SkinManager {
-    public static final Identifier STEVE_LOCATION = new Identifier("textures/entity/steve.png");
     private static final ExecutorService EXECUTOR = new ThreadPoolExecutor(0, 2, 1L, TimeUnit.MINUTES, new LinkedBlockingQueue<>());
     private final TextureManager textureManager;
     private final File skinsDir;
@@ -51,7 +50,9 @@ public class SkinManager {
             File var6 = new File(this.skinsDir, var1.getHash().substring(0, 2));
             File var7 = new File(var6, var1.getHash());
             SkinImageProcessor var8 = var2 == Type.SKIN ? new SkinImageProcessor() : null;
-            HttpTexture var9 = new HttpTexture(var7, var1.getUrl(), STEVE_LOCATION, new SkinManager__94524938(this, var8, var3, var2, var4, var1));
+            HttpTexture var9 = new HttpTexture(
+                var7, var1.getUrl(), DefaultSkinUtils.getDefaultSkin(), new SkinManager__94524938(this, var8, var3, var2, var4, var1)
+            );
             this.textureManager.register(var4, var9);
         }
 

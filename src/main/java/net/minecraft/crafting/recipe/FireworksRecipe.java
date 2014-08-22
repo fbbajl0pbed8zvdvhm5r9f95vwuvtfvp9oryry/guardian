@@ -91,7 +91,7 @@ public class FireworksRecipe implements Recipe {
                 ItemStack var14 = var1.getItem(var13);
                 if (var14 != null) {
                     if (var14.getItem() == Items.DYE) {
-                        var12.add(DyeItem.COLORS[var14.getMetadata()]);
+                        var12.add(DyeItem.COLORS[var14.getMetadata() & 15]);
                     } else if (var14.getItem() == Items.GLOWSTONE_DUST) {
                         var21.putBoolean("Flicker", true);
                     } else if (var14.getItem() == Items.DIAMOND) {
@@ -126,7 +126,7 @@ public class FireworksRecipe implements Recipe {
                 ItemStack var11 = var1.getItem(var19);
                 if (var11 != null) {
                     if (var11.getItem() == Items.DYE) {
-                        var16.add(DyeItem.COLORS[var11.getMetadata()]);
+                        var16.add(DyeItem.COLORS[var11.getMetadata() & 15]);
                     } else if (var11.getItem() == Items.FIREWORKS_CHARGE) {
                         this.result = var11.copy();
                         this.result.size = 1;

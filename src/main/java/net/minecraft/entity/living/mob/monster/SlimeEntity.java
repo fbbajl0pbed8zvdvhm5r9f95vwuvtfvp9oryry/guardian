@@ -197,6 +197,7 @@ public class SlimeEntity extends MobEntity implements Monster {
         int var2 = this.getSize();
         if (this.canSee(var1) && this.squaredDistanceTo(var1) < 0.6 * var2 * (0.6 * var2) && var1.takeDamage(DamageSource.mob(this), this.getDamageAmount())) {
             this.playSound("mob.attack", 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+            this.damageEntity(this, var1);
         }
     }
 

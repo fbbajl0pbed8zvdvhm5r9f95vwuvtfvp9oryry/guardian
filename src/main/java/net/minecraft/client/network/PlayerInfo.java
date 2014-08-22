@@ -5,7 +5,7 @@ import com.mojang.authlib.GameProfile;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.entity.living.player.ClientPlayerEntity;
+import net.minecraft.client.resource.skin.DefaultSkinUtils;
 import net.minecraft.network.packet.s2c.play.PlayerInfoS2CPacket__Entry;
 import net.minecraft.resource.Identifier;
 import net.minecraft.scoreboard.team.Team;
@@ -63,7 +63,7 @@ public class PlayerInfo {
     }
 
     public String getModelType() {
-        return this.modelType == null ? "default" : this.modelType;
+        return this.modelType == null ? DefaultSkinUtils.getDefaultModelType(this.profile.getId()) : this.modelType;
     }
 
     public Identifier getSkinTexture() {
@@ -71,7 +71,7 @@ public class PlayerInfo {
             this.registerTextures();
         }
 
-        return (Identifier)Objects.firstNonNull(this.skinTexture, ClientPlayerEntity.STEVE_LOCATION);
+        return (Identifier)Objects.firstNonNull(this.skinTexture, DefaultSkinUtils.getDefaultSkin(this.profile.getId()));
     }
 
     public Identifier getCapeTexture() {

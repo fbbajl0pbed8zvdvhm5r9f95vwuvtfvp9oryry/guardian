@@ -15,6 +15,7 @@ import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.damage.EntityDamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.MobEntity;
@@ -352,6 +353,7 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon, M
             Entity var3 = (Entity)var1.get(var2);
             if (var3 instanceof LivingEntity) {
                 var3.takeDamage(DamageSource.mob(this), 10.0F);
+                this.damageEntity(this, var3);
             }
         }
     }
@@ -453,6 +455,10 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon, M
 
     @Override
     public boolean takeDamage(DamageSource var1, float var2) {
+        if (var1 instanceof EntityDamageSource && ((EntityDamageSource)var1).hasThorns()) {
+            this.damageDragon(var1, var2);
+        }
+
         return false;
     }
 
