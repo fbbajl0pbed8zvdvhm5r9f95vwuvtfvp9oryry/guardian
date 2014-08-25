@@ -147,7 +147,10 @@ public class EnchantmentHelper {
     public static void applyProtectionWildcard(LivingEntity var0, Entity var1) {
         PROTECTION_WILDCARD.target = var1;
         PROTECTION_WILDCARD.attacker = var0;
-        applyAttackModifier(PROTECTION_WILDCARD, var0.getEquipment());
+        if (var0 != null) {
+            applyAttackModifier(PROTECTION_WILDCARD, var0.getEquipment());
+        }
+
         if (var1 instanceof PlayerEntity) {
             applyAttackModifier(PROTECTION_WILDCARD, var0.getDisplayItemInHand());
         }
@@ -156,7 +159,10 @@ public class EnchantmentHelper {
     public static void applyDamageWildcard(LivingEntity var0, Entity var1) {
         DAMAGE_WILDCARD.attacker = var0;
         DAMAGE_WILDCARD.target = var1;
-        applyAttackModifier(DAMAGE_WILDCARD, var0.getEquipment());
+        if (var0 != null) {
+            applyAttackModifier(DAMAGE_WILDCARD, var0.getEquipment());
+        }
+
         if (var0 instanceof PlayerEntity) {
             applyAttackModifier(DAMAGE_WILDCARD, var0.getDisplayItemInHand());
         }

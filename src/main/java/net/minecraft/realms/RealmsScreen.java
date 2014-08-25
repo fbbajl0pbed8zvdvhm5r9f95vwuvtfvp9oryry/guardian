@@ -160,8 +160,8 @@ public class RealmsScreen {
         this.proxy.removeButton(var1);
     }
 
-    public RealmsEditBox newEditBox(int var1, int var2, int var3, int var4) {
-        return new RealmsEditBox(var1, var2, var3, var4);
+    public RealmsEditBox newEditBox(int var1, int var2, int var3, int var4, int var5) {
+        return new RealmsEditBox(var1, var2, var3, var4, var5);
     }
 
     public void mouseClicked(int var1, int var2, int var3) {

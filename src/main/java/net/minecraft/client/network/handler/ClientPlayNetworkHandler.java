@@ -189,7 +189,7 @@ import net.minecraft.network.packet.s2c.play.WorldChunkS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldChunksS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldTimeS2CPacket;
-import net.minecraft.realms.DisconnectedOnlineScreen;
+import net.minecraft.realms.DisconnectedRealmsScreen;
 import net.minecraft.realms.RealmsScreenProxy;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
@@ -613,7 +613,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         if (this.callbackScreen != null) {
             if (this.callbackScreen instanceof RealmsScreenProxy) {
                 this.minecraft
-                    .openScreen(new DisconnectedOnlineScreen(((RealmsScreenProxy)this.callbackScreen).getDelegate(), "disconnect.lost", var1).getProxy());
+                    .openScreen(new DisconnectedRealmsScreen(((RealmsScreenProxy)this.callbackScreen).getDelegate(), "disconnect.lost", var1).getProxy());
             } else {
                 this.minecraft.openScreen(new DisconnectedScreen(this.callbackScreen, "disconnect.lost", var1));
             }

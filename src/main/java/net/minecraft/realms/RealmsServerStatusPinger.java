@@ -20,7 +20,7 @@ public class RealmsServerStatusPinger {
     private static final Logger LOGGER = LogManager.getLogger();
     private final List connections = Collections.synchronizedList(Lists.newArrayList());
 
-    public void pingServer(String var1, ServerPing var2) {
+    public void pingServer(String var1, RealmsServerPing var2) {
         if (var1 != null && !var1.startsWith("0.0.0.0") && !var1.isEmpty()) {
             RealmsServerAddress var3 = RealmsServerAddress.parseString(var1);
             Connection var4 = Connection.connect(InetAddress.getByName(var3.getHost()), var3.getPort());

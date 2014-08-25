@@ -41,6 +41,7 @@ import net.minecraft.text.HoverEvent;
 import net.minecraft.text.HoverEvent__Action;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.input.Keyboard;
@@ -98,10 +99,12 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
     }
 
     public static void setClipboard(String var0) {
-        try {
-            StringSelection var1 = new StringSelection(var0);
-            Toolkit.getDefaultToolkit().getSystemClipboard().setContents(var1, null);
-        } catch (Exception var2) {
+        if (!StringUtils.isEmpty(var0)) {
+            try {
+                StringSelection var1 = new StringSelection(var0);
+                Toolkit.getDefaultToolkit().getSystemClipboard().setContents(var1, null);
+            } catch (Exception var2) {
+            }
         }
     }
 

@@ -15,6 +15,11 @@ import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
 
 public class WitherSkullEntity extends ProjectileEntity {
+    public WitherSkullEntity(World var1) {
+        super(var1);
+        this.setSize(0.3125F, 0.3125F);
+    }
+
     public WitherSkullEntity(World var1, LivingEntity var2, double var3, double var5, double var7) {
         super(var1, var2, var3, var5, var7);
         this.setSize(0.3125F, 0.3125F);

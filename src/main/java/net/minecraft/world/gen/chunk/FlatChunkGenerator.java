@@ -68,7 +68,6 @@ public class FlatChunkGenerator implements ChunkSource {
             }
         }
 
-        this.hasDecoration = this.settings.getFeatures().containsKey("decoration");
         if (this.settings.getFeatures().containsKey("lake")) {
             this.waterLake = new LakeFeature(Blocks.WATER);
         }
@@ -78,15 +77,19 @@ public class FlatChunkGenerator implements ChunkSource {
         }
 
         this.hasDungeons = this.settings.getFeatures().containsKey("dungeon");
+        boolean var11 = true;
 
-        for (FlatWorldLayer var11 : this.settings.getLayers()) {
-            for (int var8 = var11.getY(); var8 < var11.getY() + var11.getSize(); var8++) {
-                BlockState var9 = var11.getBlockState();
-                if (var9.getBlock() != Blocks.AIR) {
-                    this.blocks[var8] = var9;
+        for (FlatWorldLayer var8 : this.settings.getLayers()) {
+            for (int var9 = var8.getY(); var9 < var8.getY() + var8.getSize(); var9++) {
+                BlockState var10 = var8.getBlockState();
+                if (var10.getBlock() != Blocks.AIR) {
+                    var11 = false;
+                    this.blocks[var9] = var10;
                 }
             }
         }
+
+        this.hasDecoration = var11 ? false : this.settings.getFeatures().containsKey("decoration");
     }
 
     @Override

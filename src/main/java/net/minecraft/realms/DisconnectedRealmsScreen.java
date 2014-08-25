@@ -6,13 +6,13 @@ import net.fabricmc.api.Environment;
 import net.minecraft.text.Text;
 
 @Environment(EnvType.CLIENT)
-public class DisconnectedOnlineScreen extends RealmsScreen {
+public class DisconnectedRealmsScreen extends RealmsScreen {
     private String title;
     private Text reason;
     private List lines;
     private final RealmsScreen parent;
 
-    public DisconnectedOnlineScreen(RealmsScreen var1, String var2, Text var3) {
+    public DisconnectedRealmsScreen(RealmsScreen var1, String var2, Text var3) {
         this.parent = var1;
         this.title = getLocalizedString(var2);
         this.reason = var3;

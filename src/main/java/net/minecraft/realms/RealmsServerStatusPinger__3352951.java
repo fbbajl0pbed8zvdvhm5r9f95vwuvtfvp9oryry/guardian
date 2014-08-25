@@ -15,7 +15,7 @@ import net.minecraft.text.Text;
 public class RealmsServerStatusPinger__3352951 implements ClientQueryPacketHandler {
     private boolean f_8915524;
 
-    public RealmsServerStatusPinger__3352951(RealmsServerStatusPinger var1, ServerPing var2, Connection var3, String var4) {
+    public RealmsServerStatusPinger__3352951(RealmsServerStatusPinger var1, RealmsServerPing var2, Connection var3, String var4) {
         this.f_2305980 = var1;
         this.f_5560157 = var2;
         this.f_0931902 = var3;

@@ -55,5 +55,20 @@ public class RealmsScrolledSelectionList {
     public int getScrollbarPosition() {
         return this.proxy.getWidth() / 2 + 124;
     }
+
+    public void mouseEvent() {
+        this.proxy.handleMouse();
+    }
+
+    public void scroll(int var1) {
+        this.proxy.scroll(var1);
+    }
+
+    public int getScroll() {
+        return this.proxy.getScrollAmount();
+    }
+
+    protected void renderList(int var1, int var2, int var3, int var4) {
+    }
 }
 
