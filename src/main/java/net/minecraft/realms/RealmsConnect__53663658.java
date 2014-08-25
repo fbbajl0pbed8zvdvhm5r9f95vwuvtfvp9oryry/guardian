@@ -46,7 +46,7 @@ public class RealmsConnect__53663658 extends Thread {
                 return;
             }
 
-            RealmsConnect.m_74265887(this.f_44474693).send(new HandshakeC2SPacket(44, this.f_51659804, this.f_50769266, NetworkProtocol.LOGIN));
+            RealmsConnect.m_74265887(this.f_44474693).send(new HandshakeC2SPacket(45, this.f_51659804, this.f_50769266, NetworkProtocol.LOGIN));
             if (RealmsConnect.m_54684347(this.f_44474693)) {
                 return;
             }
@@ -59,7 +59,7 @@ public class RealmsConnect__53663658 extends Thread {
 
             RealmsConnect.m_32320874().error("Couldn't connect to world", var5);
             Realms.setScreen(
-                new DisconnectedOnlineScreen(
+                new DisconnectedRealmsScreen(
                     RealmsConnect.m_84186703(this.f_44474693),
                     "connect.failed",
                     new TranslatableText("disconnect.genericReason", "Unknown host '" + this.f_51659804 + "'")
@@ -78,7 +78,7 @@ public class RealmsConnect__53663658 extends Thread {
             }
 
             Realms.setScreen(
-                new DisconnectedOnlineScreen(
+                new DisconnectedRealmsScreen(
                     RealmsConnect.m_84186703(this.f_44474693), "connect.failed", new TranslatableText("disconnect.genericReason", var3)
                 )
             );

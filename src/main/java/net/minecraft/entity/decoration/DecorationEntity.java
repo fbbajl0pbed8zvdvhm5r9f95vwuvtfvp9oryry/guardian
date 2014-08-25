@@ -42,39 +42,39 @@ public abstract class DecorationEntity extends Entity {
 
     private void updateShape() {
         if (this.dir != null) {
-            float var1 = this.pos.getX() + 0.5F;
-            float var2 = this.pos.getY() + 0.5F;
-            float var3 = this.pos.getZ() + 0.5F;
-            float var4 = 0.46875F;
-            float var5 = this.getPositionOffset(this.getWidth());
-            float var6 = this.getPositionOffset(this.getHeight());
-            var1 -= this.dir.getOffsetX() * 0.46875F;
-            var3 -= this.dir.getOffsetZ() * 0.46875F;
-            var2 += var6;
-            Direction var7 = this.dir.counterClockwiseY();
-            var1 += var5 * var7.getOffsetX();
-            var3 += var5 * var7.getOffsetZ();
+            double var1 = this.pos.getX() + 0.5;
+            double var3 = this.pos.getY() + 0.5;
+            double var5 = this.pos.getZ() + 0.5;
+            double var7 = 0.46875;
+            double var9 = this.getPositionOffset(this.getWidth());
+            double var11 = this.getPositionOffset(this.getHeight());
+            var1 -= this.dir.getOffsetX() * 0.46875;
+            var5 -= this.dir.getOffsetZ() * 0.46875;
+            var3 += var11;
+            Direction var13 = this.dir.counterClockwiseY();
+            var1 += var9 * var13.getOffsetX();
+            var5 += var9 * var13.getOffsetZ();
             this.x = var1;
-            this.y = var2;
-            this.z = var3;
-            float var8 = this.getWidth();
-            float var9 = this.getHeight();
-            float var10 = this.getWidth();
+            this.y = var3;
+            this.z = var5;
+            double var14 = this.getWidth();
+            double var16 = this.getHeight();
+            double var18 = this.getWidth();
             if (this.dir.getAxis() == Direction__Axis.Z) {
-                var10 = 1.0F;
+                var18 = 1.0;
             } else {
-                var8 = 1.0F;
+                var14 = 1.0;
             }
 
-            var8 /= 32.0F;
-            var9 /= 32.0F;
-            var10 /= 32.0F;
-            this.setShape(new Box(var1 - var8, var2 - var9, var3 - var10, var1 + var8, var2 + var9, var3 + var10));
+            var14 /= 32.0;
+            var16 /= 32.0;
+            var18 /= 32.0;
+            this.setShape(new Box(var1 - var14, var3 - var16, var5 - var18, var1 + var14, var3 + var16, var5 + var18));
         }
     }
 
-    private float getPositionOffset(int var1) {
-        return var1 % 32 == 0 ? 0.5F : 0.0F;
+    private double getPositionOffset(int var1) {
+        return var1 % 32 == 0 ? 0.5 : 0.0;
     }
 
     @Override

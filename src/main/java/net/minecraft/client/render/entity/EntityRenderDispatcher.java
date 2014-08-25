@@ -165,7 +165,7 @@ public class EntityRenderDispatcher {
         this.renderers.put(EnderPearlEntity.class, new ItemSpriteRenderer(this, Items.ENDER_PEARL, var2));
         this.renderers.put(EnderEyeEntity.class, new ItemSpriteRenderer(this, Items.ENDER_EYE, var2));
         this.renderers.put(EggEntity.class, new ItemSpriteRenderer(this, Items.EGG, var2));
-        this.renderers.put(PotionEntity.class, new ItemSpriteRenderer(this, Items.POTION, 16384, var2));
+        this.renderers.put(PotionEntity.class, new PotionRenderer(this, var2));
         this.renderers.put(ExperienceBottleEntity.class, new ItemSpriteRenderer(this, Items.EXPERIENCE_BOTTLE, var2));
         this.renderers.put(FireworksEntity.class, new ItemSpriteRenderer(this, Items.FIREWORKS, var2));
         this.renderers.put(FireballEntity.class, new ProjectileRenderer(this, 2.0F));

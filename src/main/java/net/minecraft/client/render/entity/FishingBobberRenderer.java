@@ -59,7 +59,7 @@ public class FishingBobberRenderer extends EntityRenderer {
             double var26 = var1.thrower.lastY + (var1.thrower.y - var1.thrower.lastY) * var9 + var23.y;
             double var28 = var1.thrower.lastZ + (var1.thrower.z - var1.thrower.lastZ) * var9 + var23.z;
             double var30 = var1.thrower.getEyeHeight();
-            if (this.dispatcher.options.perspective > 0 || var1.thrower != Minecraft.getInstance().player) {
+            if (this.dispatcher.options != null && this.dispatcher.options.perspective > 0 || var1.thrower != Minecraft.getInstance().player) {
                 float var32 = (var1.thrower.lastBodyYaw + (var1.thrower.bodyYaw - var1.thrower.lastBodyYaw) * var9) * (float) Math.PI / 180.0F;
                 double var33 = MathHelper.sin(var32);
                 double var35 = MathHelper.cos(var32);

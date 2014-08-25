@@ -11,19 +11,13 @@ import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class ItemSpriteRenderer extends EntityRenderer {
-    private final Item item;
-    private final int sprite;
-    private ItemRenderer itemRenderer;
-
-    public ItemSpriteRenderer(EntityRenderDispatcher var1, Item var2, int var3, ItemRenderer var4) {
-        super(var1);
-        this.item = var2;
-        this.sprite = var3;
-        this.itemRenderer = var4;
-    }
+    protected final Item item;
+    private final ItemRenderer itemRenderer;
 
     public ItemSpriteRenderer(EntityRenderDispatcher var1, Item var2, ItemRenderer var3) {
-        this(var1, var2, 0, var3);
+        super(var1);
+        this.item = var2;
+        this.itemRenderer = var3;
     }
 
     @Override
@@ -35,10 +29,14 @@ public class ItemSpriteRenderer extends EntityRenderer {
         GlStateManager.rotatef(-this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
         GlStateManager.rotatef(this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
         this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
-        this.itemRenderer.renderItemInHand(new ItemStack(this.item, 1, this.sprite));
+        this.itemRenderer.renderItemInHand(this.asItem(var1));
         GlStateManager.disableRescaleNormal();
         GlStateManager.popMatrix();
         super.render(var1, var2, var4, var6, var8, var9);
+    }
+
+    public ItemStack asItem(Entity var1) {
+        return new ItemStack(this.item, 1, 0);
     }
 
     @Override

@@ -14,7 +14,7 @@ import org.lwjgl.input.Mouse;
 public abstract class ListWidget {
     protected final Minecraft minecraft;
     protected int width;
-    private int height;
+    protected int height;
     protected int minY;
     protected int maxY;
     protected int maxX;
@@ -25,14 +25,14 @@ public abstract class ListWidget {
     protected int mouseX;
     protected int mouseY;
     protected boolean centerAlongY = true;
-    private float mouseYStart = -2.0F;
-    private float scrollSpeedMultiplier;
+    protected float mouseYStart = -2.0F;
+    protected float scrollSpeedMultiplier;
     protected float scrollAmount;
-    private int pos = -1;
-    private long time;
+    protected int pos = -1;
+    protected long time;
     protected boolean visible = true;
-    private boolean renderSelectionHighlight = true;
-    private boolean renderHeader;
+    protected boolean renderSelectionHighlight = true;
+    protected boolean renderHeader;
     protected int headerHeight;
     private boolean scrolling = true;
 
@@ -107,7 +107,7 @@ public abstract class ListWidget {
         this.downButtonId = var2;
     }
 
-    private void capScrolling() {
+    protected void capScrolling() {
         int var1 = this.getMaxScroll();
         if (var1 < 0) {
             var1 /= 2;
@@ -361,7 +361,7 @@ public abstract class ListWidget {
         return this.width / 2 + 124;
     }
 
-    private void renderHoleBackground(int var1, int var2, int var3, int var4) {
+    protected void renderHoleBackground(int var1, int var2, int var3, int var4) {
         Tesselator var5 = Tesselator.getInstance();
         BufferBuilder var6 = var5.getBuffer();
         this.minecraft.getTextureManager().bind(GuiElement.BACKGROUND_LOCATION);

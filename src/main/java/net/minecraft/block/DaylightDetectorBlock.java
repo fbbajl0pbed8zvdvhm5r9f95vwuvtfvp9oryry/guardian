@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import java.util.List;
+import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
@@ -82,6 +83,17 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
         } else {
             return super.use(var1, var2, var3, var4, var5, var6, var7, var8);
         }
+    }
+
+    @Override
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
+        return Item.byBlock(Blocks.DAYLIGHT_DETECTOR);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Item getPickItem(World var1, BlockPos var2) {
+        return Item.byBlock(Blocks.DAYLIGHT_DETECTOR);
     }
 
     @Override

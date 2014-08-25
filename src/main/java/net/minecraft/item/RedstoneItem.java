@@ -1,5 +1,6 @@
 package net.minecraft.item;
 
+import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
@@ -17,12 +18,17 @@ public class RedstoneItem extends Item {
         BlockPos var10 = var9 ? var4 : var4.offset(var5);
         if (!var2.canUseItemOn(var10, var5, var1)) {
             return false;
-        } else if (Blocks.REDSTONE_WIRE.canBePlaced(var3, var10)) {
-            var1.size--;
-            var3.setBlockState(var10, Blocks.REDSTONE_WIRE.defaultState());
-            return true;
         } else {
-            return false;
+            Block var11 = var3.getBlockState(var10).getBlock();
+            if (!var3.canPlace(var11, var10, false, var5, null, var1)) {
+                return false;
+            } else if (Blocks.REDSTONE_WIRE.canBePlaced(var3, var10)) {
+                var1.size--;
+                var3.setBlockState(var10, Blocks.REDSTONE_WIRE.defaultState());
+                return true;
+            } else {
+                return false;
+            }
         }
     }
 }

@@ -482,7 +482,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.8-pre1");
+        Display.setTitle("Minecraft 1.8-pre2");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -1125,7 +1125,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             this.attackCooldown = 0;
         }
 
-        if (this.attackCooldown <= 0) {
+        if (this.attackCooldown <= 0 && !this.player.hasItemInUse()) {
             if (var1 && this.crosshairTarget != null && this.crosshairTarget.type == HitResult__Type.BLOCK) {
                 BlockPos var2 = this.crosshairTarget.getPos();
                 if (this.world.getBlockState(var2).getBlock().getMaterial() != Material.AIR
@@ -1688,7 +1688,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress var11 = this.server.getConnection().bindLocal();
         Connection var12 = Connection.connectLocal(var11);
         var12.setListener(new ClientLoginNetworkHandler(var12, this, null));
-        var12.send(new HandshakeC2SPacket(44, var11.toString(), 0, NetworkProtocol.LOGIN));
+        var12.send(new HandshakeC2SPacket(45, var11.toString(), 0, NetworkProtocol.LOGIN));
         var12.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = var12;
     }
@@ -2308,7 +2308,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         HashMap var0 = Maps.newHashMap();
         var0.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         var0.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        var0.put("X-Minecraft-Version", "1.8-pre1");
+        var0.put("X-Minecraft-Version", "1.8-pre2");
         return var0;
     }
 }

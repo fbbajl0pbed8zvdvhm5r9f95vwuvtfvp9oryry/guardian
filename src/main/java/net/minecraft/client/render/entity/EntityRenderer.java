@@ -242,16 +242,18 @@ public abstract class EntityRenderer {
     }
 
     public void postRender(Entity var1, double var2, double var4, double var6, float var8, float var9) {
-        if (this.dispatcher.options.fancyGraphics && this.shadowSize > 0.0F && !var1.isInvisible() && this.dispatcher.shouldRenderShadow()) {
-            double var10 = this.dispatcher.squaredDistanceToCamera(var1.x, var1.y, var1.z);
-            float var12 = (float)((1.0 - var10 / 256.0) * this.shadowDarkness);
-            if (var12 > 0.0F) {
-                this.renderShadow(var1, var2, var4, var6, var12, var9);
+        if (this.dispatcher.options != null) {
+            if (this.dispatcher.options.fancyGraphics && this.shadowSize > 0.0F && !var1.isInvisible() && this.dispatcher.shouldRenderShadow()) {
+                double var10 = this.dispatcher.squaredDistanceToCamera(var1.x, var1.y, var1.z);
+                float var12 = (float)((1.0 - var10 / 256.0) * this.shadowDarkness);
+                if (var12 > 0.0F) {
+                    this.renderShadow(var1, var2, var4, var6, var12, var9);
+                }
             }
-        }
 
-        if (var1.shouldRenderOnFire() && (!(var1 instanceof PlayerEntity) || !((PlayerEntity)var1).isSpectator())) {
-            this.renderOnFire(var1, var2, var4, var6, var9);
+            if (var1.shouldRenderOnFire() && (!(var1 instanceof PlayerEntity) || !((PlayerEntity)var1).isSpectator())) {
+                this.renderOnFire(var1, var2, var4, var6, var9);
+            }
         }
     }
 

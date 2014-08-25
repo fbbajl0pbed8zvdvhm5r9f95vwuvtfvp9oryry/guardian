@@ -112,7 +112,6 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
     private VertexBuffer darkSkyBuffer;
     private int ticks;
     private final Map miningProgress = Maps.newHashMap();
-    private final Map customMiningProgress = Maps.newHashMap();
     private final Map playingSongs = Maps.newHashMap();
     private final TextureAtlasSprite[] miningProgressSprites = new TextureAtlasSprite[10];
     private RenderTarget entityOutlineRenderTarget;
@@ -176,7 +175,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         this.reloadMiningProgressTextures();
     }
 
-    protected void reloadMiningProgressTextures() {
+    private void reloadMiningProgressTextures() {
         TextureAtlas var1 = this.minecraft.getBlocksAtlas();
 
         for (int var2 = 0; var2 < this.miningProgressSprites.length; var2++) {
@@ -549,33 +548,31 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             Lighting.turnOn();
 
             for (WorldRenderer__RenderChunkInfo var31 : this.compiledChunks) {
-                for (BlockEntity var39 : var31.chunk.getCompiledChunk().getRenderableBlockEntities()) {
-                    BlockEntityRenderDispatcher.INSTANCE.render(var39, var3, -1);
+                for (BlockEntity var37 : var31.chunk.getCompiledChunk().getRenderableBlockEntities()) {
+                    BlockEntityRenderDispatcher.INSTANCE.render(var37, var3, -1);
                 }
             }
 
             this.setupMiningProgressState();
-            Iterator var28 = this.customMiningProgress.values().iterator();
 
-            while (var28.hasNext()) {
-                BlockMiningProgress var32 = (BlockMiningProgress)var28.next();
+            for (BlockMiningProgress var32 : this.miningProgress.values()) {
                 BlockPos var35 = var32.getPos();
-                BlockEntity var40 = this.world.getBlockEntity(var35);
-                if (var40 instanceof ChestBlockEntity) {
-                    ChestBlockEntity var41 = (ChestBlockEntity)var40;
-                    if (var41.westNeighbor != null) {
+                BlockEntity var38 = this.world.getBlockEntity(var35);
+                if (var38 instanceof ChestBlockEntity) {
+                    ChestBlockEntity var39 = (ChestBlockEntity)var38;
+                    if (var39.westNeighbor != null) {
                         var35 = var35.offset(Direction.WEST);
-                        var40 = this.world.getBlockEntity(var35);
-                    } else if (var41.northNeighbor != null) {
+                        var38 = this.world.getBlockEntity(var35);
+                    } else if (var39.northNeighbor != null) {
                         var35 = var35.offset(Direction.NORTH);
-                        var40 = this.world.getBlockEntity(var35);
+                        var38 = this.world.getBlockEntity(var35);
                     }
                 }
 
-                if (var40 != null) {
-                    BlockEntityRenderDispatcher.INSTANCE.render(var40, var3, var32.getProgress());
-                } else {
-                    var28.remove();
+                Block var40 = this.world.getBlockState(var35).getBlock();
+                if (var38 != null
+                    && (var40 instanceof ChestBlock || var40 instanceof EnderChestBlock || var40 instanceof SignBlock || var40 instanceof SkullBlock)) {
+                    BlockEntityRenderDispatcher.INSTANCE.render(var38, var3, var32.getProgress());
                 }
             }
 
@@ -673,8 +670,8 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 WorldRenderer__RenderChunkInfo var41 = new WorldRenderer__RenderChunkInfo(this, var20, null, 0, null);
                 Set var44 = this.getOpenChunkFaces(var35);
                 if (!var44.isEmpty() && var44.size() == 1) {
-                    Vector3f var47 = this.getLookVector(var1, var2);
-                    Direction var29 = Direction.getNearest(var47.x, var47.y, var47.z).getOpposite();
+                    Vector3f var46 = this.getLookVector(var1, var2);
+                    Direction var29 = Direction.getNearest(var46.x, var46.y, var46.z).getOpposite();
                     var44.remove(var29);
                 }
 
@@ -710,11 +707,11 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 WorldRenderer__RenderChunkInfo var39 = (WorldRenderer__RenderChunkInfo)var23.poll();
                 RenderChunk var42 = var39.chunk;
                 Direction var45 = var39.sourceDir;
-                BlockPos var48 = var42.getOrigin();
+                BlockPos var47 = var42.getOrigin();
                 this.compiledChunks.add(var39);
 
                 for (Direction var32 : Direction.values()) {
-                    RenderChunk var33 = this.getNeighborChunk(var35, var48, var32);
+                    RenderChunk var33 = this.getNeighborChunk(var35, var47, var32);
                     if ((!var24 || !var39.culling.contains(var32.getOpposite()))
                         && (!var24 || var45 == null || var42.getCompiledChunk().isVisible(var45.getOpposite(), var32))
                         && var33 != null
@@ -723,7 +720,6 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                         WorldRenderer__RenderChunkInfo var34 = new WorldRenderer__RenderChunkInfo(this, var33, var32, var39.step + 1, null);
                         var34.culling.addAll(var39.culling);
                         var34.culling.add(var32);
-                        var34.distanceToCamera = var33.getOrigin().squaredDistanceTo(var21);
                         var23.add(var34);
                     }
                 }
@@ -743,15 +739,11 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             RenderChunk var43 = var40.chunk;
             if (var43.isDirty() || var43.isPending() || var36.contains(var43)) {
                 this.viewChanged = true;
-                if (var40.distanceToCamera < 192.0) {
-                    BlockPos var46 = var43.getOrigin();
-                    int var49 = var46.getX() + var46.getY() + var46.getZ();
-                    if ((var5 & 1) == (var49 & 1)) {
-                        this.minecraft.profiler.push("build near");
-                        this.chunkRenderDispatcher.rebuildSync(var43);
-                        var43.setDirty(false);
-                        this.minecraft.profiler.pop();
-                    }
+                if (this.isNear(var21, var40.chunk)) {
+                    this.minecraft.profiler.push("build near");
+                    this.chunkRenderDispatcher.rebuildSync(var43);
+                    var43.setDirty(false);
+                    this.minecraft.profiler.pop();
                 } else {
                     this.dirtyChunks.add(var43);
                 }
@@ -760,6 +752,15 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
         this.dirtyChunks.addAll(var36);
         this.minecraft.profiler.pop();
+    }
+
+    private boolean isNear(BlockPos var1, RenderChunk var2) {
+        BlockPos var3 = var2.getOrigin();
+        if (MathHelper.abs(var1.getX() - var3.getX()) > 16) {
+            return false;
+        } else {
+            return MathHelper.abs(var1.getY() - var3.getY()) > 16 ? false : MathHelper.abs(var1.getZ() - var3.getZ()) <= 16;
+        }
     }
 
     private Set getOpenChunkFaces(BlockPos var1) {
@@ -926,7 +927,6 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         this.ticks++;
         if (this.ticks % 20 == 0) {
             this.updateMiningProgress(this.miningProgress.values().iterator());
-            this.updateMiningProgress(this.customMiningProgress.values().iterator());
         }
     }
 
@@ -1637,15 +1637,18 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 double var14 = var13.getX() - var5;
                 double var16 = var13.getY() - var7;
                 double var18 = var13.getZ() - var9;
-                if (var14 * var14 + var16 * var16 + var18 * var18 > 1024.0) {
-                    var11.remove();
-                } else {
-                    BlockState var20 = this.world.getBlockState(var13);
-                    if (var20.getBlock().getMaterial() != Material.AIR) {
-                        int var21 = var12.getProgress();
-                        TextureAtlasSprite var22 = this.miningProgressSprites[var21];
-                        BlockRenderDispatcher var23 = this.minecraft.getBlockRenderDispatcher();
-                        var23.renderMiningProgress(var20, var13, var22, this.world);
+                Block var20 = this.world.getBlockState(var13).getBlock();
+                if (!(var20 instanceof ChestBlock) && !(var20 instanceof EnderChestBlock) && !(var20 instanceof SignBlock) && !(var20 instanceof SkullBlock)) {
+                    if (var14 * var14 + var16 * var16 + var18 * var18 > 1024.0) {
+                        var11.remove();
+                    } else {
+                        BlockState var21 = this.world.getBlockState(var13);
+                        if (var21.getBlock().getMaterial() != Material.AIR) {
+                            int var22 = var12.getProgress();
+                            TextureAtlasSprite var23 = this.miningProgressSprites[var22];
+                            BlockRenderDispatcher var24 = this.minecraft.getBlockRenderDispatcher();
+                            var24.renderMiningProgress(var21, var13, var23, this.world);
+                        }
                     }
                 }
             }
@@ -2066,23 +2069,17 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
     @Override
     public void updateBlockMiningProgress(int var1, BlockPos var2, int var3) {
-        Map var4 = this.miningProgress;
-        Block var5 = this.world.getBlockState(var2).getBlock();
-        if (var5 instanceof ChestBlock || var5 instanceof EnderChestBlock || var5 instanceof SignBlock || var5 instanceof SkullBlock) {
-            var4 = this.customMiningProgress;
-        }
-
         if (var3 >= 0 && var3 < 10) {
-            BlockMiningProgress var6 = (BlockMiningProgress)var4.get(var1);
-            if (var6 == null || var6.getPos().getX() != var2.getX() || var6.getPos().getY() != var2.getY() || var6.getPos().getZ() != var2.getZ()) {
-                var6 = new BlockMiningProgress(var1, var2);
-                var4.put(var1, var6);
+            BlockMiningProgress var4 = (BlockMiningProgress)this.miningProgress.get(var1);
+            if (var4 == null || var4.getPos().getX() != var2.getX() || var4.getPos().getY() != var2.getY() || var4.getPos().getZ() != var2.getZ()) {
+                var4 = new BlockMiningProgress(var1, var2);
+                this.miningProgress.put(var1, var4);
             }
 
-            var6.setProgress(var3);
-            var6.setLastUpdateTick(this.ticks);
+            var4.setProgress(var3);
+            var4.setLastUpdateTick(this.ticks);
         } else {
-            var4.remove(var1);
+            this.miningProgress.remove(var1);
         }
     }
 

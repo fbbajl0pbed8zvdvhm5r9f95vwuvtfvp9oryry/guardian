@@ -19,6 +19,9 @@ class PlayerInfo__71417623 implements SkinManager__SkinTextureCallback {
             case SKIN:
                 PlayerInfo.m_35808321(this.f_77611974, var2);
                 PlayerInfo.m_08324090(this.f_77611974, var3.getMetadata("model"));
+                if (PlayerInfo.m_66438496(this.f_77611974) == null) {
+                    PlayerInfo.m_08324090(this.f_77611974, "default");
+                }
                 break;
             case CAPE:
                 PlayerInfo.m_98806377(this.f_77611974, var2);

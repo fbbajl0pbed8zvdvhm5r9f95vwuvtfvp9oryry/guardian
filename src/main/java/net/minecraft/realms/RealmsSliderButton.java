@@ -2,8 +2,9 @@ package net.minecraft.realms;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.util.math.MathHelper;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class RealmsSliderButton extends RealmsButton {
@@ -60,21 +61,15 @@ public class RealmsSliderButton extends RealmsButton {
         if (this.getProxy().visible) {
             if (this.dragging) {
                 this.value = (float)(var1 - (this.getProxy().x + 4)) / (this.getProxy().getWidth() - 8);
-                if (this.value < 0.0F) {
-                    this.value = 0.0F;
-                }
-
-                if (this.value > 1.0F) {
-                    this.value = 1.0F;
-                }
-
+                this.value = MathHelper.clamp(this.value, 0.0F, 1.0F);
                 float var3 = this.denormalize(this.value);
                 this.onChanged(var3);
                 this.value = this.normalize(var3);
                 this.getProxy().message = this.getMessage();
             }
 
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            Minecraft.getInstance().getTextureManager().bind(TEXTURE_LOCATION);
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.drawTexture(this.getProxy().x + (int)(this.value * (this.getProxy().getWidth() - 8)), this.getProxy().y, 0, 66, 4, 20);
             this.drawTexture(this.getProxy().x + (int)(this.value * (this.getProxy().getWidth() - 8)) + 4, this.getProxy().y, 196, 66, 4, 20);
         }
@@ -83,14 +78,7 @@ public class RealmsSliderButton extends RealmsButton {
     @Override
     public void mouseClicked(int var1, int var2) {
         this.value = (float)(var1 - (this.getProxy().x + 4)) / (this.getProxy().getWidth() - 8);
-        if (this.value < 0.0F) {
-            this.value = 0.0F;
-        }
-
-        if (this.value > 1.0F) {
-            this.value = 1.0F;
-        }
-
+        this.value = MathHelper.clamp(this.value, 0.0F, 1.0F);
         this.onChanged(this.denormalize(this.value));
         this.getProxy().message = this.getMessage();
         this.dragging = true;

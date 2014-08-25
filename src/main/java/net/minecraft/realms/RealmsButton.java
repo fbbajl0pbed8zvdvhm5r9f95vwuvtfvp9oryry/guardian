@@ -4,9 +4,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class RealmsButton {
+    protected static final Identifier TEXTURE_LOCATION = new Identifier("textures/gui/widgets.png");
     private RealmsButtonProxy proxy;
 
     public RealmsButton(int var1, int var2, int var3, String var4) {

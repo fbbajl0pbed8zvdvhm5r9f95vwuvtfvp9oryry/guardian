@@ -60,5 +60,10 @@ public class RealmsScrolledSelectionListProxy extends ListWidget {
     protected int getScrollbarPosition() {
         return this.delegate.getScrollbarPosition();
     }
+
+    @Override
+    public void handleMouse() {
+        super.handleMouse();
+    }
 }
 
