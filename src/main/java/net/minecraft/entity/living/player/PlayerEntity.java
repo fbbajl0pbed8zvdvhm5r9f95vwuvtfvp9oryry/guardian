@@ -246,11 +246,11 @@ public abstract class PlayerEntity extends LivingEntity {
         this.lastCapeX = this.capeX;
         this.lastCapeY = this.capeY;
         this.lastCapeZ = this.capeZ;
-        double var9 = this.x - this.capeX;
+        double var14 = this.x - this.capeX;
         double var3 = this.y - this.capeY;
         double var5 = this.z - this.capeZ;
         double var7 = 10.0;
-        if (var9 > var7) {
+        if (var14 > var7) {
             this.lastCapeX = this.capeX = this.x;
         }
 
@@ -262,7 +262,7 @@ public abstract class PlayerEntity extends LivingEntity {
             this.lastCapeY = this.capeY = this.y;
         }
 
-        if (var9 < -var7) {
+        if (var14 < -var7) {
             this.lastCapeX = this.capeX = this.x;
         }
 
@@ -274,7 +274,7 @@ public abstract class PlayerEntity extends LivingEntity {
             this.lastCapeY = this.capeY = this.y;
         }
 
-        this.capeX += var9 * 0.25;
+        this.capeX += var14 * 0.25;
         this.capeZ += var5 * 0.25;
         this.capeY += var3 * 0.25;
         if (this.vehicle == null) {
@@ -287,6 +287,13 @@ public abstract class PlayerEntity extends LivingEntity {
             if (this.isAlive()) {
                 this.incrementStat(Stats.TIME_SINCE_DEATH);
             }
+        }
+
+        int var9 = 29999999;
+        double var10 = MathHelper.clamp(this.x, -2.9999999E7, 2.9999999E7);
+        double var12 = MathHelper.clamp(this.z, -2.9999999E7, 2.9999999E7);
+        if (var10 != this.x || var12 != this.z) {
+            this.setPosition(var10, this.y, var12);
         }
     }
 

@@ -462,7 +462,11 @@ public class ArmorStandEntity extends LivingEntity {
     private void onBroken() {
         for (int var1 = 0; var1 < this.equipment.length; var1++) {
             if (this.equipment[var1] != null && this.equipment[var1].size > 0) {
-                Block.dropItem(this.world, new BlockPos(this).up(), this.equipment[var1]);
+                if (this.equipment[var1] != null) {
+                    Block.dropItem(this.world, new BlockPos(this).up(), this.equipment[var1]);
+                }
+
+                this.equipment[var1] = null;
             }
         }
     }
