@@ -161,7 +161,7 @@ public class TripwireHookBlock extends Block {
             for (int var26 = 1; var26 < var14; var26++) {
                 BlockPos var28 = var2.offset(var8, var26);
                 BlockState var29 = var15[var26];
-                if (var29 != null) {
+                if (var29 != null && var1.getBlockState(var28).getBlock() != Blocks.AIR) {
                     var1.setBlockState(var28, var29.set(ATTACHED, var12), 3);
                 }
             }

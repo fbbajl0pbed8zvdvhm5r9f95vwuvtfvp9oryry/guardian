@@ -58,11 +58,20 @@ dependencies {
     implementation("org.apache.httpcomponents:httpcore:4.3.2")
     implementation("org.apache.logging.log4j:log4j-api:2.0-beta9")
     implementation("org.apache.logging.log4j:log4j-core:2.0-beta9")
-    implementation("org.lwjgl.lwjgl:lwjgl:2.9.1")
-    implementation("org.lwjgl.lwjgl:lwjgl_util:2.9.1")
-    implementation("org.lwjgl.lwjgl:lwjgl-platform:2.9.1")
     implementation("net.java.jinput:jinput-platform:2.0.5")
     implementation("tv.twitch:twitch:6.5")
+
+    if (os_name != "osx") {
+        implementation("org.lwjgl.lwjgl:lwjgl:2.9.1")
+        implementation("org.lwjgl.lwjgl:lwjgl_util:2.9.1")
+        implementation("org.lwjgl.lwjgl:lwjgl-platform:2.9.1")
+    }
+
+    if (os_name == "osx") {
+        implementation("org.lwjgl.lwjgl:lwjgl:2.9.2-nightly-20140822")
+        implementation("org.lwjgl.lwjgl:lwjgl_util:2.9.2-nightly-20140822")
+        implementation("org.lwjgl.lwjgl:lwjgl-platform:2.9.2-nightly-20140822")
+    }
 
     if (os_name != "linux") {
         implementation("tv.twitch:twitch-platform:6.5")

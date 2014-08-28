@@ -15,7 +15,6 @@ import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
-import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -42,7 +41,6 @@ public class CreeperEntity extends MonsterEntity {
         this.goalSelector.addGoal(6, new LookAroundGoal(this));
         this.targetSelector.addGoal(1, new ActiveTargetGoal(this, PlayerEntity.class, true));
         this.targetSelector.addGoal(2, new RevengeGoal(this, false));
-        this.targetSelector.addGoal(3, new ActiveTargetGoal(this, IronGolemEntity.class, true));
     }
 
     @Override
@@ -208,12 +206,8 @@ public class CreeperEntity extends MonsterEntity {
     private void explode() {
         if (!this.world.isClient) {
             boolean var1 = this.world.getGameRules().getBoolean("mobGriefing");
-            if (this.isCharged()) {
-                this.world.explode(this, this.x, this.y, this.z, this.explosionRadius * 2, var1);
-            } else {
-                this.world.explode(this, this.x, this.y, this.z, this.explosionRadius, var1);
-            }
-
+            float var2 = this.isCharged() ? 2.0F : 1.0F;
+            this.world.explode(this, this.x, this.y, this.z, this.explosionRadius * var2, var1);
             this.remove();
         }
     }
