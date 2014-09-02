@@ -8,7 +8,6 @@ import net.minecraft.block.FlowerBlock__Type;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.GoToEntityTargetGoal;
 import net.minecraft.entity.ai.goal.IronGolemLookGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
@@ -54,7 +53,7 @@ public class IronGolemEntity extends GolemEntity {
         this.goalSelector.addGoal(8, new LookAroundGoal(this));
         this.targetSelector.addGoal(1, new TrackIronGolemTargetGoal(this));
         this.targetSelector.addGoal(2, new RevengeGoal(this, false));
-        this.targetSelector.addGoal(3, new ActiveTargetGoal(this, MobEntity.class, 10, false, true, Monster.VISIBLE_MONSTER_FILTER));
+        this.targetSelector.addGoal(3, new IronGolemEntity__ActiveTargetGoal(this, MobEntity.class, 10, false, true, Monster.VISIBLE_MONSTER_FILTER));
     }
 
     @Override

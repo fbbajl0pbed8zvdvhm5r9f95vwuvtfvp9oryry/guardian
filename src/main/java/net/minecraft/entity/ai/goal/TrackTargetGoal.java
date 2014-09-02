@@ -15,7 +15,7 @@ import net.minecraft.util.math.MathHelper;
 import org.apache.commons.lang3.StringUtils;
 
 public abstract class TrackTargetGoal extends Goal {
-    protected PathFinderMobEntity mob;
+    protected final PathFinderMobEntity mob;
     protected boolean checkVisibility;
     private boolean checkCanNavigate;
     private int canNavigateFlag;

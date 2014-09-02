@@ -12,7 +12,7 @@ public class ActiveTargetGoal extends TrackTargetGoal {
     protected final Class targetType;
     private final int chanceToStartGoal;
     protected final ActiveTargetGoal__EntityDistanceComparator comparator;
-    protected final Predicate targetFilter;
+    protected Predicate targetFilter;
     protected LivingEntity target;
 
     public ActiveTargetGoal(PathFinderMobEntity var1, Class var2, boolean var3) {
