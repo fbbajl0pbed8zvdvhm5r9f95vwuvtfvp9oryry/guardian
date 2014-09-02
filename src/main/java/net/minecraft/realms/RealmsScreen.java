@@ -1,5 +1,6 @@
 package net.minecraft.realms;
 
+import com.mojang.util.UUIDTypeAdapter;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -7,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.client.resource.skin.DefaultSkinUtils;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 
@@ -91,14 +93,14 @@ public class RealmsScreen {
         this.proxy.renderTooltip(var1, var2, var3);
     }
 
-    public static void bindFace(String var0) {
-        Identifier var1 = ClientPlayerEntity.getSkinTextureLocation(var0);
-        if (var1 == null) {
-            var1 = ClientPlayerEntity.getSkinTextureLocation("default");
+    public static void bindFace(String var0, String var1) {
+        Identifier var2 = ClientPlayerEntity.getSkinTextureLocation(var1);
+        if (var2 == null) {
+            var2 = DefaultSkinUtils.getDefaultSkin(UUIDTypeAdapter.fromString(var0));
         }
 
-        ClientPlayerEntity.loadSkinTexture(var1, var0);
-        Minecraft.getInstance().getTextureManager().bind(var1);
+        ClientPlayerEntity.loadSkinTexture(var2, var1);
+        Minecraft.getInstance().getTextureManager().bind(var2);
     }
 
     public static void bind(String var0) {
